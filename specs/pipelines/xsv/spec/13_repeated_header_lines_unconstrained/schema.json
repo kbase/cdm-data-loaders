@@ -1,0 +1,28 @@
+{
+  "$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json",
+  "title": "RepeatedHeaderLinesUnconstrained",
+  "type": "object",
+  "required": [
+    "locus",
+    "product"
+  ],
+  "properties": {
+    "locus": {
+      "type": "string"
+    },
+    "product": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "x-xsv-config": {
+    "x-delimiter": ",",
+    "x-has-header": true,
+    "x-headers": [
+      "locus",
+      "product"
+    ]
+  }
+}

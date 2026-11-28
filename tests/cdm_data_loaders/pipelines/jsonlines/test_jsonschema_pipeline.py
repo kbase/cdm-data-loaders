@@ -21,7 +21,7 @@ from cdm_data_loaders.pipelines.jsonlines.jsonschema import (
 )
 from cdm_data_loaders.pipelines.jsonlines.routing import make_page_router
 from cdm_data_loaders.pipelines.jsonlines.settings import JsonlJsonschemaIngestSettings
-from cdm_data_loaders.validation.jsonschema.models import ValidatedSchema
+from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema, ValidatedSchema
 from tests.helpers.cli_assertions import register_temp_module
 from tests.helpers.fixtures_jsonlines import make_item
 from tests.helpers.table_readers import assert_run_ok
@@ -31,7 +31,7 @@ def make_router(
     schema: dict[str, Any], buffer_size: int = 2, *, pyarrow_schema: pa.Schema | None = None
 ) -> Callable[[list[dict[str, Any]]], Any]:
     """Build the router the jsonschema pipeline uses for the widget table."""
-    validated_schema = ValidatedSchema(jsonschema=schema)
+    validated_schema = RefCheckedSchema(jsonschema=schema)
     resolved_pa_schema = pyarrow_schema if pyarrow_schema is not None else convert_schema_to_pyarrow(validated_schema)
     return make_page_router(
         "widget",
@@ -69,12 +69,12 @@ def test_make_page_router_pass_parse_error_preserves_raw_record(widget_schema: d
     ]
 
 
-def test_make_page_router_fail_uses_declared_draft() -> None:
-    """Draft 4 boolean exclusiveMinimum rejects the boundary value."""
+def test_make_page_router_fail_enforces_2020_12_exclusive_minimum() -> None:
+    """Draft 2020-12 numeric exclusiveMinimum rejects the boundary value."""
     schema: dict[str, Any] = {
-        "$schema": "http://json-schema.org/draft-04/schema#",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "properties": {"count": {"type": "number", "minimum": 5, "exclusiveMinimum": True}},
+        "properties": {"count": {"type": "number", "exclusiveMinimum": 5}},
     }
     validate = make_router(schema, pyarrow_schema=pa.schema([pa.field("count", pa.float64())]))
     item = make_item({"count": 5})
@@ -199,7 +199,7 @@ def test_build_entity_resource_pass_reads_selected_files(
         (entity_dir / filename).write_text(contents, encoding="utf-8")
     (entity_dir / "ignored.txt").write_text("not JSON", encoding="utf-8")
 
-    resource = build_entity_resource("widget", ValidatedSchema(jsonschema=widget_schema), settings)
+    resource = build_entity_resource("widget", RefCheckedSchema(jsonschema=widget_schema), settings)
     rows = list(resource)
 
     expected_page_count = 2
@@ -230,7 +230,7 @@ def test_build_entity_resource_pass_no_files(
     settings = schema_settings_factory()
     if create_directory:
         (Path(settings.input_dir) / "widget").mkdir()
-    assert list(build_entity_resource("widget", ValidatedSchema(jsonschema=widget_schema), settings)) == []
+    assert list(build_entity_resource("widget", RefCheckedSchema(jsonschema=widget_schema), settings)) == []
 
 
 def test_run_jsonlines_pipeline_pass_loads_valid_and_rejected_rows(

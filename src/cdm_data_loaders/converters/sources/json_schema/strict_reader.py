@@ -10,10 +10,7 @@ from pydantic import Field as PydanticField
 
 from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap, raise_spec_error
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, default_extension_registry
-from cdm_data_loaders.converters.core.guards import (
-    require_object_root,
-    require_schema_keyword,
-)
+from cdm_data_loaders.converters.core.guards import require_object_root
 from cdm_data_loaders.converters.core.inference import unify_scalar_specs
 from cdm_data_loaders.converters.core.ir import (
     Field,
@@ -44,10 +41,7 @@ from cdm_data_loaders.converters.sources.json_schema.strict_refs import (
 from cdm_data_loaders.converters.sources.json_schema.strict_scalars import resolve_scalar
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, StrictPositiveRecursionDepth
 from cdm_data_loaders.validation.jsonschema.keywords import strip_ref_target_identity
-from cdm_data_loaders.validation.jsonschema.metaschema import (
-    STRICT_SUPPORTED_SCHEMA_DIALECTS,
-    resolve_jsonschema_validator,
-)
+from cdm_data_loaders.validation.jsonschema.models import LocalDefsSchema
 
 
 class StrictJsonSchemaReader(BaseModel):
@@ -108,29 +102,19 @@ class StrictJsonSchemaReader(BaseModel):
             error_by_code=self.error_by_code,
         )
 
-    def read(self, source: Mapping[str, Any]) -> SchemaDocument:
-        """Read and lower a Draft 2020-12 JSON Schema under the strict specification.
+    def read(self, source: LocalDefsSchema) -> SchemaDocument:
+        """Read and lower a validated Draft 2020-12 JSON Schema under the strict specification.
 
-        :param source: Input JSON Schema mapping.
-        :type source: Mapping[str, Any]
+        :param source: Validated ``LocalDefsSchema`` wrapper.
+        :type source: LocalDefsSchema
         :return: Lowered ``SchemaDocument``.
         :rtype: SchemaDocument
         """
-        if not isinstance(source, Mapping):
-            msg = f"Missing or unsupported $schema dialect: {None!r}; expected JSON Schema Draft 2020-12"
+        if not isinstance(source, LocalDefsSchema):
+            msg = f"{self.converter_name} requires a LocalDefsSchema input, got {type(source).__name__}"
             self._raise_err("E1", msg)
-        schema = dict(source)
-        require_schema_keyword(
-            schema,
-            self.error_by_code.get("E1", self.error_type),
-            converter_name=self.converter_name,
-        )
-        if schema.get("$schema") not in STRICT_SUPPORTED_SCHEMA_DIALECTS:
-            msg = (
-                f"Missing or unsupported $schema dialect: {schema.get('$schema')!r}; expected JSON Schema Draft 2020-12"
-            )
-            self._raise_err("E1", msg)
-        validator_cls = resolve_jsonschema_validator(schema)
+        schema = dict(source.jsonschema)
+        validator_cls = source.validator_cls
         require_object_root(
             schema,
             self.error_by_code.get("E2", self.error_type),

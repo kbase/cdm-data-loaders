@@ -8,11 +8,12 @@ in its scratch output directory.
 """
 
 import gzip
+import json
 import shutil
 from collections.abc import Generator
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
-from typing import Any
+from typing import Any, Self
 
 import dlt
 import pyarrow as pa
@@ -36,9 +37,9 @@ from cdm_data_loaders.pipelines.runner import (
 )
 from cdm_data_loaders.pipelines.xsv.settings import PIPELINE_NAME, XsvIngestSettings
 from cdm_data_loaders.readers.xsv.duckdb_reader import read_validated_rows
-from cdm_data_loaders.readers.xsv.models import CleanerValidatorArgs, ErrorRecord
-from cdm_data_loaders.readers.xsv.qsv import clean_validate_file, qsv_check
-from cdm_data_loaders.validation.jsonschema.models import generate_header
+from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema, generate_header
+from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs, ErrorRecord, build_qsv_env
+from cdm_data_loaders.validation.jsonschema.xsv.qsv import clean_validate_file, qsv_check
 
 
 class XsvWorkPaths(BaseModel):
@@ -48,6 +49,12 @@ class XsvWorkPaths(BaseModel):
     :type qsv_cmd: str
     :param header_file_path: header file used when an input file is missing a header row
     :type header_file_path: Path
+    :param first_pass_schema_path: serialized first-pass JSON Schema shared across all files
+    :type first_pass_schema_path: Path
+    :param validated_schema_path: serialized second-pass JSON Schema shared across all files
+    :type validated_schema_path: Path
+    :param qsv_env: subprocess environment dictionary shared across all ``qsv`` invocations
+    :type qsv_env: dict[str, str]
     :param tmp_dir: scratch directory for intermediate cleaning/validation files
     :type tmp_dir: Path
     :param qsv_output_dir: directory qsv writes failure diagnostics to
@@ -62,10 +69,60 @@ class XsvWorkPaths(BaseModel):
 
     qsv_cmd: str
     header_file_path: Path
+    first_pass_schema_path: Path
+    validated_schema_path: Path
+    qsv_env: dict[str, str]
     tmp_dir: Path
     qsv_output_dir: Path
     validated_dir: Path
     download_dir: Path
+
+    @classmethod
+    def create(
+        cls,
+        qsv_cmd: str,
+        validated_schema: ValidatedXsvSchema,
+        work_dir: Path,
+    ) -> Self:
+        """Create scratch subdirectories and materialize shared header, schema files, and ``qsv_env``.
+
+        :param qsv_cmd: Resolved ``qsv`` executable path.
+        :type qsv_cmd: str
+        :param validated_schema: Validated XSV JSON Schema for the run.
+        :type validated_schema: ValidatedXsvSchema
+        :param work_dir: Parent directory under which scratch subdirectories are created.
+        :type work_dir: Path
+        :return: Populated :class:`XsvWorkPaths` instance.
+        :rtype: Self
+        """
+        tmp_dir = work_dir / "tmp"
+        qsv_output_dir = work_dir / "qsv_output"
+        validated_dir = work_dir / "validated"
+        download_dir = work_dir / "download"
+        for directory in (tmp_dir, qsv_output_dir, validated_dir, download_dir):
+            directory.mkdir(exist_ok=True, parents=True)
+
+        first_pass_schema_path = tmp_dir / "first-pass.jsonschema.json"
+        first_pass_schema_path.write_text(
+            json.dumps(validated_schema.first_pass_schema.qsv_schema),
+            encoding="utf-8",
+        )
+        validated_schema_path = tmp_dir / "normalised-validated.jsonschema.json"
+        validated_schema_path.write_text(
+            json.dumps(validated_schema.qsv_schema),
+            encoding="utf-8",
+        )
+        return cls(
+            qsv_cmd=qsv_cmd,
+            header_file_path=generate_header(validated_schema, tmp_dir),
+            first_pass_schema_path=first_pass_schema_path,
+            validated_schema_path=validated_schema_path,
+            qsv_env=build_qsv_env(validated_schema.xsv_config.comment_char),
+            tmp_dir=tmp_dir,
+            qsv_output_dir=qsv_output_dir,
+            validated_dir=validated_dir,
+            download_dir=download_dir,
+        )
 
 
 def _process_xsv_file(
@@ -105,7 +162,7 @@ def _yield_validated_xsv_rows(
 
     :param validated_file_path: path to the cleaned and validated XSV file
     :type validated_file_path: Path
-    :param args: cleaner/validator arguments carrying delimiter, quote, escape, and ``source_id``
+    :param args: cleaner/validator arguments carrying ``xsv_schema`` and ``source_id``
     :type args: CleanerValidatorArgs
     :param settings: pipeline configuration
     :type settings: XsvIngestSettings
@@ -116,12 +173,13 @@ def _yield_validated_xsv_rows(
     """
     transform = settings.get_table_transform(settings.table_name)
     read_as_pyarrow = settings.use_pyarrow if transform is None else accepts_pyarrow_table(transform)
+    xsv_config = args.xsv_schema.xsv_config
     items = read_validated_rows(
         validated_file_path,
         settings.pyarrow_schema,
-        delimiter=args.delimiter,
-        quote=args.quote,
-        escape=args.escape,
+        delimiter=xsv_config.delimiter,
+        quote=xsv_config.quote,
+        escape=xsv_config.escape,
         chunk_size=settings.buffer_size,
         use_pyarrow=read_as_pyarrow,
     )
@@ -197,12 +255,13 @@ def _process_local_xsv_file(
             qsv_cmd=work_paths.qsv_cmd,
             xsv_file_path=local_xsv_path,
             header_file_path=work_paths.header_file_path,
-            first_pass_schema=settings.first_pass_schema,
-            post_norm_schema=settings.validated_schema,
+            xsv_schema=settings.validated_schema,
             tmp_dir_path=tmp_dir_path,
             qsv_output_dir_path=file_qsv_output_dir,
             validated_file_dir_path=file_validated_dir,
-            **settings.parsing_config,
+            first_pass_schema_path=work_paths.first_pass_schema_path,
+            validated_schema_path=work_paths.validated_schema_path,
+            qsv_env_override=work_paths.qsv_env,
         )
 
         validated_file_name = clean_validate_file(args)
@@ -241,23 +300,11 @@ def run_xsv_pipeline(settings: XsvIngestSettings) -> LoadInfo | None:
 
     qsv_cmd = qsv_check()
 
-    with (
-        TemporaryDirectory(prefix="xsv_tmp_") as tmp_dir,
-        TemporaryDirectory(prefix="xsv_qsv_output_") as qsv_output_dir,
-        TemporaryDirectory(prefix="xsv_validated_") as validated_dir,
-        TemporaryDirectory(prefix="xsv_download_") as download_dir,
-    ):
-        work_paths = XsvWorkPaths(
+    with TemporaryDirectory(prefix="xsv_work_") as work_dir:
+        work_paths = XsvWorkPaths.create(
             qsv_cmd=qsv_cmd,
-            header_file_path=generate_header(
-                settings.validated_schema,
-                Path(tmp_dir),
-                delimiter=settings.parsing_config.get("delimiter", "\t"),
-            ),
-            tmp_dir=Path(tmp_dir),
-            qsv_output_dir=Path(qsv_output_dir),
-            validated_dir=Path(validated_dir),
-            download_dir=Path(download_dir),
+            validated_schema=settings.validated_schema,
+            work_dir=Path(work_dir),
         )
 
         xsv_resource = build_per_file_filesystem_resource(

@@ -44,6 +44,7 @@ from cdm_data_loaders.converters.facades.dlt_to_jsonschema import DltToJSONSchem
 from cdm_data_loaders.converters.sources.dlt import DltReader
 from cdm_data_loaders.converters.sources.iceberg import IcebergReader
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 from tests.helpers.iceberg_catalog import make_iceberg_table as make_table
 
 GOLDEN_PATH: Final = Path(__file__).parents[3] / "data" / "converters" / "ir" / "legacy_outputs.json"
@@ -385,10 +386,9 @@ def test_emit_into_fail_unnamed_document() -> None:
         {"type": ["object"], "properties": {}, "required": [], "patternProperties": {}},
         {
             "type": ["null", "object"],
-            "required": ["missing", "missing"],
+            "required": ["missing"],
             "properties": {"anything": True, "nothing": False},
         },
-        {"properties": {"values": {"items": [True, False, {"type": "null"}], "additionalItems": False}}},
         {
             "properties": {
                 "values": {
@@ -414,16 +414,13 @@ def test_emit_into_fail_unnamed_document() -> None:
             "else": False,
         },
         {
-            "$defs": {"data": {"type": "string"}},
-            "definitions": {},
             "dependentSchemas": {"a": False},
-            "dependencies": {"a": ["b"], "b": {"required": ["c"]}},
             "contentSchema": {"type": "null"},
         },
         {
             "enum": [{"$ref": "literal", "allOf": [1]}],
             "const": {"$dynamicRef": "literal"},
-            "default": {"$recursiveRef": "literal"},
+            "default": {"nested": "literal"},
             "examples": [{"properties": {"$ref": "data"}}],
         },
         {
@@ -441,7 +438,6 @@ def test_emit_into_fail_unnamed_document() -> None:
         "absent-structure",
         "explicit-empty",
         "boolean-schemas",
-        "tuple-items",
         "prefix-items",
         "dynamic-object",
         "combiners",
@@ -450,14 +446,11 @@ def test_emit_into_fail_unnamed_document() -> None:
         "decimal-constraints",
     ],
 )
-@pytest.mark.parametrize(
-    "dialect", [JSON_SCHEMA_DIALECT, "http://json-schema.org/draft-07/schema#"], ids=["2020-12", "draft7"]
-)
-def test_emit_pass_json_structural_roundtrip(schema: dict[str, Any], dialect: str) -> None:
-    """Retained schema structure, dialect and literal values survive without reinterpretation."""
-    source = {"$schema": dialect, "$id": "urn:json:records", **schema}
+def test_emit_pass_json_structural_roundtrip(schema: dict[str, Any]) -> None:
+    """Retained Draft 2020-12 schema structure and literal values survive without reinterpretation."""
+    source = {"$schema": JSON_SCHEMA_DIALECT, "$id": "urn:json:records", **schema}
     original = deepcopy(source)
-    document = JsonSchemaReader().read(source)
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))
     emitter = JsonSchemaEmitter()
     actual = emitter.emit(document)
     assert actual == original
@@ -744,7 +737,7 @@ def test_emit_pass_json_registered_extensions_and_field_scopes() -> None:
     """Explicit extension contracts preserve nested literal data and field annotations."""
     registry = DEFAULT_EXTENSIONS.register(ExtensionSpec(namespace="x-custom", schema={"type": ["array", "null"]}))
     source = {"$schema": JSON_SCHEMA_DIALECT, "x-custom": [{"$ref": "literal"}], "properties": {"value": False}}
-    document = JsonSchemaReader(extension_registry=registry).read(source)
+    document = JsonSchemaReader(extension_registry=registry).read(DereferencedSchema(jsonschema=source))
     assert JsonSchemaEmitter().emit(document) == source
     field = replace(
         document.root.properties[0],
@@ -962,7 +955,9 @@ def test_emit_pass_boolean_node_metadata_and_edits(
     expected: dict[str, Any],
 ) -> None:
     """Boolean nodes become object schemas when annotations or structural facts are added."""
-    document = JsonSchemaReader().read({"$schema": JSON_SCHEMA_DIALECT, "properties": {"value": boolean}})
+    document = JsonSchemaReader().read(
+        DereferencedSchema(jsonschema={"$schema": JSON_SCHEMA_DIALECT, "properties": {"value": boolean}})
+    )
     node = document.root.properties[0].node
     if annotations:
         node = replace(node, annotations=annotations)

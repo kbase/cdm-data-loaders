@@ -131,7 +131,7 @@ def init_logger(log_config_file: str | Path | None = None, *, force: bool = Fals
         logging.config.dictConfig(_enforce_json_formatter(config))
         applied_key = key
         if path is None:
-            logging.getLogger(__name__).warning("No logging config file found. Falling back to built-in config.")
+            logging.getLogger(__name__).info("No logging config file found. Falling back to built-in config.")
 
     sys.excepthook = log_exception
     adopt_dlt_logger()

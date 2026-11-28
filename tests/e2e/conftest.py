@@ -25,23 +25,12 @@ from tests.e2e.framework import (
     PipelineTestRunner,
     ensure_docker_image,
 )
-from tests.helpers.fixtures_xsv import resolve_qsv_cmd
 from tests.helpers.paths_and_constants import (
     N_REFERENCE_XML_ENTRIES,
     REFERENCE_XML_FIXTURE_DIR,
     TEST_DATA_DIR,
 )
 from tests.helpers.table_readers import duckdb_reference_from_jsonl, read_jsonl_file
-
-
-@pytest.fixture(scope="session")
-def qsv_cmd() -> str:
-    """Resolve the ``qsv`` executable path or skip when unavailable.
-
-    :return: Resolved ``qsv`` executable path.
-    :rtype: str
-    """
-    return resolve_qsv_cmd()
 
 
 @pytest.fixture

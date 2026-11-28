@@ -19,6 +19,7 @@ from cdm_data_loaders.converters.emitters.dlt import DltEmitter
 from cdm_data_loaders.converters.sources.dlt import DltReader
 from cdm_data_loaders.converters.sources.iceberg import IcebergReader
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 from tests.cdm_data_loaders.converters._helpers import base_object_schema
 
 
@@ -64,7 +65,7 @@ def test_emit_pass_legacy_structure_and_dispatch(options: dict[str, Any]) -> Non
             },
         },
     )
-    document = JsonSchemaReader().read(source)
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))
     columns = {
         "flag": {"name": "flag", "data_type": "text", "nullable": False},
         "missing": {"name": "missing", "data_type": "json", "nullable": True},
@@ -130,7 +131,10 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
     """Captured dlt outputs match exactly as structured stored schemas."""
     cases = json.loads(Path("tests/data/converters/ir/legacy_outputs.json").read_text(encoding="utf-8"))
     case = next(case for case in cases if case["id"] == case_id)
-    assert DltEmitter(**case["options"]).emit(JsonSchemaReader().read(case["input"])) == case["expected"]
+    assert (
+        DltEmitter(**case["options"]).emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=case["input"])))
+        == case["expected"]
+    )
 
 
 @pytest.mark.parametrize(
@@ -144,7 +148,6 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         ({"type": "integer", "minimum": -5, "maximum": 100}, "bigint", False),
         ({"type": "number"}, "double", False),
         ({"type": "number", "multipleOf": 5}, "decimal", False),
-        ({"type": "number", "multipleOf": "invalid"}, "double", False),
         ({"type": "string"}, "text", False),
         ({"type": "string", "format": "date-time"}, "timestamp", False),
         ({"type": "string", "format": "datetime"}, "timestamp", False),
@@ -155,9 +158,7 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         ({"type": "string", "format": "binary"}, "binary", False),
         ({"type": "string", "format": "base64"}, "binary", False),
         ({"type": "string", "format": "uuid"}, "text", False),
-        ({"type": "unrecognized"}, "text", False),
         ({"type": ["null"]}, "text", False),
-        ({"type": []}, "text", False),
         ({"type": ["null", "integer"]}, "bigint", False),
         ({"type": ["string", "integer"], "oneOf": [{"type": "boolean"}]}, "text", False),
         ({"enum": []}, "text", False),
@@ -171,16 +172,12 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         ({"anyOf": [{"type": "number", "multipleOf": 0.1}]}, "double", False),
         ({"type": "integer", "anyOf": [{"type": "string"}]}, "text", False),
         ({"oneOf": [{"type": "boolean"}], "anyOf": [{"type": "integer"}]}, "bool", False),
-        ({"oneOf": [], "anyOf": [{"type": "boolean"}]}, "bool", False),
         ({"anyOf": [False, {"type": "integer"}]}, "text", False),
         ({"anyOf": [True, {"type": "integer"}]}, "text", False),
         ({"type": "object", "oneOf": [{"type": "integer"}]}, "bigint", False),
         ({"type": "array", "oneOf": [{"type": "integer"}]}, "bigint", False),
         ({"type": "array", "items": {}}, "json", False),
         ({"type": "array", "items": False}, "json", False),
-        ({"type": "array", "items": []}, "json", False),
-        ({"type": "array", "items": [{"type": "integer"}, {"type": "string"}]}, "bigint", True),
-        ({"type": "array", "items": {"type": "integer"}, "prefixItems": []}, "json", False),
         ({"type": "array", "prefixItems": [{"type": "boolean"}, {"type": "string"}]}, "bool", True),
         ({"type": "array", "items": {"type": "array", "items": {"type": "integer"}}}, "json", True),
         ({"type": "object", "additionalProperties": {"type": "integer"}}, None, True),
@@ -194,7 +191,6 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         "bounded-integer",
         "number",
         "integral-multiple",
-        "invalid-multiple",
         "string",
         "date-time",
         "datetime",
@@ -205,9 +201,7 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         "binary",
         "base64",
         "uuid",
-        "unknown",
         "null-union",
-        "empty-union",
         "nullable-integer",
         "multi-union-before-combiner",
         "empty-enum",
@@ -221,16 +215,12 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         "branch-constraints-ignored",
         "declared-before-anyof",
         "oneof-before-anyof",
-        "empty-oneof",
         "false-branch",
         "true-branch",
         "object-overridden",
         "array-overridden",
         "empty-items",
         "false-items",
-        "empty-tuple",
-        "tuple-first",
-        "empty-prefix",
         "prefix-first",
         "nested-array",
         "dynamic-object",
@@ -252,7 +242,7 @@ def test_emit_pass_legacy_property_cases(
             if expected_type
             else {},
         }
-    assert DltEmitter(schema_name="records").emit(JsonSchemaReader().read(source)) == {
+    assert DltEmitter(schema_name="records").emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=source))) == {
         "name": "records",
         "version": 1,
         "engine_version": 11,
@@ -416,7 +406,9 @@ def test_emit_pass_iceberg_logical_types() -> None:
 def test_emit_pass_decimal_constraint_has_no_precision() -> None:
     """Exact JSON multipleOf selects decimal without manufacturing precision."""
     document = JsonSchemaReader().read(
-        base_object_schema(properties={"amount": {"type": "number", "multipleOf": Decimal("0.01")}})
+        DereferencedSchema(
+            jsonschema=base_object_schema(properties={"amount": {"type": "number", "multipleOf": Decimal("0.01")}})
+        )
     )
     assert DltEmitter(schema_name="records").emit(document)["tables"]["records"]["columns"] == {
         "amount": {"name": "amount", "nullable": True, "data_type": "decimal"},
@@ -433,7 +425,7 @@ def test_to_schema_pass_parents_first_and_yaml() -> None:
             }
         }
     )
-    document = JsonSchemaReader().read(source)
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))
     emitter = DltEmitter(schema_name="records")
     stored = emitter.emit(document)
     assert list(stored["tables"]) == ["records", "records__first", "records__first__second"]
@@ -553,7 +545,7 @@ def test_emit_pass_json_unions_and_boolean_warnings(caplog: pytest.LogCaptureFix
             "bool_false": False,
         },
     )
-    doc = JsonSchemaReader().read(source)
+    doc = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))
     with caplog.at_level("WARNING", logger="cdm_data_loaders.converters.emitters.dlt"):
         tables = DltEmitter(schema_name="u").emit(doc)["tables"]
     cols = tables["u"]["columns"]

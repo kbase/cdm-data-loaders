@@ -153,20 +153,14 @@ def test_convert_type_pass_combiner_precedence(
 
 UNSUPPORTED_FALLBACK_FRAGMENTS: Final[tuple[dict[str, Any], ...]] = (
     {},
-    {"type": "unknown"},
     {"type": ["integer", "string"]},
-    {"oneOf": []},
-    {"anyOf": []},
     {"oneOf": [True]},
     {"anyOf": [False]},
     {"oneOf": [{"anyOf": [True]}]},
 )
 UNSUPPORTED_FALLBACK_IDS: Final[tuple[str, ...]] = (
     "empty",
-    "unknown",
     "mixed-union",
-    "empty-one-of",
-    "empty-any-of",
     "true-branch",
     "false-branch",
     "nested-boolean",

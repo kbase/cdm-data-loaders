@@ -21,10 +21,10 @@ class UnsupportedXsvDialectError(XsvSchemaError):
 
 
 class MissingRequiredColumnsError(XsvSchemaError):
-    """XSV schemas must declare a non-empty list of column headers in the top-level `required` array."""
+    """XSV schemas must declare a non-empty list of column headers in ``x-xsv-config.x-headers``."""
 
     code: ClassVar[str] = "E2"
-    title: ClassVar[str] = "Missing or empty `required` column list"
+    title: ClassVar[str] = "Missing or empty `x-headers` column list"
 
 
 class InvalidXsvSchemaDefinitionError(XsvSchemaError):

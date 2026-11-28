@@ -1,0 +1,28 @@
+{
+  "$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json",
+  "title": "UnrequiredHeaderDivergence",
+  "type": "object",
+  "properties": {
+    "col_a": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "col_b": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "x-xsv-config": {
+    "x-delimiter": ",",
+    "x-comment-char": "#",
+    "x-has-header": true,
+    "x-headers": [
+      "col_a",
+      "col_b"
+    ]
+  }
+}

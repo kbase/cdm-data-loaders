@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 from types import TracebackType
-from typing import Any
+from typing import Any, Final
 
 import pytest
 import yaml
@@ -26,14 +26,15 @@ from cdm_data_loaders.utils.logging import (
 )
 from tests.helpers.cli_assertions import jsonlines_text_to_objects, write_json_or_yaml
 
-NAMED_LOGGER = "cdm_test.named"
-TEN_SECONDS_NS = 10_000_000_000
+LOGGING_LOGGER_NAME: Final[str] = "cdm_data_loaders.utils.logging"
+NAMED_LOGGER: Final[str] = "cdm_test.named"
+TEN_SECONDS_NS: Final[int] = 10_000_000_000
 
-FALLBACK_RECORD = frozendict(
+FALLBACK_RECORD: Final[frozendict[str, str]] = frozendict(
     {
         "type": "log",
-        "logger": "cdm_data_loaders.utils.logging",
-        "level": "WARNING",
+        "logger": LOGGING_LOGGER_NAME,
+        "level": "INFO",
         "msg": "No logging config file found. Falling back to built-in config.",
     }
 )
@@ -263,10 +264,23 @@ def test_adopt_dlt_logger_pass(n_handlers: int, propagate: bool) -> None:
 
 
 @pytest.mark.parametrize(
+    ("logger_level", "expected_records"),
+    [
+        pytest.param(logging.NOTSET, [], id="default_level_suppresses_info"),
+        pytest.param(logging.INFO, [FALLBACK_RECORD], id="info_level_emits_fallback_message"),
+    ],
+)
+@pytest.mark.parametrize(
     "pass_settings", [pytest.param(False, id="settings_none"), pytest.param(True, id="log_config_file_none")]
 )
-def test_init_logger_pass_fallback_config(capsys: pytest.CaptureFixture[str], pass_settings: bool) -> None:
-    """With no config file, root gets one JSON-formatted stdout handler at INFO and a JSON warning is logged."""
+def test_init_logger_pass_fallback_config(
+    capsys: pytest.CaptureFixture[str],
+    pass_settings: bool,
+    logger_level: int,
+    expected_records: list[frozendict[str, str]],
+) -> None:
+    """With no config file, root gets one JSON-formatted stdout handler at WARNING and logs an INFO fallback message."""
+    logging.getLogger(LOGGING_LOGGER_NAME).setLevel(logger_level)
     init_logger(settings_for(None) if pass_settings else None)
 
     root = logging.getLogger()
@@ -276,7 +290,7 @@ def test_init_logger_pass_fallback_config(capsys: pytest.CaptureFixture[str], pa
     assert isinstance(handler, logging.StreamHandler)
     assert isinstance(handler.formatter, JSONLogFormatter)
     assert handler.stream is sys.stdout
-    assert [summarise(r) for r in jsonlines_text_to_objects(capsys.readouterr().out)] == [FALLBACK_RECORD]
+    assert [summarise(r) for r in jsonlines_text_to_objects(capsys.readouterr().out)] == expected_records
 
 
 @pytest.mark.parametrize(
@@ -288,7 +302,7 @@ def test_init_logger_pass_fallback_config(capsys: pytest.CaptureFixture[str], pa
     ],
 )
 def test_init_logger_pass_config_file(tmp_path: Path, capsys: pytest.CaptureFixture[str], file_name: str) -> None:
-    """A config file is applied, its handlers are switched to JSON, and no fallback warning is logged."""
+    """A config file is applied, its handlers are switched to JSON, and no fallback message is logged."""
     init_logger(settings_for(write_json_or_yaml(tmp_path / file_name, make_config("DEBUG"))))
 
     root = logging.getLogger()
@@ -316,11 +330,14 @@ def test_init_logger_pass_reads_config_file_from_env(tmp_path: Path, monkeypatch
 @pytest.mark.parametrize("use_file", [pytest.param(False, id="fallback"), pytest.param(True, id="config_file")])
 def test_init_logger_pass_skips_repeat_call(tmp_path: Path, capsys: pytest.CaptureFixture[str], use_file: bool) -> None:
     """A repeat call with the same config keeps the existing handlers and logs nothing."""
+    logging.getLogger(LOGGING_LOGGER_NAME).setLevel(logging.INFO)
     path = write_json_or_yaml(tmp_path / "logging.yaml", make_config()) if use_file else None
     init_logger(settings_for(path))
     root = logging.getLogger()
     handlers = list(root.handlers)
-    capsys.readouterr()
+    assert [summarise(r) for r in jsonlines_text_to_objects(capsys.readouterr().out)] == (
+        [] if use_file else [FALLBACK_RECORD]
+    )
 
     init_logger(settings_for(path))
 
@@ -395,8 +412,9 @@ def test_init_logger_pass_reapplies_when_switching_config_files_with_same_mtime(
     assert root.handlers[0] not in handlers
 
 
-def test_init_logger_pass_force_relogs_fallback_warning(capsys: pytest.CaptureFixture[str]) -> None:
-    """Forcing the fallback config rebuilds the handler and logs the warning again."""
+def test_init_logger_pass_force_relogs_fallback_message(capsys: pytest.CaptureFixture[str]) -> None:
+    """Forcing the fallback config rebuilds the handler and logs the INFO fallback message again."""
+    logging.getLogger(LOGGING_LOGGER_NAME).setLevel(logging.INFO)
     init_logger(settings_for(None))
     root = logging.getLogger()
     handlers = list(root.handlers)
@@ -413,6 +431,7 @@ def test_init_logger_pass_force_relogs_fallback_warning(capsys: pytest.CaptureFi
 
 def test_init_logger_pass_reapplies_after_switching_config(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Switching fallback -> file -> fallback reapplies the config each time, with only the latest remembered."""
+    logging.getLogger(LOGGING_LOGGER_NAME).setLevel(logging.INFO)
     path = write_json_or_yaml(tmp_path / "logging.yaml", make_config("DEBUG"))
     root = logging.getLogger()
     levels: list[int] = []
@@ -497,12 +516,12 @@ def test_init_logger_fail_config_rejected_by_dictconfig(tmp_path: Path) -> None:
 
 
 def test_init_logger_pass_formats_all_output_as_json(capsys: pytest.CaptureFixture[str]) -> None:
-    """After init, app, dlt and exception messages are written to stdout as JSON, and DEBUG is filtered out."""
+    """After init, app, dlt and exception messages are written to stdout as JSON, and INFO and DEBUG are filtered out."""
     dlt_logger = logging.getLogger("dlt")
     dlt_logger.disabled = False
     dlt_logger.setLevel(logging.NOTSET)
     init_logger(settings_for(None))
-    capsys.readouterr()
+    assert capsys.readouterr().out == ""
 
     log = logging.getLogger("cdm_test.output")
     log.info("hello %s", "world")

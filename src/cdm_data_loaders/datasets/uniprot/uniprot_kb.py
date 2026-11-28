@@ -30,7 +30,6 @@ XREF: Final[str] = "xref"
 
 # XML namespace mapping for UniProt entries
 HTTPS_NS: Final[str] = "https://uniprot.org/uniprot"
-NS: Final[dict[str, str]] = {"ns": HTTPS_NS, "": HTTPS_NS}
 ENTRY_XML_TAG: Final[str] = f"{{{HTTPS_NS}}}entry"
 
 REF_DB_PRIORITY_ORDER: Final[tuple[str, ...]] = ("doi", "pmcid", "pmid", "pubmed", "agricola")

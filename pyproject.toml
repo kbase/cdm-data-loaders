@@ -36,6 +36,7 @@ dependencies = [
 [project.scripts]
 all_the_bacteria = "cdm_data_loaders.pipelines.all_the_bacteria.pipeline:cli"
 apply_polaris_schema_definitions = "cdm_data_loaders.cli.polaris_schema_definitions:cli"
+generate_xsv_config_schema = "cdm_data_loaders.schemas.xsv_config.generate_schema:cli"
 jsonlines_extract = "cdm_data_loaders.pipelines.jsonlines.extract:cli"
 jsonlines_jsonschema = "cdm_data_loaders.pipelines.jsonlines.jsonschema:cli"
 jsonlines_pydantic = "cdm_data_loaders.pipelines.jsonlines.pydantic:cli"

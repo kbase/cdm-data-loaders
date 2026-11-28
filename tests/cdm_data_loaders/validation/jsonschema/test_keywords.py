@@ -35,13 +35,11 @@ def test_keyword_sets_invariants() -> None:
 
 
 def test_strip_ref_target_identity_removes_all_identity_keywords() -> None:
-    """Strip every resource identity and dialect keyword while keeping structural and annotation keys."""
+    """Strip every Draft 2020-12 resource identity and dialect keyword while keeping structural and annotation keys."""
     raw: dict[str, Any] = {
         "$id": "https://example.org/x.json",
-        "id": "legacy-id",
         "$anchor": "x",
         "$dynamicAnchor": "dx",
-        "$recursiveAnchor": True,
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$vocabulary": {},
         "type": "string",
@@ -59,7 +57,6 @@ def test_strip_ref_target_identity_removes_all_identity_keywords() -> None:
         pytest.param(
             {
                 "$defs": {"IgnoredDef": {"type": "string", "format": "date"}},
-                "definitions": {"IgnoredLegacyDef": {"type": "integer"}},
                 "default": {"format": "date", "$ref": "#/$defs/Ignored"},
                 "examples": [{"contentEncoding": "base64"}],
                 "const": {"format": "date"},
@@ -74,11 +71,6 @@ def test_strip_ref_target_identity_removes_all_identity_keywords() -> None:
                 "oneOf": [{"type": "boolean"}],
                 "prefixItems": [{"type": "number"}],
                 "items": {"type": "string"},
-                "dependencies": {
-                    "schema_dep": {"required": ["p1"]},
-                    "bool_dep": True,
-                    "list_dep": ["p1"],
-                },
                 "additionalProperties": False,
                 "not": {"type": "null"},
             },
@@ -91,17 +83,10 @@ def test_strip_ref_target_identity_removes_all_identity_keywords() -> None:
                 {"type": "boolean"},
                 {"type": "number"},
                 {"type": "string"},
-                {"required": ["p1"]},
-                True,
                 False,
                 {"type": "null"},
             ],
             id="schema-bearing-and-ignored-keywords",
-        ),
-        pytest.param(
-            {"items": [{"type": "string"}, False], "items_non_schema": 123},
-            [{"type": "string"}, False],
-            id="draft07-tuple-items",
         ),
         pytest.param(
             {"items": "invalid-non-schema"},

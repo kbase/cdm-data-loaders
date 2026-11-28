@@ -56,5 +56,22 @@
         "null"
       ]
     }
+  },
+  "x-xsv-config": {
+    "x-has-header": true,
+    "x-delimiter": "\t",
+    "x-comment-char": "#",
+    "x-headers": [
+      "id",
+      "count",
+      "rank32",
+      "score",
+      "price",
+      "active",
+      "created_date",
+      "updated_at",
+      "status",
+      "opt_note"
+    ]
   }
 }

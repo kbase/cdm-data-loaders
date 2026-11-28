@@ -13,7 +13,7 @@ from dlt.common.storages.fsspec_filesystem import FileItemDict
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, InstanceOf, StringConstraints, model_validator
 
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
-from cdm_data_loaders.validation.jsonschema.models import ValidatedSchema
+from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema, ValidatedSchema
 
 DEFAULT_PREPROCESSORS_ATTR: Final[str] = "FILE_PREPROCESSORS"
 
@@ -63,15 +63,17 @@ type FilePreprocessFn = Callable[[FileItemDict], FileItemDict | None]
 
 
 def _coerce_validated_schema(v: object) -> object:
-    """Wrap raw schema inputs so ``ValidatedSchema`` validates them.
+    """Wrap raw schema inputs so ``RefCheckedSchema`` validates metaschema and offline ``$ref``s.
 
-    :param v: raw schema input or ``ValidatedSchema`` instance
+    :param v: Raw schema input or ``ValidatedSchema`` instance.
     :type v: object
-    :return: ``v`` unchanged if ``ValidatedSchema``, else ``{"jsonschema": v}``
+    :return: ``RefCheckedSchema`` instance or ``{"jsonschema": v}`` mapping.
     :rtype: object
     """
-    if isinstance(v, ValidatedSchema):
+    if isinstance(v, RefCheckedSchema):
         return v
+    if isinstance(v, ValidatedSchema):
+        return RefCheckedSchema.from_validated(v)
     return {"jsonschema": v}
 
 
@@ -148,12 +150,12 @@ class ModelRegistry(RejectedFreezerMixin, BaseModel):
 
 
 class SchemaRegistry(RejectedFreezerMixin, BaseModel):
-    """A validated registry of validated entity schemas."""
+    """A validated registry of reference-checked entity schemas."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
     registry: Annotated[
-        dict[RegistryKey, Annotated[ValidatedSchema, BeforeValidator(_coerce_validated_schema)]],
+        dict[RegistryKey, Annotated[RefCheckedSchema, BeforeValidator(_coerce_validated_schema)]],
         Field(min_length=1),
     ]
 

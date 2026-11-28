@@ -1,0 +1,25 @@
+title: Non-Nullable `x-headers` Column Omitted from `required` and Missing from File Header
+schema: schema.json
+rules:
+  - R-XSV-NULLABILITY
+  - R-XSV-HEADER
+  - R-XSV-HEADER-DIVERGENCE
+  - R-XSV-REJECTED
+notes: |
+  - `label` (`"type": "string"`) is in `x-headers` and omitted from top-level `required`.
+  - `convert_xsv_schema_to_pyarrow` marks `label` `nullable=False` because `label` is in `x-headers` and its property schema does not permit `null`.
+  - `missing_label.csv` (`id` header without `label`) fails pre-`qsv` header staging before `qsv` or `align_and_cast_table` runs and routes `"Header mismatch: expected ['id', 'label'], got ['id']"` to `_rejected`.
+runs:
+  - id: missing_non_nullable_header
+    data: missing_label.csv
+    expected_json: expected_empty.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_EMPTY_TABLE
+    expected_rejected: expected_rejected.json
+    expected_report:
+      status: completed
+      ingested_files:
+        - missing_label.csv
+      pipeline_load_info_errs: null
+    params:
+      table_name: records

@@ -80,13 +80,6 @@ FIXED_SCALAR_SPEC: Final[frozendict[pa.DataType, tuple[NodeType, NodeHints, str]
     }
 )
 
-LEGACY_FIXED_SCALAR_SPEC: Final[frozendict[pa.DataType, tuple[NodeType, NodeHints]]] = frozendict(
-    {
-        **{dtype: (nt, nh) for dtype, (nt, nh, _) in FIXED_SCALAR_SPEC.items()},
-        pa.float64(): SPEC_FLOAT64,
-    }
-)
-
 
 def _format_path(path: tuple[str | int, ...]) -> str:
     """Render a structural path tuple as a dotted diagnostic string.
