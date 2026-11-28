@@ -2377,7 +2377,7 @@ def test_parse_qsv_version_pass_valid_banners(
         pytest.param("   \n  ", id="whitespace-only"),
         pytest.param("not-qsv 29.0.0", id="wrong-prefix"),
         pytest.param("qsv", id="missing-version"),
-        pytest.param("qsv 28.0", id="two-part-version"),
+        pytest.param("qsv 29.0", id="two-part-version"),
         pytest.param("qsv 29.0.0.1", id="four-part-version"),
         pytest.param("qsv v29.0.0", id="leading-v-prefix"),
     ],
@@ -2392,9 +2392,9 @@ def test_parse_qsv_version_fail_invalid_banners(banner: str) -> None:
     "stdout",
     [
         pytest.param("qsv 29.0.0-mimalloc-apply;fetch\n", id="exact-minimum-with-suffix"),
-        pytest.param("qsv 28.0.1\n", id="patch-bump"),
-        pytest.param("qsv 28.1.0\n", id="minor-bump"),
-        pytest.param("qsv 29.0.0-jemalloc-apply;fetch\n", id="major-bump"),
+        pytest.param("qsv 29.0.1\n", id="patch-bump"),
+        pytest.param("qsv 29.1.0\n", id="minor-bump"),
+        pytest.param("qsv 32.0.0-jemalloc-apply;fetch\n", id="major-bump"),
     ],
 )
 def test_qsv_check_pass_supported_versions(
@@ -2403,7 +2403,7 @@ def test_qsv_check_pass_supported_versions(
     stdout: str,
 ) -> None:
     """qsv_check accepts qsv versions greater than or equal to MIN_QSV_VERSION."""
-    assert MIN_QSV_VERSION == (28, 0, 0)
+    assert MIN_QSV_VERSION == (29, 0, 0)
     monkeypatch.setenv(QSV_BIN_ENV_VAR, FAKE_QSV_CMD)
     mock_qsv_run(returncode=0, stdout=stdout)
 
@@ -2466,7 +2466,7 @@ def test_resolve_qsv_cmd_skips_when_qsv_not_installed(monkeypatch: pytest.Monkey
     monkeypatch.setattr(shutil, "which", lambda _name: None)
     monkeypatch.delenv(QSV_BIN_ENV_VAR, raising=False)
 
-    with pytest.raises(pytest.skip.Exception, match=r"28\.0\.0.*QSV_BIN"):
+    with pytest.raises(pytest.skip.Exception, match=r"29\.0\.0.*QSV_BIN"):
         resolve_qsv_cmd()
 
 
