@@ -1,12 +1,13 @@
 """Model holding xsv parsing configuration."""
 
 from enum import StrEnum
-from typing import Any, Final
+from typing import Annotated, Any, Final
 
 from frozendict import frozendict
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from cdm_data_loaders.core.fields import CharStr, NonEmptyStr
+NonEmptyStr = Annotated[str, StringConstraints(min_length=1)]
+CharStr = Annotated[str, StringConstraints(min_length=1, max_length=1)]
 
 
 class QuoteStyle(StrEnum):

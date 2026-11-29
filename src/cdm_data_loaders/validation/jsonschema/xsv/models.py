@@ -15,9 +15,8 @@ from pydantic import (
     SkipValidation,
 )
 
-from cdm_data_loaders.core.buffer import make_rejected_row
-from cdm_data_loaders.core.fields import NonEmptyStr
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
+from cdm_data_loaders.validation.jsonschema.xsv_config import NonEmptyStr
 
 
 def build_qsv_env(comment_char: str | None) -> dict[str, str]:
@@ -94,7 +93,13 @@ class ErrorRecord(BaseModel):
         :return: Rejected row dictionary.
         :rtype: dict[str, str | int | None]
         """
-        return make_rejected_row(table_name, self.message, source_file=self.file)
+        return {
+            "table_name": table_name,
+            "source_file": self.file,
+            "line_no": None,
+            "raw_record": None,
+            "error_detail": self.message,
+        }
 
 
 class FileNames(BaseModel):

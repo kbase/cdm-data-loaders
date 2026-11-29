@@ -1,1 +1,1 @@
-"""Bundled KBase XSV JSON Schema metaschema and generation script."""
+"""Bundled KBase XSV JSON Schema metaschema."""

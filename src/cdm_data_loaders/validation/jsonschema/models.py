@@ -4,7 +4,7 @@ import json
 import logging
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Annotated, Any, Self
+from typing import Any, Self
 
 import jsonschema.exceptions
 from jsonschema import Draft202012Validator
@@ -13,7 +13,6 @@ from pydantic import (
     DirectoryPath,
     Field,
     PrivateAttr,
-    StringConstraints,
     ValidationInfo,
     computed_field,
     field_validator,
@@ -36,11 +35,9 @@ from cdm_data_loaders.validation.jsonschema.mixins import (
     ExternalRefsInlinedMixin,
     XsvStructureMixin,
 )
+from cdm_data_loaders.validation.jsonschema.xsv_config import CharStr, NonEmptyStr
 
 logger: logging.Logger = logging.getLogger(__name__)
-
-ModelNonEmptyStr = Annotated[str, StringConstraints(min_length=1)]
-ModelCharStr = Annotated[str, StringConstraints(min_length=1, max_length=1)]
 
 
 class ValidatedSchema(BaseModel):
@@ -298,8 +295,8 @@ def validate_xsv_jsonschema(schema_path: Path) -> ValidatedXsvSchema:
 def generate_header(
     validated_schema: ValidatedXsvSchema,
     target_dir: DirectoryPath,
-    header_file_name: ModelNonEmptyStr = "header.txt",
-    delimiter: ModelCharStr | None = None,
+    header_file_name: NonEmptyStr = "header.txt",
+    delimiter: CharStr | None = None,
 ) -> Path:
     r"""Write an XSV header file from ``validated_schema.headers`` inside ``target_dir``.
 
@@ -308,9 +305,9 @@ def generate_header(
     :param target_dir: Directory in which to save the header file.
     :type target_dir: DirectoryPath
     :param header_file_name: File name for the header file, defaults to ``'header.txt'``.
-    :type header_file_name: ModelNonEmptyStr
+    :type header_file_name: NonEmptyStr
     :param delimiter: Column delimiter; defaults to ``validated_schema.xsv_config.delimiter``.
-    :type delimiter: ModelCharStr | None
+    :type delimiter: CharStr | None
     :return: Path to the generated header file.
     :rtype: Path
     """

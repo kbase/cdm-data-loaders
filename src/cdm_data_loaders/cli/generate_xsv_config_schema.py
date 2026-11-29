@@ -11,7 +11,7 @@ from pydantic.json_schema import GenerateJsonSchema, JsonSchemaMode, JsonSchemaV
 from pydantic_core import core_schema
 from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 
-from cdm_data_loaders.cli.xsd_to_pyarrow import check_or_write_files
+from cdm_data_loaders.cli.xsd_to_pyarrow import REPO_ROOT, SCHEMAS_DIR, check_or_write_files
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
 from cdm_data_loaders.validation.jsonschema.dereference import dereference_schema
@@ -33,8 +33,7 @@ type CoreSchemaOrField = (
 
 PIPELINE_NAME: Final[str] = "generate_xsv_config_schema"
 CLI_SHORTCUTS: Final[dict[str, str]] = {"output": "o"}
-SCHEMA_PATH: Final[Path] = Path(__file__).resolve().parent / "0.1.0" / "schema.json"
-REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[4]
+SCHEMA_PATH: Final[Path] = SCHEMAS_DIR / "xsv_config" / "0.1.0" / "schema.json"
 META_SCHEMA_TITLE: Final[str] = "Draft 2020-12 meta-schema extension with x-xsv-config"
 META_SCHEMA_DESCRIPTION: Final[str] = (
     "Meta-schema with `x-xsv-config` object for capturing XSV file configuration for parsers."

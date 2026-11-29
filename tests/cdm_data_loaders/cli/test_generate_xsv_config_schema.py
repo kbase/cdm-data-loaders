@@ -1,4 +1,4 @@
-"""Unit and synchronization tests for ``cdm_data_loaders.schemas.xsv_config.generate_schema``."""
+"""Unit and synchronization tests for ``cdm_data_loaders.cli.generate_xsv_config_schema``."""
 
 import json
 import runpy
@@ -12,9 +12,8 @@ import pytest
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict
 
-import cdm_data_loaders.schemas.xsv_config.generate_schema as generate_schema_module
-from cdm_data_loaders.core.pipeline_catalog import resolve_pipeline
-from cdm_data_loaders.schemas.xsv_config.generate_schema import (
+import cdm_data_loaders.cli.generate_xsv_config_schema as generate_schema_module
+from cdm_data_loaders.cli.generate_xsv_config_schema import (
     SCHEMA_PATH,
     XsvConfigSchemaCliSettings,
     build_xsv_config_json_schema,
@@ -23,6 +22,7 @@ from cdm_data_loaders.schemas.xsv_config.generate_schema import (
     generate_xsv_config_schema,
     render_xsv_meta_schema,
 )
+from cdm_data_loaders.core.pipeline_catalog import resolve_pipeline
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     CUSTOM_META_SCHEMA_URI,
     DRAFT_2020_12_SCHEMA_URI,

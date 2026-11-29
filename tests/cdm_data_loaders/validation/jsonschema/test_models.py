@@ -249,7 +249,7 @@ def test_xsv_config_pass_defaults_and_frozen() -> None:
     assert cfg.delimiter == QSV_DEFAULTS["delimiter"] == ","
     assert cfg.comment_char == QSV_DEFAULTS["comment"] is None
     assert cfg.quote == QSV_DEFAULTS["quote"] == '"'
-    assert cfg.escape == QSV_DEFAULTS["escape"] is None
+    assert cfg.escape is QSV_DEFAULTS["escape"] is None
     assert cfg.quote_policy == QSV_DEFAULTS["quote_style"] == QuoteStyle.necessary
     assert cfg.null_regex is None
     assert cfg.null_cols is None
