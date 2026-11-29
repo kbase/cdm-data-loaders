@@ -15,7 +15,6 @@ from cdm_data_loaders.converters.core.ir import (
     SPEC_BINARY,
     SPEC_BOOL,
     SPEC_DATE,
-    SPEC_FLOAT64,
     SPEC_INT8,
     SPEC_INT16,
     SPEC_INT32,

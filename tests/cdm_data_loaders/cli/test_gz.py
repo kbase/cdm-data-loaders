@@ -5,8 +5,16 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from cdm_data_loaders.cli.gz import GzSettings, main
+from cdm_data_loaders.cli.gz import GzSettings, cli, run_gz
+from cdm_data_loaders.core.cli import CliRunner
 from tests.helpers.cli_assertions import assert_cli_field_roundtrips, assert_no_cli_clashes
+
+
+def test_cli_runner_wiring() -> None:
+    """Verify cli binds GzSettings to run_gz."""
+    assert isinstance(cli, CliRunner)
+    assert cli.settings_cls is GzSettings
+    assert cli.pipeline_fn is run_gz
 
 
 def test_gz_settings_pass_no_cli_clashes() -> None:
@@ -47,7 +55,7 @@ def test_cli_single_file(tmp_path: Path, source_flag: str) -> None:
     """Compress a single file passed via ``--source`` or ``-i``."""
     file_path = tmp_path / "single.txt"
     file_path.write_text("single file content", encoding="utf-8")
-    main([source_flag, str(file_path)])
+    cli.run([source_flag, str(file_path)])
     assert (file_path.with_suffix(file_path.suffix + ".gz")).exists()
 
 
@@ -64,30 +72,30 @@ def test_cli_directory_with_glob(tmp_path: Path, source_flag: str, glob_flag: st
     sub_dir.mkdir()
     for name in ("a.txt", "b.log"):
         (sub_dir / name).write_text(name, encoding="utf-8")
-    main([source_flag, str(sub_dir), glob_flag, "*.txt"])
+    cli.run([source_flag, str(sub_dir), glob_flag, "*.txt"])
     assert (sub_dir / "a.txt.gz").exists()
     assert not (sub_dir / "b.log.gz").exists()
 
 
-def test_main_directory_default_glob(tmp_path: Path) -> None:
+def test_cli_directory_default_glob(tmp_path: Path) -> None:
     """Compress all files in a directory using ``*`` when ``--file-glob`` is omitted."""
     sub_dir = tmp_path / "sub"
     sub_dir.mkdir()
     for name in ("a.txt", "b.log"):
         (sub_dir / name).write_text(name, encoding="utf-8")
-    main(["--source", str(sub_dir)])
+    cli.run(["--source", str(sub_dir)])
     assert (sub_dir / "a.txt.gz").exists()
     assert (sub_dir / "b.log.gz").exists()
 
 
-def test_cli_main_nonexistent_source(tmp_path: Path) -> None:
+def test_cli_nonexistent_source(tmp_path: Path) -> None:
     """Raise ``RuntimeError`` when ``--source`` points to a missing path."""
     missing = tmp_path / "doesnotexist"
     with pytest.raises(RuntimeError, match=f"Path {missing} does not exist"):
-        main(["--source", str(missing)])
+        cli.run(["--source", str(missing)])
 
 
-def test_cli_main_missing_source_arg() -> None:
+def test_cli_missing_source_arg() -> None:
     """Raise ``ValidationError`` when ``--source`` is omitted."""
     with pytest.raises(ValidationError):
-        main([])
+        cli.run([])

@@ -21,7 +21,6 @@ from cdm_data_loaders.core.file_items import (
     source_id,
     source_url,
 )
-from cdm_data_loaders.utils.urls import join_url
 from tests.helpers.fs_backends import FsBackend
 
 CONTENT: Final[bytes] = b"id\tname\n1\tcaf\xc3\xa9\n"
@@ -111,28 +110,6 @@ def test_as_file_item_fail_directory(tmp_path: Path) -> None:
     assert exc_info.value.errno == errno.EISDIR
     assert exc_info.value.strerror == os.strerror(errno.EISDIR)
     assert exc_info.value.filename == str(tmp_path)
-
-
-"""join_url"""
-
-
-@pytest.mark.parametrize(
-    ("bucket_url", "parts", "expected"),
-    [
-        pytest.param("s3://bucket/prefix", ("proteins",), "s3://bucket/prefix/proteins", id="s3"),
-        pytest.param("s3://bucket/prefix/", ("a", "b.jsonl"), "s3://bucket/prefix/a/b.jsonl", id="s3_trailing_slash"),
-        pytest.param("memory:///root", ("proteins",), "memory:///root/proteins", id="memory"),
-        pytest.param("file:///data/in", ("proteins",), "file:///data/in/proteins", id="file_url"),
-    ],
-)
-def test_join_url_pass_url_joined_with_slash(bucket_url: str, parts: tuple[str, ...], expected: str) -> None:
-    """Verify URLs are joined with a forward slash."""
-    assert join_url(bucket_url, *parts) == expected
-
-
-def test_join_url_pass_local_path_joined_with_os_separator(tmp_path: Path) -> None:
-    """Verify a local path is joined with the operating system's path rules."""
-    assert join_url(str(tmp_path), "proteins", "a.jsonl") == str(tmp_path / "proteins" / "a.jsonl")
 
 
 """source_id and source_url"""

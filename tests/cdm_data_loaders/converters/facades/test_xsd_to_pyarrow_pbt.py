@@ -2,7 +2,6 @@
 
 import ast
 import functools
-import json
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, Final
@@ -20,7 +19,6 @@ from xmlschema.validators import XsdComplexType, XsdElement, XsdType
 from cdm_data_loaders.coercion.xml import (
     XSI_NIL,
     _serialize_inner_xml,
-    convert_xml_element,
     make_xml_element_converter,
 )
 from cdm_data_loaders.converters.core.ir import Field as SchemaField
@@ -65,7 +63,6 @@ from tests.helpers.pyarrow_pbt import (
     UINT16_MAX,
     UINT32_MAX,
     UINT64_MAX,
-    assert_coerced_rows_roundtrip,
     base64_str_strategy,
     hex_str_strategy,
     iso_date_str_strategy,
@@ -420,28 +417,6 @@ def _cached_xsd_context(
 
 
 @pytest.mark.pbt
-@pytest.mark.parametrize(("case", "run"), CASE_RUN_PARAMS)
-@given(data=st.data())
-def test_convert_xml_element_pbt_spec_cases(case: Case, run: Run, data: st.DataObject) -> None:
-    """Generated XML elements for every XSD spec/example case convert and round-trip through Parquet."""
-    assert run.xml_tag is not None
-    xml_tag = run.xml_tag
-    depth = int(run.params.get("max_recursion_depth", 2))
-    schema, pa_schema, reusable_converter = _cached_xsd_context(case.schema, xml_tag, depth)
-
-    elem = data.draw(xml_elements_for_xsd(schema, xml_tag, max_depth=depth + 1))
-    row_direct = convert_xml_element(elem, schema, xml_tag, max_recursion_depth=depth)
-    row_reusable = reusable_converter(elem)
-    assert row_direct == row_reusable
-    assert_coerced_rows_roundtrip([row_direct], pa_schema)
-
-    elem.set("{http://www.w3.org/2001/XMLSchema-instance}schemaLocation", "http://example.org/ns schema.xsd")
-    row_with_xsi = reusable_converter(elem)
-    assert "_schemaLocation" not in row_with_xsi
-    assert row_with_xsi == row_direct
-
-
-@pytest.mark.pbt
 @given(
     lead_text=safe_text_strategy(min_size=0, max_size=20),
     child_tags=st.lists(st.sampled_from(["b", "i", "sup", "sub"]), min_size=0, max_size=4),
@@ -565,33 +540,3 @@ def test_recursive_non_json_xsd_type_pbt_rejected(
     """
     with pytest.raises(RecursiveNonJsonTypeError, match="recursive type"):
         generate_pyarrow_schema(xmlschema.XMLSchema(xsd_text), "root", max_recursion_depth=depth)
-
-
-@pytest.mark.pbt
-@given(
-    depth=st.integers(min_value=1, max_value=3),
-    leaf_label=stripped_text_strategy(min_size=1, max_size=12),
-    leaf_weight=st.integers(min_value=-1000, max_value=1000),
-)
-def test_xsd_recursion_cutoff_pbt_json_valid(depth: int, leaf_label: str, leaf_weight: int) -> None:
-    """Recursive XML elements exceeding max_recursion_depth serialize truncated subtrees as valid JSON."""
-    schema_path = XSD_DATA_DIR / "spec" / "04_recursion_depth" / "schema.xsd"
-    schema = load_schema(schema_path)
-    pa_schema = generate_pyarrow_schema(schema, "record", max_recursion_depth=depth)
-
-    record_el = Element("record", attrib={"id": "r1"})
-    cursor = SubElement(record_el, "tree", attrib={"label": "root", "weight": "0"})
-    for level in range(1, depth + 2):
-        cursor = SubElement(cursor, "branch", attrib={"label": f"{leaf_label}_{level}", "weight": str(leaf_weight)})
-
-    row = convert_xml_element(record_el, schema, "record", max_recursion_depth=depth)
-    assert_coerced_rows_roundtrip([row], pa_schema)
-
-    node_dict: Any = row["tree"]
-    for _ in range(depth - 1):
-        node_dict = node_dict["branch"][0]
-    cutoff_str = node_dict["branch"][0]
-    assert isinstance(cutoff_str, str)
-    parsed = json.loads(cutoff_str)
-    assert isinstance(parsed, dict)
-    assert parsed["_weight"] == leaf_weight

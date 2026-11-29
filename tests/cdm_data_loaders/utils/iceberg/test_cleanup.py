@@ -64,18 +64,18 @@ def test_iceberg_catalog_cleanup_pass_not_installed_at_import_time_and_idempoten
     fresh_cleanup = importlib.import_module("cdm_data_loaders.utils.iceberg.cleanup")
     importlib.import_module("cdm_data_loaders.pipelines.runner")
 
-    assert fresh_cleanup.is_iceberg_catalog_cleanup_installed() is False
+    assert fresh_cleanup._cleanup_state.installed is False  # noqa: SLF001
     for target, attr, orig_val in before_import:
         assert getattr(target, attr) is orig_val, f"{target}.{attr} was mutated at import time"
 
     fresh_cleanup.install_iceberg_catalog_cleanup()
-    assert fresh_cleanup.is_iceberg_catalog_cleanup_installed() is True
+    assert fresh_cleanup._cleanup_state.installed is True  # noqa: SLF001
     after_first_install = [(target, attr, getattr(target, attr)) for target, attr, _ in before_import]
     for (_, attr, orig_val), (_, _, patched_val) in zip(before_import, after_first_install, strict=True):
         assert patched_val is not orig_val, f"{attr} was not patched by install_iceberg_catalog_cleanup()"
 
     fresh_cleanup.install_iceberg_catalog_cleanup()
-    assert fresh_cleanup.is_iceberg_catalog_cleanup_installed() is True
+    assert fresh_cleanup._cleanup_state.installed is True  # noqa: SLF001
     for target, attr, patched_val in after_first_install:
         assert getattr(target, attr) is patched_val, f"{attr} was double-wrapped on second call"
 
@@ -94,7 +94,7 @@ def test_iceberg_catalog_cleanup_pass_installed_by_run_pipeline(
 
     fresh_cleanup = importlib.import_module("cdm_data_loaders.utils.iceberg.cleanup")
     fresh_core = importlib.import_module("cdm_data_loaders.pipelines.runner")
-    assert fresh_cleanup.is_iceberg_catalog_cleanup_installed() is False
+    assert fresh_cleanup._cleanup_state.installed is False  # noqa: SLF001
 
     load_info = fresh_core.run_pipeline(
         dlt_test_settings,
@@ -103,7 +103,7 @@ def test_iceberg_catalog_cleanup_pass_installed_by_run_pipeline(
     )
 
     assert load_info is not None
-    assert fresh_cleanup.is_iceberg_catalog_cleanup_installed() is True
+    assert fresh_cleanup._cleanup_state.installed is True  # noqa: SLF001
 
 
 def test_iceberg_catalog_cleanup_pass_no_sqlite_resource_warning_on_pipeline_run(

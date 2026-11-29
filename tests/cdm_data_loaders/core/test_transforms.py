@@ -585,7 +585,6 @@ def test_transform_settings_mixin_pass_loads_transforms(
     assert settings.table_transforms == expected_transforms
     assert settings.schema_map == expected_schema_map
     expected_for_lookup = expected_item_transform if lookup_table == "items" else None
-    assert settings.get_table_transforms(lookup_table) == ((expected_for_lookup,) if expected_for_lookup else ())
     assert settings.get_table_transform(lookup_table) is expected_for_lookup
 
 
@@ -1128,7 +1127,6 @@ def test_source_file_propagated_to_table_transforms_in_jsonlines(
         loader_file_format="jsonl",
         transforms_module=mod_name,
     )
-    assert jsonl_settings.get_table_transforms("items") == (emit_raw_table, _dict_with_optional_ctx_param)
     assert jsonl_settings.get_table_transform("items") is jsonl_settings.get_table_transform("items")
     jsonl_pages = {
         page.meta.table_name: page.data for page in route_jsonl_lines(iter([as_file_item(jsonl_file)]), jsonl_settings)

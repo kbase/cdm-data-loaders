@@ -36,11 +36,13 @@ dependencies = [
 [project.scripts]
 all_the_bacteria = "cdm_data_loaders.pipelines.all_the_bacteria.pipeline:cli"
 apply_polaris_schema_definitions = "cdm_data_loaders.cli.polaris_schema_definitions:cli"
+gz = "cdm_data_loaders.cli.gz:cli"
 generate_xsv_config_schema = "cdm_data_loaders.cli.generate_xsv_config_schema:cli"
 jsonlines_extract = "cdm_data_loaders.pipelines.jsonlines.extract:cli"
 jsonlines_jsonschema = "cdm_data_loaders.pipelines.jsonlines.jsonschema:cli"
 jsonlines_pydantic = "cdm_data_loaders.pipelines.jsonlines.pydantic:cli"
 ncbi_datasets = "cdm_data_loaders.pipelines.presets.ncbi_datasets:cli"
+ncbi_ftp_filter_updates = "cdm_data_loaders.cli.ncbi_ftp_filter_updates:cli"
 ncbi_ftp_promote = "cdm_data_loaders.cli.ncbi_ftp_promote:cli"
 ncbi_ftp_sync = "cdm_data_loaders.cli.ncbi_ftp_sync:cli"
 pubmed = "cdm_data_loaders.pipelines.presets.pubmed:cli"

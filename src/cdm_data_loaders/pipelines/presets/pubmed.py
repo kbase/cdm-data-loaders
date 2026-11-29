@@ -20,7 +20,6 @@ from cdm_data_loaders.pipelines.xmltopyarrow.settings import (
 from cdm_data_loaders.schemas.pubmed.schema import SCHEMAS as PUBMED_SCHEMAS
 
 PUBMED_PIPELINE_NAME: Final[str] = "pubmed"
-PUBMED_ROOT_TAG: Final[str] = "PubmedArticleSet"
 PUBMED_XSD_FILE: Final[Path] = SCHEMAS_DIR / "pubmed" / "pubmed.xsd"
 
 

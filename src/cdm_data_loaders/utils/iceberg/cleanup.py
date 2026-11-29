@@ -34,15 +34,6 @@ class _CleanupState:
 _cleanup_state: _CleanupState = _CleanupState()
 
 
-def is_iceberg_catalog_cleanup_installed() -> bool:
-    """Return whether the PyIceberg and dlt catalog cleanup hooks are currently installed.
-
-    :return: ``True`` if :func:`install_iceberg_catalog_cleanup` has executed, ``False`` otherwise
-    :rtype: bool
-    """
-    return _cleanup_state.installed
-
-
 def _wrap_catalog_finalizer[C: (SqlCatalog, RestCatalog)](
     catalog_cls: type[C],
     get_cleanup_fn: Callable[[C], Callable[[], object] | None],
@@ -90,7 +81,6 @@ def install_iceberg_catalog_cleanup() -> None:
     """
     if _cleanup_state.installed:
         return
-    _cleanup_state.installed = True
 
     orig_create_engine = pyiceberg_sql.create_engine
 
@@ -164,3 +154,5 @@ def install_iceberg_catalog_cleanup() -> None:
             orig_fs_exit(self, exc_type, exc_val, exc_tb)  # type: ignore[arg-type]
 
     FilesystemClient.__exit__ = _fs_client_exit  # type: ignore[method-assign]
+
+    _cleanup_state.installed = True

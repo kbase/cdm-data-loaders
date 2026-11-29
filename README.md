@@ -11,7 +11,6 @@ Data loaders, schema converters, and ingestion wranglers for the KBase Common Da
   - [Running import pipelines](#running-import-pipelines)
     - [Container Entrypoint Modes (`scripts/entrypoint.sh`)](#container-entrypoint-modes-scriptsentrypointsh)
     - [Quick-Start CLI Execution](#quick-start-cli-execution)
-  - [Running bbmap stats and checkm2 on genome or contigset files](#running-bbmap-stats-and-checkm2-on-genome-or-contigset-files)
 
 
 ## Documentation
@@ -130,40 +129,3 @@ uv run xsd_to_pyarrow \
   --xml-tag entry \
   --output ./uniprot_schema.py
 ```
-
-
-## Running bbmap stats and checkm2 on genome or contigset files
-
-[`scripts/ops/run_tools.sh`](scripts/ops/run_tools.sh) runs the stats script from [bbmap](https://sourceforge.net/projects/bbmap/) and [checkm2](https://github.com/chklovski/CheckM2) on genome FASTA (`fna`) files listed in a genome paths JSON file (parsed downstream by [`bbmap_stats.py`](src/cdm_data_loaders/parsers/bbmap_stats.py) and [`checkm2.py`](src/cdm_data_loaders/parsers/checkm2.py)):
-
-```json
-{
-    "FW305-3-2-15-C-TSA1.1": {
-        "fna": "tests/data/FW305-3-2-15-C-TSA1/FW305-3-2-15-C-TSA1_scaffolds.fna",
-        "gff": "tests/data/FW305-3-2-15-C-TSA1/FW305-3-2-15-C-TSA1_genes.gff",
-        "protein": "tests/data/FW305-3-2-15-C-TSA1/FW305-3-2-15-C-TSA1_genes.faa"
-    },
-    "FW305-C-112.1": {
-        "fna": "tests/data/FW305-C-112.1/FW305-C-112.1_scaffolds.fna",
-        "gff": "tests/data/FW305-C-112.1/FW305-C-112.1_genes.gff",
-        "protein": "tests/data/FW305-C-112.1/FW305-C-112.1_genes.faa"
-    }
-}
-```
-
-These tools can be installed using conda:
-
-```sh
-conda env create -f env.yml
-conda activate genome_loader_env
-# download the checkm2 database
-checkm2 database --download
-```
-
-Run the stats and checkm2 tools with the following command:
-
-```sh
-bash scripts/ops/run_tools.sh path/to/genome_paths_file.json output_dir
-```
-
-where `path/to/genome_paths_file.json` specifies the path to the genome paths file (format specified above) and `output_dir` is the directory for the results.

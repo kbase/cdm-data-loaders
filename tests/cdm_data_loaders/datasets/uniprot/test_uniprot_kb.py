@@ -18,10 +18,10 @@ from cdm_data_loaders.datasets.uniprot.uniprot_kb import (
     DESCRIPTION,
     ENTITY_ID,
     ENTRY_XML_TAG,
-    HTTPS_NS,
     NAME,
     NCBI_TAXON,
     UNIPROT_CDM_SCHEMA_MAP,
+    UNIPROT_NS,
     XREF,
     make_uniprot_cdm_transform,
     parse_cross_references,
@@ -44,7 +44,7 @@ CONVERT_ENTRY = make_xml_element_converter(UNIPROT_XSD, "entry")
 
 def entry_wrap(xml: str) -> str:
     """Wrap XML text in an `entry` element."""
-    return wrap_entry_xml(xml, HTTPS_NS)
+    return wrap_entry_xml(xml, UNIPROT_NS)
 
 
 @pytest.mark.parametrize(
@@ -943,7 +943,7 @@ FULL_ENTRY_XML = """
 
 def test_parse_uniprot_entry_full() -> None:
     """Test the happy path of parse_uniprot_entry with a complete entry."""
-    xml_str = f'<entry created="2000-05-30" modified="2020-01-01" version="3" dataset="Swiss-Prot" xmlns="{HTTPS_NS}">{FULL_ENTRY_XML}</entry>'
+    xml_str = f'<entry created="2000-05-30" modified="2020-01-01" version="3" dataset="Swiss-Prot" xmlns="{UNIPROT_NS}">{FULL_ENTRY_XML}</entry>'
     timestamp = dt.datetime.now(tz=dt.UTC)
     result = parse_uniprot_entry(
         CONVERT_ENTRY(fromstring(xml_str, parser=XMLParser(remove_blank_text=True))),
@@ -1011,7 +1011,7 @@ def test_parse_uniprot_entry_unexpected_error(monkeypatch: pytest.MonkeyPatch) -
     # then blows up inside parse_names, exercising the generic exception handler.
     monkeypatch.setattr(uniprot_kb_module, "parse_names", _boom)
 
-    xml_str = f'<entry dataset="Swiss-Prot" xmlns="{HTTPS_NS}"><accession>P12345</accession></entry>'
+    xml_str = f'<entry dataset="Swiss-Prot" xmlns="{UNIPROT_NS}"><accession>P12345</accession></entry>'
     entry_dict = CONVERT_ENTRY(fromstring(xml_str, parser=XMLParser(remove_blank_text=True)))
     result = parse_uniprot_entry(
         entry_dict,
