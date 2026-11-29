@@ -15,7 +15,7 @@ _s3_client: S3Client | None = None
 
 
 def _client_config() -> Config:
-    """Configuration for S3 client."""
+    """Set the configuration for an S3 client."""
     return Config(
         retries={"total_max_attempts": AWS_CLIENT_TOTAL_MAX_ATTEMPTS, "mode": AWS_CLIENT_RETRY_MODE},
         request_checksum_calculation="when_supported",

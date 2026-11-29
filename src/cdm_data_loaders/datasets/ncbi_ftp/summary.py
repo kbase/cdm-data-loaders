@@ -147,27 +147,6 @@ def parse_assembly_summary(source: str | Path | list[str]) -> dict[str, Assembly
     return assemblies
 
 
-def get_latest_assembly_paths(
-    assemblies: dict[str, AssemblyRecord],
-    ftp_host: str = FTP_HOST,
-) -> list[tuple[str, PurePosixPath]]:
-    """Extract FTP directory paths for all assemblies with ``latest`` status.
-
-    :param assemblies: parsed assembly records
-    :type assemblies: dict[str, AssemblyRecord]
-    :param ftp_host: FTP hostname for URL checks
-    :type ftp_host: str
-    :return: list of ``(accession, ftp_dir_path)`` pairs
-    :rtype: list[tuple[str, PurePosixPath]]
-    """
-    paths: list[tuple[str, PurePosixPath]] = []
-    for accession, rec in assemblies.items():
-        if rec.status != "latest":
-            continue
-        paths.append((accession, ftp_dir_from_url(rec.ftp_url, ftp_host)))
-    return paths
-
-
 def accession_prefix(accession: str) -> str:
     """Extract the first 3-digit prefix segment from an accession (for example, ``"000"``).
 

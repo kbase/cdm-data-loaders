@@ -533,30 +533,3 @@ def make_xml_level_converters(
         )
         for tag_name, target_elem in elements_at_level.items()
     }
-
-
-def convert_xml_element(
-    element: Element,
-    schema: xmlschema.XMLSchema,
-    xml_tag: str,
-    *,
-    max_recursion_depth: int = DEFAULT_MAX_RECURSION_DEPTH,
-) -> dict[str, Any]:
-    """Convert an lxml Element matching ``xml_tag`` into a typed dictionary according to the XSD.
-
-    :param element: XML element to convert.
-    :type element: Element
-    :param schema: Loaded XMLSchema instance.
-    :type schema: xmlschema.XMLSchema
-    :param xml_tag: Target XML element name (local name or Clark-notation ``{ns}local``).
-    :type xml_tag: str
-    :param max_recursion_depth: Maximum structural recursion depth before JSON serialization.
-    :type max_recursion_depth: int
-    :return: Sparse dictionary of coerced field values matching the generated PyArrow schema.
-    :rtype: dict[str, Any]
-    """
-    return make_xml_element_converter(
-        schema,
-        xml_tag,
-        max_recursion_depth=max_recursion_depth,
-    )(element)

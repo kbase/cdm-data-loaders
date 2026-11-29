@@ -30,10 +30,9 @@ from cdm_data_loaders.datasets.ncbi_ftp.summary import (
     download_assembly_summary,
     filter_by_prefix_range,
     ftp_dir_from_url,
-    get_latest_assembly_paths,
     parse_assembly_summary,
 )
-from tests.cdm_data_loaders.datasets.ncbi_ftp._helpers import ACC_PATH_215, ACC_PATH_405, SAMPLE_SUMMARY
+from tests.cdm_data_loaders.datasets.ncbi_ftp._helpers import ACC_PATH_215, SAMPLE_SUMMARY
 
 EXPECTED_TWO = 2
 
@@ -94,22 +93,6 @@ def test_parse_assembly_summary_input_types(source: str, tmp_path: Path) -> None
         f.write_text(SAMPLE_SUMMARY)
         arg = f if source == "file" else str(f)
     assert parse_assembly_summary(arg) == EXPECTED_ASSEMBLIES
-
-
-# get_latest_assembly_paths
-
-
-def test_get_latest_assembly_paths() -> None:
-    """Only 'latest' assemblies appear; paths are FTP directories with trailing slash."""
-    assert dict(get_latest_assembly_paths(parse_assembly_summary(SAMPLE_SUMMARY))) == {
-        "GCF_000001215.4": PurePosixPath("/") / "genomes" / "all" / ACC_PATH_215,
-        "GCF_000001405.40": PurePosixPath("/") / "genomes" / "all" / ACC_PATH_405,
-    }
-
-
-def test_get_latest_assembly_paths_empty() -> None:
-    """Empty input returns empty list."""
-    assert get_latest_assembly_paths(parse_assembly_summary("# empty\n")) == []
 
 
 # compute_diff

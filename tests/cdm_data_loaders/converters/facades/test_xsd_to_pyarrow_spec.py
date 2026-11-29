@@ -18,7 +18,7 @@ from frozendict import frozendict
 from lxml.etree import _Element, parse, tostring
 
 from cdm_data_loaders.cli.xsd_to_pyarrow import SchemaCodegenConfig, render_schema_module
-from cdm_data_loaders.coercion.xml import convert_xml_element, make_xml_element_converter
+from cdm_data_loaders.coercion.xml import make_xml_element_converter
 from cdm_data_loaders.converters.emitters.pyarrow_codegen.naming import to_upper_snake
 from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
     ERROR_BY_CODE,
@@ -32,7 +32,6 @@ from specs._loader.converter_spec import Case, ErrorCase, Run, load_cases, load_
 from tests.helpers.paths_and_constants import BASE_DIR
 from tests.helpers.pyarrow_spec import (
     assert_expected_table_valid,
-    assert_rows_and_table_match_expected,
     assert_schema_matches_expected,
     list_field,
     load_module,
@@ -169,22 +168,6 @@ def test_render_schema_module_pass_cases(case: Case, run: Run, tmp_path: Path) -
     struct_vars = [val for name, val in vars(mod).items() if name.endswith("_STRUCT")]
     assert len(struct_vars) >= 1
     assert all(isinstance(val, pa.StructType) for val in struct_vars)
-
-
-@pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
-def test_convert_xml_element_pass_cases(case: Case, run: Run) -> None:
-    """XML elements convert to the expected rows, build the expected table and round-trip through Parquet."""
-    schema = load_schema(case.schema)
-    depth = _max_recursion_depth(run)
-    xml_tag = _xml_tag(run)
-    pa_schema = generate_pyarrow_schema(schema, xml_tag, max_recursion_depth=depth)
-    rows = [
-        convert_xml_element(elem, schema, xml_tag, max_recursion_depth=depth)
-        for elem in _extract_matching_elements(run.data, xml_tag)
-    ]
-    assert_rows_and_table_match_expected(
-        rows, pa_schema, run.expected_json, run.expected_table, table_attr=run.table_attr
-    )
 
 
 @pytest.mark.parametrize(

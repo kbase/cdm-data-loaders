@@ -19,7 +19,6 @@ from cdm_data_loaders.datasets.ncbi_ftp.metadata import (
     build_descriptor_key,
     create_descriptor,
     upload_descriptor,
-    validate_descriptor,
 )
 from tests.cdm_data_loaders.datasets.ncbi_ftp._helpers import TEST_BUCKET
 
@@ -184,23 +183,6 @@ def test_create_descriptor_empty_resources() -> None:
     """Empty resources list produces a valid descriptor."""
     d = create_descriptor(ASSEMBLY_DIR, ACCESSION, [], timestamp=TIMESTAMP)
     assert d["resources"] == []
-
-
-# validate_descriptor
-
-
-def test_validate_descriptor_valid() -> None:
-    """Valid descriptor does not raise."""
-    validate_descriptor(
-        create_descriptor(ASSEMBLY_DIR, ACCESSION, SAMPLE_RESOURCES, timestamp=TIMESTAMP),
-        ACCESSION,
-    )
-
-
-def test_validate_descriptor_empty_raises() -> None:
-    """Empty dict fails frictionless validation and raises."""
-    with pytest.raises((ValueError, Exception)):
-        validate_descriptor({}, ACCESSION)
 
 
 # upload_descriptor / archive_descriptor

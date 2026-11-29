@@ -37,7 +37,6 @@ ASSEMBLY_PATH_REGEX: Final[re.Pattern[str]] = re.compile(
 )
 
 DEFAULT_STAGING_BUCKET: Final[PurePosixPath] = PurePosixPath("cts")
-DEFAULT_STAGING_KEY_PREFIX: Final[PurePosixPath] = PurePosixPath("staging")
 DEFAULT_DESTINATION_BUCKET: Final[PurePosixPath] = PurePosixPath("cdm-lake")
 DEFAULT_DESTINATION_PREFIX: Final[PurePosixPath] = PurePosixPath("tenant-general-warehouse/kbase/datasets/ncbi")
 DEFAULT_TRANSFER_MANIFEST_FILE: Final[PurePosixPath] = PurePosixPath("transfer_manifest.txt")

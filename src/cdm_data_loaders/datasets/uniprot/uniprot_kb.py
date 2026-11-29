@@ -7,7 +7,11 @@ from typing import Any, Final
 
 import pyarrow as pa
 
-from cdm_data_loaders.core.registry import ArrowSchemaRegistry, RecordTransformFn, TransformContext
+from cdm_data_loaders.core.registry import (
+    ArrowSchemaRegistry,
+    RecordTransformFn,
+    TransformContext,
+)
 from cdm_data_loaders.datasets.uniprot.common import (
     NCBI_TAXON_PREFIX,
     UNIPROT_CURIE_PREFIX,
@@ -29,10 +33,16 @@ NCBI_TAXON: Final[str] = NCBI_TAXON_PREFIX
 XREF: Final[str] = "xref"
 
 # XML namespace mapping for UniProt entries
-HTTPS_NS: Final[str] = "https://uniprot.org/uniprot"
-ENTRY_XML_TAG: Final[str] = f"{{{HTTPS_NS}}}entry"
+UNIPROT_NS: Final[str] = "https://uniprot.org/uniprot"
+ENTRY_XML_TAG: Final[str] = f"{{{UNIPROT_NS}}}entry"
 
-REF_DB_PRIORITY_ORDER: Final[tuple[str, ...]] = ("doi", "pmcid", "pmid", "pubmed", "agricola")
+REF_DB_PRIORITY_ORDER: Final[tuple[str, ...]] = (
+    "doi",
+    "pmcid",
+    "pmid",
+    "pubmed",
+    "agricola",
+)
 
 ENTITY_SCHEMA: Final[pa.Schema] = pa.schema(
     [
@@ -233,7 +243,14 @@ def _parse_typed_dbxref(
     db, label, id_type = db_info
     return [
         {DB: db, XREF: xref, DESCRIPTION: f"{label} {id_type} ID{description_suffix}"},
-        *[{DB: db, XREF: p["value"], DESCRIPTION: f"{label} {p['type']}{description_suffix}"} for p in prop_list],
+        *[
+            {
+                DB: db,
+                XREF: p["value"],
+                DESCRIPTION: f"{label} {p['type']}{description_suffix}",
+            }
+            for p in prop_list
+        ],
     ]
 
 
@@ -284,7 +301,11 @@ def parse_embl_dbxref(xref: str, prop_list: list[dict[str, str]], description_su
     return [
         {DB: "genbank", XREF: xref, DESCRIPTION: f"{description}{description_suffix}"},
         *[
-            {DB: "genbank", XREF: p["value"], DESCRIPTION: f"EMBL/GenBank {p['type']}{description_suffix}"}
+            {
+                DB: "genbank",
+                XREF: p["value"],
+                DESCRIPTION: f"EMBL/GenBank {p['type']}{description_suffix}",
+            }
             for p in prop_list
             if p["type"] not in ("molecule type", "status")
         ],
@@ -405,7 +426,10 @@ def parse_references(entry: Mapping[str, Any]) -> list[dict[str, str]]:
         all_ref_types = {c[DB] for c in citation_refs}
         unexpected_types = all_ref_types - set(REF_DB_PRIORITY_ORDER)
         if unexpected_types:
-            logger.warning("Unexpected dbxref types in publications: %s", ", ".join(sorted(unexpected_types)))
+            logger.warning(
+                "Unexpected dbxref types in publications: %s",
+                ", ".join(sorted(unexpected_types)),
+            )
 
         ref_found = False
         for ref_type in REF_DB_PRIORITY_ORDER:
@@ -465,7 +489,11 @@ def parse_uniprot_entry(
             "entity": [entity],
             "identifier": [
                 {ENTITY_ID: uniprot_id, **e}
-                for e in [*parse_identifiers(entry), *parse_cross_references(entry), *parse_organism(entry)]
+                for e in [
+                    *parse_identifiers(entry),
+                    *parse_cross_references(entry),
+                    *parse_organism(entry),
+                ]
             ],
             "name": [{ENTITY_ID: uniprot_id, **e} for e in parse_names(entry)],
             "protein": [{"protein_id": uniprot_id, **parse_protein_info(entry)}],

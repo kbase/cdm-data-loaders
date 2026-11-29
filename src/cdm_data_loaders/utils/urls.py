@@ -1,7 +1,5 @@
 """URL protocol inspection, path joining, and S3 bucket/key parsing helpers."""
 
-import posixpath
-from pathlib import Path
 from typing import Final
 
 from fsspec.core import split_protocol
@@ -30,23 +28,6 @@ def is_local_url(url: str) -> bool:
     :rtype: bool
     """
     return url_protocol(url) == FILE_PROTOCOL
-
-
-def join_url(bucket_url: str, *parts: str) -> str:
-    """Join path segments onto a URL or local filesystem path.
-
-    URLs containing ``://`` join with ``/``; local paths join with the OS path separator.
-
-    :param bucket_url: base URL or local directory path
-    :type bucket_url: str
-    :param parts: path segments to append
-    :type parts: str
-    :return: joined URL or local path string
-    :rtype: str
-    """
-    if "://" in bucket_url:
-        return posixpath.join(bucket_url, *parts)
-    return str(Path(bucket_url, *parts))
 
 
 def split_s3_path(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[str, str | None]:

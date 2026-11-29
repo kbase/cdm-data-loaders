@@ -459,35 +459,6 @@ def write_gzip_jsonl_file(
     return _write
 
 
-@pytest.fixture(scope="session")
-def json_test_strings() -> dict[str, str]:
-    """Return a corpus of valid and malformed JSON test strings.
-
-    :return: Mapping from label to raw JSON text.
-    :rtype: dict[str, str]
-    """
-    return {
-        "null": "null",
-        "empty": "",
-        "empty_str": '""',
-        "str": "some random string",
-        "quoted_str": '"some random string"',
-        "ws": "\n\n\t\n\t   ",
-        "quoted_ws": '"\n\n\t\n\t   "',
-        "empty_object": "{}",
-        "empty_array": "[]",
-        "null_key": '{"key": {null: "value"}}',
-        "empty_key": '{"key": {"": "value"}}',
-        "unclosed_str": '{"key": "value}',
-        "array_null": "[null]",
-        "array_mixed": '[null, "", 0, 1, 1.2345, "string", ["that", "this"], {"this": "that"}]',
-        "array_of_str": '["this", "that", "the", "other"]',
-        "array_of_arrays": '[[1,2,3],["this","that"],["what?"]]',
-        "array_of_objects": '[{"key": "value"}]',
-        "object": '{"key": "value"}',
-    }
-
-
 @pytest.fixture(autouse=True)
 def _isolated_dlt_config(request: pytest.FixtureRequest) -> Generator[None]:
     """Isolate every test's dlt config and secrets provider chain, seeded with standard test destinations.

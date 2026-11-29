@@ -2,11 +2,11 @@
 
 import ast
 import json
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 import pytest
 
-from cdm_data_loaders.datasets.ncbi_ftp.constants import DEFAULT_STAGING_KEY_PREFIX, FTP_HOST
+from cdm_data_loaders.datasets.ncbi_ftp.constants import FTP_HOST
 from cdm_data_loaders.datasets.ncbi_ftp.download import download_and_stage
 from cdm_data_loaders.datasets.ncbi_ftp.manifest import write_updated_manifest
 from cdm_data_loaders.datasets.ncbi_ftp.summary import (
@@ -63,4 +63,3 @@ def test_manifest_notebook_imports() -> None:
 def test_download_notebook_imports() -> None:
     """All download notebook imports resolve without error."""
     assert callable(download_and_stage)
-    assert isinstance(DEFAULT_STAGING_KEY_PREFIX, PurePosixPath)

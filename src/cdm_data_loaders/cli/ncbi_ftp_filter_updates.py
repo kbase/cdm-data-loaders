@@ -25,7 +25,7 @@ from cdm_data_loaders.datasets.ncbi_ftp.updates import (
 
 logger: Logger = getLogger(__name__)
 
-PIPELINE_NAME: Final[str] = "filter_ncbi_updates"
+PIPELINE_NAME: Final[str] = "ncbi_ftp_filter_updates"
 
 
 class FilterNcbiUpdatesSettings(LoggerSettings):
