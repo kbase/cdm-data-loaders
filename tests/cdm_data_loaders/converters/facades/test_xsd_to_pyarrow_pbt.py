@@ -48,7 +48,7 @@ from cdm_data_loaders.validation.xsd.traversal import (
     require_complex_type,
     resolve_target_element,
 )
-from specs._loader.converter_spec import Case, Run, load_cases
+from specs._loader.converter_spec import Case, load_cases
 from tests.helpers.paths_and_constants import BASE_DIR
 from tests.helpers.pyarrow_pbt import (
     INT8_MAX,

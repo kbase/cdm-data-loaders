@@ -1,7 +1,5 @@
 """URL protocol inspection, path joining, and S3 bucket/key parsing helpers."""
 
-import posixpath
-from pathlib import Path
 from typing import Final
 
 from fsspec.core import split_protocol

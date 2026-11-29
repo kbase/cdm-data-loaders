@@ -1,9 +1,8 @@
 """Unit tests for XML-to-Arrow record coercion helpers."""
 
-import datetime as dt
 import functools
 from pathlib import Path
-from typing import Any, Final
+from typing import Final
 
 import pyarrow as pa
 import pytest

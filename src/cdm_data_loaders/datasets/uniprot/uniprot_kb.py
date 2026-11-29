@@ -115,11 +115,7 @@ def _extract_accessions(entry: Mapping[str, Any]) -> list[str]:
     :return: list of stripped accession strings
     :rtype: list[str]
     """
-    return [
-        acc.strip()
-        for acc in entry.get("accession") or []
-        if isinstance(acc, str) and acc.strip()
-    ]
+    return [acc.strip() for acc in entry.get("accession") or [] if isinstance(acc, str) and acc.strip()]
 
 
 def parse_identifiers(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -130,10 +126,7 @@ def parse_identifiers(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
     :return: list of identifiers in ``db`` / ``xref`` / ``description`` format
     :rtype: list[dict[str, Any]]
     """
-    return [
-        {DB: "UniProt", XREF: acc, DESCRIPTION: "UniProt accession"}
-        for acc in _extract_accessions(entry)
-    ]
+    return [{DB: "UniProt", XREF: acc, DESCRIPTION: "UniProt accession"} for acc in _extract_accessions(entry)]
 
 
 def parse_names(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -198,11 +191,7 @@ def parse_cross_references(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
         xref: str | None = dbxref.get("_id")
         if not db or not xref:
             continue
-        molecules = [
-            mol_id
-            for mol in iter_mappings(dbxref.get("molecule"))
-            if (mol_id := mol.get("_id"))
-        ]
+        molecules = [mol_id for mol in iter_mappings(dbxref.get("molecule")) if (mol_id := mol.get("_id"))]
         if len(molecules) > 1:
             if not entry_acc:
                 accessions = _extract_accessions(entry)
@@ -217,9 +206,7 @@ def parse_cross_references(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
         ]
 
         if prop_list and db in prop_list_dispatch_hash:
-            refs.extend(
-                prop_list_dispatch_hash[db](xref, prop_list, description_suffix)
-            )
+            refs.extend(prop_list_dispatch_hash[db](xref, prop_list, description_suffix))
             continue
 
         if db == "GO":
@@ -227,9 +214,7 @@ def parse_cross_references(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
             continue
 
         if description_suffix:
-            refs.append(
-                {DB: db, XREF: xref, DESCRIPTION: f"{db} ID{description_suffix}"}
-            )
+            refs.append({DB: db, XREF: xref, DESCRIPTION: f"{db} ID{description_suffix}"})
             continue
 
         refs.append({DB: db, XREF: xref})
@@ -269,9 +254,7 @@ def _parse_typed_dbxref(
     ]
 
 
-def parse_ensembl_dbxref(
-    xref: str, prop_list: list[dict[str, str]], description_suffix: str
-) -> list[dict[str, str]]:
+def parse_ensembl_dbxref(xref: str, prop_list: list[dict[str, str]], description_suffix: str) -> list[dict[str, str]]:
     """Parse an Ensembl dbxref.
 
     :param xref: primary Ensembl cross-reference
@@ -283,14 +266,10 @@ def parse_ensembl_dbxref(
     :return: list of parsed Ensembl cross-reference dicts
     :rtype: list[dict[str, str]]
     """
-    return _parse_typed_dbxref(
-        ("ensembl", "Ensembl", ensembl_type(xref)), xref, prop_list, description_suffix
-    )
+    return _parse_typed_dbxref(("ensembl", "Ensembl", ensembl_type(xref)), xref, prop_list, description_suffix)
 
 
-def parse_refseq_dbxref(
-    xref: str, prop_list: list[dict[str, str]], description_suffix: str
-) -> list[dict[str, str]]:
+def parse_refseq_dbxref(xref: str, prop_list: list[dict[str, str]], description_suffix: str) -> list[dict[str, str]]:
     """Parse a RefSeq dbxref.
 
     :param xref: primary RefSeq cross-reference
@@ -302,14 +281,10 @@ def parse_refseq_dbxref(
     :return: list of parsed RefSeq cross-reference dicts
     :rtype: list[dict[str, str]]
     """
-    return _parse_typed_dbxref(
-        ("refseq", "RefSeq", "protein sequence"), xref, prop_list, description_suffix
-    )
+    return _parse_typed_dbxref(("refseq", "RefSeq", "protein sequence"), xref, prop_list, description_suffix)
 
 
-def parse_embl_dbxref(
-    xref: str, prop_list: list[dict[str, str]], description_suffix: str
-) -> list[dict[str, str]]:
+def parse_embl_dbxref(xref: str, prop_list: list[dict[str, str]], description_suffix: str) -> list[dict[str, str]]:
     """Parse an EMBL / GenBank dbxref.
 
     :param xref: primary EMBL cross-reference
@@ -322,9 +297,7 @@ def parse_embl_dbxref(
     :rtype: list[dict[str, str]]
     """
     mol_types = [p["value"] for p in prop_list if p["type"] == "molecule type"]
-    description = (
-        f"EMBL/GenBank {mol_types[0]} ID" if len(mol_types) == 1 else "EMBL/GenBank ID"
-    )
+    description = f"EMBL/GenBank {mol_types[0]} ID" if len(mol_types) == 1 else "EMBL/GenBank ID"
     return [
         {DB: "genbank", XREF: xref, DESCRIPTION: f"{description}{description_suffix}"},
         *[
@@ -339,9 +312,7 @@ def parse_embl_dbxref(
     ]
 
 
-def parse_mane_dbxref(
-    xref: str, prop_list: list[dict[str, str]], description_suffix: str
-) -> list[dict[str, str]]:
+def parse_mane_dbxref(xref: str, prop_list: list[dict[str, str]], description_suffix: str) -> list[dict[str, str]]:
     """Parse a MANE-Select dbxref.
 
     :param xref: primary MANE-Select cross-reference
@@ -391,10 +362,7 @@ def parse_protein_info(entry: Mapping[str, Any]) -> dict[str, Any]:
     """
     protein: dict[str, Any] = {}
     protein_existence = entry.get("proteinExistence")
-    if (
-        isinstance(protein_existence, Mapping)
-        and protein_existence.get("_type") is not None
-    ):
+    if isinstance(protein_existence, Mapping) and protein_existence.get("_type") is not None:
         protein["evidence_for_existence"] = protein_existence.get("_type")
 
     seq_elem = entry.get("sequence")
@@ -422,9 +390,7 @@ def parse_organism(entry: Mapping[str, Any]) -> list[dict[str, str]]:
     organism = entry.get("organism")
     if isinstance(organism, Mapping):
         for taxon_ref in iter_mappings(organism.get("dbReference")):
-            if taxon_ref.get("_type") == "NCBI Taxonomy" and (
-                taxon_id := taxon_ref.get("_id")
-            ):
+            if taxon_ref.get("_type") == "NCBI Taxonomy" and (taxon_id := taxon_ref.get("_id")):
                 return [
                     {
                         DB: NCBI_TAXON,
@@ -474,9 +440,7 @@ def parse_references(entry: Mapping[str, Any]) -> list[dict[str, str]]:
                 break
 
         if not ref_found:
-            logger.warning(
-                "Could not find priority ref type for reference: %s", reference
-            )
+            logger.warning("Could not find priority ref type for reference: %s", reference)
 
     return [{"publication_id": pub} for pub in publications]
 
@@ -514,9 +478,7 @@ def parse_uniprot_entry(
             "data_source_entity_id": first_acc,
             "data_source_created": format_date(entry.get("_created")),
             "data_source_modified": format_date(entry.get("_modified")),
-            "data_source_entity_version": str(raw_version)
-            if raw_version is not None
-            else None,
+            "data_source_entity_version": str(raw_version) if raw_version is not None else None,
             "data_source_id": None,
             "created": None,
             "data_source": f"UniProt/{entry.get('_dataset')}",
@@ -535,9 +497,7 @@ def parse_uniprot_entry(
             ],
             "name": [{ENTITY_ID: uniprot_id, **e} for e in parse_names(entry)],
             "protein": [{"protein_id": uniprot_id, **parse_protein_info(entry)}],
-            "entity_x_publication": [
-                {ENTITY_ID: uniprot_id, **e} for e in parse_references(entry)
-            ],
+            "entity_x_publication": [{ENTITY_ID: uniprot_id, **e} for e in parse_references(entry)],
         }
 
     return run_cdm_entry_parser(

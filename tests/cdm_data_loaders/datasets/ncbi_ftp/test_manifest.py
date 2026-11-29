@@ -32,7 +32,7 @@ from cdm_data_loaders.datasets.ncbi_ftp.summary import (
     ftp_dir_from_url,
     parse_assembly_summary,
 )
-from tests.cdm_data_loaders.datasets.ncbi_ftp._helpers import ACC_PATH_215, ACC_PATH_405, SAMPLE_SUMMARY
+from tests.cdm_data_loaders.datasets.ncbi_ftp._helpers import ACC_PATH_215, SAMPLE_SUMMARY
 
 EXPECTED_TWO = 2
 

@@ -886,7 +886,8 @@ def test_run_qsv_null_replacement_mocked_qsv_fail_records_both_qsv_and_copy_erro
     result = run_qsv_null_replacement(args, input_file_name)
 
     assert result is None
-    assert len(args.errors) == 2
+    n_expected_errors = 2
+    assert len(args.errors) == n_expected_errors
 
     qsv_error, copy_error = args.errors
     assert qsv_error.file == args.file_name
@@ -1319,7 +1320,8 @@ def test_run_qsv_validate_mocked_qsv_fail_returns_none_when_no_output_files_prod
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
     input_file_name = write_validator_input_file(args, write_working_file, VALID_ROWS, HEADER_SUFFIX)
-    mock_qsv_run(returncode=2, stderr="bad schema")
+    expected_returncode = 2
+    mock_qsv_run(returncode=expected_returncode, stderr="bad schema")
 
     output_dir_before = snapshot_dir(args.qsv_output_dir_path)
     result = run_qsv_validate(args, input_file_name, first_pass=True)
@@ -1328,7 +1330,7 @@ def test_run_qsv_validate_mocked_qsv_fail_returns_none_when_no_output_files_prod
     assert snapshot_dir(args.qsv_output_dir_path) == output_dir_before
     assert len(args.errors) == 1
     error = args.errors[0]
-    assert error.returncode == 2
+    assert error.returncode == expected_returncode
     assert error.message == "bad schema"
 
 

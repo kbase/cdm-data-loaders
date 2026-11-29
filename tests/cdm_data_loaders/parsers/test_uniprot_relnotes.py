@@ -1,6 +1,6 @@
 """Tests for the UniProt relnotes (release notes) parser."""
 
-import datetime
+import datetime as dt
 from pathlib import Path
 
 import pytest
@@ -15,7 +15,7 @@ def test_parse_relnotes(test_data_dir: Path) -> None:
     parsed = parse_relnotes(relnotes_path)
     assert parsed == {
         "version": "2025_03",
-        "date_published": datetime.datetime(2025, 6, 18, 0, 0, 0, tzinfo=datetime.UTC),
+        "date_published": dt.datetime(2025, 6, 18, 0, 0, 0, tzinfo=dt.UTC),
         "UniProtKB/Swiss-Prot": "573,661",
         "UniProtKB/TrEMBL": "253,061,697",
         "UniProtKB": "253,635,358",
