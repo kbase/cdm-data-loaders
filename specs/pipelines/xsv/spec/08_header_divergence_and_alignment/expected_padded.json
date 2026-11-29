@@ -1,0 +1,12 @@
+[
+  {
+    "id": "rec-1",
+    "score": 10,
+    "bonus": 5
+  },
+  {
+    "id": "rec-2",
+    "score": 20,
+    "bonus": null
+  }
+]

@@ -36,6 +36,7 @@ dependencies = [
 [project.scripts]
 all_the_bacteria = "cdm_data_loaders.pipelines.all_the_bacteria.pipeline:cli"
 apply_polaris_schema_definitions = "cdm_data_loaders.cli.polaris_schema_definitions:cli"
+generate_xsv_config_schema = "cdm_data_loaders.cli.generate_xsv_config_schema:cli"
 jsonlines_extract = "cdm_data_loaders.pipelines.jsonlines.extract:cli"
 jsonlines_jsonschema = "cdm_data_loaders.pipelines.jsonlines.jsonschema:cli"
 jsonlines_pydantic = "cdm_data_loaders.pipelines.jsonlines.pydantic:cli"
@@ -247,9 +248,9 @@ log_cli_level = "WARNING"
 log_level = "INFO"
 addopts = ["-v"]
 markers = [
-    "requires_spark: must be run in an environment where spark is available",
     "s3: tests that mock s3 interactions",
     "slow_test: does what it says on the tin",
+    "requires_spark: must be run in an environment where spark is available",
     "requires_ceph: end-to-end tests requiring a running CEPH instance and network access",
     "external_request: tests that make real network requests to external services (e.g. NCBI FTP)",
     "docker: tests that build and run the pipeline inside a Docker container",

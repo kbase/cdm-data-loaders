@@ -4,22 +4,19 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
-from typing import Any, Final
+from typing import Annotated, Any, Final
 
 from frozendict import frozendict
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
-
-from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.converters.core.ir_values import Value, freeze_mapping, mutable_value
-from cdm_data_loaders.validation.jsonschema.metaschema import get_xsv_config_schema
-from typing import Annotated
 from pydantic import AfterValidator, ConfigDict, InstanceOf, WithJsonSchema
 from pydantic.dataclasses import dataclass as pydantic_dataclass
+
 from cdm_data_loaders.converters.core.errors import ConversionError, unwrap_conversion_errors
+from cdm_data_loaders.converters.core.ir_values import Value, freeze_mapping, mutable_value
+from cdm_data_loaders.validation.jsonschema.models import ValidatedSubschema, get_xsv_config_subschema
 
-
-type ExtensionSchemaLoader = Callable[[], Mapping[str, object] | bool]
+type ExtensionSchemaLoader = Callable[[], ValidatedSubschema | Mapping[str, object] | bool]
 
 
 class ExtensionError(ConversionError):
@@ -41,15 +38,18 @@ def _validation_value(value: Value) -> object:
 
 
 def _freeze_and_validate_extension_schema(raw_schema: object) -> Mapping[str, Value] | bool:
-    """Validate and deep-freeze an extension JSON Schema mapping or boolean.
+    """Validate and deep-freeze an extension JSON Schema mapping, boolean, or ``ValidatedSubschema``.
 
-    :param raw_schema: candidate JSON Schema mapping or boolean
+    :param raw_schema: Candidate JSON Schema mapping, boolean, or ``ValidatedSubschema``.
     :type raw_schema: object
-    :return: deep-frozen schema mapping or boolean
+    :return: Deep-frozen schema mapping or boolean.
     :rtype: Mapping[str, Value] | bool
-    :raises ExtensionError: if ``raw_schema`` is not a mapping or boolean
-    :raises jsonschema.exceptions.SchemaError: if ``raw_schema`` is not a valid Draft 2020-12 schema
+    :raises ExtensionError: If ``raw_schema`` is not a mapping, boolean, or ``ValidatedSubschema``.
+    :raises jsonschema.exceptions.SchemaError: If ``raw_schema`` is not a valid Draft 2020-12 schema.
     """
+    if isinstance(raw_schema, ValidatedSubschema):
+        inner = raw_schema.jsonschema
+        return inner if isinstance(inner, bool) else freeze_mapping(inner)
     if isinstance(raw_schema, bool):
         owned: Mapping[str, Value] | bool = raw_schema
     elif isinstance(raw_schema, Mapping):
@@ -57,7 +57,7 @@ def _freeze_and_validate_extension_schema(raw_schema: object) -> Mapping[str, Va
     else:
         msg = "Extension validation schemas must be mappings or booleans"
         raise ExtensionError(msg)
-    Draft202012Validator.check_schema(mutable_value(owned))
+    ValidatedSubschema(jsonschema=mutable_value(owned))
     return owned
 
 
@@ -72,7 +72,7 @@ class ExtensionSpec:
     def __init__(
         self,
         namespace: str,
-        schema: Mapping[str, object] | bool | ExtensionSchemaLoader,  # noqa: FBT001
+        schema: ValidatedSubschema | Mapping[str, object] | bool | ExtensionSchemaLoader,  # noqa: FBT001
     ) -> None:
         """Validate the namespace and eagerly or lazily own a valid Draft 2020-12 schema.
 
@@ -284,7 +284,7 @@ DEFAULT_EXTENSIONS: Final[ExtensionRegistry] = ExtensionRegistry(
         ExtensionSpec("x-dlt", _object_schema(DLT_PROPERTIES)),
         ExtensionSpec("x-iceberg", _object_schema(ICEBERG_PROPERTIES)),
         ExtensionSpec("x-pyarrow", _object_schema(PYARROW_PROPERTIES)),
-        ExtensionSpec("x-xsv-config", get_xsv_config_schema),
+        ExtensionSpec("x-xsv-config", get_xsv_config_subschema),
         ExtensionSpec("x-file-glob", {"type": "string"}),
         ExtensionSpec("x-delimiter", {"type": "string", "minLength": 1, "maxLength": 1}),
         ExtensionSpec("x-dlt-prefix", {"type": "string"}),

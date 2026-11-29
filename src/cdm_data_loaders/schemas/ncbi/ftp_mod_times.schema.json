@@ -21,10 +21,15 @@
         "assembly_dir",
         "modification_date"
     ],
+    "additionalProperties": false,
     "title": "JSON Schema for the ftp_mod_times file from NCBI Genomes.",
     "type": "object",
     "x-xsv-config": {
         "x-has-header": false,
-        "x-delimiter": "\t"
+        "x-delimiter": "\t",
+        "x-headers": [
+            "assembly_dir",
+            "modification_date"
+        ]
     }
 }

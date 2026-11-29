@@ -4,6 +4,10 @@
   "required": [],
   "properties": {
     "id": {"type": "string"}
+  },
+  "x-xsv-config": {
+    "x-has-header": true,
+    "x-headers": []
   }
 }
 

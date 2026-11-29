@@ -1,0 +1,9 @@
+[
+  {
+    "table_name": "spec_table",
+    "source_file": "embedded_header.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "1 out of 3 records invalid."
+  }
+]

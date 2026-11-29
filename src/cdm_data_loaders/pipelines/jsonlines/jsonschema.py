@@ -27,20 +27,18 @@ from cdm_data_loaders.pipelines.jsonlines.settings import (
     JsonlJsonschemaIngestSettings,
 )
 from cdm_data_loaders.readers.jsonl import ParseErrorResolver
-from cdm_data_loaders.validation.jsonschema.metaschema import resolve_jsonschema_validator
-from cdm_data_loaders.validation.jsonschema.models import ValidatedSchema
+from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema
 
 
-def _make_resolve_error(schema: ValidatedSchema) -> ParseErrorResolver:
+def _make_resolve_error(schema: RefCheckedSchema) -> ParseErrorResolver:
     """Build the per-record JSON Schema validation closure.
 
-    :param schema: validated JSON Schema wrapper
-    :type schema: ValidatedSchema
-    :return: error-resolver callable returning ``None`` or a JSON error string
+    :param schema: Validated, reference-checked JSON Schema wrapper.
+    :type schema: RefCheckedSchema
+    :return: Error-resolver callable returning ``None`` or a JSON error string.
     :rtype: ParseErrorResolver
     """
-    raw_schema = schema.jsonschema
-    validator = resolve_jsonschema_validator(raw_schema)(raw_schema, format_checker=FormatChecker())
+    validator = schema.build_validator(format_checker=FormatChecker())
 
     def _validate(record: dict[str, Any]) -> str | None:
         errors = sorted(validator.iter_errors(record), key=str)
@@ -53,18 +51,18 @@ def _make_resolve_error(schema: ValidatedSchema) -> ParseErrorResolver:
 
 def build_entity_resource(
     table_name: str,
-    schema: ValidatedSchema,
+    schema: RefCheckedSchema,
     settings: JsonlJsonschemaIngestSettings,
 ) -> DltResource:
     """Read plain or gzip JSONL files for one entity and route validated pages.
 
-    :param table_name: table name
+    :param table_name: Table name.
     :type table_name: str
-    :param schema: validated JSON Schema for the table
-    :type schema: ValidatedSchema
-    :param settings: pipeline configuration
+    :param schema: Validated, reference-checked JSON Schema for the table.
+    :type schema: RefCheckedSchema
+    :param settings: Pipeline configuration.
     :type settings: JsonlJsonschemaIngestSettings
-    :return: resource yielding validated and rejected records for this entity
+    :return: Resource yielding validated and rejected records for this entity.
     :rtype: DltResource
     """
     return build_shared_entity_resource(

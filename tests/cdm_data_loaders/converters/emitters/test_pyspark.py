@@ -42,28 +42,31 @@ from cdm_data_loaders.validation.jsonschema.keywords import (
     REF_AND_IDENTITY_KEYWORDS,
     STRUCTURAL_OR_COMPOSITIONAL_KEYWORDS,
 )
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 
 
 def _document(schema: dict[str, Any] | bool) -> SchemaDocument:
     """Wrap a fragment in an object-compatible JSON document."""
-    return JsonSchemaReader().read({"$schema": DIALECT, "properties": {"value": schema}})
+    return JsonSchemaReader().read(DereferencedSchema(jsonschema={"$schema": DIALECT, "properties": {"value": schema}}))
 
 
 def test_emit_pass_json_round_trip() -> None:
     """Serialized emitted schemas deserialize through PySpark's native parser."""
     document = JsonSchemaReader().read(
-        {
-            "$schema": DIALECT,
-            "type": "object",
-            "properties": {
-                "id": {"type": "integer"},
-                "tags": {"type": "array", "items": {"type": "string"}},
-                "metadata": {"type": "object", "additionalProperties": {"type": "string"}},
-            },
-            "required": ["id"],
-        }
+        DereferencedSchema(
+            jsonschema={
+                "$schema": DIALECT,
+                "type": "object",
+                "properties": {
+                    "id": {"type": "integer"},
+                    "tags": {"type": "array", "items": {"type": "string"}},
+                    "metadata": {"type": "object", "additionalProperties": {"type": "string"}},
+                },
+                "required": ["id"],
+            }
+        )
     )
     emitted = PySparkEmitter().emit(document)
 
@@ -79,7 +82,10 @@ def test_emit_pass_fixed_golden(case_id: str) -> None:
     cases = json.loads(path.read_text(encoding="utf-8"))
     case = next(case for case in cases if case["id"] == case_id)
     emitter = PySparkEmitter.model_validate(case["options"])
-    assert emitter.emit(JsonSchemaReader().read(case["input"])).jsonValue() == case["expected"]
+    assert (
+        emitter.emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=case["input"]))).jsonValue()
+        == case["expected"]
+    )
 
 
 @pytest.mark.parametrize(
@@ -92,12 +98,14 @@ def test_emit_pass_root_union_and_inference(declaration: list[str] | None) -> No
     schema: dict[str, Any] = {"$schema": DIALECT, "properties": {"name": {"type": "string"}}}
     if declaration is not None:
         schema["type"] = declaration
-    assert PySparkEmitter().emit(JsonSchemaReader().read(schema)) == StructType([StructField("name", StringType())])
+    assert PySparkEmitter().emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=schema))) == StructType(
+        [StructField("name", StringType())]
+    )
 
 
-@pytest.mark.parametrize("validator", [Draft7Validator, Draft202012Validator], ids=["draft7", "draft2020"])
-def test_conversion_context_pass_keyword_policy(validator: type) -> None:
+def test_conversion_context_pass_keyword_policy() -> None:
     """Metadata helpers exclude structural keywords and preserve recognized assertions and annotations."""
+    validator = Draft202012Validator
     context = ConversionContext(
         validator_cls=validator,
         extra_metadata_keywords=frozenset({"pattern", "x-custom", "type", "$id", "typo"}),
@@ -112,20 +120,23 @@ def test_conversion_context_pass_keyword_policy(validator: type) -> None:
     assert metadata_keys_for(validator) is metadata_keys_for(validator)
 
 
-@pytest.mark.parametrize("dialect", ["http://json-schema.org/draft-07/schema#", DIALECT], ids=["draft7", "draft2020"])
-def test_emit_pass_invalid_metadata_warns_once(dialect: str, caplog: pytest.LogCaptureFixture) -> None:
+def test_emit_pass_invalid_metadata_warns_once(caplog: pytest.LogCaptureFixture) -> None:
     """Use the reader's detected draft even when the document's dialect label is removed."""
     document = JsonSchemaReader().read(
-        {
-            "$schema": dialect,
-            "properties": {"nested": {"properties": {"value": {"type": "string", "typo": "ignored", "pattern": "a"}}}},
-        }
+        DereferencedSchema(
+            jsonschema={
+                "$schema": DIALECT,
+                "properties": {
+                    "nested": {"properties": {"value": {"type": "string", "typo": "ignored", "pattern": "a"}}}
+                },
+            }
+        )
     )
     emitter = PySparkEmitter(extra_metadata_keywords=frozenset({"typo", "type", "properties", "$id", "pattern"}))
     result = emitter.emit(replace(document, dialect=None))
     assert result["nested"].dataType["value"].metadata == {"jsonschema": {"pattern": "a"}}
     assert caplog.text.count("Ignoring invalid extra_metadata_keywords") == 1
-    assert ("Draft7Validator" if "draft-07" in dialect else "Draft202012Validator") in caplog.text
+    assert "Draft202012Validator" in caplog.text
 
 
 @pytest.mark.parametrize(
@@ -166,8 +177,8 @@ def test_emit_pass_registered_extensions_and_metadata_isolation() -> None:
         },
     }
     with pytest.raises(ExtensionError):
-        JsonSchemaReader().read(schema)
-    document = JsonSchemaReader(extension_registry=registry).read(schema)
+        JsonSchemaReader().read(DereferencedSchema(jsonschema=schema))
+    document = JsonSchemaReader(extension_registry=registry).read(DereferencedSchema(jsonschema=schema))
     emitter = PySparkEmitter(extra_metadata_keywords=frozenset({"x-custom", "examples", "default"}))
     expected = {
         "jsonschema": {

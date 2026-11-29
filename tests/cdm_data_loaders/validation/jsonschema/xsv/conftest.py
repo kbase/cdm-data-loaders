@@ -3,61 +3,114 @@
 import json
 import subprocess
 from collections.abc import Callable
+from copy import deepcopy
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any, Final
 from unittest.mock import MagicMock
 
 import pytest
 
-from cdm_data_loaders.readers.xsv import qsv
-from cdm_data_loaders.readers.xsv.models import CleanerValidatorArgs
-from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
-from tests.cdm_data_loaders.readers.xsv._helpers import (
-    FAKE_QSV_CMD,
-    SCHEMAS_DIR,
-    make_args_factory,
+from cdm_data_loaders.validation.jsonschema.metaschema import X_XSV_CONFIG_KEY
+from cdm_data_loaders.validation.jsonschema.models import (
+    ValidatedXsvSchema,
+    generate_header,
 )
-from tests.helpers.fixtures_xsv import WriteFile, make_xsv_writer, resolve_qsv_cmd
+from cdm_data_loaders.validation.jsonschema.xsv import qsv
+from cdm_data_loaders.validation.jsonschema.xsv.models import (
+    CleanerValidatorArgs,
+)
+from tests.cdm_data_loaders.validation.jsonschema.xsv._helpers import (
+    FAKE_QSV_CMD,
+)
+from tests.helpers.fixtures_xsv import (
+    WriteFile,
+    make_xsv_writer,
+)
+from tests.helpers.paths_and_constants import TEST_DATA_DIR
 
 MIN_STEP_CMD_LEN: Final[int] = 3
+SCHEMAS_DIR: Final[Path] = TEST_DATA_DIR / "qsv" / "schemas"
 
 
-@pytest.fixture(scope="session")
-def qsv_cmd() -> str:
-    """Resolve the real ``qsv`` binary path for integration-style validator steps.
+def make_args_factory(
+    qsv_cmd: str,
+    tmp_dir_path: Path,
+    output_dir_path_derivatives: dict[str, Path],
+    xsv_schema: ValidatedXsvSchema,
+) -> Callable[..., CleanerValidatorArgs]:
+    """Build a ``CleanerValidatorArgs`` factory closed over a fixed ``qsv_cmd``.
 
-    :return: Path to ``qsv``.
-    :rtype: str
+    :param qsv_cmd: Path or command name for ``qsv``.
+    :type qsv_cmd: str
+    :param tmp_dir_path: Working directory for intermediate validator files.
+    :type tmp_dir_path: Path
+    :param output_dir_path_derivatives: Mapping containing ``qsv_output_dir_path`` and ``validated_file_dir_path``.
+    :type output_dir_path_derivatives: dict[str, Path]
+    :param xsv_schema: Default XSV schema.
+    :type xsv_schema: ValidatedXsvSchema
+    :return: Factory constructing ``CleanerValidatorArgs`` instances.
+    :rtype: Callable[..., CleanerValidatorArgs]
     """
-    return resolve_qsv_cmd()
 
+    def _make_args(
+        xsv_file_path: Path,
+        delimiter: str | None = None,
+        comment_char: str | None = None,
+        quote: str | None = None,
+        escape: str | None = None,
+        quote_policy: str | None = None,
+        null_regex: str | None = None,
+        null_cols: list[str] | None = None,
+        has_headers: bool | None = None,
+        source_id: str | None = None,
+        xsv_schema_override: ValidatedXsvSchema | None = None,
+    ) -> CleanerValidatorArgs:
+        base_schema = xsv_schema_override or xsv_schema
+        config_updates = {
+            alias: value
+            for alias, value in (
+                ("x-delimiter", delimiter),
+                ("x-comment-char", comment_char),
+                ("x-quote", quote),
+                ("x-escape", escape),
+                ("x-quote-style", quote_policy),
+                ("x-null-regex", null_regex),
+                ("x-null-cols", null_cols),
+                ("x-has-header", has_headers),
+            )
+            if value is not None
+        }
+        if config_updates:
+            raw_schema = deepcopy(base_schema.jsonschema)
+            raw_schema[X_XSV_CONFIG_KEY] = {**raw_schema[X_XSV_CONFIG_KEY], **config_updates}
+            schema = ValidatedXsvSchema(jsonschema=raw_schema, additional_resources=base_schema.additional_resources)  # pyright: ignore[reportCallIssue]
+        else:
+            schema = base_schema
 
-@pytest.fixture(scope="session")
-def first_pass_schema_path() -> Path:
-    """Return the path to the first-pass JSON Schema fixture.
+        resolved_delimiter = schema.xsv_config.delimiter
+        header_file_path = generate_header(
+            schema,
+            tmp_dir_path,
+            header_file_name=f"header-{ord(resolved_delimiter)}.txt",
+        )
+        return CleanerValidatorArgs(
+            errors=[],
+            qsv_cmd=qsv_cmd,
+            xsv_file_path=xsv_file_path,
+            header_file_path=header_file_path,
+            xsv_schema=schema,
+            tmp_dir_path=tmp_dir_path,
+            qsv_output_dir_path=output_dir_path_derivatives["qsv_output_dir_path"],
+            validated_file_dir_path=output_dir_path_derivatives["validated_file_dir_path"],
+            source_id=source_id,
+        )
 
-    :return: Fixture JSON Schema path.
-    :rtype: Path
-    """
-    return SCHEMAS_DIR / "first_pass_schema.json"
-
-
-@pytest.fixture(scope="session")
-def first_pass_validated_schema(first_pass_schema_path: Path) -> ValidatedXsvSchema:
-    """Return a ``ValidatedXsvSchema`` for the first-pass schema fixture.
-
-    :param first_pass_schema_path: First-pass schema file path.
-    :type first_pass_schema_path: Path
-    :return: Validated XSV schema.
-    :rtype: ValidatedXsvSchema
-    """
-    return ValidatedXsvSchema(jsonschema=json.loads(first_pass_schema_path.read_bytes()))
+    return _make_args
 
 
 @pytest.fixture(scope="session")
 def post_norm_schema_path() -> Path:
-    """Return the path to the post-normalisation JSON Schema fixture.
+    """Return the path to the XSV JSON Schema fixture.
 
     :return: Fixture JSON Schema path.
     :rtype: Path
@@ -67,36 +120,14 @@ def post_norm_schema_path() -> Path:
 
 @pytest.fixture(scope="session")
 def post_norm_validated_schema(post_norm_schema_path: Path) -> ValidatedXsvSchema:
-    """Return a ``ValidatedXsvSchema`` for the post-normalisation schema fixture.
+    """Return a ``ValidatedXsvSchema`` for the XSV JSON Schema fixture.
 
-    :param post_norm_schema_path: Post-normalisation schema file path.
+    :param post_norm_schema_path: XSV schema file path.
     :type post_norm_schema_path: Path
     :return: Validated XSV schema.
     :rtype: ValidatedXsvSchema
     """
-    return ValidatedXsvSchema(jsonschema=json.loads(post_norm_schema_path.read_bytes()))
-
-
-@pytest.fixture(scope="session")
-def derived_first_pass_schema_path() -> Path:
-    """Return the path to the manually derived first-pass schema fixture.
-
-    :return: Fixture JSON Schema path.
-    :rtype: Path
-    """
-    return SCHEMAS_DIR / "derived_first_pass_schema.json"
-
-
-@pytest.fixture(scope="session")
-def derived_first_pass_schema(derived_first_pass_schema_path: Path) -> dict[str, Any]:
-    """Return the parsed JSON dictionary at ``derived_first_pass_schema_path``.
-
-    :param derived_first_pass_schema_path: Derived schema file path.
-    :type derived_first_pass_schema_path: Path
-    :return: Parsed JSON Schema dictionary.
-    :rtype: dict[str, Any]
-    """
-    return json.loads(derived_first_pass_schema_path.read_bytes())
+    return ValidatedXsvSchema(jsonschema=json.loads(post_norm_schema_path.read_bytes()))  # pyright: ignore[reportCallIssue]
 
 
 @pytest.fixture
@@ -228,6 +259,7 @@ def mock_qsv_run(monkeypatch: pytest.MonkeyPatch) -> Callable[..., MagicMock]:
 
     def _install(
         returncode: int = 0,
+        stdout: str | None = None,
         stderr: str = "",
         output_content: str | None = None,
         output_flag: str = "--output",
@@ -239,7 +271,7 @@ def mock_qsv_run(monkeypatch: pytest.MonkeyPatch) -> Callable[..., MagicMock]:
                 output_path.write_text(output_content, encoding="utf-8")
             for path, content in (extra_files or {}).items():
                 path.write_text(content, encoding="utf-8")
-            return subprocess.CompletedProcess(cmd, returncode=returncode, stdout=None, stderr=stderr)
+            return subprocess.CompletedProcess(cmd, returncode=returncode, stdout=stdout, stderr=stderr)
 
         mock = MagicMock(side_effect=_fake_run)
         monkeypatch.setattr(qsv.subprocess, "run", mock)
@@ -249,20 +281,9 @@ def mock_qsv_run(monkeypatch: pytest.MonkeyPatch) -> Callable[..., MagicMock]:
 
 
 @pytest.fixture
-def fake_args() -> SimpleNamespace:
-    """Return a minimal stand-in for ``CleanerValidatorArgs`` for ``copy_safely``/``move_safely`` tests.
-
-    :return: Namespace with ``errors`` and ``file_name``.
-    :rtype: SimpleNamespace
-    """
-    return SimpleNamespace(errors=[], file_name="source.txt")
-
-
-@pytest.fixture
 def make_args(
     tmp_dir_path: Path,
     output_dir_path_derivatives: dict[str, Path],
-    first_pass_validated_schema: ValidatedXsvSchema,
     post_norm_validated_schema: ValidatedXsvSchema,
     qsv_cmd: str,
 ) -> Callable[..., CleanerValidatorArgs]:
@@ -272,9 +293,7 @@ def make_args(
     :type tmp_dir_path: Path
     :param output_dir_path_derivatives: Derivative output directories.
     :type output_dir_path_derivatives: dict[str, Path]
-    :param first_pass_validated_schema: First-pass validated schema.
-    :type first_pass_validated_schema: ValidatedXsvSchema
-    :param post_norm_validated_schema: Post-normalisation validated schema.
+    :param post_norm_validated_schema: Default validated XSV schema.
     :type post_norm_validated_schema: ValidatedXsvSchema
     :param qsv_cmd: Resolved ``qsv`` binary path.
     :type qsv_cmd: str
@@ -285,7 +304,6 @@ def make_args(
         qsv_cmd,
         tmp_dir_path,
         output_dir_path_derivatives,
-        first_pass_validated_schema,
         post_norm_validated_schema,
     )
 
@@ -294,7 +312,6 @@ def make_args(
 def make_mock_args(
     tmp_dir_path: Path,
     output_dir_path_derivatives: dict[str, Path],
-    first_pass_validated_schema: ValidatedXsvSchema,
     post_norm_validated_schema: ValidatedXsvSchema,
 ) -> Callable[..., CleanerValidatorArgs]:
     """Return a ``CleanerValidatorArgs`` factory bound to ``FAKE_QSV_CMD``.
@@ -303,9 +320,7 @@ def make_mock_args(
     :type tmp_dir_path: Path
     :param output_dir_path_derivatives: Derivative output directories.
     :type output_dir_path_derivatives: dict[str, Path]
-    :param first_pass_validated_schema: First-pass validated schema.
-    :type first_pass_validated_schema: ValidatedXsvSchema
-    :param post_norm_validated_schema: Post-normalisation validated schema.
+    :param post_norm_validated_schema: Default validated XSV schema.
     :type post_norm_validated_schema: ValidatedXsvSchema
     :return: Factory building mock ``CleanerValidatorArgs``.
     :rtype: Callable[..., CleanerValidatorArgs]
@@ -314,6 +329,5 @@ def make_mock_args(
         FAKE_QSV_CMD,
         tmp_dir_path,
         output_dir_path_derivatives,
-        first_pass_validated_schema,
         post_norm_validated_schema,
     )

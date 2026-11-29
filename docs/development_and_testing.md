@@ -18,9 +18,9 @@ uv sync --all-groups
 ```
 
 > [!NOTE]
-> Running XSV reader and pipeline tests directly on the host requires the [`qsv`](https://github.com/dathere/qsv) binary on `PATH` (for example, `brew install qsv` on macOS or downloading a release binary from `dathere/qsv`). The repository [`Dockerfile`](https://github.com/kbase/cdm-data-loaders/blob/develop/Dockerfile) installs `qsv` automatically for containerized test runs.
+> Running XSV reader and pipeline tests directly on the host requires the [`qsv`](https://github.com/dathere/qsv) binary (`>= 29.0.0`) on `PATH` or specified via the `QSV_BIN` environment variable (for example, `brew install qsv` on macOS or downloading a release binary from `dathere/qsv`). The repository [`Dockerfile`](https://github.com/kbase/cdm-data-loaders/blob/develop/Dockerfile) installs `qsv` automatically for containerized test runs.
 
-Run formatting, linting, and committed PyArrow schema codegen checks ([`src/cdm_data_loaders/cli/xsd_to_pyarrow.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/xsd_to_pyarrow.py)) before opening a pull request:
+Run formatting, linting, and committed schema codegen checks ([`src/cdm_data_loaders/cli/xsd_to_pyarrow.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/xsd_to_pyarrow.py) and [`src/cdm_data_loaders/cli/generate_xsv_config_schema.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/generate_xsv_config_schema.py)) before opening a pull request:
 
 ```sh
 # format code and check lint rules
@@ -29,9 +29,12 @@ uv run ruff check
 
 # verify committed UniProt, UniRef, and PubMed PyArrow schema.py modules match their bundled XSDs
 uv run xsd_to_pyarrow --bundled --check
+
+# verify bundled xsv_config/0.1.0/schema.json matches XsvConfig
+uv run generate_xsv_config_schema --check
 ```
 
-To regenerate the committed `schema.py` modules after updating a bundled XSD file, run `uv run xsd_to_pyarrow --bundled` without `--check`.
+To regenerate the committed `schema.py` modules after updating a bundled XSD file, run `uv run xsd_to_pyarrow --bundled` without `--check`. To regenerate `src/cdm_data_loaders/schemas/xsv_config/0.1.0/schema.json` after modifying `XsvConfig`, run `uv run generate_xsv_config_schema` without `--check`.
 
 ---
 

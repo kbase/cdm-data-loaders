@@ -20,7 +20,11 @@
   },
   "x-xsv-config": {
     "x-delimiter": ",",
-    "x-has-header": true
+    "x-has-header": true,
+    "x-headers": [
+      "sensor_id",
+      "celsius",
+      "status"
+    ]
   }
 }
-

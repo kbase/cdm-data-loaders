@@ -36,6 +36,7 @@ from cdm_data_loaders.utils.iceberg.schema_sync import (
     apply_schema_definitions,
     extract_metadata_definition,
 )
+from cdm_data_loaders.validation.jsonschema.models import LocalDefsSchema
 
 logger: Logger = getLogger(__name__)
 
@@ -213,8 +214,9 @@ def _load_json_schema_as_pyarrow(json_path: Path, *, schema_key: str | None = No
     if not isinstance(raw, dict):
         msg = f"JSON Schema file {json_path} must contain a JSON object at root"
         raise TypeError(msg)
-    converted = JSONSchemaToPyArrow().convert(raw)
-    root_desc = raw.get("description")
+    validated = LocalDefsSchema(jsonschema=raw)
+    converted = JSONSchemaToPyArrow().convert(validated)
+    root_desc = validated.jsonschema.get("description")
     if isinstance(root_desc, str) and root_desc.strip() and extract_metadata_definition(converted.metadata) is None:
         merged_meta: dict[bytes | str, bytes | str] = dict(converted.metadata or {})
         merged_meta[b"comment"] = root_desc

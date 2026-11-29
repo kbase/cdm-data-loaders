@@ -26,8 +26,13 @@
     "ncbi_id",
     "gtdb_id"
   ],
+  "additionalProperties": false,
   "x-xsv-config": {
     "x-has-header": false,
-    "x-delimiter": "\t"
+    "x-delimiter": "\t",
+    "x-headers": [
+      "ncbi_id",
+      "gtdb_id"
+    ]
   }
 }

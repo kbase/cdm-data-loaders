@@ -33,6 +33,11 @@
     "type": "object",
     "x-xsv-config": {
         "x-has-header": false,
-        "x-delimiter": "\t"
+        "x-delimiter": "\t",
+        "x-headers": [
+            "uniprot_id",
+            "db_reference_type",
+            "db_reference_id"
+        ]
     }
 }

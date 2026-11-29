@@ -1,18 +1,14 @@
 """Shared constants and helper functions for XSV reader and validator tests."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Final
 
-from cdm_data_loaders.readers.xsv.models import (
+from cdm_data_loaders.validation.jsonschema.xsv.models import (
     CLEANED_SUFFIX,
     HEADER_SUFFIX,
     SEP_TO_EXT,
     CleanerValidatorArgs,
-)
-from cdm_data_loaders.validation.jsonschema.models import (
-    ValidatedXsvSchema,
-    generate_header,
 )
 from tests.helpers.fixtures_xsv import (
     COLUMNS,
@@ -21,68 +17,9 @@ from tests.helpers.fixtures_xsv import (
     WriteFile,
     build_xsv_content,
 )
-from tests.helpers.paths_and_constants import TEST_DATA_DIR
 
 FAKE_QSV_CMD: Final[str] = "mock-qsv"
-SCHEMAS_DIR: Final[Path] = TEST_DATA_DIR / "qsv" / "schemas"
 DELIMITERS: Final[list[str]] = list(SEP_TO_EXT)
-
-
-def make_args_factory(
-    qsv_cmd: str,
-    tmp_dir_path: Path,
-    output_dir_path_derivatives: dict[str, Path],
-    first_pass_schema: ValidatedXsvSchema,
-    post_norm_schema: ValidatedXsvSchema,
-) -> Callable[..., CleanerValidatorArgs]:
-    """Build a ``CleanerValidatorArgs`` factory closed over a fixed ``qsv_cmd``.
-
-    :param qsv_cmd: Path or command name for ``qsv``.
-    :type qsv_cmd: str
-    :param tmp_dir_path: Working directory for intermediate validator files.
-    :type tmp_dir_path: Path
-    :param output_dir_path_derivatives: Mapping containing ``qsv_output_dir_path`` and ``validated_file_dir_path``.
-    :type output_dir_path_derivatives: dict[str, Path]
-    :param first_pass_schema: Default first-pass schema.
-    :type first_pass_schema: ValidatedXsvSchema
-    :param post_norm_schema: Default post-normalization schema.
-    :type post_norm_schema: ValidatedXsvSchema
-    :return: Factory constructing ``CleanerValidatorArgs`` instances.
-    :rtype: Callable[..., CleanerValidatorArgs]
-    """
-
-    def _make_args(
-        xsv_file_path: Path,
-        delimiter: str = "\t",
-        comment_char: str = "#",
-        null_regex: str | None = None,
-        missing_header: bool = False,
-        first_pass_schema_override: ValidatedXsvSchema | None = None,
-        post_norm_schema_override: ValidatedXsvSchema | None = None,
-    ) -> CleanerValidatorArgs:
-        header_file_path = generate_header(
-            first_pass_schema_override or first_pass_schema,
-            tmp_dir_path,
-            header_file_name=f"header-{ord(delimiter)}.txt",
-            delimiter=delimiter,
-        )
-        return CleanerValidatorArgs(
-            errors=[],
-            qsv_cmd=qsv_cmd,
-            xsv_file_path=xsv_file_path,
-            header_file_path=header_file_path,
-            first_pass_schema=first_pass_schema_override or first_pass_schema,
-            post_norm_schema=post_norm_schema_override or post_norm_schema,
-            tmp_dir_path=tmp_dir_path,
-            delimiter=delimiter,
-            comment_char=comment_char,
-            null_regex=null_regex,
-            missing_header=missing_header,
-            qsv_output_dir_path=output_dir_path_derivatives["qsv_output_dir_path"],
-            validated_file_dir_path=output_dir_path_derivatives["validated_file_dir_path"],
-        )
-
-    return _make_args
 
 
 def touch(path: Path, content: str = "hello") -> Path:
@@ -140,9 +77,9 @@ def write_validator_input_file(
     :return: Relative filename written inside ``args.tmp_dir_path``.
     :rtype: str
     """
-    input_file_name = f"{args.xsv_file_base_name}{suffix}{args.ext}"
+    input_file_name = args.stage_file_name(suffix)
     write_working_file(
-        build_xsv_content(rows, header=COLUMNS, delimiter=delimiter or args.delimiter),
+        build_xsv_content(rows, header=COLUMNS, delimiter=delimiter or args.xsv_schema.xsv_config.delimiter),
         input_file_name,
     )
     return input_file_name

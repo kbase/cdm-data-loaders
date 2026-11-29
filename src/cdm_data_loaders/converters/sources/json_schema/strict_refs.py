@@ -163,7 +163,7 @@ def validate_node(
     if "not" in node:
         msg = "Unsupported JSON Schema keyword 'not': negation schemas cannot be converted to PyArrow"
         return raise_spec_error("E7", msg, error_type=error_type, error_by_code=error_by_code)
-    if "$dynamicRef" in node or "$recursiveRef" in node:
+    if "$dynamicRef" in node:
         msg = "Unresolved or unsupported dynamic reference keyword '$dynamicRef' in JSON Schema"
         return raise_spec_error("E9", msg, error_type=error_type, error_by_code=error_by_code)
 

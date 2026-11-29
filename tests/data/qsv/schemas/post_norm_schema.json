@@ -37,5 +37,16 @@
         "string"
     ],
     "title": "JSON Schema for TSV/CSV tests",
-    "type": "object"
+    "type": "object",
+    "x-xsv-config": {
+        "x-has-header": true,
+        "x-delimiter": "\t",
+        "x-headers": [
+            "number",
+            "date",
+            "float",
+            "boolean",
+            "string"
+        ]
+    }
 }

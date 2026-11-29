@@ -23,7 +23,6 @@ from cdm_data_loaders.datasets.uniprot.common import (
 UNIREF_URL: Final[str] = "http://uniprot.org/uniref"
 ENTRY_XML_TAG: Final[str] = f"{{{UNIREF_URL}}}entry"
 UNIREF: Final[str] = "UniRef"
-ENTITY_ID: Final[str] = "entity_id"
 
 CLUSTER_SCHEMA: Final[pa.Schema] = pa.schema(
     [

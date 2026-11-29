@@ -3,7 +3,7 @@
 import csv
 from collections.abc import Generator
 from pathlib import Path
-from typing import Any, Final, TypedDict, Unpack
+from typing import Any, TypedDict, Unpack
 
 import duckdb
 import pyarrow as pa
@@ -12,21 +12,8 @@ from dlt.sources.filesystem import read_csv_duckdb
 from cdm_data_loaders.core.buffer import DEFAULT_BUFFER_MAX_ITEMS
 from cdm_data_loaders.core.file_items import as_file_item
 from cdm_data_loaders.core.transforms.routing import align_and_cast_table
-from cdm_data_loaders.readers.xsv.models import non_header_lines_present
-from cdm_data_loaders.validation.jsonschema.models import (
-    ValidatedXsvSchema,
-    get_schema_parsing_metadata,
-)
-
-# x-quoting-policy configures XSV output, not the qsv cleaning/validation pass
-PARSING_CONFIG_KEYS: Final[dict[str, str]] = {
-    "delimiter": "delimiter",
-    "comment_char": "comment_char",
-    "quote": "quote",
-    "escape": "escape",
-    "null_regex": "null_regex",
-    "null_cols": "null_regex_cols",
-}
+from cdm_data_loaders.validation.jsonschema.xsv.utils import read_header_if_data_present
+from cdm_data_loaders.validation.jsonschema.xsv_config import QSV_DEFAULTS
 
 
 class DuckDbReadOptions(TypedDict, total=False):
@@ -37,27 +24,6 @@ class DuckDbReadOptions(TypedDict, total=False):
     escape: str | None
     chunk_size: int
     use_pyarrow: bool
-
-
-def resolve_xsv_parsing_config(validated_schema: ValidatedXsvSchema) -> dict[str, Any]:
-    """Derive :class:`CleanerValidatorArgs` kwargs from a schema's ``x-xsv-config`` extension block.
-
-    Schemas without an ``x-xsv-config`` block resolve to an empty dict, letting :class:`CleanerValidatorArgs` use its
-    defaults (tab-delimited, ``#``-commented, header present).
-
-    :param validated_schema: Parsed, validated JSON Schema for the XSV data.
-    :type validated_schema: ValidatedXsvSchema
-    :return: Keyword arguments accepted by :class:`CleanerValidatorArgs`.
-    :rtype: dict[str, Any]
-    """
-    if not validated_schema.has_xsv_parser_config:
-        return {}
-
-    metadata = get_schema_parsing_metadata(validated_schema)
-    config = {arg_name: metadata[key] for key, arg_name in PARSING_CONFIG_KEYS.items() if key in metadata}
-    if "has_header" in metadata:
-        config["missing_header"] = not metadata["has_header"]
-    return config
 
 
 def resolve_duckdb_column_config(pa_schema: pa.Schema | None) -> dict[str, Any]:
@@ -94,16 +60,16 @@ def resolve_duckdb_column_config(pa_schema: pa.Schema | None) -> dict[str, Any]:
     return config
 
 
-def _read_header_columns(
-    xsv_path: Path,
+def _parse_header_columns(
+    header_line: str,
     delimiter: str,
     quote_char: str,
     escape: str | None,
 ) -> set[str]:
-    """Read the column names from the first non-blank (header) line of ``xsv_path``.
+    """Parse stripped column names from a header line string.
 
-    :param xsv_path: Path to the cleaned XSV file.
-    :type xsv_path: Path
+    :param header_line: Raw header line text.
+    :type header_line: str
     :param delimiter: Field delimiter character.
     :type delimiter: str
     :param quote_char: Quote character.
@@ -113,8 +79,6 @@ def _read_header_columns(
     :return: Set of stripped header column names.
     :rtype: set[str]
     """
-    with xsv_path.open(newline="") as f:
-        header_line = next(line for line in f if line.strip())
     row = next(
         csv.reader(
             [header_line],
@@ -163,19 +127,21 @@ def read_validated_rows(
     :yield: Row dicts (when ``use_pyarrow=False``) or ``pa.Table`` chunks (when ``use_pyarrow=True``).
     :rtype: Generator[dict[str, Any] | pa.Table, Any, Any]
     """
-    if not non_header_lines_present(xsv_path):
+    header_line = read_header_if_data_present(xsv_path)
+    if header_line is None:
         return
 
-    delimiter = options.get("delimiter", "\t")
-    quote = options.get("quote")
-    escape = options.get("escape")
+    delimiter = options.get("delimiter", QSV_DEFAULTS["delimiter"])
+    quote = options.get("quote", QSV_DEFAULTS["quote"])
+    escape = options.get("escape", QSV_DEFAULTS["escape"])
     chunk_size = options.get("chunk_size", DEFAULT_BUFFER_MAX_ITEMS)
     use_pyarrow = options.get("use_pyarrow", False)
 
-    quote_char = quote or '"'
+    quote_char = quote or QSV_DEFAULTS["quote"]
     duckdb_schema = pa_schema
+
     if pa_schema is not None:
-        header_cols = _read_header_columns(xsv_path, delimiter, quote_char, escape)
+        header_cols = _parse_header_columns(header_line, delimiter, quote_char, escape)
         duckdb_schema = pa.schema([field for field in pa_schema if field.name in header_cols])
 
     reader = [[as_file_item(xsv_path)]] | read_csv_duckdb(

@@ -1,0 +1,45 @@
+title: Header Validation with `additionalProperties` Set to `false`
+schema: schema.json
+rules:
+  - R-XSV-COL-ORDER
+  - R-XSV-HEADER
+  - R-XSV-HEADER-DIVERGENCE
+  - R-XSV-FIRST-PASS
+  - R-XSV-SECOND-PASS
+  - R-XSV-ARROW-CAST
+  - R-XSV-REJECTED
+notes: |
+  - Declares `"additionalProperties": false` with `required: ["id"]` and `x-headers: ["id", "score"]`.
+  - In `padded_headers_accepted` (`padded_unrequired.csv`), `"id, score "` trims to `["id", "score"]` and stages canonical headers before Pass 1, passing validation even with `additionalProperties: false`.
+  - In `rejected_divergent_headers` (`unlisted_headers/*.csv`), `reordered.csv` (`score,id`), `extra_column.csv` (`id,score,extra_col`), `renamed_unrequired.csv` (`id,wrong_score`), `case_mismatch_unrequired.csv` (`id,SCORE`), and `empty_header_cell_unrequired.csv` (`id,`) fail pre-`qsv` header checks (`"Header mismatch: ..."`), routing all five files to `_rejected`.
+runs:
+  - id: padded_headers_accepted
+    data: padded_unrequired.csv
+    expected_json: expected_padded.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_PADDED_TABLE
+    expected_report:
+      status: completed
+      ingested_files:
+        - padded_unrequired.csv
+      pipeline_load_info_errs: null
+    params:
+      table_name: records
+  - id: rejected_divergent_headers
+    data: unlisted_headers
+    expected_json: expected_empty.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_EMPTY_TABLE
+    expected_rejected: expected_rejected.json
+    expected_report:
+      status: completed
+      ingested_files:
+        - case_mismatch_unrequired.csv
+        - empty_header_cell_unrequired.csv
+        - extra_column.csv
+        - renamed_unrequired.csv
+        - reordered.csv
+      pipeline_load_info_errs: null
+    params:
+      file_glob: "*.csv"
+      table_name: records

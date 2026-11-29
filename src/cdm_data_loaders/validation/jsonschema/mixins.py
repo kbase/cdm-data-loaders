@@ -1,0 +1,238 @@
+"""Composable Pydantic mixins for JSON Schema reference checking, dereferencing, and XSV constraints."""
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, Final, Self
+
+from jsonschema import FormatChecker
+from pydantic import BaseModel, Field, PositiveInt, PrivateAttr, ValidationInfo, computed_field, model_validator
+from referencing import Registry
+
+from cdm_data_loaders.validation.jsonschema.dereference import (
+    check_refs_resolvable,
+    dereference_schema,
+    inline_external_and_non_defs_refs,
+)
+from cdm_data_loaders.validation.jsonschema.metaschema import DRAFT_2020_12_SCHEMA_URI, X_XSV_CONFIG_KEY
+from cdm_data_loaders.validation.jsonschema.xsv_config import XsvConfig
+
+FIRST_PASS_SCHEMA_KEYS: Final[frozenset[str]] = frozenset(
+    {"$schema", "$id", "title", "required", "additionalProperties", X_XSV_CONFIG_KEY}
+)
+
+
+class ExternalRefsCheckedMixin(BaseModel):
+    """Verify every ``$ref`` resolves offline and expose a pre-wired ``referencing.Registry``."""
+
+    if TYPE_CHECKING:
+        jsonschema: dict[str, Any]
+        additional_resources: dict[str, dict[str, Any]]
+        validator_cls: type
+
+    _ref_registry: Registry[Any] | None = PrivateAttr(default=None)
+
+    @model_validator(mode="after")
+    def _check_refs_resolvable(self) -> Self:
+        """Verify all ``$ref`` pointers resolve offline without flattening ``$ref`` or ``allOf``.
+
+        :return: Validated schema wrapper with ``_ref_registry`` populated.
+        :rtype: Self
+        :raises DereferencingError: If any ``$ref`` cannot be resolved offline.
+        """
+        self._ref_registry = check_refs_resolvable(self.jsonschema, self.additional_resources)
+        return self
+
+    @property
+    def ref_registry(self) -> Registry[Any]:
+        """Return the offline ``referencing.Registry`` populated during validation.
+
+        :return: Offline ``referencing.Registry`` instance.
+        :rtype: Registry[Any]
+        :raises RuntimeError: If the registry has not been initialized.
+        """
+        if self._ref_registry is None:
+            err_msg = "Reference registry has not been initialized"
+            raise RuntimeError(err_msg)
+        return self._ref_registry
+
+    def build_validator(self, *, format_checker: FormatChecker | None = None) -> Any:  # noqa: ANN401
+        """Construct a ``jsonschema`` validator instance wired with ``self.ref_registry``.
+
+        :param format_checker: Optional ``FormatChecker`` for format validation.
+        :type format_checker: FormatChecker | None
+        :return: Configured ``jsonschema`` validator instance.
+        :rtype: Any
+        """
+        kwargs: dict[str, Any] = {"registry": self.ref_registry}
+        if format_checker is not None:
+            kwargs["format_checker"] = format_checker
+        return self.validator_cls(self.jsonschema, **kwargs)
+
+
+class DereferencedMixin(BaseModel):
+    """Fully dereference all ``$ref`` pointers and merge ``allOf`` branches offline."""
+
+    if TYPE_CHECKING:
+        jsonschema: dict[str, Any]
+        additional_resources: dict[str, dict[str, Any]]
+
+    max_ref_depth: PositiveInt = Field(default=50, exclude=True)
+
+    @model_validator(mode="after")
+    def _apply_dereference(self, info: ValidationInfo) -> Self:
+        """Dereference ``self.jsonschema`` offline while preserving top-level ``$schema``.
+
+        :param info: Pydantic validation context (may carry ``already_dereferenced=True``).
+        :type info: ValidationInfo
+        :return: Schema wrapper with ``self.jsonschema`` fully dereferenced.
+        :rtype: Self
+        :raises DereferencingError: If any ``$ref`` is unresolvable, circular, or exceeds ``max_ref_depth``.
+        """
+        if info.context and info.context.get("already_dereferenced"):
+            return self
+        raw_schema = self.jsonschema
+        dereferenced = dereference_schema(
+            raw_schema,
+            self.additional_resources,
+            max_ref_depth=self.max_ref_depth,
+        )
+        if "$schema" not in dereferenced and "$schema" in raw_schema:
+            dereferenced = {"$schema": raw_schema["$schema"], **dereferenced}
+        object.__setattr__(self, "jsonschema", dereferenced)
+        return self
+
+
+class ExternalRefsInlinedMixin(BaseModel):
+    """Inline external and non-``#/$defs/<name>`` refs while preserving local ``$defs`` and ``allOf``."""
+
+    if TYPE_CHECKING:
+        jsonschema: dict[str, Any]
+        additional_resources: dict[str, dict[str, Any]]
+
+    max_ref_depth: PositiveInt = Field(default=50, exclude=True)
+
+    @model_validator(mode="after")
+    def _apply_inline_non_defs(self) -> Self:
+        """Inline external and non-``#/$defs/<name>`` refs in ``self.jsonschema`` offline.
+
+        :return: Schema wrapper with only local ``#/$defs/<name>`` references remaining.
+        :rtype: Self
+        :raises DereferencingError: If any reference is unresolvable, circular (for inlined refs), or too deep.
+        """
+        raw_schema = self.jsonschema
+        normalized = inline_external_and_non_defs_refs(
+            raw_schema,
+            self.additional_resources,
+            max_ref_depth=self.max_ref_depth,
+        )
+        if "$schema" not in normalized and "$schema" in raw_schema:
+            normalized = {"$schema": raw_schema["$schema"], **normalized}
+        object.__setattr__(self, "jsonschema", normalized)
+        return self
+
+
+class XsvStructureMixin(BaseModel):
+    """Enforce XSV tabular schema requirements and expose XSV metadata helpers."""
+
+    if TYPE_CHECKING:
+        jsonschema: dict[str, Any]
+        has_xsv_metaschema: bool
+        validator_cls: type
+
+    _xsv_config: XsvConfig | None = PrivateAttr(default=None)
+    _first_pass_schema: Self | None = PrivateAttr(default=None)
+    _qsv_schema: dict[str, Any] | None = PrivateAttr(default=None)
+
+    @model_validator(mode="after")
+    def _init_xsv_config(self, info: ValidationInfo) -> Self:
+        """Initialize ``_xsv_config`` from the top-level ``x-xsv-config`` section of ``jsonschema``.
+
+        :param info: Pydantic validation context (may carry ``validated_xsv_config``).
+        :type info: ValidationInfo
+        :return: Validated schema wrapper with ``_xsv_config`` populated.
+        :rtype: Self
+        :raises ValueError: If ``x-xsv-config`` is missing.
+        :raises TypeError: If ``x-xsv-config`` is not a mapping.
+        :raises pydantic.ValidationError: If ``x-xsv-config`` fails :class:`XsvConfig` validation.
+        """
+        if info.context and info.context.get("validated_xsv_config") is not None:
+            self._xsv_config = info.context["validated_xsv_config"]
+            return self
+        raw_config = self.jsonschema.get(X_XSV_CONFIG_KEY)
+        if raw_config is None:
+            err_msg = f"Schema is missing required '{X_XSV_CONFIG_KEY}' section"
+            raise ValueError(err_msg)
+        if not isinstance(raw_config, Mapping):
+            err_msg = f"'{X_XSV_CONFIG_KEY}' must be a mapping, got {type(raw_config).__name__}"
+            raise TypeError(err_msg)
+        self._xsv_config = XsvConfig.model_validate(raw_config)
+        return self
+
+    @property
+    def xsv_config(self) -> XsvConfig:
+        """Return the validated :class:`XsvConfig` parsed from ``x-xsv-config``.
+
+        :return: Parsed XSV configuration model.
+        :rtype: XsvConfig
+        :raises RuntimeError: If ``xsv_config`` has not been initialized.
+        """
+        if self._xsv_config is None:
+            err_msg = "XSV config has not been initialized"
+            raise RuntimeError(err_msg)
+        return self._xsv_config
+
+    @computed_field
+    @property
+    def headers(self) -> list[str]:
+        """Return the ordered column names from the ``x-headers`` field.
+
+        :return: Ordered list of column header names.
+        :rtype: list[str]
+        """
+        return list(self.xsv_config.headers)
+
+    def generate_first_pass_schema(self) -> Self:
+        """Build a permissive string-or-null first-pass schema.
+
+        :return: Validated first-pass XSV JSON Schema.
+        :rtype: Self
+        """
+        first_pass: dict[str, Any] = {
+            **{k: v for k, v in self.jsonschema.items() if k in FIRST_PASS_SCHEMA_KEYS},
+            "type": "object",
+            # allows all declared column values to match string or null
+            "properties": {col: {"type": ["string", "null"]} for col in self.headers},
+        }
+        return type(self).model_validate(
+            {"jsonschema": first_pass},
+            context={
+                "validated_validator_cls": self.validator_cls,
+                "already_dereferenced": True,
+                "validated_xsv_config": self.xsv_config,
+            },
+        )
+
+    @property
+    def first_pass_schema(self) -> Self:
+        """Build and cache the permissive first-pass validation schema from ``self``.
+
+        :return: Permissive string-or-null XSV schema for first-pass structural validation.
+        :rtype: Self
+        """
+        if self._first_pass_schema is None:
+            self._first_pass_schema = self.generate_first_pass_schema()
+        return self._first_pass_schema
+
+    @property
+    def qsv_schema(self) -> dict[str, Any]:
+        """Return a Draft 2020-12 dictionary ready for ``qsv validate``.
+
+        :return: Dereferenced schema dict with custom XSV ``$schema`` rewritten to Draft 2020-12.
+        :rtype: dict[str, Any]
+        """
+        if self._qsv_schema is None:
+            self._qsv_schema = (
+                {**self.jsonschema, "$schema": DRAFT_2020_12_SCHEMA_URI}
+                if self.has_xsv_metaschema
+                else dict(self.jsonschema)
+            )
+        return self._qsv_schema

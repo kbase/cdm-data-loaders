@@ -1,7 +1,7 @@
 """Settings for the XSV (CSV/TSV) ingestion pipeline for the KBase CTS."""
 
 from logging import Logger, getLogger
-from typing import Annotated, Any, Final
+from typing import Annotated, Final
 
 import pyarrow as pa
 from pydantic import Field, FilePath, PrivateAttr
@@ -28,11 +28,10 @@ from cdm_data_loaders.pipelines.xsv.exceptions import (
     UnsupportedXsvDialectError,
     XsvSchemaError,
 )
-from cdm_data_loaders.readers.xsv.duckdb_reader import resolve_xsv_parsing_config
-from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError, dereference_schema
+from cdm_data_loaders.validation.jsonschema.dereference import contains_dereferencing_error
+from cdm_data_loaders.validation.jsonschema.metaschema import is_unsupported_dialect_error
 from cdm_data_loaders.validation.jsonschema.models import (
     ValidatedXsvSchema,
-    generate_first_pass_schema,
     validate_xsv_jsonschema,
 )
 
@@ -51,14 +50,16 @@ SHORTCUTS: Final[dict[str, str]] = {
 
 def _classify_xsv_schema_error(exc: Exception, err_msg: str) -> XsvSchemaError:
     """Classify an underlying schema validation or conversion exception into an `XsvSchemaError` subclass."""
-    if isinstance(exc, DereferencingError):
+    if contains_dereferencing_error(exc):
         return UnresolvableXsvRefError(err_msg)
     if isinstance(exc, ConversionError) and not isinstance(exc.__cause__, ExtensionError):
         return UnsupportedXsvArrowConstructError(err_msg)
-    raw = str(exc)
-    if "JSON Schema is missing the $schema keyword" in raw or "Unsupported JSON Schema draft:" in raw:
+    if is_unsupported_dialect_error(exc):
         return UnsupportedXsvDialectError(err_msg)
-    if "Could not find any required cols in schema" in raw:
+    if "'x-headers' is a required property" in str(exc) or (
+        "x-headers" in str(exc)
+        and ("Field required" in str(exc) or "at least 1 item" in str(exc) or "too short" in str(exc))
+    ):
         return MissingRequiredColumnsError(err_msg)
     return InvalidXsvSchemaDefinitionError(err_msg)
 
@@ -72,8 +73,6 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
     )
 
     _validated_schema: ValidatedXsvSchema | None = PrivateAttr(default=None)
-    _first_pass_schema: ValidatedXsvSchema | None = PrivateAttr(default=None)
-    _parsing_config: dict[str, Any] | None = PrivateAttr(default=None)
     _pyarrow_schema: pa.Schema | None = PrivateAttr(default=None)
 
     file_glob: FileGlob
@@ -89,17 +88,18 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
     table_name: TableName
 
     def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:
-        """Load and validate the schema file, first-pass schema, parsing config, PyArrow schema, and `_schema_map`."""
+        """Load and validate the XSV JSON Schema, PyArrow schema, and ``_schema_map``.
+
+        :param default_pyarrow_schema: Optional PyArrow schema override used when no transform is registered.
+        :type default_pyarrow_schema: pa.Schema | None
+        """
         try:
             self._validated_schema = validate_xsv_jsonschema(self.schema_file)
-            self._first_pass_schema = generate_first_pass_schema(self._validated_schema)
-            self._parsing_config = resolve_xsv_parsing_config(self._validated_schema)
             if (
                 self.get_table_transform(self.table_name) is None
                 and self._unreconciled_output_schemas is not None
                 and self.table_name in self._unreconciled_output_schemas.registry
             ):
-                dereference_schema(self._validated_schema.jsonschema)
                 self._pyarrow_schema = self._unreconciled_output_schemas.registry[self.table_name]
             else:
                 self._pyarrow_schema = default_pyarrow_schema or convert_xsv_schema_to_pyarrow(self.validated_schema)
@@ -117,22 +117,6 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
             err_msg = "Schema has not been validated"
             raise RuntimeError(err_msg)
         return self._validated_schema
-
-    @property
-    def first_pass_schema(self) -> ValidatedXsvSchema:
-        """A loose schema used to validate only that each row has the correct number of columns."""
-        if self._first_pass_schema is None:
-            err_msg = "Schema has not been validated"
-            raise RuntimeError(err_msg)
-        return self._first_pass_schema
-
-    @property
-    def parsing_config(self) -> dict[str, Any]:
-        """Cleaning/validation parameters for qsv, derived from the schema's x-xsv-config block."""
-        if self._parsing_config is None:
-            err_msg = "Schema has not been validated"
-            raise RuntimeError(err_msg)
-        return self._parsing_config
 
     @property
     def pyarrow_schema(self) -> pa.Schema:
