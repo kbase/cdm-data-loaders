@@ -10,6 +10,7 @@ from pyiceberg.schema import Schema
 from cdm_data_loaders.converters.sources.dlt import DltReader
 from cdm_data_loaders.converters.sources.iceberg import IcebergReader
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 
 GOLDEN_PATH = Path(__file__).parents[3] / "data" / "converters" / "ir" / "legacy_outputs.json"
 CASES: list[dict[str, Any]] = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
@@ -20,7 +21,7 @@ def test_read_pass_golden_inputs(case: dict[str, Any]) -> None:
     """Each golden source is readable as a structural IR tree."""
     source = case["input"]
     if case["route"].startswith("json-"):
-        document = JsonSchemaReader().read(source)
+        document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))
         assert tuple(prop.name for prop in document.root.properties) == tuple(source["properties"])
     elif case["route"] == "dlt-json":
         options = {key: value for key, value in case["options"].items() if key != "preserve_unknown_hints"}

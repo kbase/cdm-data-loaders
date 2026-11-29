@@ -65,7 +65,7 @@ TABLE_TEMPLATE_REGISTRY: Final[MappingProxyType[str, tuple[tuple[str, ...], Call
                 build_pyarrow_to_linkml_rows,
             ),
             "xsv_config_table": (
-                ("`x-xsv-config` key", "JSON Schema constraint", "`CleanerValidatorArgs` field", "Default"),
+                ("`x-xsv-config` key", "JSON Schema constraint", "`XsvConfig` field", "Default"),
                 build_xsv_config_rows,
             ),
             "column_type_table": (

@@ -1,0 +1,9 @@
+[
+  {
+    "table_name": "records",
+    "source_file": "duplicate_header_lines.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "1 out of 1 records invalid."
+  }
+]

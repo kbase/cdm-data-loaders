@@ -13,19 +13,19 @@ errors:
     description: Declares an unknown `$schema` dialect URI.
   - file: missing_required.json
     code: E2
-    match: Could not find any required cols in schema
-    description: Top-level `required` keyword is omitted.
+    match: x-headers
+    description: '`x-xsv-config.x-headers` is omitted.'
   - file: empty_required.json
     code: E2
-    match: Could not find any required cols in schema
-    description: Top-level `required` is `[]`.
+    match: x-headers
+    description: '`x-xsv-config.x-headers` is `[]`.'
   - file: invalid_xsv_config_delimiter.json
     code: E3
     match: "'::' is too long"
     description: '`x-xsv-config.x-delimiter` is a two-character string `"::"`.'
   - file: invalid_xsv_config_unknown_key.json
     code: E3
-    match: Additional properties are not allowed
+    match: Additional properties are not allowed|Extra inputs are not permitted
     description: '`x-xsv-config` contains an unrecognized property `"x-unknown"`.'
   - file: invalid_json_schema_type.json
     code: E3

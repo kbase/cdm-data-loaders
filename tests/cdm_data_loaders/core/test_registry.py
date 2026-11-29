@@ -23,7 +23,8 @@ from cdm_data_loaders.core.registry import (
     load_registry_dict,
     split_module_attr_spec,
 )
-from cdm_data_loaders.validation.jsonschema.models import ValidatedSchema
+from cdm_data_loaders.validation.jsonschema.metaschema import CUSTOM_META_SCHEMA_URI
+from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema, ValidatedSchema
 from tests.helpers.cli_assertions import register_temp_module
 
 WIDGET_PA_SCHEMA = pa.schema([pa.field("id", pa.string())])
@@ -56,7 +57,7 @@ def test_registry_pass_copies_and_freezes_mapping(
         ArrowSchemaRegistry: WIDGET_PA_SCHEMA,
     }
     expected_by_cls: dict[type[RejectedFreezerMixin], Any] = {
-        SchemaRegistry: ValidatedSchema(jsonschema=widget_schema),
+        SchemaRegistry: RefCheckedSchema(jsonschema=widget_schema),
         ModelRegistry: widget_model,
         TransformRegistry: _identity_widget_transform,
         ArrowSchemaRegistry: WIDGET_PA_SCHEMA,
@@ -284,16 +285,15 @@ def test_load_registry_dict_pass_entity_schemas(
     entity_schemas_factory: Callable[[object], str], widget_schema: dict[str, Any]
 ) -> None:
     """load_registry_dict returns a SchemaRegistry with stripped keys for valid schemas across supported drafts."""
+    xsv_schema = {"$schema": CUSTOM_META_SCHEMA_URI, "type": "object"}
     registry = {
         "  widget ": widget_schema,
-        "older": {"$schema": "http://json-schema.org/draft-04/schema#", "type": "object"},
+        "xsv": xsv_schema,
     }
     expected = SchemaRegistry(
         registry={
-            "widget": ValidatedSchema(jsonschema=widget_schema),
-            "older": ValidatedSchema(
-                jsonschema={"$schema": "http://json-schema.org/draft-04/schema#", "type": "object"}
-            ),
+            "widget": RefCheckedSchema(jsonschema=widget_schema),
+            "xsv": RefCheckedSchema(jsonschema=xsv_schema),
         }
     )
 

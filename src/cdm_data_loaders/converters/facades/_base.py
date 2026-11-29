@@ -1,30 +1,49 @@
 """Shared base class for JSON Schema and YAML converter facades."""
 
 from collections.abc import Mapping
-from typing import Any, ClassVar, Protocol
+from typing import Any, ClassVar, NoReturn, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, InstanceOf
+from jsonschema.exceptions import SchemaError
+from pydantic import BaseModel, ConfigDict, Field, InstanceOf, ValidationError
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, default_extension_registry
-from cdm_data_loaders.converters.core.guards import require_object_root, require_schema_keyword
+from cdm_data_loaders.converters.core.guards import require_object_root
 from cdm_data_loaders.converters.core.io import load_schema_file, load_schema_text
 from cdm_data_loaders.converters.core.ir import Emitter, SchemaDocument
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema, ValidatedSchema
 
 
 class JsonSchemaIRReader(Protocol):
     """Protocol for JSON Schema IR readers accepted by ``JsonSchemaConverterBase``."""
 
-    def read(self, source: Mapping[str, Any]) -> SchemaDocument:
-        """Read a JSON Schema mapping into a ``SchemaDocument``.
+    def read(self, source: Any) -> SchemaDocument:  # noqa: ANN401
+        """Read a validated JSON Schema wrapper into a ``SchemaDocument``.
 
-        :param source: JSON Schema mapping.
-        :type source: Mapping[str, Any]
+        :param source: Validated JSON Schema wrapper instance.
+        :type source: Any
         :return: Parsed ``SchemaDocument``.
         :rtype: SchemaDocument
         """
         ...
+
+
+def _unwrap_validation_error(exc: Exception) -> Exception:
+    """Return the first underlying domain exception inside a Pydantic ``ValidationError``, if any.
+
+    :param exc: Exception raised while constructing a schema wrapper model.
+    :type exc: Exception
+    :return: Underlying exception from ``ctx["error"]`` when present, else ``exc``.
+    :rtype: Exception
+    """
+    if isinstance(exc, ValidationError):
+        for err in exc.errors():
+            cause = err.get("ctx", {}).get("error")
+            if isinstance(cause, Exception):
+                return cause
+    return exc
 
 
 class JsonSchemaConverterBase[OutputT](BaseModel):
@@ -36,6 +55,9 @@ class JsonSchemaConverterBase[OutputT](BaseModel):
     _run_root_guards: ClassVar[bool] = True
     _error_cls: ClassVar[type[ConversionError]] = ConversionError
     _invalid_schema_error_cls: ClassVar[type[ConversionError]] = ConversionError
+    _schema_error_cls: ClassVar[type[ConversionError] | None] = None
+    _dereferencing_error_cls: ClassVar[type[ConversionError] | None] = None
+    _schema_wrapper_cls: ClassVar[type[ValidatedSchema]] = DereferencedSchema
     _converter_name: ClassVar[str] = ""
     _root_target_label: ClassVar[str] = ""
     _dereference_function: ClassVar[str] = "cdm_data_loaders.validation.jsonschema.dereference.dereference_schema"
@@ -64,30 +86,66 @@ class JsonSchemaConverterBase[OutputT](BaseModel):
         """
         raise NotImplementedError
 
-    def _read(self, schema: dict[str, Any]) -> SchemaDocument:
-        """Run facade root guards and lower ``schema`` into a ``SchemaDocument``.
+    def _raise_wrapper_error(self, exc: Exception) -> NoReturn:
+        """Translate a schema wrapper validation or dereferencing error into the facade's error hierarchy.
 
-        :param schema: Parsed schema mapping.
-        :type schema: dict[str, Any]
+        :param exc: Exception raised while validating or coercing the input schema.
+        :type exc: Exception
+        :raises ConversionError: Translated facade-specific exception.
+        """
+        inner = _unwrap_validation_error(exc)
+        if isinstance(inner, DereferencingError):
+            err_cls = self._dereferencing_error_cls or self._error_cls
+            raise err_cls(str(inner)) from exc
+        if isinstance(inner, SchemaError):
+            err_cls = self._schema_error_cls or self._invalid_schema_error_cls
+            raise err_cls(str(inner)) from exc
+        raise self._invalid_schema_error_cls(str(inner)) from exc
+
+    def _coerce_schema(self, schema: ValidatedSchema | Mapping[str, Any]) -> ValidatedSchema:
+        """Coerce a raw mapping or ``ValidatedSchema`` into ``self._schema_wrapper_cls``.
+
+        :param schema: Input JSON Schema wrapper or raw mapping.
+        :type schema: ValidatedSchema | Mapping[str, Any]
+        :return: Validated wrapper instance of ``self._schema_wrapper_cls``.
+        :rtype: ValidatedSchema
+        """
+        wrapper_cls = self._schema_wrapper_cls
+        if isinstance(schema, wrapper_cls):
+            return schema
+        try:
+            if isinstance(schema, ValidatedSchema):
+                return wrapper_cls.from_validated(schema)
+            if isinstance(schema, Mapping):
+                return wrapper_cls(jsonschema=dict(schema))
+        except (SchemaError, DereferencingError, ValidationError, ValueError, TypeError) as exc:
+            self._raise_wrapper_error(exc)
+        msg = f"Input JSON Schema must be a mapping or {wrapper_cls.__name__}, got {type(schema).__name__}"
+        raise self._invalid_schema_error_cls(msg)
+
+    def _read(self, schema: ValidatedSchema | Mapping[str, Any]) -> SchemaDocument:
+        """Coerce ``schema`` into its validated wrapper, run root guards, and lower to ``SchemaDocument``.
+
+        :param schema: Parsed schema mapping or ``ValidatedSchema`` wrapper.
+        :type schema: ValidatedSchema | Mapping[str, Any]
         :return: Lowered ``SchemaDocument``.
         :rtype: SchemaDocument
         """
+        wrapped = self._coerce_schema(schema)
         if self._run_root_guards:
-            converter_name = self._converter_name or type(self).__name__
-            require_schema_keyword(schema, self._invalid_schema_error_cls, converter_name=converter_name)
-            require_object_root(schema, self._error_cls, target=self._root_target_label)
+            require_object_root(wrapped.jsonschema, self._error_cls, target=self._root_target_label)
         try:
-            return self._reader().read(schema)
+            return self._reader().read(wrapped)
         except ConversionError as error:
             if isinstance(error, self._error_cls):
                 raise
             raise self._error_cls(str(error)) from error
 
-    def convert(self, schema: dict[str, Any]) -> OutputT:
-        """Convert a parsed schema mapping to the target representation.
+    def convert(self, schema: ValidatedSchema | Mapping[str, Any]) -> OutputT:
+        """Convert a parsed schema mapping or validated wrapper to the target representation.
 
-        :param schema: Parsed schema mapping.
-        :type schema: dict[str, Any]
+        :param schema: Parsed schema mapping or ``ValidatedSchema`` wrapper.
+        :type schema: ValidatedSchema | Mapping[str, Any]
         :return: Converted target schema.
         :rtype: OutputT
         """

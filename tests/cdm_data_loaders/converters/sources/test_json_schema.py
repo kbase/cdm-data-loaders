@@ -4,52 +4,36 @@ from decimal import Decimal
 from typing import Any
 
 import pytest
-from jsonschema import (
-    Draft3Validator,
-    Draft4Validator,
-    Draft6Validator,
-    Draft7Validator,
-    Draft201909Validator,
-    Draft202012Validator,
-)
+from jsonschema import Draft202012Validator
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.extensions import DEFAULT_EXTENSIONS, ExtensionSpec
 from cdm_data_loaders.converters.core.ir import Field, Provenance, TypedNode
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 
 
-@pytest.mark.parametrize(
-    ("dialect", "validator_cls"),
-    [
-        ("http://json-schema.org/draft-03/schema#", Draft3Validator),
-        ("http://json-schema.org/draft-04/schema#", Draft4Validator),
-        ("http://json-schema.org/draft-06/schema#", Draft6Validator),
-        ("http://json-schema.org/draft-07/schema#", Draft7Validator),
-        ("https://json-schema.org/draft/2019-09/schema", Draft201909Validator),
-        (DIALECT, Draft202012Validator),
-    ],
-    ids=["draft3", "draft4", "draft6", "draft7", "draft2019", "draft2020"],
-)
-def test_read_pass_detected_validator(dialect: str, validator_cls: type) -> None:
-    """Retain the detected validator alongside the original dialect URI."""
-    document = JsonSchemaReader().read({"$schema": dialect, "type": "object"})
-    assert document.dialect == dialect
-    assert document.jsonschema_validator_cls is validator_cls
+def test_read_pass_detected_validator() -> None:
+    """Retain the Draft 2020-12 validator alongside the original dialect URI."""
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema={"$schema": DIALECT, "type": "object"}))
+    assert document.dialect == DIALECT
+    assert document.jsonschema_validator_cls is Draft202012Validator
 
 
 def test_read_pass_exact_tree() -> None:
     """Required presence and nullable type declarations are separate ordered facts."""
     document = JsonSchemaReader().read(
-        {
-            "$schema": DIALECT,
-            "type": "object",
-            "required": ["a", "not-declared"],
-            "properties": {"a": {"type": ["string", "null"]}, "b": False},
-            "additionalProperties": True,
-        }
+        DereferencedSchema(
+            jsonschema={
+                "$schema": DIALECT,
+                "type": "object",
+                "required": ["a", "not-declared"],
+                "properties": {"a": {"type": ["string", "null"]}, "b": False},
+                "additionalProperties": True,
+            }
+        )
     )
     assert document.root == TypedNode(
         type="object",
@@ -113,7 +97,7 @@ def test_read_pass_constraints_branches_and_literal_data() -> None:
             }
         },
     }
-    node = JsonSchemaReader().read(schema).root.properties[0].node
+    node = JsonSchemaReader().read(DereferencedSchema(jsonschema=schema)).root.properties[0].node
     assert node.type == "unknown"
     assert node.inferred_type == "string"
     assert node.constraints["multipleOf"] == Decimal("0.0000000000000000001")
@@ -125,38 +109,31 @@ def test_read_pass_constraints_branches_and_literal_data() -> None:
 
 
 def test_read_pass_tuple_dynamic_and_schema_keywords() -> None:
-    """Tuple forms, dynamic properties and schema-valued keywords remain structured."""
+    """Draft 2020-12 tuple forms, dynamic properties and schema-valued keywords remain structured."""
     schema = {
         "$schema": DIALECT,
         "required": [],
         "properties": {
             "tuple": {
-                "items": [True, False],
+                "items": False,
                 "prefixItems": [{"type": "integer"}],
-                "additionalItems": False,
                 "contains": {"type": "string"},
             }
         },
         "patternProperties": {"^first": True, "^second": {"type": "number"}},
         "additionalProperties": {"type": "boolean"},
         "dependentSchemas": {"trigger": {"required": ["other"]}},
-        "dependencies": {"literal": ["other"], "schema": {"properties": {"nested": True}}},
-        "$defs": {"saved": {"type": "null"}},
         "not": False,
     }
-    root = JsonSchemaReader().read(schema).root
+    root = JsonSchemaReader().read(DereferencedSchema(jsonschema=schema)).root
     assert root.required_names == ()
     assert tuple(root.pattern_properties) == ("^first", "^second")
     assert root.additional_properties.type == "boolean"
     node = root.properties[0].node
-    assert tuple(child.type for child in node.items) == ("any", "never")
+    assert node.items.type == "never"
     assert node.prefix_items[0].type == "integer"
-    assert node.schema_keywords["additionalItems"].type == "never"
     assert node.schema_keywords["contains"].type == "string"
-    assert root.schema_maps["dependencies"]["schema"].properties[0].name == "nested"
-    assert root.constraints["dependencies"] == {"literal": ("other",)}
     assert root.schema_maps["dependentSchemas"]["trigger"].required_names == ("other",)
-    assert root.schema_maps["$defs"]["saved"].type == "null"
     assert root.schema_keywords["not"].type == "never"
 
 
@@ -166,25 +143,26 @@ def test_read_pass_tuple_dynamic_and_schema_keywords() -> None:
         {"$ref": "#/somewhere"},
         {"allOf": []},
         {"$dynamicRef": "#node"},
-        {"$recursiveRef": "#node"},
         {"items": 3},
         {"not": {"$ref": "bad"}},
     ],
-    ids=["ref", "all-of", "dynamic-ref", "recursive-ref", "invalid-items", "nested-ref"],
+    ids=["ref", "all-of", "dynamic-ref", "invalid-items", "nested-ref"],
 )
 def test_read_fail_unresolved_or_invalid(fragment: dict[str, Any]) -> None:
     """Defensive schema guards reject unresolved and malformed schema children."""
     with pytest.raises(ConversionError):
-        JsonSchemaReader().read({"$schema": DIALECT, "properties": {"bad": fragment}})
+        JsonSchemaReader().read_node({"properties": {"bad": fragment}})
 
 
 @pytest.mark.parametrize(
-    "schema", [{}, {"$schema": DIALECT, "type": "array"}, True], ids=["dialect", "root-type", "boolean-root"]
+    "schema",
+    [{}, DereferencedSchema(jsonschema={"$schema": DIALECT, "type": "array"}), True],
+    ids=["raw-dict", "root-type", "boolean-root"],
 )
-def test_read_fail_document(schema: dict[str, Any] | bool) -> None:
-    """Document inputs require a dialect and an object-compatible root."""
+def test_read_fail_document(schema: object) -> None:
+    """Document inputs require a DereferencedSchema with an object-compatible root."""
     with pytest.raises(ConversionError):
-        JsonSchemaReader().read(schema)
+        JsonSchemaReader().read(schema)  # type: ignore[arg-type]
 
 
 def test_read_pass_custom_registry_and_empty_schemas() -> None:
@@ -193,24 +171,28 @@ def test_read_pass_custom_registry_and_empty_schemas() -> None:
     root = (
         JsonSchemaReader(extension_registry=registry)
         .read(
-            {
-                "$schema": DIALECT,
-                "x-owned": None,
-                "properties": {
-                    "any": True,
-                    "unknown": {},
-                    "empty": {"anyOf": [], "prefixItems": []},
-                },
-            }
+            DereferencedSchema(
+                jsonschema={
+                    "$schema": DIALECT,
+                    "x-owned": None,
+                    "properties": {
+                        "any": True,
+                        "unknown": {},
+                    },
+                }
+            )
         )
         .root
     )
     assert root.extensions["x-owned"] is None
     assert root.properties[1].node.type == "unknown"
-    assert root.properties[2].node.any_of == ()
-    assert root.properties[2].node.prefix_items == ()
 
 
 def test_read_pass_nullable_object_root() -> None:
     """Object-null union root schemas preserve nullable=True on the root node."""
-    assert JsonSchemaReader().read({"$schema": DIALECT, "type": ["object", "null"]}).root.nullable is True
+    assert (
+        JsonSchemaReader()
+        .read(DereferencedSchema(jsonschema={"$schema": DIALECT, "type": ["object", "null"]}))
+        .root.nullable
+        is True
+    )

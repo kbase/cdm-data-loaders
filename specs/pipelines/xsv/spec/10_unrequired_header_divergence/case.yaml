@@ -1,0 +1,59 @@
+title: Unrequired `x-headers` Columns with Comment Lines, Comment-Only Files, and Divergent Headers
+schema: schema.json
+rules:
+  - R-XSV-NULLABILITY
+  - R-XSV-HEADER
+  - R-XSV-HEADER-DIVERGENCE
+  - R-XSV-FIRST-PASS
+  - R-XSV-CLEAN-INPUT
+  - R-XSV-SECOND-PASS
+  - R-XSV-DUCKDB-TYPES
+  - R-XSV-ARROW-CAST
+  - R-XSV-REJECTED
+notes: |
+  - Top-level `required` is omitted, `"x-comment-char"` is `"#"`, and both `col_a` (`integer | null`) and `col_b` (`string | null`) are nullable.
+  - In `padded_headers_with_leading_comment` (`padded_unrequired.csv`), `_stage_header_file` skips the leading `#` comment and blank line, trims `" col_a , col_b "` to `["col_a", "col_b"]`, writes canonical headers, and loads two rows.
+  - In `comment_only_missing_header` (`comment_only.csv`), a file with comment lines and zero header or data rows fails pre-`qsv` header staging and routes `"Missing header row: ..."` to `_rejected`.
+  - In `unrequired_divergent_headers_rejected` (`unrequired_variants/*.csv`), case-mismatched (`case_mismatch.csv`), disjoint (`disjoint.csv`), and empty-cell (`empty_header_cell.csv`) headers fail pre-`qsv` header staging even when `required` is omitted, routing all three files to `_rejected`.
+runs:
+  - id: padded_headers_with_leading_comment
+    data: padded_unrequired.csv
+    expected_json: expected_padded_trimmed.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_PADDED_TRIMMED_TABLE
+    expected_report:
+      status: completed
+      ingested_files:
+        - padded_unrequired.csv
+      pipeline_load_info_errs: null
+    params:
+      table_name: records
+  - id: comment_only_missing_header
+    data: comment_only.csv
+    expected_json: expected_empty.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_EMPTY_TABLE
+    expected_rejected: expected_comment_only_rejected.json
+    expected_report:
+      status: completed
+      ingested_files:
+        - comment_only.csv
+      pipeline_load_info_errs: null
+    params:
+      table_name: records
+  - id: unrequired_divergent_headers_rejected
+    data: unrequired_variants
+    expected_json: expected_empty.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_EMPTY_TABLE
+    expected_rejected: expected_variants_rejected.json
+    expected_report:
+      status: completed
+      ingested_files:
+        - case_mismatch.csv
+        - disjoint.csv
+        - empty_header_cell.csv
+      pipeline_load_info_errs: null
+    params:
+      file_glob: "*.csv"
+      table_name: records

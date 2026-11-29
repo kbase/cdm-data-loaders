@@ -50,7 +50,7 @@ def test_xsv_settings_pass_loads_and_validates_schema(
 ) -> None:
     """validated_schema exposes the parsed schema's required columns."""
     settings = settings_factory()
-    assert settings.validated_schema.required_cols == COLUMNS
+    assert settings.validated_schema.headers == COLUMNS
 
 
 def test_xsv_settings_fail_missing_schema_file(settings_factory: Callable[..., XsvIngestSettings]) -> None:
@@ -81,95 +81,16 @@ def test_xsv_settings_fail_empty_schema_file_name(settings_factory: Callable[...
         settings_factory(schema_file="")
 
 
-"""derived properties: first_pass_schema and parsing_config"""
-
-
-@pytest.mark.parametrize(
-    ("schema_overrides", "expected_kept_keys"),
-    [
-        pytest.param(
-            {},
-            {"$schema", "required", "type", "properties"},
-            id="strips_xsv_config_and_omits_absent_metadata_keys",
-        ),
-        pytest.param(
-            {"$id": "https://example.org/xsv.json", "title": "My XSV", "description": "dropped"},
-            {"$schema", "$id", "title", "required", "type", "properties"},
-            id="preserves_id_and_title_and_drops_description",
-        ),
-    ],
-)
-def test_xsv_settings_pass_first_pass_schema_is_loose_and_cached(
-    settings_factory: Callable[..., XsvIngestSettings],
-    schema_overrides: dict[str, Any],
-    expected_kept_keys: set[str],
-) -> None:
-    """first_pass_schema derives a loose string-or-null schema, preserves metadata keys, and caches the instance."""
-    base_schema = {k: v for k, v in DEFAULT_XSV_SCHEMA.items() if k not in ("$id", "title")}
-    settings = settings_factory(schema={**base_schema, **schema_overrides})
-    first_pass = settings.first_pass_schema
-    assert set(first_pass.jsonschema.keys()) == expected_kept_keys
-    assert first_pass.required_cols == COLUMNS
-    assert first_pass.jsonschema["type"] == "object"
-    assert first_pass.jsonschema["properties"] == {col: {"type": ["string", "null"]} for col in COLUMNS}
-    assert settings.first_pass_schema is first_pass
-
-
-@pytest.mark.parametrize(
-    ("xsv_config", "expected_parsing_config"),
-    [
-        pytest.param(None, {}, id="missing_xsv_config_block"),
-        pytest.param({"x-quoting-policy": "all"}, {}, id="only_ignored_quoting_policy"),
-        pytest.param(
-            {"x-delimiter": ",", "x-has-header": True},
-            {"delimiter": ",", "missing_header": False},
-            id="comma_delimiter_with_header",
-        ),
-        pytest.param(
-            {
-                "x-delimiter": "\t",
-                "x-comment-char": "#",
-                "x-quote": "'",
-                "x-escape": "\\",
-                "x-null-regex": "^NA$",
-                "x-null-cols": ["col_1", "col_2"],
-                "x-has-header": False,
-                "x-quoting-policy": "all",
-            },
-            {
-                "delimiter": "\t",
-                "comment_char": "#",
-                "quote": "'",
-                "escape": "\\",
-                "null_regex": "^NA$",
-                "null_regex_cols": ["col_1", "col_2"],
-                "missing_header": True,
-            },
-            id="all_supported_keys_mapped_and_quoting_policy_ignored",
-        ),
-    ],
-)
-def test_xsv_settings_pass_parsing_config_resolved_and_cached(
-    settings_factory: Callable[..., XsvIngestSettings],
-    xsv_config: dict[str, Any] | None,
-    expected_parsing_config: dict[str, Any],
-) -> None:
-    """parsing_config resolves qsv kwargs from the schema's x-xsv-config block and caches the dict."""
-    base_schema = {k: v for k, v in DEFAULT_XSV_SCHEMA.items() if k != "x-xsv-config"}
-    if xsv_config is not None:
-        base_schema["x-xsv-config"] = xsv_config
-    settings = settings_factory(schema=base_schema)
-    assert settings.parsing_config == expected_parsing_config
-    assert settings.parsing_config is settings.parsing_config
+"""unset schema properties"""
 
 
 @pytest.mark.parametrize(
     "property_name",
-    ["validated_schema", "first_pass_schema", "parsing_config", "pyarrow_schema"],
-    ids=["validated_schema", "first_pass_schema", "parsing_config", "pyarrow_schema"],
+    ["validated_schema", "pyarrow_schema"],
+    ids=["validated_schema", "pyarrow_schema"],
 )
 def test_xsv_settings_fail_unset_schema_properties_raise(property_name: str) -> None:
-    """Accessing validated_schema, first_pass_schema, parsing_config, or pyarrow_schema before validation raises RuntimeError."""
+    """Accessing validated_schema or pyarrow_schema before validation raises RuntimeError."""
     settings = XsvIngestSettings.model_construct()
     with pytest.raises(RuntimeError, match="Schema has not been validated"):
         getattr(settings, property_name)
@@ -189,6 +110,10 @@ def test_xsv_settings_fail_unset_schema_properties_raise(property_name: str) -> 
                     "non_null_int": {"type": "integer"},
                     "nullable_str": {"type": ["string", "null"]},
                     "extra_col": {"type": "boolean"},
+                },
+                "x-xsv-config": {
+                    "x-has-header": True,
+                    "x-headers": ["unlisted_col", "non_null_int", "nullable_str"],
                 },
             },
             pa.schema(
@@ -226,6 +151,20 @@ def test_xsv_settings_fail_unset_schema_properties_raise(property_name: str) -> 
                     "enum_not_null": {"enum": ["a", "b"]},
                     "enum_with_null": {"enum": ["a", "b", None]},
                 },
+                "x-xsv-config": {
+                    "x-has-header": True,
+                    "x-headers": [
+                        "str_not_null",
+                        "list_not_null",
+                        "list_with_null",
+                        "anyof_not_null",
+                        "anyof_with_null",
+                        "oneof_not_null",
+                        "oneof_with_null",
+                        "enum_not_null",
+                        "enum_with_null",
+                    ],
+                },
             },
             pa.schema(
                 [
@@ -247,6 +186,7 @@ def test_xsv_settings_fail_unset_schema_properties_raise(property_name: str) -> 
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "$ref": "#/$defs/RowDef",
                 "required": ["id", "label"],
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["id", "label"]},
                 "$defs": {
                     "RowDef": {
                         "type": "object",
@@ -271,7 +211,7 @@ def test_convert_xsv_schema_to_pyarrow_pass(
     raw_schema: dict[str, Any],
     expected_pa_schema: pa.Schema,
 ) -> None:
-    """convert_xsv_schema_to_pyarrow orders columns by required_cols, infers nullability, and dereferences $ref."""
+    """convert_xsv_schema_to_pyarrow orders columns by headers, infers nullability, and dereferences $ref."""
     validated = ValidatedXsvSchema(jsonschema=raw_schema)
     assert convert_xsv_schema_to_pyarrow(validated) == expected_pa_schema
 
@@ -294,6 +234,7 @@ def test_convert_xsv_schema_to_pyarrow_pass(
                 "type": "array",
                 "required": ["id"],
                 "properties": {"id": {"type": "integer"}},
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
             },
             JSONSchemaToPyArrowError,
             id="non_object_root_type",
@@ -304,7 +245,11 @@ def test_convert_xsv_schema_to_pyarrow_fail(
     raw_schema: dict[str, Any],
     exc_type: type[Exception],
 ) -> None:
-    """convert_xsv_schema_to_pyarrow raises DereferencingError or JSONSchemaToPyArrowError on invalid schemas."""
+    """ValidatedXsvSchema / convert_xsv_schema_to_pyarrow rejects unresolvable refs and invalid schemas."""
+    if exc_type is DereferencingError:
+        with pytest.raises(ValidationError, match="Unable to resolve"):
+            ValidatedXsvSchema(jsonschema=raw_schema)
+        return
     validated = ValidatedXsvSchema(jsonschema=raw_schema)
     with pytest.raises(exc_type):
         convert_xsv_schema_to_pyarrow(validated)
@@ -405,9 +350,7 @@ def test_xsv_settings_pass_lazy_loads_and_validates_custom_metaschema(
 ) -> None:
     """XsvIngestSettings leaves the custom XSV metaschema unloaded for Draft 2020-12 and lazily loads it when declared."""
     schema: dict[str, Any] = (
-        {**DEFAULT_XSV_SCHEMA, "$schema": CUSTOM_META_SCHEMA_URI}
-        if use_custom_metaschema
-        else {k: v for k, v in DEFAULT_XSV_SCHEMA.items() if k != "x-xsv-config"}
+        {**DEFAULT_XSV_SCHEMA, "$schema": CUSTOM_META_SCHEMA_URI} if use_custom_metaschema else dict(DEFAULT_XSV_SCHEMA)
     )
     settings = settings_factory(schema=schema)
     assert settings.validated_schema.has_xsv_metaschema is use_custom_metaschema

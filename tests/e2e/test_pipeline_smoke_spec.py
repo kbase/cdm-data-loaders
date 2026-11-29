@@ -32,6 +32,7 @@ from tests.e2e.framework import (
 )
 from tests.helpers.cli_assertions import make_cts_settings
 from tests.helpers.dlt_isolation import isolated_dlt_config, load_dlt_toml_files
+from tests.helpers.fixtures_xsv import resolve_qsv_cmd
 from tests.helpers.fs_backends import MOTO_AWS_CREDENTIALS
 from tests.helpers.paths_and_constants import (
     LOCAL_FS,
@@ -202,6 +203,8 @@ def execute_smoke_case_run(
     """Stage input files, merge case and environment settings, run the pipeline, and verify all outputs."""
     if execution_mode == ExecutionMode.DOCKER and env.name == "s3_moto":
         pytest.skip("s3_moto runs in-process and is not reachable from a Docker container")
+    if execution_mode != ExecutionMode.DOCKER and case.family == "xsv":
+        resolve_qsv_cmd()
 
     spec = resolve_pipeline(case.pipeline)
     assert spec.settings_cls is not None

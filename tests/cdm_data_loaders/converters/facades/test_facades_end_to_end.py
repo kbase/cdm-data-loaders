@@ -53,6 +53,7 @@ from cdm_data_loaders.converters.facades.pyiceberg_to_jsonschema import (
 from cdm_data_loaders.converters.sources.dlt import DltReader
 from cdm_data_loaders.converters.sources.iceberg import IcebergReader
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 from tests.cdm_data_loaders.converters._helpers import base_object_schema
 from tests.helpers.iceberg_catalog import make_iceberg_table as make_table
 
@@ -67,10 +68,17 @@ def test_facades_end_to_end_pass_captured_outputs(case: dict[str, Any]) -> None:
     match case["route"]:
         case "json-dlt":
             assert JSONSchemaToDlt(**options).convert(source) == expected
-            assert DltEmitter(**options).emit(JsonSchemaReader().read(source)) == expected
+            assert (
+                DltEmitter(**options).emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=source))) == expected
+            )
         case "json-spark":
             assert JSONSchemaToPySpark(**options).convert(source).jsonValue() == expected
-            assert PySparkEmitter(**options).emit(JsonSchemaReader().read(source)).jsonValue() == expected
+            assert (
+                PySparkEmitter(**options)
+                .emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=source)))
+                .jsonValue()
+                == expected
+            )
         case "dlt-json":
             assert DltToJSONSchema(**options).convert(source) == expected
             reader_options = {key: value for key, value in options.items() if key != "preserve_unknown_hints"}
@@ -116,7 +124,7 @@ def test_facades_end_to_end_pass_spark_format_map(
     result = (
         converter.convert(source)
         if isinstance(converter, JSONSchemaToPySpark)
-        else converter.emit(JsonSchemaReader().read(source))
+        else converter.emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=source)))
     )
     assert result.jsonValue() == {
         "type": "struct",
@@ -379,7 +387,7 @@ def test_facades_end_to_end_fail_invalid_extensions(
 
 
 @pytest.mark.parametrize(
-    ("converter", "name", "target", "missing_type", "error_type"),
+    ("converter", "_name", "target", "missing_type", "error_type"),
     [
         pytest.param(
             JSONSchemaToDlt(schema_name="records"),
@@ -414,7 +422,7 @@ def test_facades_end_to_end_fail_invalid_extensions(
 )
 def test_facades_end_to_end_fail_exact_root_guards(
     converter: JSONSchemaToDlt | JSONSchemaToPySpark | JSONSchemaToPyArrow,
-    name: str,
+    _name: str,
     target: str,
     missing_type: type[ConversionError],
     error_type: type[ConversionError],
@@ -422,12 +430,8 @@ def test_facades_end_to_end_fail_exact_root_guards(
 ) -> None:
     """Public root messages, missing-dialect exception identities, and invalid JSON errors remain stable."""
     if guard_case == "missing-dialect":
-        with pytest.raises(missing_type) as caught:
+        with pytest.raises(missing_type, match=r"missing the \$schema keyword"):
             converter.convert({"type": "object"})
-        assert str(caught.value) == (
-            f"Input JSON Schema is missing a '$schema' keyword. {name} requires schemas "
-            "to explicitly declare their dialect via '$schema'; it will not assume a default."
-        )
     elif guard_case == "non-object-root":
         with pytest.raises(error_type) as caught:
             converter.convert({"$schema": JSON_SCHEMA_DIALECT, "type": ["object", "null"], "x-unregistered": True})
@@ -474,8 +478,12 @@ def test_facades_end_to_end_fail_non_object_root_type(
 @pytest.mark.parametrize(
     ("override", "match"),
     [
-        pytest.param({"$ref": "#/$defs/Foo"}, "unresolved \\$ref", id="ref"),
-        pytest.param({"allOf": [{"type": "string"}]}, "unmerged 'allOf'", id="all-of"),
+        pytest.param({"$ref": "#/$defs/Foo"}, r"Unable to resolve \$ref", id="ref"),
+        pytest.param(
+            {"allOf": [{"type": "string"}]},
+            r"Root schema must be of type 'object'|Incompatible non-object branch shape",
+            id="all-of",
+        ),
     ],
 )
 def test_facades_end_to_end_fail_unresolved_references(
@@ -484,7 +492,7 @@ def test_facades_end_to_end_fail_unresolved_references(
     override: dict[str, Any],
     match: str,
 ) -> None:
-    """All forward facades refuse a schema with un-dereferenced $ref or unmerged allOf."""
+    """All forward facades reject unresolvable $ref or non-object allOf schemas."""
     schema = base_object_schema(**override)
     del schema["type"]
     with pytest.raises(error_type, match=match):
@@ -547,13 +555,13 @@ def test_facades_end_to_end_fail_convert_from_missing_file(
     ],
     ids=["dlt", "spark", "arrow"],
 )
-@pytest.mark.parametrize("keyword", ["$ref", "$dynamicRef", "$recursiveRef"], ids=["ref", "dynamic", "recursive"])
+@pytest.mark.parametrize("keyword", ["$ref", "$dynamicRef"], ids=["ref", "dynamic"])
 def test_facades_end_to_end_fail_references_in_ignored_branches(
     converter: JSONSchemaToDlt | JSONSchemaToPySpark | JSONSchemaToPyArrow,
     error_type: type[ConversionError],
     keyword: str,
 ) -> None:
-    """Reader validation rejects unresolved schema branches even when target dispatch would ignore them."""
+    """Reader validation rejects unresolvable or dynamic reference branches even when target dispatch would ignore them."""
     source = {
         "$schema": JSON_SCHEMA_DIALECT,
         "properties": {
@@ -563,7 +571,7 @@ def test_facades_end_to_end_fail_references_in_ignored_branches(
             }
         },
     }
-    with pytest.raises(error_type, match=r"[Uu]nresolved"):
+    with pytest.raises(error_type, match=r"[Uu]nresolved|Unable to resolve"):
         converter.convert(source)
 
 

@@ -246,10 +246,9 @@ class XsvConfigRow(FrozenDocModel):
 
     key: str
     constraint_json: JsonText
-    target_field: str | None
-    is_has_header: bool
-    metadata_only: bool
-    default_repr: str | None
+    target_field: str
+    is_required: bool
+    default_repr: str | None = None
 
     @property
     def cells(self) -> tuple[str, ...]:
@@ -258,19 +257,11 @@ class XsvConfigRow(FrozenDocModel):
         :return: Tuple of Markdown table cell strings.
         :rtype: tuple[str, ...]
         """
-        if self.is_has_header:
-            target_cell = "`missing_header` (inverted: `not x-has-header`)"
-            default_cell = "`False` (`x-has-header=True`)"
-        elif self.metadata_only:
-            target_cell = "*(output metadata only; not passed to `CleanerValidatorArgs`)*"
-            default_cell = "—"
-        else:
-            target_cell = code_cell(self.target_field or "")
-            default_cell = code_cell(self.default_repr or "")
+        default_cell = "*(required)*" if self.is_required else code_cell(self.default_repr or "")
         return (
             code_cell(self.key),
             code_cell(self.constraint_json, escape=True),
-            target_cell,
+            code_cell(self.target_field),
             default_cell,
         )
 

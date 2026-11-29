@@ -32,6 +32,7 @@ import cdm_data_loaders.io.s3.client as s3_client
 from cdm_data_loaders.io.s3.client import get_s3_client, reset_s3_client
 from tests.helpers.cli_assertions import HOOK_ENV_VAR, HOOK_PART_ENV_VARS
 from tests.helpers.dlt_isolation import isolated_dlt_config
+from tests.helpers.fixtures_xsv import resolve_qsv_cmd
 from tests.helpers.paths_and_constants import (
     BUCKETS,
     CASSETTES_DIR,
@@ -87,6 +88,16 @@ def vcr_config() -> dict[str, Any]:
     :rtype: dict[str, Any]
     """
     return {**DEFAULT_VCR_CONFIG}
+
+
+@pytest.fixture(scope="session")
+def qsv_cmd() -> str:
+    """Resolve and version-check the ``qsv`` binary once per test session, skipping if not installed.
+
+    :return: Path to the validated ``qsv`` executable.
+    :rtype: str
+    """
+    return resolve_qsv_cmd()
 
 
 @pytest.fixture

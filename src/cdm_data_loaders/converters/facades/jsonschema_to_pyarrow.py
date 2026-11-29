@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Final
 
 import pyarrow as pa
 from frozendict import frozendict
-from pydantic import Field, PositiveInt, field_validator
+from pydantic import Field, PositiveInt, ValidationError, field_validator
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.io import ExtraMetadataKeywords
@@ -21,15 +21,17 @@ from cdm_data_loaders.converters.emitters.pyarrow_codegen.renderer import (
 )
 from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import (
     ERROR_BY_CODE,
+    InvalidJSONSchemaError,
     JSONSchemaToPyArrowError,
     UnsupportedDialectError,
+    UnsupportedRefError,
 )
 from cdm_data_loaders.converters.facades._base import JsonSchemaConverterBase
 from cdm_data_loaders.converters.sources.json_schema.strict_reader import StrictJsonSchemaReader
 from cdm_data_loaders.utils.arrow_schema import is_non_json_arrow_type
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, StrictPositiveRecursionDepth
-from cdm_data_loaders.validation.jsonschema.dereference import dereference_schema
-from cdm_data_loaders.validation.jsonschema.models import ValidatedSchema
+from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema, LocalDefsSchema, ValidatedSchema
 
 if TYPE_CHECKING:
     from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
@@ -43,6 +45,9 @@ class JSONSchemaToPyArrow(JsonSchemaConverterBase[pa.Schema]):
     _run_root_guards: ClassVar[bool] = False
     _error_cls: ClassVar[type[ConversionError]] = JSONSchemaToPyArrowError
     _invalid_schema_error_cls: ClassVar[type[ConversionError]] = UnsupportedDialectError
+    _schema_error_cls: ClassVar[type[ConversionError] | None] = InvalidJSONSchemaError
+    _dereferencing_error_cls: ClassVar[type[ConversionError] | None] = UnsupportedRefError
+    _schema_wrapper_cls: ClassVar[type[ValidatedSchema]] = LocalDefsSchema
     _converter_name: ClassVar[str] = "JSONSchemaToPyArrow"
     _root_target_label: ClassVar[str] = "a struct schema"
 
@@ -95,52 +100,52 @@ class JSONSchemaToPyArrow(JsonSchemaConverterBase[pa.Schema]):
             max_nesting=self.max_nesting,
         )
 
-    def convert_to_table(self, schema: dict[str, Any]) -> pa.Table:
+    def convert_to_table(self, schema: ValidatedSchema | Mapping[str, Any]) -> pa.Table:
         """Convert a Draft 2020-12 JSON Schema object document to an empty Arrow table.
 
-        :param schema: the JSON Schema, which must declare ``$schema`` and have an object root
-        :type schema: dict[str, Any]
-        :return: a zero-row table with the converted schema
+        :param schema: The JSON Schema wrapper or mapping, declaring ``$schema`` with an object root.
+        :type schema: ValidatedSchema | Mapping[str, Any]
+        :return: A zero-row table with the converted schema.
         :rtype: pa.Table
-        :raises InvalidJSONSchemaError: if ``$schema`` is missing or unsupported
-        :raises JSONSchemaToPyArrowError: if the root is not an object or a construct cannot be converted
+        :raises InvalidJSONSchemaError: If ``$schema`` is missing/unsupported or metaschema validation fails.
+        :raises JSONSchemaToPyArrowError: If the root is not an object or a construct cannot be converted.
         """
         return self.convert(schema).empty_table()
 
-    def convert_to_python(self, schema: dict[str, Any], *, docstring: str | None = None) -> str:
+    def convert_to_python(self, schema: ValidatedSchema | Mapping[str, Any], *, docstring: str | None = None) -> str:
         """Convert a Draft 2020-12 JSON Schema object document to a static Python schema module.
 
-        :param schema: the JSON Schema, which must declare ``$schema`` and have an object root
-        :type schema: dict[str, Any]
-        :param docstring: optional module docstring header
+        :param schema: The JSON Schema wrapper or mapping, declaring ``$schema`` with an object root.
+        :type schema: ValidatedSchema | Mapping[str, Any]
+        :param docstring: Optional module docstring header.
         :type docstring: str | None
-        :return: formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``
+        :return: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
         :rtype: str
-        :raises InvalidJSONSchemaError: if ``$schema`` is missing or unsupported
-        :raises JSONSchemaToPyArrowError: if the root is not an object or a construct cannot be converted
+        :raises InvalidJSONSchemaError: If ``$schema`` is missing/unsupported or metaschema validation fails.
+        :raises JSONSchemaToPyArrowError: If the root is not an object or a construct cannot be converted.
         """
         doc = self._read(schema)
         return render_python_schema_module(self._emitter(), doc, docstring=docstring)
 
     def convert_to_python_file(
         self,
-        schema: dict[str, Any],
+        schema: ValidatedSchema | Mapping[str, Any],
         output: str | Path,
         *,
         docstring: str | None = None,
     ) -> Path:
         """Convert a Draft 2020-12 JSON Schema object document and write a static Python schema module to ``output``.
 
-        :param schema: the JSON Schema, which must declare ``$schema`` and have an object root
-        :type schema: dict[str, Any]
-        :param output: destination file path for the generated Python module
+        :param schema: The JSON Schema wrapper or mapping, declaring ``$schema`` with an object root.
+        :type schema: ValidatedSchema | Mapping[str, Any]
+        :param output: Destination file path for the generated Python module.
         :type output: str | Path
-        :param docstring: optional module docstring header
+        :param docstring: Optional module docstring header.
         :type docstring: str | None
-        :return: resolved output ``Path``
+        :return: Resolved output ``Path``.
         :rtype: Path
-        :raises InvalidJSONSchemaError: if ``$schema`` is missing or unsupported
-        :raises JSONSchemaToPyArrowError: if the root is not an object or a construct cannot be converted
+        :raises InvalidJSONSchemaError: If ``$schema`` is missing/unsupported or metaschema validation fails.
+        :raises JSONSchemaToPyArrowError: If the root is not an object or a construct cannot be converted.
         """
         doc = self._read(schema)
         return write_python_schema_file(self._emitter(), doc, output, docstring=docstring)
@@ -169,68 +174,63 @@ def resolve_scalar_type(node: Mapping[str, Any]) -> tuple[pa.DataType, str]:
 
 
 def generate_pyarrow_schema(
-    schema: dict[str, Any],
+    schema: ValidatedSchema | Mapping[str, Any],
     *,
     max_recursion_depth: int = DEFAULT_MAX_RECURSION_DEPTH,
 ) -> pa.Schema:
     """Generate a deterministic PyArrow Schema from a Draft 2020-12 JSON Schema.
 
-    :param schema: JSON Schema Draft 2020-12 dictionary
-    :type schema: dict[str, Any]
-    :param max_recursion_depth: maximum expansion depth for recursive ``$defs`` references
+    :param schema: JSON Schema Draft 2020-12 wrapper or dictionary.
+    :type schema: ValidatedSchema | Mapping[str, Any]
+    :param max_recursion_depth: Maximum expansion depth for recursive ``$defs`` references.
     :type max_recursion_depth: int
-    :return: PyArrow schema with top-level fields corresponding to root object properties
+    :return: PyArrow schema with top-level fields corresponding to root object properties.
     :rtype: pa.Schema
-    :raises JSONSchemaToPyArrowError: if ``schema`` uses an unsupported dialect or construct
+    :raises JSONSchemaToPyArrowError: If ``schema`` uses an unsupported dialect or construct.
     """
     return JSONSchemaToPyArrow(max_recursion_depth=max_recursion_depth).convert(schema)
-
-
-def _dereference_validated_schema(schema: ValidatedSchema) -> dict[str, Any]:
-    """Dereference a validated JSON Schema while preserving its top-level ``$schema`` URI.
-
-    :param schema: Validated JSON Schema wrapper.
-    :type schema: ValidatedSchema
-    :return: Dereferenced JSON Schema dictionary.
-    :rtype: dict[str, Any]
-    """
-    raw_schema = schema.jsonschema
-    dereferenced = dereference_schema(raw_schema)
-    if "$schema" not in dereferenced and "$schema" in raw_schema:
-        dereferenced = {"$schema": raw_schema["$schema"], **dereferenced}
-    return dereferenced
 
 
 def convert_schema_to_pyarrow(schema: ValidatedSchema) -> pa.Schema:
     """Dereference a validated JSON Schema and convert it to a PyArrow schema.
 
-    :param schema: validated JSON Schema
+    :param schema: Validated JSON Schema wrapper.
     :type schema: ValidatedSchema
-    :return: target PyArrow schema for the entity table
+    :return: Target PyArrow schema for the entity table.
     :rtype: pa.Schema
-    :raises DereferencingError: if ``$ref`` or ``allOf`` cannot be resolved
-    :raises JSONSchemaToPyArrowError: if the dereferenced schema cannot be converted to a PyArrow schema
+    :raises DereferencingError: If ``$ref`` or ``allOf`` cannot be dereferenced.
+    :raises JSONSchemaToPyArrowError: If the dereferenced schema cannot be converted to a PyArrow schema.
     """
-    return JSONSchemaToPyArrow().convert(_dereference_validated_schema(schema))
+    try:
+        dereferenced = DereferencedSchema.from_validated(schema)
+    except ValidationError as exc:
+        for err in exc.errors():
+            cause = err.get("ctx", {}).get("error")
+            if isinstance(cause, DereferencingError):
+                raise cause from exc
+        raise UnsupportedDialectError(str(exc)) from exc
+    except ValueError as exc:
+        raise UnsupportedDialectError(str(exc)) from exc
+    return JSONSchemaToPyArrow().convert(dereferenced)
 
 
 def convert_xsv_schema_to_pyarrow(validated_schema: "ValidatedXsvSchema") -> pa.Schema:
-    """Convert a validated XSV JSON Schema to a PyArrow schema.
+    """Convert a validated, dereferenced XSV JSON Schema to a PyArrow schema.
 
-    In XSV schemas, top-level ``required`` declares the ordered CSV columns,
+    In XSV schemas, ``x-xsv-config.x-headers`` declares the ordered CSV columns,
     unlisted columns default to nullable strings, and any column whose
     schema permits ``null`` is nullable in PyArrow.
 
-    :param validated_schema: validated XSV JSON Schema
+    :param validated_schema: Validated, dereferenced XSV JSON Schema.
     :type validated_schema: ValidatedXsvSchema
-    :return: PyArrow schema for the XSV table
+    :return: PyArrow schema for the XSV table.
     :rtype: pa.Schema
     """
-    dereferenced = _dereference_validated_schema(validated_schema)
+    dereferenced = validated_schema.jsonschema
 
     raw_properties = dereferenced.get("properties", {})
     properties: dict[str, Any] = {
-        col: raw_properties.get(col, {"type": ["string", "null"]}) for col in validated_schema.required_cols
+        col: raw_properties.get(col, {"type": ["string", "null"]}) for col in validated_schema.headers
     }
     for col, prop_spec in raw_properties.items():
         if col not in properties:
@@ -240,6 +240,6 @@ def convert_xsv_schema_to_pyarrow(validated_schema: "ValidatedXsvSchema") -> pa.
         **dereferenced,
         "type": dereferenced.get("type", "object"),
         "properties": properties,
-        "required": list(validated_schema.required_cols),
+        "required": list(validated_schema.headers),
     }
     return JSONSchemaToPyArrow().convert(normalized_schema)

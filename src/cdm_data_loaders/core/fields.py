@@ -75,7 +75,6 @@ CTS: Final[str] = "cts"
 
 # field names
 BUFFER_SIZE: Final[str] = "buffer_size"
-DATASET_NAME: Final[str] = "dataset_name"
 DLT_DEV_MODE: Final[str] = "dlt_dev_mode"
 FILE_GLOB: Final[str] = "file_glob"
 INPUT_DIR: Final[str] = "input_dir"

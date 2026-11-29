@@ -12,6 +12,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 from _pytest.mark.structures import ParameterSet
+from dlt.common.storages.fsspec_filesystem import FileItemDict
 from dlt.sources.filesystem import filesystem
 
 import cdm_data_loaders.pipelines.xsv.pipeline as xsv_pipeline_module
@@ -106,6 +107,39 @@ def test_convert_xsv_schema_to_pyarrow_pass_cases(case: Case, run: Run) -> None:
     assert_schema_matches_expected(pa_schema, case.expected_schema, run.schema_attr)
 
 
+def _assert_jsonl_process_xsv_output(
+    file_items: list[FileItemDict],
+    settings: XsvIngestSettings,
+    work_paths: XsvWorkPaths,
+    run: Run,
+) -> None:
+    """Assert ``_process_xsv_file`` yields ``list[dict[str, Any]]`` batches matching ``run`` in ``jsonl`` mode.
+
+    :param file_items: Sorted input file items to process.
+    :type file_items: list[FileItemDict]
+    :param settings: Configured ``XsvIngestSettings`` with ``use_pyarrow=False``.
+    :type settings: XsvIngestSettings
+    :param work_paths: Shared ``qsv`` scratch paths.
+    :type work_paths: XsvWorkPaths
+    :param run: Converter/pipeline run specification.
+    :type run: Run
+    """
+    rows_by_table: dict[str, list[dict[str, Any]]] = {}
+    for item in file_items:
+        for yielded in _process_xsv_file(item, settings, work_paths):
+            assert isinstance(yielded.data, list)
+            rows_by_table.setdefault(yielded.meta.table_name, []).extend(yielded.data)
+
+    actual_rows = rows_by_table.get(settings.table_name, [])
+    assert _normalize_pylist_for_json(actual_rows) == load_json_records(run.expected_json)
+
+    rejected_rows = rows_by_table.get(REJECTED_TABLE_NAME, [])
+    if run.expected_rejected is None:
+        assert rejected_rows == []
+    else:
+        assert rejected_rows == load_json_records(run.expected_rejected)
+
+
 @pytest.mark.usefixtures("qsv_cmd")
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_process_xsv_file_pass_cases(
@@ -123,6 +157,9 @@ def test_process_xsv_file_pass_cases(
         filesystem(bucket_url=str(settings.input_dir), file_glob=settings.file_glob),
         key=itemgetter("relative_path"),
     )
+    if not settings.use_pyarrow:
+        _assert_jsonl_process_xsv_output(file_items, settings, work_paths, run)
+        return
     batches_by_table: dict[str, list[pa.Table]] = {}
     for item in file_items:
         for yielded in _process_xsv_file(item, settings, work_paths):
@@ -181,6 +218,9 @@ def test_run_xsv_pipeline_end_to_end_pass_cases(
 
     if expected_rows:
         assert_duckdb_table_counts(load_info.pipeline, {settings.table_name: len(expected_rows)})
+        if not settings.use_pyarrow:
+            duckdb_cols = set(load_info.pipeline.default_schema.tables[settings.table_name]["columns"])
+            assert set(expected_rows[0]).issubset(duckdb_cols)
     else:
         assert settings.table_name not in load_info.pipeline.default_schema.tables
 

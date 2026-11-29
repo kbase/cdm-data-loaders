@@ -18,102 +18,95 @@
     ],
     "properties": {
         "x-xsv-config": {
-            "type": "object",
+            "additionalProperties": false,
+            "description": "Parser configuration for reading an xsv (delimiter-separated values) file.",
             "properties": {
+                "x-headers": {
+                    "description": "Ordered array of column headers for xsv files that lack a header line.",
+                    "items": {
+                        "minLength": 1,
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                },
                 "x-has-header": {
-                    "type": "boolean",
-                    "description": "whether or not the file has a header line"
+                    "description": "Whether or not the file has a header line.",
+                    "type": "boolean"
                 },
                 "x-delimiter": {
-                    "type": "string",
-                    "minLength": 1,
+                    "default": ",",
+                    "description": "The delimiter used to demarcate columns in the xsv file. Must be a single character.",
                     "maxLength": 1,
-                    "description": "the delimiter used to demarcate columns in the xsv file"
+                    "minLength": 1,
+                    "type": "string"
                 },
                 "x-comment-char": {
-                    "type": "string",
-                    "minLength": 1,
+                    "default": null,
+                    "description": "The comment character to use (single-byte; only the first byte of the UTF-8 encoding is matched). When set, lines starting with this byte will be skipped.",
                     "maxLength": 1,
-                    "description": "the comment character"
+                    "minLength": 1,
+                    "type": [
+                        "string",
+                        "null"
+                    ]
                 },
                 "x-quote": {
-                    "type": "string",
-                    "minLength": 1,
+                    "default": "\"",
+                    "description": "The quote character to use. qsv defaults to using '\"'.",
                     "maxLength": 1,
-                    "description": "quote character"
+                    "minLength": 1,
+                    "type": "string"
                 },
                 "x-escape": {
-                    "type": "string",
-                    "minLength": 1,
+                    "default": null,
+                    "description": "The escape character to use. If not specified, quotes are escaped by doubling them.",
                     "maxLength": 1,
-                    "description": "escape character"
+                    "minLength": 1,
+                    "type": [
+                        "string",
+                        "null"
+                    ]
                 },
-                "x-quoting-policy": {
-                    "type": "string",
+                "x-quote-style": {
+                    "default": "necessary",
+                    "description": "Quoting style to use when writing XSV using qsv. Possible values: all, necessary, nonnumeric and never.\n\nAll: Quotes all fields. \nNecessary: Quotes fields only when necessary - when fields contain a quote, delimiter or record terminator. Quotes are also necessary when writing an empty record (which is indistinguishable from a record with one empty field).\nNonNumeric: Quotes all fields that are non-numeric.\nNever: Never write quotes, even if the resulting XSV file is invalid.",
                     "enum": [
                         "all",
                         "necessary",
                         "nonnumeric",
                         "never"
                     ],
-                    "description": "Quoting style to use when writing XSV using qsv. Possible values: all, necessary, nonnumeric and never.\n\nAll: Quotes all fields. \nNecessary: Quotes fields only when necessary - when fields contain a quote, delimiter or record terminator. Quotes are also necessary when writing an empty record (which is indistinguishable from a record with one empty field).\nNonNumeric: Quotes all fields that are non-numeric.\nNever: Never write quotes, even if the resulting XSV file is invalid."
+                    "type": "string"
                 },
                 "x-null-regex": {
-                    "type": "string",
-                    "description": "regular expression capturing the strings that are used to represent NULL values"
+                    "default": null,
+                    "description": "Regular expression capturing the strings that are used to represent NULL values.",
+                    "minLength": 1,
+                    "type": [
+                        "string",
+                        "null"
+                    ]
                 },
                 "x-null-cols": {
-                    "type": "array",
+                    "default": null,
+                    "description": "List of columns in which the null regex is applicable; if not supplied, it is assumed that all columns may contain the NULL value.",
                     "items": {
+                        "minLength": 1,
                         "type": "string"
                     },
                     "minItems": 1,
-                    "description": "list of columns in which the null regex is applicable; if not supplied, it is assumed that all columns may contain the NULL value"
+                    "type": [
+                        "array",
+                        "null"
+                    ]
                 }
             },
-            "additionalProperties": false,
-            "anyOf": [
-                {
-                    "required": [
-                        "x-has-header"
-                    ]
-                },
-                {
-                    "required": [
-                        "x-delimiter"
-                    ]
-                },
-                {
-                    "required": [
-                        "x-comment-char"
-                    ]
-                },
-                {
-                    "required": [
-                        "x-quote"
-                    ]
-                },
-                {
-                    "required": [
-                        "x-escape"
-                    ]
-                },
-                {
-                    "required": [
-                        "x-quoting-policy"
-                    ]
-                },
-                {
-                    "required": [
-                        "x-null-regex"
-                    ]
-                },
-                {
-                    "required": [
-                        "x-null-cols"
-                    ]
-                }
-            ]
+            "required": [
+                "x-headers",
+                "x-has-header"
+            ],
+            "type": "object"
         }
     }
 }

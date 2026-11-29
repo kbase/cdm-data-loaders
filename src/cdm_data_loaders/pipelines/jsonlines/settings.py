@@ -58,7 +58,8 @@ from cdm_data_loaders.pipelines.jsonlines.exceptions import (
     UnsupportedJsonlSchemaDialectError,
 )
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
-from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
+from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError, contains_dereferencing_error
+from cdm_data_loaders.validation.jsonschema.metaschema import is_unsupported_dialect_error
 
 logger: Logger = getLogger(__name__)
 
@@ -85,12 +86,13 @@ LOCAL_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
 
 def _classify_jsonl_schema_error(exc: Exception) -> JsonlJsonschemaError:
     """Classify an ``ENTITY_SCHEMAS`` loading or schema validation exception into a :class:`JsonlJsonschemaError` subclass."""
+    if contains_dereferencing_error(exc):
+        return UnresolvableJsonlSchemaRefError(str(exc))
     if isinstance(exc, SchemaError) or isinstance(exc.__cause__, SchemaError):
         return InvalidJsonlEntitySchemaError(str(exc))
-    msg = str(exc)
-    if "JSON Schema is missing the $schema keyword" in msg or "Unsupported JSON Schema draft:" in msg:
-        return UnsupportedJsonlSchemaDialectError(msg)
-    return InvalidEntitySchemasRegistryError(msg)
+    if is_unsupported_dialect_error(exc):
+        return UnsupportedJsonlSchemaDialectError(str(exc))
+    return InvalidEntitySchemasRegistryError(str(exc))
 
 
 def build_output_schema_registry(

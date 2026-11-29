@@ -56,6 +56,11 @@
   },
   "x-xsv-config": {
     "x-delimiter": ",",
-    "x-has-header": false
+    "x-has-header": false,
+    "x-headers": [
+      "gene_id",
+      "reads",
+      "organism"
+    ]
   }
 }

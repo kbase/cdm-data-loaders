@@ -5,6 +5,7 @@ skipped when qsv is not available on PATH or via the QSV_BIN env var.
 """
 
 import gzip
+import json
 import sys
 import threading
 from collections.abc import Callable
@@ -28,8 +29,8 @@ from cdm_data_loaders.pipelines.xsv.pipeline import (
     run_xsv_pipeline,
 )
 from cdm_data_loaders.pipelines.xsv.settings import PIPELINE_NAME, XsvIngestSettings
-from cdm_data_loaders.readers.xsv.models import CleanerValidatorArgs
-from cdm_data_loaders.readers.xsv.qsv import clean_validate_file
+from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs
+from cdm_data_loaders.validation.jsonschema.xsv.qsv import clean_validate_file
 from tests.helpers.cli_assertions import register_temp_module, settings_to_argv
 from tests.helpers.fixtures_xsv import VALID_SCHEMA_URI
 from tests.helpers.fs_backends import FsBackend
@@ -43,7 +44,7 @@ SIMPLE_SCHEMA: dict[str, Any] = {
     "$schema": VALID_SCHEMA_URI,
     "required": ["number", "name"],
     "properties": {"number": {"type": "integer"}, "name": {"type": "string"}},
-    "x-xsv-config": {"x-delimiter": ",", "x-has-header": True},
+    "x-xsv-config": {"x-headers": ["number", "name"], "x-delimiter": ",", "x-has-header": True},
 }
 
 
@@ -269,6 +270,7 @@ def test_run_xsv_pipeline_pass_end_to_end_via_duckdb(
             "part_1.csv": "number,name\n1,alice\n",
             "part_2.csv": "number,name\n2,bob\n",
         },
+        file_glob="*.csv",
     )
 
     load_info = run_with_duckdb_pipeline(
@@ -365,6 +367,7 @@ def test_cli_pass_runs_end_to_end_from_command_line_arguments(
         SIMPLE_SCHEMA,
         {"data.csv": "number,name\n1,alice\n2,bob\n"},
         dataset_name="cli_dataset",
+        file_glob="*.csv",
     )
     monkeypatch.setattr(sys, "argv", ["xsv", *settings_to_argv(settings)])
 
@@ -604,13 +607,151 @@ def test_process_xsv_file_pass_pyarrow_table_transform_routes_table_and_dict_out
     assert by_table["my_table_summary"] == [{"count": 2}]
 
 
+@pytest.mark.parametrize(
+    ("has_headers", "content"),
+    [
+        pytest.param(True, "number,name\n", id="header-only-with-has-headers-true"),
+        pytest.param(False, "", id="empty-file-with-has-headers-false"),
+    ],
+)
 def test_process_xsv_file_pass_empty_csv_produces_no_rows(
     settings_factory: Callable[..., XsvIngestSettings],
     work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+    has_headers: bool,
+    content: str,
 ) -> None:
-    """A completely empty CSV yields no rows and no errors."""
-    settings = settings_factory(SIMPLE_SCHEMA, {"empty.csv": ""})
+    """A header-only CSV (has_headers=True) or empty CSV (has_headers=False) yields no rows and no errors."""
+    schema = {
+        **SIMPLE_SCHEMA,
+        "x-xsv-config": {**SIMPLE_SCHEMA["x-xsv-config"], "x-has-header": has_headers},
+    }
+    settings = settings_factory(schema, {"empty.csv": content})
     work_paths = work_paths_factory(settings)
 
     results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "empty.csv"), settings, work_paths))
     assert results == []
+
+
+@pytest.mark.parametrize(
+    ("comment_char", "loader_file_format", "file_name", "content", "expected_detail"),
+    [
+        pytest.param(
+            None,
+            "parquet",
+            "empty.csv",
+            "",
+            "Missing header row: expected ['number', 'name']",
+            id="empty-file-parquet",
+        ),
+        pytest.param(
+            "#",
+            "parquet",
+            "comments_only.csv",
+            "# note\n\n",
+            "Missing header row: expected ['number', 'name']",
+            id="comment-only-file-parquet",
+        ),
+        pytest.param(
+            None,
+            "parquet",
+            "reordered.csv",
+            "name,number\nalice,1\n",
+            "Header mismatch: expected ['number', 'name'], got ['name', 'number']",
+            id="mismatched-header-parquet",
+        ),
+        pytest.param(
+            None,
+            "jsonl",
+            "reordered.csv",
+            "name,number\nalice,1\n",
+            "Header mismatch: expected ['number', 'name'], got ['name', 'number']",
+            id="mismatched-header-jsonl",
+        ),
+    ],
+)
+def test_process_xsv_file_pass_empty_or_mismatched_header_routes_to_rejected(
+    settings_factory: Callable[..., XsvIngestSettings],
+    work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+    comment_char: str | None,
+    loader_file_format: str,
+    file_name: str,
+    content: str,
+    expected_detail: str,
+) -> None:
+    """Empty, comment-only, or mismatched-header files when x-has-header is True route to _rejected."""
+    xsv_config = {**SIMPLE_SCHEMA["x-xsv-config"]}
+    if comment_char is not None:
+        xsv_config["x-comment-char"] = comment_char
+    schema = {**SIMPLE_SCHEMA, "x-xsv-config": xsv_config}
+    settings = settings_factory(schema, {file_name: content}, loader_file_format=loader_file_format)
+    work_paths = work_paths_factory(settings)
+
+    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / file_name), settings, work_paths))
+
+    assert [result.meta.table_name for result in results] == [REJECTED_TABLE_NAME]
+    if loader_file_format == "parquet":
+        assert isinstance(results[0].data, pa.Table)
+        (rejected,) = results[0].data.to_pylist()
+    else:
+        assert isinstance(results[0].data, list)
+        (rejected,) = results[0].data
+    assert rejected["table_name"] == "my_table"
+    assert rejected["source_file"] == file_name
+    assert rejected["line_no"] is None
+    assert rejected["raw_record"] is None
+    assert rejected["error_detail"] == expected_detail
+
+
+def test_xsv_work_paths_create_shares_schema_files_header_and_qsv_env_across_files(
+    settings_factory: Callable[..., XsvIngestSettings],
+    work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """XsvWorkPaths.create materializes shared schemas, header, and qsv_env once and passes them to each file."""
+    schema = {
+        **SIMPLE_SCHEMA,
+        "x-xsv-config": {**SIMPLE_SCHEMA["x-xsv-config"], "x-comment-char": "#"},
+    }
+    settings = settings_factory(
+        schema,
+        {
+            "a.csv": "# comment\nnumber,name\n1,alice\n",
+            "b.csv": "# comment\nnumber,name\n2,bob\n",
+        },
+    )
+    work_paths = work_paths_factory(settings)
+
+    assert work_paths.header_file_path.is_file()
+    assert work_paths.first_pass_schema_path.is_file()
+    assert work_paths.validated_schema_path.is_file()
+    assert work_paths.qsv_env["QSV_COMMENT_CHAR"] == "#"
+    assert json.loads(work_paths.first_pass_schema_path.read_text(encoding="utf-8")) == (
+        settings.validated_schema.first_pass_schema.qsv_schema
+    )
+    assert json.loads(work_paths.validated_schema_path.read_text(encoding="utf-8")) == (
+        settings.validated_schema.qsv_schema
+    )
+
+    seen_args: list[CleanerValidatorArgs] = []
+    real_clean_validate = clean_validate_file
+
+    def _recording_clean_validate(args: CleanerValidatorArgs) -> str | None:
+        seen_args.append(args)
+        assert list(args.tmp_dir_path.glob("*.jsonschema.json")) == []
+        result = real_clean_validate(args)
+        assert list(args.tmp_dir_path.glob("*.jsonschema.json")) == []
+        return result
+
+    monkeypatch.setattr(xsv_pipeline_module, "clean_validate_file", _recording_clean_validate)
+
+    results_a = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "a.csv"), settings, work_paths))
+    results_b = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "b.csv"), settings, work_paths))
+
+    expected_file_count = 2
+    assert len(seen_args) == expected_file_count
+    for args in seen_args:
+        assert args.first_pass_schema_path == work_paths.first_pass_schema_path
+        assert args.validated_schema_path == work_paths.validated_schema_path
+        assert args.qsv_env is work_paths.qsv_env
+    assert results_a[0].data.to_pylist() == [{"number": 1, "name": "alice"}]
+    assert results_b[0].data.to_pylist() == [{"number": 2, "name": "bob"}]

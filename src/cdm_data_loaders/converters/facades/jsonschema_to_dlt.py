@@ -1,5 +1,6 @@
 """Convert dereferenced JSON Schema through the shared reader and dlt emitter."""
 
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from dlt.common.schema.typing import TStoredSchema
@@ -12,6 +13,7 @@ from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_dlt import (
     JSONSchemaToDltError,
 )
 from cdm_data_loaders.converters.facades._base import JsonSchemaConverterBase
+from cdm_data_loaders.validation.jsonschema.models import ValidatedSchema
 
 if TYPE_CHECKING:
     from dlt.common.schema import Schema
@@ -41,10 +43,10 @@ class JSONSchemaToDlt(JsonSchemaConverterBase[TStoredSchema]):
         """Pass target policy to the emitter."""
         return DltEmitter(**self.model_dump(exclude={"extension_registry"}))
 
-    def to_yaml(self, schema: dict[str, Any]) -> str:
+    def to_yaml(self, schema: ValidatedSchema | Mapping[str, Any]) -> str:
         """Emit a dlt stored schema as YAML."""
         return self._emitter().to_yaml(self._read(schema))
 
-    def to_schema(self, schema: dict[str, Any]) -> "Schema":
+    def to_schema(self, schema: ValidatedSchema | Mapping[str, Any]) -> "Schema":
         """Emit a live dlt Schema with parent tables installed first."""
         return self._emitter().to_schema(self._read(schema))

@@ -1,6 +1,7 @@
 """Unit tests for ``cdm_data_loaders.validation.jsonschema.models``."""
 
 import json
+import logging
 import re
 from collections.abc import Callable
 from functools import partial
@@ -13,24 +14,34 @@ import jsonschema.validators
 import pytest
 from pydantic import ValidationError
 
-from cdm_data_loaders.readers.xsv.models import SEP_TO_EXT
+import cdm_data_loaders.validation.jsonschema.mixins as jsonschema_mixins
+import cdm_data_loaders.validation.jsonschema.models as jsonschema_models
+from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     CUSTOM_META_SCHEMA_URI,
+    DRAFT_2020_12_SCHEMA_URI,
+    SUPPORTED_JSONSCHEMA_DRAFT_URIS,
     get_xsv_meta_schema,
     register_xsv_validator,
 )
 from cdm_data_loaders.validation.jsonschema.models import (
+    DereferencedSchema,
+    LocalDefsSchema,
+    RefCheckedSchema,
+    ValidatedSchema,
+    ValidatedSubschema,
     ValidatedXsvSchema,
-    generate_first_pass_schema,
     generate_header,
-    get_schema_parsing_metadata,
+    get_xsv_config_subschema,
     validate_xsv_jsonschema,
 )
+from cdm_data_loaders.validation.jsonschema.xsv.models import SEP_TO_EXT
+from cdm_data_loaders.validation.jsonschema.xsv_config import QSV_DEFAULTS, QuoteStyle, XsvConfig
 from tests.helpers.fixtures_xsv import COLUMNS
 
 SCHEMAS_DIR: Final[Path] = Path("tests") / "data" / "qsv" / "schemas"
 DELIMITERS: Final[list[str]] = list(SEP_TO_EXT)
-VALID_SCHEMA_URI: Final[str] = "https://json-schema.org/draft/2019-09/schema"
+VALID_SCHEMA_URI: Final[str] = DRAFT_2020_12_SCHEMA_URI
 SCHEMA_KEY_VALUE: dict[str, str] = {"$schema": VALID_SCHEMA_URI}
 
 
@@ -52,12 +63,6 @@ def derived_first_pass_schema_path() -> Path:
     return SCHEMAS_DIR / "derived_first_pass_schema.json"
 
 
-@pytest.fixture(scope="session")
-def derived_first_pass_schema(derived_first_pass_schema_path: Path) -> dict[str, Any]:
-    """Parsed content of ``derived_first_pass_schema_path``."""
-    return json.loads(derived_first_pass_schema_path.read_bytes())
-
-
 @pytest.fixture
 def make_schema_file(tmp_path: Path) -> Callable[..., Path]:
     """Write a JSON-serializable schema payload to a temporary file."""
@@ -70,13 +75,17 @@ def make_schema_file(tmp_path: Path) -> Callable[..., Path]:
     return _make
 
 
-INVALID_TOP_LEVEL_SCHEMA_LIST = [
+INVALID_TOP_LEVEL_SCHEMA_LIST: Final[tuple[Any, ...]] = (
     pytest.param(["a", "b"], id="schema-is-a-list"),
+    pytest.param([], id="schema-is-an-empty-list"),
     pytest.param("just a string", id="schema-is-string"),
+    pytest.param("", id="schema-is-empty-string"),
     pytest.param(42, id="schema-is-a-number"),
+    pytest.param(0, id="schema-is-zero"),
+    pytest.param(-1, id="schema-is-negative"),
     pytest.param(None, id="schema-is-null"),
     pytest.param(True, id="schema-is-bool"),
-]
+)
 MISSING_EMPTY_REQUIRED_LIST = [
     pytest.param({}, id="missing-required-key"),
     pytest.param({"required": []}, id="empty-required-list"),
@@ -92,7 +101,12 @@ INVALID_REQUIRED_LIST = [
 def valid_schema() -> ValidatedXsvSchema:
     """Minimal ValidatedXsvSchema object."""
     return ValidatedXsvSchema(
-        jsonschema={"$schema": VALID_SCHEMA_URI, "required": COLUMNS},
+        jsonschema={
+            "$schema": VALID_SCHEMA_URI,
+            "required": COLUMNS,
+            "properties": {col: {"type": "string"} for col in COLUMNS},
+            "x-xsv-config": {"x-has-header": True, "x-headers": COLUMNS},
+        },
     )
 
 
@@ -106,6 +120,7 @@ def test_validate_jsonschema_pass_valid_schema(make_schema_file: Callable[..., P
         "type": "object",
         "required": ["a"],
         "properties": {"a": {"type": "string"}},
+        "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
     }
     schema_path = make_schema_file(schema)
 
@@ -162,13 +177,20 @@ def test_validate_jsonschema_fail_invalid_required_format_error(
         validate_xsv_jsonschema(schema_path)
 
 
-@pytest.mark.parametrize("schema", MISSING_EMPTY_REQUIRED_LIST)
-def test_validate_jsonschema_pass_missing_empty_required_list_is_fine_fine_fine(
-    make_schema_file: Callable[..., Path], schema: dict[str, Any]
+@pytest.mark.parametrize(
+    ("schema_body", "match"),
+    [
+        pytest.param({}, r"Schema is missing required 'x-xsv-config' section", id="missing-xsv-config"),
+        pytest.param({"x-xsv-config": {"x-has-header": True}}, "x-headers", id="missing-x-headers"),
+        pytest.param({"x-xsv-config": {"x-has-header": True, "x-headers": []}}, "x-headers", id="empty-x-headers"),
+    ],
+)
+def test_validate_jsonschema_fail_missing_or_empty_x_headers(
+    make_schema_file: Callable[..., Path], schema_body: dict[str, Any], match: str
 ) -> None:
-    """A schema whose required field is missing or empty throws a validation error."""
-    schema_path = make_schema_file({**SCHEMA_KEY_VALUE, **schema})
-    with pytest.raises(ValidationError, match="Could not find any required cols in schema"):
+    """A schema whose x-xsv-config or x-headers is missing or empty raises ValidationError."""
+    schema_path = make_schema_file({**SCHEMA_KEY_VALUE, **schema_body})
+    with pytest.raises(ValidationError, match=match):
         validate_xsv_jsonschema(schema_path)
 
 
@@ -215,60 +237,99 @@ def test_validate_jsonschema_fixtures_are_valid_schemas(fixture_name: str, reque
     validate_xsv_jsonschema(schema)
 
 
-"""get_schema_parsing_metadata"""
+"""XsvConfig and QSV_DEFAULTS"""
 
 
-def test_get_schema_parsing_metadata_pass_transforms_keys() -> None:
-    """Keys prefixed with "x-" are stripped of the prefix and hyphens become underscores."""
-    vs = ValidatedXsvSchema(
-        jsonschema={
-            "$schema": VALID_SCHEMA_URI,
-            "required": ["a"],
-            "x-xsv-config": {
-                "x-has-header": True,
-                "x-delimiter": ",",
-                "x-comment-char": "#",
-                "x-quote": '"',
-                "x-escape": "\\",
-                "x-quoting-policy": "necessary",
-                "x-null-regex": "^(NA|NULL)$",
-                "x-null-cols": ["a", "b"],
+def test_xsv_config_pass_defaults_and_frozen() -> None:
+    """XsvConfig populates omitted parser options from QSV_DEFAULTS and is frozen."""
+    cfg = XsvConfig.model_validate({"x-headers": ["a", "b"], "x-has-header": True})
+
+    assert cfg.headers == ["a", "b"]
+    assert cfg.has_headers is True
+    assert cfg.delimiter == QSV_DEFAULTS["delimiter"] == ","
+    assert cfg.comment_char == QSV_DEFAULTS["comment"] is None
+    assert cfg.quote == QSV_DEFAULTS["quote"] == '"'
+    assert cfg.escape is QSV_DEFAULTS["escape"] is None
+    assert cfg.quote_policy == QSV_DEFAULTS["quote_style"] == QuoteStyle.necessary
+    assert cfg.null_regex is None
+    assert cfg.null_cols is None
+
+    with pytest.raises(ValidationError):
+        cfg.delimiter = "\t"  # type: ignore[misc]
+
+
+def test_xsv_config_pass_populates_by_field_name_and_alias() -> None:
+    """XsvConfig accepts both field names and x-* aliases."""
+    cfg = XsvConfig(
+        headers=["a"],
+        has_headers=False,
+        delimiter="\t",
+        comment_char="#",
+        quote="'",
+        escape="\\",
+        quote_policy=QuoteStyle.all,
+        null_regex="^NA$",
+        null_cols=["a"],
+    )
+
+    assert cfg.headers == ["a"]
+    assert cfg.has_headers is False
+    assert cfg.delimiter == "\t"
+    assert cfg.comment_char == "#"
+    assert cfg.quote == "'"
+    assert cfg.escape == "\\"
+    assert cfg.quote_policy == QuoteStyle.all
+    assert cfg.null_regex == "^NA$"
+    assert cfg.null_cols == ["a"]
+
+
+@pytest.mark.parametrize(
+    ("payload", "match"),
+    [
+        pytest.param({"x-has-header": True}, "x-headers", id="missing-headers"),
+        pytest.param({"x-headers": [], "x-has-header": True}, "x-headers", id="empty-headers"),
+        pytest.param({"x-headers": ["a"]}, "x-has-header", id="missing-has-header"),
+        pytest.param(
+            {"x-headers": ["a"], "x-has-header": True, "x-delimiter": "::"},
+            "x-delimiter",
+            id="invalid-delimiter-length",
+        ),
+        pytest.param(
+            {"x-headers": ["a"], "x-has-header": True, "x-extra": "bad"},
+            "Extra inputs are not permitted",
+            id="extra-field-forbidden",
+        ),
+    ],
+)
+def test_xsv_config_fail_invalid_inputs(payload: dict[str, Any], match: str) -> None:
+    """XsvConfig rejects missing required fields, bad lengths, and unknown keys."""
+    with pytest.raises(ValidationError, match=match):
+        XsvConfig.model_validate(payload)
+
+
+def test_validated_xsv_schema_fail_no_xsv_config_key() -> None:
+    """A schema with no x-xsv-config key raises ValidationError."""
+    with pytest.raises(ValidationError, match="Schema is missing required 'x-xsv-config' section"):
+        ValidatedXsvSchema(
+            jsonschema={
+                "$schema": VALID_SCHEMA_URI,
+                "required": ["a"],
+                "properties": {"a": {"type": "string"}},
             },
-        },
-    )
-
-    result = get_schema_parsing_metadata(vs)
-
-    assert result == {
-        "has_header": True,
-        "delimiter": ",",
-        "comment_char": "#",
-        "quote": '"',
-        "escape": "\\",
-        "quoting_policy": "necessary",
-        "null_regex": "^(NA|NULL)$",
-        "null_cols": ["a", "b"],
-    }
+        )
 
 
-def test_get_schema_parsing_metadata_fail_no_xsv_config_key() -> None:
-    """A schema with no x-xsv-config key raises ValueError."""
-    vs = ValidatedXsvSchema(
-        jsonschema={"$schema": VALID_SCHEMA_URI, "required": ["a"]},
-    )
-
-    with pytest.raises(ValueError, match="No xsv config information found in schema"):
-        get_schema_parsing_metadata(vs)
-
-
-def test_get_schema_parsing_metadata_fail_empty_xsv_config() -> None:
-    """A schema with an empty x-xsv-config object raises ValueError."""
-    vs = ValidatedXsvSchema(
-        jsonschema={"$schema": VALID_SCHEMA_URI, "required": ["a"], "x-xsv-config": {}},
-    )
-
-    with pytest.raises(ValueError, match="No xsv config information found in schema"):
-        get_schema_parsing_metadata(vs)
+def test_validated_xsv_schema_fail_empty_xsv_config() -> None:
+    """A schema with an empty x-xsv-config object raises ValidationError."""
+    with pytest.raises(ValidationError, match="x-headers"):
+        ValidatedXsvSchema(
+            jsonschema={
+                "$schema": VALID_SCHEMA_URI,
+                "required": ["a"],
+                "properties": {"a": {"type": "string"}},
+                "x-xsv-config": {},
+            },
+        )
 
 
 """register_xsv_validator"""
@@ -297,16 +358,17 @@ def test_register_xsv_validator_pass_idempotent() -> None:
     [
         pytest.param(
             {
+                "x-headers": ["a", "b"],
                 "x-has-header": True,
                 "x-delimiter": ",",
                 "x-quote": '"',
                 "x-escape": "\\",
-                "x-quoting-policy": "necessary",
+                "x-quote-style": "necessary",
             },
             id="full-parser-config",
         ),
-        pytest.param({"x-null-cols": ["a", "b"]}, id="null-cols-multi"),
-        pytest.param({"x-null-cols": ["a"]}, id="null-cols-single"),
+        pytest.param({"x-headers": ["a", "b"], "x-has-header": True, "x-null-cols": ["a", "b"]}, id="null-cols-multi"),
+        pytest.param({"x-headers": ["a", "b"], "x-has-header": True, "x-null-cols": ["a"]}, id="null-cols-single"),
     ],
 )
 def test_custom_xsv_metaschema_pass_accepts_valid_config(
@@ -319,6 +381,7 @@ def test_custom_xsv_metaschema_pass_accepts_valid_config(
     schema = {
         "$schema": CUSTOM_META_SCHEMA_URI,
         "required": ["a", "b"],
+        "properties": {"a": {"type": "string"}, "b": {"type": "string"}},
         "x-xsv-config": x_xsv_config,
     }
 
@@ -327,7 +390,8 @@ def test_custom_xsv_metaschema_pass_accepts_valid_config(
 
     assert isinstance(result, ValidatedXsvSchema)
     assert result.has_xsv_metaschema
-    assert result.has_xsv_parser_config
+    assert result.headers == ["a", "b"]
+    assert result.xsv_config.headers == ["a", "b"]
     assert result.jsonschema == schema
 
 
@@ -342,16 +406,45 @@ def test_custom_xsv_metaschema_pass_accepts_valid_config(
     ("x_xsv_config", "error_match"),
     [
         pytest.param(
-            {"x-not-a-real-option": True},
+            {"x-headers": ["a"], "x-has-header": True, "x-not-a-real-option": True},
             "Additional properties are not allowed",
             id="additional-property-not-allowed",
         ),
-        pytest.param({"x-delimiter": ",;"}, "is too long", id="field-exceeds-max-length"),
-        pytest.param({"x-null-cols": "col_a"}, "is not of type 'array'", id="null-cols-wrong-type"),
-        pytest.param({"x-null-cols": ["col_a", 42]}, "is not of type 'string'", id="null-cols-non-string-items"),
-        pytest.param({"x-null-cols": []}, "should be non-empty", id="null-cols-empty-array"),
-        pytest.param({"x-has-header": "yes"}, "is not of type 'boolean'", id="has-header-wrong-type"),
-        pytest.param({"x-quoting-policy": "sometimes"}, "is not one of", id="quoting-policy-bad-enum"),
+        pytest.param(
+            {"x-headers": ["a"], "x-has-header": True, "x-delimiter": ",;"},
+            "is too long",
+            id="field-exceeds-max-length",
+        ),
+        pytest.param(
+            {"x-headers": ["a"], "x-has-header": True, "x-null-cols": "col_a"},
+            "is not of type 'array'",
+            id="null-cols-wrong-type",
+        ),
+        pytest.param(
+            {"x-headers": ["a"], "x-has-header": True, "x-null-cols": ["col_a", 42]},
+            "is not of type 'string'",
+            id="null-cols-non-string-items",
+        ),
+        pytest.param(
+            {"x-headers": ["a"], "x-has-header": True, "x-null-cols": []},
+            "should be non-empty",
+            id="null-cols-empty-array",
+        ),
+        pytest.param(
+            {"x-headers": ["a"], "x-has-header": "yes"},
+            "is not of type 'boolean'",
+            id="has-header-wrong-type",
+        ),
+        pytest.param(
+            {"x-headers": ["a"], "x-has-header": True, "x-quote-style": "sometimes"},
+            "is not one of",
+            id="quote-style-bad-enum",
+        ),
+        pytest.param(
+            {"x-headers": [], "x-has-header": True},
+            "should be non-empty",
+            id="headers-empty-array",
+        ),
     ],
 )
 def test_custom_xsv_metaschema_fail_rejects_invalid_config(
@@ -383,9 +476,23 @@ def test_custom_xsv_metaschema_fail_rejects_invalid_config(
 
 
 def test_generate_header_pass_uses_defaults(tmp_path: Path, valid_schema: ValidatedXsvSchema) -> None:
-    """With no overrides, the header is written to `header.txt` using a tab delimiter."""
+    """With no overrides, the header is written to `header.txt` using the schema's configured/default delimiter."""
     result = generate_header(valid_schema, tmp_path)
     assert result == tmp_path / "header.txt"
+    assert result.read_text() == ",".join(COLUMNS) + "\n"
+
+
+def test_generate_header_pass_uses_schema_delimiter_when_omitted(tmp_path: Path) -> None:
+    """When delimiter argument is omitted, generate_header uses validated_schema.xsv_config.delimiter."""
+    tsv_schema = ValidatedXsvSchema(
+        jsonschema={
+            "$schema": VALID_SCHEMA_URI,
+            "required": COLUMNS,
+            "properties": {col: {"type": "string"} for col in COLUMNS},
+            "x-xsv-config": {"x-has-header": True, "x-headers": COLUMNS, "x-delimiter": "\t"},
+        },
+    )
+    result = generate_header(tsv_schema, tmp_path)
     assert result.read_text() == "\t".join(COLUMNS) + "\n"
 
 
@@ -402,14 +509,14 @@ def test_generate_header_pass_with_custom_file_name(tmp_path: Path, valid_schema
     """A custom header_file_name is respected in both the returned path and the file written."""
     result = generate_header(valid_schema, tmp_path, header_file_name="custom-header.tsv")
     assert result == tmp_path / "custom-header.tsv"
-    assert result.read_text() == "\t".join(COLUMNS) + "\n"
+    assert result.read_text() == ",".join(COLUMNS) + "\n"
 
 
 def test_generate_header_pass_overwrites_existing_file(tmp_path: Path, valid_schema: ValidatedXsvSchema) -> None:
     """An existing header file at the target path is overwritten."""
     (tmp_path / "header.txt").write_text("stale content\n")
     result = generate_header(valid_schema, tmp_path)
-    assert result.read_text() == "\t".join(COLUMNS) + "\n"
+    assert result.read_text() == ",".join(COLUMNS) + "\n"
 
 
 def test_generate_header_fail_missing_target_dir(tmp_path: Path, valid_schema: ValidatedXsvSchema) -> None:
@@ -434,59 +541,710 @@ def test_generate_header_fail_empty_header_file_name(tmp_path: Path, valid_schem
     ],
 )
 def test_generate_header_fail_invalid_delimiter_length(
-    tmp_path: Path, make_schema_file: Callable[..., Path], delimiter: str
+    tmp_path: Path, valid_schema: ValidatedXsvSchema, delimiter: str
 ) -> None:
     """A delimiter that isn't exactly one character fails the CharStr constraint."""
-    schema_path = make_schema_file({**SCHEMA_KEY_VALUE, "required": COLUMNS})
     err_msg = re.compile("String should have at (mo|lea)st 1 character")
-    vs = validate_xsv_jsonschema(schema_path)
     with pytest.raises(ValidationError, match=err_msg):
-        generate_header(vs, tmp_path, delimiter=delimiter)
+        generate_header(valid_schema, tmp_path, delimiter=delimiter)
 
 
-"""generate_first_pass_schema"""
+@pytest.mark.parametrize(
+    "draft_uri",
+    [pytest.param(uri, id=uri) for uri in SUPPORTED_JSONSCHEMA_DRAFT_URIS],
+)
+def test_validated_schema_pass_supported_drafts(draft_uri: str) -> None:
+    """Accept minimal schemas across every supported JSON Schema draft and compute ``has_xsv_metaschema``."""
+    schema: dict[str, Any] = {"$schema": draft_uri}
+    expected_is_xsv = draft_uri == CUSTOM_META_SCHEMA_URI
+
+    result = ValidatedSchema(jsonschema=schema)
+
+    assert result.jsonschema == schema
+    assert result.has_xsv_metaschema is expected_is_xsv
+    assert result.model_dump() == {
+        "jsonschema": schema,
+        "has_xsv_metaschema": expected_is_xsv,
+    }
+
+
+@pytest.mark.parametrize(
+    ("schema", "expected_is_xsv"),
+    [
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "type": "object"},
+            False,
+            id="missing-required-and-properties",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": [], "properties": {}},
+            False,
+            id="empty-required-and-empty-properties",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": ["a"]},
+            False,
+            id="required-without-properties",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "properties": {"a": {"type": "string"}}},
+            False,
+            id="properties-without-required",
+        ),
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12_SCHEMA_URI,
+                "required": ["a"],
+                "properties": {"b": {"type": "string"}},
+            },
+            False,
+            id="mismatched-required-and-properties",
+        ),
+        pytest.param(
+            {
+                "$schema": CUSTOM_META_SCHEMA_URI,
+                "type": "object",
+                "x-xsv-config": {"x-delimiter": "\t", "x-has-header": False, "x-headers": ["id"]},
+            },
+            True,
+            id="custom-metaschema-with-valid-xsv-config-without-required",
+        ),
+    ],
+)
+def test_validated_schema_pass_optional_and_mismatched_xsv_fields(
+    schema: dict[str, Any],
+    expected_is_xsv: bool,
+) -> None:
+    """Allow schemas that omit or mismatch ``required`` and ``properties`` when validated as ``ValidatedSchema``."""
+    result = ValidatedSchema(jsonschema=schema)
+
+    assert result.jsonschema == schema
+    assert result.has_xsv_metaschema is expected_is_xsv
+    assert result.model_dump() == {
+        "jsonschema": schema,
+        "has_xsv_metaschema": expected_is_xsv,
+    }
+
+
+def test_validated_schema_fail_missing_jsonschema_field() -> None:
+    """Raise ``ValidationError`` when ``ValidatedSchema`` is instantiated without ``jsonschema``."""
+    with pytest.raises(ValidationError, match="Field required"):
+        ValidatedSchema()  # type: ignore[call-arg]
+
+
+@pytest.mark.parametrize("bad_input", INVALID_TOP_LEVEL_SCHEMA_LIST)
+def test_validated_schema_fail_non_dict_jsonschema(bad_input: object) -> None:
+    """Raise ``ValidationError`` when ``ValidatedSchema`` receives a non-dict ``jsonschema`` value."""
+    with pytest.raises(ValidationError, match="Input should be a valid dictionary"):
+        ValidatedSchema(jsonschema=bad_input)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("schema", "match"),
+    [
+        pytest.param({}, r"JSON Schema is missing the \$schema keyword", id="empty-dict"),
+        pytest.param({"type": "object"}, r"JSON Schema is missing the \$schema keyword", id="missing-schema-key"),
+        pytest.param({"$schema": None}, r"JSON Schema is missing the \$schema keyword", id="none-schema-uri"),
+        pytest.param({"$schema": 0}, r"JSON Schema is missing the \$schema keyword", id="zero-schema-uri"),
+        pytest.param({"$schema": -1}, r"JSON Schema is missing the \$schema keyword", id="negative-schema-uri"),
+        pytest.param({"$schema": True}, r"JSON Schema is missing the \$schema keyword", id="bool-schema-uri"),
+        pytest.param({"$schema": []}, r"JSON Schema is missing the \$schema keyword", id="list-schema-uri"),
+        pytest.param({"$schema": {}}, r"JSON Schema is missing the \$schema keyword", id="dict-schema-uri"),
+        pytest.param({"$schema": ""}, "Unsupported JSON Schema draft: ", id="empty-string-schema-uri"),
+        pytest.param({"$schema": "   "}, "Unsupported JSON Schema draft:    ", id="whitespace-schema-uri"),
+        pytest.param(
+            {"$schema": "https://example.org/unknown-draft/schema"},
+            r"Unsupported JSON Schema draft: https://example\.org/unknown-draft/schema",
+            id="unknown-schema-uri",
+        ),
+    ],
+)
+def test_validated_schema_fail_invalid_schema_uri(schema: dict[str, Any], match: str) -> None:
+    """Raise ``ValidationError`` for missing, non-string, empty, or unsupported ``$schema`` URIs."""
+    with pytest.raises(ValidationError, match=match):
+        ValidatedSchema(jsonschema=schema)
+
+
+@pytest.mark.parametrize(
+    ("schema", "match"),
+    [
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "type": "not-a-type"},
+            "not-a-type",
+            id="invalid-type-keyword",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": "col_a"},
+            "is not of type 'array'",
+            id="non-list-required",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": ["a", "a"]},
+            "has non-unique elements",
+            id="duplicate-required-entries",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": [1]},
+            "is not of type 'string'",
+            id="non-string-required-item",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "properties": ["a"]},
+            "is not of type 'object'",
+            id="non-dict-properties",
+        ),
+        pytest.param(
+            {"$schema": CUSTOM_META_SCHEMA_URI, "x-xsv-config": {"x-delimiter": "::"}},
+            "is too long",
+            id="invalid-custom-xsv-config",
+        ),
+        pytest.param(
+            {"$schema": CUSTOM_META_SCHEMA_URI, "x-xsv-config": {}},
+            "'x-headers' is a required property",
+            id="empty-custom-xsv-config",
+        ),
+    ],
+)
+def test_validated_schema_fail_metaschema_error_logs_and_raises(
+    schema: dict[str, Any],
+    match: str,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Log an error and raise ``SchemaError`` when ``ValidatedSchema`` fails metaschema validation."""
+    with pytest.raises(jsonschema.exceptions.SchemaError, match=match):
+        ValidatedSchema(jsonschema=schema)
+
+    error_records = [record for record in caplog.records if record.levelno == logging.ERROR]
+    assert len(error_records) == 1
+    assert error_records[0].getMessage() == "Error validating JSON Schema"
+
+
+@pytest.mark.parametrize(
+    "draft_uri",
+    [pytest.param(uri, id=uri) for uri in SUPPORTED_JSONSCHEMA_DRAFT_URIS],
+)
+def test_validated_xsv_schema_pass_supported_drafts(draft_uri: str) -> None:
+    """Accept valid XSV schemas across every supported draft and populate all computed fields."""
+    schema: dict[str, Any] = {
+        "$schema": draft_uri,
+        "required": ["id"],
+        "properties": {"id": {"type": "string"}},
+        "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+    }
+    expected_is_xsv = draft_uri == CUSTOM_META_SCHEMA_URI
+
+    result = ValidatedXsvSchema(jsonschema=schema)
+
+    assert isinstance(result, ValidatedSchema)
+    assert result.jsonschema == schema
+    assert result.has_xsv_metaschema is expected_is_xsv
+    assert result.headers == ["id"]
+    assert result.xsv_config.headers == ["id"]
+    assert result.xsv_config.has_headers is True
+    assert result.model_dump() == {
+        "jsonschema": schema,
+        "has_xsv_metaschema": expected_is_xsv,
+        "headers": ["id"],
+    }
+
+
+@pytest.mark.parametrize(
+    ("schema", "expected_is_xsv", "expected_cols"),
+    [
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12_SCHEMA_URI,
+                "required": ["a"],
+                "properties": {"a": {}},
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+            },
+            False,
+            ["a"],
+            id="single-column-empty-property-subschema",
+        ),
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12_SCHEMA_URI,
+                "required": ["col_c", "col_a", "col_b"],
+                "properties": {
+                    "col_a": {"type": "string"},
+                    "col_b": {"type": "integer"},
+                    "col_c": {"type": "boolean"},
+                },
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["col_c", "col_a", "col_b"]},
+            },
+            False,
+            ["col_c", "col_a", "col_b"],
+            id="headers-order-preserved-independent-of-properties-order",
+        ),
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12_SCHEMA_URI,
+                "required": ["a"],
+                "properties": {"a": {"type": "string"}},
+                "x-xsv-config": {"x-delimiter": ",", "x-has-header": True, "x-headers": ["a"]},
+            },
+            False,
+            ["a"],
+            id="standard-draft-with-xsv-config",
+        ),
+        pytest.param(
+            {
+                "$schema": CUSTOM_META_SCHEMA_URI,
+                "required": ["a", "b"],
+                "properties": {"a": {"type": "string"}, "b": {"type": "integer"}},
+                "x-xsv-config": {"x-delimiter": "\t", "x-has-header": True, "x-headers": ["a", "b"]},
+            },
+            True,
+            ["a", "b"],
+            id="custom-metaschema-with-xsv-config",
+        ),
+    ],
+)
+def test_validated_xsv_schema_pass_properties_and_config_variants(
+    schema: dict[str, Any],
+    expected_is_xsv: bool,
+    expected_cols: list[str],
+) -> None:
+    """Compute ``has_xsv_metaschema`` and ``headers`` accurately and populate ``xsv_config``."""
+    result = ValidatedXsvSchema(jsonschema=schema)
+
+    assert result.jsonschema == schema
+    assert result.has_xsv_metaschema is expected_is_xsv
+    assert result.headers == expected_cols
+    assert result.xsv_config.headers == expected_cols
+    assert result.model_dump() == {
+        "jsonschema": schema,
+        "has_xsv_metaschema": expected_is_xsv,
+        "headers": expected_cols,
+    }
+
+
+def test_validated_xsv_schema_fail_missing_jsonschema_field() -> None:
+    """Raise ``ValidationError`` when ``ValidatedXsvSchema`` is instantiated without ``jsonschema``."""
+    with pytest.raises(ValidationError, match="Field required"):
+        ValidatedXsvSchema()  # type: ignore[call-arg]
+
+
+@pytest.mark.parametrize("bad_input", INVALID_TOP_LEVEL_SCHEMA_LIST)
+def test_validated_xsv_schema_fail_non_dict_jsonschema(bad_input: object) -> None:
+    """Raise ``ValidationError`` when ``ValidatedXsvSchema`` receives a non-dict ``jsonschema`` value."""
+    with pytest.raises(ValidationError, match="Input should be a valid dictionary"):
+        ValidatedXsvSchema(jsonschema=bad_input)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("schema", "match"),
+    [
+        pytest.param(
+            {"required": ["a"], "properties": {"a": {"type": "string"}}},
+            r"JSON Schema is missing the \$schema keyword",
+            id="missing-schema-uri",
+        ),
+        pytest.param(
+            {"$schema": None, "required": ["a"], "properties": {"a": {"type": "string"}}},
+            r"JSON Schema is missing the \$schema keyword",
+            id="none-schema-uri",
+        ),
+        pytest.param(
+            {"$schema": 0, "required": ["a"], "properties": {"a": {"type": "string"}}},
+            r"JSON Schema is missing the \$schema keyword",
+            id="zero-schema-uri",
+        ),
+        pytest.param(
+            {"$schema": "", "required": ["a"], "properties": {"a": {"type": "string"}}},
+            "Unsupported JSON Schema draft: ",
+            id="empty-string-schema-uri",
+        ),
+        pytest.param(
+            {"$schema": "https://example.org/unsupported", "required": ["a"], "properties": {"a": {"type": "string"}}},
+            r"Unsupported JSON Schema draft: https://example\.org/unsupported",
+            id="unsupported-schema-uri",
+        ),
+    ],
+)
+def test_validated_xsv_schema_fail_invalid_schema_uri(schema: dict[str, Any], match: str) -> None:
+    """Raise ``ValidationError`` when ``ValidatedXsvSchema`` has a missing or unsupported ``$schema``."""
+    with pytest.raises(ValidationError, match=match):
+        ValidatedXsvSchema(jsonschema=schema)
+
+
+@pytest.mark.parametrize(
+    ("schema", "exc_type", "match"),
+    [
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI},
+            ValidationError,
+            r"Schema is missing required 'x-xsv-config' section",
+            id="missing-xsv-config",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "x-xsv-config": ["a"]},
+            TypeError,
+            r"'x-xsv-config' must be a mapping",
+            id="non-mapping-xsv-config",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "x-xsv-config": {"x-has-header": True}},
+            ValidationError,
+            "x-headers",
+            id="missing-x-headers",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "x-xsv-config": {"x-has-header": True, "x-headers": []}},
+            ValidationError,
+            "x-headers",
+            id="empty-x-headers",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "x-xsv-config": {"x-headers": ["a"]}},
+            ValidationError,
+            "x-has-header",
+            id="missing-x-has-header",
+        ),
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12_SCHEMA_URI,
+                "x-xsv-config": {"x-headers": ["a"], "x-has-header": True, "x-unknown": 1},
+            },
+            ValidationError,
+            "Extra inputs are not permitted",
+            id="unknown-xsv-config-key",
+        ),
+        pytest.param(
+            {"$schema": CUSTOM_META_SCHEMA_URI, "properties": {"a": {"type": "string"}}},
+            ValidationError,
+            r"Schema is missing required 'x-xsv-config' section",
+            id="custom-metaschema-missing-xsv-config",
+        ),
+    ],
+)
+def test_validated_xsv_schema_fail_invalid_or_missing_xsv_config(
+    schema: dict[str, Any],
+    exc_type: type[Exception],
+    match: str,
+) -> None:
+    """Raise ``ValidationError`` or ``TypeError`` when ``x-xsv-config`` is missing, malformed, or omits required fields."""
+    with pytest.raises(exc_type, match=match):
+        ValidatedXsvSchema(jsonschema=schema)
+
+
+@pytest.mark.parametrize(
+    ("schema", "expected_cols"),
+    [
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12_SCHEMA_URI,
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+            },
+            ["a"],
+            id="missing-properties",
+        ),
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12_SCHEMA_URI,
+                "properties": {},
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+            },
+            ["a"],
+            id="empty-properties",
+        ),
+        pytest.param(
+            {
+                "$schema": CUSTOM_META_SCHEMA_URI,
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+            },
+            ["a"],
+            id="custom-metaschema-missing-properties",
+        ),
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12_SCHEMA_URI,
+                "properties": {"a": {"type": "string"}},
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["a", "b"]},
+            },
+            ["a", "b"],
+            id="headers-has-extra-column",
+        ),
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12_SCHEMA_URI,
+                "properties": {"a": {"type": "string"}, "b": {"type": "string"}},
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+            },
+            ["a"],
+            id="properties-has-extra-column",
+        ),
+    ],
+)
+def test_validated_xsv_schema_pass_headers_without_matching_properties(
+    schema: dict[str, Any],
+    expected_cols: list[str],
+) -> None:
+    """Accept ``ValidatedXsvSchema`` whenever ``x-headers`` has length >= 1, even if properties differ or are absent."""
+    result = ValidatedXsvSchema(jsonschema=schema)
+    assert result.headers == expected_cols
+
+
+@pytest.mark.parametrize(
+    "legacy_uri",
+    [
+        pytest.param("https://json-schema.org/draft/2019-09/schema", id="draft-2019-09"),
+        pytest.param("http://json-schema.org/draft-07/schema#", id="draft-07"),
+        pytest.param("http://json-schema.org/draft-06/schema#", id="draft-06"),
+        pytest.param("http://json-schema.org/draft-04/schema#", id="draft-04"),
+    ],
+)
+def test_validated_schema_fail_rejects_pre_2020_12_drafts(legacy_uri: str) -> None:
+    """Reject pre-2020-12 JSON Schema drafts globally in ``ValidatedSchema``."""
+    with pytest.raises(ValidationError, match="Unsupported JSON Schema draft"):
+        ValidatedSchema(jsonschema={"$schema": legacy_uri, "type": "object"})
+
+
+def test_ref_checked_schema_pass_preserves_recursive_defs_and_builds_validator() -> None:
+    """RefCheckedSchema checks refs offline without flattening recursion and wires ref_registry into validator."""
+    schema = {
+        "$schema": DRAFT_2020_12_SCHEMA_URI,
+        "type": "object",
+        "properties": {
+            "node": {"$ref": "#/$defs/Node"},
+            "tag": {"$ref": "https://example.org/common.json#/$defs/Tag"},
+        },
+        "$defs": {
+            "Node": {
+                "type": "object",
+                "properties": {"next": {"$ref": "#/$defs/Node"}},
+            }
+        },
+    }
+    resources = {
+        "https://example.org/common.json": {
+            "$schema": DRAFT_2020_12_SCHEMA_URI,
+            "$defs": {"Tag": {"type": "string"}},
+        }
+    }
+    checked = RefCheckedSchema(jsonschema=schema, additional_resources=resources)
+    validator = checked.build_validator()
+    assert list(validator.iter_errors({"node": {"next": {}}, "tag": "ok"})) == []
+    assert len(list(validator.iter_errors({"tag": 123}))) == 1
+
+
+def test_ref_checked_schema_fail_unresolvable_ref() -> None:
+    """RefCheckedSchema rejects an unresolvable remote $ref offline."""
+    schema = {
+        "$schema": DRAFT_2020_12_SCHEMA_URI,
+        "type": "object",
+        "properties": {"x": {"$ref": "https://example.org/missing.json"}},
+    }
+    with pytest.raises(ValidationError, match="Unable to resolve"):
+        RefCheckedSchema(jsonschema=schema)
+
+
+def test_dereferenced_schema_pass_flattens_refs_and_from_validated() -> None:
+    """DereferencedSchema inlines refs and allOf and can upgrade from ValidatedSchema."""
+    schema = {
+        "$schema": DRAFT_2020_12_SCHEMA_URI,
+        "type": "object",
+        "properties": {"a": {"$ref": "#/$defs/Str"}},
+        "$defs": {"Str": {"type": "string"}},
+    }
+    validated = ValidatedSchema(jsonschema=schema)
+    deref = DereferencedSchema.from_validated(validated)
+    assert deref.jsonschema == {
+        "$schema": DRAFT_2020_12_SCHEMA_URI,
+        "type": "object",
+        "properties": {"a": {"type": "string"}},
+    }
+    assert DereferencedSchema.from_validated(deref) is deref
+
+
+def test_local_defs_schema_pass_preserves_recursive_defs_and_inlines_external() -> None:
+    """LocalDefsSchema preserves flat #/$defs/<name> cycles while inlining external refs."""
+    schema = {
+        "$schema": DRAFT_2020_12_SCHEMA_URI,
+        "type": "object",
+        "properties": {
+            "node": {"$ref": "#/$defs/Node"},
+            "tag": {"$ref": "https://example.org/common.json#/$defs/Tag"},
+        },
+        "$defs": {
+            "Node": {
+                "type": "object",
+                "properties": {"next": {"$ref": "#/$defs/Node"}},
+            }
+        },
+    }
+    resources = {
+        "https://example.org/common.json": {
+            "$schema": DRAFT_2020_12_SCHEMA_URI,
+            "$defs": {"Tag": {"type": "string"}},
+        }
+    }
+    local = LocalDefsSchema(jsonschema=schema, additional_resources=resources)
+    assert local.jsonschema["properties"]["node"] == {"$ref": "#/$defs/Node"}
+    assert local.jsonschema["properties"]["tag"] == {"type": "string"}
+
+
+def test_validated_subschema_pass_and_from_validated_parent() -> None:
+    """ValidatedSubschema validates standalone fragments and trusts subschemas from validated parents."""
+    sub = ValidatedSubschema(jsonschema={"type": "string", "minLength": 1})
+    assert sub.jsonschema == {"type": "string", "minLength": 1}
+    assert ValidatedSubschema(jsonschema=True).jsonschema is True
+
+    xsv_sub = get_xsv_config_subschema()
+    assert isinstance(xsv_sub, ValidatedSubschema)
+    assert xsv_sub.jsonschema["type"] == "object"
+
+    parent = ValidatedSchema(
+        jsonschema={
+            "$schema": DRAFT_2020_12_SCHEMA_URI,
+            "$defs": {"X": {"type": "string"}},
+            "properties": {"a": {"$ref": "#/$defs/X"}},
+        }
+    )
+    with pytest.raises(DereferencingError, match="orphaned local \\$ref"):
+        ValidatedSubschema.from_validated_parent(parent, parent.jsonschema["properties"]["a"])
+
+
+@pytest.mark.parametrize(
+    ("schema", "match"),
+    [
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": "a", "properties": {"a": {"type": "string"}}},
+            "is not of type 'array'",
+            id="required-is-string",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": None, "properties": {"a": {"type": "string"}}},
+            "is not of type 'array'",
+            id="required-is-none",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": 0, "properties": {"a": {"type": "string"}}},
+            "is not of type 'array'",
+            id="required-is-zero",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": ["a", "a"], "properties": {"a": {"type": "string"}}},
+            "has non-unique elements",
+            id="duplicate-required-column",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": [123], "properties": {"a": {"type": "string"}}},
+            "is not of type 'string'",
+            id="non-string-required-column",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": ["a"], "properties": ["a"]},
+            "is not of type 'object'",
+            id="properties-is-list",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": ["a"], "properties": "a"},
+            "is not of type 'object'",
+            id="properties-is-string",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": ["a"], "properties": None},
+            "is not of type 'object'",
+            id="properties-is-none",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": ["a"], "properties": 0},
+            "is not of type 'object'",
+            id="properties-is-zero",
+        ),
+        pytest.param(
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "required": ["a"], "properties": {"a": {"type": "not-a-type"}}},
+            "not-a-type",
+            id="invalid-property-subschema",
+        ),
+        pytest.param(
+            {
+                "$schema": CUSTOM_META_SCHEMA_URI,
+                "required": ["a"],
+                "properties": {"a": {"type": "string"}},
+                "x-xsv-config": {"x-delimiter": "::"},
+            },
+            "is too long",
+            id="invalid-xsv-config-under-custom-metaschema",
+        ),
+        pytest.param(
+            {
+                "$schema": CUSTOM_META_SCHEMA_URI,
+                "required": ["a"],
+                "properties": {"a": {"type": "string"}},
+                "x-xsv-config": {},
+            },
+            "'x-headers' is a required property",
+            id="empty-xsv-config-under-custom-metaschema",
+        ),
+    ],
+)
+def test_validated_xsv_schema_fail_metaschema_error_logs_and_raises(
+    schema: dict[str, Any],
+    match: str,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Log an error and raise ``SchemaError`` when ``ValidatedXsvSchema`` fails metaschema validation."""
+    with pytest.raises(jsonschema.exceptions.SchemaError, match=match):
+        ValidatedXsvSchema(jsonschema=schema)
+
+    error_records = [record for record in caplog.records if record.levelno == logging.ERROR]
+    assert len(error_records) == 1
+    assert error_records[0].getMessage() == "Error validating JSON Schema"
 
 
 def test_generate_first_pass_schema_pass_happy_path(
-    post_norm_schema_path: Path, derived_first_pass_schema: dict[str, Any]
+    post_norm_schema_path: Path,
+    derived_first_pass_schema_path: Path,
 ) -> None:
-    """A first pass schema can be generated from an existing schema file."""
-    vs = validate_xsv_jsonschema(post_norm_schema_path)
-    validated_schema = generate_first_pass_schema(vs)
+    """A first pass schema can be generated from an existing ValidatedXsvSchema."""
+    xsv_schema = validate_xsv_jsonschema(post_norm_schema_path)
+    derived_first_pass_schema = json.loads(derived_first_pass_schema_path.read_bytes())
+
+    validated_schema = xsv_schema.generate_first_pass_schema()
     assert validated_schema.jsonschema == derived_first_pass_schema
 
 
-def test_generate_first_pass_schema_pass_bare_minimum(make_schema_file: Callable[[Any, str], Path]) -> None:
-    """Test that a schema can be generated from the very barest of bare minimum JSON schema."""
-    bare_minimum = {"required": ["this", "that"], **SCHEMA_KEY_VALUE}
+def test_generate_first_pass_schema_pass_bare_minimum() -> None:
+    """Generate a first-pass schema from a minimal Draft 2020-12 XSV JSON Schema."""
+    xsv_cfg = {"x-has-header": True, "x-headers": ["this", "that"]}
+    bare_minimum = {
+        "$schema": DRAFT_2020_12_SCHEMA_URI,
+        "required": ["this", "that"],
+        "properties": {"this": {}, "that": {}},
+        "x-xsv-config": xsv_cfg,
+    }
     type_dict = {"type": ["string", "null"]}
-    schema_path = make_schema_file(bare_minimum, "schema.json")
-    vs = validate_xsv_jsonschema(schema_path)
+    xsv_schema = ValidatedXsvSchema(jsonschema=bare_minimum)
 
-    validated_schema = generate_first_pass_schema(vs)
+    validated_schema = xsv_schema.generate_first_pass_schema()
     assert validated_schema.jsonschema == {
-        **bare_minimum,
+        "$schema": DRAFT_2020_12_SCHEMA_URI,
+        "required": ["this", "that"],
+        "x-xsv-config": xsv_cfg,
         "type": "object",
         "properties": {"this": type_dict, "that": type_dict},
     }
 
 
-def test_generate_first_pass_schema_pass_custom_xsv_metaschema_uri(
-    make_schema_file: Callable[[Any, str], Path],
-) -> None:
+def test_generate_first_pass_schema_pass_custom_xsv_metaschema_uri() -> None:
     """A schema using the custom XSV metaschema URI preserves `$schema` in the first-pass schema."""
+    xsv_cfg = {"x-delimiter": ",", "x-has-header": True, "x-headers": ["a"]}
     schema = {
         "$schema": CUSTOM_META_SCHEMA_URI,
         "required": ["a"],
-        "x-xsv-config": {"x-delimiter": ","},
+        "properties": {"a": {"type": "string"}},
+        "x-xsv-config": xsv_cfg,
     }
-    schema_path = make_schema_file(schema, "schema.json")
-    vs = validate_xsv_jsonschema(schema_path)
+    xsv_schema = ValidatedXsvSchema(jsonschema=schema)
 
-    validated_schema = generate_first_pass_schema(vs)
+    validated_schema = xsv_schema.generate_first_pass_schema()
     assert validated_schema.jsonschema == {
         "$schema": CUSTOM_META_SCHEMA_URI,
         "required": ["a"],
+        "x-xsv-config": xsv_cfg,
         "type": "object",
         "properties": {
             "a": {"type": ["string", "null"]},
@@ -495,9 +1253,10 @@ def test_generate_first_pass_schema_pass_custom_xsv_metaschema_uri(
 
 
 def test_generate_first_pass_schema_pass_retains_only_allowed_top_level_keys() -> None:
-    """Only $schema, $id, title, and required are copied from the original schema."""
+    """Copy $schema, $id, title, required, additionalProperties, and x-xsv-config into the first-pass schema."""
+    xsv_cfg = {"x-has-header": True, "x-headers": ["a", "b"]}
     schema = {
-        "$schema": VALID_SCHEMA_URI,
+        "$schema": DRAFT_2020_12_SCHEMA_URI,
         "$id": "https://example.com/schemas/my-schema.json",
         "title": "My Schema",
         "description": "This should not appear in the first-pass schema",
@@ -508,18 +1267,55 @@ def test_generate_first_pass_schema_pass_retains_only_allowed_top_level_keys() -
             "a": {"type": "string"},
             "b": {"type": "integer"},
         },
+        "x-xsv-config": xsv_cfg,
     }
-    vs = ValidatedXsvSchema(jsonschema=schema)
+    xsv_schema = ValidatedXsvSchema(jsonschema=schema)
 
-    validated_schema = generate_first_pass_schema(vs)
+    validated_schema = xsv_schema.generate_first_pass_schema()
     assert validated_schema.jsonschema == {
-        "$schema": VALID_SCHEMA_URI,
+        "$schema": DRAFT_2020_12_SCHEMA_URI,
         "$id": "https://example.com/schemas/my-schema.json",
         "title": "My Schema",
         "type": "object",
+        "additionalProperties": False,
         "required": ["a", "b"],
+        "x-xsv-config": xsv_cfg,
         "properties": {
             "a": {"type": ["string", "null"]},
             "b": {"type": ["string", "null"]},
         },
     }
+
+
+def test_validated_xsv_schema_first_pass_and_qsv_schema_are_lazily_cached_and_skip_revalidation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """first_pass_schema and qsv_schema are cached lazily, excluded from model_dump, and skip re-validation."""
+    xsv_schema = ValidatedXsvSchema(
+        jsonschema={
+            "$schema": CUSTOM_META_SCHEMA_URI,
+            "type": "object",
+            "required": ["a"],
+            "properties": {"a": {"type": "integer"}},
+            "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+        }
+    )
+
+    assert "first_pass_schema" not in xsv_schema.model_dump()
+    assert "qsv_schema" not in xsv_schema.model_dump()
+
+    def _fail_revalidation(*_args: object, **_kwargs: object) -> object:
+        msg = "Redundant schema validation or dereferencing should be skipped"
+        raise AssertionError(msg)
+
+    monkeypatch.setattr(jsonschema_models, "check_jsonschema_document", _fail_revalidation)
+    monkeypatch.setattr(jsonschema_mixins, "dereference_schema", _fail_revalidation)
+
+    first_pass = xsv_schema.first_pass_schema
+    assert xsv_schema.first_pass_schema is first_pass
+    assert first_pass.xsv_config is xsv_schema.xsv_config
+
+    qsv_dict = xsv_schema.qsv_schema
+    assert xsv_schema.qsv_schema is qsv_dict
+    assert qsv_dict["$schema"] == DRAFT_2020_12_SCHEMA_URI
+    assert first_pass.qsv_schema["$schema"] == DRAFT_2020_12_SCHEMA_URI

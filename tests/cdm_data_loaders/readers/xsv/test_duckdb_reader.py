@@ -1,33 +1,18 @@
 """Tests for the XSV reader (post-qsv row casting and parsing-config resolution)."""
 
 from pathlib import Path
-from typing import Any, Final
 
 import duckdb
 import pyarrow as pa
 import pytest
 
 from cdm_data_loaders.readers.xsv.duckdb_reader import (
-    _read_header_columns,
+    _parse_header_columns,
     read_validated_rows,
     resolve_duckdb_column_config,
-    resolve_xsv_parsing_config,
 )
-from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
-from tests.helpers.fixtures_xsv import COLUMNS, write_xsv
-
-VALID_SCHEMA_URI: Final[str] = "https://json-schema.org/draft/2020-12/schema"
-
-
-def _schema(properties: dict[str, Any] | None = None, x_xsv_config: dict[str, Any] | None = None) -> ValidatedXsvSchema:
-    """Build a minimal ValidatedXsvSchema, optionally with properties and/or an x-xsv-config block."""
-    jsonschema: dict[str, Any] = {"$schema": VALID_SCHEMA_URI, "required": COLUMNS}
-    if properties is not None:
-        jsonschema["properties"] = properties
-    if x_xsv_config is not None:
-        jsonschema["x-xsv-config"] = x_xsv_config
-    return ValidatedXsvSchema(jsonschema=jsonschema)
-
+from cdm_data_loaders.validation.jsonschema.xsv.utils import read_header_if_data_present
+from tests.helpers.fixtures_xsv import write_xsv
 
 """resolve_duckdb_column_config"""
 
@@ -65,59 +50,6 @@ def test_resolve_duckdb_column_config_pass_maps_types_and_force_not_null() -> No
         },
         "force_not_null": ["str_col", "large_str_col"],
     }
-
-
-"""resolve_xsv_parsing_config"""
-
-
-def test_resolve_xsv_parsing_config_pass_no_config_block_returns_empty_dict() -> None:
-    """A schema without an x-xsv-config block resolves to an empty dict."""
-    assert resolve_xsv_parsing_config(_schema()) == {}
-
-
-def test_resolve_xsv_parsing_config_pass_maps_all_keys() -> None:
-    """Every supported x-xsv-config key maps to its CleanerValidatorArgs kwarg name."""
-    schema = _schema(
-        x_xsv_config={
-            "x-delimiter": ",",
-            "x-comment-char": ";",
-            "x-quote": "'",
-            "x-escape": "\\",
-            "x-null-regex": "^NA$",
-            "x-null-cols": ["float"],
-            "x-has-header": False,
-        }
-    )
-
-    assert resolve_xsv_parsing_config(schema) == {
-        "delimiter": ",",
-        "comment_char": ";",
-        "quote": "'",
-        "escape": "\\",
-        "null_regex": "^NA$",
-        "null_regex_cols": ["float"],
-        "missing_header": True,
-    }
-
-
-def test_resolve_xsv_parsing_config_pass_has_header_true_inverts_to_missing_header_false() -> None:
-    """x-has-header: true resolves to missing_header: false."""
-    schema = _schema(x_xsv_config={"x-has-header": True})
-    assert resolve_xsv_parsing_config(schema) == {"missing_header": False}
-
-
-def test_resolve_xsv_parsing_config_pass_partial_config_only_sets_present_keys() -> None:
-    """Only keys present in x-xsv-config appear in the resolved config."""
-    schema = _schema(x_xsv_config={"x-delimiter": "\t"})
-    assert resolve_xsv_parsing_config(schema) == {"delimiter": "\t"}
-
-
-def test_resolve_xsv_parsing_config_pass_quoting_policy_not_propagated() -> None:
-    """x-quoting-policy configures XSV output, not qsv cleaning, and is never returned."""
-    schema = _schema(x_xsv_config={"x-delimiter": ",", "x-quoting-policy": "necessary"})
-    config = resolve_xsv_parsing_config(schema)
-    assert "quoting_policy" not in config
-    assert config == {"delimiter": ","}
 
 
 """read_validated_rows"""
@@ -250,15 +182,15 @@ def test_read_validated_rows_pass_emits_pyarrow_tables_without_pa_schema(tmp_pat
     assert tables[0].to_pylist() == [{"a": "1", "b": "foo"}, {"a": "2", "b": "bar"}]
 
 
-def test_read_validated_rows_pass_defaults_to_tab_and_respects_chunk_size(tmp_path: Path) -> None:
-    """read_validated_rows defaults to tab delimiter and accepts chunk_size in dict mode."""
+def test_read_validated_rows_pass_defaults_to_comma_and_respects_chunk_size(tmp_path: Path) -> None:
+    """read_validated_rows defaults to comma delimiter and accepts chunk_size in dict mode."""
     pa_schema = pa.schema(
         [
             pa.field("a", pa.int64(), nullable=False),
             pa.field("b", pa.string(), nullable=False),
         ]
     )
-    xsv_path = write_xsv(tmp_path, "a\tb\n1\tfoo\n2\tbar\n", file_name="data.tsv")
+    xsv_path = write_xsv(tmp_path, "a,b\n1,foo\n2,bar\n", file_name="data.csv")
     rows = list(read_validated_rows(xsv_path, pa_schema, chunk_size=1))
     assert rows == [{"a": 1, "b": "foo"}, {"a": 2, "b": "bar"}]
 
@@ -286,7 +218,7 @@ def test_read_validated_rows_pass_defaults_to_tab_and_respects_chunk_size(tmp_pa
         ),
     ],
 )
-def test_read_header_columns_pass_quoted_escaped_and_padded(
+def test_parse_header_columns_pass_quoted_escaped_and_padded(
     tmp_path: Path,
     content: str,
     file_name: str,
@@ -295,6 +227,36 @@ def test_read_header_columns_pass_quoted_escaped_and_padded(
     escape: str | None,
     expected: set[str],
 ) -> None:
-    """_read_header_columns skips blank lines, respects quote and escape, and strips column names."""
+    """_parse_header_columns respects quote and escape and strips column names from read_header_if_data_present."""
     path = write_xsv(tmp_path, content, file_name=file_name)
-    assert _read_header_columns(path, delimiter, quote, escape) == expected
+    header_line = read_header_if_data_present(path)
+    assert header_line is not None
+    assert _parse_header_columns(header_line, delimiter, quote, escape) == expected
+
+
+def test_read_validated_rows_pass_opens_file_once_in_python_when_pa_schema_supplied(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """read_validated_rows checks for data and extracts the header in a single file open."""
+    pa_schema = pa.schema(
+        [
+            pa.field("a", pa.int64(), nullable=False),
+            pa.field("b", pa.string(), nullable=False),
+        ]
+    )
+    xsv_path = write_xsv(tmp_path, "a,b\n1,foo\n2,bar\n", file_name="data.csv")
+    open_calls = 0
+    orig_open = Path.open
+
+    def _counting_open(self: Path, *args: object, **kwargs: object) -> object:
+        nonlocal open_calls
+        if self == xsv_path:
+            open_calls += 1
+        return orig_open(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "open", _counting_open)
+    rows = list(read_validated_rows(xsv_path, pa_schema, delimiter=","))
+
+    assert open_calls == 1
+    assert rows == [{"a": 1, "b": "foo"}, {"a": 2, "b": "bar"}]

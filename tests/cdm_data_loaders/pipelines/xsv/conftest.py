@@ -7,22 +7,10 @@ import pytest
 
 from cdm_data_loaders.pipelines.xsv.pipeline import XsvWorkPaths
 from cdm_data_loaders.pipelines.xsv.settings import XsvIngestSettings
-from cdm_data_loaders.validation.jsonschema.models import generate_header
 from tests.helpers.fixtures_xsv import (
     make_xsv_settings_factory,
-    resolve_qsv_cmd,
     write_xsv_input_file,
 )
-
-
-@pytest.fixture(scope="session")
-def qsv_cmd() -> str:
-    """Resolve the ``qsv`` binary from ``PATH`` or ``QSV_BIN``, calling ``pytest.skip`` when absent.
-
-    :return: Path to the ``qsv`` executable.
-    :rtype: str
-    """
-    return resolve_qsv_cmd()
 
 
 @pytest.fixture
@@ -52,23 +40,10 @@ def work_paths_factory(tmp_path: Path, qsv_cmd: str) -> Callable[[XsvIngestSetti
     """
 
     def _factory(settings: XsvIngestSettings) -> XsvWorkPaths:
-        tmp_dir = tmp_path / "tmp"
-        qsv_output_dir = tmp_path / "qsv_output"
-        validated_dir = tmp_path / "validated"
-        download_dir = tmp_path / "download"
-        for directory in (tmp_dir, qsv_output_dir, validated_dir, download_dir):
-            directory.mkdir(exist_ok=True)
-        return XsvWorkPaths(
+        return XsvWorkPaths.create(
             qsv_cmd=qsv_cmd,
-            header_file_path=generate_header(
-                settings.validated_schema,
-                tmp_dir,
-                delimiter=settings.parsing_config.get("delimiter", "\t"),
-            ),
-            tmp_dir=tmp_dir,
-            qsv_output_dir=qsv_output_dir,
-            validated_dir=validated_dir,
-            download_dir=download_dir,
+            validated_schema=settings.validated_schema,
+            work_dir=tmp_path,
         )
 
     return _factory

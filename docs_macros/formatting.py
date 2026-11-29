@@ -283,7 +283,9 @@ def read_code_block(
     """
     effective_lang = infer_code_lang(path, lang or "text")
     raw = path.read_bytes()
-    text = (gzip.decompress(raw) if path.name.endswith(".gz") else raw).decode("utf-8").rstrip()
+    text = (
+        (gzip.decompress(raw) if path.name.endswith(".gz") else raw).decode("utf-8", errors="backslashreplace").rstrip()
+    )
     return CodeBlockContext(
         content=text,
         lang=effective_lang,

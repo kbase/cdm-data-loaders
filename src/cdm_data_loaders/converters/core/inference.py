@@ -26,14 +26,12 @@ IMPLICIT_OBJECT_KEYWORDS: Final[frozenset[str]] = frozenset(
         "maxProperties",
         "dependentSchemas",
         "dependentRequired",
-        "dependencies",
     }
 )
 IMPLICIT_ARRAY_KEYWORDS: Final[frozenset[str]] = frozenset(
     {
         "items",
         "prefixItems",
-        "additionalItems",
         "unevaluatedItems",
         "contains",
         "minItems",

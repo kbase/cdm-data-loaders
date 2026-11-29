@@ -8,30 +8,52 @@ from importlib.resources.abc import Traversable
 from pathlib import Path
 from typing import Any, Final
 
-import httpx
 import jsonschema.validators
 from frozendict import frozendict
 from jsonschema import validators
 
+from cdm_data_loaders.io.sync_client import fetch_json
+
 XSV_CONFIG_SCHEMA_REL_PATH: Final[str] = "xsv_config/0.1.0/schema.json"
 CUSTOM_META_SCHEMA_URI: Final[str] = f"https://kbase.github.io/cdm-data-loaders/schemas/{XSV_CONFIG_SCHEMA_REL_PATH}"
 DRAFT_2020_12_SCHEMA_URI: Final[str] = "https://json-schema.org/draft/2020-12/schema"
-STRICT_SUPPORTED_SCHEMA_DIALECTS: Final[frozenset[str]] = frozenset(
-    {
-        DRAFT_2020_12_SCHEMA_URI,
-        CUSTOM_META_SCHEMA_URI,
-    }
-)
 SUPPORTED_JSONSCHEMA_DRAFT_URIS: Final[tuple[str, ...]] = (
     DRAFT_2020_12_SCHEMA_URI,
-    "https://json-schema.org/draft/2019-09/schema",
-    "http://json-schema.org/draft-07/schema#",
-    "http://json-schema.org/draft-06/schema#",
-    "http://json-schema.org/draft-04/schema#",
     CUSTOM_META_SCHEMA_URI,
 )
 X_XSV_CONFIG_KEY: Final[str] = "x-xsv-config"
 REMOTE_METASCHEMA_TIMEOUT_SECONDS: Final[float] = 30.0
+MISSING_SCHEMA_KEYWORD_MSG: Final[str] = "JSON Schema is missing the $schema keyword"
+UNSUPPORTED_DRAFT_MSG_PREFIX: Final[str] = "Unsupported JSON Schema draft:"
+
+
+def is_unsupported_dialect_error(exc: Exception) -> bool:
+    """Return ``True`` if ``exc`` reports a missing or unsupported JSON Schema ``$schema`` dialect.
+
+    :param exc: Exception raised while resolving or validating a JSON Schema document.
+    :type exc: Exception
+    :return: ``True`` if ``exc`` indicates a missing ``$schema`` keyword or unsupported draft URI.
+    :rtype: bool
+    """
+    msg = str(exc)
+    return MISSING_SCHEMA_KEYWORD_MSG in msg or UNSUPPORTED_DRAFT_MSG_PREFIX in msg
+
+
+def register_xsv_validator() -> None:
+    """Load, validate, and register the custom validator for the KBase XSV metaschema."""
+    meta_schema = get_xsv_meta_schema()
+    effective_meta_schema = (
+        meta_schema
+        if meta_schema.get("$id") == CUSTOM_META_SCHEMA_URI
+        else frozendict({**meta_schema, "$id": CUSTOM_META_SCHEMA_URI})
+    )
+    existing = jsonschema.validators.validator_for({"$schema": CUSTOM_META_SCHEMA_URI}, default=None)  # type: ignore[arg-type]
+    if existing is not None and getattr(existing, "META_SCHEMA", None) == effective_meta_schema:
+        return
+    base_validator = jsonschema.validators.validator_for({**meta_schema})
+    xsv_validator = validators.extend(base_validator)
+    xsv_validator.META_SCHEMA = effective_meta_schema
+    validators.validates(CUSTOM_META_SCHEMA_URI)(xsv_validator)
 
 
 def _read_raw_xsv_meta_schema(
@@ -49,7 +71,8 @@ def _read_raw_xsv_meta_schema(
     :type remote_url: str
     :return: parsed JSON value of the custom metaschema
     :rtype: object
-    :raises httpx.HTTPError: if the fallback HTTP request fails
+    :raises DownloadError: if the fallback HTTP request fails after retries
+    :raises NonRetryableDownloadError: if the fallback HTTP request returns a 4xx client error
     :raises json.JSONDecodeError: if the schema content is not valid JSON
     """
     resource: Path | Traversable | None = local_schema_path
@@ -71,20 +94,7 @@ def _read_raw_xsv_meta_schema(
     if is_local_file and resource is not None:
         return json.loads(resource.read_text(encoding="utf-8"))
 
-    with httpx.Client(timeout=httpx.Timeout(REMOTE_METASCHEMA_TIMEOUT_SECONDS), follow_redirects=True) as client:
-        response = client.get(remote_url)
-        response.raise_for_status()
-        return response.json()
-
-
-def ensure_custom_metaschema_registered(schema: Mapping[str, Any]) -> None:
-    """Register the custom KBase XSV metaschema validator when ``schema`` declares ``CUSTOM_META_SCHEMA_URI``.
-
-    :param schema: Candidate JSON Schema mapping.
-    :type schema: Mapping[str, Any]
-    """
-    if schema.get("$schema") == CUSTOM_META_SCHEMA_URI:
-        register_xsv_validator()
+    return fetch_json(remote_url, timeout=REMOTE_METASCHEMA_TIMEOUT_SECONDS)
 
 
 def resolve_jsonschema_validator(
@@ -103,10 +113,12 @@ def resolve_jsonschema_validator(
     :raises ValueError: If ``$schema`` is missing, not a string, or names an unsupported draft.
     """
     if "$schema" not in schema or not isinstance(schema["$schema"], str):
-        err_msg = "JSON Schema is missing the $schema keyword"
-        raise ValueError(err_msg)
+        raise ValueError(MISSING_SCHEMA_KEYWORD_MSG)
 
     declared = schema["$schema"]
+    if declared not in SUPPORTED_JSONSCHEMA_DRAFT_URIS:
+        err_msg = f"{UNSUPPORTED_DRAFT_MSG_PREFIX} {declared}; expected JSON Schema Draft 2020-12"
+        raise ValueError(err_msg)
     if declared == CUSTOM_META_SCHEMA_URI:
         if not allow_custom_xsv:
             err_msg = f"Custom metaschema cannot declare itself as its own $schema: {declared}"
@@ -115,7 +127,7 @@ def resolve_jsonschema_validator(
 
     validator = jsonschema.validators.validator_for(schema, default=None)  # type: ignore[arg-type]
     if validator is None:
-        err_msg = f"Unsupported JSON Schema draft: {declared}"
+        err_msg = f"{UNSUPPORTED_DRAFT_MSG_PREFIX} {declared}"
         raise ValueError(err_msg)
     return validator
 
@@ -165,8 +177,7 @@ def load_xsv_meta_schema(
 
     declared = raw_schema.get("$schema")
     if not isinstance(declared, str) or not declared:
-        err_msg = "JSON Schema is missing the $schema keyword"
-        raise ValueError(err_msg)
+        raise ValueError(MISSING_SCHEMA_KEYWORD_MSG)
 
     if declared in {CUSTOM_META_SCHEMA_URI, remote_url}:
         err_msg = f"Custom metaschema cannot declare itself as its own $schema: {declared}"
@@ -204,20 +215,3 @@ def get_xsv_config_schema() -> frozendict[str, Any]:
         err_msg = f"Custom metaschema '{X_XSV_CONFIG_KEY}' schema must be a mapping"
         raise TypeError(err_msg)
     return frozendict(xsv_config_schema)
-
-
-def register_xsv_validator() -> None:
-    """Load, validate, and register the custom validator for the KBase XSV metaschema."""
-    meta_schema = get_xsv_meta_schema()
-    effective_meta_schema = (
-        meta_schema
-        if meta_schema.get("$id") == CUSTOM_META_SCHEMA_URI
-        else frozendict({**meta_schema, "$id": CUSTOM_META_SCHEMA_URI})
-    )
-    existing = jsonschema.validators.validator_for({"$schema": CUSTOM_META_SCHEMA_URI}, default=None)  # type: ignore[arg-type]
-    if existing is not None and getattr(existing, "META_SCHEMA", None) == effective_meta_schema:
-        return
-    base_validator = jsonschema.validators.validator_for({**meta_schema})
-    xsv_validator = validators.extend(base_validator)
-    xsv_validator.META_SCHEMA = effective_meta_schema
-    validators.validates(CUSTOM_META_SCHEMA_URI)(xsv_validator)
