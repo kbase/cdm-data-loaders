@@ -53,6 +53,7 @@ class UniProtIdMappingSettings(LockedTransformHooksMixin, XsvIngestSettings):
 
     dataset_name: ClassVar[str] = PIPELINE_NAME
     table_name: ClassVar[str] = ID_MAPPING_TABLE_NAME
+    entity_schemas: ClassVar[None] = None
 
     file_glob: Annotated[
         FileGlob,
@@ -81,7 +82,9 @@ class UniProtIdMappingSettings(LockedTransformHooksMixin, XsvIngestSettings):
             }
         )
         super()._resolve_settings_schema_map(default_pyarrow_schema=default_pyarrow_schema)
-        self._pyarrow_schema = with_schema_description(self.pyarrow_schema, RAW_ID_MAPPING_DESCRIPTION)
+        self._replace_single_table_pyarrow_schema(
+            with_schema_description(self.pyarrow_schema, RAW_ID_MAPPING_DESCRIPTION)
+        )
         if self.use_pyarrow:
             self._schema_map = (
                 UNIPROT_IDMAPPING_OUTPUT_SCHEMAS

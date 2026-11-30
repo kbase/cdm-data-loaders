@@ -53,6 +53,13 @@ sections:
           `ValidatedXsvSchema.xsv_config` parses `x-xsv-config` into `XsvConfig` fields with `QSV_DEFAULTS`
           defaults per the table below, and `CleanerValidatorArgs` reads parser options directly from
           `xsv_schema.xsv_config`. `x-quote-style` is validated as output metadata.
+      - id: R-XSV-ENTITY-REGISTRY
+        statement: |
+          In multi-schema mode (`entity_schemas` set, mutually exclusive with `schema_file` and `table_name`),
+          `XsvIngestSettings` imports `ENTITY_SCHEMAS: dict[str, dict[str, Any] | Path | ValidatedSchema]` from the
+          module named by `entity_schemas` via `load_xsv_schema_registry` (**E6** `InvalidXsvEntitySchemasRegistryError`
+          when the module cannot be imported, `ENTITY_SCHEMAS` is missing/empty/non-dict, or uses the reserved
+          `_rejected` key). Each entry is validated as a `ValidatedXsvSchema` and converted to its input `pa.Schema`.
 
   - id: schema_generation
     title: PyArrow Schema Generation
@@ -156,17 +163,24 @@ sections:
     rules:
       - id: R-XSV-GLOB
         statement: |
-          `run_xsv_pipeline` discovers files in `settings.input_dir` matching `settings.file_glob` (including
-          nested subdirectories) and processes each file independently via `_process_xsv_file`.
+          In single-table mode, `run_xsv_pipeline` discovers files in `settings.input_dir` matching
+          `settings.file_glob` (including nested subdirectories) and processes each file independently via
+          `_process_xsv_file`.
+      - id: R-XSV-MULTI-ENTITY-GLOB
+        statement: |
+          In multi-schema mode (`entity_schemas`), `build_xsv_entity_resource` scans
+          `<input_dir>/<table_name>/<file_glob>` for each `table_name` in `ENTITY_SCHEMAS` with isolated per-table
+          `XsvWorkPaths` (`qsv` schema files, synthetic header file, and `qsv_env`), yielding rows into `table_name`
+          while missing entity subdirectories produce zero rows and zero errors.
       - id: R-XSV-REJECTED
         statement: |
           Every `ErrorRecord` recorded while cleaning or validating a file is emitted to the `_rejected` table
-          (`REJECTED_PYARROW_SCHEMA`) via `ErrorRecord.to_rejected_row` with `table_name=settings.table_name`,
+          (`REJECTED_PYARROW_SCHEMA`) via `ErrorRecord.to_rejected_row` with `table_name=table_config.table_name`,
           `source_file` set to the file path relative to `input_dir`, `line_no=None`, `raw_record=None`, and
           `error_detail` set to `ErrorRecord.message`.
       - id: R-XSV-TRANSFORMS
         statement: |
-          When `settings.table_transforms` defines one or more callables for `settings.table_name`, transforms whose
+          When `settings.table_transforms` defines one or more callables for `table_config.table_name`, transforms whose
           first parameter accepts `pyarrow.Table` (`accepts_pyarrow_table(transform)`) receive streamed `pyarrow.Table`
           chunks directly from `read_validated_rows(..., use_pyarrow=True)` via `route_and_coerce_table`, whereas
           row-dict transforms receive Python dicts via `route_and_coerce_record` and `DictBuffer`. Transforms may

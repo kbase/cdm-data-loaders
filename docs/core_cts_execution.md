@@ -13,6 +13,7 @@ Every pipeline under [`src/cdm_data_loaders/pipelines`](https://github.com/kbase
 Run any registered pipeline entry point directly via `uv`:
 
 ```bash
+# single-table XSV ingestion
 uv run xsv \
   --input-dir /path/to/input_dir \
   --output-dir /path/to/output_dir \
@@ -21,6 +22,15 @@ uv run xsv \
   --table-name sample_rows \
   --file-glob "*.tsv*" \
   --schema-file /path/to/schema.json
+
+# multi-schema XSV ingestion (one subdirectory per ENTITY_SCHEMAS key under input_dir)
+uv run xsv \
+  --input-dir /path/to/input_dir \
+  --output-dir /path/to/output_dir \
+  --use-destination local_fs \
+  --dataset-name my_dataset \
+  --file-glob "*.tsv*" \
+  --entity-schemas my_package.xsv_schemas
 ```
 
 ### Container Execution (`scripts/entrypoint.sh`)

@@ -7,7 +7,7 @@ All six file-format ingestion pipelines support pluggable file pre-processing, r
 | [`jsonlines/extract.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/jsonlines/extract.py)         | `jsonlines_extract`    | `list[dict]` (`pyarrow.Table` if schema map set) | `--table-name` (`settings.table_name`)                                                          |
 | [`jsonlines/jsonschema.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/jsonlines/jsonschema.py)   | `jsonlines_jsonschema` | `pyarrow.Table`                                  | Keys of `ENTITY_SCHEMAS` (or preset entrypoint `ncbi_datasets`)                                 |
 | [`jsonlines/pydantic.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/jsonlines/pydantic.py)       | `jsonlines_pydantic`   | `pyarrow.Table`                                  | Keys of `ENTITY_MODELS`                                                                         |
-| [`xsv/pipeline.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/xsv/pipeline.py)                                                           | `xsv`                  | `pyarrow.Table`                                  | `--table-name` (or preset entrypoint `uniprot_idmapping`)                                       |
+| [`xsv/pipeline.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/xsv/pipeline.py)                                                           | `xsv`                  | `pyarrow.Table`                                  | `--table-name` or keys of `ENTITY_SCHEMAS` (or preset entrypoint `uniprot_idmapping`)           |
 | [`xmltodict/pipeline.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/xmltodict/pipeline.py)                                               | `xmltodict`            | `list[dict]` (`pyarrow.Table` if schema map set) | `--table-name` (`settings.table_name`)                                                          |
 | [`xmltopyarrow/pipeline.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/xmltopyarrow/pipeline.py)                                         | `xmltopyarrow`         | `pyarrow.Table`                                  | `--table-name` (or preset entrypoints `pubmed`, `uniprot`, `uniref50`, `uniref90`, `uniref100`, `uniprot_cdm`, `uniref50_cdm`, `uniref90_cdm`, `uniref100_cdm`) |
 
@@ -238,6 +238,8 @@ TABLE_TRANSFORMS: Final[dict[str, RecordTransformFn]] = {
 
 #### CLI Invocation (`xsv`)
 
+Single-table mode (`--table-name` and `--schema-file`):
+
 ```sh
 DESTINATION__LOCAL_FS__DESTINATION_TYPE=filesystem \
 uv run xsv \
@@ -246,6 +248,20 @@ uv run xsv \
   --dataset-name checkm2 \
   --table-name genome_metrics \
   --schema-file ./schemas/genome_metrics.schema.json \
+  --transforms-module my_package.quality_transforms \
+  --use-destination local_fs \
+  --loader-file-format parquet
+```
+
+Multi-schema mode uses `--entity-schemas` (`ENTITY_SCHEMAS: dict[str, dict]`) with one `<input_dir>/<table_name>/` subdirectory per key:
+
+```sh
+DESTINATION__LOCAL_FS__DESTINATION_TYPE=filesystem \
+uv run xsv \
+  --input-dir ./input \
+  --output-dir ./output \
+  --dataset-name checkm2 \
+  --entity-schemas my_package.xsv_schemas \
   --transforms-module my_package.quality_transforms \
   --use-destination local_fs \
   --loader-file-format parquet

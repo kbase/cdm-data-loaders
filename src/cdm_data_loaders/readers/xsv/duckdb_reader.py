@@ -7,10 +7,8 @@ from typing import Any, TypedDict, Unpack
 
 import duckdb
 import pyarrow as pa
-from dlt.sources.filesystem import read_csv_duckdb
 
 from cdm_data_loaders.core.buffer import DEFAULT_BUFFER_MAX_ITEMS
-from cdm_data_loaders.core.file_items import as_file_item
 from cdm_data_loaders.core.transforms.routing import align_and_cast_table
 from cdm_data_loaders.validation.jsonschema.xsv.utils import read_header_if_data_present
 from cdm_data_loaders.validation.jsonschema.xsv_config import QSV_DEFAULTS
@@ -112,7 +110,7 @@ def read_validated_rows(
     pa_schema: pa.Schema | None = None,
     **options: Unpack[DuckDbReadOptions],
 ) -> Generator[dict[str, Any] | pa.Table, Any, Any]:
-    """Read a cleaned, validated XSV file via ``read_csv_duckdb``, coercing columns to schema types on read.
+    """Read a cleaned, validated XSV file via ``duckdb.connect().from_csv_auto``, coercing columns to schema types on read.
 
     The file carries a header row matching the schema's column names, as produced by :func:`clean_validate_file`. When
     ``use_pyarrow`` is ``True``, yields ``pa.Table`` chunks (aligned to ``pa_schema`` when provided); when ``False``,
@@ -144,19 +142,22 @@ def read_validated_rows(
         header_cols = _parse_header_columns(header_line, delimiter, quote_char, escape)
         duckdb_schema = pa.schema([field for field in pa_schema if field.name in header_cols])
 
-    reader = [[as_file_item(xsv_path)]] | read_csv_duckdb(
-        chunk_size=chunk_size,
-        use_pyarrow=use_pyarrow,
-        header=True,
-        delimiter=delimiter,
-        quotechar=quote_char,
-        escapechar=escape or quote_char,
-        **resolve_duckdb_column_config(duckdb_schema),
-    )
-    for item in reader:
+    with duckdb.connect() as conn:
+        file_data = conn.from_csv_auto(
+            str(xsv_path),
+            header=True,
+            delimiter=delimiter,
+            quotechar=quote_char,
+            escapechar=escape or quote_char,
+            **resolve_duckdb_column_config(duckdb_schema),
+        )
         if use_pyarrow:
-            if item.num_rows == 0:
-                continue
-            yield _coerce_batch_to_table(item, pa_schema)
+            for batch in file_data.to_arrow_reader(batch_size=chunk_size):
+                if batch.num_rows == 0:
+                    continue
+                yield _coerce_batch_to_table(batch, pa_schema)
         else:
-            yield item
+            columns = file_data.columns
+            while rows := file_data.fetchmany(chunk_size):
+                for row in rows:
+                    yield dict(zip(columns, row, strict=True))
