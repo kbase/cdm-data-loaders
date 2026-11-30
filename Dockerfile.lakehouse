@@ -1,7 +1,7 @@
 ARG SPARK_IMAGE_TAG=main
 FROM ghcr.io/kbasedatalakehouse/kube_spark_manager_image:${SPARK_IMAGE_TAG}
 
-ARG QSV_VERSION="29.0.0"
+ARG QSV_VERSION="30.0.0"
 ARG XML_FILE_SPLITTER_VERSION="v0.1.4"
 
 USER root

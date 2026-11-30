@@ -937,3 +937,40 @@ def test_run_xsv_pipeline_pass_multi_schema_preprocessors_and_transforms(
 
     assert fetch_all_duckdb(load_info.pipeline, "SELECT number, name FROM alpha_arrow") == [(1, "alice")]
     assert fetch_all_duckdb(load_info.pipeline, "SELECT id, doubled FROM beta_out") == [("B1", 14)]
+
+
+def test_process_xsv_file_pass_custom_quote_and_escape_with_embedded_delimiter_and_ragged_row(
+    settings_factory: Callable[..., XsvIngestSettings],
+    work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+) -> None:
+    """Custom x-quote and x-escape preserve delimiters and escaped quotes across first-pass validation, cleaning, and DuckDB reading."""
+    schema = {
+        "$schema": VALID_SCHEMA_URI,
+        "type": "object",
+        "required": ["number", "name"],
+        "properties": {"number": {"type": "integer"}, "name": {"type": "string"}},
+        "x-xsv-config": {
+            "x-headers": ["number", "name"],
+            "x-delimiter": ";",
+            "x-quote": "'",
+            "x-escape": "\\",
+            "x-has-header": True,
+        },
+    }
+    content = "number;name\n1;'alice; \"quoted\" \\'here\\''\n99\n2;'bob'\n"
+    settings = settings_factory(schema, {"data.csv": content})
+    work_paths = work_paths_factory(settings)
+
+    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
+    by_table = {result.meta.table_name: result.data for result in results}
+
+    assert set(by_table) == {"my_table", REJECTED_TABLE_NAME}
+    assert isinstance(by_table["my_table"], pa.Table)
+    assert by_table["my_table"].to_pylist() == [
+        {"number": 1, "name": "alice; \"quoted\" 'here'"},
+        {"number": 2, "name": "bob"},
+    ]
+    assert isinstance(by_table[REJECTED_TABLE_NAME], pa.Table)
+    assert [(row["table_name"], row["source_file"]) for row in by_table[REJECTED_TABLE_NAME].to_pylist()] == [
+        ("my_table", "data.csv")
+    ]

@@ -288,8 +288,6 @@ def test_run_qsv_input_mocked_qsv_pass_invokes_expected_command(
         "strict",
         "--delimiter",
         xsv_config.delimiter,
-        "--quote",
-        xsv_config.quote,
         "--output",
         str(args.tmp_dir_path / output_file_name),
         str(args.tmp_dir_path / input_file_name),
@@ -299,23 +297,22 @@ def test_run_qsv_input_mocked_qsv_pass_invokes_expected_command(
 
 
 @pytest.mark.parametrize(
-    ("quote", "escape", "expected_extra_flags"),
+    ("quote", "escape"),
     [
-        pytest.param("'", None, ["--quote", "'"], id="quote-only"),
-        pytest.param(None, "\\", ["--quote", '"', "--escape", "\\"], id="escape-only"),
-        pytest.param("'", "\\", ["--quote", "'", "--escape", "\\"], id="quote-and-escape"),
+        pytest.param("'", None, id="quote-only"),
+        pytest.param(None, "\\", id="escape-only"),
+        pytest.param("'", "\\", id="quote-and-escape"),
     ],
 )
-def test_run_qsv_input_mocked_qsv_pass_invokes_expected_command_with_quote_and_escape(
+def test_run_qsv_input_mocked_qsv_pass_omits_quote_and_escape_flags(
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     write_working_file: WriteFile,
     mock_qsv_run: Callable[..., MagicMock],
     quote: str | None,
     escape: str | None,
-    expected_extra_flags: list[str],
 ) -> None:
-    """When quote and/or escape are set, --quote and optional --escape are appended after --delimiter."""
+    """run_qsv_input omits --quote, --escape, and --no-quoting because first-pass validate normalizes quoting."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source, quote=quote, escape=escape)
     input_file_name = write_header_input_file(args, write_working_file)
@@ -335,7 +332,6 @@ def test_run_qsv_input_mocked_qsv_pass_invokes_expected_command_with_quote_and_e
         "strict",
         "--delimiter",
         args.xsv_schema.xsv_config.delimiter,
-        *expected_extra_flags,
         "--output",
         str(args.tmp_dir_path / output_file_name),
         str(args.tmp_dir_path / input_file_name),
@@ -567,19 +563,15 @@ def test_run_qsv_input_pass_does_not_strip_non_comment_lines_resembling_comment_
     assert rows[1:] == rows_with_hash_in_field
 
 
-def test_run_qsv_input_pass_custom_quote_character_preserves_delimiter_within_field(
+def test_run_qsv_input_pass_reads_standard_double_quoted_output_from_validate(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     write_working_file: WriteFile,
 ) -> None:
-    """A custom --quote character lets a field safely contain the delimiter without the row being ragged."""
-    quote_char = "@"
-    raw_content = (
-        "number\tdate\tfloat\tboolean\tstring\n"
-        f"2\t2023-01-15\t3.14\ttrue\t{quote_char}key:value1\twith-embedded-tab{quote_char}\n"
-    )
+    """run_qsv_input preserves embedded delimiters and unescapes doubled quotes from standard double-quoted files."""
+    raw_content = 'number\tdate\tfloat\tboolean\tstring\n2\t2023-01-15\t3.14\ttrue\t"key:value1\t""quoted"""\n'
     source = write_source_file(raw_content, "data.tsv")
-    args = make_args(source, quote=quote_char)
+    args = make_args(source, quote="'", escape="\\")
     input_file_name = f"{args.xsv_file_base_name}{HEADER_SUFFIX}{args.ext}"
     write_working_file(raw_content, input_file_name)
 
@@ -588,35 +580,7 @@ def test_run_qsv_input_pass_custom_quote_character_preserves_delimiter_within_fi
     assert result is not None
     assert args.errors == []
     output_rows = list(csv.reader((args.tmp_dir_path / result).read_text().splitlines(), delimiter="\t"))
-    assert output_rows[0] == COLUMNS
-    assert len(output_rows) == 2  # noqa: PLR2004
-    assert output_rows[1][:4] == ["2", "2023-01-15", "3.14", "true"]
-    # the embedded tab survived as part of a single field, rather than splitting the row
-    assert output_rows[1][4] == "key:value1\twith-embedded-tab"
-
-
-def test_run_qsv_input_pass_custom_escape_character_unescapes_embedded_quotes(
-    make_args: Callable[..., CleanerValidatorArgs],
-    write_source_file: WriteFile,
-    write_working_file: WriteFile,
-) -> None:
-    """A custom --escape character is honoured when unescaping quote characters embedded within a quoted field."""
-    escape_char = "\\"
-    raw_content = 'number\tdate\tfloat\tboolean\tstring\n2\t2023-01-15\t3.14\ttrue\t"contains \\"escaped\\" quotes"\n'
-    source = write_source_file(raw_content, "data.tsv")
-    args = make_args(source, escape=escape_char)
-    input_file_name = f"{args.xsv_file_base_name}{HEADER_SUFFIX}{args.ext}"
-    write_working_file(raw_content, input_file_name)
-
-    result = run_qsv_input(args, input_file_name)
-
-    assert result is not None
-    assert args.errors == []
-    output_rows = list(csv.reader((args.tmp_dir_path / result).read_text().splitlines(), delimiter="\t"))
-    assert output_rows[0] == COLUMNS
-    assert len(output_rows) == 2  # noqa: PLR2004
-    assert output_rows[1][:4] == ["2", "2023-01-15", "3.14", "true"]
-    assert output_rows[1][4] == 'contains "escaped" quotes'
+    assert output_rows == [COLUMNS, ["2", "2023-01-15", "3.14", "true", 'key:value1\t"quoted"']]
 
 
 # Failure states
@@ -1146,6 +1110,8 @@ def test_run_qsv_validate_mocked_qsv_pass_invokes_expected_command_first_pass(
         "validate",
         "--delimiter",
         args.xsv_schema.xsv_config.delimiter,
+        "--quote",
+        args.xsv_schema.xsv_config.quote,
         "--no-format-validation",
         "--split-ragged",
         "--trim",
@@ -1161,6 +1127,62 @@ def test_run_qsv_validate_mocked_qsv_pass_invokes_expected_command_first_pass(
     assert None not in cmd
     assert kwargs["text"] is True
     assert kwargs["env"] == args.qsv_env
+
+
+@pytest.mark.parametrize(
+    ("first_pass", "quote", "escape", "no_quoting", "expected_quoting_flags"),
+    [
+        pytest.param(True, "'", None, False, ["--quote", "'"], id="first-pass-custom-quote"),
+        pytest.param(True, '"', "\\", False, ["--quote", '"', "--escape", "\\"], id="first-pass-custom-escape"),
+        pytest.param(True, "'", "\\", False, ["--quote", "'", "--escape", "\\"], id="first-pass-quote-and-escape"),
+        pytest.param(True, "'", "\\", True, ["--no-quoting"], id="first-pass-no-quoting-precedence"),
+        pytest.param(False, "'", "\\", True, [], id="second-pass-omits-all-quoting-flags"),
+    ],
+)
+def test_run_qsv_validate_mocked_qsv_pass_quoting_flags(
+    make_mock_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
+    write_working_file: WriteFile,
+    mock_qsv_run: Callable[..., MagicMock],
+    first_pass: bool,
+    quote: str,
+    escape: str | None,
+    no_quoting: bool,
+    expected_quoting_flags: list[str],
+) -> None:
+    """First-pass invocations forward --quote/--escape or --no-quoting; second-pass invocations omit them."""
+    source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
+    args = make_mock_args(source, quote=quote, escape=escape)
+    input_file_name = write_validator_input_file(
+        args,
+        write_working_file,
+        VALID_ROWS,
+        HEADER_SUFFIX if first_pass else NORM_SUFFIX,
+    )
+    files = args.generate_qsv_validate_file_names(input_file_name, first_pass=first_pass)
+    mock = mock_qsv_run(returncode=1, output_content="content\n", output_flag="--valid-output")
+
+    run_qsv_validate(args, input_file_name, first_pass=first_pass, no_quoting=no_quoting)
+
+    (cmd,), _ = mock.call_args
+    assert cmd == [
+        FAKE_QSV_CMD,
+        "validate",
+        "--delimiter",
+        args.xsv_schema.xsv_config.delimiter,
+        *expected_quoting_flags,
+        *(["--no-format-validation"] if first_pass else []),
+        "--split-ragged",
+        "--trim",
+        "--valid",
+        args.valid_file_suffix,
+        "--invalid",
+        args.invalid_file_suffix,
+        "--valid-output",
+        str(files.valid_output),
+        str(args.tmp_dir_path / input_file_name),
+        str(files.schema),
+    ]
 
 
 def test_run_qsv_validate_mocked_qsv_pass_invokes_expected_command_second_pass_omits_no_format_validation(
@@ -1612,6 +1634,112 @@ def test_run_qsv_validate_fail_records_error_on_invalid_utf8_input(
     assert error.message.startswith("encoding error: CSV header is not valid UTF-8")
 
 
+@pytest.mark.parametrize(
+    ("quote", "escape", "no_quoting", "raw_content", "expected_valid_cell", "expected_invalid_rows"),
+    [
+        pytest.param(
+            "@",
+            None,
+            False,
+            "number\tdate\tfloat\tboolean\tstring\n2\t2023-01-15\t3.14\ttrue\t@key:value1\twith-tab@\nbad\n",
+            "key:value1\twith-tab",
+            [["bad"]],
+            id="custom-quote-preserves-delimiter-and-splits-ragged",
+        ),
+        pytest.param(
+            '"',
+            "\\",
+            False,
+            'number\tdate\tfloat\tboolean\tstring\n2\t2023-01-15\t3.14\ttrue\t"say \\"hi\\"\tpart"\n',
+            'say "hi"\tpart',
+            None,
+            id="custom-escape-unescapes-quoted-delimiter",
+        ),
+        pytest.param(
+            "'",
+            "\\",
+            False,
+            "number\tdate\tfloat\tboolean\tstring\n2\t2023-01-15\t3.14\ttrue\t'say \\'hi\\'\tpart'\n",
+            "say 'hi'\tpart",
+            None,
+            id="custom-quote-and-escape-combined",
+        ),
+        pytest.param(
+            '"',
+            None,
+            True,
+            'number\tdate\tfloat\tboolean\tstring\n2\t2023-01-15\t3.14\ttrue\t"unclosed\n',
+            '"unclosed',
+            None,
+            id="no-quoting-keeps-stray-quote-as-literal-text",
+        ),
+    ],
+)
+def test_run_qsv_validate_pass_first_pass_quoting_options(
+    make_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
+    write_working_file: WriteFile,
+    quote: str,
+    escape: str | None,
+    no_quoting: bool,
+    raw_content: str,
+    expected_valid_cell: str,
+    expected_invalid_rows: list[list[str]] | None,
+) -> None:
+    """First-pass run_qsv_validate applies quote, escape, and no_quoting and emits standard double-quoted rows."""
+    source = write_source_file(raw_content, "data.tsv")
+    args = make_args(source, quote=quote, escape=escape)
+    input_file_name = f"{args.xsv_file_base_name}{HEADER_SUFFIX}{args.ext}"
+    write_working_file(raw_content, input_file_name)
+
+    result = run_qsv_validate(args, input_file_name, first_pass=True, no_quoting=no_quoting)
+
+    assert result is not None
+    rows = list(csv.reader((args.tmp_dir_path / result).read_text(encoding="utf-8").splitlines(), delimiter="\t"))
+    assert rows == [COLUMNS, ["2", "2023-01-15", "3.14", "true", expected_valid_cell]]
+    if expected_invalid_rows is None:
+        assert args.errors == []
+    else:
+        assert len(args.errors) == 1
+        files = args.generate_qsv_validate_file_names(input_file_name, first_pass=True)
+        invalid_rows = list(
+            csv.reader(
+                (args.qsv_output_dir_path / files.invalid_lines.name).read_text(encoding="utf-8").splitlines(),
+                delimiter="\t",
+            )
+        )
+        assert invalid_rows == [COLUMNS, *expected_invalid_rows]
+
+
+@pytest.mark.parametrize("has_headers", [True, False], ids=["has-headers-true", "has-headers-false"])
+def test_clean_validate_file_pass_end_to_end_no_quoting_with_unclosed_quote(
+    make_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
+    has_headers: bool,
+) -> None:
+    """clean_validate_file with no_quoting=True handles unclosed quotes end-to-end across both passes."""
+    header_line = "number\tdate\tfloat\tboolean\tstring\n" if has_headers else ""
+    raw_content = f'{header_line}2\t2023-01-15\t3.14\ttrue\tkey:"unclosed\n3\t2023-02-20\t1.11\tfalse\tkey:a"b\n'
+    source = write_source_file(raw_content, "data.tsv")
+    args = make_args(source, has_headers=has_headers)
+
+    result = clean_validate_file(args, no_quoting=True)
+
+    assert result == args.valid_output_path(first_pass=False).name
+    assert args.errors == []
+    rows = list(
+        csv.reader(
+            (args.validated_file_dir_path / result).read_text(encoding="utf-8").splitlines(),
+            delimiter="\t",
+        )
+    )
+    assert rows == [
+        COLUMNS,
+        ["2", "2023-01-15", "3.14", "true", 'key:"unclosed'],
+        ["3", "2023-02-20", "1.11", "false", 'key:a"b'],
+    ]
+
+
 """Tests for clean_validate_file - the big cheese of the qsv functions!"""
 
 
@@ -1643,7 +1771,7 @@ def test_clean_validate_file_has_headers_false_prepends_header_and_calls_first_p
     mock_validate.assert_called_once()
     call = mock_validate.call_args
     assert call.args == (args, file_with_headers)
-    assert call.kwargs == {"first_pass": True}
+    assert call.kwargs == {"first_pass": True, "no_quoting": False}
 
 
 def test_clean_validate_file_has_headers_true_validates_and_stages_file_for_first_pass(
@@ -1667,7 +1795,34 @@ def test_clean_validate_file_has_headers_true_validates_and_stages_file_for_firs
     mock_validate.assert_called_once()
     call = mock_validate.call_args
     assert call.args == (args, file_with_headers)
-    assert call.kwargs == {"first_pass": True}
+    assert call.kwargs == {"first_pass": True, "no_quoting": False}
+
+
+def test_clean_validate_file_forwards_no_quoting_to_stage_and_first_pass_only(
+    make_mock_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """no_quoting=True is forwarded to header staging and first-pass validate, but omitted on the second pass."""
+    content = build_xsv_content(VALID_ROWS, header=COLUMNS)
+    source = write_source_file(content, "data.tsv")
+    args = make_mock_args(source)
+    mock_stage = MagicMock(return_value="staged.tsv")
+    mock_validate = MagicMock(side_effect=["first-pass-output.tsv", "final-output.tsv"])
+    monkeypatch.setattr(qsv, "_stage_header_file", mock_stage)
+    monkeypatch.setattr(qsv, "run_qsv_validate", mock_validate)
+    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
+    monkeypatch.setattr(qsv, "move_safely", MagicMock(return_value=True))
+
+    result = clean_validate_file(args, no_quoting=True)
+
+    assert result == "final-output.tsv"
+    mock_stage.assert_called_once_with(args, no_quoting=True)
+    assert mock_validate.call_count == 2  # noqa: PLR2004
+    assert mock_validate.call_args_list[0].args == (args, "staged.tsv")
+    assert mock_validate.call_args_list[0].kwargs == {"first_pass": True, "no_quoting": True}
+    assert mock_validate.call_args_list[1].args == (args, "cleaned.tsv")
+    assert mock_validate.call_args_list[1].kwargs == {"first_pass": False}
 
 
 def test_clean_validate_file_fail_has_headers_false_prepend_oserror_records_error_and_returns_none(
@@ -2326,7 +2481,7 @@ def test_qsv_check_pass_resolves_binary_from_path_or_env(
         monkeypatch.delenv(QSV_BIN_ENV_VAR, raising=False)
     else:
         monkeypatch.setenv(QSV_BIN_ENV_VAR, env_value)
-    mock = mock_qsv_run(returncode=0, stdout="qsv 29.0.0\n")
+    mock = mock_qsv_run(returncode=0, stdout="qsv 30.0.0\n")
 
     assert qsv_check() == expected
     (cmd,), _kwargs = mock.call_args
@@ -2348,16 +2503,16 @@ def test_qsv_check_fail_invalid_qsv_bin_does_not_fall_back_to_path(
 @pytest.mark.parametrize(
     ("banner", "expected_version"),
     [
-        pytest.param("qsv 29.0.0", (29, 0, 0), id="plain"),
-        pytest.param("qsv 29.0.0\n", (29, 0, 0), id="trailing-newline"),
+        pytest.param("qsv 30.0.0", (30, 0, 0), id="plain"),
+        pytest.param("qsv 30.0.0\n", (30, 0, 0), id="trailing-newline"),
         pytest.param(
-            "qsv 29.0.0-mimalloc-apply;fetch;foreach;geocode;Luau 0.745;to;viz (x86_64-unknown-linux-gnu) compiled\n",
-            (29, 0, 0),
+            "qsv 30.0.0-mimalloc-apply;fetch;foreach;geocode;Luau 0.745;to;viz (x86_64-unknown-linux-gnu) compiled\n",
+            (30, 0, 0),
             id="linux-mimalloc-suffix",
         ),
         pytest.param(
-            "qsv 29.0.0-jemalloc-apply;fetch;foreach;polars-0.55.1 (aarch64-apple-darwin) compiled\n",
-            (29, 0, 0),
+            "qsv 30.0.0-jemalloc-apply;fetch;foreach;polars-0.55.1 (aarch64-apple-darwin) compiled\n",
+            (30, 0, 0),
             id="macos-jemalloc-suffix",
         ),
         pytest.param("qsv 30.12.5+build.42", (30, 12, 5), id="build-metadata"),
@@ -2377,11 +2532,11 @@ def test_parse_qsv_version_pass_valid_banners(
     [
         pytest.param("", id="empty"),
         pytest.param("   \n  ", id="whitespace-only"),
-        pytest.param("not-qsv 29.0.0", id="wrong-prefix"),
+        pytest.param("not-qsv 30.0.0", id="wrong-prefix"),
         pytest.param("qsv", id="missing-version"),
         pytest.param("qsv 29.0", id="two-part-version"),
-        pytest.param("qsv 29.0.0.1", id="four-part-version"),
-        pytest.param("qsv v29.0.0", id="leading-v-prefix"),
+        pytest.param("qsv 30.0.0.1", id="four-part-version"),
+        pytest.param("qsv v30.0.0", id="leading-v-prefix"),
     ],
 )
 def test_parse_qsv_version_fail_invalid_banners(banner: str) -> None:
@@ -2393,9 +2548,9 @@ def test_parse_qsv_version_fail_invalid_banners(banner: str) -> None:
 @pytest.mark.parametrize(
     "stdout",
     [
-        pytest.param("qsv 29.0.0-mimalloc-apply;fetch\n", id="exact-minimum-with-suffix"),
-        pytest.param("qsv 29.0.1\n", id="patch-bump"),
-        pytest.param("qsv 29.1.0\n", id="minor-bump"),
+        pytest.param("qsv 30.0.0-mimalloc-apply;fetch\n", id="exact-minimum-with-suffix"),
+        pytest.param("qsv 30.0.1\n", id="patch-bump"),
+        pytest.param("qsv 30.1.0\n", id="minor-bump"),
         pytest.param("qsv 32.0.0-jemalloc-apply;fetch\n", id="major-bump"),
     ],
 )
@@ -2405,7 +2560,7 @@ def test_qsv_check_pass_supported_versions(
     stdout: str,
 ) -> None:
     """qsv_check accepts qsv versions greater than or equal to MIN_QSV_VERSION."""
-    assert MIN_QSV_VERSION == (29, 0, 0)
+    assert MIN_QSV_VERSION == (30, 0, 0)
     monkeypatch.setenv(QSV_BIN_ENV_VAR, FAKE_QSV_CMD)
     mock_qsv_run(returncode=0, stdout=stdout)
 
@@ -2416,13 +2571,18 @@ def test_qsv_check_pass_supported_versions(
     ("stdout", "expected_match"),
     [
         pytest.param(
+            "qsv 29.99.99-mimalloc-apply\n",
+            "Unsupported qsv version 29.99.99; qsv >= 30.0.0 is required",
+            id="below-minimum-29.99.99",
+        ),
+        pytest.param(
             "qsv 27.99.99-mimalloc-apply\n",
-            "Unsupported qsv version 27.99.99; qsv >= 29.0.0 is required",
+            "Unsupported qsv version 27.99.99; qsv >= 30.0.0 is required",
             id="below-minimum-27.99.99",
         ),
         pytest.param(
             "qsv 0.132.0\n",
-            "Unsupported qsv version 0.132.0; qsv >= 29.0.0 is required",
+            "Unsupported qsv version 0.132.0; qsv >= 30.0.0 is required",
             id="legacy-0.132.0",
         ),
         pytest.param(
@@ -2458,7 +2618,7 @@ def test_resolve_qsv_cmd_pass_returns_checked_path(
 ) -> None:
     """resolve_qsv_cmd returns the path validated by qsv_check."""
     monkeypatch.setenv(QSV_BIN_ENV_VAR, FAKE_QSV_CMD)
-    mock_qsv_run(returncode=0, stdout="qsv 29.0.0\n")
+    mock_qsv_run(returncode=0, stdout="qsv 30.0.0\n")
 
     assert resolve_qsv_cmd() == FAKE_QSV_CMD
 
@@ -2468,7 +2628,7 @@ def test_resolve_qsv_cmd_skips_when_qsv_not_installed(monkeypatch: pytest.Monkey
     monkeypatch.setattr(shutil, "which", lambda _name: None)
     monkeypatch.delenv(QSV_BIN_ENV_VAR, raising=False)
 
-    with pytest.raises(pytest.skip.Exception, match=r"29\.0\.0.*QSV_BIN"):
+    with pytest.raises(pytest.skip.Exception, match=r"30\.0\.0.*QSV_BIN"):
         resolve_qsv_cmd()
 
 
@@ -2479,7 +2639,7 @@ def test_resolve_qsv_cmd_skips_when_qsv_not_installed(monkeypatch: pytest.Monkey
         pytest.param(
             FAKE_QSV_CMD,
             "qsv 27.0.0\n",
-            "Unsupported qsv version 27.0.0; qsv >= 29.0.0 is required",
+            "Unsupported qsv version 27.0.0; qsv >= 30.0.0 is required",
             id="old-qsv-version",
         ),
     ],

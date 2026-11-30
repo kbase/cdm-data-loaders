@@ -18,9 +18,10 @@ from cdm_data_loaders.validation.jsonschema.xsv.utils import (
     prepend_header_safely,
     try_stage_validated_header,
 )
+from cdm_data_loaders.validation.jsonschema.xsv_config import XsvConfig
 
 QSV_BIN_ENV_VAR: Final[str] = "QSV_BIN"
-MIN_QSV_VERSION: Final[tuple[int, int, int]] = (29, 0, 0)
+MIN_QSV_VERSION: Final[tuple[int, int, int]] = (30, 0, 0)
 MIN_QSV_VERSION_STR: Final[str] = ".".join(str(part) for part in MIN_QSV_VERSION)
 QSV_VERSION_RE: Final[re.Pattern[str]] = re.compile(
     r"^qsv\s+(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)(?:$|[^\d.])"
@@ -92,18 +93,20 @@ def qsv_check() -> str:
     return qsv_cmd
 
 
-def _stage_header_file(args: CleanerValidatorArgs) -> str | None:
+def _stage_header_file(args: CleanerValidatorArgs, *, no_quoting: bool = False) -> str | None:
     """Validate or prepend headers and write the staged input file into ``args.tmp_dir_path``.
 
     :param args: Cleaner/validator arguments.
     :type args: CleanerValidatorArgs
+    :param no_quoting: When ``True``, treat quote characters as ordinary data while staging headers.
+    :type no_quoting: bool
     :return: Staged filename inside ``args.tmp_dir_path``, or ``None`` on header mismatch or ``OSError``.
     :rtype: str | None
     """
     file_with_headers = args.staged_header_file_name
     dest = args.tmp_dir_path / file_with_headers
     staged = (
-        try_stage_validated_header(args.xsv_file_path, dest, args)
+        try_stage_validated_header(args.xsv_file_path, dest, args, no_quoting=no_quoting)
         if args.xsv_schema.xsv_config.has_headers
         else prepend_header_safely(args.header_file_path, args.xsv_file_path, dest, args)
     )
@@ -111,24 +114,26 @@ def _stage_header_file(args: CleanerValidatorArgs) -> str | None:
 
 
 @validate_call
-def clean_validate_file(args: CleanerValidatorArgs) -> str | None:
+def clean_validate_file(args: CleanerValidatorArgs, *, no_quoting: bool = False) -> str | None:
     """Clean and validate an XSV file in two ``qsv`` passes.
 
     Verifies file headers against ``xsv_schema.headers`` when ``xsv_schema.xsv_config.has_headers`` is ``True`` (or
-    prepends ``args.header_file_path`` when ``False``), removes ragged rows in a first-pass validation, normalizes the
-    surviving rows with ``qsv input``, applies ``qsv replace`` when ``xsv_schema.xsv_config.null_regex`` is
-    configured, and runs a second-pass post-normalization ``qsv validate`` pass.
+    prepends ``args.header_file_path`` when ``False``), removes ragged rows and normalizes quoting in a first-pass
+    validation, normalizes whitespace and UTF-8 with ``qsv input``, applies ``qsv replace`` when
+    ``xsv_schema.xsv_config.null_regex`` is configured, and runs a second-pass post-normalization ``qsv validate`` pass.
 
     :param args: Parameters for running the clean and validate workflow.
     :type args: CleanerValidatorArgs
+    :param no_quoting: When ``True``, pass ``--no-quoting`` during first-pass validation and header staging.
+    :type no_quoting: bool
     :return: Validated filename inside ``args.validated_file_dir_path``, or ``None`` if no valid rows survive.
     :rtype: str | None
     """
-    file_with_headers = _stage_header_file(args)
+    file_with_headers = _stage_header_file(args, no_quoting=no_quoting)
     if not file_with_headers:
         return None
 
-    file_for_input_cmd = run_qsv_validate(args, file_with_headers, first_pass=True)
+    file_for_input_cmd = run_qsv_validate(args, file_with_headers, first_pass=True, no_quoting=no_quoting)
     if not file_for_input_cmd:
         return None
 
@@ -223,7 +228,9 @@ def _run_qsv_transform_step(
 
 
 def run_qsv_input(args: CleanerValidatorArgs, input_file_name: str) -> str | None:
-    """Run ``qsv input`` to normalize ``input_file_name``.
+    """Run ``qsv input`` to trim headers/fields and enforce UTF-8 on ``input_file_name``.
+
+    Expects standard ``"`` quoting as written by first-pass ``qsv validate``.
 
     :param args: Cleaner/validator arguments.
     :type args: CleanerValidatorArgs
@@ -239,11 +246,6 @@ def run_qsv_input(args: CleanerValidatorArgs, input_file_name: str) -> str | Non
     output_file_name = args.cleaned_file_name
     output_path = args.tmp_dir_path / output_file_name
 
-    xsv_config = args.xsv_schema.xsv_config
-    xsv_file_config = ["--delimiter", xsv_config.delimiter, "--quote", xsv_config.quote]
-    if xsv_config.escape is not None:
-        xsv_file_config.extend(["--escape", xsv_config.escape])
-
     cmd = [
         args.qsv_cmd,
         "input",
@@ -251,7 +253,8 @@ def run_qsv_input(args: CleanerValidatorArgs, input_file_name: str) -> str | Non
         "--trim-fields",
         "--encoding-errors",
         "strict",
-        *xsv_file_config,
+        "--delimiter",
+        args.xsv_schema.xsv_config.delimiter,
         "--output",
         str(output_path),
         str(input_path),
@@ -299,11 +302,30 @@ def run_qsv_null_replacement(args: CleanerValidatorArgs, input_file_name: str) -
     return _run_qsv_transform_step(cmd, output_file_name, args, failed_input_to_copy=input_path)
 
 
+def _first_pass_quoting_flags(xsv_config: XsvConfig, *, no_quoting: bool) -> list[str]:
+    """Build ``qsv validate`` quoting CLI flags for first-pass parsing.
+
+    :param xsv_config: XSV parser configuration.
+    :type xsv_config: XsvConfig
+    :param no_quoting: When ``True``, emit ``--no-quoting`` instead of ``--quote`` and ``--escape``.
+    :type no_quoting: bool
+    :return: CLI flags passed to first-pass ``qsv validate``.
+    :rtype: list[str]
+    """
+    if no_quoting:
+        return ["--no-quoting"]
+    flags = ["--quote", xsv_config.quote]
+    if xsv_config.escape is not None:
+        flags.extend(["--escape", xsv_config.escape])
+    return flags
+
+
 def run_qsv_validate(
     args: CleanerValidatorArgs,
     input_file_name: str,
     *,
     first_pass: bool = True,
+    no_quoting: bool = False,
 ) -> str | None:
     """Run ``qsv validate`` over ``input_file_name``.
 
@@ -311,9 +333,12 @@ def run_qsv_validate(
     :type args: CleanerValidatorArgs
     :param input_file_name: Name of the input file in ``args.tmp_dir_path``.
     :type input_file_name: str
-    :param first_pass: When ``True``, validate against ``args.first_pass_schema`` with ``--no-format-validation``;
-        otherwise validate against ``args.xsv_schema``.
+    :param first_pass: When ``True``, validate against ``args.first_pass_schema`` with ``--no-format-validation``
+        and apply configured ``--quote``/``--escape``/``--no-quoting`` flags; otherwise validate against
+        ``args.xsv_schema`` using standard ``"`` quoting.
     :type first_pass: bool
+    :param no_quoting: When ``True`` on ``first_pass``, pass ``--no-quoting`` instead of ``--quote`` and ``--escape``.
+    :type no_quoting: bool
     :return: Validated output file name when valid rows exist, else ``None``.
     :rtype: str | None
     """
@@ -327,14 +352,16 @@ def run_qsv_validate(
         schema = args.first_pass_schema if first_pass else args.xsv_schema
         files.schema.write_text(json.dumps(schema.qsv_schema), encoding="utf-8")
 
-    # --quote <char>, --escape <char>, --no-quoting <bool>
-    # validate writes files with standard `"` quoting, so second pass does not need --quote
+    xsv_config = args.xsv_schema.xsv_config
+    # qsv validate writes output with standard '"' quoting, so second pass omits quoting flags
+    quoting_flags = _first_pass_quoting_flags(xsv_config, no_quoting=no_quoting) if first_pass else []
     cmd = [
         args.qsv_cmd,
         "validate",
         "--delimiter",
-        args.xsv_schema.xsv_config.delimiter,
-        "--no-format-validation" if first_pass else None,
+        xsv_config.delimiter,
+        *quoting_flags,
+        *(["--no-format-validation"] if first_pass else []),
         "--split-ragged",
         "--trim",
         "--valid",
@@ -346,7 +373,7 @@ def run_qsv_validate(
         str(input_path),
         str(files.schema),
     ]
-    result = _run_qsv_step([c for c in cmd if c], args)
+    result = _run_qsv_step(cmd, args)
     if result is None:
         return None
 

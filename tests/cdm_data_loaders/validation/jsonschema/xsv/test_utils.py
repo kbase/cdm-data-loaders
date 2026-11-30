@@ -380,6 +380,63 @@ def test_stage_validated_header_pass_overwrites_existing_destination(tmp_path: P
     assert dest.read_bytes() == b"col1\tcol2\n1\t2\n"
 
 
+@pytest.mark.parametrize(
+    ("payload", "headers", "expected_bytes"),
+    [
+        pytest.param(
+            b'col1\tcol2\n"unclosed\t2\n',
+            ["col1", "col2"],
+            b'col1\tcol2\n"unclosed\t2\n',
+            id="unquoted-header-and-unclosed-quote-tail",
+        ),
+        pytest.param(
+            b'"col1"\tcol2\n1\t2\n',
+            ['"col1"', "col2"],
+            b'"col1"\tcol2\n1\t2\n',
+            id="literal-quotes-in-header-name",
+        ),
+    ],
+)
+def test_stage_validated_header_pass_no_quoting_treats_quotes_as_literal(
+    tmp_path: Path,
+    payload: bytes,
+    headers: list[str],
+    expected_bytes: bytes,
+) -> None:
+    """stage_validated_header with no_quoting=True treats quote characters as ordinary data in headers."""
+    src = tmp_path / "src.tsv"
+    src.write_bytes(payload)
+    dest = tmp_path / "staged.tsv"
+    xsv_config = XsvConfig.model_validate({**BASE_STAGE_CONFIG, "x-headers": headers})
+
+    stage_validated_header(src, dest, xsv_config, no_quoting=True)
+
+    assert dest.read_bytes() == expected_bytes
+
+
+def test_try_stage_validated_header_pass_forwards_no_quoting(
+    tmp_path: Path,
+    make_mock_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
+) -> None:
+    """try_stage_validated_header forwards no_quoting=True so literal-quote headers succeed."""
+    schema = ValidatedXsvSchema(
+        jsonschema={
+            "$schema": VALID_SCHEMA_URI,
+            "type": "object",
+            "x-xsv-config": {**BASE_STAGE_CONFIG, "x-headers": ['"col1"', "col2"]},
+        }
+    )
+    args = make_mock_args(write_source_file('"col1"\tcol2\n', "base.tsv"), xsv_schema_override=schema)
+    src = tmp_path / "input.tsv"
+    src.write_bytes(b'"col1"\tcol2\n1\t2\n')
+    dest = tmp_path / "staged.tsv"
+
+    assert try_stage_validated_header(src, dest, args, no_quoting=True) is True
+    assert dest.read_bytes() == b'"col1"\tcol2\n1\t2\n'
+    assert args.errors == []
+
+
 @pytest.mark.parametrize(("payload", "config_overrides"), MISSING_HEADER_ROW_CASES)
 def test_stage_validated_header_fail_missing_header_row(
     tmp_path: Path,

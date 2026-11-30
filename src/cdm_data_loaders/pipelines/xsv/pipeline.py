@@ -196,8 +196,6 @@ def _yield_validated_xsv_rows(
         validated_file_path,
         table_config.pyarrow_schema,
         delimiter=xsv_config.delimiter,
-        quote=xsv_config.quote,
-        escape=xsv_config.escape,
         chunk_size=settings.buffer_size,
         use_pyarrow=read_as_pyarrow,
     )
