@@ -15,10 +15,16 @@ from cdm_data_loaders.validation.jsonschema.xsv.utils import (
     copy_safely,
     move_safely,
     non_header_lines_present,
-    prepend_header_safely,
+    prepend_header_bytes_safely,
     try_stage_validated_header,
 )
-from cdm_data_loaders.validation.jsonschema.xsv_config import XsvConfig
+from cdm_data_loaders.validation.jsonschema.xsv_config import (
+    STANDARD_DELIMITER,
+    HeaderDialect,
+    QuoteStyle,
+    XsvConfig,
+    serialize_header_line,
+)
 
 QSV_BIN_ENV_VAR: Final[str] = "QSV_BIN"
 MIN_QSV_VERSION: Final[tuple[int, int, int]] = (30, 0, 0)
@@ -68,7 +74,7 @@ def qsv_check() -> str:
         raise QsvNotFoundError(err_msg)
 
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603
             [qsv_cmd, "--version"],
             text=True,
             capture_output=True,
@@ -105,11 +111,20 @@ def _stage_header_file(args: CleanerValidatorArgs, *, no_quoting: bool = False) 
     """
     file_with_headers = args.staged_header_file_name
     dest = args.tmp_dir_path / file_with_headers
-    staged = (
-        try_stage_validated_header(args.xsv_file_path, dest, args, no_quoting=no_quoting)
-        if args.xsv_schema.xsv_config.has_headers
-        else prepend_header_safely(args.header_file_path, args.xsv_file_path, dest, args)
-    )
+    xsv_config = args.xsv_schema.xsv_config
+    if xsv_config.has_headers:
+        staged = try_stage_validated_header(args.xsv_file_path, dest, args, no_quoting=no_quoting)
+    else:
+        header_bytes = (
+            serialize_header_line(
+                args.xsv_schema.headers,
+                HeaderDialect.from_xsv_config(xsv_config),
+                no_quoting=True,
+            )
+            if no_quoting
+            else args.header_bytes
+        )
+        staged = prepend_header_bytes_safely(header_bytes, args.xsv_file_path, dest, args)
     return file_with_headers if staged else None
 
 
@@ -118,7 +133,7 @@ def clean_validate_file(args: CleanerValidatorArgs, *, no_quoting: bool = False)
     """Clean and validate an XSV file in two ``qsv`` passes.
 
     Verifies file headers against ``xsv_schema.headers`` when ``xsv_schema.xsv_config.has_headers`` is ``True`` (or
-    prepends ``args.header_file_path`` when ``False``), removes ragged rows and normalizes quoting in a first-pass
+    prepends ``args.header_bytes`` when ``False``), removes ragged rows and normalizes quoting in a first-pass
     validation, normalizes whitespace and UTF-8 with ``qsv input``, applies ``qsv replace`` when
     ``xsv_schema.xsv_config.null_regex`` is configured, and runs a second-pass post-normalization ``qsv validate`` pass.
 
@@ -159,18 +174,27 @@ def clean_validate_file(args: CleanerValidatorArgs, *, no_quoting: bool = False)
     return None
 
 
-def _run_qsv_step(cmd: list[str], args: CleanerValidatorArgs) -> subprocess.CompletedProcess[str] | None:
-    """Run a ``qsv`` subcommand with ``args.qsv_env``, recording raised exceptions in ``args.errors``.
+def _run_qsv_step(
+    cmd: list[str],
+    args: CleanerValidatorArgs,
+    *,
+    env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str] | None:
+    """Run a ``qsv`` subcommand with ``env`` (defaulting to ``args.qsv_env``), recording exceptions in ``args.errors``.
 
     :param cmd: ``qsv`` command and arguments to execute.
     :type cmd: list[str]
     :param args: Cleaner/validator arguments.
     :type args: CleanerValidatorArgs
+    :param env: Optional subprocess environment mapping; defaults to ``args.qsv_env``.
+    :type env: dict[str, str] | None
     :return: Completed process, or ``None`` if execution raised an exception.
     :rtype: subprocess.CompletedProcess[str] | None
     """
     try:
-        return subprocess.run(cmd, check=False, text=True, stderr=subprocess.PIPE, env=args.qsv_env)
+        return subprocess.run(
+            cmd, check=False, text=True, stderr=subprocess.PIPE, env=args.qsv_env if env is None else env
+        )
     except Exception as exc:  # noqa: BLE001
         args.record_exception(exc)
     return None
@@ -253,8 +277,10 @@ def run_qsv_input(args: CleanerValidatorArgs, input_file_name: str) -> str | Non
         "--trim-fields",
         "--encoding-errors",
         "strict",
+        "--quote-style",
+        QuoteStyle.necessary.value,
         "--delimiter",
-        args.xsv_schema.xsv_config.delimiter,
+        STANDARD_DELIMITER,
         "--output",
         str(output_path),
         str(input_path),
@@ -291,7 +317,7 @@ def run_qsv_null_replacement(args: CleanerValidatorArgs, input_file_name: str) -
         "replace",
         "--not-one",
         "--delimiter",
-        xsv_config.delimiter,
+        STANDARD_DELIMITER,
         "--output",
         str(args.tmp_dir_path / output_file_name),
         *regex_cols,
@@ -353,13 +379,15 @@ def run_qsv_validate(
         files.schema.write_text(json.dumps(schema.qsv_schema), encoding="utf-8")
 
     xsv_config = args.xsv_schema.xsv_config
-    # qsv validate writes output with standard '"' quoting, so second pass omits quoting flags
+    # qsv validate writes output with standard '"' quoting and TSV delimiter, so second pass reads TSV with '"' quoting
+    delimiter = xsv_config.delimiter if first_pass else STANDARD_DELIMITER
     quoting_flags = _first_pass_quoting_flags(xsv_config, no_quoting=no_quoting) if first_pass else []
+    qsv_env = args.first_pass_qsv_env if first_pass else args.qsv_env
     cmd = [
         args.qsv_cmd,
         "validate",
         "--delimiter",
-        xsv_config.delimiter,
+        delimiter,
         *quoting_flags,
         *(["--no-format-validation"] if first_pass else []),
         "--split-ragged",
@@ -373,7 +401,7 @@ def run_qsv_validate(
         str(input_path),
         str(files.schema),
     ]
-    result = _run_qsv_step(cmd, args)
+    result = _run_qsv_step(cmd, args, env=qsv_env)
     if result is None:
         return None
 

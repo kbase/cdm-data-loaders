@@ -21,7 +21,7 @@ intro: |
   1. **Schema validation and `x-xsv-config` parser configuration** (`validate_xsv_jsonschema`, `XsvConfig`).
   2. **The PyArrow `pa.Schema`** produced by `convert_xsv_schema_to_pyarrow`.
   3. **Two-pass `qsv` cleaning, null replacement, and row validation** (`clean_validate_file`).
-  4. **DuckDB typed CSV reading and PyArrow table coercion** (`resolve_duckdb_column_config`, `read_validated_rows`).
+  4. **DuckDB typed TSV reading and PyArrow table coercion** (`resolve_duckdb_column_config`, `read_validated_rows`).
   5. **Pipeline execution, dead-letter routing (`_rejected`), and table transforms** (`_process_xsv_file`, `run_xsv_pipeline`).
   6. **Errors** (`XsvSchemaError` subclasses) raised for invalid or unsupported schemas.
 
@@ -91,13 +91,16 @@ sections:
       - id: R-XSV-HEADER
         statement: |
           When `x-has-header` is `false` (`xsv_schema.xsv_config.has_headers=False`), `clean_validate_file` prepends
-          a synthetic header line generated from `schema.headers` joined by `xsv_schema.xsv_config.delimiter` before
-          running `qsv` (so an empty file receives the synthetic header line and yields zero output rows and zero
-          rejections). When `x-has-header` is `true`, `_stage_header_file` skips leading blank and `comment_char`
-          lines, parses the first single-line or multiline quoted header record with `csv.reader(..., strict=True)`
-          using `delimiter`, `quote`, and `escape`, strips surrounding whitespace per header cell, verifies an exact
-          ordered match against `schema.headers` (`x-headers`), and writes the canonical header line plus remaining raw
-          file bytes before first-pass `qsv validate`.
+          pre-serialized header bytes (`args.header_bytes`, or unquoted `serialize_header_line` bytes when
+          `no_quoting=True`) built from `schema.headers` using the source dialect (`delimiter`, `quote`, `escape`,
+          `necessary` quote style, and cell-0 quoting when a leading byte matches `comment_char`) into
+          `<stem>-header.tsv` before running `qsv` (so an empty file receives the synthetic header line and yields
+          zero output rows and zero rejections). When `x-has-header` is `true`, `_stage_header_file` skips leading
+          blank and `comment_char` lines, parses the first single-line or multiline quoted header record with
+          `csv.reader(..., strict=True)` using `delimiter`, `quote`, and `escape`, strips surrounding whitespace per
+          header cell, verifies an exact ordered match against `schema.headers` (`x-headers`), and writes the
+          canonical header line via `serialize_header_line` plus remaining raw file bytes into `<stem>-header.tsv`
+          before first-pass `qsv validate`.
       - id: R-XSV-HEADER-DIVERGENCE
         statement: |
           When `x-has-header` is `true`, files without any non-blank, non-comment header row fail header staging
@@ -123,43 +126,49 @@ sections:
           `title`, `required`, `additionalProperties`, `x-xsv-config` — and mapping every `headers` column in
           `properties` to `{"type": ["string", "null"]}`), using `--delimiter <delimiter>`, `--quote <quote>` (plus
           `--escape <escape>` when set, or `--no-quoting` when `no_quoting=True`), `--no-format-validation`,
-          `--split-ragged`, and `--trim` (with `QSV_COMMENT_CHAR=<comment_char>` when `comment_char` is set).
-          `qsv validate` quarantines ragged rows to `.invalid`, rewrites surviving `.valid` rows using standard `"`
-          quoting with doubled `""` escapes, and promotes those rows to the cleaning step.
+          `--split-ragged`, and `--trim` (with `first_pass_qsv_env`, setting `QSV_COMMENT_CHAR=<comment_char>` when
+          `comment_char` is set). `qsv validate` strips comment lines, quarantines ragged rows to `.invalid.tsv`,
+          and rewrites surviving `.valid.tsv` rows into standardized TSV (`\t` delimiter, `"` quote, `""` escape,
+          `necessary` quote style) for the cleaning step.
       - id: R-XSV-CLEAN-INPUT
         statement: |
-          `run_qsv_input` runs `qsv input --trim-headers --trim-fields --encoding-errors strict --delimiter <delimiter>`
-          (with `QSV_COMMENT_CHAR=<comment_char>` when `comment_char` is set) over the standard-quoted output of
-          first-pass validation, stripping comment lines, trimming header and field whitespace, and rejecting invalid
-          UTF-8 sequences.
+          `run_qsv_input` runs `qsv input --trim-headers --trim-fields --encoding-errors strict --quote-style necessary --delimiter "\t"`
+          with comment-free `qsv_env` over the standardized TSV output of first-pass validation, trimming header and
+          field whitespace and rejecting invalid UTF-8 sequences without dropping unquoted column-1 values that
+          start with `comment_char`.
       - id: R-XSV-NULL-REPLACE
         statement: |
-          When `x-null-regex` is set, `run_qsv_null_replacement` invokes `qsv replace --not-one` to replace
-          matching cell values with `""` across all columns, or only across `--select <x-null-cols>` when
-          `x-null-cols` is specified.
+          When `x-null-regex` is set, `run_qsv_null_replacement` invokes `qsv replace --not-one --delimiter "\t"` with
+          comment-free `qsv_env` to replace matching cell values with `""` across all columns, or only across
+          `--select <x-null-cols>` when `x-null-cols` is specified.
       - id: R-XSV-SECOND-PASS
         statement: |
           Second-pass validation (`run_qsv_validate(..., first_pass=False)`) dereferences `$ref` and `allOf`
           definitions via `dereference_schema` and rewrites the KBase XSV metaschema URI to standard Draft 2020-12
-          so the `qsv` binary sees direct column `type` declarations when parsing CSV text cells (reading with standard
-          `"` quoting). If all rows are valid, `--valid-output` is used directly; if some rows fail (`returncode != 0`)
-          but `.valid` retains at least one data row, the surviving rows are promoted and an `ErrorRecord` is appended;
-          if no data rows survive, `clean_validate_file` returns `None` and records an `ErrorRecord`.
+          so the `qsv` binary sees direct column `type` declarations when parsing standardized TSV cells (`\t`
+          delimiter, `"` quoting, `""` escapes, `necessary` quote style, comment-free `qsv_env`). If all rows are
+          valid, `--valid-output` is used directly; if some rows fail (`returncode != 0`) but `.valid.tsv` retains
+          at least one data row (checked via `non_header_lines_present` using the standardized TSV reader), the
+          surviving rows are promoted and an `ErrorRecord` is appended; if no data rows survive,
+          `clean_validate_file` returns `None` and records an `ErrorRecord`.
 
   - id: reading_and_coercion
     title: DuckDB Reading and PyArrow Coercion
     rules:
       - id: R-XSV-DUCKDB-TYPES
         statement: |
-          `resolve_duckdb_column_config` maps each field in `pa_schema` to a `DuckDBPyType` via
-          `duckdb.from_arrow` (and unlisted columns -> `VARCHAR` via `auto_type_candidates=["VARCHAR"]`).
-          Non-nullable string columns are listed in `force_not_null` so empty cells remain `""` rather than `None`.
+          `resolve_duckdb_column_config(headers, pa_schema)` maps each column in `headers` to its DuckDB SQL type
+          string via `duckdb.from_arrow` (and unlisted columns -> `VARCHAR`) in `columns`, raising `ValueError` if
+          `headers` is empty or contains duplicates. Non-nullable string columns present in `headers` are listed in
+          `force_not_null` so empty cells remain `""` rather than `None`.
       - id: R-XSV-ARROW-CAST
         statement: |
-          When no table transform is registered, `read_validated_rows(..., use_pyarrow=True, pa_schema=pa_schema)`
-          converts each non-empty DuckDB `RecordBatch` to a `pa.Table`, appends typed null columns for any
-          `pa_schema` fields missing from the file, selects `pa_schema.names` in schema order, and casts the
-          table to `pa_schema`. Empty or header-only files yield no batches.
+          `read_validated_rows(xsv_path, headers, pa_schema, ...)` reads the standardized TSV output via
+          `conn.read_csv(..., header=True, delimiter="\t", quotechar='"', escapechar='"', auto_detect=False, **column_config)`
+          without re-parsing file headers in Python. When no table transform is registered,
+          `read_validated_rows(..., use_pyarrow=True)` converts each non-empty DuckDB `RecordBatch` to a `pa.Table`,
+          appends typed null columns for any `pa_schema` fields missing from the file, selects `pa_schema.names` in
+          schema order, and casts the table to `pa_schema`. Empty or header-only files yield no batches.
 
   - id: pipeline_execution
     title: Pipeline Execution, Dead-Letter Routing, and Transforms
@@ -173,7 +182,7 @@ sections:
         statement: |
           In multi-schema mode (`entity_schemas`), `build_xsv_entity_resource` scans
           `<input_dir>/<table_name>/<file_glob>` for each `table_name` in `ENTITY_SCHEMAS` with isolated per-table
-          `XsvWorkPaths` (`qsv` schema files, synthetic header file, and `qsv_env`), yielding rows into `table_name`
+          `XsvWorkPaths` (`qsv` schema files, pre-serialized header bytes, and `qsv_env`), yielding rows into `table_name`
           while missing entity subdirectories produce zero rows and zero errors.
       - id: R-XSV-REJECTED
         statement: |

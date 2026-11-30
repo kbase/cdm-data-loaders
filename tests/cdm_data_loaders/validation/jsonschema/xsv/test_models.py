@@ -16,14 +16,13 @@ from cdm_data_loaders.validation.jsonschema.xsv.models import (
     HEADER_SUFFIX,
     NORM_SUFFIX,
     NORMALISED_VALIDATED_SUFFIX,
-    SEP_TO_EXT,
     VALID_SUFFIX,
     VALIDATION_ERRORS,
     CleanerValidatorArgs,
     ErrorRecord,
     build_qsv_env,
 )
-from cdm_data_loaders.validation.jsonschema.xsv_config import QSV_DEFAULTS, QuoteStyle
+from cdm_data_loaders.validation.jsonschema.xsv_config import QSV_DEFAULTS, STANDARD_EXT, QuoteStyle
 from tests.cdm_data_loaders.validation.jsonschema.xsv._helpers import DELIMITERS
 from tests.helpers.fixtures_xsv import (
     COLUMNS,
@@ -47,11 +46,13 @@ from tests.helpers.fixtures_xsv import (
 @pytest.mark.parametrize(
     ("source_name", "delimiter", "expected_base", "expected_ext"),
     [
-        pytest.param("some_name.weird", "\t", "some_name", ".tsv", id="tab-mapped"),
-        pytest.param("some_name.weird", ",", "some_name", ".csv", id="comma-mapped"),
-        pytest.param("some_name.weird", ";", "some_name", ".ssv", id="semicolon-mapped"),
-        pytest.param("some_name.tar.gz", "|", "some_name.tar", ".gz", id="unmapped-compound-suffix"),
-        pytest.param("some_name.exe", "|", "some_name", ".exe", id="unmapped-exe-suffix"),
+        pytest.param("some_name.weird", "\t", "some_name", STANDARD_EXT, id="tab-standardized-tsv"),
+        pytest.param("some_name.weird", ",", "some_name", STANDARD_EXT, id="comma-standardized-tsv"),
+        pytest.param("some_name.weird", ";", "some_name", STANDARD_EXT, id="semicolon-standardized-tsv"),
+        pytest.param(
+            "some_name.tar.gz", "|", "some_name.tar", STANDARD_EXT, id="pipe-compound-suffix-standardized-tsv"
+        ),
+        pytest.param("some_name.exe", "|", "some_name", STANDARD_EXT, id="pipe-exe-suffix-standardized-tsv"),
     ],
 )
 def test_generate_qsv_validate_file_names(
@@ -277,6 +278,7 @@ def test_cleaner_validator_args_model_dump_excludes_runtime_properties(
     assert dumped_keys == expected_fields
     for prop_name in (
         "qsv_env",
+        "first_pass_qsv_env",
         "qsv_env_override",
         "xsv_file_base_name",
         "file_name",
@@ -296,7 +298,7 @@ def test_build_qsv_env_and_qsv_env_override_reuse(
     write_source_file: WriteFile,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """build_qsv_env handles QSV_COMMENT_CHAR and qsv_env_override is returned directly by qsv_env."""
+    """build_qsv_env handles QSV_COMMENT_CHAR, qsv_env strips it from override, and first_pass_qsv_env adds it."""
     monkeypatch.setenv("QSV_COMMENT_CHAR", "!")
     env_with_comment = build_qsv_env("#")
     assert env_with_comment["QSV_COMMENT_CHAR"] == "#"
@@ -304,10 +306,11 @@ def test_build_qsv_env_and_qsv_env_override_reuse(
     assert "QSV_COMMENT_CHAR" not in env_without_comment
 
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
-    base_args = make_mock_args(source)
-    shared_env = {"CUSTOM_ENV": "1"}
+    base_args = make_mock_args(source, comment_char="#")
+    shared_env = {"CUSTOM_ENV": "1", "QSV_COMMENT_CHAR": "!"}
     args = CleanerValidatorArgs.model_validate({**base_args.model_dump(), "qsv_env_override": shared_env})
-    assert args.qsv_env is shared_env
+    assert args.qsv_env == {"CUSTOM_ENV": "1"}
+    assert args.first_pass_qsv_env == {"CUSTOM_ENV": "1", "QSV_COMMENT_CHAR": "#"}
 
 
 def test_cleaner_validator_args_prewritten_schema_paths_override_per_pass_paths(
@@ -359,40 +362,45 @@ def test_cleaner_validator_args_fail_missing_prewritten_schema_path(
         CleanerValidatorArgs.model_validate({**base_args.model_dump(), field_name: missing_path})
 
 
-def test_cleaner_validator_args_qsv_env_includes_comment_char_and_inherits_os_environ(
+def test_cleaner_validator_args_qsv_env_and_first_pass_qsv_env_comment_handling(
     make_mock_args: Callable[..., CleanerValidatorArgs], write_source_file: WriteFile, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """qsv_env sets QSV_COMMENT_CHAR when comment_char is configured and omits it when comment_char is None."""
+    """qsv_env always strips QSV_COMMENT_CHAR while first_pass_qsv_env sets it when comment_char is configured."""
     monkeypatch.setenv("QSV_COMMENT_CHAR", "!")
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
 
     args_with_comment = make_mock_args(source, comment_char=";")
-    env_with_comment = args_with_comment.qsv_env
-    assert env_with_comment["QSV_COMMENT_CHAR"] == ";"
+    assert "QSV_COMMENT_CHAR" not in args_with_comment.qsv_env
+    first_pass_env = args_with_comment.first_pass_qsv_env
+    assert first_pass_env["QSV_COMMENT_CHAR"] == ";"
     for key, value in os.environ.items():
         if key != "QSV_COMMENT_CHAR":
-            assert env_with_comment[key] == value
+            assert args_with_comment.qsv_env[key] == value
+            assert first_pass_env[key] == value
 
     args_without_comment = make_mock_args(source)
     assert args_without_comment.xsv_schema.xsv_config.comment_char is None
-    env_without_comment = args_without_comment.qsv_env
-    assert "QSV_COMMENT_CHAR" not in env_without_comment
+    assert "QSV_COMMENT_CHAR" not in args_without_comment.qsv_env
+    assert "QSV_COMMENT_CHAR" not in args_without_comment.first_pass_qsv_env
 
 
 def test_cleaner_validator_args_qsv_env_is_cached_after_first_access(
     make_mock_args: Callable[..., CleanerValidatorArgs], write_source_file: WriteFile, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """qsv_env is a cached_property: subsequent environment mutations do not change the cached dict."""
+    """qsv_env and first_pass_qsv_env are cached properties unaffected by subsequent env mutations."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source, comment_char="#")
 
     first_env = args.qsv_env
-    assert first_env["QSV_COMMENT_CHAR"] == "#"
+    first_pass_env = args.first_pass_qsv_env
+    assert "QSV_COMMENT_CHAR" not in first_env
+    assert first_pass_env["QSV_COMMENT_CHAR"] == "#"
 
     monkeypatch.setenv("QSV_COMMENT_CHAR", ";")
 
     assert args.qsv_env is first_env
-    assert args.qsv_env["QSV_COMMENT_CHAR"] == "#"
+    assert args.first_pass_qsv_env is first_pass_env
+    assert args.first_pass_qsv_env["QSV_COMMENT_CHAR"] == "#"
 
 
 def test_cleaner_validator_args_xsv_file_base_name_and_file_name(
@@ -408,26 +416,31 @@ def test_cleaner_validator_args_xsv_file_base_name_and_file_name(
     assert args_with_source_id.file_name == "nested/some-data.tsv"
 
 
-@pytest.mark.parametrize("delimiter", DELIMITERS, ids=repr)
-def test_cleaner_validator_args_ext_uses_sep_to_ext_mapping_regardless_of_actual_file_suffix(
-    make_mock_args: Callable[..., CleanerValidatorArgs], write_source_file: WriteFile, delimiter: str
+@pytest.mark.parametrize("delimiter", [*DELIMITERS, "|"], ids=repr)
+@pytest.mark.parametrize("suffix", [".tsv", ".csv", ".psv", ".txt", ".weird"])
+def test_cleaner_validator_args_ext_is_always_standardized_tsv(
+    make_mock_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
+    delimiter: str,
+    suffix: str,
 ) -> None:
-    """For any delimiter known to SEP_TO_EXT, `ext` reflects the mapped extension."""
-    source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter), "data.weird")
+    """CleanerValidatorArgs.ext always resolves to STANDARD_EXT regardless of input delimiter or filename suffix."""
+    source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter), f"data{suffix}")
     args = make_mock_args(source, delimiter=delimiter)
 
-    assert args.ext == SEP_TO_EXT[delimiter]
+    assert args.ext == STANDARD_EXT == ".tsv"
 
 
-def test_cleaner_validator_args_ext_falls_back_to_file_suffix_for_unmapped_delimiter(
-    make_mock_args: Callable[..., CleanerValidatorArgs], write_source_file: WriteFile
+def test_cleaner_validator_args_fail_empty_header_bytes(
+    make_mock_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
 ) -> None:
-    """A delimiter not present in SEP_TO_EXT (e.g. a pipe) falls back to the source file's actual suffix."""
-    source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter="|"), "data.psv")
-    args = make_mock_args(source, delimiter="|")
+    """Passing empty header_bytes fails pydantic ValidationError."""
+    source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
+    base_args = make_mock_args(source)
 
-    assert "|" not in SEP_TO_EXT
-    assert args.ext == ".psv"
+    with pytest.raises(ValidationError, match="Data should have at least 1 byte"):
+        CleanerValidatorArgs.model_validate({**base_args.model_dump(), "header_bytes": b""})
 
 
 def test_cleaner_validator_args_valid_and_invalid_file_suffixes_are_derived_from_ext(

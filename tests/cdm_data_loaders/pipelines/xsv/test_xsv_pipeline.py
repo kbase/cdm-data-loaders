@@ -721,10 +721,10 @@ def test_xsv_work_paths_create_shares_schema_files_header_and_qsv_env_across_fil
     )
     work_paths = work_paths_factory(settings)
 
-    assert work_paths.header_file_path.is_file()
+    assert work_paths.header_bytes == b"number,name\n"
     assert work_paths.first_pass_schema_path.is_file()
     assert work_paths.validated_schema_path.is_file()
-    assert work_paths.qsv_env["QSV_COMMENT_CHAR"] == "#"
+    assert "QSV_COMMENT_CHAR" not in work_paths.qsv_env
     assert json.loads(work_paths.first_pass_schema_path.read_text(encoding="utf-8")) == (
         settings.validated_schema.first_pass_schema.qsv_schema
     )
@@ -750,9 +750,11 @@ def test_xsv_work_paths_create_shares_schema_files_header_and_qsv_env_across_fil
     expected_file_count = 2
     assert len(seen_args) == expected_file_count
     for args in seen_args:
+        assert args.header_bytes == work_paths.header_bytes
         assert args.first_pass_schema_path == work_paths.first_pass_schema_path
         assert args.validated_schema_path == work_paths.validated_schema_path
-        assert args.qsv_env is work_paths.qsv_env
+        assert args.qsv_env == work_paths.qsv_env
+        assert args.first_pass_qsv_env["QSV_COMMENT_CHAR"] == "#"
     assert results_a[0].data.to_pylist() == [{"number": 1, "name": "alice"}]
     assert results_b[0].data.to_pylist() == [{"number": 2, "name": "bob"}]
 
@@ -973,4 +975,38 @@ def test_process_xsv_file_pass_custom_quote_and_escape_with_embedded_delimiter_a
     assert isinstance(by_table[REJECTED_TABLE_NAME], pa.Table)
     assert [(row["table_name"], row["source_file"]) for row in by_table[REJECTED_TABLE_NAME].to_pylist()] == [
         ("my_table", "data.csv")
+    ]
+
+
+def test_process_xsv_file_pass_pipe_psv_with_comments_quoted_comment_cell_and_special_headers(
+    settings_factory: Callable[..., XsvIngestSettings],
+    work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+) -> None:
+    """Pipe-delimited .psv files with custom quotes, comments, quoted # values, and special headers ingest cleanly."""
+    schema = {
+        "$schema": VALID_SCHEMA_URI,
+        "type": "object",
+        "required": ["#id|col", "count"],
+        "properties": {"#id|col": {"type": "string"}, "count": {"type": "integer"}},
+        "x-xsv-config": {
+            "x-headers": ["#id|col", "count"],
+            "x-delimiter": "|",
+            "x-comment-char": "#",
+            "x-quote": "'",
+            "x-escape": "\\",
+            "x-has-header": True,
+        },
+    }
+    content = "# file comment\n'#id|col'|count\n'#row1'|10\n'a\\'b\tc'|20\n"
+    settings = settings_factory(schema, {"data.psv": content}, file_glob="*.psv")
+    work_paths = work_paths_factory(settings)
+
+    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.psv"), settings, work_paths))
+
+    assert len(results) == 1
+    assert results[0].meta.table_name == "my_table"
+    assert isinstance(results[0].data, pa.Table)
+    assert results[0].data.to_pylist() == [
+        {"#id|col": "#row1", "count": 10},
+        {"#id|col": "a'b\tc", "count": 20},
     ]

@@ -29,7 +29,7 @@ def settings_factory(tmp_path: Path, dlt_destination_config: str) -> Callable[..
 
 @pytest.fixture
 def work_paths_factory(tmp_path: Path, qsv_cmd: str) -> Callable[[XsvIngestSettings], XsvWorkPaths]:
-    """Return a factory building ``XsvWorkPaths`` (scratch dirs and header file) for one settings object.
+    """Return a factory building ``XsvWorkPaths`` (scratch dirs and header bytes) for one settings object.
 
     :param tmp_path: Per-test temporary directory.
     :type tmp_path: Path

@@ -1,4 +1,4 @@
-"""Validated JSON Schema wrapper classes and XSV header generation helpers."""
+"""Validated JSON Schema wrapper classes."""
 
 import json
 import logging
@@ -10,14 +10,12 @@ import jsonschema.exceptions
 from jsonschema import Draft202012Validator
 from pydantic import (
     BaseModel,
-    DirectoryPath,
     Field,
     PrivateAttr,
     ValidationInfo,
     computed_field,
     field_validator,
     model_validator,
-    validate_call,
 )
 
 from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
@@ -35,7 +33,6 @@ from cdm_data_loaders.validation.jsonschema.mixins import (
     ExternalRefsInlinedMixin,
     XsvStructureMixin,
 )
-from cdm_data_loaders.validation.jsonschema.xsv_config import CharStr, NonEmptyStr
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -292,29 +289,3 @@ def validate_xsv_jsonschema(schema_path: Path) -> ValidatedXsvSchema:
     :raises jsonschema.exceptions.SchemaError: If the schema fails metaschema validation.
     """
     return ValidatedXsvSchema.from_file(schema_path)
-
-
-@validate_call
-def generate_header(
-    validated_schema: ValidatedXsvSchema,
-    target_dir: DirectoryPath,
-    header_file_name: NonEmptyStr = "header.txt",
-    delimiter: CharStr | None = None,
-) -> Path:
-    r"""Write an XSV header file from ``validated_schema.headers`` inside ``target_dir``.
-
-    :param validated_schema: Parsed, validated XSV JSON Schema.
-    :type validated_schema: ValidatedXsvSchema
-    :param target_dir: Directory in which to save the header file.
-    :type target_dir: DirectoryPath
-    :param header_file_name: File name for the header file, defaults to ``'header.txt'``.
-    :type header_file_name: NonEmptyStr
-    :param delimiter: Column delimiter; defaults to ``validated_schema.xsv_config.delimiter``.
-    :type delimiter: CharStr | None
-    :return: Path to the generated header file.
-    :rtype: Path
-    """
-    sep = delimiter if delimiter is not None else validated_schema.xsv_config.delimiter
-    header_file_path = target_dir / header_file_name
-    header_file_path.write_text(sep.join(validated_schema.headers) + "\n", encoding="utf-8")
-    return header_file_path

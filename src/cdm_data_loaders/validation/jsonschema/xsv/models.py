@@ -4,7 +4,7 @@ import os
 import subprocess
 from functools import cached_property
 from pathlib import Path
-from typing import Final, Self
+from typing import Annotated, Final, Self
 
 from pydantic import (
     BaseModel,
@@ -16,7 +16,7 @@ from pydantic import (
 )
 
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
-from cdm_data_loaders.validation.jsonschema.xsv_config import NonEmptyStr
+from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_EXT, NonEmptyStr
 
 
 def build_qsv_env(comment_char: str | None) -> dict[str, str]:
@@ -33,8 +33,6 @@ def build_qsv_env(comment_char: str | None) -> dict[str, str]:
 
 
 VALIDATION_ERRORS: Final[str] = ".validation-errors.tsv"
-
-SEP_TO_EXT: Final[dict[str, str]] = {"\t": ".tsv", ",": ".csv", ";": ".ssv"}
 
 HEADER_SUFFIX: Final[str] = "-header"
 CLEANED_SUFFIX: Final[str] = "-cleaned"
@@ -130,8 +128,8 @@ class CleanerValidatorArgs(BaseModel):
     :type  qsv_cmd: NonEmptyStr
     :param xsv_file_path: Path to the data file to validate.
     :type  xsv_file_path: FilePath
-    :param header_file_path: Path to the generated header file.
-    :type  header_file_path: FilePath
+    :param header_bytes: Pre-serialized UTF-8 header bytes for headerless input files.
+    :type  header_bytes: bytes
     :param xsv_schema: Schema describing the XSV columns, types, and parsing configuration.
     :type  xsv_schema: ValidatedXsvSchema
     :param tmp_dir_path: Temporary working directory.
@@ -155,7 +153,7 @@ class CleanerValidatorArgs(BaseModel):
     qsv_cmd: NonEmptyStr
 
     xsv_file_path: FilePath
-    header_file_path: FilePath
+    header_bytes: Annotated[bytes, Field(min_length=1)]
 
     xsv_schema: ValidatedXsvSchema
 
@@ -181,14 +179,26 @@ class CleanerValidatorArgs(BaseModel):
 
     @cached_property
     def qsv_env(self: Self) -> dict[str, str]:
-        """Return the environment dictionary passed to ``qsv`` subprocesses.
+        """Return the comment-free environment dictionary passed to post-first-pass ``qsv`` subprocesses.
+
+        :return: Environment mapping without ``QSV_COMMENT_CHAR``.
+        :rtype: dict[str, str]
+        """
+        if self.qsv_env_override is not None:
+            return {k: v for k, v in self.qsv_env_override.items() if k != "QSV_COMMENT_CHAR"}
+        return build_qsv_env(None)
+
+    @cached_property
+    def first_pass_qsv_env(self: Self) -> dict[str, str]:
+        """Return the environment dictionary passed to first-pass ``qsv validate``.
 
         :return: Environment mapping with ``QSV_COMMENT_CHAR`` set when ``comment_char`` is configured.
         :rtype: dict[str, str]
         """
-        if self.qsv_env_override is not None:
-            return self.qsv_env_override
-        return build_qsv_env(self.xsv_schema.xsv_config.comment_char)
+        comment_char = self.xsv_schema.xsv_config.comment_char
+        if comment_char is not None:
+            return {**self.qsv_env, "QSV_COMMENT_CHAR": comment_char}
+        return self.qsv_env
 
     @property
     def xsv_file_base_name(self: Self) -> str:
@@ -210,12 +220,12 @@ class CleanerValidatorArgs(BaseModel):
 
     @property
     def ext(self) -> str:
-        """Return the file extension for XSV intermediate files (including leading ``.``).
+        """Return the standardized TSV file extension for all XSV intermediate and validated files.
 
-        :return: File extension string.
+        :return: File extension ``'.tsv'``.
         :rtype: str
         """
-        return SEP_TO_EXT.get(self.xsv_schema.xsv_config.delimiter) or self.xsv_file_path.suffix
+        return STANDARD_EXT
 
     @property
     def valid_file_suffix(self) -> str:

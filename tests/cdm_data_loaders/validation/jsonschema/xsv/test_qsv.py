@@ -24,7 +24,6 @@ from cdm_data_loaders.validation.jsonschema.xsv.models import (
     CLEANED_SUFFIX,
     HEADER_SUFFIX,
     NORM_SUFFIX,
-    SEP_TO_EXT,
     VALID_SUFFIX,
     CleanerValidatorArgs,
 )
@@ -40,9 +39,11 @@ from cdm_data_loaders.validation.jsonschema.xsv.qsv import (
     run_qsv_validate,
 )
 from cdm_data_loaders.validation.jsonschema.xsv.utils import non_header_lines_present
+from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_DELIMITER, QuoteStyle
 from tests.cdm_data_loaders.validation.jsonschema.xsv._helpers import (
     DELIMITERS,
     FAKE_QSV_CMD,
+    SOURCE_EXTENSIONS,
     interleave_comments,
     parse_xsv,
     snapshot_dir,
@@ -218,6 +219,8 @@ def test_qsv_check_fail_qsv_not_found(monkeypatch: pytest.MonkeyPatch, env_value
 
 # oh crap, no QSV!
 def test_run_qsv_input_fail_qsv_binary_not_found(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     write_working_file: WriteFile,
@@ -227,6 +230,7 @@ def test_run_qsv_input_fail_qsv_binary_not_found(
     subprocess.run raises FileNotFoundError from within _run_qsv_step, which is converted into
     an ErrorRecord.
     """
+    monkeypatch.setenv("PATH", str(tmp_path))
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
     input_file_name = write_header_input_file(args, write_working_file)
@@ -276,7 +280,6 @@ def test_run_qsv_input_mocked_qsv_pass_invokes_expected_command(
     run_qsv_input(args, input_file_name)
 
     output_file_name = f"{args.xsv_file_base_name}{CLEANED_SUFFIX}{args.ext}"
-    xsv_config = args.xsv_schema.xsv_config
     mock.assert_called_once()
     (cmd,), kwargs = mock.call_args
     assert cmd == [
@@ -286,8 +289,10 @@ def test_run_qsv_input_mocked_qsv_pass_invokes_expected_command(
         "--trim-fields",
         "--encoding-errors",
         "strict",
+        "--quote-style",
+        QuoteStyle.necessary.value,
         "--delimiter",
-        xsv_config.delimiter,
+        STANDARD_DELIMITER,
         "--output",
         str(args.tmp_dir_path / output_file_name),
         str(args.tmp_dir_path / input_file_name),
@@ -330,8 +335,10 @@ def test_run_qsv_input_mocked_qsv_pass_omits_quote_and_escape_flags(
         "--trim-fields",
         "--encoding-errors",
         "strict",
+        "--quote-style",
+        QuoteStyle.necessary.value,
         "--delimiter",
-        args.xsv_schema.xsv_config.delimiter,
+        STANDARD_DELIMITER,
         "--output",
         str(args.tmp_dir_path / output_file_name),
         str(args.tmp_dir_path / input_file_name),
@@ -341,25 +348,25 @@ def test_run_qsv_input_mocked_qsv_pass_omits_quote_and_escape_flags(
 
 
 @pytest.mark.parametrize("delimiter", DELIMITERS)
-def test_run_qsv_input_mocked_qsv_pass_passes_correct_delimiter(
+def test_run_qsv_input_mocked_qsv_pass_always_uses_standard_delimiter(
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     write_working_file: WriteFile,
     mock_qsv_run: Callable[..., MagicMock],
     delimiter: str,
 ) -> None:
-    """Every delimiter in SEP_TO_EXT is passed through to qsv verbatim via --delimiter."""
+    """run_qsv_input always passes STANDARD_DELIMITER regardless of source schema delimiter."""
     source = write_source_file(
-        build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter), f"data{SEP_TO_EXT[delimiter]}"
+        build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter), f"data{SOURCE_EXTENSIONS[delimiter]}"
     )
     args = make_mock_args(source, delimiter=delimiter)
-    input_file_name = write_header_input_file(args, write_working_file)
+    input_file_name = write_header_input_file(args, write_working_file, delimiter=STANDARD_DELIMITER)
     mock = mock_qsv_run(returncode=0, output_content="content\n")
 
     run_qsv_input(args, input_file_name)
 
     (cmd,), _ = mock.call_args
-    assert cmd[cmd.index("--delimiter") + 1] == delimiter
+    assert cmd[cmd.index("--delimiter") + 1] == STANDARD_DELIMITER
 
 
 def test_run_qsv_input_mocked_qsv_fail_records_error_without_invoking_qsv_when_input_file_missing(
@@ -451,25 +458,26 @@ def test_run_qsv_input_pass_trims_header_and_field_whitespace(
 
 
 @pytest.mark.parametrize("delimiter", DELIMITERS)
-def test_run_qsv_input_pass_with_various_delimiters(
+def test_run_qsv_input_pass_outputs_standardized_tsv_across_source_delimiters(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     write_working_file: WriteFile,
     delimiter: str,
 ) -> None:
-    """run_qsv_input honours whichever delimiter is configured on args, for every delimiter SEP_TO_EXT knows about."""
+    """run_qsv_input reads and writes standardized TSV regardless of the source schema delimiter."""
     content = build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter)
-    source = write_source_file(content, f"data{SEP_TO_EXT[delimiter]}")
+    source = write_source_file(content, f"data{SOURCE_EXTENSIONS[delimiter]}")
     args = make_args(source, delimiter=delimiter)
-    input_file_name = write_header_input_file(args, write_working_file, delimiter=delimiter)
+    input_file_name = write_header_input_file(args, write_working_file, delimiter=STANDARD_DELIMITER)
 
     result = run_qsv_input(args, input_file_name)
     assert result is not None
 
     expected_output = f"{args.xsv_file_base_name}{CLEANED_SUFFIX}{args.ext}"
     assert result == expected_output
-    rows = parse_xsv((args.tmp_dir_path / result).read_text(), delimiter=delimiter)
+    rows = parse_xsv((args.tmp_dir_path / result).read_text(), delimiter=STANDARD_DELIMITER)
     assert rows[0] == COLUMNS
+    assert rows[1:] == VALID_ROWS
 
 
 def test_run_qsv_input_pass_header_only_file(
@@ -490,69 +498,22 @@ def test_run_qsv_input_pass_header_only_file(
     assert args.errors == []
 
 
-def test_run_qsv_input_pass_strips_comment_lines(
-    make_args: Callable[..., CleanerValidatorArgs], write_source_file: WriteFile, write_working_file: WriteFile
-) -> None:
-    """Comment lines are removed from the output file."""
-    clean_content = build_xsv_content(VALID_ROWS, header=COLUMNS)
-    commented_content = interleave_comments(clean_content, comment_char="#")
-
-    source = write_source_file(commented_content, "data.tsv")
-    args = make_args(source, comment_char="#")
-    input_file_name = f"{args.xsv_file_base_name}{HEADER_SUFFIX}{args.ext}"
-    write_working_file(commented_content, input_file_name)
-
-    result = run_qsv_input(args, input_file_name)
-
-    assert result is not None
-    output_content = (args.tmp_dir_path / result).read_text()
-    rows = parse_xsv(output_content)
-
-    # no comment lines survive
-    assert not any(line.startswith("#") for line in output_content.splitlines())
-    # exactly the original, uncommented data remains, in the same order
-    assert rows[0] == COLUMNS
-    assert rows[1:] == VALID_ROWS
-    assert args.errors == []
-
-
 @pytest.mark.parametrize("comment_char", ["#", ";", "!", "%"])
-def test_run_qsv_input_pass_strips_comment_lines_with_various_comment_chars(
+def test_run_qsv_input_pass_preserves_column_one_values_starting_with_comment_char(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     write_working_file: WriteFile,
     comment_char: str,
 ) -> None:
-    """Any single-character comment_char configured on args is honoured via QSV_COMMENT_CHAR."""
-    clean_content = build_xsv_content(VALID_ROWS, header=COLUMNS)
-    commented_content = interleave_comments(clean_content, comment_char=comment_char)
-
-    source = write_source_file(commented_content, "data.tsv")
-    args = make_args(source, comment_char=comment_char)
-    input_file_name = f"{args.xsv_file_base_name}{HEADER_SUFFIX}{args.ext}"
-    write_working_file(commented_content, input_file_name)
-
-    result = run_qsv_input(args, input_file_name)
-
-    assert result is not None
-    rows = parse_xsv((args.tmp_dir_path / result).read_text())
-    assert rows[0] == COLUMNS
-    assert rows[1:] == VALID_ROWS
-
-
-def test_run_qsv_input_pass_does_not_strip_non_comment_lines_resembling_comment_char(
-    make_args: Callable[..., CleanerValidatorArgs], write_source_file: WriteFile, write_working_file: WriteFile
-) -> None:
-    """Only lines where the comment_char is the very first character are stripped."""
-    rows_with_hash_in_field = [
-        ["2", "2023-01-15", "3.14", "true", "key:value#1"],
-        ["3", "2023-02-20", "1.11", "false", "not#a-comment"],
-        ["", "", "#", "", "#"],
+    """run_qsv_input runs without QSV_COMMENT_CHAR so unquoted column-1 values starting with comment_char survive."""
+    rows_with_comment_prefix = [
+        [f"{comment_char}row1", "2023-01-15", "3.14", "true", "key:value1"],
+        ["3", "2023-02-20", "1.11", "false", f"{comment_char}value2"],
     ]
-    content = build_xsv_content(rows_with_hash_in_field, header=COLUMNS)
+    content = build_xsv_content(rows_with_comment_prefix, header=COLUMNS, delimiter=STANDARD_DELIMITER)
 
     source = write_source_file(content, "data.tsv")
-    args = make_args(source, comment_char="#")
+    args = make_args(source, comment_char=comment_char)
     input_file_name = f"{args.xsv_file_base_name}{HEADER_SUFFIX}{args.ext}"
     write_working_file(content, input_file_name)
 
@@ -560,7 +521,9 @@ def test_run_qsv_input_pass_does_not_strip_non_comment_lines_resembling_comment_
 
     assert result is not None
     rows = parse_xsv((args.tmp_dir_path / result).read_text())
-    assert rows[1:] == rows_with_hash_in_field
+    assert rows[0] == COLUMNS
+    assert rows[1:] == rows_with_comment_prefix
+    assert args.errors == []
 
 
 def test_run_qsv_input_pass_reads_standard_double_quoted_output_from_validate(
@@ -725,7 +688,7 @@ def test_run_qsv_null_replacement_mocked_qsv_pass_invokes_expected_command_witho
         "replace",
         "--not-one",
         "--delimiter",
-        args.xsv_schema.xsv_config.delimiter,
+        STANDARD_DELIMITER,
         "--output",
         str(args.tmp_dir_path / output_file_name),
         NULL_REGEX,
@@ -758,7 +721,7 @@ def test_run_qsv_null_replacement_mocked_qsv_pass_invokes_expected_command_with_
         "replace",
         "--not-one",
         "--delimiter",
-        args.xsv_schema.xsv_config.delimiter,
+        STANDARD_DELIMITER,
         "--output",
         str(args.tmp_dir_path / output_file_name),
         "-s",
@@ -770,25 +733,25 @@ def test_run_qsv_null_replacement_mocked_qsv_pass_invokes_expected_command_with_
 
 
 @pytest.mark.parametrize("delimiter", DELIMITERS)
-def test_run_qsv_null_replacement_mocked_qsv_pass_passes_correct_delimiter(
+def test_run_qsv_null_replacement_mocked_qsv_pass_always_uses_standard_delimiter(
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     write_working_file: WriteFile,
     mock_qsv_run: Callable[..., MagicMock],
     delimiter: str,
 ) -> None:
-    """Every delimiter in SEP_TO_EXT is passed through to qsv verbatim via --delimiter."""
+    """run_qsv_null_replacement always passes STANDARD_DELIMITER regardless of source schema delimiter."""
     source = write_source_file(
-        build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter), f"data{SEP_TO_EXT[delimiter]}"
+        build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter), f"data{SOURCE_EXTENSIONS[delimiter]}"
     )
     args = make_mock_args(source, delimiter=delimiter, null_regex=NULL_REGEX)
-    input_file_name = write_cleaned_input_file(args, write_working_file, VALID_ROWS, delimiter=delimiter)
+    input_file_name = write_cleaned_input_file(args, write_working_file, VALID_ROWS, delimiter=STANDARD_DELIMITER)
     mock = mock_qsv_run(returncode=0, output_content="content\n")
 
     run_qsv_null_replacement(args, input_file_name)
 
     (cmd,), _ = mock.call_args
-    assert cmd[cmd.index("--delimiter") + 1] == delimiter
+    assert cmd[cmd.index("--delimiter") + 1] == STANDARD_DELIMITER
 
 
 @pytest.mark.parametrize("returncode", [1, 2, 127, 255])
@@ -953,23 +916,23 @@ def test_run_qsv_null_replacement_pass_restricts_replacement_to_selected_columns
 
 
 @pytest.mark.parametrize("delimiter", DELIMITERS)
-def test_run_qsv_null_replacement_pass_with_various_delimiters(
+def test_run_qsv_null_replacement_pass_outputs_standardized_tsv_across_source_delimiters(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     write_working_file: WriteFile,
     delimiter: str,
 ) -> None:
-    """Every delimiter in SEP_TO_EXT is honoured, both for parsing input and writing output."""
+    """run_qsv_null_replacement processes standardized TSV files regardless of source schema delimiter."""
     source = write_source_file(
-        build_xsv_content(ROWS_WITH_NULLS, header=COLUMNS, delimiter=delimiter), f"data{SEP_TO_EXT[delimiter]}"
+        build_xsv_content(ROWS_WITH_NULLS, header=COLUMNS, delimiter=delimiter), f"data{SOURCE_EXTENSIONS[delimiter]}"
     )
     args = make_args(source, delimiter=delimiter, null_regex=NULL_REGEX)
-    input_file_name = write_cleaned_input_file(args, write_working_file, ROWS_WITH_NULLS, delimiter=delimiter)
+    input_file_name = write_cleaned_input_file(args, write_working_file, ROWS_WITH_NULLS, delimiter=STANDARD_DELIMITER)
 
     result = run_qsv_null_replacement(args, input_file_name)
 
     assert result is not None
-    rows = parse_xsv((args.tmp_dir_path / result).read_text(), delimiter=delimiter)
+    rows = parse_xsv((args.tmp_dir_path / result).read_text(), delimiter=STANDARD_DELIMITER)
     assert rows[0] == COLUMNS
 
 
@@ -1126,7 +1089,7 @@ def test_run_qsv_validate_mocked_qsv_pass_invokes_expected_command_first_pass(
     ]
     assert None not in cmd
     assert kwargs["text"] is True
-    assert kwargs["env"] == args.qsv_env
+    assert kwargs["env"] == args.first_pass_qsv_env
 
 
 @pytest.mark.parametrize(
@@ -1150,9 +1113,9 @@ def test_run_qsv_validate_mocked_qsv_pass_quoting_flags(
     no_quoting: bool,
     expected_quoting_flags: list[str],
 ) -> None:
-    """First-pass invocations forward --quote/--escape or --no-quoting; second-pass invocations omit them."""
-    source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
-    args = make_mock_args(source, quote=quote, escape=escape)
+    """First-pass invocations forward --quote/--escape or --no-quoting and comment env; second-pass omits them."""
+    source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=","), "data.csv")
+    args = make_mock_args(source, delimiter=",", quote=quote, escape=escape, comment_char="#")
     input_file_name = write_validator_input_file(
         args,
         write_working_file,
@@ -1164,12 +1127,12 @@ def test_run_qsv_validate_mocked_qsv_pass_quoting_flags(
 
     run_qsv_validate(args, input_file_name, first_pass=first_pass, no_quoting=no_quoting)
 
-    (cmd,), _ = mock.call_args
+    (cmd,), kwargs = mock.call_args
     assert cmd == [
         FAKE_QSV_CMD,
         "validate",
         "--delimiter",
-        args.xsv_schema.xsv_config.delimiter,
+        args.xsv_schema.xsv_config.delimiter if first_pass else STANDARD_DELIMITER,
         *expected_quoting_flags,
         *(["--no-format-validation"] if first_pass else []),
         "--split-ragged",
@@ -1183,6 +1146,7 @@ def test_run_qsv_validate_mocked_qsv_pass_quoting_flags(
         str(args.tmp_dir_path / input_file_name),
         str(files.schema),
     ]
+    assert kwargs["env"] == (args.first_pass_qsv_env if first_pass else args.qsv_env)
 
 
 def test_run_qsv_validate_mocked_qsv_pass_invokes_expected_command_second_pass_omits_no_format_validation(
@@ -1191,20 +1155,20 @@ def test_run_qsv_validate_mocked_qsv_pass_invokes_expected_command_second_pass_o
     write_working_file: WriteFile,
     mock_qsv_run: Callable[..., MagicMock],
 ) -> None:
-    """Second-pass invocations omit --no-format-validation entirely."""
-    source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
-    args = make_mock_args(source)
+    """Second-pass invocations omit --no-format-validation and use STANDARD_DELIMITER with comment-free env."""
+    source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=","), "data.csv")
+    args = make_mock_args(source, delimiter=",", comment_char="#")
     input_file_name = write_validator_input_file(args, write_working_file, VALID_ROWS, NORM_SUFFIX)
     mock = mock_qsv_run(returncode=1, output_content="content\n", output_flag="--valid-output")
 
     run_qsv_validate(args, input_file_name, first_pass=False)
 
-    (cmd,), _ = mock.call_args
+    (cmd,), kwargs = mock.call_args
     assert cmd == [
         FAKE_QSV_CMD,
         "validate",
         "--delimiter",
-        args.xsv_schema.xsv_config.delimiter,
+        STANDARD_DELIMITER,
         "--split-ragged",
         "--trim",
         "--valid",
@@ -1216,28 +1180,33 @@ def test_run_qsv_validate_mocked_qsv_pass_invokes_expected_command_second_pass_o
         str(args.tmp_dir_path / input_file_name),
         str(args.tmp_dir_path / "data-normalised-validated.jsonschema.json"),
     ]
+    assert kwargs["env"] == args.qsv_env
 
 
-@pytest.mark.parametrize("delimiter", DELIMITERS)
+@pytest.mark.parametrize("delimiter", [*DELIMITERS, "|"])
+@pytest.mark.parametrize("first_pass", [True, False], ids=["first-pass", "second-pass"])
 def test_run_qsv_validate_mocked_qsv_pass_passes_correct_delimiter(
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     write_working_file: WriteFile,
     mock_qsv_run: Callable[..., MagicMock],
     delimiter: str,
+    first_pass: bool,
 ) -> None:
-    """Every delimiter in SEP_TO_EXT is passed through to qsv verbatim via --delimiter."""
-    source = write_source_file(
-        build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter), f"data{SEP_TO_EXT[delimiter]}"
-    )
+    """First pass uses the source delimiter; second pass always uses STANDARD_DELIMITER."""
+    suffix = SOURCE_EXTENSIONS.get(delimiter, ".psv")
+    source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter), f"data{suffix}")
     args = make_mock_args(source, delimiter=delimiter)
-    input_file_name = write_validator_input_file(args, write_working_file, VALID_ROWS, HEADER_SUFFIX)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, VALID_ROWS, HEADER_SUFFIX if first_pass else NORM_SUFFIX
+    )
     mock = mock_qsv_run(returncode=1, output_content="content\n", output_flag="--valid-output")
 
-    run_qsv_validate(args, input_file_name, first_pass=True)
+    run_qsv_validate(args, input_file_name, first_pass=first_pass)
 
     (cmd,), _ = mock.call_args
-    assert cmd[cmd.index("--delimiter") + 1] == delimiter
+    expected_delimiter = delimiter if first_pass else STANDARD_DELIMITER
+    assert cmd[cmd.index("--delimiter") + 1] == expected_delimiter
 
 
 def test_run_qsv_validate_mocked_qsv_pass_recovers_valid_lines(
@@ -1766,7 +1735,7 @@ def test_clean_validate_file_has_headers_false_prepends_header_and_calls_first_p
     assert result is None
     file_with_headers = f"{args.xsv_file_base_name}{HEADER_SUFFIX}{args.ext}"
     written = (args.tmp_dir_path / file_with_headers).read_text()
-    assert written == args.header_file_path.read_text() + build_xsv_content(VALID_ROWS)
+    assert written == args.header_bytes.decode() + build_xsv_content(VALID_ROWS)
 
     mock_validate.assert_called_once()
     call = mock_validate.call_args
@@ -2716,3 +2685,140 @@ def test_run_qsv_validate_pass_reuses_prewritten_schema_path_without_rewriting(
     assert cmd[-1] == str(prewritten_path)
     assert prewritten_path.read_text(encoding="utf-8") == sentinel
     assert list(args.tmp_dir_path.glob("*.jsonschema.json")) == []
+
+
+@pytest.mark.parametrize("comment_char", ["#", ";", "!", "%"])
+def test_run_qsv_validate_pass_first_pass_strips_comment_lines(
+    make_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
+    write_working_file: WriteFile,
+    comment_char: str,
+) -> None:
+    """First-pass run_qsv_validate strips comment lines via first_pass_qsv_env and writes standardized TSV."""
+    commented_content = interleave_comments(build_xsv_content(VALID_ROWS, header=COLUMNS), comment_char=comment_char)
+    source = write_source_file(commented_content, "data.tsv")
+    args = make_args(source, comment_char=comment_char)
+    input_file_name = f"{args.xsv_file_base_name}{HEADER_SUFFIX}{args.ext}"
+    write_working_file(commented_content, input_file_name)
+
+    result = run_qsv_validate(args, input_file_name, first_pass=True)
+
+    assert result is not None
+    output_text = (args.tmp_dir_path / result).read_text(encoding="utf-8")
+    assert not any(line.startswith(comment_char) for line in output_text.splitlines())
+    assert parse_xsv(output_text) == [COLUMNS, *VALID_ROWS]
+
+
+@pytest.mark.parametrize("suffix", [".psv", ".txt", ".csv"])
+def test_clean_validate_file_pass_end_to_end_pipe_delimiter_outputs_standard_tsv(
+    make_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
+    suffix: str,
+) -> None:
+    """Pipe-delimited files with .psv, .txt, or .csv suffixes normalize to standard TSV."""
+    raw_content = "number|date|float|boolean|string\n2|2023-01-15|3.14|true|'key:val\t|x'\n"
+    source = write_source_file(raw_content, f"data{suffix}")
+    args = make_args(source, delimiter="|", quote="'", escape="\\")
+
+    result = clean_validate_file(args)
+
+    assert result == f"data-normalised-validated{VALID_SUFFIX}.tsv"
+    assert args.errors == []
+    validated_text = (args.validated_file_dir_path / result).read_text(encoding="utf-8")
+    assert validated_text == 'number\tdate\tfloat\tboolean\tstring\n2\t2023-01-15\t3.14\ttrue\t"key:val\t|x"\n'
+
+
+def test_clean_validate_file_pass_end_to_end_preserves_quoted_comment_prefixed_cell_and_header(
+    make_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
+) -> None:
+    """Quoted column-1 values and headers starting with comment_char survive all qsv stages."""
+    schema = ValidatedXsvSchema(
+        jsonschema={
+            "$schema": CUSTOM_META_SCHEMA_URI,
+            "type": "object",
+            "required": ["#id", "val"],
+            "properties": {"#id": {"type": "string"}, "val": {"type": "integer"}},
+            "x-xsv-config": {
+                "x-delimiter": ",",
+                "x-comment-char": "#",
+                "x-quote": "'",
+                "x-has-header": True,
+                "x-headers": ["#id", "val"],
+            },
+        }
+    )  # pyright: ignore[reportCallIssue]
+    source = write_source_file("# file comment\n'#id',val\n'#row1',10\n'# comment inside',20\n", "data.csv")
+    args = make_args(source, xsv_schema_override=schema)
+
+    result = clean_validate_file(args)
+
+    assert result == f"data-normalised-validated{VALID_SUFFIX}.tsv"
+    assert args.errors == []
+    assert (args.validated_file_dir_path / result).read_text(encoding="utf-8") == (
+        "#id\tval\n#row1\t10\n# comment inside\t20\n"
+    )
+
+
+def test_clean_validate_file_pass_end_to_end_headerless_special_headers_and_comment_prefix(
+    make_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
+) -> None:
+    """Headerless files with delimiters, quotes, and leading comment_char in headers validate end-to-end."""
+    schema = ValidatedXsvSchema(
+        jsonschema={
+            "$schema": CUSTOM_META_SCHEMA_URI,
+            "type": "object",
+            "required": ["#col;1", 'col"2'],
+            "properties": {"#col;1": {"type": "string"}, 'col"2': {"type": "integer"}},
+            "x-xsv-config": {
+                "x-delimiter": ";",
+                "x-comment-char": "#",
+                "x-quote": "'",
+                "x-has-header": False,
+                "x-headers": ["#col;1", 'col"2'],
+            },
+        }
+    )  # pyright: ignore[reportCallIssue]
+    source = write_source_file("# comment line\n'a;b';42\n", "headerless.txt")
+    args = make_args(source, xsv_schema_override=schema)
+
+    result = clean_validate_file(args)
+
+    assert result == f"headerless-normalised-validated{VALID_SUFFIX}.tsv"
+    assert args.errors == []
+    rows = list(
+        csv.reader((args.validated_file_dir_path / result).read_text(encoding="utf-8").splitlines(), delimiter="\t")
+    )
+    assert rows == [["#col;1", 'col"2'], ["a;b", "42"]]
+
+
+def test_clean_validate_file_pass_end_to_end_headerless_no_quoting_with_quoted_header_name(
+    make_args: Callable[..., CleanerValidatorArgs],
+    write_source_file: WriteFile,
+) -> None:
+    """Headerless files with no_quoting=True stage unquoted headers even when header names contain quotes."""
+    schema = ValidatedXsvSchema(
+        jsonschema={
+            "$schema": CUSTOM_META_SCHEMA_URI,
+            "type": "object",
+            "required": ['col"1', "col2"],
+            "properties": {'col"1': {"type": "string"}, "col2": {"type": "string"}},
+            "x-xsv-config": {
+                "x-delimiter": "\t",
+                "x-has-header": False,
+                "x-headers": ['col"1', "col2"],
+            },
+        }
+    )  # pyright: ignore[reportCallIssue]
+    source = write_source_file('val"1\t"unclosed\n', "headerless_raw.tsv")
+    args = make_args(source, xsv_schema_override=schema)
+
+    result = clean_validate_file(args, no_quoting=True)
+
+    assert result == f"headerless_raw-normalised-validated{VALID_SUFFIX}.tsv"
+    assert args.errors == []
+    rows = list(
+        csv.reader((args.validated_file_dir_path / result).read_text(encoding="utf-8").splitlines(), delimiter="\t")
+    )
+    assert rows == [['col"1', "col2"], ['val"1', '"unclosed']]

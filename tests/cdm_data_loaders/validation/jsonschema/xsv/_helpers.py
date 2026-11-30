@@ -7,7 +7,6 @@ from typing import Final
 from cdm_data_loaders.validation.jsonschema.xsv.models import (
     CLEANED_SUFFIX,
     HEADER_SUFFIX,
-    SEP_TO_EXT,
     CleanerValidatorArgs,
 )
 from tests.helpers.fixtures_xsv import (
@@ -19,7 +18,8 @@ from tests.helpers.fixtures_xsv import (
 )
 
 FAKE_QSV_CMD: Final[str] = "mock-qsv"
-DELIMITERS: Final[list[str]] = list(SEP_TO_EXT)
+SOURCE_EXTENSIONS: Final[dict[str, str]] = {"\t": ".tsv", ",": ".csv", ";": ".ssv"}
+DELIMITERS: Final[list[str]] = list(SOURCE_EXTENSIONS)
 
 
 def touch(path: Path, content: str = "hello") -> Path:

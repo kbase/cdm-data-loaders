@@ -71,7 +71,7 @@ TABLE_TEMPLATE_REGISTRY: Final[MappingProxyType[str, tuple[tuple[str, ...], Call
             "column_type_table": (
                 (
                     "Column JSON Schema",
-                    "DuckDB CSV `dtype`",
+                    "DuckDB CSV `columns`",
                     "`force_not_null`",
                     "PyArrow `DataType`",
                     "`Field.nullable`",

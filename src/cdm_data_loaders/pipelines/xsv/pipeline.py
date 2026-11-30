@@ -38,9 +38,10 @@ from cdm_data_loaders.pipelines.runner import (
 )
 from cdm_data_loaders.pipelines.xsv.settings import PIPELINE_NAME, XsvIngestSettings, XsvTableConfig
 from cdm_data_loaders.readers.xsv.duckdb_reader import read_validated_rows
-from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema, generate_header
+from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs, ErrorRecord, build_qsv_env
 from cdm_data_loaders.validation.jsonschema.xsv.qsv import clean_validate_file, qsv_check
+from cdm_data_loaders.validation.jsonschema.xsv_config import HeaderDialect, serialize_header_line
 
 
 class XsvWorkPaths(BaseModel):
@@ -48,8 +49,8 @@ class XsvWorkPaths(BaseModel):
 
     :param qsv_cmd: path to the qsv binary
     :type qsv_cmd: str
-    :param header_file_path: header file used when an input file is missing a header row
-    :type header_file_path: Path
+    :param header_bytes: serialized UTF-8 header line used when an input file is missing a header row
+    :type header_bytes: bytes
     :param first_pass_schema_path: serialized first-pass JSON Schema shared across all files
     :type first_pass_schema_path: Path
     :param validated_schema_path: serialized second-pass JSON Schema shared across all files
@@ -69,7 +70,7 @@ class XsvWorkPaths(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     qsv_cmd: str
-    header_file_path: Path
+    header_bytes: bytes
     first_pass_schema_path: Path
     validated_schema_path: Path
     qsv_env: dict[str, str]
@@ -114,11 +115,14 @@ class XsvWorkPaths(BaseModel):
             json.dumps(validated_schema.qsv_schema),
             encoding="utf-8",
         )
-        qsv_env = build_qsv_env(validated_schema.xsv_config.comment_char)
+        qsv_env = build_qsv_env(None)
         qsv_env.setdefault("QSV_CACHE_DIR", str(qsv_cache_dir))
         return cls(
             qsv_cmd=qsv_cmd,
-            header_file_path=generate_header(validated_schema, tmp_dir),
+            header_bytes=serialize_header_line(
+                validated_schema.headers,
+                HeaderDialect.from_xsv_config(validated_schema.xsv_config),
+            ),
             first_pass_schema_path=first_pass_schema_path,
             validated_schema_path=validated_schema_path,
             qsv_env=qsv_env,
@@ -191,11 +195,10 @@ def _yield_validated_xsv_rows(
     table_name = table_config.table_name
     transform = settings.get_table_transform(table_name)
     read_as_pyarrow = settings.use_pyarrow if transform is None else accepts_pyarrow_table(transform)
-    xsv_config = args.xsv_schema.xsv_config
     items = read_validated_rows(
         validated_file_path,
+        args.xsv_schema.headers,
         table_config.pyarrow_schema,
-        delimiter=xsv_config.delimiter,
         chunk_size=settings.buffer_size,
         use_pyarrow=read_as_pyarrow,
     )
@@ -275,7 +278,7 @@ def _process_local_xsv_file(
             source_id=file_source_id,
             qsv_cmd=work_paths.qsv_cmd,
             xsv_file_path=local_xsv_path,
-            header_file_path=work_paths.header_file_path,
+            header_bytes=work_paths.header_bytes,
             xsv_schema=table_config.validated_schema,
             tmp_dir_path=tmp_dir_path,
             qsv_output_dir_path=file_qsv_output_dir,
