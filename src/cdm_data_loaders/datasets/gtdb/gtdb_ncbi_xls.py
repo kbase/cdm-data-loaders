@@ -113,11 +113,14 @@ XSV_FILE_SETTINGS: Final[frozendict[str, Any]] = frozendict(
     }
 )
 
+RELEASE: Final[str] = "release"
+
 CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
     {
         INPUT_DIR: "i",
         OUTPUT_DIR: "o",
         FILE_GLOB: "g",
+        RELEASE: "r",
     }
 )
 
@@ -146,6 +149,17 @@ class GtdbNcbiXlsSettings(LoggerSettings):
         Field(
             default=DEFAULT_FILE_GLOB,
             description=file_glob_description("Glob pattern matching input Excel files"),
+        ),
+    ]
+    release: Annotated[
+        str | None,
+        Field(
+            default=None,
+            pattern=RELEASE_SEGMENT_RE.pattern,
+            description=(
+                r"Optional GTDB release version string matching ^\d+\.\d+$ (e.g. 232.0); "
+                "extracted from input_dir path when omitted."
+            ),
         ),
     ]
 
@@ -420,9 +434,10 @@ def process_directory(
     output_dir: str | Path,
     file_glob: str = DEFAULT_FILE_GLOB,
     *,
+    release: str | None = None,
     storage_options: dict[str, Any] | None = None,
 ) -> list[str]:
-    """Process all matching GTDB/NCBI Excel workbooks in ``input_dir`` into ``output_dir``.
+    r"""Process all matching GTDB/NCBI Excel workbooks in ``input_dir`` into ``output_dir``.
 
     :param input_dir: local directory or fsspec URL containing Excel workbooks
     :type input_dir: str | Path
@@ -430,6 +445,8 @@ def process_directory(
     :type output_dir: str | Path
     :param file_glob: glob pattern for input Excel files, defaults to ``'*.xlsx'``
     :type file_glob: str
+    :param release: optional explicit GTDB release string (``^\d+\.\d+$``); extracted from path when ``None``
+    :type release: str | None
     :param storage_options: optional keyword arguments forwarded to ``fsspec.core.url_to_fs`` for remote URLs
     :type storage_options: dict[str, Any] | None
     :return: list of all written TSV file paths or URLs
@@ -450,6 +467,7 @@ def process_directory(
             load_workbook(
                 full_input,
                 output_dir,
+                release=release,
                 storage_options=storage_options,
             )
         )
@@ -464,7 +482,7 @@ def run(settings: GtdbNcbiXlsSettings) -> list[str]:
     :return: list of written TSV file paths or URLs
     :rtype: list[str]
     """
-    return process_directory(settings.input_dir, settings.output_dir, settings.file_glob)
+    return process_directory(settings.input_dir, settings.output_dir, settings.file_glob, release=settings.release)
 
 
 cli: Final[CliRunner[GtdbNcbiXlsSettings, list[str]]] = CliRunner(GtdbNcbiXlsSettings, run)

@@ -482,3 +482,30 @@ def test_bundled_gtdb_vs_schemas_validate_dereference_and_match_tsv_output(
                 **({k: int(row[k]) for k in ("n_ncbi_taxa", "n_gtdb_taxa") if k in row}),
             }
             validator.validate(typed_row)
+
+
+def test_cli_e2e_x_vs_y_output_matches_derived_fixtures(tmp_path: Path) -> None:
+    """Run gtdb_ncbi_xls CLI against tests/data/gtdb/x_vs_y and assert output matches x_vs_y_derived byte-for-byte."""
+    gtdb_data_dir = Path(__file__).resolve().parents[3] / "data" / "gtdb"
+    input_dir = gtdb_data_dir / "x_vs_y"
+    expected_dir = gtdb_data_dir / "x_vs_y_derived"
+    output_dir = tmp_path / "x_vs_y_derived"
+
+    written = cli.run(
+        [
+            "--input-dir",
+            str(input_dir),
+            "--output-dir",
+            str(output_dir),
+            "--release",
+            "232.0",
+        ]
+    )
+
+    expected_files = sorted(p.relative_to(expected_dir) for p in expected_dir.rglob("*") if p.is_file())
+    actual_files = sorted(p.relative_to(output_dir) for p in output_dir.rglob("*") if p.is_file())
+
+    assert len(written) == len(expected_files)
+    assert actual_files == expected_files
+    for rel_path in expected_files:
+        assert (output_dir / rel_path).read_bytes() == (expected_dir / rel_path).read_bytes(), f"Mismatch in {rel_path}"

@@ -1,0 +1,361 @@
+ncbi_taxon	n_genomes	n_gtdb_taxa	gtdb_taxon_list	rank	release	kingdom
+s__Methanobrevibacter smithii	212	2	s__Methanocatella smithii 81.13%, s__Methanocatella intestini 18.87%	species	232.0	archaea
+s__Sulfolobus acidocaldarius	58	2	s__Sulfolobus acidocaldarius 98.28%, s__Sulfolobus acidocaldarius_A 1.72%	species	232.0	archaea
+s__Methanomethylophilus alvi	61	4	s__Methanomethylophilus alvi 93.44%, s__Methanoprimaticola sp945492685 3.28%, s__Methanarcanum hacksteinii 1.64%, s__Methanomethylophilus sp001481295 1.64%	species	232.0	archaea
+s__Methanococcus maripaludis	30	3	s__Methanococcus maripaludis 93.33%, s__Methanococcus maripaludis_D 3.33%, s__Methanococcus maripaludis_A 3.33%	species	232.0	archaea
+s__Candidatus Methanoculleus thermohydrogenotrophicum	28	1	s__Methanoculleus thermohydrogenotrophicum 100.0%	species	232.0	archaea
+s__Methanothrix soehngenii	28	2	s__Methanothrix soehngenii 96.43%, s__Methanothrix sp002498745 3.57%	species	232.0	archaea
+s__Candidatus Methanosuratincola petrocarbonis	18	1	s__Methanosuratincola petrocarbonis 100.0%	species	232.0	archaea
+s__Candidatus Geocrenenecus dongiae	16	1	s__Geocrenenecus dongiae 100.0%	species	232.0	archaea
+s__Candidatus Methanomassiliicoccus intestinalis	20	2	s__Methanomassiliicoccus_A intestinalis 80.0%, s__Methanomassiliicoccus_A sp905203995 20.0%	species	232.0	archaea
+s__Candidatus Wolframiiraptor sinensis	16	1	s__Wolframiiraptor sinensis 100.0%	species	232.0	archaea
+s__Candidatus Terraquivivens tengchongensis	15	1	s__Terraquivivens tengchongensis 100.0%	species	232.0	archaea
+s__Candidatus Methanarcanum hacksteinii	15	1	s__Methanarcanum hacksteinii 100.0%	species	232.0	archaea
+s__Methanobacterium formicicum	15	2	s__Methanobacterium formicicum 86.67%, s__Methanobacterium formicicum_A 13.33%	species	232.0	archaea
+s__Candidatus Geocrenenecus huangii	12	1	s__Geocrenenecus huangii 100.0%	species	232.0	archaea
+s__Pyrococcus kukulkanii	13	2	s__Pyrococcus kukulkanii 92.31%, s__Pyrococcus sp003660485 7.69%	species	232.0	archaea
+s__Methanothrix harundinacea	24	5	s__Methanocrinis harundinacea_D 45.83%, s__Methanocrinis harundinacea_B 16.67%, s__Methanocrinis sp001602645 12.5%, s__Methanocrinis harundinaceus 12.5%, s__Methanocrinis harundinacea_A 12.5%	species	232.0	archaea
+s__Methanothermobacter thermautotrophicus	12	2	s__Methanothermobacter thermautotrophicus 91.67%, s__Methanothermobacter thermautotrophicus_A 8.33%	species	232.0	archaea
+s__Methanobrevibacter gottschalkii	13	2	s__Methanocatella sp900769095 76.92%, s__Methanocatella gottschalkii 23.08%	species	232.0	archaea
+s__Methanosphaera stadtmanae	13	4	s__Methanosphaera stadtmanae 76.92%, s__Methanosphaera stadtmanae_B 7.69%, s__Methanosphaera stadtmanae_A 7.69%, s__Methanosphaera stadtmanae_C 7.69%	species	232.0	archaea
+s__Methanobrevibacter ruminantium	11	2	s__Methanobrevibacter ruminantium_A 90.91%, s__Methanobrevibacter ruminantium 9.09%	species	232.0	archaea
+s__Candidatus Nitrosopumilus limneticus	10	1	s__Nitrosopumilus limneticus 100.0%	species	232.0	archaea
+s__Methanobrevibacter woesei	10	1	s__Methanocatella woesei 100.0%	species	232.0	archaea
+s__Candidatus Rehaiarchaeum fermentans	8	1	s__Rehaiarchaeum fermentans 100.0%	species	232.0	archaea
+s__Candidatus Huberarchaeum crystalense	8	1	s__Huberarchaeum crystalense 100.0%	species	232.0	archaea
+s__Candidatus Poseidonia alphae	8	1	s__Poseidonia alphae 100.0%	species	232.0	archaea
+s__Haloquadratum walsbyi	11	3	s__Haloquadratum walsbyi 72.73%, s__Haloquadratum walsbyi_A 18.18%, s__Haloquadratum walsbyi_B 9.09%	species	232.0	archaea
+s__Halobacterium hubeiense	9	2	s__Halobacterium hubeiense 88.89%, s__Halobacterium sp009741975 11.11%	species	232.0	archaea
+s__Methanothermobacter wolfeii	7	1	s__Methanothermobacter wolfei 100.0%	species	232.0	archaea
+s__Methanobrevibacter arboriphilus	8	2	s__Methanobinarius arboriphilus_A 87.5%, s__Methanobinarius arboriphilicus 12.5%	species	232.0	archaea
+s__Candidatus Jingweiarchaeum tengchongense	7	1	s__Jingweiarchaeum tengchongense 100.0%	species	232.0	archaea
+s__Candidatus Terraquivivens yellowstonensis	7	1	s__Terraquivivens yellowstonensis 100.0%	species	232.0	archaea
+s__Candidatus Haiyanarchaeum thermophilum	7	1	s__Haiyanarchaeum thermophilum 100.0%	species	232.0	archaea
+s__Candidatus Nitrosopolaris nunavutensis	6	1	s__Nitrosopolaris nunavutensis 100.0%	species	232.0	archaea
+s__Methanobrevibacter boviskoreani	6	1	s__Methanarmilla boviskoreani 100.0%	species	232.0	archaea
+s__Candidatus Aciduliprofundum boonei	6	1	s__Aciduliprofundum boonei 100.0%	species	232.0	archaea
+s__Candidatus Nitrosomaritimum aestuariumsis	6	1	s__Nitrosomaritimum aestuarii 100.0%	species	232.0	archaea
+s__Candidatus Geocrenenecus arthurdayi	6	1	s__Geocrenenecus arthurdayi 100.0%	species	232.0	archaea
+s__Methanoculleus marisnigri	7	2	s__Methanoculleus marisnigri_B 71.43%, s__Methanoculleus marisnigri 28.57%	species	232.0	archaea
+s__Cuniculiplasma divulgatum	6	2	s__Cuniculiplasma divulgatum 83.33%, s__UBA509 sp002498845 16.67%	species	232.0	archaea
+s__Candidatus Acidifodinimicrobium mancum	5	1	s__Acidifodinimicrobium mancum 100.0%	species	232.0	archaea
+s__Haloarcula marismortui	6	2	s__Haloarcula marismortui 83.33%, s__Haloarcula taiwanensis 16.67%	species	232.0	archaea
+s__Methanobrevibacter oralis	5	1	s__Methanocatella oralis 100.0%	species	232.0	archaea
+s__Haloarcula argentinensis	8	4	s__Haloarcula argentinensis 62.5%, s__Haloarcula hispanica 12.5%, s__Haloarcula marismortui 12.5%, s__Haloarcula sebkhae 12.5%	species	232.0	archaea
+s__Candidatus Nitrosomaritimum khambatensis	4	1	s__Nitrosomaritimum khambatense 100.0%	species	232.0	archaea
+s__Candidatus Hestiella acidicharens	4	1	s__Caldisphaera acidicharens 100.0%	species	232.0	archaea
+s__Methanosarcina barkeri	7	4	s__Methanosarcina barkeri 57.14%, s__Methanosarcina barkeri_A 14.29%, s__Methanosarcina barkeri_B 14.29%, s__Methanosarcina sp11020u 14.29%	species	232.0	archaea
+s__Candidatus Sysuiplasma acidicola	4	1	s__Sysuiplasma acidicola 100.0%	species	232.0	archaea
+s__Candidatus Nitrosopelagicus brevis	4	1	s__Nitrosopelagicus brevis 100.0%	species	232.0	archaea
+s__Hyphomonas atlantica	8	3	s__MGIIb-O2 sp002686525 50.0%, s__UBA583 sp964217375 25.0%, s__MGIIb-O1 sp023268715 25.0%	species	232.0	archaea
+s__Methanobrevibacter thaueri	7	4	s__Methanocatella thaueri 57.14%, s__Methanocatella thaueri_A 14.29%, s__Methanocatella thaueri_C 14.29%, s__Methanocatella thaueri_B 14.29%	species	232.0	archaea
+s__Infirmifilum uzonense	4	1	s__Thermofilum uzonense 100.0%	species	232.0	archaea
+s__Candidatus Altarchaeum hamiconexum	4	1	s__Altiarchaeum hamiconexum 100.0%	species	232.0	archaea
+s__Candidatus Methanomethylicus mesodigestus	4	1	s__Methanomethylicus mesodigestus 100.0%	species	232.0	archaea
+s__Methanothermobacter tenebrarum	7	2	s__Methanothermobacter_A tenebrarum 57.14%, s__Methanothermobacter_A tenebrarum_A 42.86%	species	232.0	archaea
+s__Candidatus Nanopusillus acidilobi	3	1	s__Nanobdella acidilobi 100.0%	species	232.0	archaea
+s__Candidatus Nitrosomarinus catalinensis	3	1	s__Nitrosopumilus catalinensis 100.0%	species	232.0	archaea
+s__Methanocorpusculum parvum	5	3	s__Methanocorpusculum parvum 60.0%, s__Methanocorpusculum sp017408885 20.0%, s__Methanocorpusculum parvum_A 20.0%	species	232.0	archaea
+s__Candidatus Methanofastidiosum methylothiophilum	8	4	s__Methanofastidiosum sp001587575 37.5%, s__Methanofastidiosum methylothiophilum 37.5%, s__Methanofastidiosum sp001587715 12.5%, s__Methanofastidiosum sp001587675 12.5%	species	232.0	archaea
+s__Halomicrobium mukohataei	4	2	s__Halomicrobium mukohataei 75.0%, s__Halomicrobium sp009617995 25.0%	species	232.0	archaea
+s__Methanobacterium veterum	3	1	s__Methanobacterium_D veterum 100.0%	species	232.0	archaea
+s__Methanobrevibacter millerae	6	4	s__Methanocatella millerae_A 50.0%, s__Methanocatella millerae_B 16.67%, s__Methanocatella millerae 16.67%, s__Methanocatella sp017434555 16.67%	species	232.0	archaea
+s__Methanococcus voltae	5	3	s__Methanococcus voltae 60.0%, s__Methanococcus voltae_D 20.0%, s__Methanococcus voltae_C 20.0%	species	232.0	archaea
+s__Candidatus Nitrosocaldus schleperae	3	1	s__Nitrosocaldus schleperae 100.0%	species	232.0	archaea
+s__Candidatus Hikarchaeum yamanae	3	1	s__Hikarchaeum yamanae 100.0%	species	232.0	archaea
+s__Candidatus Mancarchaeum acidiphilum	3	1	s__Mancarchaeum acidiphilum 100.0%	species	232.0	archaea
+s__Candidatus Parvarchaeum tengchongense	3	1	s__Parvarchaeum tengchongense 100.0%	species	232.0	archaea
+s__Candidatus Methanospirare jalkutatii	3	1	s__Methanospirare jalkutatii 100.0%	species	232.0	archaea
+s__Fervidicoccus fontis	4	2	s__Fervidicoccus fontis 75.0%, s__ARK-14 sp002899805 25.0%	species	232.0	archaea
+s__Methanobrevibacter intestini	4	2	s__Methanocatella intestini 75.0%, s__Methanocatella smithii 25.0%	species	232.0	archaea
+s__Candidatus Baldrarchaeum yapensis	3	1	s__Baldrarchaeum yapensis 100.0%	species	232.0	archaea
+s__Methanobrevibacter wolinii	3	1	s__Methanarmilla wolinii 100.0%	species	232.0	archaea
+s__Candidatus Sysuiplasma jiujiangense	3	1	s__Sysuiplasma jiujiangense 100.0%	species	232.0	archaea
+s__Thermococcus chitonophagus	2	1	s__Pyrococcus chitonophagus 100.0%	species	232.0	archaea
+s__Candidatus Korarchaeum cryptofilum	2	1	s__Korarchaeum cryptofilum 100.0%	species	232.0	archaea
+s__Candidatus Bathyarchaeum tardum	2	1	s__Bathyarchaeum tardum 100.0%	species	232.0	archaea
+s__Candidatus Nitrosocosmicus agrestis	2	1	s__Nitrosocosmicus agrestis 100.0%	species	232.0	archaea
+s__Halobellus inordinatus	2	1	s__Haloquadratum inordinatus 100.0%	species	232.0	archaea
+s__Halorientalis persicus	2	1	s__Halorientalis persica 100.0%	species	232.0	archaea
+s__Sinimarinibacterium flocculans	2	1	s__MGIIb-O2 sp002686525 100.0%	species	232.0	archaea
+s__Halobellus litoreus	2	1	s__Haloquadratum litoreum 100.0%	species	232.0	archaea
+s__Candidatus Nitrosothermus koennekii	2	1	s__Nitrosothermus koenneki 100.0%	species	232.0	archaea
+s__Natronoglomus mannanivorans	2	1	s__Halomontanus mannanivorans 100.0%	species	232.0	archaea
+s__Candidatus Ethanoperedens thermophilum	2	1	s__Argoarchaeum thermophilum 100.0%	species	232.0	archaea
+s__Candidatus Methanocorpusculum faecipullorum	2	1	s__Methanocorpusculum faecipullorum 100.0%	species	232.0	archaea
+s__Dietzia maris	2	1	s__MGIIb-O2 sp002686525 100.0%	species	232.0	archaea
+s__Salipiger bermudensis	4	2	s__MGIIa-L2 sp964227855 50.0%, s__MGIIb-O2 sp002686525 50.0%	species	232.0	archaea
+s__Alloalcanivorax venustensis	4	2	s__MGIIb-O2 sp002686525 50.0%, s__MGIIa-L3 sp964228865 50.0%	species	232.0	archaea
+s__Geoglobus acetivorans	3	2	s__Geoglobus acetivorans 66.67%, s__Geoglobus acetivorans_B 33.33%	species	232.0	archaea
+s__Candidatus Wolframiiraptor allenii	2	1	s__Wolframiiraptor allenii 100.0%	species	232.0	archaea
+s__Candidatus Aramenus sulfurataquae	2	1	s__Aramenus sulfurataquae 100.0%	species	232.0	archaea
+s__Candidatus Kariarchaeum pelagius	2	1	s__Kariarchaeum pelagium 100.0%	species	232.0	archaea
+s__Pararhodobacter marinus	2	1	s__MGIIa-L2 sp964227855 100.0%	species	232.0	archaea
+s__Candidatus Hecatella orcuttiae	2	1	s__Hecatella orcuttiae 100.0%	species	232.0	archaea
+s__Limimaricola soesokkakensis	2	1	s__MGIIb-O2 sp002686525 100.0%	species	232.0	archaea
+s__Candidatus Culexarchaeum yellowstonense	3	2	s__Culexarchaeum sp020833005 66.67%, s__Culexarchaeum yellowstonense 33.33%	species	232.0	archaea
+s__Brevundimonas poindexterae	2	1	s__MGIIb-O1 sp023268715 100.0%	species	232.0	archaea
+s__Halapricum desulfuricans	4	3	s__Halapricum desulfuricans 50.0%, s__Halapricum sp017094505 25.0%, s__Halapricum sp017094465 25.0%	species	232.0	archaea
+s__Thermococcus litoralis	2	1	s__Thermococcus_A litoralis 100.0%	species	232.0	archaea
+s__Natrinema hispanicum	3	2	s__Natrinema hispanicum_A 66.67%, s__Natrinema hispanicum 33.33%	species	232.0	archaea
+s__Qipengyuania mesophila	2	1	s__MGIIb-O2 sp002686525 100.0%	species	232.0	archaea
+s__Methanothermococcus okinawensis	7	6	s__Methanofervidicoccus okinawensis_A 28.57%, s__Methanofervidicoccus okinawensis 14.29%, s__Methanofervidicoccus okinawensis_B 14.29%, s__Methanofervidicoccus abyssi 14.29%, s__Methanofervidicoccus okinawensis_D 14.29%, s__Methanofervidicoccus okinawensis_C 14.29%	species	232.0	archaea
+s__Acidiplasma cupricumulans	2	1	s__Acidiplasma aeolicum 100.0%	species	232.0	archaea
+s__Metallosphaera prunae	2	1	s__Metallosphaera sedula 100.0%	species	232.0	archaea
+s__Halococcus dombrowskii	2	1	s__Halococcus morrhuae 100.0%	species	232.0	archaea
+s__Candidatus Methanoxibalbensis ujae	2	1	s__Methanoxibalbensis ujae 100.0%	species	232.0	archaea
+s__Halobellus rarus	2	1	s__Haloquadratum rarum 100.0%	species	232.0	archaea
+s__Candidatus Nanohalococcus occultus	2	1	s__Nanohalococcus occultus 100.0%	species	232.0	archaea
+s__Candidatus Syntropharchaeum butanivorans	2	1	s__Syntropharchaeum butanivorans 100.0%	species	232.0	archaea
+s__Methanobrevibacter olleyae	3	2	s__Methanobrevibacter olleyae 66.67%, s__Methanobrevibacter olleyae_A 33.33%	species	232.0	archaea
+s__Candidatus Nitrosarchaeum limnium	2	1	s__Nitrosarchaeum limnae 100.0%	species	232.0	archaea
+s__Alteromonas oceani	2	1	s__MGIIb-O1 sp023268715 100.0%	species	232.0	archaea
+s__Candidatus Sysuiplasma superficiale	2	1	s__Sysuiplasma superficiale 100.0%	species	232.0	archaea
+s__Candidatus Nitrosopolaris rasttigaisensis	2	1	s__Nitrosopolaris rasttigaisensis 100.0%	species	232.0	archaea
+s__Candidatus Methanodesulfokora washburnensis	2	1	s__Methanodesulfokora washburnensis 100.0%	species	232.0	archaea
+s__Candidatus Methanoperedens nitratireducens	6	5	s__Methanoperedens sp002487355 33.33%, s__Methanoperedens nitratireducens_A 16.67%, s__Methanoperedens nitroreducens_B 16.67%, s__Methanoperedens nitroreducens_A 16.67%, s__Methanoperedens nitratireducens 16.67%	species	232.0	archaea
+s__Candidatus Mnemosynella biddleae	2	1	s__Mnemosynella biddleae 100.0%	species	232.0	archaea
+s__Candidatus Terraquivivens ruidianensis	2	1	s__Terraquivivens ruidianensis 100.0%	species	232.0	archaea
+s__Methanoculleus chikugoensis	4	2	s__Methanoculleus chikugoensis_A 50.0%, s__Methanoculleus chikugoensis 50.0%	species	232.0	archaea
+s__Methanobacterium aggregans	2	1	s__Methanobacterium_C aggregans 100.0%	species	232.0	archaea
+s__Salarchaeum japonicum	3	2	s__Salarchaeum japonicum 66.67%, s__Salarchaeum japonicum_A 33.33%	species	232.0	archaea
+s__Methanospirillum hungatei	4	3	s__Methanospirillum hungatei 50.0%, s__Methanospirillum hungatei_B 25.0%, s__Methanospirillum hungatei_A 25.0%	species	232.0	archaea
+s__Halobellus limi	2	1	s__Haloquadratum limi 100.0%	species	232.0	archaea
+s__Methanococcoides methylutens	3	2	s__Methanococcoides methylutens 66.67%, s__Methanococcoides methylutens_A 33.33%	species	232.0	archaea
+s__Thermococcus sibiricus	2	1	s__Thermococcus_A sibiricus 100.0%	species	232.0	archaea
+s__Haloferax prahovense	3	2	s__Haloferax prahovense 66.67%, s__Haloferax sp001482285 33.33%	species	232.0	archaea
+s__Natrialba swarupiae	2	1	s__Natrarchaeobius swarupiae 100.0%	species	232.0	archaea
+s__Natronomonas gomsonensis	3	2	s__Natronomonas gomsonensis 66.67%, s__Natronomonas gomsonensis_A 33.33%	species	232.0	archaea
+s__Halobellus salinus	2	1	s__Haloquadratum salinum 100.0%	species	232.0	archaea
+s__Haloferax sulfurifontis	2	1	s__Haloferax denitrificans 100.0%	species	232.0	archaea
+s__Methanococcus aeolicus	2	1	s__Methanofervidicoccus aeolicus 100.0%	species	232.0	archaea
+s__Candidatus Nitrosotenuis chungbukensis	2	1	s__Nitrosotenuis chungbukensis 100.0%	species	232.0	archaea
+s__Candidatus Thalassarchaeum betae	4	3	s__Thalassarchaeum betae 50.0%, s__Thalassarchaeum sp002507125 25.0%, s__Thalassarchaeum betae_B 25.0%	species	232.0	archaea
+s__Thermococcus barophilus	2	1	s__Thermococcus_B barophilus 100.0%	species	232.0	archaea
+s__Halorubrum trapanicum	4	3	s__Halorubrum trapanicum 50.0%, s__Halorubrum trapanicum_A 25.0%, s__Halorubrum ruber 25.0%	species	232.0	archaea
+s__Candidatus Culexmicrobium thermophilum	2	1	s__Culexmicrobium_B thermophilum 100.0%	species	232.0	archaea
+s__Haloarcula salina	3	2	s__Haloarcula salina 66.67%, s__Haloarcula salina_A 33.33%	species	232.0	archaea
+s__Pyrodictium delaneyi	3	2	s__Pyrodictium delaneyi 66.67%, s__Pyrodictium delaneyi_A 33.33%	species	232.0	archaea
+s__Candidatus Nitrosotenuis uzonensis	2	1	s__Nitrosotenuis uzonensis 100.0%	species	232.0	archaea
+s__Pyrobaculum ferrireducens	2	2	s__Pyrobaculum sp025641885 50.0%, s__Pyrobaculum ferrireducens 50.0%	species	232.0	archaea
+s__Candidatus Harpocratesius repetitus	1	1	s__Harpocratesius repetitus 100.0%	species	232.0	archaea
+s__Methanobacterium bryantii	1	1	s__Methanobacterium_D bryantii 100.0%	species	232.0	archaea
+s__Candidatus Sifarchaeum marinoarchaea	1	1	s__Borrarchaeum marinoarchaea 100.0%	species	232.0	archaea
+s__Wujia chipingensis	1	1	s__Methanomethylophilus sp963635855 100.0%	species	232.0	archaea
+s__Halopenitus persicus	2	2	s__Halopenitus persicus 50.0%, s__Halopenitus persicus_A 50.0%	species	232.0	archaea
+s__Methanothermobacter defluvii	1	1	s__Methanothermobacter thermautotrophicus 100.0%	species	232.0	archaea
+s__Candidatus Nitrosocaldus tengchongensis	1	1	s__Nitrosocaldus tengchongensis 100.0%	species	232.0	archaea
+s__Candidatus Nitrosotalea bavarica	1	1	s__Nitrosotalea bavarica 100.0%	species	232.0	archaea
+s__Candidatus Nanobsidianus stetteri	2	2	s__Nanobdella stetteri 50.0%, s__Nanobdella stetteri_A 50.0%	species	232.0	archaea
+s__Halobellus rufus	1	1	s__Haloquadratum rufum 100.0%	species	232.0	archaea
+s__Candidatus Terraquivivens tikiterensis	1	1	s__Terraquivivens tikiterensis 100.0%	species	232.0	archaea
+s__Candidatus Asbonarchaeum danakilense	1	1	s__Asbonarchaeum danakilense 100.0%	species	232.0	archaea
+s__Candidatus Methanoplasma reticulitermitis	1	1	s__Methanoplasma reticulitermitis 100.0%	species	232.0	archaea
+s__Halolamina pelagica	2	2	s__Halolamina pelagica 50.0%, s__Halolamina pelagica_B 50.0%	species	232.0	archaea
+s__Candidatus Acidianus copahuensis	1	1	s__Acidianus copahuensis 100.0%	species	232.0	archaea
+s__Halobacterium noricense	2	2	s__Halobacterium noricense 50.0%, s__Halobacterium sp001485535 50.0%	species	232.0	archaea
+s__Candidatus Caldarchaeum subterraneum	3	3	s__SZUA-1515 sp015661775 33.33%, s__Caldarchaeum subterraneum_A 33.33%, s__Caldarchaeum subterraneum_E 33.33%	species	232.0	archaea
+s__Xylanibacter rarus	1	1	s__Methanoprimaticola sp963605395 100.0%	species	232.0	archaea
+s__Waltera intestinalis	1	1	s__Methanoprimaticola sp963640995 100.0%	species	232.0	archaea
+s__Candidatus Burarchaeum australiense	1	1	s__Burarchaeum australiense 100.0%	species	232.0	archaea
+s__Candidatus Fermentimicrarchaeum limneticum	1	1	s__Fermentimicrarchaeum limneticum 100.0%	species	232.0	archaea
+s__Ferroplasma acidarmanus	1	1	s__Ferroplasma acidiphilum 100.0%	species	232.0	archaea
+s__Candidatus Nanoclepta minutus	1	1	s__Nanoclepta minutus 100.0%	species	232.0	archaea
+s__Candidatus Bathycorpusculum termitum	1	1	s__Bathycorpusculum termitum 100.0%	species	232.0	archaea
+s__Candidatus Bathycorpusculum soli	1	1	s__Bathycorpusculum soli 100.0%	species	232.0	archaea
+s__Candidatus Wolframiiraptor gerlachensis	1	1	s__Wolframiiraptor gerlachensis 100.0%	species	232.0	archaea
+s__Methanorbis furvi	1	1	s__Methanocorpusculum furvi 100.0%	species	232.0	archaea
+s__Candidatus Tiddalikarchaeum anstoanum	1	1	s__Tiddalikarchaeum anstoanum 100.0%	species	232.0	archaea
+s__[Eubacterium] siraeum	1	1	s__Methanarcanum sp963632775 100.0%	species	232.0	archaea
+s__Candidatus Methanomicula labiotermitis	1	1	s__Methanomicula labiotermitis 100.0%	species	232.0	archaea
+s__Segatella hominis	1	1	s__Methanoprimaticola sp963637225 100.0%	species	232.0	archaea
+s__Candidatus Nitrosocosmicus arcticus	1	1	s__Nitrosocosmicus arcticus 100.0%	species	232.0	archaea
+s__Candidatus Methanohalarchaeum thermophilum	1	1	s__Methanohalarchaeum thermophilum 100.0%	species	232.0	archaea
+s__Candidatus Borrarchaeum yapensis	1	1	s__Borrarchaeum yapensis 100.0%	species	232.0	archaea
+s__Candidatus Parvarchaeum acidiphilum	1	1	s__Parvarchaeum acidiphilum 100.0%	species	232.0	archaea
+s__Candidatus Aenigmatarchaeum subterraneum	1	1	s__Aenigmatarchaeum subterraneum 100.0%	species	232.0	archaea
+s__Candidatus Afararchaeum irisae	1	1	s__Afararchaeum irisae 100.0%	species	232.0	archaea
+s__Candidatus Tiamatella incendiivivens	1	1	s__Tiamatella incendiivivens 100.0%	species	232.0	archaea
+s__Candidatus Methanosphaera massiliense	1	1	s__Methanosphaera massiliense 100.0%	species	232.0	archaea
+s__Candidatus Pelearchaeum maunauluense	1	1	s__Pelearchaeum maunauluense 100.0%	species	232.0	archaea
+s__Methanosarcina soligelidi	1	1	s__Methanosarcina mazei 100.0%	species	232.0	archaea
+s__Halobellus rubicundus	1	1	s__Haloquadratum rubicundus 100.0%	species	232.0	archaea
+s__Halorientalis pallida	2	2	s__Halorientalis pallida 50.0%, s__Halorientalis pallida_A 50.0%	species	232.0	archaea
+s__Candidatus Nitrosoabyssus spongiisocia	1	1	s__Nitrosoabyssus spongiisocia 100.0%	species	232.0	archaea
+s__Halobellus ordinarius	1	1	s__Haloquadratum ordinarius 100.0%	species	232.0	archaea
+s__Candidatus Culexarchaeum nevadense	1	1	s__Culexarchaeum nevadense 100.0%	species	232.0	archaea
+s__Methanoculleus frigidifontis	1	1	s__Methanoculleus_A frigidifontis 100.0%	species	232.0	archaea
+s__Candidatus Alkanophaga liquidiphilum	1	1	s__Alkanophaga liquidiphilum 100.0%	species	232.0	archaea
+s__Haloarchaeobius amylolyticus	2	2	s__Natrinema amylolyticus_A 50.0%, s__Haloarchaeobius amylolyticus 50.0%	species	232.0	archaea
+s__Candidatus Thermodiscus eudorianus	1	1	s__Thermodiscus eudorianus 100.0%	species	232.0	archaea
+s__Candidatus Hydrothermarchaeum profundi	1	1	s__Hydrothermarchaeum profundi 100.0%	species	232.0	archaea
+s__Candidatus Hadarchaeum yellowstonense	1	1	s__Hadarchaeum yellowstonense 100.0%	species	232.0	archaea
+s__Halorubrum hochstenium	1	1	s__Halorubrum hochsteinianum 100.0%	species	232.0	archaea
+s__Candidatus Undinarchaeum marinum	1	1	s__Undinarchaeum marinum 100.0%	species	232.0	archaea
+s__Candidatus Methanosuratincola thermotaenarum	1	1	s__Methanosuratincola thermotaenarum 100.0%	species	232.0	archaea
+s__Natranaeroarchaeum aerophilus	1	1	s__Natranaeroarchaeum aerophilum 100.0%	species	232.0	archaea
+s__Haloarcula amylolytica	2	2	s__Haloarcula amylolytica_B 50.0%, s__Haloarcula amylolytica 50.0%	species	232.0	archaea
+s__Candidatus Bathycorpusculum terrae	1	1	s__Bathycorpusculum terrae 100.0%	species	232.0	archaea
+s__Candidatus Nitrososphaera gargensis	1	1	s__Nitrososphaera gargensis 100.0%	species	232.0	archaea
+s__Candidatus Nitrosopumilus sediminis	1	1	s__Nitrosopumilus sediminis 100.0%	species	232.0	archaea
+s__Pyrococcus woesei	1	1	s__Pyrococcus furiosus 100.0%	species	232.0	archaea
+s__Thermococcus aciditolerans	1	1	s__Thermococcus celericrescens 100.0%	species	232.0	archaea
+s__Halobellus clavatus	1	1	s__Haloquadratum clavatum 100.0%	species	232.0	archaea
+s__Haloarcula quadrata	1	1	s__Haloarcula marismortui 100.0%	species	232.0	archaea
+s__Thermococcus aggregans	1	1	s__Thermococcus_A aggregans 100.0%	species	232.0	archaea
+s__Sulfolobus tengchongensis	2	2	s__Saccharolobus tengchongensis_A 50.0%, s__Saccharolobus shibatae 50.0%	species	232.0	archaea
+s__Candidatus Methanovirga basalitermitum	1	1	s__Methanovirga basalitermitum 100.0%	species	232.0	archaea
+s__Methanorbis rubei	1	1	s__Methanocorpusculum rubei 100.0%	species	232.0	archaea
+s__Candidatus Nitrosopumilus salarius	1	1	s__Nitrosopumilus salarius 100.0%	species	232.0	archaea
+s__Thermococcus bergensis	1	1	s__Thermococcus_A bergensis 100.0%	species	232.0	archaea
+s__Methanobrevibacter curvatus	1	1	s__Methanoflexus curvatus 100.0%	species	232.0	archaea
+s__Thermococcus paralvinellae	2	2	s__Thermococcus_B paralvinellae 50.0%, s__Thermococcus_B paralvinellae_A 50.0%	species	232.0	archaea
+s__Candidatus Bathycorpusculum acetigenes	1	1	s__Bathycorpusculum acetigenes 100.0%	species	232.0	archaea
+s__Methanolobus vulcani	2	2	s__Methanolobus vulcani 50.0%, s__Methanolobus vulcani_A 50.0%	species	232.0	archaea
+s__Candidatus Nitrosocaldus cavascurensis	1	1	s__Nitrosocaldus cavascurensis 100.0%	species	232.0	archaea
+s__Methanobacterium oryzae	1	1	s__Methanobacterium_D oryzae 100.0%	species	232.0	archaea
+s__Halorubrum saccharovorum	2	2	s__Halorubrum halophilum 50.0%, s__Halorubrum saccharovorum 50.0%	species	232.0	archaea
+s__Ruminococcus bromii	1	1	s__Methanoprimaticola sp963640995 100.0%	species	232.0	archaea
+s__Candidatus Methanorbis basalitermitum	1	1	s__Methanocorpusculum basalitermitum 100.0%	species	232.0	archaea
+s__Dialister hominis	1	1	s__Methanoprimaticola sp963640995 100.0%	species	232.0	archaea
+s__Archaeoglobus profundus	1	1	s__Archaeoglobus_B profundus 100.0%	species	232.0	archaea
+s__Candidatus Geothermarchaeum rappei	1	1	s__Geothermarchaeum rappei 100.0%	species	232.0	archaea
+s__Candidatus Methanovirga meridionalis	1	1	s__Methanovirga meridionalis 100.0%	species	232.0	archaea
+s__Candidatus Bathycorpusculum fermentans	1	1	s__Bathycorpusculum fermentans 100.0%	species	232.0	archaea
+s__Candidatus Calypsonella navitae	1	1	s__Calypsonella navitae 100.0%	species	232.0	archaea
+s__Candidatus Wukongarchaeum yapensis	1	1	s__Wukongarchaeum yapensis 100.0%	species	232.0	archaea
+s__Halobellus captivus	2	2	s__Halorubrum glutamatedens 50.0%, s__Haloquadratum captivum 50.0%	species	232.0	archaea
+s__Candidatus Zestomicrobium tamdykulense	1	1	s__Zestomicrobium tamdykulense 100.0%	species	232.0	archaea
+s__Candidatus Nitrosopolaris wilkensis	1	1	s__Nitrosopolaris wilkesensis 100.0%	species	232.0	archaea
+s__Thermococcus waiotapuensis	1	1	s__Thermococcus zilligii 100.0%	species	232.0	archaea
+s__Methanobacterium spitsbergense	1	1	s__Methanobacterium_B spitsbergense 100.0%	species	232.0	archaea
+s__Candidatus Nitrosopumilus brisbanensis	1	1	s__Nitrosopumilus brisbanensis 100.0%	species	232.0	archaea
+s__Candidatus Nitrosotenuis cloacae	2	2	s__Nitrosotenuis cloacae 50.0%, s__Nitrosotenuis cloacae_A 50.0%	species	232.0	archaea
+s__Candidatus Nitrosocosmicus oleophilus	1	1	s__Nitrosocosmicus oleophilus 100.0%	species	232.0	archaea
+s__Candidatus Heimdallarchaeum endolithica	1	1	s__Heimdallarchaeum endolithica 100.0%	species	232.0	archaea
+s__Candidatus Naiadarchaeum limnaeum	1	1	s__Naiadarchaeum limnaeum 100.0%	species	232.0	archaea
+s__Candidatus Methanoliparum thermophilum	1	1	s__Methanoliparum thermophilum 100.0%	species	232.0	archaea
+s__Candidatus Heimdallarchaeum aukensis	1	1	s__Heimdallarchaeum aukensis 100.0%	species	232.0	archaea
+s__Candidatus Methanolliviera hydrocarbonicum	1	1	s__Methanolliviera hydrocarbonicum 100.0%	species	232.0	archaea
+s__Ruminococcus intestinalis	2	2	s__Methanoprimaticola sp963605395 50.0%, s__Methanarcanum sp963632775 50.0%	species	232.0	archaea
+s__Candidatus Micrarchaeum acidiphilum	1	1	s__Micrarchaeum acidiphilum 100.0%	species	232.0	archaea
+s__Candidatus Jordarchaeum madagascarense	1	1	s__Jordiarchaeum madagascariense 100.0%	species	232.0	archaea
+s__Acidianus brierleyi	1	1	s__Aramenus brierleyi 100.0%	species	232.0	archaea
+s__Candidatus Methanosuratincola mesotaenarum	1	1	s__Methanosuratincola mesotaenarum 100.0%	species	232.0	archaea
+s__Methanocella arvoryzae	1	1	s__Methanocella_A arvoryzae 100.0%	species	232.0	archaea
+s__Methanobrevibacter acididurans	1	1	s__Methanobrevibacter_A acididurans 100.0%	species	232.0	archaea
+s__Candidatus Bathycorpusculum acidaminoxidans	1	1	s__Bathycorpusculum acidaminoxidans 100.0%	species	232.0	archaea
+s__Methanothrix thermoacetophila	1	1	s__Methanothrix_B thermoacetophila 100.0%	species	232.0	archaea
+s__Methanolinea tarda	2	2	s__Methanolinea_A sp030019395 50.0%, s__JAJRCM01 sp037916685 50.0%	species	232.0	archaea
+s__Candidatus Lokiarchaeum ossiferum	1	1	s__Lokiarchaeum ossiferum 100.0%	species	232.0	archaea
+s__Candidatus Methanoprimaticola hominis	1	1	s__Methanoprimaticola hominis 100.0%	species	232.0	archaea
+s__Sutterella wadsworthensis	1	1	s__Methanoprimaticola sp963611065 100.0%	species	232.0	archaea
+s__Thermoproteus uzoniensis	2	2	s__Thermoproteus uzoniensis_A 50.0%, s__Thermoproteus sp049976425 50.0%	species	232.0	archaea
+s__Candidatus Methanocorpusculum equi	1	1	s__Methanocorpusculum equi 100.0%	species	232.0	archaea
+s__Candidatus Methanogranum gryphiswaldense	1	1	s__Methanogranum gryphiswaldense 100.0%	species	232.0	archaea
+s__Candidatus Forterrea multitransposorum	1	1	s__Forterrea multitransposorum 100.0%	species	232.0	archaea
+s__Candidatus Nitrosotenuis aquarius	1	1	s__Nitrosotenuis aquarius 100.0%	species	232.0	archaea
+s__Ignisphaera aggregans	2	2	s__Ignisphaera aggregans 50.0%, s__SZUA-1435 sp015662595 50.0%	species	232.0	archaea
+s__Candidatus Methanofrustulum fimipullorum	1	1	s__Methanofrustulum fimipullorum 100.0%	species	232.0	archaea
+s__Enterocloster bolteae	1	1	s__Methanoprimaticola sp963611065 100.0%	species	232.0	archaea
+s__Methanobrevibacter filiformis	1	1	s__Methanacia filiformis 100.0%	species	232.0	archaea
+s__Halorubrum xinjiangense	2	2	s__Halorubrum xinjiangense_A 50.0%, s__Halorubrum xinjiangense 50.0%	species	232.0	archaea
+s__Candidatus Methanimicrococcus odontotermitis	1	1	s__Methanimicrococcus odontotermitis 100.0%	species	232.0	archaea
+s__Candidatus Methanorudis spinitermitis	1	1	s__Methanorudis spinitermitis 100.0%	species	232.0	archaea
+s__Candidatus Nanoanaerosalina halalkaliphila	1	1	s__Nanoanaerosalina halalkaliphila 100.0%	species	232.0	archaea
+s__Candidatus Methanobinarius endosymbioticus	1	1	s__Methanobinarius endosymbioticus 100.0%	species	232.0	archaea
+s__Methanobacterium alkalithermotolerans	1	1	s__Methanobacterium_F alkalithermotolerans 100.0%	species	232.0	archaea
+s__Candidatus Cenarchaeum symbiosum	1	1	s__Cenarchaeum symbiosum 100.0%	species	232.0	archaea
+s__Candidatus Methanocrinis natronophilus	1	1	s__Methanocrinis natronophilus 100.0%	species	232.0	archaea
+s__Candidatus Scotarchaeum otlingeri	1	1	s__Scotarchaeum otlingeri 100.0%	species	232.0	archaea
+s__Halobellus salinisoli	1	1	s__Haloquadratum salinisoli 100.0%	species	232.0	archaea
+s__Candidatus Methanosuratincola subterraneus	1	1	s__Methanosuratincola verstraetei 100.0%	species	232.0	archaea
+s__Candidatus Bilamarchaeum dharawalense	1	1	s__Bilamarchaeum dharawalense 100.0%	species	232.0	archaea
+s__Candidatus Benthortus lauensis	1	1	s__Benthortus lauensis 100.0%	species	232.0	archaea
+s__Candidatus Nitrosocaldus islandicus	1	1	s__Nitrosocaldus cavascurensis 100.0%	species	232.0	archaea
+s__Candidatus Nitrosotalea okcheonensis	1	1	s__Nitrosotalea okcheonensis 100.0%	species	232.0	archaea
+s__Candidatus Gagatemarchaeum stordalenia	1	1	s__Gagatemarchaeum stordalenia 100.0%	species	232.0	archaea
+s__Vulcanisaeta distributa	3	3	s__Vulcanisaeta distributa_E 33.33%, s__Vulcanisaeta distributa_B 33.33%, s__Vulcanisaeta distributa 33.33%	species	232.0	archaea
+s__Candidatus Halarchaeoplasma halalkaliphilum	1	1	s__Halarchaeoplasma halalkaliphilum 100.0%	species	232.0	archaea
+s__Candidatus Argoarchaeum ethanivorans	2	2	s__Argoarchaeum ethanivorans 50.0%, s__Argoarchaeum ethanivorans_C 50.0%	species	232.0	archaea
+s__Candidatus Bathycorpusculum hydrogenotrophicum	1	1	s__Bathycorpusculum hydrogenotrophicum 100.0%	species	232.0	archaea
+s__Candidatus Norongarragalina meridionalis	1	1	s__Norongarragalina meridionalis 100.0%	species	232.0	archaea
+s__Candidatus Calditenuis fumarioli	1	1	s__Calditenuis fumarioli 100.0%	species	232.0	archaea
+s__Candidatus Mnemosynella bozhongmuii	1	1	s__Mnemosynella bozhongmuii 100.0%	species	232.0	archaea
+s__Candidatus Alkanophaga volatiphilum	1	1	s__Alkanophaga volatiphilum 100.0%	species	232.0	archaea
+s__Methanobrevibacter cuticularis	1	1	s__Methanobaculum cuticulare 100.0%	species	232.0	archaea
+s__Candidatus Nanohalovita haloferacivicina	1	1	s__Nanohalovita haloferacivicina 100.0%	species	232.0	archaea
+s__Methanocorpusculum bavaricum	1	1	s__Methanocorpusculum parvum 100.0%	species	232.0	archaea
+s__Candidatus Culexmicrobium cathedralense	1	1	s__Culexmicrobium cathedralense 100.0%	species	232.0	archaea
+s__Halorubrum halophilum	2	2	s__Halorubrum sp003990725 50.0%, s__Halorubrum halophilum 50.0%	species	232.0	archaea
+s__Candidatus Methanomethylicus oleisabuli	1	1	s__Methanomethylicus oleisabuli 100.0%	species	232.0	archaea
+s__Methanolinea mesophila	1	1	s__Methanolinea_B mesophila 100.0%	species	232.0	archaea
+s__Natrinema ejinorense	1	1	s__Natrinema longum 100.0%	species	232.0	archaea
+s__Candidatus Bathycorpusculum grumuli	1	1	s__Bathycorpusculum grumuli 100.0%	species	232.0	archaea
+s__Candidatus Methanovirga procula	1	1	s__Methanovirga procula 100.0%	species	232.0	archaea
+s__Colwellia polaris	1	1	s__JBEQAZ01 sp047617785 100.0%	species	232.0	archaea
+s__Candidatus Hermodarchaeum yapensis	1	1	s__Hermodarchaeum yapensis 100.0%	species	232.0	archaea
+s__Candidatus Culexmicrobium profundum	1	1	s__Culexmicrobium_A profundum 100.0%	species	232.0	archaea
+s__Bacteroides ovatus	1	1	s__Methanoprimaticola sp963611065 100.0%	species	232.0	archaea
+s__Candidatus Pyrohabitans jungbluthii	1	1	s__Pyrohabitans jungbluthii 100.0%	species	232.0	archaea
+s__Candidatus Lutacidiplasma silvani	1	1	s__Lutacidiplasma silvani 100.0%	species	232.0	archaea
+s__Haloplanus rallus	1	1	s__Haloplanus salinarum 100.0%	species	232.0	archaea
+s__Candidatus Methanosuratincola verstraetei	1	1	s__Methanosuratincola verstraetei 100.0%	species	232.0	archaea
+s__Alistipes onderdonkii	1	1	s__Methanarcanum sp963632775 100.0%	species	232.0	archaea
+s__Candidatus Halobonum tyrrellensis	1	1	s__Halobonum tyrrellense 100.0%	species	232.0	archaea
+s__Candidatus Nanohalalkaliarchaeum halalkaliphilum	1	1	s__Nanohalalkaliarchaeum halalkaliphilum 100.0%	species	232.0	archaea
+s__Candidatus Methanovirga australis	1	1	s__Methanovirga australis 100.0%	species	232.0	archaea
+s__Candidatus Methanocrinis alkalitolerans	1	1	s__Methanocrinis alkalitolerans 100.0%	species	232.0	archaea
+s__Halobellus marinus	1	1	s__Haloquadratum marinus 100.0%	species	232.0	archaea
+s__Thermococcus alcaliphilus	1	1	s__Thermococcus_A alcaliphilus 100.0%	species	232.0	archaea
+s__Candidatus Methanofilum arcanum	1	1	s__Methanofilum arcanum 100.0%	species	232.0	archaea
+s__Candidatus Borrarchaeum weybense	1	1	s__Borrarchaeum weybense 100.0%	species	232.0	archaea
+s__Natrinema versiforme	2	2	s__Natrinema versiforme_A 50.0%, s__Natrinema versiforme 50.0%	species	232.0	archaea
+s__Candidatus Parvarchaeum acidophilus	1	1	s__Parvarchaeum acidophilus 100.0%	species	232.0	archaea
+s__Candidatus Nitrosocosmicus franklandianus	2	2	s__Nitrosocosmicus sp013114705 50.0%, s__Nitrosocosmicus franklandus_A 50.0%	species	232.0	archaea
+s__Methanoculleus taiwanensis	1	1	s__Methanoculleus_A taiwanensis 100.0%	species	232.0	archaea
+s__Halopiger djelfimassiliensis	1	1	s__Halopiger_B djelfimassiliensis 100.0%	species	232.0	archaea
+s__Candidatus Freyarchaeum deiterrae	1	1	s__Jordiarchaeum deiterrae 100.0%	species	232.0	archaea
+s__Candidatus Atabeyarchaeum deiterrae	1	1	s__Atabeyarchaeum deiterrae 100.0%	species	232.0	archaea
+s__Methanobacterium arcticum	1	1	s__Methanobacterium_D veterum 100.0%	species	232.0	archaea
+s__Candidatus Sigynarchaeum calidifontis	1	1	s__Sigyniarchaeum tengchongense 100.0%	species	232.0	archaea
+s__Candidatus Methanoplasma cognatum	1	1	s__Methanoplasma cognatum 100.0%	species	232.0	archaea
+s__Bacteroides salyersiae	1	1	s__Methanarcanum sp963632775 100.0%	species	232.0	archaea
+s__Candidatus Methanimicrococcus labiotermitis	1	1	s__Methanimicrococcus labiotermitis 100.0%	species	232.0	archaea
+s__Parabacteroides merdae	1	1	s__Methanarcanum hacksteinii 100.0%	species	232.0	archaea
+s__Alteromonas abrolhosensis	1	1	s__Methanocomedens_A sp030610815 100.0%	species	232.0	archaea
+s__Candidatus Njordarchaeum guaymasense	1	1	s__Njordarchaeum guaymasense 100.0%	species	232.0	archaea
+s__Candidatus Chewarchaeum aethiopicum	1	1	s__Chewarchaeum aethiopicum 100.0%	species	232.0	archaea
+s__Candidatus Methanoplasma glyptotermitis	1	1	s__Methanoplasma glyptotermitis 100.0%	species	232.0	archaea
+s__Candidatus Methanoplasma termitum	1	1	s__Methanoplasma termitum 100.0%	species	232.0	archaea
+s__Candidatus Nitrosocosmicus hydrocola	1	1	s__Nitrosocosmicus hydrocola 100.0%	species	232.0	archaea
+s__Methanobacterium alcaliphilum	1	1	s__Methanobacterium_E alcaliphilum 100.0%	species	232.0	archaea
+s__Candidatus Anstonella stagnisolia	1	1	s__Anstonella stagnisolia 100.0%	species	232.0	archaea
+s__Candidatus Iainarchaeum andersonii	1	1	s__Iainarchaeum andersonii 100.0%	species	232.0	archaea
+s__Natribaculum longum	1	1	s__Natribaculum breve 100.0%	species	232.0	archaea
+s__Candidatus Nitrosopumilus koreensis	1	1	s__Nitrosopumilus koreensis 100.0%	species	232.0	archaea
+s__Archaeoglobus sulfaticallidus	1	1	s__Archaeoglobus_A sulfaticallidus 100.0%	species	232.0	archaea
+s__Candidatus Gugararchaeum adminiculabundum	1	1	s__Gugararchaeum adminiculabundum 100.0%	species	232.0	archaea
+s__Methanobacterium congolense	1	1	s__Methanobacterium_C congolense 100.0%	species	232.0	archaea
+s__Halobiforma nitratireducens	1	1	s__Natronobacterium nitratireducens 100.0%	species	232.0	archaea
+s__Candidatus Saliniplasma halalkaliphilum	1	1	s__Saliniplasma halalkaliphilum 100.0%	species	232.0	archaea
+s__Candidatus Hodarchaeum mangrovi	1	1	s__Hodarchaeum mangrovi 100.0%	species	232.0	archaea
+s__Halobellus ruber	1	1	s__Haloquadratum rubrum 100.0%	species	232.0	archaea
+s__Methanoculleus submarinus	1	1	s__Methanoculleus marisnigri 100.0%	species	232.0	archaea
+s__Halopiger goleimassiliensis	1	1	s__Halopiger_A goleimassiliensis 100.0%	species	232.0	archaea
+s__Candidatus Methanovirga aequatorialis	1	1	s__Methanovirga aequatorialis 100.0%	species	232.0	archaea
+s__Methanobacterium paludis	1	1	s__Methanobacterium_C paludis 100.0%	species	232.0	archaea
+s__Candidatus Nitrososphaera evergladensis	1	1	s__Nitrososphaera evergladensis 100.0%	species	232.0	archaea
+s__Methanobacterium lacus	1	1	s__Methanobacterium_B lacus 100.0%	species	232.0	archaea
+s__Candidatus Nitrososphaera maunauluensis	1	1	s__Nitrososphaera_A maunauluensis 100.0%	species	232.0	archaea
+s__Candidatus Asgardarchaeum abyssi	1	1	s__Asgardarchaeum abyssi 100.0%	species	232.0	archaea
+s__Candidatus Haladaptatiplasma halalkaliphilum	1	1	s__Haladaptatiplasma halalkaliphilum 100.0%	species	232.0	archaea
+s__Archaeoglobus veneficus	1	1	s__Archaeoglobus_C veneficus 100.0%	species	232.0	archaea
+s__Candidatus Methanoflexus mossambicus	1	1	s__Methanoflexus mossambicus 100.0%	species	232.0	archaea
+s__Candidatus Odinarchaeum yellowstonii	1	1	s__Odinarchaeum yellowstonii 100.0%	species	232.0	archaea
+s__Candidatus Sifarchaeum subterraneum	1	1	s__Sifarchaeum subterraneum 100.0%	species	232.0	archaea
+s__Thermococcus argininiproducens	1	1	s__Thermococcus_A argininiproducens 100.0%	species	232.0	archaea
+s__Candidatus Syntropharchaeum caldarium	1	1	s__Syntropharchaeum caldarium 100.0%	species	232.0	archaea
+s__Candidatus Nanohalobium constans	1	1	s__Nanohalobium constans 100.0%	species	232.0	archaea
+s__Candidatus Methanoplasma porotermitis	1	1	s__Methanoplasma porotermitis 100.0%	species	232.0	archaea
+s__Infirmifilum lucidum	1	1	s__Thermofilum lucidum 100.0%	species	232.0	archaea

@@ -1,0 +1,186 @@
+ncbi_taxon	n_genomes	n_gtdb_taxa	gtdb_taxon_list	rank	release	kingdom
+p__Pseudomonadota	326480	48	p__Pseudomonadota 99.01%, p__Patescibacteriota 0.38%, p__Bacteroidota 0.13%, p__Desulfobacterota 0.11%, p__Myxococcota_A 0.08%, p__Actinomycetota 0.04%, p__Bacillota 0.03%, p__SAR324 0.03%, p__Cyanobacteriota 0.02%, p__Verrucomicrobiota 0.02%, p__Babelota 0.02%, p__Planctomycetota 0.01%, p__Chloroflexota 0.01%, p__Bdellovibrionota_B 0.01%, p__Acidobacteriota 0.01%, p__Bdellovibrionota 0.01%, p__Myxococcota 0.01%, p__Gemmatimonadota 0.01%, p__UBA10199 0.01%, p__Vulcanimicrobiota 0.01%, p__Bdellovibrionota_C 0.01%, p__Campylobacterota 0.0%, p__Electryoneota 0.0%, p__Bacillota_I 0.0%, p__Margulisbacteria 0.0%, p__BMS3Abin14 0.0%, p__Nitrospirota 0.0%, p__Spirochaetota 0.0%, p__Oederibacteriota 0.0%, p__JAMCPX01 0.0%, p__Armatimonadota 0.0%, p__CALINM01 0.0%, p__Tectomicrobia 0.0%, p__Bdellovibrionota_G 0.0%, p__SZUA-182 0.0%, p__Aquificota 0.0%, p__Eisenbacteria 0.0%, p__Synergistota 0.0%, p__Hydrothermota 0.0%, p__Elusimicrobiota 0.0%, p__Omnitrophota 0.0%, p__Bdellovibrionota_F 0.0%, p__Fibrobacterota 0.0%, p__Deinococcota 0.0%, p__CBDUZB01 0.0%, p__Chlamydiota 0.0%, p__Fermentibacterota 0.0%, p__Lernaellota 0.0%	phylum	232.0	bacteria
+p__Bacillota	234274	32	p__Bacillota 95.49%, p__Bacillota_I 3.86%, p__Bacteroidota 0.35%, p__Actinomycetota 0.08%, p__Acidobacteriota 0.06%, p__Pseudomonadota 0.05%, p__Cyanobacteriota 0.03%, p__Verrucomicrobiota 0.02%, p__Spirochaetota 0.02%, p__Chloroflexota 0.01%, p__Patescibacteriota 0.01%, p__Aerophobota 0.0%, p__Fibrobacterota 0.0%, p__UBA6262 0.0%, p__Vulcanimicrobiota 0.0%, p__Sysuimicrobiota 0.0%, p__Desulfobacterota 0.0%, p__Elusimicrobiota 0.0%, p__CBDUZB01 0.0%, p__Armatimonadota 0.0%, p__UBA4055 0.0%, p__Myxococcota_A 0.0%, p__Planctomycetota 0.0%, p__Campylobacterota 0.0%, p__CAYTYR01 0.0%, p__DUMJ01 0.0%, p__Bdellovibrionota 0.0%, p__Gemmatimonadota 0.0%, p__Fusobacteriota 0.0%, p__Myxococcota 0.0%, p__Macinerneyibacteriota 0.0%, p__Muiribacteriota 0.0%	phylum	232.0	bacteria
+p__Bacteroidota	103214	27	p__Bacteroidota 98.47%, p__Bacillota 0.69%, p__Bacillota_I 0.29%, p__Pseudomonadota 0.2%, p__Actinomycetota 0.12%, p__Cyanobacteriota 0.04%, p__Verrucomicrobiota 0.04%, p__Zhuqueibacterota 0.03%, p__Spirochaetota 0.03%, p__Planctomycetota 0.02%, p__Desulfobacterota 0.01%, p__Patescibacteriota 0.01%, p__CLD3 0.01%, p__Fibrobacterota 0.01%, p__Bdellovibrionota 0.01%, p__Chloroflexota 0.01%, p__CAIWAD01 0.0%, p__Myxococcota_A 0.0%, p__UBA4055 0.0%, p__Gemmatimonadota 0.0%, p__Elusimicrobiota 0.0%, p__Fidelibacterota 0.0%, p__Hydrothermota 0.0%, p__Eisenbacteria 0.0%, p__UBA9089 0.0%, p__Chlamydiota 0.0%, p__Desulfobacterota_D 0.0%	phylum	232.0	bacteria
+p__Actinomycetota	80448	25	p__Actinomycetota 99.18%, p__Bacillota 0.22%, p__Bacteroidota 0.19%, p__Pseudomonadota 0.16%, p__Acidobacteriota 0.06%, p__Verrucomicrobiota 0.05%, p__Bacillota_I 0.03%, p__Chloroflexota 0.03%, p__Cyanobacteriota 0.01%, p__Fibrobacterota 0.01%, p__Desulfobacterota 0.01%, p__Planctomycetota 0.01%, p__Spirochaetota 0.01%, p__Patescibacteriota 0.0%, p__Margulisbacteria 0.0%, p__Auribacterota 0.0%, p__Armatimonadota 0.0%, p__SZUA-79 0.0%, p__Myxococcota_A 0.0%, p__Omnitrophota 0.0%, p__Zhuqueibacterota 0.0%, p__Elusimicrobiota 0.0%, p__Bdellovibrionota 0.0%, p__Gemmatimonadota 0.0%, p__Nitrospirota 0.0%	phylum	232.0	bacteria
+p__Campylobacterota	14443	12	p__Campylobacterota 99.36%, p__Campylobacterota_A 0.44%, p__Pseudomonadota 0.07%, p__Babelota 0.03%, p__Desulfobacterota 0.03%, p__Actinomycetota 0.02%, p__Acidobacteriota 0.01%, p__Bdellovibrionota 0.01%, p__Atribacterota 0.01%, p__Verrucomicrobiota 0.01%, p__Bacillota 0.01%, p__Bacteroidota 0.01%	phylum	232.0	bacteria
+p__Acidobacteriota	9907	21	p__Acidobacteriota 97.73%, p__Actinomycetota 1.05%, p__Pseudomonadota 0.24%, p__Chloroflexota 0.2%, p__Verrucomicrobiota 0.12%, p__Vulcanimicrobiota 0.1%, p__Desulfobacterota 0.1%, p__Bacteroidota 0.08%, p__Patescibacteriota 0.08%, p__Zixibacteria 0.04%, p__Eisenbacteria 0.04%, p__Planctomycetota 0.03%, p__Chlamydiota 0.03%, p__Bacillota 0.03%, p__Methylomirabilota 0.03%, p__Gemmatimonadota 0.02%, p__Armatimonadota 0.02%, p__Cyanobacteriota 0.02%, p__Joyebacterota 0.01%, p__Myxococcota_A 0.01%, p__Aquificota 0.01%	phylum	232.0	bacteria
+p__Chloroflexota	9664	20	p__Chloroflexota 98.82%, p__Bacteroidota 0.21%, p__Bacillota 0.18%, p__Planctomycetota 0.12%, p__Desulfobacterota 0.11%, p__Acidobacteriota 0.11%, p__Verrucomicrobiota 0.08%, p__Pseudomonadota 0.08%, p__Actinomycetota 0.06%, p__Patescibacteriota 0.05%, p__Vulcanimicrobiota 0.04%, p__Cyanobacteriota 0.02%, p__Spirochaetota 0.02%, p__Eisenbacteria 0.02%, p__Methylomirabilota 0.01%, p__Gemmatimonadota 0.01%, p__Myxococcota_A 0.01%, p__Synergistota 0.01%, p__Moduliflexota 0.01%, p__Nitrospirota 0.01%	phylum	232.0	bacteria
+p__Verrucomicrobiota	9136	24	p__Verrucomicrobiota 97.69%, p__Pseudomonadota 0.5%, p__Bacteroidota 0.38%, p__Chlamydiota 0.37%, p__Acidobacteriota 0.24%, p__Bacillota 0.15%, p__Patescibacteriota 0.14%, p__Actinomycetota 0.1%, p__Auribacterota 0.08%, p__Chloroflexota 0.07%, p__Cyanobacteriota 0.05%, p__Desulfobacterota 0.03%, p__Eisenbacteria 0.02%, p__Vulcanimicrobiota 0.02%, p__Fibrobacterota 0.02%, p__Methylomirabilota 0.02%, p__Planctomycetota 0.02%, p__Desulfobacterota_D 0.01%, p__Bacillota_I 0.01%, p__Myxococcota_A 0.01%, p__Gemmatimonadota 0.01%, p__Omnitrophota 0.01%, p__Zixibacteria 0.01%, p__Spirochaetota 0.01%	phylum	232.0	bacteria
+p__Planctomycetota	7536	15	p__Planctomycetota 95.94%, p__Omnitrophota 3.21%, p__Pseudomonadota 0.2%, p__4484-113 0.2%, p__Bacteroidota 0.13%, p__Actinomycetota 0.11%, p__JAJVIF01 0.07%, p__Verrucomicrobiota 0.03%, p__Patescibacteriota 0.03%, p__Bacillota 0.03%, p__Methylomirabilota 0.01%, p__Gemmatimonadota 0.01%, p__Chloroflexota 0.01%, p__Latescibacterota 0.01%, p__Fibrobacterota 0.01%	phylum	232.0	bacteria
+p__Cyanobacteriota	6389	9	p__Cyanobacteriota 99.05%, p__Pseudomonadota 0.39%, p__Chloroflexota 0.17%, p__Bacteroidota 0.17%, p__Planctomycetota 0.11%, p__Actinomycetota 0.05%, p__Acidobacteriota 0.03%, p__Verrucomicrobiota 0.02%, p__Armatimonadota 0.02%	phylum	232.0	bacteria
+p__Thermodesulfobacteriota	6476	19	p__Desulfobacterota 96.39%, p__Desulfobacterota_D 2.5%, p__Bacillota 0.48%, p__Bacteroidota 0.14%, p__Pseudomonadota 0.12%, p__SDB-A 0.05%, p__Myxococcota_A 0.05%, p__DASVDK01 0.03%, p__Spirochaetota 0.03%, p__Bacillota_I 0.03%, p__Bdellovibrionota_C 0.03%, p__Acidobacteriota 0.03%, p__Actinomycetota 0.03%, p__Planctomycetota 0.02%, p__Thermosulfidibacterota 0.02%, p__J088 0.02%, p__Verrucomicrobiota 0.02%, p__Nitrospinota 0.02%, p__JAUYMQ01 0.02%	phylum	232.0	bacteria
+p__Spirochaetota	6310	14	p__Spirochaetota 97.02%, p__Bacillota 0.76%, p__Bacteroidota 0.54%, p__Myxococcota_A 0.46%, p__Cyanobacteriota 0.27%, p__Desulfobacterota_D 0.24%, p__UBP6 0.16%, p__Bacillota_I 0.16%, p__Oederibacteriota 0.14%, p__Actinomycetota 0.11%, p__Pseudomonadota 0.06%, p__Patescibacteriota 0.05%, p__Verrucomicrobiota 0.02%, p__Desulfobacterota 0.02%	phylum	232.0	bacteria
+p__Candidatus Saccharimonadota	4706	10	p__Patescibacteriota 99.53%, p__Vulcanimicrobiota 0.11%, p__Chloroflexota 0.11%, p__Acidobacteriota 0.08%, p__Bacteroidota 0.04%, p__Eisenbacteria 0.04%, p__Actinomycetota 0.02%, p__Babelota 0.02%, p__Verrucomicrobiota 0.02%, p__Pseudomonadota 0.02%	phylum	232.0	bacteria
+p__Mycoplasmatota	4704	6	p__Bacillota_I 99.28%, p__Bacillota 0.32%, p__Bacteroidota 0.21%, p__Actinomycetota 0.09%, p__Spirochaetota 0.09%, p__Pseudomonadota 0.02%	phylum	232.0	bacteria
+p__Gemmatimonadota	3182	17	p__Gemmatimonadota 95.76%, p__Latescibacterota 2.11%, p__JAAXHH01 0.72%, p__ARS69 0.28%, p__Pseudomonadota 0.22%, p__Blakebacterota 0.19%, p__GCA-2686955 0.16%, p__Orphanbacterota 0.13%, p__Actinomycetota 0.09%, p__4572-55 0.06%, p__Krumholzibacteriota 0.06%, p__SM23-81 0.06%, p__Bacteroidota 0.03%, p__Desulfobacterota 0.03%, p__Verrucomicrobiota 0.03%, p__Acidobacteriota 0.03%, p__JBHIER01 0.03%	phylum	232.0	bacteria
+p__Nitrospirota	2035	16	p__Nitrospirota 95.48%, p__Hydrogenedentota 1.47%, p__CG2-30-53-67 0.98%, p__Nitrospinota 0.39%, p__Pseudomonadota 0.34%, p__Nitrospinota_A 0.25%, p__UBA10199 0.2%, p__Patescibacteriota 0.2%, p__NPL-UPA2 0.15%, p__UBA2233 0.15%, p__UBA9089 0.1%, p__JACPQY01 0.1%, p__Acidobacteriota 0.05%, p__Desulfobacterota 0.05%, p__Actinomycetota 0.05%, p__Verrucomicrobiota 0.05%	phylum	232.0	bacteria
+p__Myxococcota	3913	41	p__Myxococcota_A 47.43%, p__Desulfobacterota 27.47%, p__Myxococcota 16.79%, p__SAR324 1.89%, p__UBA10199 1.07%, p__Bacillota 1.05%, p__Bdellovibrionota 0.74%, p__Bdellovibrionota_C 0.54%, p__SZUA-79 0.36%, p__Desulfobacterota_D 0.31%, p__Myxococcota_C 0.28%, p__Pseudomonadota 0.28%, p__Bdellovibrionota_B 0.26%, p__Lernaellota 0.18%, p__Acidobacteriota 0.18%, p__Actinomycetota 0.15%, p__JAMCPX01 0.15%, p__CG2-30-53-67 0.1%, p__Chloroflexota 0.08%, p__Campylobacterota_A 0.08%, p__Omnitrophota 0.05%, p__Armatimonadota 0.05%, p__Planctomycetota 0.05%, p__Bdellovibrionota_G 0.03%, p__JAUYMQ01 0.03%, p__Cyanobacteriota 0.03%, p__JADJOY01 0.03%, p__UBP6 0.03%, p__Bdellovibrionota_F 0.03%, p__Gemmatimonadota 0.03%, p__CAZTWC01 0.03%, p__JACQOV01 0.03%, p__Calditrichota 0.03%, p__CG03 0.03%, p__JAGRBM01 0.03%, p__Verrucomicrobiota 0.03%, p__DRYD01 0.03%, p__BMS3Abin14 0.03%, p__CALINM01 0.03%, p__JAEEML01 0.03%, p__Bacteroidota 0.03%	phylum	232.0	bacteria
+p__Fusobacteriota	1407	4	p__Fusobacteriota 98.08%, p__Cyanobacteriota 1.14%, p__Bacillota 0.71%, p__Bacteroidota 0.07%	phylum	232.0	bacteria
+p__Ignavibacteriota	1266	9	p__Bacteroidota 92.65%, p__Zixibacteria 6.48%, p__Pseudomonadota 0.32%, p__Bacillota 0.16%, p__Joyebacterota 0.08%, p__Bacillota_I 0.08%, p__Desulfobacterota_D 0.08%, p__Elusimicrobiota 0.08%, p__Desulfobacterota 0.08%	phylum	232.0	bacteria
+p__Chlamydiota	1132	6	p__Chlamydiota 98.94%, p__Auribacterota 0.71%, p__Acidobacteriota 0.09%, p__Actinomycetota 0.09%, p__Planctomycetota 0.09%, p__Patescibacteriota 0.09%	phylum	232.0	bacteria
+p__Candidatus Omnitrophota	1147	13	p__Omnitrophota 93.9%, p__Ratteibacteria 2.7%, p__Hinthialibacterota 1.74%, p__CAIJMQ01 0.61%, p__CG03 0.17%, p__NPL-UPA2 0.17%, p__Verrucomicrobiota 0.17%, p__Bacteroidota 0.09%, p__Acidobacteriota 0.09%, p__Actinomycetota 0.09%, p__Margulisbacteria 0.09%, p__Eisenbacteria 0.09%, p__Chloroflexota 0.09%	phylum	232.0	bacteria
+p__Bdellovibrionota	1624	13	p__Bdellovibrionota 65.95%, p__Pseudomonadota 13.12%, p__Bdellovibrionota_B 6.65%, p__Patescibacteriota 6.1%, p__Bdellovibrionota_C 5.17%, p__Bdellovibrionota_G 0.92%, p__Desulfobacterota 0.8%, p__Myxococcota 0.68%, p__Bacteroidota 0.25%, p__Myxococcota_A 0.12%, p__UBA10199 0.12%, p__JAGRBM01 0.06%, p__Bdellovibrionota_F 0.06%	phylum	232.0	bacteria
+p__Minisyncoccota	1018	10	p__Patescibacteriota 97.35%, p__Verrucomicrobiota 1.47%, p__Pseudomonadota 0.29%, p__Actinomycetota 0.2%, p__Bacteroidota 0.2%, p__JAJVIF01 0.1%, p__Omnitrophota 0.1%, p__Desulfobacterota 0.1%, p__Campylobacterota 0.1%, p__Planctomycetota 0.1%	phylum	232.0	bacteria
+p__Candidatus Melainabacteria	983	6	p__Cyanobacteriota 97.97%, p__Bacillota 1.02%, p__Actinomycetota 0.71%, p__Bacillota_I 0.1%, p__Bacteroidota 0.1%, p__Vulcanimicrobiota 0.1%	phylum	232.0	bacteria
+p__Elusimicrobiota	983	9	p__Elusimicrobiota 96.13%, p__CG03 2.14%, p__RUG730 0.51%, p__CAYTYR01 0.51%, p__Bacillota 0.2%, p__Bacillota_I 0.2%, p__Bacteroidota 0.1%, p__Omnitrophota 0.1%, p__Ratteibacteria 0.1%	phylum	232.0	bacteria
+p__Fidelibacterota	913	4	p__Fidelibacterota 96.5%, p__Pseudomonadota 3.18%, p__Bipolaricaulota 0.22%, p__Verrucomicrobiota 0.11%	phylum	232.0	bacteria
+p__Armatimonadota	883	8	p__Armatimonadota 94.34%, p__Sysuimicrobiota 4.42%, p__Vulcanimicrobiota 0.57%, p__Cloacimonadota 0.23%, p__Bacteroidota 0.11%, p__Bacillota 0.11%, p__Pseudomonadota 0.11%, p__Actinomycetota 0.11%	phylum	232.0	bacteria
+p__Synergistota	756	4	p__Synergistota 99.47%, p__Bacteroidota 0.26%, p__Vulcanimicrobiota 0.13%, p__Bacillota 0.13%	phylum	232.0	bacteria
+p__Lentisphaerota	763	5	p__Verrucomicrobiota 96.85%, p__Chlamydiota 1.83%, p__Fidelibacterota 0.92%, p__Bacillota 0.26%, p__Pseudomonadota 0.13%	phylum	232.0	bacteria
+p__Deinococcota	704	2	p__Deinococcota 99.86%, p__Bacillota 0.14%	phylum	232.0	bacteria
+p__Chlorobiota	693	4	p__Bacteroidota 99.57%, p__Pseudomonadota 0.14%, p__Armatimonadota 0.14%, p__Zhuqueibacterota 0.14%	phylum	232.0	bacteria
+p__Candidatus Peregrinibacteriota	639	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Deferribacterota	651	4	p__Chrysiogenota 98.16%, p__Zhuqueibacterota 1.38%, p__Nitrospirota 0.31%, p__Thermosulfidibacterota 0.15%	phylum	232.0	bacteria
+p__Thermotogota	660	4	p__Thermotogota 90.45%, p__Bipolaricaulota 9.09%, p__Hydrothermota 0.3%, p__DRYD01 0.15%	phylum	232.0	bacteria
+p__Candidatus Cloacimonadota	584	7	p__Cloacimonadota 97.43%, p__Hydrothermota 1.2%, p__Muiribacteriota 0.68%, p__CAIWAD01 0.17%, p__UBA4055 0.17%, p__4572-55 0.17%, p__Desulfobacterota 0.17%	phylum	232.0	bacteria
+p__Vulcanimicrobiota	550	9	p__Vulcanimicrobiota 95.45%, p__Acidobacteriota 2.55%, p__Pseudomonadota 0.73%, p__Verrucomicrobiota 0.36%, p__Chloroflexota 0.18%, p__Patescibacteriota 0.18%, p__Actinomycetota 0.18%, p__Cyanobacteriota 0.18%, p__Methylomirabilota 0.18%	phylum	232.0	bacteria
+p__Fibrobacterota	556	7	p__Fibrobacterota 89.57%, p__Krumholzibacteriota 5.22%, p__Bacteroidota 2.7%, p__Bacillota 1.44%, p__Bacillota_I 0.54%, p__Actinomycetota 0.36%, p__Pseudomonadota 0.18%	phylum	232.0	bacteria
+p__Kiritimatiellota	494	3	p__Verrucomicrobiota 99.6%, p__Desulfobacterota 0.2%, p__Patescibacteriota 0.2%	phylum	232.0	bacteria
+p__Balneolota	459	1	p__Bacteroidota 100.0%	phylum	232.0	bacteria
+p__Rhodothermota	459	4	p__Bacteroidota 96.95%, p__Actinomycetota 2.61%, p__Pseudomonadota 0.22%, p__Hydrogenedentota 0.22%	phylum	232.0	bacteria
+p__Candidatus Dormiibacterota	434	7	p__Chloroflexota 94.7%, p__Acidobacteriota 3.0%, p__Patescibacteriota 0.92%, p__Vulcanimicrobiota 0.69%, p__Verrucomicrobiota 0.23%, p__Methylomirabilota 0.23%, p__Eisenbacteria 0.23%	phylum	232.0	bacteria
+p__Aquificota	381	3	p__Aquificota 97.11%, p__Thermosulfidibacterota 2.62%, p__Pseudomonadota 0.26%	phylum	232.0	bacteria
+p__Candidatus Nomuraibacteriota	355	2	p__Patescibacteriota 99.72%, p__Nitrospirota 0.28%	phylum	232.0	bacteria
+p__candidate division WOR-3	348	3	p__Hydrothermota 98.85%, p__SDB-A 0.86%, p__Chloroflexota 0.29%	phylum	232.0	bacteria
+p__Candidatus Binatota	369	9	p__Desulfobacterota 91.87%, p__Acidobacteriota 2.44%, p__Chloroflexota 1.36%, p__Vulcanimicrobiota 1.08%, p__Methylomirabilota 0.81%, p__Pseudomonadota 0.81%, p__Patescibacteriota 0.81%, p__Eisenbacteria 0.54%, p__Verrucomicrobiota 0.27%	phylum	232.0	bacteria
+p__Candidatus Aminicenantota	337	2	p__Acidobacteriota 99.7%, p__Desulfobacterota 0.3%	phylum	232.0	bacteria
+p__Candidatus Altimarinota	288	3	p__Patescibacteriota 99.31%, p__Cyanobacteriota 0.35%, p__Chloroflexota 0.35%	phylum	232.0	bacteria
+p__Candidatus Moraniibacteriota	277	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Poribacteria	248	3	p__Poribacteria 99.19%, p__Abyssobacteria 0.4%, p__Desulfobacterota 0.4%	phylum	232.0	bacteria
+p__Candidatus Uhriibacteriota	221	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Nitrospinota	316	9	p__Nitrospinota 69.94%, p__UBA8248 13.61%, p__Nitrospinota_A 10.76%, p__JADFOP01 1.58%, p__Nitrospirota 1.58%, p__2-12-FULL-45-22 0.63%, p__Desulfobacterota 0.63%, p__Tectomicrobia 0.63%, p__JAUXIQ01 0.63%	phylum	232.0	bacteria
+p__Candidatus Latescibacterota	254	7	p__Latescibacterota 82.68%, p__Krumholzibacteriota 10.63%, p__JAAXHH01 4.72%, p__Eisenbacteria 0.79%, p__Hydrothermota 0.39%, p__Blakebacterota 0.39%, p__Bacteroidota 0.39%	phylum	232.0	bacteria
+p__Candidatus Zixiibacteriota	225	10	p__Zixibacteria 92.89%, p__UBP14 1.33%, p__RBG-13-66-14 1.33%, p__SM23-81 1.33%, p__Chloroflexota 0.89%, p__Desulfobacterota 0.44%, p__JAAXHH01 0.44%, p__Edwardsbacteria 0.44%, p__Electryoneota 0.44%, p__Blakebacterota 0.44%	phylum	232.0	bacteria
+p__Candidatus Bipolaricaulota	208	3	p__Bipolaricaulota 99.04%, p__Vulcanimicrobiota 0.48%, p__Patescibacteriota 0.48%	phylum	232.0	bacteria
+p__Candidatus Methylomirabilota	212	11	p__Methylomirabilota 89.15%, p__Acidobacteriota 2.36%, p__Patescibacteriota 2.36%, p__Verrucomicrobiota 1.89%, p__Desulfobacterota 0.94%, p__Chloroflexota 0.94%, p__DYJV01 0.47%, p__Eisenbacteria 0.47%, p__Muiribacteriota 0.47%, p__Pseudomonadota 0.47%, p__Oederibacteriota 0.47%	phylum	232.0	bacteria
+p__Candidatus Parcubacteria	187	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Thermomicrobiota	185	1	p__Chloroflexota 100.0%	phylum	232.0	bacteria
+p__Candidatus Hydrogenedentota	195	8	p__Hydrogenedentota 93.33%, p__UBA8481 2.05%, p__Desulfobacterota_D 1.54%, p__Abyssobacteria 1.03%, p__Spirochaetota 0.51%, p__Myxococcota 0.51%, p__JBFMHD01 0.51%, p__Sumerlaeota 0.51%	phylum	232.0	bacteria
+p__Caldisericota	181	5	p__Caldisericota 97.79%, p__Calditrichota 0.55%, p__CAIJMQ01 0.55%, p__CG03 0.55%, p__Bipolaricaulota 0.55%	phylum	232.0	bacteria
+p__Candidatus Kapaibacteriota	178	4	p__Bacteroidota 97.19%, p__Patescibacteriota 1.69%, p__Verrucomicrobiota 0.56%, p__Pseudomonadota 0.56%	phylum	232.0	bacteria
+p__Candidatus Magasanikiibacteriota	168	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Eiseniibacteriota	204	12	p__Eisenbacteria 79.9%, p__Joyebacterota 6.86%, p__Orphanbacterota 2.94%, p__Arandabacterota 2.45%, p__Chloroflexota 2.45%, p__Acidobacteriota 1.96%, p__Desulfobacterota 0.98%, p__ARS69 0.49%, p__Pseudomonadota 0.49%, p__Omnitrophota 0.49%, p__Patescibacteriota 0.49%, p__JAFGKV01 0.49%	phylum	232.0	bacteria
+p__Candidatus Kaiseribacteriota	161	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Woeseibacteriota	152	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Levyibacteriota	148	2	p__Patescibacteriota 99.32%, p__Pseudomonadota 0.68%	phylum	232.0	bacteria
+p__Atribacterota	151	5	p__Atribacterota 94.7%, p__Bacillota 2.65%, p__UBA9089 1.32%, p__Bipolaricaulota 0.66%, p__AUK180 0.66%	phylum	232.0	bacteria
+p__Candidatus Falkowiibacteriota	142	2	p__Patescibacteriota 99.3%, p__Bacteroidota 0.7%	phylum	232.0	bacteria
+p__Candidatus Rokuibacteriota	137	3	p__Methylomirabilota 96.35%, p__JAUVQV01 2.19%, p__Bacteroidota 1.46%	phylum	232.0	bacteria
+p__Candidatus Roizmaniibacteriota	129	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__candidate division WWE3	117	2	p__Patescibacteriota 99.15%, p__Bdellovibrionota 0.85%	phylum	232.0	bacteria
+p__Candidatus Krumholzibacteriota	111	3	p__Krumholzibacteriota 98.2%, p__Hydrothermota 0.9%, p__Pseudomonadota 0.9%	phylum	232.0	bacteria
+p__Candidatus Sysuimicrobiota	105	1	p__Sysuimicrobiota 100.0%	phylum	232.0	bacteria
+p__Candidatus Sumerlaeota	114	5	p__Sumerlaeota 90.35%, p__Bacillota 4.39%, p__UBP6 3.51%, p__CG03 0.88%, p__CAYMEV01 0.88%	phylum	232.0	bacteria
+p__Candidatus Margulisiibacteriota	103	3	p__Margulisbacteria 98.06%, p__Omnitrophota 0.97%, p__Desulfobacterota 0.97%	phylum	232.0	bacteria
+p__Calditrichota	149	12	p__Calditrichota 66.44%, p__Zhuqueibacterota 11.41%, p__Electryoneota 11.41%, p__Caldisericota 4.7%, p__Zixibacteria 1.34%, p__Bacillota 0.67%, p__Spirochaetota 0.67%, p__CAIWAD01 0.67%, p__CLD3 0.67%, p__Bacteroidota 0.67%, p__Acidobacteriota 0.67%, p__Chloroflexota 0.67%	phylum	232.0	bacteria
+p__Candidatus Shapironibacteriota	96	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Tayloriibacteriota	95	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Nealsoniibacteriota	87	2	p__Patescibacteriota 98.85%, p__Planctomycetota 1.15%	phylum	232.0	bacteria
+p__Candidatus Fermentibacterota	83	2	p__Fermentibacterota 97.59%, p__JAFGKV01 2.41%	phylum	232.0	bacteria
+p__Candidatus Doudnaibacteriota	79	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Yanofskyibacteriota	78	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Kryptoniota	77	1	p__Bacteroidota 100.0%	phylum	232.0	bacteria
+p__Candidatus Daviesiibacteriota	75	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Gottesmaniibacteriota	74	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Staskawicziibacteriota	73	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Berkelbacteria	71	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Wolfeibacteriota	68	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Joergenseniibacteriota	67	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Zambryskiibacteriota	63	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Absconditibacteriota	56	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Giovannoniibacteriota	56	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Collieribacteriota	55	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Curtissiibacteriota	52	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Portnoyibacteriota	50	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Adleribacteriota	50	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Firestoneibacteriota	49	1	p__Oederibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Azamiibacteriota	46	2	p__Patescibacteriota 97.83%, p__Pseudomonadota 2.17%	phylum	232.0	bacteria
+p__Candidatus Kerfeldiibacteriota	44	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Microgenomatota	41	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Rifleibacteriota	36	2	p__Muiribacteriota 97.22%, p__Vulcanimicrobiota 2.78%	phylum	232.0	bacteria
+p__Candidatus Komeiliibacteriota	33	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Yonathiibacteriota	32	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Abditibacteriota	32	1	p__Armatimonadota 100.0%	phylum	232.0	bacteria
+p__Candidatus Campbelliibacteriota	31	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Dictyoglomota	33	3	p__Dictyoglomota 93.94%, p__Coprothermobacterota 3.03%, p__DUMJ01 3.03%	phylum	232.0	bacteria
+p__candidate division FCPU426	31	1	p__Oederibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Fervidibacterota	30	1	p__Armatimonadota 100.0%	phylum	232.0	bacteria
+p__Candidatus Beckwithiibacteriota	30	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Colwelliibacteriota	29	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Deferrimicrobiota	37	7	p__Desulfobacterota 78.38%, p__Chloroflexota 5.41%, p__Acidobacteriota 5.41%, p__Bacillota 2.7%, p__Methylomirabilota 2.7%, p__Zixibacteria 2.7%, p__Caldisericota 2.7%	phylum	232.0	bacteria
+p__Candidatus Sungiibacteriota	28	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Buchananiibacteriota	28	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Amesiibacteriota	27	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Hydrothermota	26	1	p__Hydrothermota 100.0%	phylum	232.0	bacteria
+p__Candidatus Aerophobota	28	2	p__Aerophobota 92.86%, p__Chlamydiota 7.14%	phylum	232.0	bacteria
+p__Candidatus Wildermuthiibacteriota	26	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Vogeliibacteriota	25	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Harrisoniibacteriota	24	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Auribacterota	24	1	p__Auribacterota 100.0%	phylum	232.0	bacteria
+p__Candidatus Jacksoniibacteriota	23	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Coprothermobacterota	28	2	p__Coprothermobacterota 78.57%, p__Caldisericota 21.43%	phylum	232.0	bacteria
+p__Candidatus Liptoniibacteriota	22	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Anderseniibacteriota	22	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Stahliibacteriota	21	1	p__Hydrothermota 100.0%	phylum	232.0	bacteria
+p__Candidatus Edwardsiibacteriota	20	1	p__Edwardsbacteria 100.0%	phylum	232.0	bacteria
+p__Candidatus Delongiibacteriota	26	4	p__UBA4055 73.08%, p__CAIWAD01 19.23%, p__JAGOEH01 3.85%, p__Bacteroidota 3.85%	phylum	232.0	bacteria
+p__Candidatus Kueneniibacteriota	19	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Thermoplasmatota	52	10	p__Bacteroidota(d__Bacteria) 34.62%, p__Bacillota(d__Bacteria) 30.77%, p__Pseudomonadota(d__Bacteria) 7.69%, p__Actinomycetota(d__Bacteria) 5.77%, p__Bacillota_I(d__Bacteria) 5.77%, p__Elusimicrobiota(d__Bacteria) 3.85%, p__Fibrobacterota(d__Bacteria) 3.85%, p__Desulfobacterota(d__Bacteria) 3.85%, p__Verrucomicrobiota(d__Bacteria) 1.92%, p__Cyanobacteriota(d__Bacteria) 1.92%	phylum	232.0	bacteria
+p__Nitrososphaerota	55	10	p__Pseudomonadota(d__Bacteria) 29.09%, p__Planctomycetota(d__Bacteria) 16.36%, p__Bacteroidota(d__Bacteria) 12.73%, p__Actinomycetota(d__Bacteria) 12.73%, p__Bacillota_I(d__Bacteria) 10.91%, p__Chloroflexota(d__Bacteria) 5.45%, p__Verrucomicrobiota(d__Bacteria) 3.64%, p__Desulfobacterota(d__Bacteria) 3.64%, p__Methylomirabilota(d__Bacteria) 3.64%, p__Bacillota(d__Bacteria) 1.82%	phylum	232.0	bacteria
+p__Candidatus Ratteibacteria	17	3	p__Ratteibacteria 88.24%, p__CAZDME01 5.88%, p__CAIJMQ01 5.88%	phylum	232.0	bacteria
+p__Candidatus Ryaniibacteriota	15	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Lloydiibacteriota	15	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Cryosericota	16	2	p__Caldisericota 93.75%, p__Acidobacteriota 6.25%	phylum	232.0	bacteria
+p__Candidatus Tectimicrobiota	20	4	p__Tectomicrobia 70.0%, p__UBA8248 20.0%, p__JACPUC01 5.0%, p__JACPSX01 5.0%	phylum	232.0	bacteria
+p__Candidatus Goldiibacteriota	13	1	p__Oederibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Terryibacteriota	12	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Vebleniibacteriota	12	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Macinerneyibacteriota	13	3	p__Macinerneyibacteriota 84.62%, p__AUK180 7.69%, p__Muiribacteriota 7.69%	phylum	232.0	bacteria
+p__Candidatus Niyogiibacteriota	11	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Brenneribacteriota	11	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Coatesiibacteriota	15	4	p__RBG-13-66-14 66.67%, p__Oederibacteriota 13.33%, p__B130-G9 13.33%, p__JAFGND01 6.67%	phylum	232.0	bacteria
+p__Candidatus Walliibacteriota	10	1	p__Muiribacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Fraseribacteriota	10	1	p__Bipolaricaulota 100.0%	phylum	232.0	bacteria
+p__Candidatus Gribaldobacteria	10	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Methanobacteriota	38	14	p__Bacillota(d__Bacteria) 23.68%, p__Pseudomonadota(d__Bacteria) 15.79%, p__Bacteroidota(d__Bacteria) 15.79%, p__Chloroflexota(d__Bacteria) 10.53%, p__Desulfobacterota(d__Bacteria) 7.89%, p__Actinomycetota(d__Bacteria) 5.26%, p__Cyanobacteriota(d__Bacteria) 2.63%, p__Hydrothermota(d__Bacteria) 2.63%, p__Bacillota_I(d__Bacteria) 2.63%, p__Myxococcota(d__Bacteria) 2.63%, p__Omnitrophota(d__Bacteria) 2.63%, p__Patescibacteriota(d__Bacteria) 2.63%, p__Armatimonadota(d__Bacteria) 2.63%, p__Joyebacterota(d__Bacteria) 2.63%	phylum	232.0	bacteria
+p__Candidatus Woykeibacteriota	9	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Schekmaniibacteriota	10	3	p__Schekmanbacteria 80.0%, p__CSSED10-310 10.0%, p__SZUA-182 10.0%	phylum	232.0	bacteria
+p__Thermodesulfobiota	9	2	p__Thermodesulfobiota 88.89%, p__Caldisericota 11.11%	phylum	232.0	bacteria
+p__candidate division CPR2	8	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Caldatribacteriota	9	2	p__Atribacterota 88.89%, p__Bdellovibrionota 11.11%	phylum	232.0	bacteria
+p__Candidatus Desantisiibacteriota	15	3	p__Desantisbacteria 46.67%, p__UBA9089 46.67%, p__JACRDZ01 6.67%	phylum	232.0	bacteria
+p__Candidatus Muiribacteriota	7	1	p__Muiribacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Tagaibacteriota	7	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Blackburniibacteriota	7	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Glassiibacteriota	7	1	p__Gemmatimonadota 100.0%	phylum	232.0	bacteria
+p__Candidatus Raymondiibacteriota	7	1	p__Fibrobacterota 100.0%	phylum	232.0	bacteria
+p__candidate division CPR3	7	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Moduliflexota	6	1	p__Moduliflexota 100.0%	phylum	232.0	bacteria
+p__Candidatus Spechtiibacteriota	6	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Calescibacteriota	14	4	p__DRYD01 42.86%, p__Calescibacteriota 42.86%, p__CAIJMQ01 7.14%, p__Atribacterota 7.14%	phylum	232.0	bacteria
+p__Nanobdellota	6	1	p__Patescibacteriota(d__Bacteria) 100.0%	phylum	232.0	bacteria
+p__Candidatus Chisholmiibacteriota	5	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__candidate division CSSED10-310	5	1	p__CSSED10-310 100.0%	phylum	232.0	bacteria
+p__Candidatus Elulimicrobiota	6	2	p__Patescibacteriota 83.33%, p__Omnitrophota 16.67%	phylum	232.0	bacteria
+p__Candidatus Lithacetigenota	4	1	p__Coprothermobacterota 100.0%	phylum	232.0	bacteria
+p__Candidatus Bathyarchaeota	8	5	p__Patescibacteriota(d__Bacteria) 50.0%, p__Bacillota(d__Bacteria) 12.5%, p__Pseudomonadota(d__Bacteria) 12.5%, p__Hydrogenedentota(d__Bacteria) 12.5%, p__Chloroflexota(d__Bacteria) 12.5%	phylum	232.0	bacteria
+p__Candidatus Handelsmaniibacteriota	4	1	p__Latescibacterota 100.0%	phylum	232.0	bacteria
+p__Chrysiogenota	10	4	p__Chrysiogenota 40.0%, p__Acidobacteriota 40.0%, p__JAGRBM01 10.0%, p__CG2-30-53-67 10.0%	phylum	232.0	bacteria
+p__Candidatus Blackallbacteria	4	1	p__Cyanobacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Electryoneota	4	1	p__Electryoneota 100.0%	phylum	232.0	bacteria
+p__Candidatus Caldipriscota	4	1	p__Hydrothermota 100.0%	phylum	232.0	bacteria
+p__Candidatus Hinthialibacterota	3	1	p__Hinthialibacterota 100.0%	phylum	232.0	bacteria
+p__Candidatus Effluviviacota	3	1	p__Joyebacterota 100.0%	phylum	232.0	bacteria
+p__Candidatus Tharpellota	3	1	p__Desulfobacterota 100.0%	phylum	232.0	bacteria
+p__Candidatus Micrarchaeota	3	1	p__Chloroflexota(d__Bacteria) 100.0%	phylum	232.0	bacteria
+p__Candidatus Lindowiibacteriota	3	1	p__Lindowbacteria 100.0%	phylum	232.0	bacteria
+p__Candidatus Abawacaibacteriota	2	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Lernaellota	2	1	p__Lernaellota 100.0%	phylum	232.0	bacteria
+p__candidate division LCP-89	2	1	p__Electryoneota 100.0%	phylum	232.0	bacteria
+p__Candidatus Wirthbacteria	2	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Promethearchaeota	2	2	p__Bacteroidota(d__Bacteria) 50.0%, p__Desulfobacterota(d__Bacteria) 50.0%	phylum	232.0	bacteria
+p__Candidatus Cerribacteria	1	1	p__Patescibacteriota 100.0%	phylum	232.0	bacteria
+p__Candidatus Altarchaeota	1	1	p__Acidobacteriota(d__Bacteria) 100.0%	phylum	232.0	bacteria
+p__Candidatus Woesearchaeota	1	1	p__Planctomycetota(d__Bacteria) 100.0%	phylum	232.0	bacteria
+p__Candidatus Fischeribacteriota	1	1	p__Acidobacteriota 100.0%	phylum	232.0	bacteria

@@ -1,0 +1,598 @@
+gtdb_taxon	n_genomes	n_ncbi_taxa	ncbi_taxon_list	rank	release	kingdom
+c__Gammaproteobacteria	272967	53	c__Gammaproteobacteria 85.97%, c__Betaproteobacteria 12.58%, c__(p__) 1.13%, c__Acidithiobacillia 0.1%, c__Alphaproteobacteria 0.05%, c__Hydrogenophilia 0.03%, c__Actinomycetes(p__Actinomycetota) 0.02%, c__Flavobacteriia(p__Bacteroidota) 0.02%, c__Bacteroidia(p__Bacteroidota) 0.01%, c__Clostridia(p__Bacillota) 0.01%, c__Chitinophagia(p__Bacteroidota) 0.01%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.01%, c__Bacilli(p__Bacillota) 0.01%, c__Cyanophyceae(p__Cyanobacteriota) 0.01%, c__Candidatus Muproteobacteria 0.0%, c__Epsilonproteobacteria(p__Campylobacterota) 0.0%, c__Sphingobacteriia(p__Bacteroidota) 0.0%, c__Acidimicrobiia(p__Actinomycetota) 0.0%, c__Erysipelotrichia(p__Bacillota) 0.0%, c__Planctomycetia(p__Planctomycetota) 0.0%, c__Nitrospiria(p__Nitrospirota) 0.0%, c__Opitutia(p__Verrucomicrobiota) 0.0%, c__Saprospiria(p__Bacteroidota) 0.0%, c__Cytophagia(p__Bacteroidota) 0.0%, c__Spirochaetia(p__Spirochaetota) 0.0%, c__Terriglobia(p__Acidobacteriota) 0.0%, c__Negativicutes(p__Bacillota) 0.0%, c__Thermoflexia(p__Chloroflexota) 0.0%, c__Gemmatimonadia(p__Gemmatimonadota) 0.0%, c__Candidatus Brocadiia(p__Planctomycetota) 0.0%, c__Desulfovibrionia(p__Thermodesulfobacteriota) 0.0%, c__Desulfobulbia(p__Thermodesulfobacteriota) 0.0%, c__Myxococcia(p__Myxococcota) 0.0%, c__Desulfobacteria(p__Thermodesulfobacteriota) 0.0%, c__Candidatus Polarisedimenticolia(p__Acidobacteriota) 0.0%, c__Armatimonadia(p__Armatimonadota) 0.0%, c__Dehalococcoidia(p__Chloroflexota) 0.0%, c__Fibrobacteria(p__Fibrobacterota) 0.0%, c__Mollicutes(p__Mycoplasmatota) 0.0%, c__Rhodothermia(p__Rhodothermota) 0.0%, c__Candidatus Krumholzibacteriia(p__Candidatus Krumholzibacteriota) 0.0%, c__Minisyncoccia(p__Minisyncoccota) 0.0%, c__Thermodesulfovibrionia(p__Nitrospirota) 0.0%, c__Candidatus Binatia(p__Candidatus Binatota) 0.0%, c__Candidatus Kapaibacteriia(p__Candidatus Kapaibacteriota) 0.0%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 0.0%, c__Aquificia(p__Aquificota) 0.0%, c__Methylacidiphilae(p__Verrucomicrobiota) 0.0%, c__Phycisphaerae(p__Planctomycetota) 0.0%, c__Bdellovibrionia(p__Bdellovibrionota) 0.0%, c__Lentisphaeria(p__Lentisphaerota) 0.0%, c__Candidatus Methylomirabilia(p__Candidatus Methylomirabilota) 0.0%, c__Ignavibacteria(p__Ignavibacteriota) 0.0%	class	232.0	bacteria
+c__Bacilli	112545	16	c__Bacilli 99.7%, c__(p__) 0.23%, c__Actinomycetes(p__Actinomycetota) 0.02%, c__Clostridia 0.02%, c__Gammaproteobacteria(p__Pseudomonadota) 0.01%, c__Flavobacteriia(p__Bacteroidota) 0.0%, c__Alphaproteobacteria(p__Pseudomonadota) 0.0%, c__Bacteroidia(p__Bacteroidota) 0.0%, c__Negativicutes 0.0%, c__Desulfuribacillia 0.0%, c__Betaproteobacteria(p__Pseudomonadota) 0.0%, c__Erysipelotrichia 0.0%, c__Deinococci(p__Deinococcota) 0.0%, c__Tissierellia 0.0%, c__Chitinophagia(p__Bacteroidota) 0.0%, c__Spartobacteria(p__Verrucomicrobiota) 0.0%	class	232.0	bacteria
+c__Clostridia	107113	35	c__Clostridia 92.84%, c__(p__) 4.99%, c__Tissierellia 1.04%, c__Bacteroidia(p__Bacteroidota) 0.6%, c__Negativicutes 0.1%, c__Coriobacteriia(p__Actinomycetota) 0.09%, c__Erysipelotrichia 0.06%, c__Alphaproteobacteria(p__Pseudomonadota) 0.04%, c__Myxococcia(p__Myxococcota) 0.04%, c__Spirochaetia(p__Spirochaetota) 0.03%, c__Actinomycetes(p__Actinomycetota) 0.03%, c__Gammaproteobacteria(p__Pseudomonadota) 0.02%, c__Betaproteobacteria(p__Pseudomonadota) 0.02%, c__Bacilli 0.02%, c__Desulfovibrionia(p__Thermodesulfobacteriota) 0.02%, c__Anaerolineae(p__Chloroflexota) 0.01%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.01%, c__Fibrobacteria(p__Fibrobacterota) 0.01%, c__Mollicutes(p__Mycoplasmatota) 0.01%, c__Fusobacteriia(p__Fusobacteriota) 0.01%, c__Atribacteria(p__Atribacterota) 0.0%, c__Opitutia(p__Verrucomicrobiota) 0.0%, c__Lentisphaeria(p__Lentisphaerota) 0.0%, c__Elusimicrobia(p__Elusimicrobiota) 0.0%, c__Planctomycetia(p__Planctomycetota) 0.0%, c__Flavobacteriia(p__Bacteroidota) 0.0%, c__Terriglobia(p__Acidobacteriota) 0.0%, c__Epsilonproteobacteria(p__Campylobacterota) 0.0%, c__Synergistia(p__Synergistota) 0.0%, c__Thermoleophilia(p__Actinomycetota) 0.0%, c__Thermoflexia(p__Chloroflexota) 0.0%, c__Deltaproteobacteria(p__) 0.0%, c__Calditrichia(p__Calditrichota) 0.0%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.0%, c__Ignavibacteria(p__Ignavibacteriota) 0.0%	class	232.0	bacteria
+c__Bacteroidia	103579	47	c__Bacteroidia 70.96%, c__Flavobacteriia 13.65%, c__(p__) 5.28%, c__Chitinophagia 3.12%, c__Cytophagia 2.49%, c__Sphingobacteriia 1.75%, c__Saprospiria 1.37%, c__Clostridia(p__Bacillota) 0.65%, c__Gammaproteobacteria(p__Pseudomonadota) 0.16%, c__Alphaproteobacteria(p__Pseudomonadota) 0.1%, c__Actinomycetes(p__Actinomycetota) 0.08%, c__Betaproteobacteria(p__Pseudomonadota) 0.08%, c__Coriobacteriia(p__Actinomycetota) 0.06%, c__Erysipelotrichia(p__Bacillota) 0.05%, c__Negativicutes(p__Bacillota) 0.04%, c__Spirochaetia(p__Spirochaetota) 0.03%, c__Bacilli(p__Bacillota) 0.02%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.02%, c__Anaerolineae(p__Chloroflexota) 0.01%, c__Fibrobacteria(p__Fibrobacterota) 0.01%, c__Cyanophyceae(p__Cyanobacteriota) 0.01%, c__Mollicutes(p__Mycoplasmatota) 0.01%, c__Desulfovibrionia(p__Thermodesulfobacteriota) 0.01%, c__Opitutia(p__Verrucomicrobiota) 0.0%, c__Planctomycetia(p__Planctomycetota) 0.0%, c__Candidatus Brocadiia(p__Planctomycetota) 0.0%, c__Terriglobia(p__Acidobacteriota) 0.0%, c__Synergistia(p__Synergistota) 0.0%, c__Acidimicrobiia(p__Actinomycetota) 0.0%, c__Bdellovibrionia(p__Bdellovibrionota) 0.0%, c__Deltaproteobacteria(p__) 0.0%, c__Minisyncoccia(p__Minisyncoccota) 0.0%, c__Phycisphaerae(p__Planctomycetota) 0.0%, c__Epsilonproteobacteria(p__Campylobacterota) 0.0%, c__Balneolia(p__Balneolota) 0.0%, c__Nitriliruptoria(p__Actinomycetota) 0.0%, c__Fusobacteriia(p__Fusobacteriota) 0.0%, c__Elusimicrobia(p__Elusimicrobiota) 0.0%, c__Thermoflexia(p__Chloroflexota) 0.0%, c__Candidatius Mariprofundia(p__Pseudomonadota) 0.0%, c__Spartobacteria(p__Verrucomicrobiota) 0.0%, c__Methylacidiphilae(p__Verrucomicrobiota) 0.0%, c__Desulfobacteria(p__Thermodesulfobacteriota) 0.0%, c__Myxococcia(p__Myxococcota) 0.0%, c__Thermoleophilia(p__Actinomycetota) 0.0%, c__Candidatus Dadabacteria(p__Thermodesulfobacteriota) 0.0%, c__Thermoanaerobaculia(p__Acidobacteriota) 0.0%	class	232.0	bacteria
+c__Actinomycetes	60526	30	c__Actinomycetes 95.52%, c__(p__) 4.24%, c__Clostridia(p__Bacillota) 0.04%, c__Bacteroidia(p__Bacteroidota) 0.04%, c__Gammaproteobacteria(p__Pseudomonadota) 0.02%, c__Alphaproteobacteria(p__Pseudomonadota) 0.02%, c__Rhodothermia(p__Rhodothermota) 0.02%, c__Bacilli(p__Bacillota) 0.01%, c__Betaproteobacteria(p__Pseudomonadota) 0.01%, c__Coriobacteriia 0.01%, c__Terriglobia(p__Acidobacteriota) 0.01%, c__Tissierellia(p__Bacillota) 0.01%, c__Chitinophagia(p__Bacteroidota) 0.01%, c__Acidimicrobiia 0.01%, c__Erysipelotrichia(p__Bacillota) 0.0%, c__Flavobacteriia(p__Bacteroidota) 0.0%, c__Spirochaetia(p__Spirochaetota) 0.0%, c__Epsilonproteobacteria(p__Campylobacterota) 0.0%, c__Mollicutes(p__Mycoplasmatota) 0.0%, c__Negativicutes(p__Bacillota) 0.0%, c__Cyanophyceae(p__Cyanobacteriota) 0.0%, c__Anaerolineae(p__Chloroflexota) 0.0%, c__Spartobacteria(p__Verrucomicrobiota) 0.0%, c__Sphingobacteriia(p__Bacteroidota) 0.0%, c__Candidatus Brocadiia(p__Planctomycetota) 0.0%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.0%, c__Myxococcia(p__Myxococcota) 0.0%, c__Dehalococcoidia(p__Chloroflexota) 0.0%, c__Candidatus Sericytochromatia(p__) 0.0%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.0%	class	232.0	bacteria
+c__Alphaproteobacteria	51328	44	c__Alphaproteobacteria 94.43%, c__(p__) 4.13%, c__Gammaproteobacteria 0.42%, c__Bdellovibrionia(p__Bdellovibrionota) 0.41%, c__Betaproteobacteria 0.11%, c__Clostridia(p__Bacillota) 0.08%, c__Actinomycetes(p__Actinomycetota) 0.08%, c__Flavobacteriia(p__Bacteroidota) 0.06%, c__Bacteroidia(p__Bacteroidota) 0.04%, c__Bacilli(p__Bacillota) 0.03%, c__Chitinophagia(p__Bacteroidota) 0.03%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.02%, c__Cyanophyceae(p__Cyanobacteriota) 0.02%, c__Acidimicrobiia(p__Actinomycetota) 0.02%, c__Terriglobia(p__Acidobacteriota) 0.02%, c__Magnetococcia 0.01%, c__Cytophagia(p__Bacteroidota) 0.01%, c__Myxococcia(p__Myxococcota) 0.01%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.01%, c__Gemmatimonadia(p__Gemmatimonadota) 0.01%, c__Ignavibacteria(p__Ignavibacteriota) 0.01%, c__Thermoleophilia(p__Actinomycetota) 0.01%, c__Opitutia(p__Verrucomicrobiota) 0.0%, c__Candidatus Brocadiia(p__Planctomycetota) 0.0%, c__Sphingobacteriia(p__Bacteroidota) 0.0%, c__Erysipelotrichia(p__Bacillota) 0.0%, c__Vulcanimicrobiia(p__Vulcanimicrobiota) 0.0%, c__Candidatus Binatia(p__Candidatus Binatota) 0.0%, c__Nitriliruptoria(p__Actinomycetota) 0.0%, c__Coriobacteriia(p__Actinomycetota) 0.0%, c__Saprospiria(p__Bacteroidota) 0.0%, c__Desulfuromonadia(p__Thermodesulfobacteriota) 0.0%, c__Vicinamibacteria(p__Acidobacteriota) 0.0%, c__Syntrophobacteria(p__Thermodesulfobacteriota) 0.0%, c__Minisyncoccia(p__Minisyncoccota) 0.0%, c__Oligoflexia(p__Bdellovibrionota) 0.0%, c__Deltaproteobacteria(p__) 0.0%, c__Phycisphaerae(p__Planctomycetota) 0.0%, c__Thermoanaerobaculia(p__Acidobacteriota) 0.0%, c__Spirochaetia(p__Spirochaetota) 0.0%, c__Chlorobiia(p__Chlorobiota) 0.0%, c__Hydrogenophilia 0.0%, c__Anaerolineae(p__Chloroflexota) 0.0%, c__Spartobacteria(p__Verrucomicrobiota) 0.0%	class	232.0	bacteria
+c__Campylobacteria	14392	4	c__Epsilonproteobacteria 99.0%, c__(p__) 0.98%, c__Clostridia(p__Bacillota) 0.01%, c__Minisyncoccia(p__Minisyncoccota) 0.01%	class	232.0	bacteria
+c__Coriobacteriia	7267	14	c__Coriobacteriia 92.67%, c__(p__) 3.25%, c__Clostridia(p__Bacillota) 1.46%, c__Bacteroidia(p__Bacteroidota) 1.06%, c__Actinomycetes 0.94%, c__Erysipelotrichia(p__Bacillota) 0.4%, c__Spirochaetia(p__Spirochaetota) 0.06%, c__Negativicutes(p__Bacillota) 0.04%, c__Gammaproteobacteria(p__Pseudomonadota) 0.04%, c__Betaproteobacteria(p__Pseudomonadota) 0.03%, c__Fibrobacteria(p__Fibrobacterota) 0.03%, c__Desulfovibrionia(p__Thermodesulfobacteriota) 0.01%, c__Mollicutes(p__Mycoplasmatota) 0.01%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.01%	class	232.0	bacteria
+c__Minisyncoccia	6225	14	c__(p__) 94.99%, c__Minisyncoccia(p__Minisyncoccota) 3.2%, c__Bdellovibrionia(p__Bdellovibrionota) 1.56%, c__Candidatus Elulimicrobia(p__Candidatus Elulimicrobiota) 0.06%, c__Flavobacteriia(p__Bacteroidota) 0.05%, c__Nitrospiria(p__Nitrospirota) 0.02%, c__Clostridia(p__Bacillota) 0.02%, c__Betaproteobacteria(p__Pseudomonadota) 0.02%, c__Candidatus Humimicrobiia(p__Actinomycetota) 0.02%, c__Acidimicrobiia(p__Actinomycetota) 0.02%, c__Gammaproteobacteria(p__Pseudomonadota) 0.02%, c__Alphaproteobacteria(p__Pseudomonadota) 0.02%, c__Vulcanimicrobiia(p__Vulcanimicrobiota) 0.02%, c__Spirochaetia(p__Spirochaetota) 0.02%	class	232.0	bacteria
+c__Cyanobacteriia	6341	16	c__Cyanophyceae 88.98%, c__(p__) 9.9%, c__Alphaproteobacteria(p__Pseudomonadota) 0.28%, c__Chitinophagia(p__Bacteroidota) 0.17%, c__Betaproteobacteria(p__Pseudomonadota) 0.17%, c__Gammaproteobacteria(p__Pseudomonadota) 0.14%, c__Actinomycetes(p__Actinomycetota) 0.13%, c__Candidatus Sericytochromatia(p__) 0.06%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.03%, c__Sphingobacteriia(p__Bacteroidota) 0.03%, c__Myxococcia(p__Myxococcota) 0.02%, c__Pedosphaerae(p__Verrucomicrobiota) 0.02%, c__Candidatus Xenobia(p__Vulcanimicrobiota) 0.02%, c__Terriglobia(p__Acidobacteriota) 0.02%, c__Methylacidiphilae(p__Verrucomicrobiota) 0.02%, c__Chloroflexia(p__Chloroflexota) 0.02%	class	232.0	bacteria
+c__Acidimicrobiia	7647	21	c__Acidimicrobiia 72.25%, c__(p__) 13.94%, c__Actinomycetes 12.2%, c__Gammaproteobacteria(p__Pseudomonadota) 0.63%, c__Alphaproteobacteria(p__Pseudomonadota) 0.38%, c__Flavobacteriia(p__Bacteroidota) 0.14%, c__Betaproteobacteria(p__Pseudomonadota) 0.14%, c__Planctomycetia(p__Planctomycetota) 0.07%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.04%, c__Deltaproteobacteria(p__) 0.03%, c__Chitinophagia(p__Bacteroidota) 0.03%, c__Spartobacteria(p__Verrucomicrobiota) 0.03%, c__Gemmatimonadia(p__Gemmatimonadota) 0.03%, c__Cyanophyceae(p__Cyanobacteriota) 0.01%, c__Vulcanimicrobiia(p__Vulcanimicrobiota) 0.01%, c__Candidatus Brocadiia(p__Planctomycetota) 0.01%, c__Minisyncoccia(p__Minisyncoccota) 0.01%, c__Nitrospiria(p__Nitrospirota) 0.01%, c__Clostridia(p__Bacillota) 0.01%, c__Dehalococcoidia(p__Chloroflexota) 0.01%, c__Saprospiria(p__Bacteroidota) 0.01%	class	232.0	bacteria
+c__Terriglobia	5812	21	c__Terriglobia 80.39%, c__(p__) 17.96%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.29%, c__Vulcanimicrobiia(p__Vulcanimicrobiota) 0.21%, c__Alphaproteobacteria(p__Pseudomonadota) 0.21%, c__Gammaproteobacteria(p__Pseudomonadota) 0.17%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.14%, c__Candidatus Binatia(p__Candidatus Binatota) 0.14%, c__Betaproteobacteria(p__Pseudomonadota) 0.12%, c__Acidimicrobiia(p__Actinomycetota) 0.1%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 0.07%, c__Clostridia(p__Bacillota) 0.03%, c__Epsilonproteobacteria(p__Campylobacterota) 0.03%, c__Actinomycetes(p__Actinomycetota) 0.02%, c__Spartobacteria(p__Verrucomicrobiota) 0.02%, c__Candidatus Babeliae(p__) 0.02%, c__Thermoleophilia(p__Actinomycetota) 0.02%, c__Candidatus Polarisedimenticolia 0.02%, c__Candidatus Xenobia(p__Vulcanimicrobiota) 0.02%, c__Ktedonobacteria(p__Chloroflexota) 0.02%, c__Candidatus Deferrimicrobia(p__Candidatus Deferrimicrobiota) 0.02%	class	232.0	bacteria
+c__Bacilli_A	14518	19	c__Erysipelotrichia(p__Bacillota) 31.29%, c__(p__) 23.49%, c__Bacilli(p__Bacillota) 21.75%, c__Mollicutes(p__Mycoplasmatota) 15.86%, c__Clostridia(p__Bacillota) 5.01%, c__Bacteroidia(p__Bacteroidota) 2.08%, c__Coriobacteriia(p__Actinomycetota) 0.12%, c__Negativicutes(p__Bacillota) 0.07%, c__Actinomycetes(p__Actinomycetota) 0.07%, c__Spirochaetia(p__Spirochaetota) 0.07%, c__Culicoidibacteria(p__Bacillota) 0.07%, c__Gammaproteobacteria(p__Pseudomonadota) 0.03%, c__Fibrobacteria(p__Fibrobacterota) 0.02%, c__Alphaproteobacteria(p__Pseudomonadota) 0.02%, c__Desulfovibrionia(p__Thermodesulfobacteriota) 0.01%, c__Betaproteobacteria(p__Pseudomonadota) 0.01%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.01%, c__Elusimicrobia(p__Elusimicrobiota) 0.01%, c__Ignavibacteria(p__Ignavibacteriota) 0.01%	class	232.0	bacteria
+c__Negativicutes	4823	14	c__Negativicutes 93.61%, c__(p__) 2.86%, c__Clostridia 1.58%, c__Bacteroidia(p__Bacteroidota) 1.06%, c__Spirochaetia(p__Spirochaetota) 0.17%, c__Erysipelotrichia 0.17%, c__Bacilli 0.12%, c__Coriobacteriia(p__Actinomycetota) 0.12%, c__Gammaproteobacteria(p__Pseudomonadota) 0.08%, c__Betaproteobacteria(p__Pseudomonadota) 0.08%, c__Mollicutes(p__Mycoplasmatota) 0.08%, c__Desulfovibrionia(p__Thermodesulfobacteriota) 0.02%, c__Actinomycetes(p__Actinomycetota) 0.02%, c__Fibrobacteria(p__Fibrobacterota) 0.02%	class	232.0	bacteria
+c__Verrucomicrobiia	8870	32	c__Verrucomicrobiia 49.1%, c__Opitutia 22.51%, c__(p__) 17.47%, c__Spartobacteria 6.88%, c__Pedosphaerae 0.78%, c__Terrimicrobiia 0.72%, c__Methylacidiphilae 0.61%, c__Actinomycetes(p__Actinomycetota) 0.42%, c__Gammaproteobacteria(p__Pseudomonadota) 0.34%, c__Alphaproteobacteria(p__Pseudomonadota) 0.25%, c__Clostridia(p__Bacillota) 0.15%, c__Flavobacteriia(p__Bacteroidota) 0.12%, c__Terriglobia(p__Acidobacteriota) 0.12%, c__Bacteroidia(p__Bacteroidota) 0.09%, c__Betaproteobacteria(p__Pseudomonadota) 0.09%, c__Chitinophagia(p__Bacteroidota) 0.06%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.06%, c__Erysipelotrichia(p__Bacillota) 0.03%, c__Lentisphaeria(p__Lentisphaerota) 0.03%, c__Acidimicrobiia(p__Actinomycetota) 0.02%, c__Vulcanimicrobiia(p__Vulcanimicrobiota) 0.02%, c__Coriobacteriia(p__Actinomycetota) 0.01%, c__Candidatus Brocadiia(p__Planctomycetota) 0.01%, c__Spirochaetia(p__Spirochaetota) 0.01%, c__Planctomycetia(p__Planctomycetota) 0.01%, c__Candidatus Binatia(p__Candidatus Binatota) 0.01%, c__Vicinamibacteria(p__Acidobacteriota) 0.01%, c__Candidatus Kapaibacteriia(p__Candidatus Kapaibacteriota) 0.01%, c__Epsilonproteobacteria(p__Campylobacterota) 0.01%, c__Cyanophyceae(p__Cyanobacteriota) 0.01%, c__Candidatus Babeliae(p__) 0.01%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 0.01%	class	232.0	bacteria
+c__Spirochaetia	4119	13	c__Spirochaetia 92.96%, c__(p__) 4.86%, c__Clostridia(p__Bacillota) 0.97%, c__Bacteroidia(p__Bacteroidota) 0.63%, c__Coriobacteriia(p__Actinomycetota) 0.12%, c__Mollicutes(p__Mycoplasmatota) 0.1%, c__Betaproteobacteria(p__Pseudomonadota) 0.07%, c__Negativicutes(p__Bacillota) 0.07%, c__Gammaproteobacteria(p__Pseudomonadota) 0.05%, c__Erysipelotrichia(p__Bacillota) 0.05%, c__Desulfovibrionia(p__Thermodesulfobacteriota) 0.05%, c__Anaerolineae(p__Chloroflexota) 0.05%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.02%	class	232.0	bacteria
+c__Thermoleophilia	4299	9	c__Thermoleophilia 72.99%, c__Actinomycetes 15.45%, c__(p__) 11.4%, c__Betaproteobacteria(p__Pseudomonadota) 0.05%, c__Vicinamibacteria(p__Acidobacteriota) 0.02%, c__Myxococcia(p__Myxococcota) 0.02%, c__Acidimicrobiia 0.02%, c__Alphaproteobacteria(p__Pseudomonadota) 0.02%, c__Clostridia(p__Bacillota) 0.02%	class	232.0	bacteria
+c__Planctomycetia	3320	13	c__Planctomycetia 81.42%, c__(p__) 14.55%, c__Candidatus Brocadiia 2.83%, c__Betaproteobacteria(p__Pseudomonadota) 0.51%, c__Chitinophagia(p__Bacteroidota) 0.36%, c__Phycisphaerae 0.06%, c__Gammaproteobacteria(p__Pseudomonadota) 0.06%, c__Bacteroidia(p__Bacteroidota) 0.06%, c__Terriglobia(p__Acidobacteriota) 0.03%, c__Opitutia(p__Verrucomicrobiota) 0.03%, c__Actinomycetes(p__Actinomycetota) 0.03%, c__Myxococcia(p__Myxococcota) 0.03%, c__Coriobacteriia(p__Actinomycetota) 0.03%	class	232.0	bacteria
+c__Anaerolineae	4144	19	c__Anaerolineae 63.03%, c__(p__) 15.71%, c__Caldilineae 6.42%, c__Chloroflexia 6.01%, c__Ardenticatenia 3.84%, c__Thermoflexia 2.46%, c__Candidatus Thermofontia 1.71%, c__Cyanophyceae(p__Cyanobacteriota) 0.27%, c__Clostridia(p__Bacillota) 0.14%, c__Bacteroidia(p__Bacteroidota) 0.1%, c__Candidatus Limnocylindria 0.07%, c__Gammaproteobacteria(p__Pseudomonadota) 0.05%, c__Alphaproteobacteria(p__Pseudomonadota) 0.05%, c__Coriobacteriia(p__Actinomycetota) 0.02%, c__Negativicutes(p__Bacillota) 0.02%, c__Tepidiformia 0.02%, c__Betaproteobacteria(p__Pseudomonadota) 0.02%, c__Thermoanaerobaculia(p__Acidobacteriota) 0.02%, c__Bacilli(p__Bacillota) 0.02%	class	232.0	bacteria
+c__Saccharimonadia	3104	18	c__(p__) 82.18%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 13.79%, c__Candidatus Nanosyncoccalia(p__Candidatus Saccharimonadota) 2.67%, c__Candidatus Nanoperiomorbia(p__Candidatus Saccharimonadota) 0.29%, c__Bacteroidia(p__Bacteroidota) 0.26%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.16%, c__Clostridia(p__Bacillota) 0.13%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.1%, c__Candidatus Babeliae(p__) 0.06%, c__Alphaproteobacteria(p__Pseudomonadota) 0.06%, c__Terriglobia(p__Acidobacteriota) 0.06%, c__Spirochaetia(p__Spirochaetota) 0.03%, c__Coriobacteriia(p__Actinomycetota) 0.03%, c__Erysipelotrichia(p__Bacillota) 0.03%, c__Candidatus Binatia(p__Candidatus Binatota) 0.03%, c__Bacilli(p__Bacillota) 0.03%, c__Gammaproteobacteria(p__Pseudomonadota) 0.03%, c__Betaproteobacteria(p__Pseudomonadota) 0.03%	class	232.0	bacteria
+c__Dehalococcoidia	3183	11	c__Dehalococcoidia 75.78%, c__(p__) 19.26%, c__Tepidiformia 1.95%, c__Chloroflexia 1.67%, c__Anaerolineae 0.79%, c__Thermoflexia 0.35%, c__Myxococcia(p__Myxococcota) 0.09%, c__Tissierellia(p__Bacillota) 0.03%, c__Deltaproteobacteria(p__) 0.03%, c__Calditrichia(p__Calditrichota) 0.03%, c__Alphaproteobacteria(p__Pseudomonadota) 0.03%	class	232.0	bacteria
+c__Desulfovibrionia	2462	11	c__Desulfovibrionia(p__Thermodesulfobacteriota) 93.22%, c__(p__) 4.63%, c__Deltaproteobacteria(p__) 0.81%, c__Myxococcia(p__Myxococcota) 0.61%, c__Bacteroidia(p__Bacteroidota) 0.28%, c__Coriobacteriia(p__Actinomycetota) 0.16%, c__Clostridia(p__Bacillota) 0.12%, c__Spirochaetia(p__Spirochaetota) 0.04%, c__Erysipelotrichia(p__Bacillota) 0.04%, c__Desulfobacteria(p__Thermodesulfobacteriota) 0.04%, c__Betaproteobacteria(p__Pseudomonadota) 0.04%	class	232.0	bacteria
+c__Vampirovibrionia	2431	15	c__(p__) 88.56%, c__Vampirovibriophyceae(p__Candidatus Melainabacteria) 4.24%, c__Clostridia(p__Bacillota) 2.59%, c__Gammaproteobacteria(p__Pseudomonadota) 1.4%, c__Bacteroidia(p__Bacteroidota) 1.23%, c__Spirochaetia(p__Spirochaetota) 0.7%, c__Fusobacteriia(p__Fusobacteriota) 0.66%, c__Cyanophyceae 0.29%, c__Flavobacteriia(p__Bacteroidota) 0.08%, c__Erysipelotrichia(p__Bacillota) 0.04%, c__Opitutia(p__Verrucomicrobiota) 0.04%, c__Coriobacteriia(p__Actinomycetota) 0.04%, c__Actinomycetes(p__Actinomycetota) 0.04%, c__Negativicutes(p__Bacillota) 0.04%, c__Terriglobia(p__Acidobacteriota) 0.04%	class	232.0	bacteria
+c__Phycisphaerae	2786	14	c__Phycisphaerae 61.56%, c__Planctomycetia 18.34%, c__(p__) 17.98%, c__Candidatus Brocadiia 0.83%, c__Anaerolineae(p__Chloroflexota) 0.43%, c__Cyanophyceae(p__Cyanobacteriota) 0.18%, c__Chitinophagia(p__Bacteroidota) 0.14%, c__Alphaproteobacteria(p__Pseudomonadota) 0.14%, c__Gammaproteobacteria(p__Pseudomonadota) 0.11%, c__Actinomycetes(p__Actinomycetota) 0.11%, c__Vicinamibacteria(p__Acidobacteriota) 0.07%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.04%, c__Betaproteobacteria(p__Pseudomonadota) 0.04%, c__Bacteroidia(p__Bacteroidota) 0.04%	class	232.0	bacteria
+c__Gemmatimonadetes	3129	14	c__Gemmatimonadia 50.53%, c__(p__) 40.78%, c__Longimicrobiia 7.64%, c__Gammaproteobacteria(p__Pseudomonadota) 0.67%, c__Flavobacteriia(p__Bacteroidota) 0.06%, c__Alphaproteobacteria(p__Pseudomonadota) 0.06%, c__Thermoanaerobaculia(p__Acidobacteriota) 0.03%, c__Betaproteobacteria(p__Pseudomonadota) 0.03%, c__Candidatus Brocadiia(p__Planctomycetota) 0.03%, c__Myxococcia(p__Myxococcota) 0.03%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.03%, c__Vicinamibacteria(p__Acidobacteriota) 0.03%, c__Dehalococcoidia(p__Chloroflexota) 0.03%, c__Acidimicrobiia(p__Actinomycetota) 0.03%	class	232.0	bacteria
+c__Patescibacteriia	2118	13	c__(p__) 71.53%, c__Gammaproteobacteria(p__Pseudomonadota) 27.57%, c__Minisyncoccia(p__Minisyncoccota) 0.33%, c__Candidatus Kapaibacteriia(p__Candidatus Kapaibacteriota) 0.09%, c__Candidatus Methylomirabilia(p__Candidatus Methylomirabilota) 0.09%, c__Alphaproteobacteria(p__Pseudomonadota) 0.05%, c__Planctomycetia(p__Planctomycetota) 0.05%, c__Spartobacteria(p__Verrucomicrobiota) 0.05%, c__Clostridia(p__Bacillota) 0.05%, c__Bdellovibrionia(p__Bdellovibrionota) 0.05%, c__Vicinamibacteria(p__Acidobacteriota) 0.05%, c__Candidatus Binatia(p__Candidatus Binatota) 0.05%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 0.05%	class	232.0	bacteria
+c__Microgenomatia	2040	12	c__(p__) 67.16%, c__Gammaproteobacteria(p__Pseudomonadota) 32.01%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 0.25%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.1%, c__Terriglobia(p__Acidobacteriota) 0.1%, c__Alphaproteobacteria(p__Pseudomonadota) 0.1%, c__Candidatus Kapaibacteriia(p__Candidatus Kapaibacteriota) 0.05%, c__Candidatus Elulimicrobia(p__Candidatus Elulimicrobiota) 0.05%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.05%, c__Flavobacteriia(p__Bacteroidota) 0.05%, c__Clostridia(p__Bacillota) 0.05%, c__Spirochaetia(p__Spirochaetota) 0.05%	class	232.0	bacteria
+c__Fusobacteriia	1384	3	c__Fusobacteriia 98.92%, c__(p__) 1.01%, c__Tissierellia(p__Bacillota) 0.07%	class	232.0	bacteria
+c__Leptospiria	1349	4	c__Spirochaetia 98.44%, c__(p__) 1.11%, c__Leptospiria 0.37%, c__Calditrichia(p__Calditrichota) 0.07%	class	232.0	bacteria
+c__Desulfobacteria	1331	11	c__Desulfobacteria(p__Thermodesulfobacteriota) 77.99%, c__Myxococcia(p__Myxococcota) 9.24%, c__(p__) 6.84%, c__Deltaproteobacteria(p__) 5.11%, c__Gammaproteobacteria(p__Pseudomonadota) 0.3%, c__Alphaproteobacteria(p__Pseudomonadota) 0.15%, c__Kiritimatiellia(p__Kiritimatiellota) 0.08%, c__Bacteroidia(p__Bacteroidota) 0.08%, c__Nitrospinia(p__Nitrospinota) 0.08%, c__Anaerolineae(p__Chloroflexota) 0.08%, c__Desulfarculia(p__Thermodesulfobacteriota) 0.08%	class	232.0	bacteria
+c__Gorgyraeia	1242	6	c__(p__) 80.11%, c__Planctomycetia(p__Planctomycetota) 19.48%, c__Myxococcia(p__Myxococcota) 0.16%, c__Gammaproteobacteria(p__Pseudomonadota) 0.08%, c__Acidimicrobiia(p__Actinomycetota) 0.08%, c__Candidatus Elulimicrobia(p__Candidatus Elulimicrobiota) 0.08%	class	232.0	bacteria
+c__Ignavibacteria	2067	17	c__Ignavibacteria(p__Ignavibacteriota) 47.99%, c__(p__) 38.61%, c__Candidatus Kapaibacteriia(p__Candidatus Kapaibacteriota) 7.5%, c__Alphaproteobacteria(p__Pseudomonadota) 2.52%, c__Chitinophagia 1.35%, c__Chlorobiia(p__Chlorobiota) 0.97%, c__Gammaproteobacteria(p__Pseudomonadota) 0.48%, c__Clostridia(p__Bacillota) 0.1%, c__Bacteroidia 0.1%, c__Flavobacteriia 0.05%, c__Calditrichia(p__Calditrichota) 0.05%, c__Desulfobulbia(p__Thermodesulfobacteriota) 0.05%, c__Bacteriovoracia(p__Bdellovibrionota) 0.05%, c__Rhodothermia(p__Rhodothermota) 0.05%, c__Opitutia(p__Verrucomicrobiota) 0.05%, c__Cyanophyceae(p__Cyanobacteriota) 0.05%, c__Terriglobia(p__Acidobacteriota) 0.05%	class	232.0	bacteria
+c__Chlamydiia	1289	5	c__Chlamydiia 76.26%, c__(p__) 21.64%, c__Lentisphaeria(p__Lentisphaerota) 1.09%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.93%, c__Gammaproteobacteria(p__Pseudomonadota) 0.08%	class	232.0	bacteria
+c__Polyangia	1413	8	c__(p__) 66.31%, c__Myxococcia(p__Myxococcota) 27.25%, c__Deltaproteobacteria(p__) 5.94%, c__Bacilli(p__Bacillota) 0.14%, c__Gammaproteobacteria(p__Pseudomonadota) 0.14%, c__Acidimicrobiia(p__Actinomycetota) 0.07%, c__Sphingobacteriia(p__Bacteroidota) 0.07%, c__Alphaproteobacteria(p__Pseudomonadota) 0.07%	class	232.0	bacteria
+c__Marinisomatia	871	2	c__(p__) 99.77%, c__Flavobacteriia(p__Bacteroidota) 0.23%	class	232.0	bacteria
+c__Nitrospiria	1025	3	c__Nitrospiria 81.37%, c__(p__) 18.15%, c__Betaproteobacteria(p__Pseudomonadota) 0.49%	class	232.0	bacteria
+c__Gracilibacteria	1206	6	c__(p__) 60.45%, c__Candidatus Peribacteria(p__Candidatus Peregrinibacteriota) 39.14%, c__Betaproteobacteria(p__Pseudomonadota) 0.17%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.08%, c__Kiritimatiellia(p__Kiritimatiellota) 0.08%, c__Gammaproteobacteria(p__Pseudomonadota) 0.08%	class	232.0	bacteria
+c__Blastocatellia	1126	4	c__Blastocatellia 63.68%, c__(p__) 26.64%, c__Terriglobia 7.19%, c__Clostridia(p__Bacillota) 2.49%	class	232.0	bacteria
+c__Synergistia	750	4	c__Synergistia 92.53%, c__(p__) 7.2%, c__Alphaproteobacteria(p__Pseudomonadota) 0.13%, c__Anaerolineae(p__Chloroflexota) 0.13%	class	232.0	bacteria
+c__Deinococci	756	2	c__Deinococci 90.61%, c__(p__) 9.39%	class	232.0	bacteria
+c__Deferribacteres	640	2	c__Deferribacteres(p__Deferribacterota) 99.69%, c__(p__) 0.31%	class	232.0	bacteria
+c__Desulfuromonadia	727	8	c__Desulfuromonadia(p__Thermodesulfobacteriota) 86.38%, c__Myxococcia(p__Myxococcota) 7.15%, c__Deltaproteobacteria(p__) 3.99%, c__(p__) 1.51%, c__Desulfobacteria(p__Thermodesulfobacteriota) 0.41%, c__Sphingobacteriia(p__Bacteroidota) 0.28%, c__Nitrospinia(p__Nitrospinota) 0.14%, c__Alphaproteobacteria(p__Pseudomonadota) 0.14%	class	232.0	bacteria
+c__Chlorobiia	591	3	c__Chlorobiia(p__Chlorobiota) 99.32%, c__(p__) 0.51%, c__Ignavibacteria(p__Ignavibacteriota) 0.17%	class	232.0	bacteria
+c__Kiritimatiellia	1191	14	c__(p__) 48.87%, c__Kiritimatiellia(p__Kiritimatiellota) 37.78%, c__Lentisphaeria(p__Lentisphaerota) 9.15%, c__Clostridia(p__Bacillota) 1.6%, c__Bacteroidia(p__Bacteroidota) 0.92%, c__Verrucomicrobiia 0.59%, c__Tichowtungiia(p__Kiritimatiellota) 0.25%, c__Spartobacteria 0.25%, c__Coriobacteriia(p__Actinomycetota) 0.17%, c__Ardenticatenia(p__Chloroflexota) 0.08%, c__Opitutia 0.08%, c__Bacilli(p__Bacillota) 0.08%, c__Gemmatimonadia(p__Gemmatimonadota) 0.08%, c__Alphaproteobacteria(p__Pseudomonadota) 0.08%	class	232.0	bacteria
+c__Syntrophia	752	5	c__Syntrophia(p__Thermodesulfobacteriota) 76.73%, c__Myxococcia(p__Myxococcota) 9.57%, c__Deltaproteobacteria(p__) 6.65%, c__(p__) 3.86%, c__Syntrophobacteria(p__Thermodesulfobacteriota) 3.19%	class	232.0	bacteria
+c__Vicinamibacteria	1144	9	c__(p__) 49.83%, c__Vicinamibacteria 44.06%, c__Terriglobia 2.62%, c__Actinomycetes(p__Actinomycetota) 1.75%, c__Acidimicrobiia(p__Actinomycetota) 1.14%, c__Betaproteobacteria(p__Pseudomonadota) 0.26%, c__Gammaproteobacteria(p__Pseudomonadota) 0.17%, c__Gemmatimonadia(p__Gemmatimonadota) 0.09%, c__Alphaproteobacteria(p__Pseudomonadota) 0.09%	class	232.0	bacteria
+c__Thermoanaerobaculia	961	8	c__Thermoanaerobaculia 58.69%, c__(p__) 34.34%, c__Holophagae 6.35%, c__Myxococcia(p__Myxococcota) 0.21%, c__Anaerolineae(p__Chloroflexota) 0.1%, c__Vicinamibacteria 0.1%, c__Acidithiobacillia(p__Pseudomonadota) 0.1%, c__Terriglobia 0.1%	class	232.0	bacteria
+c__Limnocylindria	1282	17	c__(p__) 40.56%, c__Candidatus Limnocylindria 28.86%, c__Chloroflexia 25.12%, c__Anaerolineae 2.57%, c__Gammaproteobacteria(p__Pseudomonadota) 0.7%, c__Thermoflexia 0.39%, c__Thermomicrobia(p__Thermomicrobiota) 0.39%, c__Candidatus Binatia(p__Candidatus Binatota) 0.23%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 0.23%, c__Terriglobia(p__Acidobacteriota) 0.23%, c__Candidatus Deferrimicrobia(p__Candidatus Deferrimicrobiota) 0.16%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.16%, c__Betaproteobacteria(p__Pseudomonadota) 0.08%, c__Alphaproteobacteria(p__Pseudomonadota) 0.08%, c__Candidatus Polarisedimenticolia(p__Acidobacteriota) 0.08%, c__Thermoanaerobaculia(p__Acidobacteriota) 0.08%, c__Spartobacteria(p__Verrucomicrobiota) 0.08%	class	232.0	bacteria
+c__Myxococcia	591	5	c__Myxococcia 87.14%, c__Deltaproteobacteria(p__) 6.43%, c__(p__) 5.92%, c__Betaproteobacteria(p__Pseudomonadota) 0.34%, c__Bacilli(p__Bacillota) 0.17%	class	232.0	bacteria
+c__Thermotogae	598	2	c__Thermotogae 83.95%, c__(p__) 16.05%	class	232.0	bacteria
+c__Lentisphaeria	725	7	c__Lentisphaeria(p__Lentisphaerota) 69.1%, c__(p__) 28.41%, c__Clostridia(p__Bacillota) 0.97%, c__Oligosphaeria(p__Lentisphaerota) 0.83%, c__Bacteroidia(p__Bacteroidota) 0.41%, c__Erysipelotrichia(p__Bacillota) 0.14%, c__Anaerolineae(p__Chloroflexota) 0.14%	class	232.0	bacteria
+c__Dormibacteria	596	10	c__(p__) 82.05%, c__Candidatus Dormibacteria(p__Candidatus Dormiibacterota) 10.74%, c__Actinomycetes(p__Actinomycetota) 2.01%, c__Terriglobia(p__Acidobacteriota) 2.01%, c__Chloroflexia 1.17%, c__Candidatus Limnocylindria 0.67%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.5%, c__Candidatus Binatia(p__Candidatus Binatota) 0.34%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 0.34%, c__Vulcanimicrobiia(p__Vulcanimicrobiota) 0.17%	class	232.0	bacteria
+c__Bdellovibrionia	516	7	c__Bdellovibrionia 92.83%, c__(p__) 4.46%, c__Oligoflexia 1.36%, c__Myxococcia(p__Myxococcota) 0.58%, c__Flavobacteriia(p__Bacteroidota) 0.39%, c__Gammaproteobacteria(p__Pseudomonadota) 0.19%, c__Actinomycetes(p__Actinomycetota) 0.19%	class	232.0	bacteria
+c__Elusimicrobia	784	8	c__Elusimicrobia 58.67%, c__(p__) 40.18%, c__Clostridia(p__Bacillota) 0.38%, c__Bacteroidia(p__Bacteroidota) 0.26%, c__Negativicutes(p__Bacillota) 0.13%, c__Endomicrobiia 0.13%, c__Coriobacteriia(p__Actinomycetota) 0.13%, c__Betaproteobacteria(p__Pseudomonadota) 0.13%	class	232.0	bacteria
+c__Rhodothermia	1097	5	c__Balneolia(p__Balneolota) 41.75%, c__Rhodothermia(p__Rhodothermota) 39.84%, c__(p__) 16.86%, c__Chitinophagia 1.46%, c__Gammaproteobacteria(p__Pseudomonadota) 0.09%	class	232.0	bacteria
+c__Desulfobulbia	708	8	c__Desulfobulbia(p__Thermodesulfobacteriota) 62.29%, c__(p__) 14.27%, c__Deltaproteobacteria(p__) 12.01%, c__Myxococcia(p__Myxococcota) 7.06%, c__Desulfobacteria(p__Thermodesulfobacteriota) 3.95%, c__Betaproteobacteria(p__Pseudomonadota) 0.14%, c__Alphaproteobacteria(p__Pseudomonadota) 0.14%, c__Acidimicrobiia(p__Actinomycetota) 0.14%	class	232.0	bacteria
+c__Cloacimonadia	592	2	c__(p__) 66.22%, c__Candidatus Cloacimonadia 33.78%	class	232.0	bacteria
+c__UBA1135	485	9	c__(p__) 79.79%, c__Planctomycetia 14.23%, c__Candidatus Brocadiia 2.89%, c__Gammaproteobacteria(p__Pseudomonadota) 1.86%, c__Phycisphaerae 0.41%, c__Saprospiria(p__Bacteroidota) 0.21%, c__Alphaproteobacteria(p__Pseudomonadota) 0.21%, c__Chlamydiia(p__Chlamydiota) 0.21%, c__Minisyncoccia(p__Minisyncoccota) 0.21%	class	232.0	bacteria
+c__Chloroflexia	657	8	c__Chloroflexia 55.25%, c__Thermomicrobia(p__Thermomicrobiota) 27.4%, c__(p__) 14.76%, c__Gammaproteobacteria(p__Pseudomonadota) 1.07%, c__Rubrobacteria(p__Actinomycetota) 0.91%, c__Bacilli(p__Bacillota) 0.3%, c__Planctomycetia(p__Planctomycetota) 0.15%, c__Thermoflexia 0.15%	class	232.0	bacteria
+c__Fibrobacteria	437	10	c__Fibrobacteria 82.61%, c__(p__) 10.98%, c__Bacteroidia(p__Bacteroidota) 1.83%, c__Clostridia(p__Bacillota) 1.83%, c__Actinomycetes(p__Actinomycetota) 1.37%, c__Coriobacteriia(p__Actinomycetota) 0.46%, c__Planctomycetia(p__Planctomycetota) 0.23%, c__Pedosphaerae(p__Verrucomicrobiota) 0.23%, c__Gammaproteobacteria(p__Pseudomonadota) 0.23%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.23%	class	232.0	bacteria
+c__Vulcanimicrobiia	569	9	c__(p__) 62.57%, c__Vulcanimicrobiia 32.51%, c__Terriglobia(p__Acidobacteriota) 1.76%, c__Alphaproteobacteria(p__Pseudomonadota) 1.41%, c__Candidatus Binatia(p__Candidatus Binatota) 0.7%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.35%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.35%, c__Candidatus Babeliae(p__) 0.18%, c__Betaproteobacteria(p__Pseudomonadota) 0.18%	class	232.0	bacteria
+c__Brachyspiria	358	2	c__Spirochaetia 98.88%, c__(p__) 1.12%	class	232.0	bacteria
+c__Aquificia	379	3	c__Aquificia 91.29%, c__(p__) 8.44%, c__Gammaproteobacteria(p__Pseudomonadota) 0.26%	class	232.0	bacteria
+c__Binatia	738	14	c__Candidatus Binatia(p__Candidatus Binatota) 45.26%, c__Myxococcia(p__Myxococcota) 24.39%, c__Deltaproteobacteria(p__) 13.69%, c__(p__) 10.57%, c__Gammaproteobacteria(p__Pseudomonadota) 1.76%, c__Syntrophobacteria(p__Thermodesulfobacteriota) 1.63%, c__Desulfurellia(p__Campylobacterota) 0.54%, c__Terriglobia(p__Acidobacteriota) 0.54%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.54%, c__Flavobacteriia(p__Bacteroidota) 0.27%, c__Alphaproteobacteria(p__Pseudomonadota) 0.27%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.27%, c__Betaproteobacteria(p__Pseudomonadota) 0.14%, c__Spartobacteria(p__Verrucomicrobiota) 0.14%	class	232.0	bacteria
+c__Dojkabacteria	331	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Aminicenantia	506	11	c__(p__) 62.25%, c__Clostridia(p__Bacillota) 20.16%, c__Candidatus Aminicenantia(p__Candidatus Aminicenantota) 15.22%, c__Chrysiogenia(p__Chrysiogenota) 0.79%, c__Myxococcia(p__Myxococcota) 0.4%, c__Gammaproteobacteria(p__Pseudomonadota) 0.2%, c__Dehalococcoidia(p__Chloroflexota) 0.2%, c__Calditrichia(p__Calditrichota) 0.2%, c__Candidatus Deferrimicrobia(p__Candidatus Deferrimicrobiota) 0.2%, c__Desulfobacteria(p__Thermodesulfobacteriota) 0.2%, c__Terriglobia 0.2%	class	232.0	bacteria
+c__Holophagae	365	4	c__Holophagae 86.03%, c__(p__) 11.23%, c__Terriglobia 2.47%, c__Myxococcia(p__Myxococcota) 0.27%	class	232.0	bacteria
+c__Bacteriovoracia	372	7	c__Bacteriovoracia 79.84%, c__Bdellovibrionia 9.41%, c__(p__) 4.84%, c__Oligoflexia 3.76%, c__Flavobacteriia(p__Bacteroidota) 1.08%, c__Myxococcia(p__Myxococcota) 0.81%, c__Alphaproteobacteria(p__Pseudomonadota) 0.27%	class	232.0	bacteria
+c__Thermodesulfovibrionia	647	4	c__(p__) 45.75%, c__Thermodesulfovibrionia 28.59%, c__Nitrospiria 25.35%, c__Deferribacteres(p__Deferribacterota) 0.31%	class	232.0	bacteria
+c__Methylomirabilia	362	9	c__(p__) 78.18%, c__Candidatus Methylomirabilia 18.51%, c__Candidatus Binatia(p__Candidatus Binatota) 0.83%, c__Terriglobia(p__Acidobacteriota) 0.83%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.55%, c__Candidatus Brocadiia(p__Planctomycetota) 0.28%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.28%, c__Candidatus Deferrimicrobia(p__Candidatus Deferrimicrobiota) 0.28%, c__Vulcanimicrobiia(p__Vulcanimicrobiota) 0.28%	class	232.0	bacteria
+c__Peptococcia	296	3	c__Clostridia 92.91%, c__(p__) 4.05%, c__Peptococcia(p__) 3.04%	class	232.0	bacteria
+c__Sulfobacillia	500	8	c__Clostridia 53.8%, c__(p__) 40.0%, c__Candidatus Fermentithermobacillia 5.0%, c__Actinomycetes(p__Actinomycetota) 0.4%, c__Bacilli 0.2%, c__Alphaproteobacteria(p__Pseudomonadota) 0.2%, c__Ignavibacteria(p__Ignavibacteriota) 0.2%, c__Sphingobacteriia(p__Bacteroidota) 0.2%	class	232.0	bacteria
+c__MSB-5A5	351	5	c__(p__) 75.5%, c__Ignavibacteria(p__Ignavibacteriota) 23.36%, c__Terriglobia(p__Acidobacteriota) 0.57%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.28%, c__Candidatus Deferrimicrobia(p__Candidatus Deferrimicrobiota) 0.28%	class	232.0	bacteria
+c__WGA-4E	265	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA2968	263	2	c__(p__) 95.82%, c__Gemmatimonadia(p__Gemmatimonadota) 4.18%	class	232.0	bacteria
+c__Babeliae	315	4	c__(p__) 76.83%, c__Candidatus Babeliae(p__) 22.54%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 0.32%, c__Gammaproteobacteria(p__Pseudomonadota) 0.32%	class	232.0	bacteria
+c__UBA4738	335	4	c__(p__) 71.04%, c__Actinomycetes 28.36%, c__Planctomycetia(p__Planctomycetota) 0.3%, c__Thermoleophilia 0.3%	class	232.0	bacteria
+c__WWE3	238	2	c__(p__) 99.58%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 0.42%	class	232.0	bacteria
+c__Tepidihabitantia	230	2	c__(p__) 99.57%, c__Candidatus Krumholzibacteriia(p__Candidatus Krumholzibacteriota) 0.43%	class	232.0	bacteria
+c__RBG-16-71-46	233	8	c__(p__) 94.85%, c__Terriglobia(p__Acidobacteriota) 1.29%, c__Candidatus Binatia(p__Candidatus Binatota) 0.86%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.86%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 0.86%, c__Alphaproteobacteria(p__Pseudomonadota) 0.43%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.43%, c__Spartobacteria(p__Verrucomicrobiota) 0.43%	class	232.0	bacteria
+c__Syntrophomonadia	241	7	c__Clostridia 90.46%, c__(p__) 6.22%, c__Syntrophomonadia(p__) 1.24%, c__Alphaproteobacteria(p__Pseudomonadota) 0.83%, c__Chitinophagia(p__Bacteroidota) 0.41%, c__Myxococcia(p__Myxococcota) 0.41%, c__Thermoleophilia(p__Actinomycetota) 0.41%	class	232.0	bacteria
+c__UBA1384	220	3	c__(p__) 98.64%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 0.91%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.45%	class	232.0	bacteria
+c__Brocadiia	283	3	c__Candidatus Brocadiia 75.27%, c__(p__) 22.97%, c__Planctomycetia 1.77%	class	232.0	bacteria
+c__Bipolaricaulia	305	4	c__(p__) 68.85%, c__Thermotogae(p__Thermotogota) 19.34%, c__Candidatus Bipolaricaulia 11.48%, c__Atribacteria(p__Atribacterota) 0.33%	class	232.0	bacteria
+c__SAR324	442	5	c__(p__) 47.06%, c__Deltaproteobacteria(p__) 32.58%, c__Myxococcia(p__Myxococcota) 16.74%, c__Candidatus Lambdaproteobacteria(p__Pseudomonadota) 3.39%, c__Alphaproteobacteria(p__Pseudomonadota) 0.23%	class	232.0	bacteria
+c__Fimbriimonadia	395	6	c__Fimbriimonadia 51.65%, c__(p__) 35.19%, c__Chthonomonadia 12.15%, c__Betaproteobacteria(p__Pseudomonadota) 0.51%, c__Cyanophyceae(p__Cyanobacteriota) 0.25%, c__Myxococcia(p__Myxococcota) 0.25%	class	232.0	bacteria
+c__UBA4802	254	2	c__(p__) 78.74%, c__Spirochaetia 21.26%	class	232.0	bacteria
+c__Desulfotomaculia	273	5	c__Clostridia 70.7%, c__(p__) 28.21%, c__Desulfotomaculia(p__) 0.37%, c__Myxococcia(p__Myxococcota) 0.37%, c__Spirochaetia(p__Spirochaetota) 0.37%	class	232.0	bacteria
+c__UBA11872	205	2	c__(p__) 93.66%, c__Thermoflexia 6.34%	class	232.0	bacteria
+c__UBA6911	197	3	c__(p__) 97.46%, c__Terriglobia 2.03%, c__Thermodesulfovibrionia(p__Nitrospirota) 0.51%	class	232.0	bacteria
+c__Doudnabacteria	188	4	c__(p__) 98.4%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.53%, c__Terriglobia(p__Acidobacteriota) 0.53%, c__Candidatus Binatia(p__Candidatus Binatota) 0.53%	class	232.0	bacteria
+c__Nitriliruptoria	227	3	c__Nitriliruptoria 81.5%, c__(p__) 17.62%, c__Actinomycetes 0.88%	class	232.0	bacteria
+c__Syntrophobacteria	251	9	c__Syntrophobacteria(p__Thermodesulfobacteriota) 73.31%, c__Myxococcia(p__Myxococcota) 11.95%, c__Deltaproteobacteria(p__) 8.76%, c__Desulfobacteria(p__Thermodesulfobacteriota) 2.39%, c__(p__) 1.59%, c__Desulfarculia(p__Thermodesulfobacteriota) 0.8%, c__Anaerolineae(p__Chloroflexota) 0.4%, c__Gammaproteobacteria(p__Pseudomonadota) 0.4%, c__Ignavibacteria(p__Ignavibacteriota) 0.4%	class	232.0	bacteria
+c__Zhuqueibacteria	216	4	c__(p__) 80.56%, c__Cytophagia(p__Bacteroidota) 14.35%, c__Calditrichia(p__Calditrichota) 3.7%, c__Deferribacteres(p__Deferribacterota) 1.39%	class	232.0	bacteria
+c__Zetaproteobacteria	174	2	c__Candidatius Mariprofundia 98.85%, c__(p__) 1.15%	class	232.0	bacteria
+c__Desulfitobacteriia	188	5	c__Clostridia 89.36%, c__(p__) 8.51%, c__Desulfitobacteriia(p__) 1.06%, c__Candidatus Deferrimicrobia(p__Candidatus Deferrimicrobiota) 0.53%, c__Desulfobacteria(p__Thermodesulfobacteriota) 0.53%	class	232.0	bacteria
+c__Nitrospinia	236	3	c__Nitrospinia 70.34%, c__(p__) 29.24%, c__Desulfobacteria(p__Thermodesulfobacteriota) 0.42%	class	232.0	bacteria
+c__Hydrothermia	185	2	c__(p__) 89.19%, c__Candidatus Hydrothermia 10.81%	class	232.0	bacteria
+c__Halanaerobiia	183	2	c__Clostridia 90.16%, c__(p__) 9.84%	class	232.0	bacteria
+c__Hydrogenedentia	224	3	c__(p__) 73.66%, c__Nitrospiria(p__Nitrospirota) 13.39%, c__Candidatus Hydrogenedentia 12.95%	class	232.0	bacteria
+c__DSM-4660	304	7	c__Desulfobacteria(p__Thermodesulfobacteriota) 53.62%, c__Myxococcia(p__Myxococcota) 29.61%, c__(p__) 9.54%, c__Deltaproteobacteria(p__) 6.25%, c__Gammaproteobacteria(p__Pseudomonadota) 0.33%, c__Anaerolineae(p__Chloroflexota) 0.33%, c__Bacteroidia(p__Bacteroidota) 0.33%	class	232.0	bacteria
+c__Krumholzibacteriia	274	5	c__(p__) 58.76%, c__Candidatus Krumholzibacteriia 29.93%, c__Fibrobacteria(p__Fibrobacterota) 10.22%, c__Gemmatimonadia(p__Gemmatimonadota) 0.73%, c__Chitinivibrionia(p__Fibrobacterota) 0.36%	class	232.0	bacteria
+c__Ktedonobacteria	201	3	c__Ktedonobacteria 73.63%, c__Chloroflexia 16.92%, c__(p__) 9.45%	class	232.0	bacteria
+c__UBA9160	316	9	c__(p__) 45.57%, c__Myxococcia(p__Myxococcota) 35.44%, c__Spirochaetia(p__Spirochaetota) 9.18%, c__Deltaproteobacteria(p__) 6.96%, c__Gammaproteobacteria(p__Pseudomonadota) 1.27%, c__Desulfuromonadia(p__Thermodesulfobacteriota) 0.63%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.32%, c__Desulfobacteria(p__Thermodesulfobacteriota) 0.32%, c__Opitutia(p__Verrucomicrobiota) 0.32%	class	232.0	bacteria
+c__Dehalobacteriia	267	2	c__Clostridia 53.56%, c__(p__) 46.44%	class	232.0	bacteria
+c__Omnitrophia	140	2	c__(p__) 99.29%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.71%	class	232.0	bacteria
+c__UBA796	251	7	c__(p__) 54.98%, c__Myxococcia(p__Myxococcota) 15.14%, c__Alphaproteobacteria(p__Pseudomonadota) 13.55%, c__Gammaproteobacteria(p__Pseudomonadota) 13.15%, c__Deltaproteobacteria(p__) 2.39%, c__Oligoflexia(p__Bdellovibrionota) 0.4%, c__Actinomycetes(p__Actinomycetota) 0.4%	class	232.0	bacteria
+c__UBA8108	158	4	c__(p__) 85.44%, c__Planctomycetia 10.76%, c__Gammaproteobacteria(p__Pseudomonadota) 2.53%, c__Alphaproteobacteria(p__Pseudomonadota) 1.27%	class	232.0	bacteria
+c__Endomicrobiia	194	4	c__Endomicrobiia 69.59%, c__(p__) 21.13%, c__Elusimicrobia 8.76%, c__Ignavibacteria(p__Ignavibacteriota) 0.52%	class	232.0	bacteria
+c__UBA9042	212	5	c__Myxococcia(p__Myxococcota) 63.21%, c__(p__) 31.6%, c__Gammaproteobacteria(p__Pseudomonadota) 2.83%, c__Deltaproteobacteria(p__) 1.89%, c__Oligoflexia(p__Bdellovibrionota) 0.47%	class	232.0	bacteria
+c__Polarisedimenticolia	173	7	c__(p__) 69.36%, c__Candidatus Polarisedimenticolia 25.43%, c__Terriglobia 2.89%, c__Candidatus Cryosericia(p__Candidatus Cryosericota) 0.58%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.58%, c__Alphaproteobacteria(p__Pseudomonadota) 0.58%, c__Candidatus Binatia(p__Candidatus Binatota) 0.58%	class	232.0	bacteria
+c__Syntrophorhabdia	195	6	c__Syntrophorhabdia(p__Thermodesulfobacteriota) 59.49%, c__Deltaproteobacteria(p__) 20.0%, c__(p__) 8.21%, c__Myxococcia(p__Myxococcota) 7.69%, c__Syntrophia(p__Thermodesulfobacteriota) 3.08%, c__Syntrophobacteria(p__Thermodesulfobacteriota) 1.54%	class	232.0	bacteria
+c__UBA1144	228	10	c__(p__) 50.44%, c__Candidatus Dadabacteria(p__Thermodesulfobacteriota) 32.89%, c__Spirochaetia(p__Spirochaetota) 6.58%, c__Myxococcia(p__Myxococcota) 5.26%, c__Deltaproteobacteria(p__) 1.32%, c__Candidatus Hydrogenedentia(p__Candidatus Hydrogenedentota) 1.32%, c__Thermodesulfobacteria(p__Thermodesulfobacteriota) 0.88%, c__Flavobacteriia(p__Bacteroidota) 0.44%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.44%, c__Ignavibacteria(p__Ignavibacteriota) 0.44%	class	232.0	bacteria
+c__Caldisericia	206	5	c__Caldisericia 54.85%, c__(p__) 36.41%, c__Candidatus Cryosericia(p__Candidatus Cryosericota) 7.28%, c__Coprothermobacteria(p__Coprothermobacterota) 0.97%, c__Candidatus Deferrimicrobia(p__Candidatus Deferrimicrobiota) 0.49%	class	232.0	bacteria
+c__Rubrobacteria	138	3	c__Rubrobacteria 81.88%, c__(p__) 17.39%, c__Actinomycetes 0.72%	class	232.0	bacteria
+c__CADDZG01	125	2	c__(p__) 90.4%, c__Actinomycetes 9.6%	class	232.0	bacteria
+c__UBA4882	112	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Thermoanaerobacteria	150	2	c__Clostridia 74.67%, c__(p__) 25.33%	class	232.0	bacteria
+c__Limnochordia	275	3	c__Limnochordia 40.0%, c__(p__) 35.27%, c__Clostridia 24.73%	class	232.0	bacteria
+c__UBA8468	109	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Dethiobacteria	264	5	c__Clostridia 40.15%, c__(p__) 35.98%, c__Dethiobacteria 20.45%, c__Desulfovibrionia(p__Thermodesulfobacteriota) 3.03%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.38%	class	232.0	bacteria
+c__Sysuimicrobiia	207	2	c__(p__) 50.24%, c__Candidatus Sysuimicrobiia 49.76%	class	232.0	bacteria
+c__Thermodesulfobacteria	121	3	c__Thermodesulfobacteria(p__Thermodesulfobacteriota) 85.12%, c__(p__) 13.22%, c__Desulfobacteria(p__Thermodesulfobacteriota) 1.65%	class	232.0	bacteria
+c__Chthonomonadetes	117	3	c__Chthonomonadia 88.03%, c__(p__) 11.11%, c__Chlorobiia(p__Chlorobiota) 0.85%	class	232.0	bacteria
+c__Leptospirillia	198	3	c__Nitrospiria 51.01%, c__(p__) 47.98%, c__Leptospirillia(p__) 1.01%	class	232.0	bacteria
+c__WOR-1	100	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Oligoflexia	167	7	c__Oligoflexia(p__Bdellovibrionota) 58.08%, c__(p__) 26.95%, c__Myxococcia(p__Myxococcota) 5.99%, c__Bdellovibrionia(p__Bdellovibrionota) 4.79%, c__Betaproteobacteria(p__Pseudomonadota) 2.4%, c__Candidatius Mariprofundia(p__Pseudomonadota) 1.2%, c__Alphaproteobacteria(p__Pseudomonadota) 0.6%	class	232.0	bacteria
+c__UBA2242	95	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Desulfomonilia	275	6	c__Myxococcia(p__Myxococcota) 33.09%, c__Desulfomonilia(p__Thermodesulfobacteriota) 32.73%, c__(p__) 10.55%, c__Syntrophia(p__Thermodesulfobacteriota) 9.82%, c__Deltaproteobacteria(p__) 9.09%, c__Bacteriovoracia(p__Bdellovibrionota) 4.73%	class	232.0	bacteria
+c__Humimicrobiia	117	4	c__(p__) 76.92%, c__Candidatus Humimicrobiia 11.97%, c__Actinomycetes 10.26%, c__Clostridia(p__Bacillota) 0.85%	class	232.0	bacteria
+c__UBA2361	157	6	c__(p__) 56.69%, c__Bdellovibrionia(p__Bdellovibrionota) 20.38%, c__Myxococcia(p__Myxococcota) 13.38%, c__Deltaproteobacteria(p__) 4.46%, c__Oligoflexia(p__Bdellovibrionota) 3.82%, c__Candidatus Dadabacteria(p__Thermodesulfobacteriota) 1.27%	class	232.0	bacteria
+c__Magnetococcia	86	2	c__Magnetococcia 98.84%, c__Alphaproteobacteria 1.16%	class	232.0	bacteria
+c__SHA-98	88	4	c__(p__) 95.45%, c__Clostridia 2.27%, c__Bacilli 1.14%, c__Betaproteobacteria(p__Pseudomonadota) 1.14%	class	232.0	bacteria
+c__Thermosediminibacteria	92	2	c__Clostridia 89.13%, c__(p__) 10.87%	class	232.0	bacteria
+c__UBA6077	88	4	c__(p__) 90.91%, c__Dehalococcoidia 5.68%, c__Chloroflexia 2.27%, c__Alphaproteobacteria(p__Pseudomonadota) 1.14%	class	232.0	bacteria
+c__Fermentibacteria	118	3	c__(p__) 65.25%, c__Candidatus Fermentibacteria 33.9%, c__Gammaproteobacteria(p__Pseudomonadota) 0.85%	class	232.0	bacteria
+c__SZUA-79	142	4	c__Deltaproteobacteria(p__) 54.23%, c__(p__) 34.51%, c__Myxococcia(p__Myxococcota) 9.86%, c__Actinomycetes(p__Actinomycetota) 1.41%	class	232.0	bacteria
+c__Fervidibacteria	75	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Sumerlaeia	109	2	c__(p__) 67.89%, c__Candidatus Sumerlaeia 32.11%	class	232.0	bacteria
+c__UBA8248	93	2	c__(p__) 79.57%, c__Nitrospinia(p__Nitrospinota) 20.43%	class	232.0	bacteria
+c__Calditrichia	110	4	c__Calditrichia 66.36%, c__(p__) 31.82%, c__Myxococcia(p__Myxococcota) 0.91%, c__Caldisericia(p__Caldisericota) 0.91%	class	232.0	bacteria
+c__Dissulfuribacteria	111	8	c__Myxococcia(p__Myxococcota) 63.96%, c__Desulfobacteria(p__Thermodesulfobacteriota) 9.01%, c__(p__) 6.31%, c__Deltaproteobacteria(p__) 6.31%, c__Thermodesulfobacteria(p__Thermodesulfobacteriota) 6.31%, c__Dissulfuribacteria(p__Thermodesulfobacteriota) 3.6%, c__Desulfobulbia(p__Thermodesulfobacteriota) 3.6%, c__Gammaproteobacteria(p__Pseudomonadota) 0.9%	class	232.0	bacteria
+c__GWC2-55-46	136	3	c__Myxococcia(p__Myxococcota) 51.47%, c__(p__) 33.82%, c__Deltaproteobacteria(p__) 14.71%	class	232.0	bacteria
+c__UBA9217	80	3	c__(p__) 82.5%, c__Nitrospiria 16.25%, c__Betaproteobacteria(p__Pseudomonadota) 1.25%	class	232.0	bacteria
+c__DSM-521	65	1	c__Clostridia 100.0%	class	232.0	bacteria
+c__UBA8477	72	2	c__(p__) 90.28%, c__Lentisphaeria(p__Lentisphaerota) 9.72%	class	232.0	bacteria
+c__DTU025	73	2	c__(p__) 89.04%, c__Clostridia 10.96%	class	232.0	bacteria
+c__UBA5829	64	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Phoenicimicrobiia	87	4	c__(p__) 71.26%, c__Candidatus Phoenicimicrobiia 20.69%, c__Atribacteria 6.9%, c__Epsilonproteobacteria(p__Campylobacterota) 1.15%	class	232.0	bacteria
+c__Marinamargulisbacteria	91	4	c__(p__) 67.03%, c__Candidatus Marinamargulisbacteria(p__Candidatus Margulisiibacteriota) 25.27%, c__Alphaproteobacteria(p__Pseudomonadota) 5.49%, c__Gammaproteobacteria(p__Pseudomonadota) 2.2%	class	232.0	bacteria
+c__Xenobia	78	4	c__(p__) 76.92%, c__Candidatus Xenobia 11.54%, c__Betaproteobacteria(p__Pseudomonadota) 10.26%, c__Negativicutes(p__Bacillota) 1.28%	class	232.0	bacteria
+c__Atribacteria	70	2	c__Atribacteria 84.29%, c__(p__) 15.71%	class	232.0	bacteria
+c__Deferrimicrobia	135	7	c__Myxococcia(p__Myxococcota) 43.7%, c__(p__) 22.22%, c__Candidatus Deferrimicrobia(p__Candidatus Deferrimicrobiota) 20.74%, c__Deltaproteobacteria(p__) 11.11%, c__Candidatus Methylomirabilia(p__Candidatus Methylomirabilota) 0.74%, c__Candidatus Limnocylindria(p__Chloroflexota) 0.74%, c__Syntrophorhabdia(p__Thermodesulfobacteriota) 0.74%	class	232.0	bacteria
+c__Desulfurellia	67	4	c__Desulfurellia(p__Campylobacterota) 88.06%, c__Myxococcia(p__Myxococcota) 4.48%, c__Epsilonproteobacteria(p__Campylobacterota) 4.48%, c__(p__) 2.99%	class	232.0	bacteria
+c__JAAXHH01	59	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Hinthialibacteria	60	2	c__(p__) 96.67%, c__Candidatus Hinthialibacteria 3.33%	class	232.0	bacteria
+c__Bradymonadia	166	8	c__Myxococcia(p__Myxococcota) 34.94%, c__(p__) 27.71%, c__Deltaproteobacteria(p__) 26.51%, c__Bradymonadia(p__Myxococcota) 7.83%, c__Alphaproteobacteria(p__Pseudomonadota) 1.2%, c__Flavobacteriia(p__Bacteroidota) 0.6%, c__Bacteroidia(p__Bacteroidota) 0.6%, c__Clostridia(p__Bacillota) 0.6%	class	232.0	bacteria
+c__UBA1177	67	2	c__(p__) 85.07%, c__Spirochaetia(p__Spirochaetota) 14.93%	class	232.0	bacteria
+c__Fidelibacteria	58	2	c__(p__) 98.28%, c__Fidelibacteria 1.72%	class	232.0	bacteria
+c__SZUA-567	72	2	c__(p__) 79.17%, c__Planctomycetia 20.83%	class	232.0	bacteria
+c__Zipacnadia	117	3	c__(p__) 47.86%, c__Candidatus Zipacnadia 28.21%, c__Armatimonadia 23.93%	class	232.0	bacteria
+c__UBA10199	127	5	c__(p__) 44.09%, c__Myxococcia(p__Myxococcota) 31.5%, c__Deltaproteobacteria(p__) 19.69%, c__Nitrospiria(p__Nitrospirota) 3.15%, c__Bdellovibrionia(p__Bdellovibrionota) 1.57%	class	232.0	bacteria
+c__Ozemobacteria	70	5	c__(p__) 80.0%, c__Candidatus Ozemobacteria(p__) 15.71%, c__Candidatus Mcinerneyibacteria(p__Candidatus Macinerneyibacteriota) 1.43%, c__Candidatus Methylomirabilia(p__Candidatus Methylomirabilota) 1.43%, c__Erysipelotrichia(p__Bacillota) 1.43%	class	232.0	bacteria
+c__Desulfarculia	128	4	c__Desulfarculia(p__Thermodesulfobacteriota) 43.75%, c__Myxococcia(p__Myxococcota) 33.59%, c__(p__) 20.31%, c__Deltaproteobacteria(p__) 2.34%	class	232.0	bacteria
+c__UBA1018	169	7	c__Bdellovibrionia 32.54%, c__Oligoflexia 27.22%, c__Bacteriovoracia 24.85%, c__(p__) 11.83%, c__Myxococcia(p__Myxococcota) 2.37%, c__Betaproteobacteria(p__Pseudomonadota) 0.59%, c__Gammaproteobacteria(p__Pseudomonadota) 0.59%	class	232.0	bacteria
+c__Andersenbacteria	54	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CPR2	49	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA11346	57	3	c__(p__) 85.96%, c__Candidatus Brocadiia 12.28%, c__Planctomycetia 1.75%	class	232.0	bacteria
+c__DSM-12270	72	3	c__Clostridia 66.67%, c__Syntrophomonadia(p__) 18.06%, c__(p__) 15.28%	class	232.0	bacteria
+c__D2-FULL-39-29	47	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Geothermincolia	76	4	c__(p__) 61.84%, c__Candidatus Geothermincolia 27.63%, c__Actinomycetes 6.58%, c__Acidimicrobiia 3.95%	class	232.0	bacteria
+c__Joyebacteria	48	2	c__(p__) 97.92%, c__Ignavibacteria(p__Ignavibacteriota) 2.08%	class	232.0	bacteria
+c__DTU030	48	2	c__(p__) 95.83%, c__Clostridia 4.17%	class	232.0	bacteria
+c__Desulfobaccia	126	8	c__Desulfobaccia(p__Thermodesulfobacteriota) 36.51%, c__Myxococcia(p__Myxococcota) 20.63%, c__Deltaproteobacteria(p__) 19.05%, c__(p__) 7.94%, c__Desulfobacteria(p__Thermodesulfobacteriota) 7.14%, c__Syntrophobacteria(p__Thermodesulfobacteriota) 6.35%, c__Syntrophia(p__Thermodesulfobacteriota) 1.59%, c__Desulfarculia(p__Thermodesulfobacteriota) 0.79%	class	232.0	bacteria
+c__UBA4820	51	2	c__(p__) 88.24%, c__Thermoanaerobaculia 11.76%	class	232.0	bacteria
+c__Armatimonadia	79	3	c__Armatimonadia 54.43%, c__(p__) 44.3%, c__Betaproteobacteria(p__Pseudomonadota) 1.27%	class	232.0	bacteria
+c__UBA8742	48	2	c__(p__) 87.5%, c__Planctomycetia 12.5%	class	232.0	bacteria
+c__UBA890	42	2	c__(p__) 97.62%, c__Desulfobacteria(p__Thermodesulfobacteriota) 2.38%	class	232.0	bacteria
+c__Proteinivoracia	54	2	c__(p__) 74.07%, c__Clostridia 25.93%	class	232.0	bacteria
+c__UBA3072	40	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CLD3	37	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Chitinivibrionia	98	4	c__Chitinispirillia 37.76%, c__(p__) 26.53%, c__Fibrobacteria 18.37%, c__Chitinivibrionia 17.35%	class	232.0	bacteria
+c__Sericytochromatia	54	3	c__Candidatus Sericytochromatia(p__) 66.67%, c__(p__) 27.78%, c__Cyanophyceae 5.56%	class	232.0	bacteria
+c__Poseidoniia	79	6	c__Alphaproteobacteria(p__Pseudomonadota) 44.3%, c__Gammaproteobacteria(p__Pseudomonadota) 20.25%, c__Actinomycetes(p__Actinomycetota) 20.25%, c__Flavobacteriia(p__Bacteroidota) 12.66%, c__Verrucomicrobiia(p__Verrucomicrobiota) 1.27%, c__Myxococcia(p__Myxococcota) 1.27%	class	232.0	bacteria
+c__AC1	35	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Kazan-3B-28	35	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Brevinematia	54	3	c__Spirochaetia 64.81%, c__(p__) 22.22%, c__Brevinematia 12.96%	class	232.0	bacteria
+c__MHYJ01	60	3	c__(p__) 58.33%, c__Planctomycetia 33.33%, c__Candidatus Brocadiia 8.33%	class	232.0	bacteria
+c__Muellerivitia	35	1	c__(p__) 100.0%	class	232.0	bacteria
+c__PLA2	47	2	c__(p__) 72.34%, c__Planctomycetia 27.66%	class	232.0	bacteria
+c__UBA6098	34	1	c__(p__) 100.0%	class	232.0	bacteria
+c__GWE2-31-10	44	2	c__(p__) 75.0%, c__Spirochaetia 25.0%	class	232.0	bacteria
+c__JAMCPX01	39	2	c__(p__) 84.62%, c__Myxococcia(p__Myxococcota) 15.38%	class	232.0	bacteria
+c__32-111	35	2	c__(p__) 94.29%, c__Bacteroidia(p__Bacteroidota) 5.71%	class	232.0	bacteria
+c__UBA727	46	3	c__Myxococcia 69.57%, c__(p__) 28.26%, c__Deltaproteobacteria(p__) 2.17%	class	232.0	bacteria
+c__QNDG01	32	1	c__(p__) 100.0%	class	232.0	bacteria
+c__BSN033	83	6	c__(p__) 37.35%, c__Syntrophia(p__Thermodesulfobacteriota) 19.28%, c__Deltaproteobacteria(p__) 19.28%, c__Myxococcia(p__Myxococcota) 15.66%, c__Syntrophobacteria(p__Thermodesulfobacteriota) 4.82%, c__Syntrophorhabdia(p__Thermodesulfobacteriota) 3.61%	class	232.0	bacteria
+c__Hebobacteria	41	3	c__(p__) 75.61%, c__Candidatus Hebobacteria 21.95%, c__Myxococcia(p__Myxococcota) 2.44%	class	232.0	bacteria
+c__Aquicultoria	65	6	c__(p__) 47.69%, c__Candidatus Aquicultoria 26.15%, c__Actinomycetes 16.92%, c__Coriobacteriia 6.15%, c__Acidimicrobiia 1.54%, c__Anaerolineae(p__Chloroflexota) 1.54%	class	232.0	bacteria
+c__B15-G4	45	3	c__(p__) 68.89%, c__Phycisphaerae 28.89%, c__Gammaproteobacteria(p__Pseudomonadota) 2.22%	class	232.0	bacteria
+c__Thermoplasmata	80	10	c__(p__) 37.5%, c__Clostridia(p__Bacillota) 36.25%, c__Bacteroidia(p__Bacteroidota) 12.5%, c__Actinomycetes(p__Actinomycetota) 3.75%, c__Coriobacteriia(p__Actinomycetota) 3.75%, c__Gammaproteobacteria(p__Pseudomonadota) 1.25%, c__Betaproteobacteria(p__Pseudomonadota) 1.25%, c__Negativicutes(p__Bacillota) 1.25%, c__Opitutia(p__Verrucomicrobiota) 1.25%, c__Erysipelotrichia(p__Bacillota) 1.25%	class	232.0	bacteria
+c__WTBG01	54	3	c__(p__) 55.56%, c__Deltaproteobacteria(p__) 29.63%, c__Myxococcia(p__Myxococcota) 14.81%	class	232.0	bacteria
+c__Aerophobia	41	2	c__(p__) 73.17%, c__Clostridia(p__Bacillota) 26.83%	class	232.0	bacteria
+c__UBA7883	40	2	c__(p__) 75.0%, c__Nitrospinia(p__Nitrospinota) 25.0%	class	232.0	bacteria
+c__DTU065	31	2	c__(p__) 93.55%, c__Clostridia 6.45%	class	232.0	bacteria
+c__RPQS01	40	2	c__(p__) 72.5%, c__Alphaproteobacteria(p__Pseudomonadota) 27.5%	class	232.0	bacteria
+c__Dictyoglomia	32	2	c__Dictyoglomia 87.5%, c__(p__) 12.5%	class	232.0	bacteria
+c__UBA5177	30	2	c__(p__) 93.33%, c__Chloroflexia 6.67%	class	232.0	bacteria
+c__UBA3073	28	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAAYUB01	27	1	c__(p__) 100.0%	class	232.0	bacteria
+c__PUPC01	31	2	c__(p__) 87.1%, c__Candidatus Brocadiia 12.9%	class	232.0	bacteria
+c__DTU014	29	2	c__(p__) 89.66%, c__Clostridia 10.34%	class	232.0	bacteria
+c__JABDET01	25	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CG2-30-53-67	30	3	c__(p__) 83.33%, c__Myxococcia(p__Myxococcota) 13.33%, c__Chrysiogenia(p__Chrysiogenota) 3.33%	class	232.0	bacteria
+c__HRBIN16	26	2	c__(p__) 96.15%, c__Chthonomonadia 3.85%	class	232.0	bacteria
+c__UBA994	39	4	c__(p__) 64.1%, c__Clostridia 30.77%, c__Dethiobacteria 2.56%, c__Negativicutes 2.56%	class	232.0	bacteria
+c__JACMRA01	28	3	c__(p__) 89.29%, c__Verrucomicrobiia(p__Verrucomicrobiota) 7.14%, c__Bdellovibrionia(p__Bdellovibrionota) 3.57%	class	232.0	bacteria
+c__Nanobdellia	30	4	c__(p__) 80.0%, c__Alphaproteobacteria(p__Pseudomonadota) 10.0%, c__Bdellovibrionia(p__Bdellovibrionota) 6.67%, c__Candidatus Binatia(p__Candidatus Binatota) 3.33%	class	232.0	bacteria
+c__FAC87	53	4	c__Bdellovibrionia 45.28%, c__(p__) 37.74%, c__Myxococcia(p__Myxococcota) 15.09%, c__Deltaproteobacteria(p__) 1.89%	class	232.0	bacteria
+c__GCA-002687715	32	3	c__(p__) 75.0%, c__Planctomycetia 21.88%, c__Candidatus Brocadiia 3.12%	class	232.0	bacteria
+c__AC-67	24	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Abditibacteriia	47	2	c__Abditibacteriia(p__Abditibacteriota) 51.06%, c__(p__) 48.94%	class	232.0	bacteria
+c__PGYV01	33	3	c__(p__) 69.7%, c__Spirochaetia(p__Spirochaetota) 27.27%, c__Candidatus Methylomirabilia(p__Candidatus Methylomirabilota) 3.03%	class	232.0	bacteria
+c__UBA4055	28	3	c__(p__) 82.14%, c__Clostridia(p__Bacillota) 10.71%, c__Bacteroidia(p__Bacteroidota) 7.14%	class	232.0	bacteria
+c__B62-G9	23	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA3054	22	1	c__(p__) 100.0%	class	232.0	bacteria
+c__BMS3Abin14	23	2	c__(p__) 95.65%, c__Myxococcia(p__Myxococcota) 4.35%	class	232.0	bacteria
+c__Arandabacteria	22	1	c__(p__) 100.0%	class	232.0	bacteria
+c__MWCZ01	20	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA6099	20	1	c__(p__) 100.0%	class	232.0	bacteria
+c__B26-G2	20	1	c__(p__) 100.0%	class	232.0	bacteria
+c__SZUA-182	20	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Coprothermobacteria	26	2	c__Coprothermobacteria 73.08%, c__(p__) 26.92%	class	232.0	bacteria
+c__DUMJ01	19	1	c__(p__) 100.0%	class	232.0	bacteria
+c__DRYD01	20	2	c__(p__) 95.0%, c__Myxococcia(p__Myxococcota) 5.0%	class	232.0	bacteria
+c__CG03	18	1	c__(p__) 100.0%	class	232.0	bacteria
+c__SM23-31	18	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAAXVQ01	18	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Anaeroferrophillalia	31	4	c__(p__) 58.06%, c__Myxococcia(p__Myxococcota) 25.81%, c__Candidatus Tharpellia(p__Candidatus Tharpellota) 9.68%, c__Deltaproteobacteria(p__) 6.45%	class	232.0	bacteria
+c__UBA6191	18	1	c__(p__) 100.0%	class	232.0	bacteria
+c__J058	18	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Tritonobacteria	18	2	c__(p__) 94.44%, c__Candidatus Tritonobacteria 5.56%	class	232.0	bacteria
+c__Erginobacteria	20	2	c__(p__) 85.0%, c__Candidatus Erginobacteria 15.0%	class	232.0	bacteria
+c__CG2-30-40-21	19	3	c__(p__) 89.47%, c__Nitrospiria(p__Nitrospirota) 5.26%, c__Bacteroidia(p__Bacteroidota) 5.26%	class	232.0	bacteria
+c__CALGFH01	30	2	c__Actinomycetes 56.67%, c__(p__) 43.33%	class	232.0	bacteria
+c__JAJSAM01	18	2	c__(p__) 94.44%, c__Planctomycetia 5.56%	class	232.0	bacteria
+c__JADFOP01	16	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAIWAD01	21	2	c__(p__) 76.19%, c__Bacteroidia(p__Bacteroidota) 23.81%	class	232.0	bacteria
+c__JdFR-76	22	2	c__(p__) 72.73%, c__Deferribacteres(p__Deferribacterota) 27.27%	class	232.0	bacteria
+c__UBA8919	16	1	c__(p__) 100.0%	class	232.0	bacteria
+c__B13-G15	26	3	c__(p__) 61.54%, c__Myxococcia(p__Myxococcota) 26.92%, c__Deltaproteobacteria(p__) 11.54%	class	232.0	bacteria
+c__JACRHJ01	16	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Electryoneia	18	2	c__(p__) 88.89%, c__Candidatus Electryoneia 11.11%	class	232.0	bacteria
+c__JABMPQ01	16	1	c__(p__) 100.0%	class	232.0	bacteria
+c__OXYB2-FULL-49-7	15	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAIJMQ01	15	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JANLFM01	15	1	c__(p__) 100.0%	class	232.0	bacteria
+c__4484-113	27	2	c__Planctomycetia(p__Planctomycetota) 55.56%, c__(p__) 44.44%	class	232.0	bacteria
+c__AABM5-125-24	18	3	c__(p__) 83.33%, c__Calditrichia(p__Calditrichota) 11.11%, c__Candidatus Electryoneia 5.56%	class	232.0	bacteria
+c__SLGR01	17	3	c__(p__) 88.24%, c__Myxococcia(p__Myxococcota) 5.88%, c__Elusimicrobia(p__Elusimicrobiota) 5.88%	class	232.0	bacteria
+c__JAJVIF01	15	1	c__(p__) 100.0%	class	232.0	bacteria
+c__4484-211	15	1	c__(p__) 100.0%	class	232.0	bacteria
+c__ARS69	15	2	c__(p__) 93.33%, c__Gemmatimonadia(p__Gemmatimonadota) 6.67%	class	232.0	bacteria
+c__Lernaellaia	23	3	c__(p__) 60.87%, c__Myxococcia(p__Myxococcota) 30.43%, c__Candidatus Lernaellaia 8.7%	class	232.0	bacteria
+c__Thermosulfidibacteria	31	4	c__(p__) 45.16%, c__Thermosulfidibacteria 32.26%, c__Aquificia(p__Aquificota) 19.35%, c__Deferribacteres(p__Deferribacterota) 3.23%	class	232.0	bacteria
+c__Thermincolia	20	2	c__Clostridia 70.0%, c__(p__) 30.0%	class	232.0	bacteria
+c__UBA9980	14	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Kuafuiibacteriia	26	3	c__Myxococcia 53.85%, c__(p__) 42.31%, c__Deltaproteobacteria(p__) 3.85%	class	232.0	bacteria
+c__HRBIN11	14	1	c__(p__) 100.0%	class	232.0	bacteria
+c__B64-G9	22	3	c__Myxococcia 63.64%, c__(p__) 31.82%, c__Deltaproteobacteria(p__) 4.55%	class	232.0	bacteria
+c__9FT-COMBO-42-15	16	2	c__(p__) 81.25%, c__Nitrospiria 18.75%	class	232.0	bacteria
+c__UBA6624	13	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Riflemargulisbacteria	25	4	c__Candidatus Marinamargulisbacteria(p__Candidatus Margulisiibacteriota) 52.0%, c__(p__) 40.0%, c__Candidatus Termititenacia(p__Candidatus Margulisiibacteriota) 4.0%, c__Candidatus Riflemargulisbacteria(p__Candidatus Margulisiibacteriota) 4.0%	class	232.0	bacteria
+c__Latescibacteria	13	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAAYUW01	16	2	c__Spirochaetia 75.0%, c__(p__) 25.0%	class	232.0	bacteria
+c__Uabimicrobiia	16	3	c__(p__) 75.0%, c__Candidatus Uabimicrobiia 18.75%, c__Candidatus Brocadiia 6.25%	class	232.0	bacteria
+c__XYA12-FULL-58-9	29	4	c__(p__) 41.38%, c__Bdellovibrionia(p__Bdellovibrionota) 31.03%, c__Myxococcia 20.69%, c__Deltaproteobacteria(p__) 6.9%	class	232.0	bacteria
+c__SORT01	12	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Orphanbacteria	12	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Calescibacteriia	12	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Entotheonellia	21	3	c__Candidatus Entotheonellia(p__Candidatus Tectimicrobiota) 57.14%, c__(p__) 33.33%, c__Gammaproteobacteria(p__Pseudomonadota) 9.52%	class	232.0	bacteria
+c__Blakebacteria	12	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CSSED10-310	12	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA2428	22	2	c__(p__) 54.55%, c__Bacteriovoracia 45.45%	class	232.0	bacteria
+c__RBG-13-43-22	22	3	c__Deltaproteobacteria(p__) 54.55%, c__(p__) 31.82%, c__Myxococcia(p__Myxococcota) 13.64%	class	232.0	bacteria
+c__T1Sed10-126	12	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CPR2_A	11	1	c__(p__) 100.0%	class	232.0	bacteria
+c__GCA-003054495	15	3	c__Clostridia 73.33%, c__(p__) 20.0%, c__Thermincolia(p__Actinomycetota) 6.67%	class	232.0	bacteria
+c__UBA5359	11	1	c__(p__) 100.0%	class	232.0	bacteria
+c__E44-bin80	11	1	c__(p__) 100.0%	class	232.0	bacteria
+c__TC1	18	2	c__(p__) 61.11%, c__Clostridia 38.89%	class	232.0	bacteria
+c__SICC01	12	2	c__(p__) 91.67%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 8.33%	class	232.0	bacteria
+c__DG-23	12	2	c__(p__) 91.67%, c__Candidatus Brocadiia 8.33%	class	232.0	bacteria
+c__Macinerneyibacteria	19	2	c__Candidatus Mcinerneyibacteria 52.63%, c__(p__) 47.37%	class	232.0	bacteria
+c__DTU084	12	2	c__(p__) 83.33%, c__Clostridia 16.67%	class	232.0	bacteria
+c__MVCY01	10	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Auribacteria	11	2	c__(p__) 90.91%, c__Candidatus Auribacteria 9.09%	class	232.0	bacteria
+c__UBA6262	12	2	c__(p__) 83.33%, c__Clostridia(p__Bacillota) 16.67%	class	232.0	bacteria
+c__Deferrisomatia	24	5	c__(p__) 41.67%, c__Myxococcia(p__Myxococcota) 29.17%, c__Deferrisomatia(p__Thermodesulfobacteriota) 20.83%, c__Alphaproteobacteria(p__Pseudomonadota) 4.17%, c__Deltaproteobacteria(p__) 4.17%	class	232.0	bacteria
+c__DSWW01	11	2	c__(p__) 90.91%, c__Syntrophobacteria(p__Thermodesulfobacteriota) 9.09%	class	232.0	bacteria
+c__AUK180	11	2	c__(p__) 90.91%, c__Atribacteria(p__Atribacterota) 9.09%	class	232.0	bacteria
+c__B3-LCP	10	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAHJDO01	10	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA2394	15	4	c__Bacteriovoracia 66.67%, c__(p__) 13.33%, c__Deltaproteobacteria(p__) 13.33%, c__Myxococcia(p__Myxococcota) 6.67%	class	232.0	bacteria
+c__JALEGL01	18	4	c__(p__) 55.56%, c__Bdellovibrionia(p__Bdellovibrionota) 22.22%, c__Oligoflexia(p__Bdellovibrionota) 16.67%, c__Myxococcia(p__Myxococcota) 5.56%	class	232.0	bacteria
+c__S145-22	10	1	c__(p__) 100.0%	class	232.0	bacteria
+c__RBG-13-66-14	10	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JABMQX01	10	1	c__(p__) 100.0%	class	232.0	bacteria
+c__RBG-13-61-14	13	2	c__(p__) 76.92%, c__Deltaproteobacteria(p__) 23.08%	class	232.0	bacteria
+c__UBA4151	14	3	c__Myxococcia 64.29%, c__(p__) 28.57%, c__Candidatus Hydrogenedentia(p__Candidatus Hydrogenedentota) 7.14%	class	232.0	bacteria
+c__CPR3	9	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA6777	11	2	c__Myxococcia(p__Myxococcota) 81.82%, c__(p__) 18.18%	class	232.0	bacteria
+c__UBA1551	9	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAKKRA01	12	2	c__(p__) 75.0%, c__Nitrospiria 25.0%	class	232.0	bacteria
+c__GWA2-38-11	9	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAGOBX01	9	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAHJAL01	9	1	c__(p__) 100.0%	class	232.0	bacteria
+c__4484-107	9	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA12135	11	2	c__(p__) 81.82%, c__Spirochaetia 18.18%	class	232.0	bacteria
+c__NPL-UPA2	9	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Termititenacia	11	2	c__(p__) 81.82%, c__Candidatus Termititenacia(p__Candidatus Margulisiibacteriota) 18.18%	class	232.0	bacteria
+c__SURF-5	11	2	c__(p__) 81.82%, c__Candidatus Abyssobacteria(p__Candidatus Hydrogenedentota) 18.18%	class	232.0	bacteria
+c__WVXT01	14	2	c__Clostridia(p__Bacillota) 64.29%, c__(p__) 35.71%	class	232.0	bacteria
+c__JAUYIX01	9	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Methanosarcinia	14	6	c__(p__) 57.14%, c__Myxococcia(p__Myxococcota) 14.29%, c__Blastocatellia(p__Acidobacteriota) 7.14%, c__Gammaproteobacteria(p__Pseudomonadota) 7.14%, c__Epsilonproteobacteria(p__Campylobacterota) 7.14%, c__Anaerolineae(p__Chloroflexota) 7.14%	class	232.0	bacteria
+c__JACOXK01	17	3	c__Myxococcia(p__Myxococcota) 47.06%, c__Deltaproteobacteria(p__) 29.41%, c__(p__) 23.53%	class	232.0	bacteria
+c__Thermodesulfobiia	9	2	c__Thermodesulfobiia 88.89%, c__(p__) 11.11%	class	232.0	bacteria
+c__GBS-1	8	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA6266	8	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CADAWZ01	10	2	c__(p__) 80.0%, c__Candidatus Xenobia 20.0%	class	232.0	bacteria
+c__UBA7526	8	1	c__(p__) 100.0%	class	232.0	bacteria
+c__HKB111	8	1	c__(p__) 100.0%	class	232.0	bacteria
+c__B129-G9	8	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA4733	8	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACPGU01	8	1	c__(p__) 100.0%	class	232.0	bacteria
+c__SURF-8	12	2	c__(p__) 66.67%, c__Myxococcia(p__Myxococcota) 33.33%	class	232.0	bacteria
+c__UBA5301	13	5	c__(p__) 61.54%, c__Bacilli 15.38%, c__Betaproteobacteria(p__Pseudomonadota) 7.69%, c__Chitinophagia(p__Bacteroidota) 7.69%, c__Clostridia 7.69%	class	232.0	bacteria
+c__DTGP01	8	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Zymogenia	10	2	c__Deltaproteobacteria(p__) 80.0%, c__(p__) 20.0%	class	232.0	bacteria
+c__Nitrososphaeria	9	3	c__(p__) 77.78%, c__Gammaproteobacteria(p__Pseudomonadota) 11.11%, c__Betaproteobacteria(p__Pseudomonadota) 11.11%	class	232.0	bacteria
+c__JAAZEB01	7	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Desulfofervidia	11	3	c__Candidatus Desulfofervidia(p__Thermodesulfobacteriota) 63.64%, c__Myxococcia(p__Myxococcota) 27.27%, c__Syntrophobacteria(p__Thermodesulfobacteriota) 9.09%	class	232.0	bacteria
+c__SM23-61	21	4	c__(p__) 33.33%, c__Myxococcia(p__Myxococcota) 23.81%, c__Deltaproteobacteria(p__) 23.81%, c__Syntrophia(p__Thermodesulfobacteriota) 19.05%	class	232.0	bacteria
+c__JACIXR01	7	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAGLSM01	7	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAJPGV01	7	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Natranaerobiia	7	1	c__Clostridia 100.0%	class	232.0	bacteria
+c__UBA8481	7	1	c__(p__) 100.0%	class	232.0	bacteria
+c__QYQD01	13	3	c__(p__) 53.85%, c__Myxococcia(p__Myxococcota) 23.08%, c__Desulfovibrionia(p__Thermodesulfobacteriota) 23.08%	class	232.0	bacteria
+c__UBA9088	8	2	c__(p__) 87.5%, c__Atribacteria(p__Atribacterota) 12.5%	class	232.0	bacteria
+c__SYMT01	8	2	c__(p__) 87.5%, c__Actinomycetes(p__Actinomycetota) 12.5%	class	232.0	bacteria
+c__Glassbacteria	12	2	c__(p__) 58.33%, c__Gemmatimonadia 41.67%	class	232.0	bacteria
+c__JAJYGY01	7	1	c__(p__) 100.0%	class	232.0	bacteria
+c__B130-G9	7	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Bathyarchaeia	14	5	c__Terriglobia(p__Acidobacteriota) 42.86%, c__(p__) 28.57%, c__Candidatus Krumholzibacteriia(p__Candidatus Krumholzibacteriota) 14.29%, c__Desulfobacteria(p__Thermodesulfobacteriota) 7.14%, c__Candidatus Limnocylindria(p__Chloroflexota) 7.14%	class	232.0	bacteria
+c__UBA8473	19	4	c__Deltaproteobacteria(p__) 31.58%, c__(p__) 31.58%, c__Myxococcia(p__Myxococcota) 26.32%, c__Desulfobacteria(p__Thermodesulfobacteriota) 10.53%	class	232.0	bacteria
+c__CALLYA01	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAHJRX01	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAIWXX01	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAANXI01	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JABWAT01	7	2	c__(p__) 85.71%, c__Chlorobiia(p__Chlorobiota) 14.29%	class	232.0	bacteria
+c__DTU086	7	2	c__Clostridia 85.71%, c__(p__) 14.29%	class	232.0	bacteria
+c__JACPWU01	7	2	c__(p__) 85.71%, c__Candidatus Auribacteria 14.29%	class	232.0	bacteria
+c__CAKKQC01	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAJTBE01	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__B3-B38	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAICYB01	11	2	c__(p__) 54.55%, c__Actinomycetes 45.45%	class	232.0	bacteria
+c__UBA4092	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CG2-30-54-11	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JADJOY01	7	2	c__(p__) 85.71%, c__Myxococcia(p__Myxococcota) 14.29%	class	232.0	bacteria
+c__CAZMKB01	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAUVQV01	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__SKW154	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CALEFQ01	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAAYKD01	11	3	c__Clostridia 54.55%, c__(p__) 36.36%, c__Negativicutes 9.09%	class	232.0	bacteria
+c__SLNR01	6	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Methanobacteria	14	4	c__Bacteroidia(p__Bacteroidota) 35.71%, c__(p__) 28.57%, c__Clostridia(p__Bacillota) 28.57%, c__Anaerolineae(p__Chloroflexota) 7.14%	class	232.0	bacteria
+c__GWB1-36-13	6	2	c__(p__) 83.33%, c__Spirochaetia 16.67%	class	232.0	bacteria
+c__DG-26	5	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAQAZP01	5	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Muiribacteriia	8	2	c__(p__) 62.5%, c__Candidatus Muiribacteriia 37.5%	class	232.0	bacteria
+c__Z-2901	5	1	c__Clostridia 100.0%	class	232.0	bacteria
+c__UBA6919	6	2	c__Spirochaetia 83.33%, c__(p__) 16.67%	class	232.0	bacteria
+c__JAFGOL01	10	3	c__Bdellovibrionia 50.0%, c__(p__) 40.0%, c__Oligoflexia 10.0%	class	232.0	bacteria
+c__JAFGBW01	5	1	c__(p__) 100.0%	class	232.0	bacteria
+c__SpSt-956	6	2	c__(p__) 83.33%, c__Synergistia(p__Synergistota) 16.67%	class	232.0	bacteria
+c__JACOTG01	5	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA10988	8	2	c__(p__) 62.5%, c__Fimbriimonadia 37.5%	class	232.0	bacteria
+c__DULZ01	7	2	c__Clostridia 71.43%, c__(p__) 28.57%	class	232.0	bacteria
+c__DSM-16504	6	2	c__Clostridia 83.33%, c__(p__) 16.67%	class	232.0	bacteria
+c__DATKUA01	5	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JADFVX01	6	2	c__(p__) 83.33%, c__Myxococcia(p__Myxococcota) 16.67%	class	232.0	bacteria
+c__2-12-FULL-62-27	5	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAHEXW01	6	2	c__(p__) 83.33%, c__Actinomycetes 16.67%	class	232.0	bacteria
+c__DYJV01	6	2	c__(p__) 83.33%, c__Candidatus Methylomirabilia(p__Candidatus Methylomirabilota) 16.67%	class	232.0	bacteria
+c__Desulfocorpusculales	8	3	c__Desulfarculia(p__Thermodesulfobacteriota) 62.5%, c__(p__) 25.0%, c__Candidatus Desulfocorpusculia(p__Thermodesulfobacteriota) 12.5%	class	232.0	bacteria
+c__GCA-2686955	5	1	c__(p__) 100.0%	class	232.0	bacteria
+c__RUG730	8	2	c__(p__) 62.5%, c__Elusimicrobia(p__Elusimicrobiota) 37.5%	class	232.0	bacteria
+c__CALINM01	6	2	c__(p__) 83.33%, c__Myxococcia(p__Myxococcota) 16.67%	class	232.0	bacteria
+c__4484-213	5	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAGLHV01	8	3	c__Clostridia(p__Bacillota) 50.0%, c__(p__) 37.5%, c__Gammaproteobacteria(p__Pseudomonadota) 12.5%	class	232.0	bacteria
+c__PH28-bin88	7	2	c__Clostridia 57.14%, c__(p__) 42.86%	class	232.0	bacteria
+c__JAENJC01	5	2	c__Myxococcia(p__Myxococcota) 80.0%, c__Desulfuromonadia(p__Thermodesulfobacteriota) 20.0%	class	232.0	bacteria
+c__RBG-16-64-22	5	2	c__(p__) 80.0%, c__Nitrospiria 20.0%	class	232.0	bacteria
+c__UBA5214	4	1	c__(p__) 100.0%	class	232.0	bacteria
+c__DTOL01	7	2	c__(p__) 57.14%, c__Ktedonobacteria 42.86%	class	232.0	bacteria
+c__SDB-A	7	2	c__(p__) 57.14%, c__Desulfuromonadia(p__Thermodesulfobacteriota) 42.86%	class	232.0	bacteria
+c__Chrysiogenetes	4	1	c__Chrysiogenia 100.0%	class	232.0	bacteria
+c__Ancaeobacteria	5	2	c__(p__) 80.0%, c__Candidatus Ancaeobacteria 20.0%	class	232.0	bacteria
+c__Moduliflexia	9	4	c__Candidatus Moduliflexia 44.44%, c__Candidatus Vecturitrichia 22.22%, c__(p__) 22.22%, c__Candidatus Limnocylindria(p__Chloroflexota) 11.11%	class	232.0	bacteria
+c__JACQVV01	4	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAQUNI01	4	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JADFXK01	4	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__JAGRBM01	6	3	c__(p__) 66.67%, c__Myxococcia(p__Myxococcota) 16.67%, c__Chrysiogenia(p__Chrysiogenota) 16.67%	class	232.0	bacteria
+c__Ch66	7	2	c__Clostridia 57.14%, c__(p__) 42.86%	class	232.0	bacteria
+c__JAHITG01	7	2	c__(p__) 57.14%, c__Spirochaetia 42.86%	class	232.0	bacteria
+c__JAOADG01	4	1	c__(p__) 100.0%	class	232.0	bacteria
+c__SM23-81	4	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACRHL01	7	3	c__(p__) 57.14%, c__Nitrospiria 28.57%, c__Leptospirillia(p__) 14.29%	class	232.0	bacteria
+c__Syntropharchaeia	5	3	c__(p__) 60.0%, c__Myxococcia(p__Myxococcota) 20.0%, c__Desulfobacteria(p__Thermodesulfobacteriota) 20.0%	class	232.0	bacteria
+c__Iainarchaeia	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__LJUI01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JADQBR01	5	2	c__Clostridia 60.0%, c__(p__) 40.0%	class	232.0	bacteria
+c__DAOPZR01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__SOKK01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA2233	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__DUOV01	4	2	c__Clostridia 75.0%, c__(p__) 25.0%	class	232.0	bacteria
+c__DTPJ01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAUWXU01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__SpSt-1050	7	3	c__Myxococcia 42.86%, c__(p__) 28.57%, c__Bdellovibrionia(p__Bdellovibrionota) 28.57%	class	232.0	bacteria
+c__JAPLJL01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__B143-G9	4	2	c__(p__) 75.0%, c__Candidatus Brocadiia 25.0%	class	232.0	bacteria
+c__DAOVCL01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAUVJM01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__4572-55	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAFGKV01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAZHWT01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAYEMH01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAGOEH01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAQUKH01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAFGQW01	3	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Micrarchaeia	5	3	c__(p__) 40.0%, c__Terriglobia(p__Acidobacteriota) 40.0%, c__Candidatus Saccharimonadia(p__Candidatus Saccharimonadota) 20.0%	class	232.0	bacteria
+c__E2	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__MNWR01	3	2	c__(p__) 66.67%, c__Alphaproteobacteria 33.33%	class	232.0	bacteria
+c__JACPFL01	2	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__JASUSC01	2	1	c__Clostridia 100.0%	class	232.0	bacteria
+c__UBA5435	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAKEIC01	5	3	c__(p__) 40.0%, c__Planctomycetia 40.0%, c__Candidatus Brocadiia 20.0%	class	232.0	bacteria
+c__JBBIRW01	3	2	c__Myxococcia(p__Myxococcota) 66.67%, c__(p__) 33.33%	class	232.0	bacteria
+c__JAHJIN01	3	2	c__(p__) 66.67%, c__Anaerolineae 33.33%	class	232.0	bacteria
+c__Oederibacteriia	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CBDCVA01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JBBTDB01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__E44-bin39	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAUYMQ01	3	2	c__(p__) 66.67%, c__Myxococcia(p__Myxococcota) 33.33%	class	232.0	bacteria
+c__Tariuqbacteria	3	2	c__(p__) 66.67%, c__Candidatus Tariuqbacteria 33.33%	class	232.0	bacteria
+c__SBBH01	4	2	c__Planctomycetia 50.0%, c__(p__) 50.0%	class	232.0	bacteria
+c__JAQTZZ01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACRCW01	4	2	c__(p__) 50.0%, c__Myxococcia 50.0%	class	232.0	bacteria
+c__JAWLBW01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAYMEV01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAZGCA01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAJRXV01	2	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__JACRDZ01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAUXIQ01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Tb-RUG-66	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__BS750m-G34	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JASEGY01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JADGBV01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__GCA-001730085	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAUXIB01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__DASVDK01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACPSX01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JBDRMW01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAJVIH01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__G020345765	2	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__G020348925	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAYSPT01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACPQY01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAGHAJ01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__J088	3	2	c__(p__) 66.67%, c__Candidatus Dadabacteria(p__Thermodesulfobacteriota) 33.33%	class	232.0	bacteria
+c__CBDEFO01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JALSQH01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACPDS01	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__G020349885	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__2-12-FULL-45-22	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAFGXH01	3	2	c__(p__) 66.67%, c__Myxococcia(p__Myxococcota) 33.33%	class	232.0	bacteria
+c__DYNZ01	2	1	c__Spirochaetia 100.0%	class	232.0	bacteria
+c__JAHFAK01	5	4	c__(p__) 40.0%, c__Deltaproteobacteria(p__) 20.0%, c__Oligoflexia(p__Bdellovibrionota) 20.0%, c__Myxococcia(p__Myxococcota) 20.0%	class	232.0	bacteria
+c__OFTM77	2	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CALGPD01	2	1	c__Spirochaetia 100.0%	class	232.0	bacteria
+c__Methanomicrobia	1	1	c__Betaproteobacteria(p__Pseudomonadota) 100.0%	class	232.0	bacteria
+c__Heimdallarchaeia	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Nanosalinia	1	1	c__Gammaproteobacteria(p__Pseudomonadota) 100.0%	class	232.0	bacteria
+c__EX4484-52	2	2	c__Myxococcia(p__Myxococcota) 50.0%, c__Epsilonproteobacteria(p__Campylobacterota) 50.0%	class	232.0	bacteria
+c__Thermoprotei	1	1	c__Desulfuromonadia(p__Thermodesulfobacteriota) 100.0%	class	232.0	bacteria
+c__Aenigmatarchaeia	2	2	c__Gammaproteobacteria(p__Pseudomonadota) 50.0%, c__(p__) 50.0%	class	232.0	bacteria
+c__Altiarchaeia	1	1	c__Anaerolineae(p__Chloroflexota) 100.0%	class	232.0	bacteria
+c__Bog-38	1	1	c__Terriglobia(p__Acidobacteriota) 100.0%	class	232.0	bacteria
+c__Thermoprotei_A	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__Lokiarchaeia	2	2	c__Actinomycetes(p__Actinomycetota) 50.0%, c__Candidatus Deferrimicrobia(p__Candidatus Deferrimicrobiota) 50.0%	class	232.0	bacteria
+c__CAZHTU01	1	1	c__Epsilonproteobacteria(p__Campylobacterota) 100.0%	class	232.0	bacteria
+c__SW-10-69-26	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA9089	2	2	c__(p__) 50.0%, c__Atribacteria(p__Atribacterota) 50.0%	class	232.0	bacteria
+c__JBBINU01	2	2	c__(p__) 50.0%, c__Actinomycetes 50.0%	class	232.0	bacteria
+c__JADGAW01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__KKC1	1	1	c__Clostridia 100.0%	class	232.0	bacteria
+c__JAZDOA01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__BS150m-G59	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAZUFC01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JBFMHD01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAJCYG01	1	1	c__Actinomycetes(p__Actinomycetota) 100.0%	class	232.0	bacteria
+c__CAZTBA01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JBBIVP01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAJRTK01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAPUJT01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JALVIU01	2	2	c__Atribacteria 50.0%, c__(p__) 50.0%	class	232.0	bacteria
+c__JAVEVO01	2	2	c__(p__) 50.0%, c__Myxococcia(p__Myxococcota) 50.0%	class	232.0	bacteria
+c__JBFWNO01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAFDIG01	1	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__JAOUDF01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JADLHZ01	2	2	c__Myxococcia 50.0%, c__(p__) 50.0%	class	232.0	bacteria
+c__CAYSBA01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JANQFH01	1	1	c__Oligoflexia(p__Bdellovibrionota) 100.0%	class	232.0	bacteria
+c__Desulfitisporia	3	3	c__Clostridia 33.33%, c__(p__) 33.33%, c__Desulfitisporia 33.33%	class	232.0	bacteria
+c__DASWHO01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__O2-12-FULL-43-9	2	2	c__Myxococcia(p__Myxococcota) 50.0%, c__Deltaproteobacteria(p__) 50.0%	class	232.0	bacteria
+c__JAJRWM01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__T1SED10-198M	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAMOTN01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__DAOWOC01	1	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__JASEIO01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__BS750m-G25	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__GCA-2746535	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JADLDR01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAFGND01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__J132	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JBCCFW01	2	2	c__Thermoanaerobaculia 50.0%, c__(p__) 50.0%	class	232.0	bacteria
+c__DYKD01	1	1	c__Spirochaetia 100.0%	class	232.0	bacteria
+c__JBDRON01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAMDEM01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACQLU01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAYUVA01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAYYBZ01	1	1	c__Oligoflexia(p__Bdellovibrionota) 100.0%	class	232.0	bacteria
+c__CAZTWC01	1	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__JAZDJP01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JBJDXG01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAFDED01	2	2	c__(p__) 50.0%, c__Myxococcia(p__Myxococcota) 50.0%	class	232.0	bacteria
+c__JAADFL01	1	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__JACPQZ01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAUVYG01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__DTXE01	1	1	c__Syntrophia(p__Thermodesulfobacteriota) 100.0%	class	232.0	bacteria
+c__JACPUC01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAEEML01	1	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__JBBSVG01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACQOV01	1	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__JAJCYS01	1	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__CAYVZU01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAZYWQ01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAZIXI01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__DASRZA01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAMOSO01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JBDREB01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__DAOUPZ01	1	1	c__Clostridia 100.0%	class	232.0	bacteria
+c__DAOVTB01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAZFTZ01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAFGSJ01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAZUQH01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACPHN01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JADFSZ01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAZTSL01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__GCA-2792135	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAZGEP01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAYHQZ01	1	1	c__Planctomycetia 100.0%	class	232.0	bacteria
+c__JAJRZV01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAMCWD01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAZDOK01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAZSTA01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__DUMD01	1	1	c__Clostridia 100.0%	class	232.0	bacteria
+c__DAOWNY01	1	1	c__Myxococcia(p__Myxococcota) 100.0%	class	232.0	bacteria
+c__CAZWXO01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__UBA1874	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAYJRR01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JBDRGX01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAYMKA01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACPQU01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACPTQ01	1	1	c__Myxococcia 100.0%	class	232.0	bacteria
+c__CAYJOG01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAZPYJ01	1	1	c__Clostridia 100.0%	class	232.0	bacteria
+c__DYJS01	2	2	c__Candidatus Methylomirabilia(p__Candidatus Methylomirabilota) 50.0%, c__(p__) 50.0%	class	232.0	bacteria
+c__CAZCTP01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACQVX01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JBAZXJ01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JACPDT01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAYMFW01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__JAMORN01	1	1	c__(p__) 100.0%	class	232.0	bacteria
+c__CAYGWX01	1	1	c__(p__) 100.0%	class	232.0	bacteria
