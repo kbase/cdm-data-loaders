@@ -14,9 +14,8 @@ from cdm_data_loaders.validation.jsonschema.xsv.utils import (
     copy_safely,
     move_safely,
     non_header_lines_present,
-    prepend_header,
-    prepend_header_safely,
-    read_header_if_data_present,
+    prepend_header_bytes,
+    prepend_header_bytes_safely,
     stage_validated_header,
     try_stage_validated_header,
 )
@@ -68,6 +67,12 @@ STAGE_VALIDATED_HEADER_SUCCESS_CASES: Final[list[ParameterSet]] = [
         id="multiline-quoted-header",
     ),
     pytest.param(
+        b'"#col1"\tcol2\n1\t2\n',
+        {"x-headers": ["#col1", "col2"], "x-comment-char": "#"},
+        b'"#col1"\tcol2\n1\t2\n',
+        id="leading-comment-char-in-first-header-quoted",
+    ),
+    pytest.param(
         b"col1\tcol2\n\xff\xfe\t2\n",
         {},
         b"col1\tcol2\n\xff\xfe\t2\n",
@@ -104,6 +109,9 @@ NON_HEADER_LINES_CASES: list[ParameterSet] = [
     pytest.param("header\ndata1\ndata2\n", True, id="header-plus-multiple-data-lines"),
     pytest.param("header\n\ndata\n", True, id="blank-line-between-header-and-data-is-ignored"),
     pytest.param("header\n \ndata\n", True, id="whitespace-only-line-is-ignored"),
+    pytest.param('"h1\nmore"\th2\n', False, id="multiline-quoted-header-only"),
+    pytest.param('"h1\nmore"\th2\nv1\tv2\n', True, id="multiline-quoted-header-with-data"),
+    pytest.param("h1\th2\n\t\n", True, id="multi-column-empty-row-counts-as-data"),
 ]
 
 
@@ -226,122 +234,73 @@ def test_non_header_lines_present_fail_missing_file(tmp_path: Path) -> None:
         non_header_lines_present(tmp_path / "does-not-exist.txt")
 
 
-@pytest.mark.parametrize(
-    ("content", "expected"),
-    [
-        pytest.param("", None, id="empty-file"),
-        pytest.param("h1\th2\n", None, id="header-only"),
-        pytest.param("\n  \nh1\th2\n\n", None, id="blank-lines-and-header-only"),
-        pytest.param("\n\nh1\th2\nv1\tv2\n", "h1\th2\n", id="blank-lines-then-header-and-data"),
-        pytest.param("h1,h2\r\nv1,v2\r\n", "h1,h2\r\n", id="crlf-header-and-data"),
-    ],
-)
-def test_read_header_if_data_present_pass_returns_header_only_when_data_follows(
-    tmp_path: Path, content: str, expected: str | None
-) -> None:
-    """read_header_if_data_present returns the raw header line iff at least one non-blank data line follows."""
-    path = tmp_path / "file.txt"
-    path.write_bytes(content.encode("utf-8"))
-    assert read_header_if_data_present(path) == expected
-
-
-def test_read_header_if_data_present_fail_missing_file(tmp_path: Path) -> None:
-    """A missing file raises FileNotFoundError from read_header_if_data_present."""
-    with pytest.raises(FileNotFoundError, match="No such file or directory:"):
-        read_header_if_data_present(tmp_path / "does-not-exist.txt")
-
-
-def test_prepend_header_pass_concatenates_header_and_data(tmp_path: Path) -> None:
-    """The destination file contains the header file's contents followed by the data file's contents."""
-    header_path = _touch(tmp_path / "header.txt", "col1\tcol2\n")
+def test_prepend_header_bytes_pass_concatenates_header_and_data(tmp_path: Path) -> None:
+    """The destination file contains header_bytes followed by the data file's contents."""
     data_path = _touch(tmp_path / "data.txt", "1\t2\n3\t4\n")
     dest = tmp_path / "combined.txt"
 
-    prepend_header(header_path, data_path, dest)
+    prepend_header_bytes(b"col1\tcol2\n", data_path, dest)
 
-    assert dest.read_text() == "col1\tcol2\n1\t2\n3\t4\n"
+    assert dest.read_bytes() == b"col1\tcol2\n1\t2\n3\t4\n"
 
 
-def test_prepend_header_pass_writes_bytes_exactly(tmp_path: Path) -> None:
-    """Content is copied byte-for-byte, so non-UTF-8/binary content is handled correctly."""
-    header_path = tmp_path / "header.bin"
-    header_path.write_bytes(b"col1,col2\n")
+def test_prepend_header_bytes_pass_writes_non_utf8_bytes_exactly(tmp_path: Path) -> None:
+    """Data bytes are copied verbatim, preserving non-UTF-8/binary content."""
     data_path = tmp_path / "data.bin"
     data_path.write_bytes(b"\x00\x01,\xff\n")
     dest = tmp_path / "combined.bin"
 
-    prepend_header(header_path, data_path, dest)
+    prepend_header_bytes(b"col1,col2\n", data_path, dest)
 
     assert dest.read_bytes() == b"col1,col2\n\x00\x01,\xff\n"
 
 
-def test_prepend_header_pass_overwrites_existing_destination(tmp_path: Path) -> None:
+def test_prepend_header_bytes_pass_overwrites_existing_destination(tmp_path: Path) -> None:
     """A pre-existing destination file is fully overwritten, not appended to."""
-    header_path = _touch(tmp_path / "header.txt", "h\n")
     data_path = _touch(tmp_path / "data.txt", "d\n")
     dest = _touch(tmp_path / "combined.txt", "stale content that should be gone\n")
 
-    prepend_header(header_path, data_path, dest)
+    prepend_header_bytes(b"h\n", data_path, dest)
 
     assert dest.read_text() == "h\nd\n"
 
 
-def test_prepend_header_fail_missing_header_file(tmp_path: Path) -> None:
-    """A missing header file raises FileNotFoundError and leaves no partial destination file."""
-    header_path = tmp_path / "missing-header.txt"
-    data_path = _touch(tmp_path / "data.txt", "d\n")
-    dest = tmp_path / "combined.txt"
-
-    with pytest.raises(FileNotFoundError, match="No such file or directory:"):
-        prepend_header(header_path, data_path, dest)
-
-    assert not dest.exists()
-
-
-def test_prepend_header_fail_missing_data_file(tmp_path: Path) -> None:
+def test_prepend_header_bytes_fail_missing_data_file(tmp_path: Path) -> None:
     """A missing data file raises FileNotFoundError without creating a partial output file."""
-    header_path = _touch(tmp_path / "header.txt", "h\n")
     data_path = tmp_path / "missing-data.txt"
     dest = tmp_path / "combined.txt"
 
     with pytest.raises(FileNotFoundError, match="No such file or directory:"):
-        prepend_header(header_path, data_path, dest)
+        prepend_header_bytes(b"h\n", data_path, dest)
 
     assert not dest.exists()
 
 
-def test_prepend_header_safely_pass_concatenates_header_and_data(
+def test_prepend_header_bytes_safely_pass_concatenates_header_and_data(
     tmp_path: Path,
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
 ) -> None:
-    """On success, prepend_header_safely writes header + data bytes and records no errors."""
+    """On success, prepend_header_bytes_safely writes header_bytes + data bytes and records no errors."""
     args = make_mock_args(write_source_file("1\t2\n", "source.tsv"))
-    header_path = _touch(tmp_path / "header.txt", "col1\tcol2\n")
     data_path = _touch(tmp_path / "data.txt", "1\t2\n")
     dest = tmp_path / "combined.tsv"
 
-    assert prepend_header_safely(header_path, data_path, dest, args) is True
-    assert dest.read_text() == "col1\tcol2\n1\t2\n"
+    assert prepend_header_bytes_safely(b"col1\tcol2\n", data_path, dest, args) is True
+    assert dest.read_bytes() == b"col1\tcol2\n1\t2\n"
     assert args.errors == []
 
 
-@pytest.mark.parametrize("missing_target", ["header", "data"], ids=["missing-header", "missing-data"])
-def test_prepend_header_safely_fail_records_error_and_returns_false(
+def test_prepend_header_bytes_safely_fail_records_error_and_returns_false(
     tmp_path: Path,
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
-    missing_target: str,
 ) -> None:
-    """When either input file is missing, prepend_header_safely records an ErrorRecord and returns False."""
+    """When xsv_file_path is missing, prepend_header_bytes_safely records an ErrorRecord and returns False."""
     args = make_mock_args(write_source_file("1\t2\n", "source.tsv"))
-    header_path = (
-        tmp_path / "missing-header.txt" if missing_target == "header" else _touch(tmp_path / "header.txt", "h\n")
-    )
-    data_path = tmp_path / "missing-data.txt" if missing_target == "data" else _touch(tmp_path / "data.txt", "d\n")
     dest = tmp_path / "combined.tsv"
 
-    assert prepend_header_safely(header_path, data_path, dest, args) is False
+    assert prepend_header_bytes_safely(b"col1\tcol2\n", tmp_path / "missing-data.txt", dest, args) is False
     assert not dest.exists()
     assert len(args.errors) == 1
     error = args.errors[0]

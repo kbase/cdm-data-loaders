@@ -11,14 +11,12 @@ from unittest.mock import MagicMock
 import pytest
 
 from cdm_data_loaders.validation.jsonschema.metaschema import X_XSV_CONFIG_KEY
-from cdm_data_loaders.validation.jsonschema.models import (
-    ValidatedXsvSchema,
-    generate_header,
-)
+from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 from cdm_data_loaders.validation.jsonschema.xsv import qsv
 from cdm_data_loaders.validation.jsonschema.xsv.models import (
     CleanerValidatorArgs,
 )
+from cdm_data_loaders.validation.jsonschema.xsv_config import HeaderDialect, serialize_header_line
 from tests.cdm_data_loaders.validation.jsonschema.xsv._helpers import (
     FAKE_QSV_CMD,
 )
@@ -87,17 +85,15 @@ def make_args_factory(
         else:
             schema = base_schema
 
-        resolved_delimiter = schema.xsv_config.delimiter
-        header_file_path = generate_header(
-            schema,
-            tmp_dir_path,
-            header_file_name=f"header-{ord(resolved_delimiter)}.txt",
+        header_bytes = serialize_header_line(
+            schema.headers,
+            HeaderDialect.from_xsv_config(schema.xsv_config),
         )
         return CleanerValidatorArgs(
             errors=[],
             qsv_cmd=qsv_cmd,
             xsv_file_path=xsv_file_path,
-            header_file_path=header_file_path,
+            header_bytes=header_bytes,
             xsv_schema=schema,
             tmp_dir_path=tmp_dir_path,
             qsv_output_dir_path=output_dir_path_derivatives["qsv_output_dir_path"],
@@ -286,6 +282,7 @@ def make_args(
     output_dir_path_derivatives: dict[str, Path],
     post_norm_validated_schema: ValidatedXsvSchema,
     qsv_cmd: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> Callable[..., CleanerValidatorArgs]:
     """Return a ``CleanerValidatorArgs`` factory bound to the real ``qsv_cmd``.
 
@@ -297,9 +294,14 @@ def make_args(
     :type post_norm_validated_schema: ValidatedXsvSchema
     :param qsv_cmd: Resolved ``qsv`` binary path.
     :type qsv_cmd: str
+    :param monkeypatch: Pytest monkeypatch fixture isolating ``QSV_CACHE_DIR``.
+    :type monkeypatch: pytest.MonkeyPatch
     :return: Factory building ``CleanerValidatorArgs``.
     :rtype: Callable[..., CleanerValidatorArgs]
     """
+    cache_dir = tmp_dir_path / ".qsv-cache"
+    cache_dir.mkdir(exist_ok=True)
+    monkeypatch.setenv("QSV_CACHE_DIR", str(cache_dir))
     return make_args_factory(
         qsv_cmd,
         tmp_dir_path,

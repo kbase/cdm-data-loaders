@@ -164,8 +164,8 @@ def build_xsv_column_type_rows() -> tuple[XsvColumnTypeRow, ...]:
         }
         pa_schema = convert_xsv_schema_to_pyarrow(ValidatedXsvSchema(jsonschema=raw_schema))
         pa_field = pa_schema.field("col")
-        duckdb_cfg = resolve_duckdb_column_config(pa_schema)
-        duckdb_dtype = str(duckdb_cfg.get("dtype", {}).get("col", "VARCHAR (auto)"))
+        duckdb_cfg = resolve_duckdb_column_config(["col"], pa_schema)
+        duckdb_dtype = str(duckdb_cfg["columns"]["col"])
         force_not_null = "col" in duckdb_cfg.get("force_not_null", [])
         rows.append(
             XsvColumnTypeRow.model_validate(

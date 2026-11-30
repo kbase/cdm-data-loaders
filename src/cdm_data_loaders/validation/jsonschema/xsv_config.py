@@ -1,13 +1,21 @@
 """Model holding xsv parsing configuration."""
 
+import csv
+from collections.abc import Sequence
+from dataclasses import dataclass
 from enum import StrEnum
-from typing import Annotated, Any, Final
+from io import StringIO
+from typing import Annotated, Any, Final, Self
 
 from frozendict import frozendict
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 NonEmptyStr = Annotated[str, StringConstraints(min_length=1)]
 CharStr = Annotated[str, StringConstraints(min_length=1, max_length=1)]
+
+STANDARD_DELIMITER: Final[str] = "\t"
+STANDARD_QUOTE: Final[str] = '"'
+STANDARD_EXT: Final[str] = ".tsv"
 
 
 class QuoteStyle(StrEnum):
@@ -24,6 +32,135 @@ class QuoteStyle(StrEnum):
 
     never = "never"
     """Never write quotes, even if the resulting XSV file is invalid."""
+
+
+QUOTE_STYLE_TO_CSV: Final[frozendict[QuoteStyle, int]] = frozendict(
+    {
+        QuoteStyle.all: csv.QUOTE_ALL,
+        QuoteStyle.necessary: csv.QUOTE_MINIMAL,
+        QuoteStyle.nonnumeric: csv.QUOTE_NONNUMERIC,
+        QuoteStyle.never: csv.QUOTE_NONE,
+    }
+)
+
+
+@dataclass(frozen=True, slots=True)
+class HeaderDialect:
+    """Dialect options for serializing an XSV header record."""
+
+    delimiter: str = STANDARD_DELIMITER
+    quote: str = STANDARD_QUOTE
+    escape: str | None = None
+    quote_style: QuoteStyle = QuoteStyle.necessary
+    comment_char: str | None = None
+
+    @classmethod
+    def from_xsv_config(cls, xsv_config: "XsvConfig", *, delimiter: str | None = None) -> Self:
+        """Build a :class:`HeaderDialect` from an :class:`XsvConfig` instance.
+
+        :param xsv_config: Source XSV parser configuration.
+        :type xsv_config: XsvConfig
+        :param delimiter: Optional delimiter override; defaults to ``xsv_config.delimiter``.
+        :type delimiter: str | None
+        :return: Populated header dialect.
+        :rtype: Self
+        """
+        return cls(
+            delimiter=xsv_config.delimiter if delimiter is None else delimiter,
+            quote=xsv_config.quote,
+            escape=xsv_config.escape,
+            quote_style=QuoteStyle.necessary,
+            comment_char=xsv_config.comment_char,
+        )
+
+
+def _write_csv_row(
+    cells: Sequence[str],
+    dialect: HeaderDialect,
+    *,
+    quoting: int,
+    lineterminator: str,
+) -> str:
+    """Format ``cells`` as a single CSV record string.
+
+    :param cells: Cell values to serialize.
+    :type cells: Sequence[str]
+    :param dialect: Header serialization dialect.
+    :type dialect: HeaderDialect
+    :param quoting: ``csv`` module quoting constant.
+    :type quoting: int
+    :param lineterminator: Trailing line terminator string.
+    :type lineterminator: str
+    :return: Serialized record string.
+    :rtype: str
+    """
+    buf = StringIO()
+    writer = csv.writer(
+        buf,
+        delimiter=dialect.delimiter,
+        quotechar=dialect.quote,
+        escapechar=dialect.escape,
+        doublequote=dialect.escape is None,
+        quoting=quoting,
+        lineterminator=lineterminator,
+    )
+    writer.writerow(cells)
+    return buf.getvalue()
+
+
+def serialize_header_line(
+    headers: Sequence[str],
+    dialect: HeaderDialect | None = None,
+    *,
+    no_quoting: bool = False,
+) -> bytes:
+    """Serialize ``headers`` into a newline-terminated UTF-8 header record.
+
+    :param headers: Ordered column header names.
+    :type headers: Sequence[str]
+    :param dialect: Dialect options controlling delimiter, quote, escape, quote style, and comment prefix.
+    :type dialect: HeaderDialect | None
+    :param no_quoting: When ``True``, join ``headers`` verbatim without quote characters.
+    :type no_quoting: bool
+    :return: UTF-8 encoded header line.
+    :rtype: bytes
+    :raises ValueError: If ``headers`` is empty.
+    """
+    if not headers:
+        err_msg = "headers must not be empty"
+        raise ValueError(err_msg)
+
+    resolved = HeaderDialect() if dialect is None else dialect
+    if no_quoting:
+        return (resolved.delimiter.join(headers) + "\n").encode()
+
+    quoting = QUOTE_STYLE_TO_CSV[resolved.quote_style]
+    line = _write_csv_row(
+        headers,
+        resolved,
+        quoting=quoting,
+        lineterminator="\n",
+    )
+    encoded = line.encode()
+    if resolved.comment_char is not None and resolved.quote_style != QuoteStyle.never:
+        comment_prefix = resolved.comment_char.encode()[:1]
+        if encoded.startswith(comment_prefix):
+            first_cell = _write_csv_row(
+                [headers[0]],
+                resolved,
+                quoting=csv.QUOTE_ALL,
+                lineterminator="",
+            )
+            if len(headers) == 1:
+                return (first_cell + "\n").encode()
+            tail = _write_csv_row(
+                headers[1:],
+                resolved,
+                quoting=quoting,
+                lineterminator="\n",
+            )
+            return f"{first_cell}{resolved.delimiter}{tail}".encode()
+    return encoded
 
 
 QSV_DEFAULTS: Final[frozendict[str, Any]] = frozendict(

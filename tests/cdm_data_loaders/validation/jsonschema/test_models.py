@@ -31,16 +31,20 @@ from cdm_data_loaders.validation.jsonschema.models import (
     ValidatedSchema,
     ValidatedSubschema,
     ValidatedXsvSchema,
-    generate_header,
     get_xsv_config_subschema,
     validate_xsv_jsonschema,
 )
-from cdm_data_loaders.validation.jsonschema.xsv.models import SEP_TO_EXT
-from cdm_data_loaders.validation.jsonschema.xsv_config import QSV_DEFAULTS, QuoteStyle, XsvConfig
+from cdm_data_loaders.validation.jsonschema.xsv_config import (
+    QSV_DEFAULTS,
+    HeaderDialect,
+    QuoteStyle,
+    XsvConfig,
+    serialize_header_line,
+)
 from tests.helpers.fixtures_xsv import COLUMNS
 
 SCHEMAS_DIR: Final[Path] = Path("tests") / "data" / "qsv" / "schemas"
-DELIMITERS: Final[list[str]] = list(SEP_TO_EXT)
+DELIMITERS: Final[list[str]] = ["\t", ",", ";", "|"]
 VALID_SCHEMA_URI: Final[str] = DRAFT_2020_12_SCHEMA_URI
 SCHEMA_KEY_VALUE: dict[str, str] = {"$schema": VALID_SCHEMA_URI}
 
@@ -472,81 +476,88 @@ def test_custom_xsv_metaschema_fail_rejects_invalid_config(
         check_fn()
 
 
-"""generate_header"""
+"""serialize_header_line and HeaderDialect"""
 
 
-def test_generate_header_pass_uses_defaults(tmp_path: Path, valid_schema: ValidatedXsvSchema) -> None:
-    """With no overrides, the header is written to `header.txt` using the schema's configured/default delimiter."""
-    result = generate_header(valid_schema, tmp_path)
-    assert result == tmp_path / "header.txt"
-    assert result.read_text() == ",".join(COLUMNS) + "\n"
-
-
-def test_generate_header_pass_uses_schema_delimiter_when_omitted(tmp_path: Path) -> None:
-    """When delimiter argument is omitted, generate_header uses validated_schema.xsv_config.delimiter."""
-    tsv_schema = ValidatedXsvSchema(
+def test_header_dialect_from_xsv_config_pass_default_and_override_delimiter() -> None:
+    """HeaderDialect.from_xsv_config preserves schema dialect options and accepts a delimiter override."""
+    schema = ValidatedXsvSchema(
         jsonschema={
             "$schema": VALID_SCHEMA_URI,
-            "required": COLUMNS,
-            "properties": {col: {"type": "string"} for col in COLUMNS},
-            "x-xsv-config": {"x-has-header": True, "x-headers": COLUMNS, "x-delimiter": "\t"},
-        },
+            "type": "object",
+            "x-xsv-config": {
+                "x-has-header": False,
+                "x-headers": ["#col;1", 'col"2', "col\n3"],
+                "x-delimiter": ";",
+                "x-quote": "'",
+                "x-escape": "\\",
+                "x-comment-char": "#",
+            },
+        }
     )
-    result = generate_header(tsv_schema, tmp_path)
-    assert result.read_text() == "\t".join(COLUMNS) + "\n"
+    default_dialect = HeaderDialect.from_xsv_config(schema.xsv_config)
+    assert serialize_header_line(schema.headers, default_dialect) == b"'#col;1';col\"2;'col\n3'\n"
 
-
-@pytest.mark.parametrize("delimiter", DELIMITERS)
-def test_generate_header_pass_with_various_delimiters(
-    tmp_path: Path, delimiter: str, valid_schema: ValidatedXsvSchema
-) -> None:
-    """Every delimiter supported by SEP_TO_EXT produces a correctly-joined header row."""
-    result = generate_header(valid_schema, tmp_path, delimiter=delimiter)
-    assert result.read_text() == delimiter.join(COLUMNS) + "\n"
-
-
-def test_generate_header_pass_with_custom_file_name(tmp_path: Path, valid_schema: ValidatedXsvSchema) -> None:
-    """A custom header_file_name is respected in both the returned path and the file written."""
-    result = generate_header(valid_schema, tmp_path, header_file_name="custom-header.tsv")
-    assert result == tmp_path / "custom-header.tsv"
-    assert result.read_text() == ",".join(COLUMNS) + "\n"
-
-
-def test_generate_header_pass_overwrites_existing_file(tmp_path: Path, valid_schema: ValidatedXsvSchema) -> None:
-    """An existing header file at the target path is overwritten."""
-    (tmp_path / "header.txt").write_text("stale content\n")
-    result = generate_header(valid_schema, tmp_path)
-    assert result.read_text() == ",".join(COLUMNS) + "\n"
-
-
-def test_generate_header_fail_missing_target_dir(tmp_path: Path, valid_schema: ValidatedXsvSchema) -> None:
-    """A target_dir that doesn't exist fails DirectoryPath validation."""
-    missing_dir = tmp_path / "no-such-dir"
-
-    with pytest.raises(ValidationError, match="Path does not point to a directory"):
-        generate_header(valid_schema, missing_dir)
-
-
-def test_generate_header_fail_empty_header_file_name(tmp_path: Path, valid_schema: ValidatedXsvSchema) -> None:
-    """An empty header_file_name fails the NonEmptyStr constraint."""
-    with pytest.raises(ValidationError, match="String should have at least 1 character"):
-        generate_header(valid_schema, tmp_path, header_file_name="")
+    tab_dialect = HeaderDialect.from_xsv_config(schema.xsv_config, delimiter="\t")
+    assert tab_dialect.delimiter == "\t"
+    assert serialize_header_line(schema.headers, tab_dialect) == b"'#col;1'\tcol\"2\t'col\n3'\n"
 
 
 @pytest.mark.parametrize(
-    "delimiter",
+    ("headers", "dialect", "no_quoting", "expected"),
     [
-        pytest.param("", id="empty-delimiter"),
-        pytest.param(",;", id="multi-character-delimiter"),
+        pytest.param(["a", "b"], None, False, b"a\tb\n", id="default-tsv"),
+        pytest.param(
+            ["a;1", 'b"2'],
+            HeaderDialect(delimiter=";", quote="'", escape="\\"),
+            False,
+            b"'a;1';b\"2\n",
+            id="semicolon-with-single-quote",
+        ),
+        pytest.param(
+            ["#id", "val"],
+            HeaderDialect(delimiter="\t", comment_char="#"),
+            False,
+            b'"#id"\tval\n',
+            id="comment-prefix-forces-quote-on-first-cell",
+        ),
+        pytest.param(
+            ["#id"],
+            HeaderDialect(delimiter="\t", comment_char="#"),
+            False,
+            b'"#id"\n',
+            id="single-column-comment-prefix-quoted",
+        ),
+        pytest.param(
+            ['"a"', "b"],
+            HeaderDialect(delimiter="\t"),
+            True,
+            b'"a"\tb\n',
+            id="no-quoting-verbatim",
+        ),
+        pytest.param(
+            ["a", "b"],
+            HeaderDialect(delimiter=",", quote_style=QuoteStyle.all),
+            False,
+            b'"a","b"\n',
+            id="quote-style-all",
+        ),
     ],
 )
-def test_generate_header_fail_invalid_delimiter_length(
-    tmp_path: Path, valid_schema: ValidatedXsvSchema, delimiter: str
+def test_serialize_header_line_pass_variants(
+    headers: list[str],
+    dialect: HeaderDialect | None,
+    no_quoting: bool,
+    expected: bytes,
 ) -> None:
-    """A delimiter that isn't exactly one character fails the CharStr constraint."""
-    err_msg = re.compile("String should have at (mo|lea)st 1 character")
-    with pytest.raises(ValidationError, match=err_msg):
-        generate_header(valid_schema, tmp_path, delimiter=delimiter)
+    """serialize_header_line formats headers per dialect, comment_char, quote_style, and no_quoting."""
+    assert serialize_header_line(headers, dialect, no_quoting=no_quoting) == expected
+
+
+def test_serialize_header_line_fail_empty_headers() -> None:
+    """Empty header lists raise ValueError."""
+    with pytest.raises(ValueError, match="headers must not be empty"):
+        serialize_header_line([])
 
 
 @pytest.mark.parametrize(

@@ -33,12 +33,13 @@ from cdm_data_loaders.validation.jsonschema.metaschema import DRAFT_2020_12_SCHE
 from cdm_data_loaders.validation.jsonschema.xsv.models import (
     FIRST_STAGE_SUFFIX,
     NORMALISED_VALIDATED_SUFFIX,
-    SEP_TO_EXT,
     VALID_SUFFIX,
     VALIDATION_ERRORS,
     build_qsv_env,
 )
 from tests.helpers.fixtures_xsv import build_xsv_content
+
+DELIMITER_TO_EXT: Final[dict[str, str]] = {"\t": ".tsv", ",": ".csv", ";": ".ssv"}
 
 DRAFT_2020_12: Final[str] = DRAFT_2020_12_SCHEMA_URI
 USAGE_EXIT_CODE: Final[int] = 2
@@ -189,7 +190,7 @@ def run_qsv_validate_raw(
     :return: Captured process status, streams, raw text, parsed output rows, and error-report text.
     :rtype: QsvValidateResult
     """
-    ext = SEP_TO_EXT.get(delimiter, ".tsv")
+    ext = DELIMITER_TO_EXT.get(delimiter, ".tsv")
     valid_suffix = f"valid{ext}"
     invalid_suffix = f"invalid{ext}"
     data_path = tmp_path / f"input{ext}"
