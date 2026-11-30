@@ -13,7 +13,7 @@ from dlt.common.storages.fsspec_filesystem import FileItemDict
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, InstanceOf, StringConstraints, model_validator
 
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
-from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema, ValidatedSchema
+from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema, ValidatedSchema, ValidatedXsvSchema
 
 DEFAULT_PREPROCESSORS_ATTR: Final[str] = "FILE_PREPROCESSORS"
 
@@ -74,6 +74,28 @@ def _coerce_validated_schema(v: object) -> object:
         return v
     if isinstance(v, ValidatedSchema):
         return RefCheckedSchema.from_validated(v)
+    return {"jsonschema": v}
+
+
+def _coerce_validated_xsv_schema(v: object) -> object:
+    """Wrap raw schema inputs, ``ValidatedSchema``, or file paths as ``ValidatedXsvSchema``.
+
+    :param v: Raw schema dict, ``Path`` to a JSON Schema file, or ``ValidatedSchema`` instance.
+    :type v: object
+    :return: ``ValidatedXsvSchema`` instance or ``{"jsonschema": v}`` mapping.
+    :rtype: object
+    :raises ValueError: If a ``Path`` entry cannot be read from disk.
+    """
+    if isinstance(v, ValidatedXsvSchema):
+        return v
+    if isinstance(v, ValidatedSchema):
+        return ValidatedXsvSchema.from_validated(v)
+    if isinstance(v, Path):
+        try:
+            return ValidatedXsvSchema.from_file(v)
+        except OSError as exc:
+            err_msg = f"Cannot read XSV schema file {v}: {exc}"
+            raise ValueError(err_msg) from exc
     return {"jsonschema": v}
 
 
@@ -156,6 +178,17 @@ class SchemaRegistry(RejectedFreezerMixin, BaseModel):
 
     registry: Annotated[
         dict[RegistryKey, Annotated[RefCheckedSchema, BeforeValidator(_coerce_validated_schema)]],
+        Field(min_length=1),
+    ]
+
+
+class XsvSchemaRegistry(RejectedFreezerMixin, BaseModel):
+    """A validated registry of XSV entity schemas."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    registry: Annotated[
+        dict[RegistryKey, Annotated[ValidatedXsvSchema, BeforeValidator(_coerce_validated_xsv_schema)]],
         Field(min_length=1),
     ]
 
@@ -329,6 +362,31 @@ def load_registry_dict(
         raise TypeError(err_msg)
 
     return cls_map[attribute_name](registry=raw_registry)  # pyright: ignore[reportArgumentType]
+
+
+def load_xsv_schema_registry(
+    module_path: str,
+    attribute_name: str = "ENTITY_SCHEMAS",
+) -> XsvSchemaRegistry:
+    """Import ``module_path`` and return its validated :class:`XsvSchemaRegistry`.
+
+    :param module_path: Dotted import path or ``.py`` file path of the registry module (optionally ``:ATTR``).
+    :type module_path: str
+    :param attribute_name: Default dictionary attribute name on the module (defaults to ``ENTITY_SCHEMAS``).
+    :type attribute_name: str
+    :return: Validated XSV schema registry instance.
+    :rtype: XsvSchemaRegistry
+    :raises TypeError: If the resolved attribute is not a dictionary.
+    """
+    target, explicit_attr = split_module_attr_spec(module_path)
+    resolved_attr = explicit_attr or attribute_name
+    module = load_python_module(target)
+    raw_registry = getattr(module, resolved_attr, None)
+    if not isinstance(raw_registry, dict):
+        err_msg = f"{target}.{resolved_attr} must be a dictionary, not {type(raw_registry).__name__}"
+        raise TypeError(err_msg)
+
+    return XsvSchemaRegistry(registry=raw_registry)
 
 
 def load_file_preprocessors(

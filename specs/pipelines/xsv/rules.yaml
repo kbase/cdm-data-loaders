@@ -53,6 +53,13 @@ sections:
           `ValidatedXsvSchema.xsv_config` parses `x-xsv-config` into `XsvConfig` fields with `QSV_DEFAULTS`
           defaults per the table below, and `CleanerValidatorArgs` reads parser options directly from
           `xsv_schema.xsv_config`. `x-quote-style` is validated as output metadata.
+      - id: R-XSV-ENTITY-REGISTRY
+        statement: |
+          In multi-schema mode (`entity_schemas` set, mutually exclusive with `schema_file` and `table_name`),
+          `XsvIngestSettings` imports `ENTITY_SCHEMAS: dict[str, dict[str, Any] | Path | ValidatedSchema]` from the
+          module named by `entity_schemas` via `load_xsv_schema_registry` (**E6** `InvalidXsvEntitySchemasRegistryError`
+          when the module cannot be imported, `ENTITY_SCHEMAS` is missing/empty/non-dict, or uses the reserved
+          `_rejected` key). Each entry is validated as a `ValidatedXsvSchema` and converted to its input `pa.Schema`.
 
   - id: schema_generation
     title: PyArrow Schema Generation
@@ -114,14 +121,17 @@ sections:
           structural column count against `args.first_pass_schema`, which is generated from `args.xsv_schema` via
           `ValidatedXsvSchema.generate_first_pass_schema` (copying `FIRST_PASS_SCHEMA_KEYS` — `$schema`, `$id`,
           `title`, `required`, `additionalProperties`, `x-xsv-config` — and mapping every `headers` column in
-          `properties` to `{"type": ["string", "null"]}`), using `--no-format-validation --split-ragged --trim`
-          (and `QSV_COMMENT_CHAR=<comment_char>` when `comment_char` is set), routing ragged rows to `.invalid` and
-          promoting surviving `.valid` rows to the cleaning step.
+          `properties` to `{"type": ["string", "null"]}`), using `--delimiter <delimiter>`, `--quote <quote>` (plus
+          `--escape <escape>` when set, or `--no-quoting` when `no_quoting=True`), `--no-format-validation`,
+          `--split-ragged`, and `--trim` (with `QSV_COMMENT_CHAR=<comment_char>` when `comment_char` is set).
+          `qsv validate` quarantines ragged rows to `.invalid`, rewrites surviving `.valid` rows using standard `"`
+          quoting with doubled `""` escapes, and promotes those rows to the cleaning step.
       - id: R-XSV-CLEAN-INPUT
         statement: |
-          `run_qsv_input` runs `qsv input --trim-headers --trim-fields --encoding-errors strict --delimiter <delimiter> --quote <quote>`
-          (plus `--escape` when set, and `QSV_COMMENT_CHAR=<comment_char>` when `comment_char` is set), stripping
-          comment lines, trimming header and field whitespace, and normalizing quotes and escapes.
+          `run_qsv_input` runs `qsv input --trim-headers --trim-fields --encoding-errors strict --delimiter <delimiter>`
+          (with `QSV_COMMENT_CHAR=<comment_char>` when `comment_char` is set) over the standard-quoted output of
+          first-pass validation, stripping comment lines, trimming header and field whitespace, and rejecting invalid
+          UTF-8 sequences.
       - id: R-XSV-NULL-REPLACE
         statement: |
           When `x-null-regex` is set, `run_qsv_null_replacement` invokes `qsv replace --not-one` to replace
@@ -131,10 +141,10 @@ sections:
         statement: |
           Second-pass validation (`run_qsv_validate(..., first_pass=False)`) dereferences `$ref` and `allOf`
           definitions via `dereference_schema` and rewrites the KBase XSV metaschema URI to standard Draft 2020-12
-          so the `qsv` binary sees direct column `type` declarations when parsing CSV text cells. If all rows are
-          valid, `--valid-output` is used directly; if some rows fail (`returncode != 0`) but `.valid` retains at
-          least one data row, the surviving rows are promoted and an `ErrorRecord` is appended; if no data rows
-          survive, `clean_validate_file` returns `None` and records an `ErrorRecord`.
+          so the `qsv` binary sees direct column `type` declarations when parsing CSV text cells (reading with standard
+          `"` quoting). If all rows are valid, `--valid-output` is used directly; if some rows fail (`returncode != 0`)
+          but `.valid` retains at least one data row, the surviving rows are promoted and an `ErrorRecord` is appended;
+          if no data rows survive, `clean_validate_file` returns `None` and records an `ErrorRecord`.
 
   - id: reading_and_coercion
     title: DuckDB Reading and PyArrow Coercion
@@ -156,17 +166,24 @@ sections:
     rules:
       - id: R-XSV-GLOB
         statement: |
-          `run_xsv_pipeline` discovers files in `settings.input_dir` matching `settings.file_glob` (including
-          nested subdirectories) and processes each file independently via `_process_xsv_file`.
+          In single-table mode, `run_xsv_pipeline` discovers files in `settings.input_dir` matching
+          `settings.file_glob` (including nested subdirectories) and processes each file independently via
+          `_process_xsv_file`.
+      - id: R-XSV-MULTI-ENTITY-GLOB
+        statement: |
+          In multi-schema mode (`entity_schemas`), `build_xsv_entity_resource` scans
+          `<input_dir>/<table_name>/<file_glob>` for each `table_name` in `ENTITY_SCHEMAS` with isolated per-table
+          `XsvWorkPaths` (`qsv` schema files, synthetic header file, and `qsv_env`), yielding rows into `table_name`
+          while missing entity subdirectories produce zero rows and zero errors.
       - id: R-XSV-REJECTED
         statement: |
           Every `ErrorRecord` recorded while cleaning or validating a file is emitted to the `_rejected` table
-          (`REJECTED_PYARROW_SCHEMA`) via `ErrorRecord.to_rejected_row` with `table_name=settings.table_name`,
+          (`REJECTED_PYARROW_SCHEMA`) via `ErrorRecord.to_rejected_row` with `table_name=table_config.table_name`,
           `source_file` set to the file path relative to `input_dir`, `line_no=None`, `raw_record=None`, and
           `error_detail` set to `ErrorRecord.message`.
       - id: R-XSV-TRANSFORMS
         statement: |
-          When `settings.table_transforms` defines one or more callables for `settings.table_name`, transforms whose
+          When `settings.table_transforms` defines one or more callables for `table_config.table_name`, transforms whose
           first parameter accepts `pyarrow.Table` (`accepts_pyarrow_table(transform)`) receive streamed `pyarrow.Table`
           chunks directly from `read_validated_rows(..., use_pyarrow=True)` via `route_and_coerce_table`, whereas
           row-dict transforms receive Python dicts via `route_and_coerce_record` and `DictBuffer`. Transforms may

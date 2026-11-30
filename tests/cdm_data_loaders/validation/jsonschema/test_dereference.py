@@ -1,5 +1,7 @@
 """Unit tests for ``cdm_data_loaders.validation.jsonschema.dereference``."""
 
+import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -886,3 +888,112 @@ def _make_validation_error(raised: Exception | None) -> ValidationError:
 def test_contains_dereferencing_error_various_exceptions(exc: Exception, expected: bool) -> None:
     """contains_dereferencing_error detects direct and Pydantic-wrapped DereferencingError instances."""
     assert contains_dereferencing_error(exc) is expected
+
+
+def test_dereference_schema_resolves_relative_file_ref_with_base_dir(tmp_path: Path) -> None:
+    """dereference_schema resolves relative local file $refs when base_dir is supplied."""
+    defs_file = tmp_path / "defs.schema.json"
+    defs_file.write_text(
+        json.dumps(
+            {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$defs": {
+                    "rank": {"type": "string", "enum": ["phylum", "species"]},
+                    "count": {"type": "integer", "minimum": 0},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+            "rank": {"$ref": "defs.schema.json#/$defs/rank"},
+            "count": {"$ref": "defs.schema.json#/$defs/count"},
+        },
+    }
+
+    result = dereference_schema(schema, base_dir=tmp_path)
+
+    assert result["properties"]["rank"] == {"type": "string", "enum": ["phylum", "species"]}
+    assert result["properties"]["count"] == {"type": "integer", "minimum": 0}
+
+
+def test_dereference_schema_resolves_nested_relative_file_refs(tmp_path: Path) -> None:
+    """dereference_schema resolves chained relative $refs across subdirectories under base_dir."""
+    sub = tmp_path / "shared"
+    sub.mkdir()
+    (sub / "leaf.json").write_text(
+        json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema", "$defs": {"tag": {"type": "string"}}}),
+        encoding="utf-8",
+    )
+    (sub / "mid.json").write_text(
+        json.dumps(
+            {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$defs": {"label": {"$ref": "leaf.json#/$defs/tag"}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"label": {"$ref": "shared/mid.json#/$defs/label"}},
+    }
+
+    result = dereference_schema(schema, base_dir=tmp_path)
+
+    assert result["properties"]["label"] == {"type": "string"}
+
+
+def test_dereference_schema_additional_resources_override_base_dir_file(tmp_path: Path) -> None:
+    """Explicit additional_resources entries take precedence over files in base_dir."""
+    (tmp_path / "defs.json").write_text(
+        json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema", "$defs": {"val": {"type": "string"}}}),
+        encoding="utf-8",
+    )
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"val": {"$ref": "defs.json#/$defs/val"}},
+    }
+    override = {
+        "defs.json": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$defs": {"val": {"type": "integer"}},
+        }
+    }
+
+    result = dereference_schema(schema, additional_resources=override, base_dir=tmp_path)
+
+    assert result["properties"]["val"] == {"type": "integer"}
+
+
+@pytest.mark.parametrize(
+    "ref",
+    [
+        pytest.param("missing.json#/$defs/x", id="missing-file"),
+        pytest.param("../outside.json#/$defs/x", id="parent-traversal"),
+        pytest.param("https://example.com/remote.json#/$defs/x", id="remote-scheme"),
+        pytest.param("invalid.json#/$defs/x", id="malformed-json"),
+    ],
+)
+def test_dereference_schema_base_dir_rejects_unresolvable_or_unsafe_refs(tmp_path: Path, ref: str) -> None:
+    """dereference_schema raises DereferencingError for missing, malformed, remote, or parent-escaping refs."""
+    base_dir = tmp_path / "schemas"
+    base_dir.mkdir()
+    (tmp_path / "outside.json").write_text(
+        json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema", "$defs": {"x": {"type": "string"}}}),
+        encoding="utf-8",
+    )
+    (base_dir / "invalid.json").write_text("{not valid json", encoding="utf-8")
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"x": {"$ref": ref}},
+    }
+
+    with pytest.raises(DereferencingError, match="Unable to resolve"):
+        dereference_schema(schema, base_dir=base_dir)

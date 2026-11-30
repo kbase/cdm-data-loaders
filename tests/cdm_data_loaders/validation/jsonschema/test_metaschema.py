@@ -15,6 +15,7 @@ from pydantic import ValidationError
 import cdm_data_loaders.validation.jsonschema.metaschema as metaschema_module
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
 from cdm_data_loaders.io.core import NonRetryableDownloadError
+from cdm_data_loaders.validation.jsonschema.dereference import dereference_schema
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     CUSTOM_META_SCHEMA_URI,
     DRAFT_2020_12_SCHEMA_URI,
@@ -419,14 +420,17 @@ def test_validated_schema_pass_bundled_schemas_discovered() -> None:
 def test_validated_schema_pass_bundled_schemas(schema_path: Path) -> None:
     """Validate each bundled JSON Schema under ``cdm_data_loaders.schemas`` against its declared metaschema."""
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    validated = ValidatedSchema(jsonschema=schema)
+    validated = ValidatedSchema.from_file(schema_path)
     assert validated.jsonschema == schema
+    assert validated.base_dir == schema_path.resolve().parent
     # ensure that all xsv schemas can create ValidatedXsvSchema objects
     if schema.get("$schema") == CUSTOM_META_SCHEMA_URI:
-        validated_xsv = ValidatedXsvSchema(jsonschema=schema)
-        assert validated_xsv.jsonschema == schema
+        validated_xsv = ValidatedXsvSchema.from_file(schema_path)
+        expected_xsv_schema = dereference_schema(schema, base_dir=schema_path.resolve().parent)
+        assert validated_xsv.jsonschema == expected_xsv_schema
+        assert ValidatedXsvSchema.from_validated(validated) == validated_xsv
         assert validated_xsv.has_xsv_metaschema is True
-        assert len(validated_xsv.headers)
+        assert validated_xsv.headers == schema["x-xsv-config"]["x-headers"]
 
 
 @pytest.mark.parametrize(

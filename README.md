@@ -114,13 +114,21 @@ All CLI entry points are registered under `[project.scripts]` in [`pyproject.tom
 # inspect options and CDL_* environment variables for any registered CLI
 uv run xsv --help
 
-# run a tabular XSV ingestion pipeline into a local filesystem destination
+# run a single-table tabular XSV ingestion pipeline into a local filesystem destination
 uv run xsv \
   --input-dir ./input_data \
   --output-dir ./output_data \
   --dataset-name my_dataset \
   --table-name sample_metadata \
   --schema-file ./sample_metadata.schema.json \
+  --use-destination local_fs
+
+# or ingest multiple XSV schemas arranged by subdirectory (<input_dir>/<table_name>/)
+uv run xsv \
+  --input-dir ./input_data \
+  --output-dir ./output_data \
+  --dataset-name my_dataset \
+  --entity-schemas my_package.xsv_schemas \
   --use-destination local_fs
 
 # generate a static PyArrow schema module from an XSD schema

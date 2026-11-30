@@ -6,16 +6,16 @@ cell text according to the ``type`` declared under top-level ``properties``.
 
 Every test invokes ``qsv validate`` with the CLI flags, environment, and output-file conventions
 used by ``cdm_data_loaders.validation.jsonschema.xsv.qsv.run_qsv_validate`` (``--delimiter``,
-``--split-ragged``, ``--trim``, ``--valid``, ``--invalid``, ``--valid-output``, and
-``build_qsv_env``), asserting on the resulting ``--valid-output``, ``.valid<ext>``,
-``.invalid<ext>``, and ``.validation-errors.tsv`` artifacts.
+``--quote``, ``--escape``, ``--no-quoting``, ``--split-ragged``, ``--trim``, ``--valid``,
+``--invalid``, ``--valid-output``, and ``build_qsv_env``), asserting on the resulting
+``--valid-output``, ``.valid<ext>``, ``.invalid<ext>``, and ``.validation-errors.tsv`` artifacts.
 
 These tests pin both what ``qsv validate`` supports and where its CSV-to-JSON adapter diverges from
 general Draft 2020-12 semantics (such as requiring a top-level ``properties`` key, typing cells from
 top-level ``properties`` or local JSON Pointer ``$ref`` definitions under ``properties`` rather than
 ``#anchor``, ``$dynamicRef``, property combinators, or object-level keywords, treating empty cells as
 ``null``, and never parsing cells as arrays or nested objects). They also pin first-pass
-(``--no-format-validation``) line-filtering, trimming, and quoting behavior.
+(``--no-format-validation``) line-filtering, trimming, and ``--quote``/``--escape``/``--no-quoting`` behavior.
 """
 
 import asyncio
@@ -147,16 +147,20 @@ def run_qsv_validate_raw(
     raw_content: str,
     *,
     delimiter: str = "\t",
+    quote: str | None = None,
+    escape: str | None = None,
+    no_quoting: bool = False,
     comment_char: str | None = None,
     first_pass: bool = False,
+    index_first: bool = False,
     extra_args: Sequence[str] = (),
 ) -> QsvValidateResult:
     """Write a schema and raw delimited text under ``tmp_path`` and run ``qsv validate``.
 
     Mimics ``cdm_data_loaders.validation.jsonschema.xsv.qsv.run_qsv_validate`` by passing
-    ``--delimiter``, optional ``--no-format-validation``, ``--split-ragged``, ``--trim``,
-    ``--valid``, ``--invalid``, and ``--valid-output``, using ``build_qsv_env``, and reading
-    all emitted output files.
+    ``--delimiter``, ``--quote``/``--escape``/``--no-quoting``, optional ``--no-format-validation``,
+    ``--split-ragged``, ``--trim``, ``--valid``, ``--invalid``, and ``--valid-output``, using
+    ``build_qsv_env``, and reading all emitted output files.
 
     :param qsv_bin: Path to the ``qsv`` executable.
     :type qsv_bin: str
@@ -168,10 +172,18 @@ def run_qsv_validate_raw(
     :type raw_content: str
     :param delimiter: Field delimiter character, defaults to a tab character.
     :type delimiter: str
+    :param quote: Optional quote character passed via ``--quote``.
+    :type quote: str | None
+    :param escape: Optional escape character passed via ``--escape``.
+    :type escape: str | None
+    :param no_quoting: When ``True``, pass ``--no-quoting`` instead of ``--quote``/``--escape``.
+    :type no_quoting: bool
     :param comment_char: Optional comment prefix passed via ``build_qsv_env``.
     :type comment_char: str | None
     :param first_pass: When ``True``, pass ``--no-format-validation`` and use ``FIRST_STAGE_SUFFIX``.
     :type first_pass: bool
+    :param index_first: When ``True``, run ``qsv index`` on the input file before ``qsv validate``.
+    :type index_first: bool
     :param extra_args: Additional CLI flags passed to ``qsv validate``.
     :type extra_args: Sequence[str]
     :return: Captured process status, streams, raw text, parsed output rows, and error-report text.
@@ -192,12 +204,28 @@ def run_qsv_validate_raw(
     data_path.write_text(raw_content, encoding="utf-8")
     schema_path.write_text(json.dumps(schema), encoding="utf-8")
 
+    # point QSV_CACHE_DIR inside tmp_path so sandboxed runs do not touch ~/.qsv-cache
+    env = {**build_qsv_env(comment_char), "QSV_CACHE_DIR": str(tmp_path / ".qsv-cache")}
+    if index_first:
+        idx_code, _, idx_err = asyncio.run(exec_qsv([qsv_bin, "index", str(data_path)], env))
+        assert idx_code == 0, f"qsv index failed: {idx_err}"
+        assert (tmp_path / f"{data_path.name}.idx").is_file()
+
+    quoting_flags: list[str] = []
+    if no_quoting:
+        quoting_flags.append("--no-quoting")
+    elif first_pass or quote is not None or escape is not None:
+        quoting_flags.extend(["--quote", quote if quote is not None else '"'])
+        if escape is not None:
+            quoting_flags.extend(["--escape", escape])
+
     pass_flags = ("--no-format-validation",) if first_pass else ()
     cmd = [
         qsv_bin,
         "validate",
         "--delimiter",
         delimiter,
+        *quoting_flags,
         *pass_flags,
         *extra_args,
         "--split-ragged",
@@ -211,8 +239,6 @@ def run_qsv_validate_raw(
         str(data_path),
         str(schema_path),
     ]
-    # point QSV_CACHE_DIR inside tmp_path so sandboxed runs do not touch ~/.qsv-cache
-    env = {**build_qsv_env(comment_char), "QSV_CACHE_DIR": str(tmp_path / ".qsv-cache")}
     returncode, stdout, stderr = asyncio.run(exec_qsv(cmd, env))
     valid_output_text = read_optional_text(valid_output_path)
     valid_text = read_optional_text(valid_lines_path)
@@ -240,6 +266,9 @@ def run_qsv_validate_case(
     rows: Sequence[Sequence[str]],
     *,
     delimiter: str = "\t",
+    quote: str | None = None,
+    escape: str | None = None,
+    no_quoting: bool = False,
     comment_char: str | None = None,
     first_pass: bool = False,
     extra_args: Sequence[str] = (),
@@ -258,6 +287,12 @@ def run_qsv_validate_case(
     :type rows: Sequence[Sequence[str]]
     :param delimiter: Field delimiter character, defaults to a tab character.
     :type delimiter: str
+    :param quote: Optional quote character passed via ``--quote``.
+    :type quote: str | None
+    :param escape: Optional escape character passed via ``--escape``.
+    :type escape: str | None
+    :param no_quoting: When ``True``, pass ``--no-quoting``.
+    :type no_quoting: bool
     :param comment_char: Optional comment prefix passed via ``build_qsv_env``.
     :type comment_char: str | None
     :param first_pass: When ``True``, pass ``--no-format-validation`` and use ``FIRST_STAGE_SUFFIX``.
@@ -274,6 +309,9 @@ def run_qsv_validate_case(
         schema,
         raw_content,
         delimiter=delimiter,
+        quote=quote,
+        escape=escape,
+        no_quoting=no_quoting,
         comment_char=comment_char,
         first_pass=first_pass,
         extra_args=extra_args,
@@ -1437,7 +1475,7 @@ def test_qsv_validate_first_pass_quote_and_escape_handling(
     expected_invalid: list[list[str]] | None,
     expected_error_substring: str | None,
 ) -> None:
-    """Verify first-pass handling of RFC 4180 quotes, custom quotes, and backslash escapes."""
+    """Verify first-pass handling under default RFC 4180 double-quote and doubled-quote settings."""
     result = run_qsv_validate_raw(qsv_bin, tmp_path, FIRST_PASS_SCHEMA, raw_content, first_pass=True)
     assert_qsv_validate_outputs(
         result,
@@ -1451,28 +1489,375 @@ def test_qsv_validate_first_pass_quote_and_escape_handling(
 
 
 @pytest.mark.parametrize(
-    "extra_args",
+    (
+        "schema",
+        "raw_content",
+        "quote",
+        "expected_header",
+        "expected_valid",
+        "expected_invalid",
+        "expected_valid_output_text",
+        "expected_valid_text",
+        "expected_invalid_text",
+        "expected_error_substring",
+    ),
     [
-        pytest.param(("--quote", "'"), id="quote-flag"),
-        pytest.param(("--escape", "\\"), id="escape-flag"),
+        pytest.param(
+            FIRST_PASS_SCHEMA,
+            "id\tval\nr1\t'a\tb'\nr2\t'say ''hi'''\nr3\t'line1\nline2'\nr4\tplain\n",
+            "'",
+            FIRST_PASS_HEADERS,
+            [["r1", "a\tb"], ["r2", "say 'hi'"], ["r3", "line1\nline2"], ["r4", "plain"]],
+            None,
+            'id\tval\nr1\t"a\tb"\nr2\tsay \'hi\'\nr3\t"line1\nline2"\nr4\tplain\n',
+            None,
+            None,
+            None,
+            id="single-quote-all-valid-rewrites-to-standard-double-quotes",
+        ),
+        pytest.param(
+            FIRST_PASS_SCHEMA,
+            "id\tval\nr1\t@a\tb@\nr2\t@say @@hi@@@\nr3\tplain\n",
+            "@",
+            FIRST_PASS_HEADERS,
+            [["r1", "a\tb"], ["r2", "say @hi@"], ["r3", "plain"]],
+            None,
+            'id\tval\nr1\t"a\tb"\nr2\tsay @hi@\nr3\tplain\n',
+            None,
+            None,
+            None,
+            id="at-quote-all-valid-rewrites-to-standard-double-quotes",
+        ),
+        pytest.param(
+            FIRST_PASS_SCHEMA,
+            "id\tval\nr1\t'a\tb'\nr_bad\n",
+            "'",
+            FIRST_PASS_HEADERS,
+            [["r1", "a\tb"]],
+            [["r_bad"]],
+            None,
+            'id\tval\nr1\t"a\tb"\n',
+            "id\tval\nr_bad\n",
+            "found 1 fields, but expected 2",
+            id="single-quote-mixed-valid-and-ragged",
+        ),
+        pytest.param(
+            FIRST_PASS_SCHEMA,
+            'id\tval\nr1\t"a\tb"\nr2\t"hello"\n',
+            "'",
+            FIRST_PASS_HEADERS,
+            [["r2", '"hello"']],
+            [["r1", '"a', 'b"']],
+            None,
+            'id\tval\nr2\t"""hello"""\n',
+            'id\tval\nr1\t"""a"\t"b"""\n',
+            "found 3 fields, but expected 2",
+            id="single-quote-treats-double-quotes-as-ordinary-text",
+        ),
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12,
+                "type": "object",
+                "required": ["id", "val"],
+                "properties": {"id": {"type": "string"}, "val": {"type": "integer", "minimum": 10}},
+            },
+            "'id'\t'val'\nr1\t'  42  '\nr2\t'  5  '\n",
+            "'",
+            FIRST_PASS_HEADERS,
+            [["r1", "  42  "]],
+            [["r2", "  5  "]],
+            None,
+            "id\tval\nr1\t  42  \n",
+            "id\tval\nr2\t  5  \n",
+            "5 is less than the minimum of 10",
+            id="single-quote-quoted-headers-and-trimmed-integer-casting",
+        ),
     ],
 )
-def test_qsv_validate_first_pass_rejects_quote_and_escape_cli_flags(
+def test_qsv_validate_quote_flag(
     qsv_bin: str,
     tmp_path: Path,
-    extra_args: tuple[str, str],
+    schema: dict[str, Any],
+    raw_content: str,
+    quote: str,
+    expected_header: list[str],
+    expected_valid: list[list[str]] | None,
+    expected_invalid: list[list[str]] | None,
+    expected_valid_output_text: str | None,
+    expected_valid_text: str | None,
+    expected_invalid_text: str | None,
+    expected_error_substring: str | None,
 ) -> None:
-    """Verify qsv validate rejects --quote and --escape CLI flags with usage exit code 2."""
+    """Verify --quote parses custom-quoted headers/cells and writes outputs with standard double quotes."""
+    result = run_qsv_validate_raw(qsv_bin, tmp_path, schema, raw_content, quote=quote)
+    assert_qsv_validate_outputs(
+        result,
+        expected_header,
+        expected_valid=expected_valid,
+        expected_invalid=expected_invalid,
+    )
+    assert result.valid_output_text == expected_valid_output_text
+    assert result.valid_text == expected_valid_text
+    assert result.invalid_text == expected_invalid_text
+    if expected_error_substring is not None:
+        assert result.error_report is not None
+        assert expected_error_substring in result.error_report
+
+
+@pytest.mark.parametrize(
+    (
+        "schema",
+        "raw_content",
+        "quote",
+        "escape",
+        "expected_valid",
+        "expected_invalid",
+        "expected_valid_output_text",
+        "expected_error_substring",
+    ),
+    [
+        pytest.param(
+            FIRST_PASS_SCHEMA,
+            'id\tval\nr1\t"say \\"hi\\""\nr2\t"a\\"\tb"\nr3\t"p\\\\q"\nr4\t"d""q"\n',
+            None,
+            "\\",
+            [["r1", 'say "hi"'], ["r2", 'a"\tb'], ["r3", "p\\q"], ["r4", 'd"q']],
+            None,
+            'id\tval\nr1\t"say ""hi"""\nr2\t"a""\tb"\nr3\tp\\q\nr4\t"d""q"\n',
+            None,
+            id="backslash-escape-unescapes-escaped-quotes-backslashes-and-doubled-quotes",
+        ),
+        pytest.param(
+            FIRST_PASS_SCHEMA,
+            "id\tval\nr1\t'say \\'hi\\'\ta'\nr2\t'line1\nline2'\n",
+            "'",
+            "\\",
+            [["r1", "say 'hi'\ta"], ["r2", "line1\nline2"]],
+            None,
+            'id\tval\nr1\t"say \'hi\'\ta"\nr2\t"line1\nline2"\n',
+            None,
+            id="single-quote-and-backslash-escape-combined",
+        ),
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12,
+                "type": "object",
+                "required": ["id", "val"],
+                "properties": {"id": {"type": "string"}, "val": {"type": "string", "minLength": 4}},
+            },
+            'id\tval\nr1\t"a\\"\tb"\nr2\t"\\"a\\""\nr3\n',
+            None,
+            "\\",
+            [["r1", 'a"\tb']],
+            [["r2", '"a"'], ["r3"]],
+            None,
+            "found 1 fields, but expected 2",
+            id="backslash-escape-mixed-valid-schema-invalid-and-ragged",
+        ),
+    ],
+)
+def test_qsv_validate_escape_flag(
+    qsv_bin: str,
+    tmp_path: Path,
+    schema: dict[str, Any],
+    raw_content: str,
+    quote: str | None,
+    escape: str,
+    expected_valid: list[list[str]] | None,
+    expected_invalid: list[list[str]] | None,
+    expected_valid_output_text: str | None,
+    expected_error_substring: str | None,
+) -> None:
+    """Verify --escape handles escaped quotes alongside --quote and writes doubled-quote outputs."""
+    result = run_qsv_validate_raw(qsv_bin, tmp_path, schema, raw_content, quote=quote, escape=escape)
+    assert_qsv_validate_outputs(
+        result,
+        FIRST_PASS_HEADERS,
+        expected_valid=expected_valid,
+        expected_invalid=expected_invalid,
+    )
+    assert result.valid_output_text == expected_valid_output_text
+    if expected_error_substring is not None:
+        assert result.error_report is not None
+        assert expected_error_substring in result.error_report
+
+
+@pytest.mark.parametrize(
+    (
+        "schema",
+        "raw_content",
+        "extra_args",
+        "expected_valid",
+        "expected_invalid",
+        "expected_valid_output_text",
+        "expected_error_substring",
+    ),
+    [
+        pytest.param(
+            FIRST_PASS_SCHEMA,
+            'id\tval\nr1\t"unclosed\nr2\ta"b\n',
+            (),
+            [["r1", '"unclosed'], ["r2", 'a"b']],
+            None,
+            'id\tval\nr1\t"""unclosed"\nr2\t"a""b"\n',
+            None,
+            id="stray-and-unclosed-quotes-treated-as-ordinary-data",
+        ),
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12,
+                "type": "object",
+                "required": ["id", "val"],
+                "properties": {"id": {"type": "string"}, "val": {"type": "integer"}},
+            },
+            'id\tval\nr1\t42\nr2\t"42"\n',
+            (),
+            [["r1", "42"]],
+            [["r2", '"42"']],
+            None,
+            '"\\"42\\"" is not of type "integer"',
+            id="surrounding-quotes-not-stripped-for-integer-type",
+        ),
+        pytest.param(
+            {
+                "$schema": DRAFT_2020_12,
+                "type": "object",
+                "required": ["id", "val"],
+                "properties": {"id": {"type": "string"}, "val": {"type": "string", "maxLength": 2}},
+            },
+            'id\tval\nr1\tok\nr2\t"ab"\n',
+            (),
+            [["r1", "ok"]],
+            [["r2", '"ab"']],
+            None,
+            '"\\"ab\\"" is longer than 2 characters',
+            id="surrounding-quotes-count-toward-string-maxLength",
+        ),
+        pytest.param(
+            FIRST_PASS_SCHEMA,
+            'id\tval\nr1\t"a\tb"\nr2\tok\n',
+            (),
+            [["r2", "ok"]],
+            [["r1", '"a', 'b"']],
+            None,
+            "found 3 fields, but expected 2",
+            id="embedded-delimiter-inside-quotes-splits-row-as-ragged",
+        ),
+        pytest.param(
+            FIRST_PASS_SCHEMA,
+            "id\tval\nr1\t\"a\\\nr2\ta\\\\b\nr3\t'x'\n",
+            ("--quote", "'", "--escape", "\\"),
+            [["r1", '"a\\'], ["r2", "a\\\\b"], ["r3", "'x'"]],
+            None,
+            'id\tval\nr1\t"""a\\"\nr2\ta\\\\b\nr3\t\'x\'\n',
+            None,
+            id="no-quoting-overrides-custom-quote-and-escape-flags",
+        ),
+    ],
+)
+def test_qsv_validate_no_quoting_flag(
+    qsv_bin: str,
+    tmp_path: Path,
+    schema: dict[str, Any],
+    raw_content: str,
+    extra_args: tuple[str, ...],
+    expected_valid: list[list[str]] | None,
+    expected_invalid: list[list[str]] | None,
+    expected_valid_output_text: str | None,
+    expected_error_substring: str | None,
+) -> None:
+    """Verify --no-quoting treats quote and escape characters as literal data and overrides --quote/--escape."""
+    result = run_qsv_validate_raw(
+        qsv_bin,
+        tmp_path,
+        schema,
+        raw_content,
+        no_quoting=True,
+        extra_args=extra_args,
+    )
+    assert_qsv_validate_outputs(
+        result,
+        FIRST_PASS_HEADERS,
+        expected_valid=expected_valid,
+        expected_invalid=expected_invalid,
+    )
+    assert result.valid_output_text == expected_valid_output_text
+    if expected_error_substring is not None:
+        assert result.error_report is not None
+        assert expected_error_substring in result.error_report
+
+
+@pytest.mark.parametrize(
+    ("raw_content", "quote", "no_quoting", "expected_valid", "expected_invalid"),
+    [
+        pytest.param(
+            "id,val\n'p,1\nq',2\n'r',not_int\n's',4\n",
+            "'",
+            False,
+            [["p,1\nq", "2"], ["s", "4"]],
+            [["r", "not_int"]],
+            id="custom-quote-ignores-default-index",
+        ),
+        pytest.param(
+            'id,val\n"a\n1",2\n3,4\n',
+            None,
+            True,
+            [['1"', "2"], ["3", "4"]],
+            [['"a']],
+            id="no-quoting-ignores-default-index",
+        ),
+    ],
+)
+def test_qsv_validate_non_default_quoting_ignores_csv_index(
+    qsv_bin: str,
+    tmp_path: Path,
+    raw_content: str,
+    quote: str | None,
+    no_quoting: bool,
+    expected_valid: list[list[str]],
+    expected_invalid: list[list[str]],
+) -> None:
+    """Verify qsv validate ignores a default-quoting .idx index when --quote or --no-quoting is active."""
+    schema = {
+        "$schema": DRAFT_2020_12,
+        "type": "object",
+        "properties": {"id": {"type": "string"}, "val": {"type": "integer"}},
+    }
+    result = run_qsv_validate_raw(
+        qsv_bin,
+        tmp_path,
+        schema,
+        raw_content,
+        delimiter=",",
+        quote=quote,
+        no_quoting=no_quoting,
+        index_first=True,
+    )
+    assert_qsv_validate_outputs(
+        result, FIRST_PASS_HEADERS, expected_valid=expected_valid, expected_invalid=expected_invalid
+    )
+
+
+@pytest.mark.parametrize("flag", ["--quote", "--escape"], ids=["quote", "escape"])
+@pytest.mark.parametrize("bad_value", ["", "ab", "é"], ids=["empty", "multi-char", "non-ascii"])
+def test_qsv_validate_fail_invalid_quote_and_escape_values(
+    qsv_bin: str,
+    tmp_path: Path,
+    flag: str,
+    bad_value: str,
+) -> None:
+    """Verify qsv validate rejects non-single-ASCII --quote and --escape values with usage exit code 2."""
+    kwargs: dict[str, Any] = {"quote": bad_value} if flag == "--quote" else {"escape": bad_value}
     result = run_qsv_validate_raw(
         qsv_bin,
         tmp_path,
         FIRST_PASS_SCHEMA,
         "id\tval\nr1\ta\n",
         first_pass=True,
-        extra_args=extra_args,
+        **kwargs,
     )
     assert result.returncode == USAGE_EXIT_CODE
-    assert f"Unknown flag: '{extra_args[0]}'" in result.stderr
+    assert "Could not convert" in result.stderr
     assert result.valid_output_rows is None
     assert result.valid_rows is None
     assert result.invalid_rows is None

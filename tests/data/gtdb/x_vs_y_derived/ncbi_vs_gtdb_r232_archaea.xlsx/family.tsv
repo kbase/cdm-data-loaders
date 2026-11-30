@@ -1,0 +1,144 @@
+ncbi_taxon	n_genomes	n_gtdb_taxa	gtdb_taxon_list	rank	release	kingdom
+f__Methanobacteriaceae	1060	3	f__Methanobacteriaceae 93.68%, f__Methanothermobacteraceae 3.87%, f__DSM-23052 2.45%	family	232.0	archaea
+f__Nitrosopumilaceae	544	4	f__Nitrosopumilaceae(o__Nitrososphaerales) 99.08%, f__Nitrososphaeraceae(o__Nitrososphaerales) 0.37%, f__Poseidoniaceae(o__Poseidoniales) 0.37%, f__Thalassarchaeaceae(o__Poseidoniales) 0.18%	family	232.0	archaea
+f__Nitrososphaeraceae	543	5	f__Nitrososphaeraceae 98.53%, f__Nitrosopumilaceae 0.74%, f__Conexivisphaeraceae(o__Conexivisphaerales) 0.37%, f__JAAOZO01(o__EX4484-205) 0.18%, f__Nitrosocaldaceae 0.18%	family	232.0	archaea
+f__Methanosarcinaceae	420	2	f__Methanosarcinaceae 99.76%, f__Methanospirareceae(o__Alkanophagales) 0.24%	family	232.0	archaea
+f__Sulfolobaceae	352	2	f__Sulfolobaceae 99.72%, f__Acidilobaceae 0.28%	family	232.0	archaea
+f__Methanoregulaceae	326	2	f__Methanospirillaceae 99.69%, f__JACTUA01 0.31%	family	232.0	archaea
+f__Candidatus Poseidoniaceae	370	2	f__Poseidoniaceae 81.89%, f__Thalassarchaeaceae 18.11%	family	232.0	archaea
+f__Methanotrichaceae	287	3	f__Methanotrichaceae 98.95%, f__Micrarchaeaceae(o__Micrarchaeales) 0.7%, f__Methermicoccaceae(o__DSM-18856) 0.35%	family	232.0	archaea
+f__Desulfurococcaceae	436	6	f__Desulfurococcaceae(o__Sulfolobales) 52.29%, f__Ignisphaeraceae(o__Sulfolobales) 26.15%, f__NBVN01(o__Sulfolobales) 16.06%, f__Acidilobaceae(o__Sulfolobales) 3.44%, f__AG1(o__Sulfolobales) 1.15%, f__Ignicoccaceae(o__Sulfolobales) 0.92%	family	232.0	archaea
+f__Candidatus Thalassarchaeaceae	210	3	f__Thalassarchaeaceae 93.81%, f__Poseidoniaceae 3.81%, f__CG-Epi1(o__MGIII) 2.38%	family	232.0	archaea
+f__Methanomicrobiaceae	235	4	f__Methanoculleaceae 75.74%, f__Methanomicrobiaceae 17.87%, f__Methanofollaceae 5.96%, f__Methanomethylophilaceae(o__Methanomassiliicoccales) 0.43%	family	232.0	archaea
+f__Archaeoglobaceae	168	2	f__Archaeoglobaceae 99.4%, f__JdFR-42 0.6%	family	232.0	archaea
+f__Thermofilaceae	131	4	f__Thermofilaceae 96.18%, f__JAPDKD01 1.53%, f__B69-G16 1.53%, f__EX4484-15 0.76%	family	232.0	archaea
+f__Candidatus Caldarchaeaceae	116	1	f__Caldarchaeaceae 100.0%	family	232.0	archaea
+f__Thermoproteaceae	198	2	f__Thermoproteaceae 56.57%, f__Thermocladiaceae 43.43%	family	232.0	archaea
+f__Methanomassiliicoccaceae	202	4	f__Methanomethylophilaceae 53.47%, f__Methanomassiliicoccaceae 35.64%, f__UBA472 9.9%, f__JACIVX01 0.99%	family	232.0	archaea
+f__Halobacteriaceae	111	4	f__Halobacteriaceae 95.5%, f__Haladaptataceae 2.7%, f__Haloarculaceae 0.9%, f__Haloferacaceae 0.9%	family	232.0	archaea
+f__Ferroplasmaceae	102	1	f__Thermoplasmataceae 100.0%	family	232.0	archaea
+f__Candidatus Nitrosocaldaceae	87	1	f__Nitrosocaldaceae(o__Nitrososphaerales) 100.0%	family	232.0	archaea
+f__Natronomonadaceae	83	2	f__Haloarculaceae 98.8%, f__Natrialbaceae 1.2%	family	232.0	archaea
+f__Candidatus Wolframiiraptoraceae	81	1	f__Wolframiiraptoraceae(o__Caldarchaeales) 100.0%	family	232.0	archaea
+f__Candidatus Methanomethylicaceae	75	1	f__Methanomethylicaceae 100.0%	family	232.0	archaea
+f__Candidatus Methanoperedentaceae	67	2	f__Methanoperedenaceae 95.52%, f__EX4572-44 4.48%	family	232.0	archaea
+f__Candidatus Micrarchaeaceae	93	5	f__CABMGC01 54.84%, f__Micrarchaeaceae 41.94%, f__DYHY01(o__DYHY01) 1.08%, f__CAILAH01(o__CAILAH01) 1.08%, f__CABMEP01(o__CABMEP01) 1.08%	family	232.0	archaea
+f__Haladaptataceae	58	2	f__Haladaptataceae 84.48%, f__Halococcaceae 15.52%	family	232.0	archaea
+f__Nitrosotaleaceae	45	2	f__Nitrosopumilaceae(o__Nitrososphaerales) 97.78%, f__Methanospirareceae(o__Alkanophagales) 2.22%	family	232.0	archaea
+f__Candidatus Methanofastidiosaceae	43	1	f__Methanofastidiosaceae 100.0%	family	232.0	archaea
+f__Candidatus Korarchaeaceae	30	1	f__Korarchaeaceae 100.0%	family	232.0	archaea
+f__Candidatus Cenarchaeaceae	29	1	f__Nitrosopumilaceae(o__Nitrososphaerales) 100.0%	family	232.0	archaea
+f__Pyrodictiaceae	33	3	f__Pyrodictiaceae(o__Sulfolobales) 84.85%, f__WAQK01(o__Sulfolobales) 12.12%, f__WANQ01(o__Sulfolobales) 3.03%	family	232.0	archaea
+f__Nanopusillaceae	27	1	f__Nanobdellaceae(o__Nanobdellales) 100.0%	family	232.0	archaea
+f__Halorubellaceae	22	1	f__Natrialbaceae 100.0%	family	232.0	archaea
+f__Methanocaldococcaceae	24	2	f__Methanocaldococcaceae 87.5%, f__Methanococcaceae 12.5%	family	232.0	archaea
+f__Candidatus Bilamarchaeaceae	19	1	f__Bilamarchaeaceae 100.0%	family	232.0	archaea
+f__Methanocalculaceae	18	1	f__Methanocorpusculaceae 100.0%	family	232.0	archaea
+f__Halococcaceae	35	2	f__Halococcaceae 51.43%, f__Halalkalicoccaceae 48.57%	family	232.0	archaea
+f__Methanocellaceae	21	4	f__Methanocellaceae 80.95%, f__UBA148(o__UBA148) 9.52%, f__Methanococcaceae(o__Methanococcales) 4.76%, f__Bathycorpusculaceae(o__Bathyarchaeales) 4.76%	family	232.0	archaea
+f__Candidatus Altarchaeaceae	18	2	f__Altiarchaeaceae(o__Altiarchaeales) 94.44%, f__IMC4(o__IMC4) 5.56%	family	232.0	archaea
+f__Candidatus Iainarchaeaceae	129	33	f__JAAZKV01 12.4%, f__DTGL01 11.63%, f__GCA-2688035 10.08%, f__Iainarchaeaceae 9.3%, f__CSSED10-239 9.3%, f__JAADDC01(o__JAADDC01) 4.65%, f__Bilamarchaeaceae(o__Anstonellales) 4.65%, f__UBA10191 4.65%, f__VGJJ01 3.88%, f__GW2011-AR10 3.1%, f__JAFGBZ01 2.33%, f__B1Sed10-29(o__B1Sed10-29) 2.33%, f__WALL01(o__WALL01) 2.33%, f__1-14-0-10-31-34 1.55%, f__0-14-0-20-30-16 1.55%, f__JAFCCJ01 1.55%, f__JAZDEL01 1.55%, f__UBA10219 1.55%, f__SKW153 0.78%, f__JAXPJC01 0.78%, f__JAGGVJ01(o__JAGGVJ01) 0.78%, f__GW2011-AR1(o__Pacearchaeales) 0.78%, f__JAFCCW01 0.78%, f__Fermentimicrarchaeaceae(o__Burarchaeales) 0.78%, f__0-14-0-20-34-12 0.78%, f__JAGHAR01 0.78%, f__JAZDFD01 0.78%, f__JAZDDZ01 0.78%, f__JAGHAM01(o__WALL01) 0.78%, f__JACQJH01 0.78%, f__JAFGOX01(o__JAFGOX01) 0.78%, f__JAFCFF01 0.78%, f__JAGVWC01 0.78%	family	232.0	archaea
+f__Candidatus Bathycorpusculaceae	16	1	f__Bathycorpusculaceae 100.0%	family	232.0	archaea
+f__Natronoarchaeaceae	27	4	f__Natronoarchaeaceae 55.56%, f__Salinarchaeaceae 33.33%, f__SKNY01 7.41%, f__QS-1-68-20 3.7%	family	232.0	archaea
+f__Caldisphaeraceae	14	1	f__Acidilobaceae(o__Sulfolobales) 100.0%	family	232.0	archaea
+f__Cuniculiplasmataceae	13	1	f__Thermoplasmataceae 100.0%	family	232.0	archaea
+f__Candidatus Hadarchaeaceae	13	2	f__Hadarchaeaceae 92.31%, f__Methanobacteriaceae(o__Methanobacteriales) 7.69%	family	232.0	archaea
+f__Candidatus Anstonellaceae	12	1	f__Anstonellaceae 100.0%	family	232.0	archaea
+f__Oscillospiraceae	12	2	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 91.67%, f__Methanobacteriaceae(o__Methanobacteriales) 8.33%	family	232.0	archaea
+f__Candidatus Calditenuaceae	12	2	f__Calditenuaceae 83.33%, f__Caldarchaeaceae 16.67%	family	232.0	archaea
+f__Candidatus Sysuiplasmataceae	10	1	f__Sysuiplasmataceae 100.0%	family	232.0	archaea
+f__Lachnospiraceae	11	2	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 81.82%, f__Methanobacteriaceae(o__Methanobacteriales) 18.18%	family	232.0	archaea
+f__Candidatus Methanocomedenaceae	9	1	f__Methanocomedenaceae 100.0%	family	232.0	archaea
+f__Candidatus Halarchaeoplasmataceae	9	1	f__Halarchaeoplasmataceae 100.0%	family	232.0	archaea
+f__Flavobacteriaceae	10	2	f__Thalassarchaeaceae(o__Poseidoniales) 80.0%, f__Poseidoniaceae(o__Poseidoniales) 20.0%	family	232.0	archaea
+f__Candidatus Methanophagaceae	8	1	f__Methanospirareceae(o__Alkanophagales) 100.0%	family	232.0	archaea
+f__Candidatus Acidifodinimicrobiaceae	8	1	f__Parvarchaeaceae(o__Parvarchaeales) 100.0%	family	232.0	archaea
+f__Candidatus Huberarchaeaceae	8	1	f__Huberarchaeaceae 100.0%	family	232.0	archaea
+f__Roseobacteraceae	12	2	f__Thalassarchaeaceae(o__Poseidoniales) 66.67%, f__Poseidoniaceae(o__Poseidoniales) 33.33%	family	232.0	archaea
+f__Candidatus Bathyarchaeaceae	7	1	f__Bathyarchaeaceae 100.0%	family	232.0	archaea
+f__Candidatus Jingweiarchaeaceae	7	1	f__Jingweiarchaeaceae 100.0%	family	232.0	archaea
+f__Candidatus Haiyanarchaeaceae	7	1	f__Haiyanarchaeaceae(o__JAPDLS01) 100.0%	family	232.0	archaea
+f__Nocardioidaceae	6	1	f__Thalassarchaeaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Candidatus Methanospirareceae	6	1	f__Methanospirareceae(o__Alkanophagales) 100.0%	family	232.0	archaea
+f__Hyphomonadaceae	8	2	f__Thalassarchaeaceae(o__Poseidoniales) 75.0%, f__UBA583(o__Woesearchaeales) 25.0%	family	232.0	archaea
+f__Candidatus Nanohalobiaceae	5	1	f__Nanosalinaceae(o__Nanosalinales) 100.0%	family	232.0	archaea
+f__Bacteroidaceae	8	2	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 62.5%, f__Methanobacteriaceae(o__Methanobacteriales) 37.5%	family	232.0	archaea
+f__Candidatus Actinomarinaceae	6	2	f__Thalassarchaeaceae(o__Poseidoniales) 66.67%, f__Poseidoniaceae(o__Poseidoniales) 33.33%	family	232.0	archaea
+f__Candidatus Methanogasteraceae	4	1	f__Methanogasteraceae 100.0%	family	232.0	archaea
+f__Erythrobacteraceae	4	1	f__Thalassarchaeaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Paracoccaceae	6	2	f__Poseidoniaceae(o__Poseidoniales) 66.67%, f__Thalassarchaeaceae(o__Poseidoniales) 33.33%	family	232.0	archaea
+f__Candidatus Culexarchaeaceae	4	1	f__Culexarchaeaceae(o__Culexarchaeales) 100.0%	family	232.0	archaea
+f__Methanosuratincolaceae	4	1	f__Methanomethylicaceae(o__Methanomethylicales) 100.0%	family	232.0	archaea
+f__Candidatus Nanoanaerosalinaceae	4	1	f__Nanoanaerosalinaceae(o__Nanosalinales) 100.0%	family	232.0	archaea
+f__Alcanivoracaceae	6	2	f__Poseidoniaceae(o__Poseidoniales) 66.67%, f__Thalassarchaeaceae(o__Poseidoniales) 33.33%	family	232.0	archaea
+f__Candidatus Jordarchaeaceae	6	2	f__Jordiarchaeaceae(o__Jordiarchaeales) 66.67%, f__Freyrarchaeaceae(o__Jordiarchaeales) 33.33%	family	232.0	archaea
+f__Candidatus Methylarchaceae	4	1	f__JACAEJ01 100.0%	family	232.0	archaea
+f__Candidatus Borrarchaeaceae	3	1	f__Borrarchaeaceae 100.0%	family	232.0	archaea
+f__Candidatus Hydrothermarchaeaceae	3	1	f__Hydrothermarchaeaceae 100.0%	family	232.0	archaea
+f__Candidatus Methanollivieraceae	3	1	f__Methanoliparaceae 100.0%	family	232.0	archaea
+f__Acutalibacteraceae	3	1	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 100.0%	family	232.0	archaea
+f__Candidatus Hikarchaeaceae	3	1	f__Hikarchaeaceae(o__Halobacteriales) 100.0%	family	232.0	archaea
+f__Eggerthellaceae	3	1	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 100.0%	family	232.0	archaea
+f__Candidatus Mnemosynellaceae	3	1	f__Mnemosynellaceae 100.0%	family	232.0	archaea
+f__Anaerovoracaceae	3	1	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 100.0%	family	232.0	archaea
+f__Candidatus Baldrarchaeaceae	3	1	f__Baldrarchaeaceae 100.0%	family	232.0	archaea
+f__Clostridiaceae	3	2	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 66.67%, f__Methanobacteriaceae(o__Methanobacteriales) 33.33%	family	232.0	archaea
+f__Nevskiaceae	2	1	f__Thalassarchaeaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Ahrensiaceae	2	1	f__Thalassarchaeaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Candidatus Asbonarchaeaceae	4	2	f__Nanoanaerosalinaceae(o__Nanosalinales) 50.0%, f__Nanohalalkaliarchaeaceae(o__Nanosalinales) 50.0%	family	232.0	archaea
+f__Prevotellaceae	2	1	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 100.0%	family	232.0	archaea
+f__Dietziaceae	2	1	f__Thalassarchaeaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Halieaceae	2	1	f__Thalassarchaeaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Candidatus Burarchaeaceae	2	1	f__Burarchaeaceae 100.0%	family	232.0	archaea
+f__Candidatus Kariarchaeaceae	2	1	f__Kariarchaeaceae(o__Heimdallarchaeales) 100.0%	family	232.0	archaea
+f__Picrophilaceae	2	1	f__Thermoplasmataceae 100.0%	family	232.0	archaea
+f__Candidatus Hecatellaceae	2	1	f__Hecatellaceae 100.0%	family	232.0	archaea
+f__Caulobacteraceae	2	1	f__Thalassarchaeaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Oceanospirillaceae	2	1	f__Thalassarchaeaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Candidatus Hodarchaeaceae	3	2	f__Hadarchaeaceae(o__Hadarchaeales) 66.67%, f__Hodarchaeaceae 33.33%	family	232.0	archaea
+f__Candidatus Gagatemarchaeaceae	2	1	f__Gagatemarchaeaceae(o__Nitrososphaerales) 100.0%	family	232.0	archaea
+f__Alteromonadaceae	3	2	f__Thalassarchaeaceae(o__Poseidoniales) 66.67%, f__Methanocomedenaceae(o__Methanosarcinales) 33.33%	family	232.0	archaea
+f__Candidatus Heimdallarchaeaceae	2	1	f__Heimdallarchaeaceae 100.0%	family	232.0	archaea
+f__Candidatus Methanoliparaceae	2	1	f__Methanoliparaceae 100.0%	family	232.0	archaea
+f__Rhodospirillaceae	2	1	f__Poseidoniaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Candidatus Culexmicrobiaceae	4	2	f__Culexmicrobiaceae(o__Culexarchaeales) 50.0%, f__B10-G16(o__Culexarchaeales) 50.0%	family	232.0	archaea
+f__Piscirickettsiaceae	2	1	f__Thalassarchaeaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Microbacteriaceae	2	1	f__Thalassarchaeaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Candidatus Sifarchaeaceae	2	2	f__Borrarchaeaceae(o__Borrarchaeales) 50.0%, f__Sifarchaeaceae 50.0%	family	232.0	archaea
+f__Muribaculaceae	1	1	f__Methanobacteriaceae(o__Methanobacteriales) 100.0%	family	232.0	archaea
+f__Candidatus Fermentimicrarchaeaceae	1	1	f__Fermentimicrarchaeaceae(o__Burarchaeales) 100.0%	family	232.0	archaea
+f__Candidatus Tiddalikarchaeaceae	1	1	f__Tiddalikarchaeaceae 100.0%	family	232.0	archaea
+f__Candidatus Aenigmatarchaeaceae	2	2	f__Aenigmatarchaeaceae 50.0%, f__GW2011-AR1(o__Pacearchaeales) 50.0%	family	232.0	archaea
+f__Candidatus Afararchaeaceae	1	1	f__Afararchaeaceae(o__Halobacteriales) 100.0%	family	232.0	archaea
+f__Candidatus Krumholzibacteriaceae	2	2	f__SOJC01(o__Bathyarchaeales) 50.0%, f__TCS64(o__TCS64) 50.0%	family	232.0	archaea
+f__Candidatus Undinarchaeaceae	1	1	f__Undinarchaeaceae 100.0%	family	232.0	archaea
+f__Candidatus Korobacteraceae	1	1	f__Bathycorpusculaceae(o__Bathyarchaeales) 100.0%	family	232.0	archaea
+f__Burkholderiaceae	1	1	f__Methanospirillaceae(o__Methanomicrobiales) 100.0%	family	232.0	archaea
+f__Candidatus Nanopelagicaceae	1	1	f__SOKP01(o__Sigyniarchaeales) 100.0%	family	232.0	archaea
+f__Veillonellaceae	1	1	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 100.0%	family	232.0	archaea
+f__Candidatus Geothermarchaeaceae	1	1	f__JDFR-13 100.0%	family	232.0	archaea
+f__Nanoarchaeaceae	2	2	f__Nanoarchaeaceae(o__Nanobdellales) 50.0%, f__PNOQ01(o__SCGC-AAA011-G17) 50.0%	family	232.0	archaea
+f__Candidatus Wukongarchaeaceae	1	1	f__Wukongarchaeaceae 100.0%	family	232.0	archaea
+f__Rhodobiaceae	1	1	f__Poseidoniaceae(o__Poseidoniales) 100.0%	family	232.0	archaea
+f__Candidatus Naiadarchaeaceae	1	1	f__Naiadarchaeaceae(o__Undinarchaeales) 100.0%	family	232.0	archaea
+f__Sutterellaceae	1	1	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 100.0%	family	232.0	archaea
+f__Sulfurovaceae	1	1	f__JAIVYC01(o__CAZHTU01) 100.0%	family	232.0	archaea
+f__Erysipelotrichaceae	1	1	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 100.0%	family	232.0	archaea
+f__Paludibacteraceae	1	1	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 100.0%	family	232.0	archaea
+f__Candidatus Deferrimicrobiaceae	1	1	f__HEL-GB-A(o__Helarchaeales) 100.0%	family	232.0	archaea
+f__Candidatus Norongarragalinaceae	1	1	f__Norongarragalinaceae 100.0%	family	232.0	archaea
+f__Anaerolineaceae	1	1	f__Methanobacteriaceae(o__Methanobacteriales) 100.0%	family	232.0	archaea
+f__Colwelliaceae	1	1	f__Nanosalinaceae(o__Nanosalinales) 100.0%	family	232.0	archaea
+f__Candidatus Hermodarchaeaceae	1	1	f__Hermodarchaeaceae 100.0%	family	232.0	archaea
+f__Rikenellaceae	1	1	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 100.0%	family	232.0	archaea
+f__Candidatus Nanohalalkaliarchaeaceae	1	1	f__Nanohalalkaliarchaeaceae(o__Nanosalinales) 100.0%	family	232.0	archaea
+f__Candidatus Sigynarchaeaceae	1	1	f__Sigyniarchaeaceae(o__Sigyniarchaeales) 100.0%	family	232.0	archaea
+f__Tannerellaceae	2	2	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 50.0%, f__Methanobacteriaceae(o__Methanobacteriales) 50.0%	family	232.0	archaea
+f__Candidatus Njordarchaeaceae	1	1	f__Njordarchaeaceae 100.0%	family	232.0	archaea
+f__Candidatus Chewarchaeaceae	1	1	f__Hikarchaeaceae(o__Halobacteriales) 100.0%	family	232.0	archaea
+f__Candidatus Gugararchaeaceae	1	1	f__Gugararchaeaceae(o__Burarchaeales) 100.0%	family	232.0	archaea
+f__Bifidobacteriaceae	1	1	f__Methanomethylophilaceae(o__Methanomassiliicoccales) 100.0%	family	232.0	archaea
+f__Candidatus Pseudothioglobaceae	1	1	f__Nitrosopumilaceae(o__Nitrososphaerales) 100.0%	family	232.0	archaea
+f__Candidatus Asgardarchaeaceae	1	1	f__Asgardarchaeaceae(o__Asgardarchaeales) 100.0%	family	232.0	archaea
+f__Candidatus Odinarchaeaceae	1	1	f__Odinarchaeaceae 100.0%	family	232.0	archaea
+f__Nitrosomonadaceae	1	1	f__Nitrosopumilaceae(o__Nitrososphaerales) 100.0%	family	232.0	archaea

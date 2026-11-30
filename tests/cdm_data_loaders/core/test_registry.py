@@ -1,5 +1,6 @@
 """Unit tests for registry models and the load_registry_dict loader."""
 
+import json
 from collections.abc import Callable
 from pathlib import Path
 from types import MappingProxyType
@@ -19,12 +20,14 @@ from cdm_data_loaders.core.registry import (
     TableTransformFn,
     TransformContext,
     TransformRegistry,
+    XsvSchemaRegistry,
     load_python_module,
     load_registry_dict,
+    load_xsv_schema_registry,
     split_module_attr_spec,
 )
 from cdm_data_loaders.validation.jsonschema.metaschema import CUSTOM_META_SCHEMA_URI
-from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema, ValidatedSchema
+from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema, ValidatedSchema, ValidatedXsvSchema
 from tests.helpers.cli_assertions import register_temp_module
 
 WIDGET_PA_SCHEMA = pa.schema([pa.field("id", pa.string())])
@@ -573,3 +576,106 @@ def test_load_python_module_from_file_path(tmp_path: Path) -> None:
     mod_file.write_text(f"SAMPLE_VALUE = {EXPECTED_SAMPLE_VALUE}\n", encoding="utf-8")
     loaded = load_python_module(str(mod_file))
     assert loaded.SAMPLE_VALUE == EXPECTED_SAMPLE_VALUE
+
+
+def test_xsv_schema_registry_pass_coerces_dict_validated_schema_and_path(tmp_path: Path) -> None:
+    """XsvSchemaRegistry coerces dict, ValidatedSchema, ValidatedXsvSchema, and Path entries with relative $ref."""
+    defs_path = tmp_path / "defs.schema.json"
+    defs_path.write_text(
+        json.dumps(
+            {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$defs": {"id_col": {"type": "string"}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    file_schema_path = tmp_path / "by_path.schema.json"
+    file_schema_path.write_text(
+        json.dumps(
+            {
+                "$schema": CUSTOM_META_SCHEMA_URI,
+                "type": "object",
+                "properties": {"id": {"$ref": "defs.schema.json#/$defs/id_col"}},
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+            }
+        ),
+        encoding="utf-8",
+    )
+    raw_dict = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"name": {"type": "string"}},
+        "x-xsv-config": {"x-has-header": True, "x-headers": ["name"]},
+    }
+    validated_base = ValidatedSchema(jsonschema=raw_dict)
+    validated_xsv = ValidatedXsvSchema(jsonschema=raw_dict)
+
+    reg = XsvSchemaRegistry(
+        registry={
+            "  from_dict  ": raw_dict,
+            "from_validated": validated_base,
+            "from_xsv": validated_xsv,
+            "from_path": file_schema_path,
+        }
+    )
+
+    assert isinstance(reg.registry, MappingProxyType)
+    assert set(reg.registry) == {"from_dict", "from_validated", "from_xsv", "from_path"}
+    assert reg.registry["from_dict"] == validated_xsv
+    assert reg.registry["from_validated"] == validated_xsv
+    assert reg.registry["from_xsv"] is validated_xsv
+    assert reg.registry["from_path"].jsonschema["properties"]["id"] == {"type": "string"}
+
+
+@pytest.mark.parametrize(
+    ("registry_map", "match"),
+    [
+        pytest.param({}, "Dictionary should have at least 1 item", id="empty_dict"),
+        pytest.param(
+            {
+                "_rejected": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": {"id": {"type": "string"}},
+                    "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+                }
+            },
+            "cannot use reserved table name '_rejected'",
+            id="reserved_rejected_key",
+        ),
+        pytest.param(
+            {"missing_file": Path("/nonexistent/xsv/schema.json")},
+            "Cannot read XSV schema file",
+            id="missing_schema_path",
+        ),
+    ],
+)
+def test_xsv_schema_registry_fail_invalid_entries(registry_map: dict[str, Any], match: str) -> None:
+    """XsvSchemaRegistry rejects empty mappings, _rejected keys, and unreadable Path entries."""
+    with pytest.raises(ValidationError, match=match):
+        XsvSchemaRegistry(registry=registry_map)
+
+
+def test_load_xsv_schema_registry_pass_and_fail(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """load_xsv_schema_registry loads default or explicit attributes from modules or .py files and rejects non-dicts."""
+    schema_dict = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"id": {"type": "integer"}},
+        "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+    }
+    mod_file = tmp_path / "xsv_reg.py"
+    mod_file.write_text(
+        f"ENTITY_SCHEMAS = {{'items': {schema_dict!r}}}\nCUSTOM_SCHEMAS = {{'other': {schema_dict!r}}}\n",
+        encoding="utf-8",
+    )
+
+    loaded_default = load_xsv_schema_registry(str(mod_file))
+    assert list(loaded_default.registry) == ["items"]
+    loaded_custom = load_xsv_schema_registry(f"{mod_file}:CUSTOM_SCHEMAS")
+    assert list(loaded_custom.registry) == ["other"]
+
+    bad_mod = register_temp_module(monkeypatch, "_test_xsv_bad_reg", ENTITY_SCHEMAS=["not", "a", "dict"])
+    with pytest.raises(TypeError, match="must be a dictionary"):
+        load_xsv_schema_registry(bad_mod)

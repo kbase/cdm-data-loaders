@@ -1,0 +1,49 @@
+gtdb_taxon	n_genomes	n_ncbi_taxa	ncbi_taxon_list	rank	release	kingdom
+p__Thermoplasmatota	4799	5	p__Thermoplasmatota 86.71%, p__Methanobacteriota 11.79%, p__ 1.35%, p__Nitrososphaerota 0.1%, p__Candidatus Aenigmatarchaeota 0.04%	phylum	232.0	archaea
+p__Halobacteriota	3774	7	p__Methanobacteriota 97.56%, p__ 1.25%, p__Halobacteriota 1.06%, p__Candidatus Bathyarchaeota 0.05%, p__Candidatus Thorarchaeota 0.03%, p__Nanobdellota 0.03%, p__Nitrososphaerota 0.03%	phylum	232.0	archaea
+p__Thermoproteota	6035	13	p__Nitrososphaerota 43.68%, p__Thermoproteota 34.02%, p__Candidatus Bathyarchaeota 18.41%, p__ 2.15%, p__Candidatus Nezhaarchaeota 0.86%, p__Candidatus Geothermarchaeota 0.25%, p__Candidatus Marsarchaeota 0.23%, p__Candidatus Brockarchaeota 0.15%, p__Candidatus Culexarchaeota 0.13%, p__Methanobacteriota 0.07%, p__Candidatus Micrarchaeota 0.02%, p__Candidatus Geoarchaeota 0.02%, p__Nanobdellota 0.02%	phylum	232.0	archaea
+p__Micrarchaeota	1353	7	p__Candidatus Micrarchaeota 94.24%, p__Candidatus Marsarchaeota 3.4%, p__ 1.4%, p__Candidatus Iainarchaeota 0.52%, p__Methanobacteriota 0.3%, p__Thermoplasmatota 0.07%, p__Candidatus Parvarchaeota 0.07%	phylum	232.0	archaea
+p__Nanobdellota	2643	7	p__Candidatus Woesearchaeota 43.59%, p__Nanobdellota 19.79%, p__ 18.09%, p__Methanobacteriota 10.52%, p__Candidatus Parvarchaeota 7.87%, p__Candidatus Iainarchaeota 0.08%, p__Candidatus Aenigmatarchaeota 0.08%	phylum	232.0	archaea
+p__Methanobacteriota	1116	3	p__Methanobacteriota 99.37%, p__ 0.54%, p__Candidatus Hadarchaeota 0.09%	phylum	232.0	archaea
+p__Aenigmatarchaeota	495	4	p__Candidatus Aenigmatarchaeota 66.26%, p__ 30.91%, p__Nanobdellota 2.22%, p__Candidatus Micrarchaeota 0.61%	phylum	232.0	archaea
+p__Methanobacteriota_B	263	2	p__Methanobacteriota 99.62%, p__ 0.38%	phylum	232.0	archaea
+p__Asgardarchaeota	619	19	p__Promethearchaeota 31.5%, p__ 19.71%, p__Candidatus Thorarchaeota 15.02%, p__Candidatus Heimdallarchaeota 13.73%, p__Candidatus Hodarchaeota 3.72%, p__Thermoproteota 3.55%, p__Candidatus Hermodarchaeota 3.55%, p__Candidatus Odinarchaeota 1.78%, p__Candidatus Njordarchaeota 1.45%, p__Candidatus Baldrarchaeota 1.13%, p__Candidatus Helarchaeota 0.81%, p__Candidatus Borrarchaeota 0.81%, p__Candidatus Sigynarchaeota 0.65%, p__Nitrososphaerota 0.65%, p__Candidatus Kariarchaeota 0.48%, p__Candidatus Wukongarchaeota 0.48%, p__Candidatus Freyarchaeota 0.32%, p__Candidatus Bathyarchaeota 0.32%, p__Candidatus Sifarchaeota 0.32%	phylum	232.0	archaea
+p__Iainarchaeota	277	5	p__ 50.9%, p__Candidatus Iainarchaeota 43.68%, p__Candidatus Micrarchaeota 4.33%, p__Nitrososphaerota 0.72%, p__Methanobacteriota 0.36%	phylum	232.0	archaea
+p__Hadarchaeota	115	4	p__Candidatus Hadarchaeota 93.04%, p__ 3.48%, p__Candidatus Hodarchaeota 1.74%, p__Methanobacteriota 1.74%	phylum	232.0	archaea
+p__Korarchaeota	106	3	p__Thermoproteota 91.51%, p__Nitrososphaerota 6.6%, p__ 1.89%	phylum	232.0	archaea
+p__AGJL01	86	2	p__Methanobacteriota 98.84%, p__ 1.16%	phylum	232.0	archaea
+p__Altiarchaeota	90	3	p__Candidatus Altarchaeota 72.22%, p__ 23.33%, p__Methanobacteriota 4.44%	phylum	232.0	archaea
+p__Nanohalarchaeota	83	3	p__Methanobacteriota 46.99%, p__Candidatus Nanohalarchaeota 32.53%, p__ 20.48%	phylum	232.0	archaea
+p__Patescibacteriota	49	4	p__(d__Archaea) 77.55%, p__Nanobdellota(d__Archaea) 12.24%, p__Candidatus Bathyarchaeota(d__Archaea) 8.16%, p__Methanobacteriota(d__Archaea) 2.04%	phylum	232.0	archaea
+p__Pseudomonadota	55	5	p__(d__Archaea) 50.91%, p__Nitrososphaerota(d__Archaea) 29.09%, p__Methanobacteriota(d__Archaea) 10.91%, p__Thermoplasmatota(d__Archaea) 7.27%, p__Candidatus Bathyarchaeota(d__Archaea) 1.82%	phylum	232.0	archaea
+p__EX4484-52	53	6	p__ 49.06%, p__Candidatus Nanohalarchaeota 18.87%, p__Methanobacteriota 13.21%, p__Candidatus Aenigmatarchaeota 9.43%, p__Nanobdellota 7.55%, p__Candidatus Bathyarchaeota 1.89%	phylum	232.0	archaea
+p__Hydrothermarchaeota	51	3	p__Candidatus Hydrothermarchaeota 41.18%, p__ 41.18%, p__Methanobacteriota 17.65%	phylum	232.0	archaea
+p__B1Sed10-29	41	3	p__ 48.78%, p__Candidatus Micrarchaeota 31.71%, p__Candidatus Iainarchaeota 19.51%	phylum	232.0	archaea
+p__Bacteroidota	36	5	p__Thermoplasmatota(d__Archaea) 50.0%, p__Nitrososphaerota(d__Archaea) 19.44%, p__Methanobacteriota(d__Archaea) 16.67%, p__(d__Archaea) 11.11%, p__Promethearchaeota(d__Archaea) 2.78%	phylum	232.0	archaea
+p__Actinomycetota	30	4	p__(d__Archaea) 60.0%, p__Nitrososphaerota(d__Archaea) 23.33%, p__Thermoplasmatota(d__Archaea) 10.0%, p__Methanobacteriota(d__Archaea) 6.67%	phylum	232.0	archaea
+p__Bacillota	38	5	p__Thermoplasmatota(d__Archaea) 42.11%, p__(d__Archaea) 28.95%, p__Methanobacteriota(d__Archaea) 23.68%, p__Nitrososphaerota(d__Archaea) 2.63%, p__Candidatus Bathyarchaeota(d__Archaea) 2.63%	phylum	232.0	archaea
+p__Undinarchaeota	25	3	p__ 52.0%, p__Candidatus Undinarchaeota 44.0%, p__Methanobacteriota 4.0%	phylum	232.0	archaea
+p__JAADCQ01	10	1	p__Methanobacteriota 100.0%	phylum	232.0	archaea
+p__Planctomycetota	10	2	p__Nitrososphaerota(d__Archaea) 90.0%, p__Candidatus Woesearchaeota(d__Archaea) 10.0%	phylum	232.0	archaea
+p__Huberarchaeota	11	2	p__Candidatus Huberarchaeota 72.73%, p__ 27.27%	phylum	232.0	archaea
+p__SpSt-1190	20	4	p__Candidatus Undinarchaeota 40.0%, p__Candidatus Altarchaeota 30.0%, p__ 25.0%, p__Candidatus Micrarchaeota 5.0%	phylum	232.0	archaea
+p__Bacillota_I	10	3	p__Nitrososphaerota(d__Archaea) 60.0%, p__Thermoplasmatota(d__Archaea) 30.0%, p__Methanobacteriota(d__Archaea) 10.0%	phylum	232.0	archaea
+p__Chloroflexota	12	5	p__Methanobacteriota(d__Archaea) 33.33%, p__Candidatus Micrarchaeota(d__Archaea) 25.0%, p__Nitrososphaerota(d__Archaea) 25.0%, p__(d__Archaea) 8.33%, p__Candidatus Bathyarchaeota(d__Archaea) 8.33%	phylum	232.0	archaea
+p__CAYQAE01	5	3	p__Candidatus Hadarchaeota 60.0%, p__Methanobacteriota 20.0%, p__ 20.0%	phylum	232.0	archaea
+p__Desulfobacterota	9	5	p__Methanobacteriota(d__Archaea) 33.33%, p__Nitrososphaerota(d__Archaea) 22.22%, p__Thermoplasmatota(d__Archaea) 22.22%, p__(d__Archaea) 11.11%, p__Promethearchaeota(d__Archaea) 11.11%	phylum	232.0	archaea
+p__Acidobacteriota	4	2	p__(d__Archaea) 75.0%, p__Candidatus Altarchaeota(d__Archaea) 25.0%	phylum	232.0	archaea
+p__Cyanobacteriota	4	3	p__(d__Archaea) 50.0%, p__Thermoplasmatota(d__Archaea) 25.0%, p__Methanobacteriota(d__Archaea) 25.0%	phylum	232.0	archaea
+p__Verrucomicrobiota	3	2	p__Nitrososphaerota(d__Archaea) 66.67%, p__Thermoplasmatota(d__Archaea) 33.33%	phylum	232.0	archaea
+p__Fibrobacterota	2	1	p__Thermoplasmatota(d__Archaea) 100.0%	phylum	232.0	archaea
+p__Elusimicrobiota	3	2	p__Thermoplasmatota(d__Archaea) 66.67%, p__(d__Archaea) 33.33%	phylum	232.0	archaea
+p__Methylomirabilota	2	1	p__Nitrososphaerota(d__Archaea) 100.0%	phylum	232.0	archaea
+p__JACRDV01	1	1	p__Methanobacteriota 100.0%	phylum	232.0	archaea
+p__CAYFZR01	2	2	p__Candidatus Hydrothermarchaeota 50.0%, p__ 50.0%	phylum	232.0	archaea
+p__Hydrothermota	1	1	p__Methanobacteriota(d__Archaea) 100.0%	phylum	232.0	archaea
+p__Joyebacterota	1	1	p__Methanobacteriota(d__Archaea) 100.0%	phylum	232.0	archaea
+p__CG03	1	1	p__(d__Archaea) 100.0%	phylum	232.0	archaea
+p__Omnitrophota	1	1	p__Methanobacteriota(d__Archaea) 100.0%	phylum	232.0	archaea
+p__Gemmatimonadota	1	1	p__(d__Archaea) 100.0%	phylum	232.0	archaea
+p__Myxococcota	1	1	p__Methanobacteriota(d__Archaea) 100.0%	phylum	232.0	archaea
+p__Hydrogenedentota	1	1	p__Candidatus Bathyarchaeota(d__Archaea) 100.0%	phylum	232.0	archaea
+p__Armatimonadota	2	2	p__(d__Archaea) 50.0%, p__Methanobacteriota(d__Archaea) 50.0%	phylum	232.0	archaea

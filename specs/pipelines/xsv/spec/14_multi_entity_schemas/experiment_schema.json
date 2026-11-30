@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experiments Headerless TSV Schema",
+  "type": "object",
+  "required": ["exp_id", "project_id", "reads"],
+  "properties": {
+    "exp_id": {"type": "string"},
+    "project_id": {"type": "string"},
+    "reads": {"type": "integer"}
+  },
+  "additionalProperties": false,
+  "x-xsv-config": {
+    "x-has-header": false,
+    "x-delimiter": "\t",
+    "x-headers": ["exp_id", "project_id", "reads"]
+  }
+}

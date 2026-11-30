@@ -1,0 +1,117 @@
+gtdb_taxon	n_genomes	n_ncbi_taxa	ncbi_taxon_list	rank	release	kingdom
+c__Thermoplasmata	2563	3	c__Thermoplasmata 89.31%, c__(p__Methanobacteriota) 10.26%, c__Methanomicrobia(p__Methanobacteriota) 0.43%	class	232.0	archaea
+c__Nanobdellia	2643	6	c__(p__Methanobacteriota) 83.54%, c__Methanomicrobia(p__Methanobacteriota) 10.44%, c__Candidatus Nanoarchaeia 5.9%, c__Candidatus Iainarchaeia(p__Candidatus Iainarchaeota) 0.04%, c__Candidatus Aenigmatarchaeia(p__Candidatus Aenigmatarchaeota) 0.04%, c__Nanobdellia 0.04%	class	232.0	archaea
+c__Nitrososphaeria	2286	4	c__Nitrososphaeria(p__Nitrososphaerota) 66.19%, c__(p__Methanobacteriota) 31.63%, c__Conexivisphaeria(p__Nitrososphaerota) 2.1%, c__Thermoprotei 0.09%	class	232.0	archaea
+c__Halobacteria	1388	3	c__Halobacteria(p__Methanobacteriota) 97.62%, c__(p__Methanobacteriota) 2.02%, c__Candidatus Hikarchaeia(p__Methanobacteriota) 0.36%	class	232.0	archaea
+c__Thermoprotei_A	1390	2	c__Thermoprotei 97.12%, c__(p__Methanobacteriota) 2.88%	class	232.0	archaea
+c__Poseidoniia	1874	4	c__Candidatus Poseidoniia 69.85%, c__(p__Methanobacteriota) 28.76%, c__Thermoplasmata 1.23%, c__Nitrososphaeria(p__Nitrososphaerota) 0.16%	class	232.0	archaea
+c__Micrarchaeia	1353	5	c__(p__Methanobacteriota) 79.6%, c__Candidatus Micrarchaeia 19.66%, c__Candidatus Iainarchaeia(p__Candidatus Iainarchaeota) 0.52%, c__Methanomicrobia(p__Methanobacteriota) 0.15%, c__Thermoplasmata(p__Thermoplasmatota) 0.07%	class	232.0	archaea
+c__Methanobacteria	1116	4	c__Methanobacteria 95.88%, c__ 3.94%, c__Candidatus Hadarchaeia(p__Candidatus Hadarchaeota) 0.09%, c__Methanomicrobia 0.09%	class	232.0	archaea
+c__Methanosarcinia	941	4	c__Methanomicrobia(p__Methanobacteriota) 95.11%, c__(p__Methanobacteriota) 4.57%, c__Halobacteria(p__Methanobacteriota) 0.21%, c__Candidatus Nanoarchaeia(p__Nanobdellota) 0.11%	class	232.0	archaea
+c__Methanomicrobia	932	3	c__Methanomicrobia(p__Methanobacteriota) 93.99%, c__(p__Methanobacteriota) 5.9%, c__Halobacteria(p__Methanobacteriota) 0.11%	class	232.0	archaea
+c__Bathyarchaeia	1102	4	c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 58.71%, c__(p__Methanobacteriota) 41.02%, c__Methanomicrobia(p__Methanobacteriota) 0.18%, c__Candidatus Nanoarchaeia(p__Nanobdellota) 0.09%	class	232.0	archaea
+c__Aenigmatarchaeia	495	2	c__(p__Methanobacteriota) 99.8%, c__Candidatus Aenigmatarchaeia 0.2%	class	232.0	archaea
+c__Nitrososphaeria_A	484	2	c__(p__Methanobacteriota) 96.07%, c__Nitrososphaeria(p__Nitrososphaerota) 3.93%	class	232.0	archaea
+c__Thermoprotei	406	2	c__Thermoprotei 95.07%, c__(p__Methanobacteriota) 4.93%	class	232.0	archaea
+c__Lokiarchaeia	226	3	c__(p__Methanobacteriota) 90.71%, c__Promethearchaeia(p__Promethearchaeota) 8.85%, c__Candidatus Sigynarchaeia(p__Candidatus Sigynarchaeota) 0.44%	class	232.0	archaea
+c__Thermococci	263	6	c__Thermococci(p__Methanobacteriota) 74.52%, c__Candidatus Methanofastidiosia(p__Methanobacteriota) 19.39%, c__(p__Methanobacteriota) 3.04%, c__Methanomicrobia(p__Methanobacteriota) 1.52%, c__Theionarchaea(p__Methanobacteriota) 1.14%, c__Halobacteria(p__Methanobacteriota) 0.38%	class	232.0	archaea
+c__Archaeoglobi	222	2	c__Archaeoglobi(p__Methanobacteriota) 87.84%, c__(p__Methanobacteriota) 12.16%	class	232.0	archaea
+c__Iainarchaeia	277	2	c__(p__Methanobacteriota) 58.84%, c__Candidatus Iainarchaeia 41.16%	class	232.0	archaea
+c__E2	246	3	c__Thermoplasmata 55.69%, c__(p__Methanobacteriota) 41.06%, c__Halobacteria(p__Methanobacteriota) 3.25%	class	232.0	archaea
+c__Heimdallarchaeia	126	5	c__(p__Methanobacteriota) 95.24%, c__Candidatus Kariarchaeia(p__Candidatus Kariarchaeota) 1.59%, c__Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.)(p__Candidatus Heimdallarchaeota) 1.59%, c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 0.79%, c__Candidatus Hodarchaeia(p__Candidatus Hodarchaeota) 0.79%	class	232.0	archaea
+c__Thorarchaeia	120	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Methanomethylicia	223	5	c__Methanosuratincolia 52.91%, c__(p__Methanobacteriota) 21.97%, c__Candidatus Nezhaarchaeia(p__Candidatus Nezhaarchaeota) 20.18%, c__Candidatus Culexarchaeia(p__Candidatus Culexarchaeota) 3.59%, c__Thermoprotei 1.35%	class	232.0	archaea
+c__Syntropharchaeia	133	6	c__Methanomicrobia(p__Methanobacteriota) 74.44%, c__(p__Methanobacteriota) 13.53%, c__Halobacteria(p__Methanobacteriota) 9.77%, c__Candidatus Nanohaloarchaea(p__Methanobacteriota) 0.75%, c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 0.75%, c__Nitrososphaeria(p__Nitrososphaerota) 0.75%	class	232.0	archaea
+c__EX4484-205	95	3	c__(p__Methanobacteriota) 97.89%, c__Candidatus Micrarchaeia(p__Candidatus Micrarchaeota) 1.05%, c__Nitrososphaeria(p__Nitrososphaerota) 1.05%	class	232.0	archaea
+c__Bog-38	98	3	c__(p__Methanobacteriota) 87.76%, c__Methanomicrobia(p__Methanobacteriota) 11.22%, c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 1.02%	class	232.0	archaea
+c__Methanococci	86	3	c__Methanococci(p__Methanobacteriota) 97.67%, c__Methanomicrobia(p__Methanobacteriota) 1.16%, c__(p__Methanobacteriota) 1.16%	class	232.0	archaea
+c__Hadarchaeia	114	3	c__Candidatus Hadarchaeia 67.54%, c__(p__Methanobacteriota) 30.7%, c__Candidatus Hodarchaeia(p__Candidatus Hodarchaeota) 1.75%	class	232.0	archaea
+c__Korarchaeia	99	2	c__(p__Methanobacteriota) 63.64%, c__Candidatus Korarchaeia(p__Thermoproteota) 36.36%	class	232.0	archaea
+c__Altiarchaeia	90	2	c__(p__Methanobacteriota) 55.56%, c__Candidatus Altiarchaeia(p__Candidatus Altarchaeota) 44.44%	class	232.0	archaea
+c__EX4484-52	53	3	c__(p__Methanobacteriota) 86.79%, c__Candidatus Nanohaloarchaea(p__Methanobacteriota) 11.32%, c__Methanomicrobia(p__Methanobacteriota) 1.89%	class	232.0	archaea
+c__Hydrothermarchaeia	51	2	c__(p__Methanobacteriota) 86.27%, c__Candidatus Hydrothermarchaeia 13.73%	class	232.0	archaea
+c__Jordiarchaeia	44	2	c__Candidatus Jordarchaeia(p__) 86.36%, c__(p__Methanobacteriota) 13.64%	class	232.0	archaea
+c__Nanosalinia	83	3	c__Candidatus Nanohaloarchaea(p__Methanobacteriota) 45.78%, c__(p__Methanobacteriota) 42.17%, c__Candidatus Nanohalobia 12.05%	class	232.0	archaea
+c__Minisyncoccia	39	3	c__(p__Methanobacteriota) 94.87%, c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 2.56%, c__Candidatus Nanoarchaeia(p__Nanobdellota) 2.56%	class	232.0	archaea
+c__Njordarchaeia	37	2	c__(p__Methanobacteriota) 97.3%, c__Candidatus Njordarchaeia(p__Candidatus Njordarchaeota) 2.7%	class	232.0	archaea
+c__CALKCG01	46	2	c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 73.91%, c__(p__Methanobacteriota) 26.09%	class	232.0	archaea
+c__B1Sed10-29	41	2	c__(p__Methanobacteriota) 82.93%, c__Candidatus Iainarchaeia(p__Candidatus Iainarchaeota) 17.07%	class	232.0	archaea
+c__Penumbrarchaeia	53	2	c__(p__Methanobacteriota) 50.94%, c__Thermoplasmata 49.06%	class	232.0	archaea
+c__Hermodarchaeia	27	2	c__(p__Methanobacteriota) 96.3%, c__Candidatus Hermodarchaeia(p__Candidatus Hermodarchaeota) 3.7%	class	232.0	archaea
+c__UBA148	22	2	c__Methanomicrobia(p__Methanobacteriota) 95.45%, c__(p__Methanobacteriota) 4.55%	class	232.0	archaea
+c__Gammaproteobacteria	37	7	c__(p__Methanobacteriota) 48.65%, c__Nitrososphaeria(p__Nitrososphaerota) 27.03%, c__Halobacteria(p__Methanobacteriota) 8.11%, c__Methanobacteria(p__Methanobacteriota) 5.41%, c__Thermoplasmata(p__Thermoplasmatota) 5.41%, c__Candidatus Poseidoniia(p__Thermoplasmatota) 2.7%, c__Methanomicrobia(p__Methanobacteriota) 2.7%	class	232.0	archaea
+c__Bacteroidia	36	6	c__Thermoplasmata(p__Thermoplasmatota) 50.0%, c__Nitrososphaeria(p__Nitrososphaerota) 19.44%, c__(p__Methanobacteriota) 16.67%, c__Methanobacteria(p__Methanobacteriota) 8.33%, c__Halobacteria(p__Methanobacteriota) 2.78%, c__Methanomicrobia(p__Methanobacteriota) 2.78%	class	232.0	archaea
+c__Actinomycetes	18	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Undinarchaeia	22	2	c__(p__Methanobacteriota) 77.27%, c__Candidatus Undinarchaeia 22.73%	class	232.0	archaea
+c__Methanocellia	18	2	c__Methanomicrobia(p__Methanobacteriota) 94.44%, c__(p__Methanobacteriota) 5.56%	class	232.0	archaea
+c__SpSt-1190	20	3	c__(p__Methanobacteriota) 85.0%, c__Candidatus Undinarchaeia(p__Candidatus Undinarchaeota) 10.0%, c__Candidatus Micrarchaeia(p__Candidatus Micrarchaeota) 5.0%	class	232.0	archaea
+c__DTKX01	20	2	c__Thermoplasmata 80.0%, c__(p__Methanobacteriota) 20.0%	class	232.0	archaea
+c__Alphaproteobacteria	18	2	c__(p__Methanobacteriota) 83.33%, c__Nitrososphaeria(p__Nitrososphaerota) 16.67%	class	232.0	archaea
+c__Clostridia	25	3	c__Thermoplasmata(p__Thermoplasmatota) 56.0%, c__Methanobacteria(p__Methanobacteriota) 36.0%, c__(p__Methanobacteriota) 8.0%	class	232.0	archaea
+c__SW-10-69-26	20	3	c__(p__Methanobacteriota) 55.0%, c__Thermoplasmata 40.0%, c__Halobacteria(p__Methanobacteriota) 5.0%	class	232.0	archaea
+c__Bacilli	11	2	c__(p__Methanobacteriota) 90.91%, c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 9.09%	class	232.0	archaea
+c__Odinarchaeia	11	2	c__(p__Methanobacteriota) 81.82%, c__Candidatus Odinarchaeia(p__Candidatus Odinarchaeota) 18.18%	class	232.0	archaea
+c__Huberarchaeia	11	2	c__Candidatus Huberarchaeia 72.73%, c__(p__Methanobacteriota) 27.27%	class	232.0	archaea
+c__Baldrarchaeia	10	2	c__(p__Methanobacteriota) 70.0%, c__Candidatus Baldrarchaeia(p__Candidatus Baldrarchaeota) 30.0%	class	232.0	archaea
+c__JAOZGF01	7	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Methanonatronarchaeia	9	2	c__Methanonatronarchaeia(p__Methanobacteriota) 77.78%, c__(p__Methanobacteriota) 22.22%	class	232.0	archaea
+c__Bacilli_A	10	3	c__(p__Methanobacteriota) 60.0%, c__Thermoplasmata(p__Thermoplasmatota) 30.0%, c__Methanobacteria(p__Methanobacteriota) 10.0%	class	232.0	archaea
+c__Methanopyri	10	2	c__(p__Methanobacteriota) 50.0%, c__Methanopyri(p__Methanobacteriota) 50.0%	class	232.0	archaea
+c__Methanoliparia	7	2	c__Candidatus Methanoliparia(p__Methanobacteriota) 71.43%, c__Halobacteria(p__Methanobacteriota) 28.57%	class	232.0	archaea
+c__Acidimicrobiia	8	3	c__Nitrososphaeria(p__Nitrososphaerota) 62.5%, c__(p__Methanobacteriota) 25.0%, c__Candidatus Poseidoniia(p__Thermoplasmatota) 12.5%	class	232.0	archaea
+c__B47-G6	7	2	c__(p__Methanobacteriota) 57.14%, c__Thermoplasmata 42.86%	class	232.0	archaea
+c__Wukongarchaeia	5	2	c__(p__Methanobacteriota) 80.0%, c__Candidatus Wukongarchaeia(p__Candidatus Wukongarchaeota) 20.0%	class	232.0	archaea
+c__JASEFT01	6	2	c__(p__Methanobacteriota) 66.67%, c__Thermoplasmata 33.33%	class	232.0	archaea
+c__Atabeyarchaeia	4	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__JAWCLZ01	4	1	c__Methanomicrobia(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__CAYQAE01	5	2	c__(p__Methanobacteriota) 80.0%, c__Thermococci(p__Methanobacteriota) 20.0%	class	232.0	archaea
+c__UBA8108	6	2	c__Nitrososphaeria(p__Nitrososphaerota) 66.67%, c__(p__Methanobacteriota) 33.33%	class	232.0	archaea
+c__Sifarchaeia	8	3	c__(p__Methanobacteriota) 37.5%, c__Candidatus Borrarchaeia(p__Candidatus Borrarchaeota) 37.5%, c__Candidatus Sifarchaeia(p__Candidatus Sifarchaeota) 25.0%	class	232.0	archaea
+c__UBA186	4	2	c__(p__Methanobacteriota) 75.0%, c__Thermoplasmata 25.0%	class	232.0	archaea
+c__Desulfofervidia	3	1	c__Methanomicrobia(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Dormibacteria	6	2	c__Candidatus Micrarchaeia(p__Candidatus Micrarchaeota) 50.0%, c__Nitrososphaeria(p__Nitrososphaerota) 50.0%	class	232.0	archaea
+c__Microgenomatia	8	4	c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 37.5%, c__(p__Methanobacteriota) 25.0%, c__Candidatus Nanoarchaeia(p__Nanobdellota) 25.0%, c__Methanomicrobia(p__Methanobacteriota) 12.5%	class	232.0	archaea
+c__DAOVMN01	2	1	c__Thermoplasmata 100.0%	class	232.0	archaea
+c__CAZHTU01	2	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__CAYFZR01	2	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__JAKEGO01	3	2	c__(p__Methanobacteriota) 66.67%, c__Thermoplasmata 33.33%	class	232.0	archaea
+c__Cyanobacteriia	2	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Negativicutes	2	1	c__Thermoplasmata(p__Thermoplasmatota) 100.0%	class	232.0	archaea
+c__Fibrobacteria	2	1	c__Thermoplasmata(p__Thermoplasmatota) 100.0%	class	232.0	archaea
+c__Elusimicrobia	3	2	c__Thermoplasmata(p__Thermoplasmatota) 66.67%, c__(p__Methanobacteriota) 33.33%	class	232.0	archaea
+c__Planctomycetia	2	1	c__Nitrososphaeria(p__Nitrososphaerota) 100.0%	class	232.0	archaea
+c__Coriobacteriia	4	2	c__Methanobacteria(p__Methanobacteriota) 50.0%, c__Thermoplasmata(p__Thermoplasmatota) 50.0%	class	232.0	archaea
+c__Anaerolineae	4	3	c__(p__Methanobacteriota) 50.0%, c__Methanobacteria(p__Methanobacteriota) 25.0%, c__Methanomicrobia(p__Methanobacteriota) 25.0%	class	232.0	archaea
+c__Dissulfuribacteria	2	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Terriglobia	2	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Methylomirabilia	2	1	c__Nitrososphaeria(p__Nitrososphaerota) 100.0%	class	232.0	archaea
+c__JAQUQK01	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__JACRDV01	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Asgardarchaeia	1	1	c__Candidatus Asgardarchaeia (ex Tamarit et al. 2024)(p__) 100.0%	class	232.0	archaea
+c__CAYNNH01	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__DRAE01	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__QMWL01	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__CAZWFW01	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__B88-G9	1	1	c__Thermococci(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Verrucomicrobiia	2	2	c__(p__Methanobacteriota) 50.0%, c__Nitrososphaeria(p__Nitrososphaerota) 50.0%	class	232.0	archaea
+c__Deferrimicrobia	1	1	c__Nitrososphaeria(p__Nitrososphaerota) 100.0%	class	232.0	archaea
+c__Desulfovibrionia	1	1	c__Thermoplasmata(p__Thermoplasmatota) 100.0%	class	232.0	archaea
+c__Binatia	1	1	c__Nitrososphaeria(p__Nitrososphaerota) 100.0%	class	232.0	archaea
+c__Tepidihabitantia	1	1	c__Methanomicrobia(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__UBA1135	2	2	c__Nitrososphaeria(p__Nitrososphaerota) 50.0%, c__(p__Methanobacteriota) 50.0%	class	232.0	archaea
+c__Joyebacteria	1	1	c__Methanomicrobia(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Aminicenantia	1	1	c__Candidatus Altiarchaeia(p__Candidatus Altarchaeota) 100.0%	class	232.0	archaea
+c__SLGR01	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Dehalococcoidia	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Thermoanaerobaculia	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Saccharimonadia	1	1	c__Candidatus Nanoarchaeia(p__Nanobdellota) 100.0%	class	232.0	archaea
+c__Gorgyraeia	1	1	c__Methanomicrobia(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Vampirovibrionia	2	2	c__Thermoplasmata(p__Thermoplasmatota) 50.0%, c__Methanobacteria(p__Methanobacteriota) 50.0%	class	232.0	archaea
+c__Patescibacteriia	1	1	c__Candidatus Nanoarchaeia(p__Nanobdellota) 100.0%	class	232.0	archaea
+c__Glassbacteria	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__UBA727	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Limnocylindria	1	1	c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 100.0%	class	232.0	archaea
+c__Hydrogenedentia	1	1	c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 100.0%	class	232.0	archaea
+c__Desulfobulbia	1	1	c__(p__Methanobacteriota) 100.0%	class	232.0	archaea
+c__Fimbriimonadia	2	2	c__(p__Methanobacteriota) 50.0%, c__Methanomicrobia(p__Methanobacteriota) 50.0%	class	232.0	archaea
+c__Kiritimatiellia	1	1	c__Thermoplasmata(p__Thermoplasmatota) 100.0%	class	232.0	archaea

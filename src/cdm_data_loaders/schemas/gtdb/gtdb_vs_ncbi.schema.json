@@ -1,0 +1,55 @@
+{
+  "$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json",
+  "title": "GTDB vs NCBI taxonomy comparison TSV schema",
+  "description": "JSON Schema for TSV files extracted from gtdb_vs_ncbi_r<release>_<kingdom>.xlsx spreadsheets.",
+  "type": "object",
+  "properties": {
+    "gtdb_taxon": {
+      "$ref": "gtdb_vs_defs.schema.json#/$defs/gtdb_taxon"
+    },
+    "n_genomes": {
+      "$ref": "gtdb_vs_defs.schema.json#/$defs/n_genomes"
+    },
+    "n_ncbi_taxa": {
+      "$ref": "gtdb_vs_defs.schema.json#/$defs/n_ncbi_taxa"
+    },
+    "ncbi_taxon_list": {
+      "$ref": "gtdb_vs_defs.schema.json#/$defs/ncbi_taxon_list"
+    },
+    "rank": {
+      "$ref": "gtdb_vs_defs.schema.json#/$defs/rank"
+    },
+    "release": {
+      "$ref": "gtdb_vs_defs.schema.json#/$defs/release"
+    },
+    "kingdom": {
+      "$ref": "gtdb_vs_defs.schema.json#/$defs/kingdom"
+    }
+  },
+  "required": [
+    "gtdb_taxon",
+    "n_genomes",
+    "n_ncbi_taxa",
+    "ncbi_taxon_list",
+    "rank",
+    "release",
+    "kingdom"
+  ],
+  "additionalProperties": false,
+  "x-xsv-config": {
+    "x-has-header": true,
+    "x-delimiter": "\t",
+    "x-quote": "\"",
+    "x-escape": "\\",
+    "x-quote-style": "necessary",
+    "x-headers": [
+      "gtdb_taxon",
+      "n_genomes",
+      "n_ncbi_taxa",
+      "ncbi_taxon_list",
+      "rank",
+      "release",
+      "kingdom"
+    ]
+  }
+}

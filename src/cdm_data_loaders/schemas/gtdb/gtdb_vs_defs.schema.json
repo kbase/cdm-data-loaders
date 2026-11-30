@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GTDB vs NCBI shared column definitions",
+  "description": "Shared JSON Schema column definitions referenced by GTDB vs NCBI and NCBI vs GTDB comparison TSV schemas.",
+  "$defs": {
+    "gtdb_taxon": {
+      "type": "string",
+      "minLength": 1,
+      "description": "GTDB taxon name with rank prefix (e.g. p__Thermoplasmatota)."
+    },
+    "ncbi_taxon": {
+      "type": "string",
+      "minLength": 1,
+      "description": "NCBI taxon name with rank prefix (e.g. s__Escherichia coli)."
+    },
+    "n_genomes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of genomes assigned to the taxon."
+    },
+    "n_ncbi_taxa": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of corresponding NCBI taxa at the same rank."
+    },
+    "n_gtdb_taxa": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of corresponding GTDB taxa at the same rank."
+    },
+    "ncbi_taxon_list": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Comma-separated list of corresponding NCBI taxa and genome percentages."
+    },
+    "gtdb_taxon_list": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Comma-separated list of corresponding GTDB taxa and genome percentages."
+    },
+    "rank": {
+      "type": "string",
+      "enum": [
+        "phylum",
+        "class",
+        "order",
+        "family",
+        "genus",
+        "species"
+      ],
+      "description": "Taxonomic rank of the spreadsheet page."
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+$",
+      "description": "GTDB release version string (e.g. 232.0)."
+    },
+    "kingdom": {
+      "type": "string",
+      "enum": [
+        "archaea",
+        "bacteria"
+      ],
+      "description": "Taxonomic kingdom (domain) from the source workbook."
+    }
+  }
+}

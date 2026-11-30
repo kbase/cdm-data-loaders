@@ -18,7 +18,7 @@ uv sync --all-groups
 ```
 
 > [!NOTE]
-> Running XSV reader and pipeline tests directly on the host requires the [`qsv`](https://github.com/dathere/qsv) binary (`>= 29.0.0`) on `PATH` or specified via the `QSV_BIN` environment variable (for example, `brew install qsv` on macOS or downloading a release binary from `dathere/qsv`). The repository [`Dockerfile`](https://github.com/kbase/cdm-data-loaders/blob/develop/Dockerfile) installs `qsv` automatically for containerized test runs.
+> Running XSV reader and pipeline tests directly on the host requires the [`qsv`](https://github.com/dathere/qsv) binary (`>= 30.0.0`) on `PATH` or specified via the `QSV_BIN` environment variable (for example, `brew install qsv` on macOS or downloading a release binary from `dathere/qsv`). The repository [`Dockerfile`](https://github.com/kbase/cdm-data-loaders/blob/develop/Dockerfile) installs `qsv` automatically for containerized test runs.
 
 Run formatting, linting, and committed schema codegen checks ([`src/cdm_data_loaders/cli/xsd_to_pyarrow.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/xsd_to_pyarrow.py) and [`src/cdm_data_loaders/cli/generate_xsv_config_schema.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/generate_xsv_config_schema.py)) before opening a pull request:
 

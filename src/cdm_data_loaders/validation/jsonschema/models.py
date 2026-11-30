@@ -45,6 +45,7 @@ class ValidatedSchema(BaseModel):
 
     jsonschema: dict[str, Any]
     additional_resources: dict[str, dict[str, Any]] = Field(default_factory=dict, exclude=True)
+    base_dir: Path | None = Field(default=None, exclude=True)
     _validator_cls: type | None = PrivateAttr(default=None)
 
     @computed_field
@@ -144,7 +145,8 @@ class ValidatedSchema(BaseModel):
         :rtype: Self
         """
         schema = json.loads(schema_path.read_bytes())
-        return cls.model_validate({"jsonschema": schema, **kwargs})
+        payload: dict[str, object] = {"jsonschema": schema, "base_dir": schema_path.resolve().parent, **kwargs}
+        return cls.model_validate(payload)
 
     @classmethod
     def from_validated(cls, existing: "ValidatedSchema", **kwargs: object) -> Self:
@@ -162,6 +164,7 @@ class ValidatedSchema(BaseModel):
         payload: dict[str, Any] = {
             "jsonschema": existing.jsonschema,
             "additional_resources": existing.additional_resources,
+            "base_dir": existing.base_dir,
             **kwargs,
         }
         return cls.model_validate(payload, context={"validated_validator_cls": existing.validator_cls})

@@ -2,7 +2,7 @@ title: KBase CTS `ListJobsResponse`
 schema: schema.json
 rules: [R-SHAPE-ARRAY, R-SHAPE-REF]
 notes: |
-  `/jobs` response schema from `not_for_github/cts/openapi.json` (`#/components/schemas/ListJobsResponse`): an
+  `/jobs` response schema from `tests/data/specs/schema_converters/cts_openapi.json` (`#/components/schemas/ListJobsResponse`): an
   array of `JobPreview` structs with `JobInputPreview`, `JobImage` and state transition timestamps.
 runs:
   - id: minimal

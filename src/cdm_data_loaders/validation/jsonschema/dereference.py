@@ -1,14 +1,17 @@
 """Draft 2020-12 JSON Schema offline reference registry, checking, and dereferencing utilities."""
 
-from collections.abc import Mapping
+import json
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
+from pathlib import Path
 from typing import Any, cast
+from urllib.parse import urlsplit
 
 from pydantic import ValidationError
 from referencing import Registry, Resource
 from referencing._core import Resolved, Resolver
-from referencing.exceptions import CannotDetermineSpecification, Unresolvable
+from referencing.exceptions import CannotDetermineSpecification, NoSuchResource, Unresolvable
 from referencing.jsonschema import DRAFT202012
 
 from cdm_data_loaders.utils.recursion import validate_positive_int_param
@@ -51,9 +54,42 @@ class DereferenceContext:
     active_target_ids: set[int] = dataclass_field(default_factory=set)
 
 
+def _make_local_file_retriever(base_dir: Path) -> Callable[[str], Resource[Any]]:
+    """Build a ``referencing`` retrieve callback that loads relative JSON Schema files under ``base_dir``.
+
+    :param base_dir: Base directory used to resolve relative ``$ref`` file paths.
+    :type base_dir: Path
+    :return: Retrieve callback returning a ``referencing.Resource`` for a relative URI.
+    :rtype: Callable[[str], Resource[Any]]
+    """
+    resolved_base = base_dir.resolve()
+
+    def _retrieve(uri: str) -> Resource[Any]:
+        parsed = urlsplit(uri)
+        if parsed.scheme or parsed.netloc or not parsed.path or Path(parsed.path).is_absolute():
+            raise NoSuchResource(ref=uri)
+        candidate = (resolved_base / parsed.path).resolve()
+        if not candidate.is_relative_to(resolved_base) or not candidate.is_file():
+            raise NoSuchResource(ref=uri)
+        try:
+            doc = json.loads(candidate.read_bytes())
+        except (OSError, json.JSONDecodeError) as exc:
+            raise NoSuchResource(ref=uri) from exc
+        if not isinstance(doc, Mapping):
+            raise NoSuchResource(ref=uri)
+        try:
+            return Resource.from_contents(dict(doc), default_specification=DRAFT202012)
+        except CannotDetermineSpecification as exc:
+            raise NoSuchResource(ref=uri) from exc
+
+    return _retrieve
+
+
 def build_ref_registry(
     schema: Mapping[str, Any],
     additional_resources: Mapping[str, Mapping[str, Any]] | None = None,
+    *,
+    base_dir: Path | None = None,
 ) -> tuple[Registry[Any], Resolver[Any]]:
     """Build an offline Draft 2020-12 ``referencing.Registry`` and root ``Resolver`` for ``schema``.
 
@@ -61,6 +97,8 @@ def build_ref_registry(
     :type schema: Mapping[str, Any]
     :param additional_resources: Mapping of URI to schema mapping for external ``$ref`` targets.
     :type additional_resources: Mapping[str, Mapping[str, Any]] | None
+    :param base_dir: Optional directory for resolving relative local file ``$ref`` targets at runtime.
+    :type base_dir: Path | None
     :return: Tuple of ``(registry, root_resolver)``.
     :rtype: tuple[Registry[Any], Resolver[Any]]
     :raises DereferencingError: If a dialect cannot be determined for the root schema or an external resource.
@@ -83,7 +121,10 @@ def build_ref_registry(
         err_msg = f"Could not determine a JSON Schema dialect for an external resource in `additional_resources`: {exc}"
         raise DereferencingError(err_msg) from exc
 
-    registry: Registry[Any] = Registry().with_resources(resources)
+    base_registry: Registry[Any] = (
+        Registry(retrieve=_make_local_file_retriever(base_dir)) if base_dir is not None else Registry()
+    )
+    registry: Registry[Any] = base_registry.with_resources(resources)
     resolver: Resolver[Any] = registry.resolver_with_root(root_resource)
     return registry, resolver
 
@@ -158,6 +199,8 @@ def _walk_and_check_refs(
 def check_refs_resolvable(
     schema: Mapping[str, Any],
     additional_resources: Mapping[str, Mapping[str, Any]] | None = None,
+    *,
+    base_dir: Path | None = None,
 ) -> Registry[Any]:
     """Verify every ``$ref`` in ``schema`` resolves offline and return the populated ``Registry``.
 
@@ -167,11 +210,13 @@ def check_refs_resolvable(
     :type schema: Mapping[str, Any]
     :param additional_resources: Mapping of URI to schema mapping for external ``$ref`` targets.
     :type additional_resources: Mapping[str, Mapping[str, Any]] | None
+    :param base_dir: Optional directory for resolving relative local file ``$ref`` targets.
+    :type base_dir: Path | None
     :return: Populated offline ``referencing.Registry``.
     :rtype: Registry[Any]
     :raises DereferencingError: If any ``$ref`` is unresolvable or invalid.
     """
-    registry, resolver = build_ref_registry(schema, additional_resources)
+    registry, resolver = build_ref_registry(schema, additional_resources, base_dir=base_dir)
     _walk_and_check_refs(schema, resolver, visited=set())
     return registry
 
@@ -181,6 +226,7 @@ def dereference_schema(
     additional_resources: Mapping[str, dict[str, Any]] | None = None,
     *,
     max_ref_depth: int = 50,
+    base_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Resolve every ``$ref`` and merge ``allOf`` branches in a Draft 2020-12 ``schema``.
 
@@ -190,6 +236,8 @@ def dereference_schema(
     :type additional_resources: Mapping[str, dict[str, Any]] | None
     :param max_ref_depth: Maximum depth of a ``$ref`` chain before raising ``DereferencingError``.
     :type max_ref_depth: int
+    :param base_dir: Optional directory for resolving relative local file ``$ref`` targets.
+    :type base_dir: Path | None
     :return: ``$ref``-free and ``allOf``-free JSON Schema document.
     :rtype: dict[str, Any]
     :raises TypeError: If ``max_ref_depth`` is a boolean or not an integer.
@@ -198,7 +246,7 @@ def dereference_schema(
         or if a dialect cannot be determined for the root schema or an external resource.
     """
     validate_positive_int_param(max_ref_depth, "max_ref_depth")
-    _, resolver = build_ref_registry(schema, additional_resources)
+    _, resolver = build_ref_registry(schema, additional_resources, base_dir=base_dir)
 
     ctx = DereferenceContext(
         resolver=resolver,
@@ -212,6 +260,7 @@ def inline_external_and_non_defs_refs(
     additional_resources: Mapping[str, Mapping[str, Any]] | None = None,
     *,
     max_ref_depth: int = 50,
+    base_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Inline external and non-``#/$defs/<name>`` references while preserving local ``$defs`` and ``allOf``.
 
@@ -224,6 +273,8 @@ def inline_external_and_non_defs_refs(
     :type additional_resources: Mapping[str, Mapping[str, Any]] | None
     :param max_ref_depth: Maximum depth of an inlined ``$ref`` chain before raising ``DereferencingError``.
     :type max_ref_depth: int
+    :param base_dir: Optional directory for resolving relative local file ``$ref`` targets.
+    :type base_dir: Path | None
     :return: Normalized JSON Schema dictionary with only local ``#/$defs/<name>`` references remaining.
     :rtype: dict[str, Any]
     :raises TypeError: If ``max_ref_depth`` is a boolean or not an integer.
@@ -233,7 +284,7 @@ def inline_external_and_non_defs_refs(
     """
     validate_positive_int_param(max_ref_depth, "max_ref_depth")
     schema_dict = dict(schema)
-    _, resolver = build_ref_registry(schema_dict, additional_resources)
+    _, resolver = build_ref_registry(schema_dict, additional_resources, base_dir=base_dir)
     raw_defs = schema_dict.get("$defs")
     root_defs: Mapping[str, Any] = raw_defs if isinstance(raw_defs, Mapping) else {}
 

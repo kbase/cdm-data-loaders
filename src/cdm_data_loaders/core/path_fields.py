@@ -8,7 +8,7 @@ from fsspec.core import split_protocol
 from pydantic import AfterValidator, BeforeValidator, DirectoryPath, Field, StringConstraints
 from pydantic_core import PydanticCustomError
 
-from cdm_data_loaders.utils.urls import is_local_url, url_protocol
+from cdm_data_loaders.utils.urls import format_protocol_url, is_local_url, url_protocol
 
 VALID_PATH_ONE_CHAR: Final[str] = "A valid path must contain at least one character"
 PATH_EMPTY: Final[str] = "Path must not be empty."
@@ -87,20 +87,23 @@ def _resolve_existing_local_dir(path: Path) -> str:
     return str(to_absolute(path))
 
 
-def _format_protocol_url(protocol: str | None, path: str) -> str:
-    """Format ``protocol`` and ``path`` with ``:`` for ``data`` URLs or ``://`` for other protocols.
+def _normalise_remote_dir(value: str) -> str:
+    """Normalise a non-local directory URL and verify its fsspec protocol is registered.
 
-    :param protocol: URL protocol name or ``None``
-    :type protocol: str | None
-    :param path: URL path component
-    :type path: str
-    :return: formatted URL or plain path
+    :param value: non-local directory URL string
+    :type value: str
+    :raises ValueError: if the URL is empty, protocol-only, or uses an unknown or uninstalled fsspec protocol
+    :return: normalised fsspec URL string with lowercase protocol
     :rtype: str
     """
-    if not protocol:
-        return path
-    sep = ":" if protocol == "data" else "://"
-    return f"{protocol}{sep}{path}"
+    normalised = normalise_dir(value)
+    protocol = url_protocol(normalised)
+    try:
+        get_filesystem_class(protocol)
+    except ImportError as e:
+        raise ValueError(str(e)) from e
+    _, path = split_protocol(normalised)
+    return format_protocol_url(protocol, path)
 
 
 def normalise_dir(full_path: str | None) -> str:
@@ -124,7 +127,7 @@ def normalise_dir(full_path: str | None) -> str:
     # path was '/' or multiple '/'s
     if path and not stripped:
         stripped = "/"
-    return _format_protocol_url(protocol, stripped)
+    return format_protocol_url(protocol, stripped)
 
 
 def check_input_dir(value: object) -> object:
@@ -150,14 +153,32 @@ def check_input_dir(value: object) -> object:
     value = value.strip()
     if is_local_url(value):
         return _resolve_existing_local_dir(Path(str(check_local_path(value))))
-    normalised = normalise_dir(value)
-    protocol = url_protocol(normalised)
-    try:
-        get_filesystem_class(protocol)
-    except ImportError as e:
-        raise ValueError(str(e)) from e
-    _, path = split_protocol(normalised)
-    return _format_protocol_url(protocol, path)
+    return _normalise_remote_dir(value)
+
+
+def check_output_dir(value: object) -> object:
+    """Validate and normalise a local output directory or fsspec directory URL.
+
+    Values that are not strings or ``Path`` objects are returned unchanged.
+    Local paths (``Path`` objects, plain string paths, or ``file://`` URLs) are
+    resolved and created if absent. Non-local URLs are stripped of trailing
+    slashes, checked against ``fsspec``'s registered protocols, and returned
+    with a lower-case protocol.
+
+    :param value: path or URL to validate
+    :type value: object
+    :raises ValueError: if the path is empty, protocol-only, cannot be created, or uses an unknown protocol
+    :return: resolved absolute local directory path string or normalised fsspec URL string
+    :rtype: object
+    """
+    if isinstance(value, Path):
+        return str(ensure_dir(to_absolute(value)))
+    if not isinstance(value, str):
+        return value
+    value = value.strip()
+    if is_local_url(value):
+        return str(ensure_dir(to_absolute(Path(str(check_local_path(value))))))
+    return _normalise_remote_dir(value)
 
 
 InputDir = Annotated[
@@ -167,6 +188,15 @@ InputDir = Annotated[
         description="Local directory or fsspec URL containing file(s) to import",
     ),
     BeforeValidator(check_input_dir),
+]
+
+OutputDir = Annotated[
+    str,
+    StringConstraints(strict=True),
+    Field(
+        description="Local directory or fsspec URL to write output files to",
+    ),
+    BeforeValidator(check_output_dir),
 ]
 
 LocalInputDir = Annotated[

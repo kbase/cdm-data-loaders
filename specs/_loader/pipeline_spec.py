@@ -175,6 +175,17 @@ def _derive_spec_run_settings(
         return settings, primary_table, input_subdir
 
     if pipeline == "xsv":
+        if "entity_schemas" in params:
+            entity_type = params.pop("entity_type", case_raw.get("xml_tag"))
+            params.pop("extra_entities", None)
+            primary_table = str(entity_type) if entity_type else None
+            input_subdir = primary_table if data_path.is_file() else None
+            settings = {
+                "dataset_name": "xsv_spec_dataset",
+                "loader_file_format": "parquet",
+                **params,
+            }
+            return settings, primary_table, input_subdir
         table_name = str(params.get("table_name", "spec_table"))
         if data_path.is_file() and "file_glob" not in params:
             params["file_glob"] = data_path.name

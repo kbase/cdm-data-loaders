@@ -47,3 +47,15 @@ errors:
     code: E5
     match: "\\$dynamicRef"
     description: 'Column property uses `"$dynamicRef": "#Node"`.'
+  - file: empty_entity_schemas.json
+    code: E6
+    match: "at least 1 item"
+    params:
+      raw_registry: true
+    description: "`ENTITY_SCHEMAS` is an empty dictionary."
+  - file: reserved_rejected_table_name.json
+    code: E6
+    match: "cannot use reserved table name '_rejected'"
+    params:
+      entity_key: _rejected
+    description: "`ENTITY_SCHEMAS` uses the reserved `_rejected` table name."

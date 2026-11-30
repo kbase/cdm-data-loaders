@@ -1,0 +1,243 @@
+ncbi_taxon	n_genomes	n_gtdb_taxa	gtdb_taxon_list	rank	release	kingdom
+g__Methanobrevibacter	620	12	g__Methanocatella 76.61%, g__Methanobrevibacter 11.94%, g__Methanarmilla 4.84%, g__Methanobinarius 2.42%, g__Methanobrevibacter_A 2.26%, g__JAHKLT01 0.48%, g__Methanovirga 0.32%, g__Methanorudis 0.32%, g__Methanobaculum 0.32%, g__Methanoflexus 0.16%, g__Methanacia 0.16%, g__CADBMS01 0.16%	genus	232.0	archaea
+g__Nitrosopumilus	300	9	g__Nitrosopumilus 95.0%, g__Nitrosomaritimum 1.33%, g__HKST03 1.0%, g__Nitrosocosmicus(f__Nitrososphaeraceae) 0.67%, g__MGIIa-L3(f__Poseidoniaceae) 0.67%, g__MGIIb-O1(f__Thalassarchaeaceae) 0.33%, g__Nitrosarchaeum 0.33%, g__JAPOPJ01 0.33%, g__PXYB01 0.33%	genus	232.0	archaea
+g__Methanosarcina	219	2	g__Methanosarcina 98.63%, g__MTP4 1.37%	genus	232.0	archaea
+g__Methanoculleus	166	7	g__Methanoculleus(f__Methanoculleaceae) 95.18%, g__Methanogenium 1.2%, g__Methanoculleus_A(f__Methanoculleaceae) 1.2%, g__Methanomethylophilus(f__Methanomethylophilaceae) 0.6%, g__Methanovulcanius 0.6%, g__LKUD01 0.6%, g__DSDF01 0.6%	genus	232.0	archaea
+g__Methanoregula	158	3	g__Methanoregula(f__Methanospirillaceae) 91.77%, g__MVRE01(f__Methanospirillaceae) 5.7%, g__UBA9949(f__Methanospirillaceae) 2.53%	genus	232.0	archaea
+g__Methanothrix	231	8	g__Methanothrix 61.47%, g__Methanocrinis 25.97%, g__Methanothrix_B 7.36%, g__Fen-7 1.73%, g__UBA204 1.3%, g__Micrarchaeum_A(f__Micrarchaeaceae) 0.87%, g__MVQI01 0.87%, g__UBA114 0.43%	genus	232.0	archaea
+g__Candidatus Caldarchaeum	116	2	g__Caldarchaeum 99.14%, g__SZUA-1515 0.86%	genus	232.0	archaea
+g__Ignisphaera	111	3	g__Ignisphaera(f__Ignisphaeraceae) 98.2%, g__AG1(f__AG1) 0.9%, g__SZUA-1435(f__Ignisphaeraceae) 0.9%	genus	232.0	archaea
+g__Nitrososphaera	112	9	g__Nitrososphaera 91.07%, g__Conexivisphaera(f__Conexivisphaeraceae) 1.79%, g__TA-21 1.79%, g__Nitrosotenuis(f__Nitrosopumilaceae) 0.89%, g__Nitrosotalea(f__Nitrosopumilaceae) 0.89%, g__JAAOZO01(f__JAAOZO01) 0.89%, g__Nitrosocaldus(f__Nitrosocaldaceae) 0.89%, g__Nitrosopolaris 0.89%, g__Nitrososphaera_A 0.89%	genus	232.0	archaea
+g__Thermococcus	127	5	g__Thermococcus 74.02%, g__Thermococcus_A 16.54%, g__Thermococcus_B 7.09%, g__Pyrococcus 1.57%, g__Thermococcus_C 0.79%	genus	232.0	archaea
+g__Methanomethylophilus	83	3	g__Methanomethylophilus 96.39%, g__Methanoprimaticola 2.41%, g__Methanarcanum 1.2%	genus	232.0	archaea
+g__Candidatus Poseidonia	77	1	g__Poseidonia 100.0%	genus	232.0	archaea
+g__Candidatus Nitrosocaldus	71	1	g__Nitrosocaldus 100.0%	genus	232.0	archaea
+g__Methanobacterium	183	8	g__Methanobacterium 34.97%, g__Methanobacterium_A 21.86%, g__Methanobacterium_C 13.66%, g__Methanobacterium_D 13.66%, g__Methanobacterium_B 12.57%, g__Methanobacterium_F 2.19%, g__UBA117 0.55%, g__Methanobacterium_E 0.55%	genus	232.0	archaea
+g__Sulfolobus	73	6	g__Sulfolobus 79.45%, g__Saccharolobus 12.33%, g__JAPYVG01 4.11%, g__Sulfurisphaera 1.37%, g__Acd1 1.37%, g__Sulfuracidifex 1.37%	genus	232.0	archaea
+g__Candidatus Methanoperedens	58	2	g__Methanoperedens(f__Methanoperedenaceae) 94.83%, g__Methanoperedens_A(f__Methanoperedenaceae) 5.17%	genus	232.0	archaea
+g__Candidatus Nitrosopelagicus	56	2	g__Nitrosopelagicus(f__Nitrosopumilaceae) 96.43%, g__MGIIb-O2(f__Thalassarchaeaceae) 3.57%	genus	232.0	archaea
+g__Thermofilum	53	3	g__Thermofilum 96.23%, g__EX4484-15(f__EX4484-15) 1.89%, g__JANXEW01 1.89%	genus	232.0	archaea
+g__Candidatus Nitrosotenuis	51	1	g__Nitrosotenuis(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Zestosphaera	49	2	g__Zestomicrobium(f__NBVN01) 97.96%, g__Zestosphaera(f__NBVN01) 2.04%	genus	232.0	archaea
+g__Nitrosarchaeum	51	2	g__Nitrosarchaeum 90.2%, g__HKST03 9.8%	genus	232.0	archaea
+g__Candidatus Methanofastidiosum	43	1	g__Methanofastidiosum 100.0%	genus	232.0	archaea
+g__Nitrosotalea	45	3	g__Nitrosotalea(f__Nitrosopumilaceae) 93.33%, g__UBA8516(f__Nitrosopumilaceae) 4.44%, g__ANME-1-THS(f__Methanospirareceae) 2.22%	genus	232.0	archaea
+g__Methanospirillum	48	2	g__Methanospirillum 85.42%, g__UBA288 14.58%	genus	232.0	archaea
+g__Methanothermobacter	60	2	g__Methanothermobacter(f__Methanothermobacteraceae) 68.33%, g__Methanothermobacter_A(f__DSM-23052) 31.67%	genus	232.0	archaea
+g__Candidatus Nitrosocosmicus	39	1	g__Nitrosocosmicus 100.0%	genus	232.0	archaea
+g__Methanolinea	49	5	g__Methanolinea_A(f__Methanospirillaceae) 79.59%, g__SD8(f__Methanospirillaceae) 8.16%, g__UBA9949(f__Methanospirillaceae) 8.16%, g__Methanolinea_B(f__Methanospirillaceae) 2.04%, g__JAJRCM01(f__JACTUA01) 2.04%	genus	232.0	archaea
+g__Methanococcus	39	2	g__Methanococcus 94.87%, g__Methanofervidicoccus 5.13%	genus	232.0	archaea
+g__Candidatus Geocrenenecus	35	1	g__Geocrenenecus 100.0%	genus	232.0	archaea
+g__Natronomonas	38	6	g__Natronomonas(f__Haloarculaceae) 86.84%, g__JBNTJV01(f__Haloarculaceae) 2.63%, g__Salinirussus(f__Haloarculaceae) 2.63%, g__DATFIX01(f__Natrialbaceae) 2.63%, g__Halovenus(f__Haloarculaceae) 2.63%, g__Halosegnis(f__Haloarculaceae) 2.63%	genus	232.0	archaea
+g__Methanomassiliicoccus	59	6	g__Methanomassiliicoccus_A 50.85%, g__DTU008 23.73%, g__UBA6 10.17%, g__UBA472(f__UBA472) 8.47%, g__Methanomassiliicoccus 5.08%, g__DYTM01(f__JACIVX01) 1.69%	genus	232.0	archaea
+g__Candidatus Korarchaeum	30	1	g__Korarchaeum 100.0%	genus	232.0	archaea
+g__Halobellus	32	2	g__Haloquadratum 84.38%, g__Halorubrum 15.62%	genus	232.0	archaea
+g__Candidatus Methanosuratincola (ex Vanwonterghem et al. 2016)	27	1	g__Methanosuratincola 100.0%	genus	232.0	archaea
+g__Thermosphaera	29	2	g__Thermosphaera 89.66%, g__UBA285 10.34%	genus	232.0	archaea
+g__Candidatus Terraquivivens	25	1	g__Terraquivivens 100.0%	genus	232.0	archaea
+g__Haloplanus	26	2	g__Haloplanus 96.15%, g__Salinirarus 3.85%	genus	232.0	archaea
+g__Haladaptatus	31	2	g__Haladaptatus 70.97%, g__QDMS2(f__Halococcaceae) 29.03%	genus	232.0	archaea
+g__Candidatus Mancarchaeum	22	2	g__Mancarchaeum(f__Micrarchaeaceae) 95.45%, g__Micrarchaeum_A(f__Micrarchaeaceae) 4.55%	genus	232.0	archaea
+g__Candidatus Thalassarchaeum	31	5	g__Thalassarchaeum 64.52%, g__MGIIb-O1 12.9%, g__UBA36 9.68%, g__MGIIb-P 6.45%, g__MGIIb-O2 6.45%	genus	232.0	archaea
+g__Candidatus Wolframiiraptor	20	1	g__Wolframiiraptor 100.0%	genus	232.0	archaea
+g__Methanococcoides	21	2	g__Methanococcoides 90.48%, g__Methanomethylovorans 9.52%	genus	232.0	archaea
+g__Halolamina	19	2	g__Halolamina 94.74%, g__JBDGTQ01 5.26%	genus	232.0	archaea
+g__Halobaculum	22	3	g__Halobaculum 81.82%, g__JAHENP01 9.09%, g__JBNTKA01 9.09%	genus	232.0	archaea
+g__Acidianus	19	3	g__Acidianus 89.47%, g__Acidilobus(f__Acidilobaceae) 5.26%, g__Aramenus 5.26%	genus	232.0	archaea
+g__Candidatus Altarchaeum	18	2	g__Altiarchaeum(f__Altiarchaeaceae) 94.44%, g__IMC4(f__IMC4) 5.56%	genus	232.0	archaea
+g__Candidatus Methanarcanum	16	1	g__Methanarcanum(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Haloarchaeobius	17	2	g__Haloarchaeobius(f__Natrialbaceae) 94.12%, g__Natrinema(f__Natrialbaceae) 5.88%	genus	232.0	archaea
+g__Candidatus Bathycorpusculum	16	1	g__Bathycorpusculum 100.0%	genus	232.0	archaea
+g__Candidatus Nanopusillus	15	2	g__Nanobdella(f__Nanobdellaceae) 93.33%, g__DAIUEN01(f__Nanobdellaceae) 6.67%	genus	232.0	archaea
+g__Candidatus Nitrosopolaris	15	2	g__Nitrosopolaris 93.33%, g__DATDLD01 6.67%	genus	232.0	archaea
+g__Archaeoglobus	29	9	g__Archaeoglobus 48.28%, g__Archaeoglobus_A 27.59%, g__JdFR-22 3.45%, g__JdFR-37 3.45%, g__WAPX01 3.45%, g__JdFR-41 3.45%, g__Archaeoglobus_B 3.45%, g__WYZ-LMO2 3.45%, g__Archaeoglobus_C 3.45%	genus	232.0	archaea
+g__Candidatus Methanoplasma	13	1	g__Methanoplasma(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Methanothermococcus	17	2	g__Methanofervidicoccus 70.59%, g__Methanothermococcus 29.41%	genus	232.0	archaea
+g__Candidatus Cenarchaeum	29	5	g__VYCS01(f__Nitrosopumilaceae) 41.38%, g__CAYGAM01(f__Nitrosopumilaceae) 24.14%, g__Cenarchaeum(f__Nitrosopumilaceae) 17.24%, g__JAHRAL01(f__Nitrosopumilaceae) 13.79%, g__JAJIZT01(f__Nitrosopumilaceae) 3.45%	genus	232.0	archaea
+g__Candidatus Parvarchaeum	12	2	g__Parvarchaeum(f__Parvarchaeaceae) 91.67%, g__1-14-0-10-34-76(f__GW2011-AR1) 8.33%	genus	232.0	archaea
+g__Infirmifilum	11	1	g__Thermofilum 100.0%	genus	232.0	archaea
+g__Thermogladius	11	2	g__Thermogladius 90.91%, g__Thermosphaera 9.09%	genus	232.0	archaea
+g__Candidatus Nitrosomaritimum	10	1	g__Nitrosomaritimum 100.0%	genus	232.0	archaea
+g__Cuniculiplasma	11	2	g__Cuniculiplasma(f__Thermoplasmataceae) 90.91%, g__UBA509(f__Thermoplasmataceae) 9.09%	genus	232.0	archaea
+g__Candidatus Aciduliprofundum	13	4	g__Aciduliprofundum(f__Aciduliprofundaceae) 76.92%, g__B87-G9(f__B87-G9) 7.69%, g__ARK-15(f__ARK-15) 7.69%, g__JdFR-45(f__JdFR-45) 7.69%	genus	232.0	archaea
+g__Candidatus Hadarchaeum	12	4	g__Hadarchaeum 75.0%, g__DYTO01 8.33%, g__Methanobacterium_D(f__Methanobacteriaceae) 8.33%, g__DYFS01 8.33%	genus	232.0	archaea
+g__Salinigranum	10	2	g__Salinigranum 90.0%, g__JBEPXT01 10.0%	genus	232.0	archaea
+g__Candidatus Sysuiplasma	9	1	g__Sysuiplasma 100.0%	genus	232.0	archaea
+g__Natrialba	12	2	g__Natrialba 75.0%, g__Natrarchaeobius 25.0%	genus	232.0	archaea
+g__Candidatus Rehaiarchaeum	8	1	g__Rehaiarchaeum(f__Parvarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Iainarchaeum	129	65	g__DTGL01(f__DTGL01) 6.2%, g__JABIDZ01(f__JAAZKV01) 6.2%, g__Forterrea(f__CSSED10-239) 6.2%, g__CABMIU01 5.43%, g__JAAZKV01(f__JAAZKV01) 5.43%, g__JAGVNX01(f__GCA-2688035) 3.1%, g__UBA10191(f__UBA10191) 3.1%, g__JAFCFP01(f__DTGL01) 3.1%, g__VGJJ01(f__VGJJ01) 3.1%, g__WANZ01(f__JAADDC01) 2.33%, g__SZUA-1452(f__JAADDC01) 2.33%, g__JAPLVS01(f__DTGL01) 2.33%, g__CAIXOA01(f__Bilamarchaeaceae) 1.55%, g__JAFGBZ01(f__JAFGBZ01) 1.55%, g__GW2011-AR10(f__GW2011-AR10) 1.55%, g__JAFGDB01(f__GCA-2688035) 1.55%, g__UBA493 1.55%, g__B1Sed10-29(f__B1Sed10-29) 1.55%, g__JAKQTP01(f__CSSED10-239) 1.55%, g__UBA10205 1.55%, g__Bilamarchaeum(f__Bilamarchaeaceae) 1.55%, g__JAFCCJ01(f__JAFCCJ01) 1.55%, g__JAZDEL01(f__JAZDEL01) 1.55%, g__UBA10219(f__UBA10219) 1.55%, g__CAZHUN01(f__UBA10191) 1.55%, g__JACPKT01(f__GW2011-AR10) 0.78%, g__JACQJG01(f__VGJJ01) 0.78%, g__JBFMAK01(f__1-14-0-10-31-34) 0.78%, g__SKW153(f__SKW153) 0.78%, g__JAPLVR01(f__JAAZKV01) 0.78%, g__DAOPNM01(f__CSSED10-239) 0.78%, g__CSSED10-269(f__B1Sed10-29) 0.78%, g__JACPJC01(f__JAXPJC01) 0.78%, g__JAGGVJ01(f__JAGGVJ01) 0.78%, g__MWBV01(f__GW2011-AR1) 0.78%, g__JAFCCW01(f__JAFCCW01) 0.78%, g__JAQTTP01(f__0-14-0-20-30-16) 0.78%, g__0-14-0-20-30-16(f__0-14-0-20-30-16) 0.78%, g__JACQJF01(f__GW2011-AR10) 0.78%, g__CSSED10-239(f__CSSED10-239) 0.78%, g__JAPLVT01(f__GCA-2688035) 0.78%, g__JAQTMQ01(f__Fermentimicrarchaeaceae) 0.78%, g__JAUSKK01(f__0-14-0-20-34-12) 0.78%, g__JAGHAR01(f__JAGHAR01) 0.78%, g__JAGGYF01(f__WALL01) 0.78%, g__JAZDFD01(f__JAZDFD01) 0.78%, g__JAZDDZ01(f__JAZDDZ01) 0.78%, g__JAGHAM01(f__JAGHAM01) 0.78%, g__1-14-0-10-31-34(f__1-14-0-10-31-34) 0.78%, g__JACQJH01(f__JACQJH01) 0.78%, g__JAFGEM01(f__GCA-2688035) 0.78%, g__JAQTSF01(f__Bilamarchaeaceae) 0.78%, g__WALL01(f__WALL01) 0.78%, g__JAFCCZ01(f__GCA-2688035) 0.78%, g__JACRDJ01(f__JAFGBZ01) 0.78%, g__JAFGOX01(f__JAFGOX01) 0.78%, g__JAFCCO01(f__GCA-2688035) 0.78%, g__JAFCCL01(f__GCA-2688035) 0.78%, g__JAFCCK01(f__GCA-2688035) 0.78%, g__Iainarchaeum 0.78%, g__GCA-2688035(f__GCA-2688035) 0.78%, g__JAHJBR01(f__Bilamarchaeaceae) 0.78%, g__JAFCFF01(f__JAFCFF01) 0.78%, g__JAFGGZ01(f__WALL01) 0.78%, g__JAGVWC01(f__JAGVWC01) 0.78%	genus	232.0	archaea
+g__Haloterrigena	9	2	g__Haloterrigena 88.89%, g__Natrinema 11.11%	genus	232.0	archaea
+g__Candidatus Acidifodinimicrobium	8	1	g__Acidifodinimicrobium(f__Parvarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Huberarchaeum	8	1	g__Huberarchaeum 100.0%	genus	232.0	archaea
+g__Halopenitus	9	2	g__Halopenitus 77.78%, g__JBDGPU01 22.22%	genus	232.0	archaea
+g__Candidatus Bathyarchaeum	7	1	g__Bathyarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Jingweiarchaeum	7	1	g__Jingweiarchaeum 100.0%	genus	232.0	archaea
+g__Methanogenium	9	2	g__Methanogenium 77.78%, g__Methanovulcanius 22.22%	genus	232.0	archaea
+g__Candidatus Haiyanarchaeum	7	1	g__Haiyanarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Nitrosomarinus	6	1	g__Nitrosopumilus 100.0%	genus	232.0	archaea
+g__Candidatus Methanodesulfokora	6	1	g__Methanodesulfokora(f__Korarchaeaceae) 100.0%	genus	232.0	archaea
+g__Methanocella	12	3	g__Methanocella_A 50.0%, g__Methanocella 41.67%, g__Bathycorpusculum(f__Bathycorpusculaceae) 8.33%	genus	232.0	archaea
+g__Salinarchaeum	12	5	g__CAZFMU01(f__Salinarchaeaceae) 50.0%, g__Salinarchaeum(f__Salinarchaeaceae) 16.67%, g__SKNY01(f__SKNY01) 16.67%, g__QS-1-68-20(f__QS-1-68-20) 8.33%, g__IM2453(f__Salinarchaeaceae) 8.33%	genus	232.0	archaea
+g__Candidatus Methanomethylicus	6	1	g__Methanomethylicus 100.0%	genus	232.0	archaea
+g__Candidatus Methanogranum	5	1	g__Methanogranum(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Syntropharchaeum	6	2	g__Syntropharchaeum(f__Syntropharchaeaceae) 83.33%, g__WJOV01(f__Methanospirareceae) 16.67%	genus	232.0	archaea
+g__Candidatus Hestiella	5	1	g__Caldisphaera 100.0%	genus	232.0	archaea
+g__Candidatus Tiamatella	5	1	g__Tiamatella 100.0%	genus	232.0	archaea
+g__Pyrodictium	7	3	g__Pyrodictium 71.43%, g__SZUA-1443 14.29%, g__QNYQ01 14.29%	genus	232.0	archaea
+g__Candidatus Methanovirga	5	1	g__Methanovirga 100.0%	genus	232.0	archaea
+g__Fervidicoccus	7	2	g__Fervidicoccus 71.43%, g__ARK-14 28.57%	genus	232.0	archaea
+g__Candidatus Methanomarinus	4	1	g__Methanomarinus 100.0%	genus	232.0	archaea
+g__Candidatus Saliniplasma	4	1	g__Saliniplasma 100.0%	genus	232.0	archaea
+g__Candidatus Aramenus	4	1	g__Aramenus 100.0%	genus	232.0	archaea
+g__Polaribacter	4	1	g__MGIIb-O1(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Culexarchaeum	4	1	g__Culexarchaeum 100.0%	genus	232.0	archaea
+g__Ferroglobus	5	2	g__Ferroglobus 80.0%, g__WAJX01 20.0%	genus	232.0	archaea
+g__Nocardioides	6	2	g__MGIIb-O2(f__Thalassarchaeaceae) 66.67%, g__MGIIb-O1(f__Thalassarchaeaceae) 33.33%	genus	232.0	archaea
+g__Candidatus Calditenuis	4	1	g__Calditenuis 100.0%	genus	232.0	archaea
+g__Candidatus Nanoanaerosalina	4	1	g__Nanoanaerosalina 100.0%	genus	232.0	archaea
+g__Halostagnicola	6	2	g__Halostagnicola 66.67%, g__Natronococcus 33.33%	genus	232.0	archaea
+g__Saliphagus	7	2	g__Saliphagus 57.14%, g__Natronosalvus 42.86%	genus	232.0	archaea
+g__Hyphomonas	8	3	g__MGIIb-O2(f__Thalassarchaeaceae) 50.0%, g__UBA583(f__UBA583) 25.0%, g__MGIIb-O1(f__Thalassarchaeaceae) 25.0%	genus	232.0	archaea
+g__Candidatus Methanocomedens	5	2	g__Methanocomedens_A 80.0%, g__Methanocomedens_B 20.0%	genus	232.0	archaea
+g__Candidatus Borrarchaeum	3	1	g__Borrarchaeum 100.0%	genus	232.0	archaea
+g__Salinirussus	4	2	g__Salinirussus 75.0%, g__CAYLJD01 25.0%	genus	232.0	archaea
+g__Hyperthermus	4	2	g__QNYQ01 75.0%, g__Hyperthermus 25.0%	genus	232.0	archaea
+g__Candidatus Methanolliviera	3	1	g__Methanolliviera(f__Methanoliparaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Methanogaster	3	1	g__Methanogaster_A 100.0%	genus	232.0	archaea
+g__Methanorbis	3	1	g__Methanocorpusculum 100.0%	genus	232.0	archaea
+g__Natrarchaeobaculum	4	2	g__Natrarchaeobaculum 75.0%, g__Tc-Br11-E2g1 25.0%	genus	232.0	archaea
+g__Candidatus Hikarchaeum	3	1	g__Hikarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Micrarchaeum	8	6	g__Micrarchaeum_A 37.5%, g__DYHY01(f__DYHY01) 12.5%, g__Micrarchaeum 12.5%, g__DYJQ01(f__CAILAH01) 12.5%, g__DTQF01(f__CABMEP01) 12.5%, g__JAMCYW01 12.5%	genus	232.0	archaea
+g__Ruminococcus	4	2	g__Methanoprimaticola(f__Methanomethylophilaceae) 75.0%, g__Methanarcanum(f__Methanomethylophilaceae) 25.0%	genus	232.0	archaea
+g__Candidatus Nanohalobium	5	2	g__Nanohalobium(f__Nanosalinaceae) 60.0%, g__JBDGSM01(f__Nanosalinaceae) 40.0%	genus	232.0	archaea
+g__Natronoarchaeum	5	2	g__Natronoarchaeum 60.0%, g__Natranaeroarchaeum 40.0%	genus	232.0	archaea
+g__Candidatus Natronoplasma	3	1	g__Natronoplasma 100.0%	genus	232.0	archaea
+g__Candidatus Methanospirare	3	1	g__Methanospirare 100.0%	genus	232.0	archaea
+g__Candidatus Mnemosynella	3	1	g__Mnemosynella 100.0%	genus	232.0	archaea
+g__Candidatus Baldrarchaeum	3	1	g__Baldrarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Actinomarina	6	3	g__MGIIb-O1(f__Thalassarchaeaceae) 33.33%, g__MGIIa-L2(f__Poseidoniaceae) 33.33%, g__MGIIb-O2(f__Thalassarchaeaceae) 33.33%	genus	232.0	archaea
+g__Sinimarinibacterium	2	1	g__MGIIb-O2(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Nitrosothermus	2	1	g__Nitrosothermus 100.0%	genus	232.0	archaea
+g__Natronoglomus	2	1	g__Halomontanus 100.0%	genus	232.0	archaea
+g__Candidatus Nanobsidianus	2	1	g__Nanobdella(f__Nanobdellaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Ethanoperedens	2	1	g__Argoarchaeum(f__EX4572-44) 100.0%	genus	232.0	archaea
+g__Christiangramia	2	1	g__MGIIb-O2(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Oricola	2	1	g__MGIIb-O1(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Dietzia	2	1	g__MGIIb-O2(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Salipiger	4	2	g__MGIIa-L2(f__Poseidoniaceae) 50.0%, g__MGIIb-O2(f__Thalassarchaeaceae) 50.0%	genus	232.0	archaea
+g__Luminiphilus	2	1	g__MGIIb-O2(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Alloalcanivorax	4	2	g__MGIIb-O2(f__Thalassarchaeaceae) 50.0%, g__MGIIa-L3(f__Poseidoniaceae) 50.0%	genus	232.0	archaea
+g__Candidatus Burarchaeum	2	1	g__Burarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Bilamarchaeum	2	1	g__Bilamarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Methanophaga	2	1	g__Methanophaga(f__Methanospirareceae) 100.0%	genus	232.0	archaea
+g__Candidatus Kariarchaeum	2	1	g__Kariarchaeum 100.0%	genus	232.0	archaea
+g__Qipengyuania	4	2	g__MGIIb-O1(f__Thalassarchaeaceae) 50.0%, g__MGIIb-O2(f__Thalassarchaeaceae) 50.0%	genus	232.0	archaea
+g__Pararhodobacter	2	1	g__MGIIa-L2(f__Poseidoniaceae) 100.0%	genus	232.0	archaea
+g__Winogradskyella	2	1	g__MGIIb-O2(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Hecatella	2	1	g__Hecatella 100.0%	genus	232.0	archaea
+g__Limimaricola	2	1	g__MGIIb-O2(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Pelearchaeum	2	1	g__Pelearchaeum(f__Caldarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Alkanophaga	2	1	g__Alkanophaga(f__B39-G2) 100.0%	genus	232.0	archaea
+g__Brevundimonas	2	1	g__MGIIb-O1(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Pontibacterium	2	1	g__MGIIb-O2(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Salinimicrobium	2	1	g__MGIIa-L3(f__Poseidoniaceae) 100.0%	genus	232.0	archaea
+g__Celeribacter	4	2	g__MGIIb-O1(f__Thalassarchaeaceae) 50.0%, g__MGIIa-L3(f__Poseidoniaceae) 50.0%	genus	232.0	archaea
+g__Haloparvum	3	2	g__Haloparvum 66.67%, g__JBDGPU01 33.33%	genus	232.0	archaea
+g__Candidatus Methanoxibalbensis	2	1	g__Methanoxibalbensis 100.0%	genus	232.0	archaea
+g__Candidatus Methanoprimaticola	2	1	g__Methanoprimaticola 100.0%	genus	232.0	archaea
+g__Candidatus Calypsonella	2	1	g__Calypsonella 100.0%	genus	232.0	archaea
+g__Candidatus Nanohalococcus	2	1	g__Nanohalococcus(f__Nanosalinaceae) 100.0%	genus	232.0	archaea
+g__Alcanivorax	2	1	g__MGIIa-L2(f__Poseidoniaceae) 100.0%	genus	232.0	archaea
+g__Alteromonas	3	2	g__MGIIb-O1(f__Thalassarchaeaceae) 66.67%, g__Methanocomedens_A(f__Methanocomedenaceae) 33.33%	genus	232.0	archaea
+g__Candidatus Heimdallarchaeum	2	1	g__Heimdallarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Methanoliparum	2	1	g__Methanoliparum 100.0%	genus	232.0	archaea
+g__Candidatus Jordarchaeum	3	2	g__DTBI01(f__Freyrarchaeaceae) 66.67%, g__Jordiarchaeum(f__Jordiarchaeaceae) 33.33%	genus	232.0	archaea
+g__Staphylothermus	4	2	g__JAGHDU01 50.0%, g__Staphylothermus 50.0%	genus	232.0	archaea
+g__Sagittula	2	1	g__MGIIb-O1(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Argoarchaeum	2	1	g__Argoarchaeum(f__EX4572-44) 100.0%	genus	232.0	archaea
+g__Ferrovibrio	2	1	g__MGIIa-L1(f__Poseidoniaceae) 100.0%	genus	232.0	archaea
+g__Methylophaga	2	1	g__MGIIb-O1(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Halopiger	4	3	g__Halopiger 50.0%, g__Halopiger_B 25.0%, g__Halopiger_A 25.0%	genus	232.0	archaea
+g__Dinoroseobacter	2	1	g__MGIIb-O2(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Pyrohabitans	2	1	g__Pyrohabitans(f__BMS3B) 100.0%	genus	232.0	archaea
+g__Candidatus Nanosalina	2	1	g__Nanosalina(f__Nanosalinaceae) 100.0%	genus	232.0	archaea
+g__Microbacterium	2	1	g__MGIIb-O2(f__Thalassarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Culexmicrobium	4	3	g__Culexmicrobium_B(f__B10-G16) 50.0%, g__Culexmicrobium 25.0%, g__Culexmicrobium_A 25.0%	genus	232.0	archaea
+g__Yoonia	2	1	g__UBA226(f__Poseidoniaceae) 100.0%	genus	232.0	archaea
+g__Clostridium	3	3	g__Methanarcanum(f__Methanomethylophilaceae) 33.33%, g__Methanocatella(f__Methanobacteriaceae) 33.33%, g__Methanoprimaticola(f__Methanomethylophilaceae) 33.33%	genus	232.0	archaea
+g__Candidatus Harpocratesius	1	1	g__Harpocratesius 100.0%	genus	232.0	archaea
+g__Candidatus Sifarchaeum	2	2	g__Borrarchaeum(f__Borrarchaeaceae) 50.0%, g__Sifarchaeum 50.0%	genus	232.0	archaea
+g__Wujia	1	1	g__Methanomethylophilus(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Asbonarchaeum	1	1	g__Asbonarchaeum(f__Nanoanaerosalinaceae) 100.0%	genus	232.0	archaea
+g__Oribacterium	1	1	g__Methanoprimaticola(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Xylanibacter	1	1	g__Methanoprimaticola(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Sodaliphilus	1	1	g__Methanocatella(f__Methanobacteriaceae) 100.0%	genus	232.0	archaea
+g__Waltera	1	1	g__Methanoprimaticola(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Fermentimicrarchaeum	1	1	g__Fermentimicrarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Nanoclepta	1	1	g__Nanoclepta(f__Nanobdellaceae) 100.0%	genus	232.0	archaea
+g__Agathobacter	1	1	g__Methanoprimaticola(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Tiddalikarchaeum	1	1	g__Tiddalikarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Methanomicula	1	1	g__Methanomicula 100.0%	genus	232.0	archaea
+g__Segatella	1	1	g__Methanoprimaticola(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Oscillibacter	2	2	g__Methanomethylophilus(f__Methanomethylophilaceae) 50.0%, g__Methanoprimaticola(f__Methanomethylophilaceae) 50.0%	genus	232.0	archaea
+g__Candidatus Forterrea	2	2	g__JAAZKV01(f__JAAZKV01) 50.0%, g__Forterrea(f__CSSED10-239) 50.0%	genus	232.0	archaea
+g__Candidatus Methanohalarchaeum	1	1	g__Methanohalarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Aenigmatarchaeum	2	2	g__Aenigmatarchaeum 50.0%, g__JACPLR01(f__GW2011-AR1) 50.0%	genus	232.0	archaea
+g__Candidatus Afararchaeum	1	1	g__Afararchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Acidiferrum	4	4	g__JAJZAB01(f__Micrarchaeaceae) 25.0%, g__DASPTR01(f__Bathycorpusculaceae) 25.0%, g__FEN-987(f__40CM-2-53-6) 25.0%, g__Bathycorpusculum(f__Bathycorpusculaceae) 25.0%	genus	232.0	archaea
+g__Candidatus Nitrosoabyssus	1	1	g__Nitrosoabyssus 100.0%	genus	232.0	archaea
+g__Candidatus Hydrothermarchaeum	1	1	g__Hydrothermarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Undinarchaeum	1	1	g__Undinarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Sulfotelmatobacter	1	1	g__UBA11855(f__Bathycorpusculaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Methanovorans	1	1	g__Methanovorans 100.0%	genus	232.0	archaea
+g__Dialister	1	1	g__Methanoprimaticola(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Geothermarchaeum	1	1	g__Geothermarchaeum(f__JDFR-13) 100.0%	genus	232.0	archaea
+g__Nanoarchaeum	2	2	g__Nanoarchaeum 50.0%, g__PNOQ01(f__PNOQ01) 50.0%	genus	232.0	archaea
+g__Candidatus Wukongarchaeum	1	1	g__Wukongarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Zestomicrobium	1	1	g__Zestomicrobium(f__NBVN01) 100.0%	genus	232.0	archaea
+g__Candidatus Desulfaltia	1	1	g__RBG-16-57-9(f__TCS64) 100.0%	genus	232.0	archaea
+g__Candidatus Naiadarchaeum	1	1	g__Naiadarchaeum 100.0%	genus	232.0	archaea
+g__Subdoligranulum	1	1	g__Methanoprimaticola(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Lokiarchaeum	1	1	g__Lokiarchaeum 100.0%	genus	232.0	archaea
+g__Sutterella	1	1	g__Methanoprimaticola(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Sulfurovum	1	1	g__JAIVYC01(f__JAIVYC01) 100.0%	genus	232.0	archaea
+g__Candidatus Methanofrustulum	1	1	g__Methanofrustulum 100.0%	genus	232.0	archaea
+g__Enterocloster	1	1	g__Methanoprimaticola(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Methanorudis	1	1	g__Methanorudis 100.0%	genus	232.0	archaea
+g__Faecalibacterium	2	2	g__Methanoprimaticola(f__Methanomethylophilaceae) 50.0%, g__Methanomethylophilus(f__Methanomethylophilaceae) 50.0%	genus	232.0	archaea
+g__Candidatus Methanobinarius	1	1	g__Methanobinarius 100.0%	genus	232.0	archaea
+g__Candidatus Scotarchaeum	1	1	g__Scotarchaeum(f__JDFR-13) 100.0%	genus	232.0	archaea
+g__Bulleidia	1	1	g__Methanoprimaticola(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Benthortus	1	1	g__Benthortus 100.0%	genus	232.0	archaea
+g__Candidatus Gagatemarchaeum	1	1	g__Gagatemarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Halarchaeoplasma	1	1	g__Halarchaeoplasma 100.0%	genus	232.0	archaea
+g__Candidatus Deferrimicrobium	1	1	g__DATKTP01(f__HEL-GB-A) 100.0%	genus	232.0	archaea
+g__Candidatus Norongarragalina	1	1	g__Norongarragalina 100.0%	genus	232.0	archaea
+g__Flexilinea	1	1	g__Methanocatella(f__Methanobacteriaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Nanohalovita	1	1	g__Nanohalovita(f__Nanosalinaceae) 100.0%	genus	232.0	archaea
+g__Colwellia	1	1	g__JBEQAZ01(f__Nanosalinaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Hermodarchaeum	1	1	g__Hermodarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Methanoglobus	1	1	g__WYZ-LMO2 100.0%	genus	232.0	archaea
+g__Bacteroides	2	2	g__Methanoprimaticola(f__Methanomethylophilaceae) 50.0%, g__Methanarcanum(f__Methanomethylophilaceae) 50.0%	genus	232.0	archaea
+g__Candidatus Lutacidiplasma	1	1	g__Lutacidiplasma(f__UBA184) 100.0%	genus	232.0	archaea
+g__Alistipes	1	1	g__Methanarcanum(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Halobonum	2	2	g__Halobonum 50.0%, g__CAZCXJ01 50.0%	genus	232.0	archaea
+g__Candidatus Nanohalalkaliarchaeum	1	1	g__Nanohalalkaliarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Methanofilum	1	1	g__Methanofilum 100.0%	genus	232.0	archaea
+g__Candidatus Freyarchaeum	1	1	g__Jordiarchaeum(f__Jordiarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Atabeyarchaeum	1	1	g__Atabeyarchaeum(f__Atabeyarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Sigynarchaeum	1	1	g__Sigyniarchaeum(f__Sigyniarchaeaceae) 100.0%	genus	232.0	archaea
+g__Parabacteroides	1	1	g__Methanarcanum(f__Methanomethylophilaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Njordarchaeum	1	1	g__Njordarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Chewarchaeum	1	1	g__Chewarchaeum(f__Hikarchaeaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Anstonella	1	1	g__Anstonella 100.0%	genus	232.0	archaea
+g__Candidatus Nanosalinicola	1	1	g__Nanosalinarum(f__Nanosalinaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Aegiribacteria	1	1	g__Methanocomedens_B(f__Methanocomedenaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Gugararchaeum	1	1	g__Gugararchaeum 100.0%	genus	232.0	archaea
+g__Halobiforma	1	1	g__Natronobacterium 100.0%	genus	232.0	archaea
+g__Candidatus Hodarchaeum	1	1	g__Hodarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Pseudothioglobus	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Candidatus Asgardarchaeum (ex Tamarit et al. 2024)	1	1	g__Asgardarchaeum 100.0%	genus	232.0	archaea
+g__Candidatus Haladaptatiplasma	1	1	g__Haladaptatiplasma 100.0%	genus	232.0	archaea
+g__Candidatus Methanoflexus	1	1	g__Methanoflexus 100.0%	genus	232.0	archaea
+g__Candidatus Odinarchaeum	1	1	g__Odinarchaeum 100.0%	genus	232.0	archaea

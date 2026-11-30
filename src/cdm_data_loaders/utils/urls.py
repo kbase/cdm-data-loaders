@@ -19,6 +19,24 @@ def url_protocol(url: str) -> str:
     return (protocol or FILE_PROTOCOL).lower()
 
 
+def format_protocol_url(protocol: str | None, path: str, *, strip_file_protocol: bool = False) -> str:
+    """Format ``protocol`` and ``path`` with ``:`` for ``data`` URLs or ``://`` for other protocols.
+
+    :param protocol: URL protocol name or ``None``
+    :type protocol: str | None
+    :param path: URL path component
+    :type path: str
+    :param strip_file_protocol: return plain ``path`` when ``protocol`` is ``'file'``
+    :type strip_file_protocol: bool
+    :return: formatted URL or plain path
+    :rtype: str
+    """
+    if not protocol or (strip_file_protocol and protocol.lower() == FILE_PROTOCOL):
+        return path
+    sep = ":" if protocol == "data" else "://"
+    return f"{protocol}{sep}{path}"
+
+
 def is_local_url(url: str) -> bool:
     """Return whether a path or URL uses the local ``'file'`` protocol.
 
