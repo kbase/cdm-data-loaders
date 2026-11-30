@@ -2,7 +2,7 @@ title: KBase CTS `Job`
 schema: schema.json
 rules: [R-UNION-SCALAR, R-NULL-ALLOWS-NULL, R-SHAPE-MAP, R-SHAPE-REF]
 notes: |
-  `/jobs/{job_id}` response schema from `not_for_github/cts/openapi.json` (`#/components/schemas/Job`), with nested
+  `/jobs/{job_id}` response schema from `tests/data/specs/schema_converters/cts_openapi.json` (`#/components/schemas/Job`), with nested
   `JobInput`, `JobImage`, `RefData` / `S3FileWithDataID`, a dynamic `params` map and `anyOf` nullability.
 runs:
   - id: minimal
