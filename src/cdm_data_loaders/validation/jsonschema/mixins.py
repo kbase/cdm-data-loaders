@@ -15,6 +15,9 @@ from cdm_data_loaders.validation.jsonschema.dereference import (
 from cdm_data_loaders.validation.jsonschema.metaschema import DRAFT_2020_12_SCHEMA_URI, X_XSV_CONFIG_KEY
 from cdm_data_loaders.validation.jsonschema.xsv_config import XsvConfig
 
+if TYPE_CHECKING:
+    from pathlib import Path
+
 FIRST_PASS_SCHEMA_KEYS: Final[frozenset[str]] = frozenset(
     {"$schema", "$id", "title", "required", "additionalProperties", X_XSV_CONFIG_KEY}
 )
@@ -26,6 +29,7 @@ class ExternalRefsCheckedMixin(BaseModel):
     if TYPE_CHECKING:
         jsonschema: dict[str, Any]
         additional_resources: dict[str, dict[str, Any]]
+        base_dir: Path | None
         validator_cls: type
 
     _ref_registry: Registry[Any] | None = PrivateAttr(default=None)
@@ -38,7 +42,7 @@ class ExternalRefsCheckedMixin(BaseModel):
         :rtype: Self
         :raises DereferencingError: If any ``$ref`` cannot be resolved offline.
         """
-        self._ref_registry = check_refs_resolvable(self.jsonschema, self.additional_resources)
+        self._ref_registry = check_refs_resolvable(self.jsonschema, self.additional_resources, base_dir=self.base_dir)
         return self
 
     @property
@@ -74,6 +78,7 @@ class DereferencedMixin(BaseModel):
     if TYPE_CHECKING:
         jsonschema: dict[str, Any]
         additional_resources: dict[str, dict[str, Any]]
+        base_dir: Path | None
 
     max_ref_depth: PositiveInt = Field(default=50, exclude=True)
 
@@ -94,6 +99,7 @@ class DereferencedMixin(BaseModel):
             raw_schema,
             self.additional_resources,
             max_ref_depth=self.max_ref_depth,
+            base_dir=self.base_dir,
         )
         if "$schema" not in dereferenced and "$schema" in raw_schema:
             dereferenced = {"$schema": raw_schema["$schema"], **dereferenced}
@@ -107,6 +113,7 @@ class ExternalRefsInlinedMixin(BaseModel):
     if TYPE_CHECKING:
         jsonschema: dict[str, Any]
         additional_resources: dict[str, dict[str, Any]]
+        base_dir: Path | None
 
     max_ref_depth: PositiveInt = Field(default=50, exclude=True)
 
@@ -123,6 +130,7 @@ class ExternalRefsInlinedMixin(BaseModel):
             raw_schema,
             self.additional_resources,
             max_ref_depth=self.max_ref_depth,
+            base_dir=self.base_dir,
         )
         if "$schema" not in normalized and "$schema" in raw_schema:
             normalized = {"$schema": raw_schema["$schema"], **normalized}
