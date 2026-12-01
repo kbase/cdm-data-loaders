@@ -402,7 +402,7 @@ wheels = [
 
 [[package]]
 name = "bioregistry"
-version = "0.15.12"
+version = "0.15.16"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -417,9 +417,9 @@ dependencies = [
     { name = "tqdm" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9b/48/ddd00f6ea23a2b659d6e94cb986312a5232ee00cafa4bcafe199f7b6d479/bioregistry-0.15.12.tar.gz", hash = "sha256:f81e369d3b82f0c229412f305574448498387fe677ba6827a32d6753ddb7a5d3", size = 7403279, upload-time = "2026-11-07T14:29:57.163Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/00/04/a9d7b1ec224240527c4d122e81fda469493b72a46b0b2815fd11baa27098/bioregistry-0.15.16.tar.gz", hash = "sha256:29deee78a275236a7da06b1639036a5c12e5864e3e424e7de8d44fc45bfca107", size = 7422564, upload-time = "2026-11-28T07:59:42.049Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5a/e3/f959492f04e08ffa7a71da133b9b764a2b4e99e76ba9b93e67465fcc6e30/bioregistry-0.15.12-py3-none-any.whl", hash = "sha256:96a2675aa49f7aa922bfc059e5a2a5b5195ea52ad476b4bb8965038161874264", size = 7477509, upload-time = "2026-11-07T14:29:50.106Z" },
+    { url = "https://files.pythonhosted.org/packages/0e/e9/00c3c8a1d7a0287fa4d40ffa6899267a05a3fd9391d4596616640bd06c0b/bioregistry-0.15.16-py3-none-any.whl", hash = "sha256:f21127bafae9950ca025174f9d439714bf9085028f5786da7895fb6c4104e9bc", size = 7496860, upload-time = "2026-11-28T07:59:40.564Z" },
 ]
 
 [[package]]
@@ -1231,15 +1231,15 @@ wheels = [
 
 [[package]]
 name = "curies"
-version = "0.15.8"
+version = "0.15.9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f7/30/4cb05945835b99799baedaabfb09442d8412fa98d537c1dc94fa38dd8bf6/curies-0.15.8.tar.gz", hash = "sha256:9676165fa0f057625b8a773ada68c9e88928701110ccaace1eadc4c104c8f3da", size = 82165, upload-time = "2026-11-10T19:43:11.275Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1c/36/7021f7c10912262b1285ebce3e5af392268c0073adef845c0a69fb8f5e75/curies-0.15.9.tar.gz", hash = "sha256:399b6312307e84f1888046a1f75b3ef7e48d70d68f9258447331152a26a721be", size = 82294, upload-time = "2026-11-26T10:32:20.533Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/34/00/5ecde1db0e2bfed9e4613459f07f553145387f20f03fdcb142f9f9c43ccf/curies-0.15.8-py3-none-any.whl", hash = "sha256:f46c58ffedebeecb4a9122eb0df4719907cd0d624be29888a9845f8867887aa2", size = 86104, upload-time = "2026-11-10T19:43:09.901Z" },
+    { url = "https://files.pythonhosted.org/packages/66/64/06f55fc5deb76b2756c23e6e584e12c458e05731a289f86f1394e0279307/curies-0.15.9-py3-none-any.whl", hash = "sha256:251abe067b68ffd0cf89deb08e0061ea5203f8b7ac7ca29367d08869e5be0ce8", size = 86177, upload-time = "2026-11-26T10:32:17.615Z" },
 ]
 
 [[package]]
