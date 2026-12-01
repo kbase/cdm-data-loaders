@@ -4,7 +4,8 @@ from collections.abc import Mapping
 from typing import ClassVar, Final
 
 from frozendict import frozendict
-from pydantic import Field, field_validator
+from pydantic import field_validator
+from pydantic.json_schema import SkipJsonSchema
 from pyspark.sql.types import (
     ArrayType,
     BinaryType,
@@ -84,7 +85,7 @@ class PySparkEmitter(_TabularEmitterBase[DataType]):
     _array_label: ClassVar[str] = "PySpark arrays"
     _slot_label: ClassVar[str] = "array's"
 
-    format_map: frozendict[str, DataType] = Field(default_factory=lambda: DEFAULT_FORMAT_MAP)
+    format_map: SkipJsonSchema[frozendict[str, DataType]] = DEFAULT_FORMAT_MAP
 
     @field_validator("format_map", mode="before")
     @classmethod

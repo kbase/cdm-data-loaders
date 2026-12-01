@@ -437,7 +437,7 @@ def test_jsonlines_settings_pass_no_cli_clashes(settings_cls: type[CdmDataLoader
 
 
 def test_jsonl_ingest_settings_pass_defaults(test_defaults: dict[str, Any]) -> None:
-    """JsonlIngestSettings defaults file_glob to '*.jsonl*' and loader_file_format to parquet."""
+    """JsonlIngestSettings sets file_glob, loader_file_format, and transform defaults."""
     settings = JsonlIngestSettings(**test_defaults, dataset_name="test_ds")
     check_settings(
         settings,
@@ -446,6 +446,9 @@ def test_jsonl_ingest_settings_pass_defaults(test_defaults: dict[str, Any]) -> N
             dataset_name="test_ds",
             loader_file_format=LoaderFileFormatEnum.PARQUET,
             file_glob=DEFAULT_JSONL_FILE_GLOB,
+            preprocessors_module=None,
+            transforms_module=None,
+            output_schemas_module=None,
         ),
     )
 

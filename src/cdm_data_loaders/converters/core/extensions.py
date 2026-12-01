@@ -61,6 +61,9 @@ def _freeze_and_validate_extension_schema(raw_schema: object) -> Mapping[str, Va
     return owned
 
 
+type RawExtensionSchema = ValidatedSubschema | Mapping[str, object] | bool | ExtensionSchemaLoader
+
+
 @dataclass(frozen=True, slots=True, init=False)
 class ExtensionSpec:
     """An exact namespace spelling and its complete validation schema."""
@@ -72,7 +75,7 @@ class ExtensionSpec:
     def __init__(
         self,
         namespace: str,
-        schema: ValidatedSubschema | Mapping[str, object] | bool | ExtensionSchemaLoader,  # noqa: FBT001
+        schema: RawExtensionSchema,
     ) -> None:
         """Validate the namespace and eagerly or lazily own a valid Draft 2020-12 schema.
 

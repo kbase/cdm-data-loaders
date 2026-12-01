@@ -1,5 +1,6 @@
 """S3 client creation and reset."""
 
+from dataclasses import dataclass
 from typing import Final
 
 import boto3
@@ -11,7 +12,24 @@ AWS_CLIENT_RETRY_MODE: Final[str] = "adaptive"
 # how many times to retry, including the initial attempt
 AWS_CLIENT_TOTAL_MAX_ATTEMPTS: Final[int] = 5
 
-_s3_client: S3Client | None = None
+
+@dataclass(slots=True)
+class _S3ClientState:
+    """Mutable holder caching the lazily constructed S3 client instance."""
+
+    client: S3Client | None = None
+
+
+_s3_state: _S3ClientState = _S3ClientState()
+
+
+def has_cached_s3_client() -> bool:
+    """Return whether a cached S3 client instance is stored.
+
+    :return: ``True`` if an S3 client has been cached
+    :rtype: bool
+    """
+    return _s3_state.client is not None
 
 
 def _client_config() -> Config:
@@ -45,9 +63,8 @@ def get_s3_client(args: dict[str, str | None] | None = None) -> S3Client:
     :return: initialised s3 client
     :rtype: S3Client
     """
-    global _s3_client  # noqa: PLW0603
-    if _s3_client is not None:
-        return _s3_client
+    if _s3_state.client is not None:
+        return _s3_state.client
 
     if not args:
         args = {}
@@ -79,11 +96,10 @@ def get_s3_client(args: dict[str, str | None] | None = None) -> S3Client:
         raise ValueError(msg)
 
     # nothing missing: we are good to go!
-    _s3_client = client
-    return _s3_client
+    _s3_state.client = client
+    return _s3_state.client
 
 
 def reset_s3_client() -> None:
     """Reset the cached S3 client, forcing a new one to be created on the next call to get_s3_client."""
-    global _s3_client  # noqa: PLW0603
-    _s3_client = None
+    _s3_state.client = None

@@ -3,14 +3,13 @@
 from datetime import datetime
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Final
+from typing import TYPE_CHECKING, Final, TypedDict, Unpack
 
 import dlt
 import yaml
 from dlt.common.pipeline import LoadInfo
 from dlt.common.runtime.slack import send_slack_message
-from pydantic import BaseModel, ConfigDict, GetPydanticSchema
-from pydantic_core import core_schema
+from pydantic import BaseModel, ConfigDict, InstanceOf
 
 from cdm_data_loaders.core.fields import JSONL
 from cdm_data_loaders.core.settings import CtsSettings
@@ -24,10 +23,12 @@ LOAD_INFO_TABLE_NAME: Final[str] = "_load_info"
 
 logger: Logger = getLogger(__name__)
 
-type _LoadInfoField = Annotated[
-    LoadInfo,
-    GetPydanticSchema(lambda _tp, _handler: core_schema.is_instance_schema(LoadInfo)),
-]
+
+class PipelineMetadataOptions(TypedDict, total=False):
+    """Optional provenance lists forwarded to ``save_pipeline_metadata``."""
+
+    ingested_files: list[str] | None
+    preprocess_errors: list[str] | None
 
 
 class PipelineReport(BaseModel):
@@ -39,7 +40,7 @@ class PipelineReport(BaseModel):
     dataset_name: str | None
     started_at: datetime
     finished_at: datetime | None = None
-    pipeline_load_info: _LoadInfoField | None = None
+    pipeline_load_info: InstanceOf[LoadInfo] | None = None
     pipeline_err_msg: str | None = None
     info_load_err_msg: str | None = None
     ingested_files: list[str] | None = None
@@ -49,7 +50,8 @@ class PipelineReport(BaseModel):
 def send_slack_message_carefully(
     slack_hook: str,
     message: str,
-    is_markdown: bool = False,  # noqa: FBT001, FBT002
+    *,
+    is_markdown: bool = False,
 ) -> None:
     """Send a Slack webhook message while logging and suppressing delivery errors.
 
@@ -156,13 +158,12 @@ def write_file_listing(
         yaml.safe_dump(payload, fh, default_flow_style=False, sort_keys=False)
 
 
-def save_pipeline_metadata(  # noqa: PLR0913, PLR0917
+def save_pipeline_metadata(
     settings: CtsSettings,
     pipeline: dlt.Pipeline,
     load_info: LoadInfo | None,
     err_msg: str | None,
-    ingested_files: list[str] | None = None,
-    preprocess_errors: list[str] | None = None,
+    **options: Unpack[PipelineMetadataOptions],
 ) -> None:
     """Save the pipeline metadata to a unique directory in settings.output_dir.
 
@@ -176,13 +177,13 @@ def save_pipeline_metadata(  # noqa: PLR0913, PLR0917
     :type  load_info: LoadInfo | None
     :param err_msg: error message indicating why pipeline failed, or None if the pipeline succeeded
     :type  err_msg: str | None
-    :param ingested_files: relative paths of files ingested from the filesystem resource, if any
-    :type  ingested_files: list[str] | None, optional
-    :param preprocess_errors: error messages from files that failed pre-processing, if any
-    :type  preprocess_errors: list[str] | None, optional
+    :param options: optional ``ingested_files`` and ``preprocess_errors`` provenance lists
+    :type  options: Unpack[PipelineMetadataOptions]
     :return: ``None``
     :rtype: None
     """
+    ingested_files = options.get("ingested_files")
+    preprocess_errors = options.get("preprocess_errors")
     started_at = pipeline.last_trace.started_at
     finished_at = pipeline.last_trace.finished_at
 

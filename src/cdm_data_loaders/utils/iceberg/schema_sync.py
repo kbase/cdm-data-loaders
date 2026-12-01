@@ -4,7 +4,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from logging import Logger, getLogger
-from typing import Final
+from typing import Annotated, Final
 
 import pyarrow as pa
 from dlt.common.normalizers.naming.snake_case import NamingConvention as SnakeCaseNamingConvention
@@ -17,10 +17,13 @@ from pyiceberg.types import IcebergType, ListType, MapType, NestedField, StructT
 logger: Logger = getLogger(__name__)
 
 TABLE_COMMENT_PROPERTY: Final[str] = "comment"
-DEFAULT_DEFINITION_METADATA_KEYS: Final[tuple[bytes, ...]] = (
-    b"doc",
-    b"comment",
-    b"description",
+DEFAULT_DEFINITION_METADATA_KEY_NAMES: Final[tuple[str, ...]] = (
+    "doc",
+    "comment",
+    "description",
+)
+DEFAULT_DEFINITION_METADATA_KEYS: Final[tuple[bytes, ...]] = tuple(
+    key.encode("utf-8") for key in DEFAULT_DEFINITION_METADATA_KEY_NAMES
 )
 SNAKE_CASE_NAMING: Final[SnakeCaseNamingConvention] = SnakeCaseNamingConvention()
 
@@ -41,16 +44,42 @@ def _normalize_metadata_key(key: bytes | str) -> bytes:
     return encoded
 
 
-class DefinitionSyncOptions(BaseModel):
-    """Options controlling how PyArrow definitions map onto an Iceberg table."""
+class DefinitionSyncFieldsMixin(BaseModel):
+    """Shared synchronization option fields reused across sync options and Polaris CLI settings."""
 
     model_config = ConfigDict(frozen=True)
 
-    table_description: str | None = None
+    table_description: Annotated[
+        str | None,
+        Field(default=None, description="Table comment override replacing schema-level metadata"),
+    ]
+    normalize_root_names: Annotated[
+        bool,
+        Field(
+            default=True,
+            description="Fall back to dlt snake_case root column names when exact Arrow names are absent",
+        ),
+    ]
+    strict: Annotated[
+        bool,
+        Field(
+            default=False,
+            description="Raise an error if any PyArrow field has no match in the target Polaris table",
+        ),
+    ]
+    dry_run: Annotated[
+        bool,
+        Field(
+            default=False,
+            description="Compute table and field definition updates without committing to Polaris",
+        ),
+    ]
+
+
+class DefinitionSyncOptions(DefinitionSyncFieldsMixin):
+    """Options controlling how PyArrow definitions map onto an Iceberg table."""
+
     metadata_keys: tuple[bytes, ...] = DEFAULT_DEFINITION_METADATA_KEYS
-    normalize_root_names: bool = True
-    strict: bool = False
-    dry_run: bool = False
 
     @field_validator("metadata_keys", mode="before")
     @classmethod

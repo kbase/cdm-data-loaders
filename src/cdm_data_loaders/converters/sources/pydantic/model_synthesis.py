@@ -56,7 +56,7 @@ class SchemaBuildContext:
     max_recursion_depth: StrictPositiveRecursionDepth = DEFAULT_MAX_RECURSION_DEPTH
     by_alias: StrictBool = False
     module_ns: _ModuleNamespace = field(default_factory=frozendict)
-    error_type: type[ConversionError] = field(default_factory=lambda: ConversionError)
+    error_type: type[ConversionError] = ConversionError
     error_by_code: ErrorCodeMap = field(default_factory=frozendict)
 
     def raise_err(self, code: str, msg: str, *, cause: BaseException | None = None) -> NoReturn:

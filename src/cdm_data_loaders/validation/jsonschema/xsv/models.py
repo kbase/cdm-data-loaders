@@ -83,22 +83,6 @@ class ErrorRecord(BaseModel):
         """
         return cls(file=file_name, message=str(exc))
 
-    def to_rejected_row(self, table_name: str) -> dict[str, str | int | None]:
-        """Format this error record for the ``_rejected`` table.
-
-        :param table_name: Target table name.
-        :type  table_name: str
-        :return: Rejected row dictionary.
-        :rtype: dict[str, str | int | None]
-        """
-        return {
-            "table_name": table_name,
-            "source_file": self.file,
-            "line_no": None,
-            "raw_record": None,
-            "error_detail": self.message,
-        }
-
 
 class FileNames(BaseModel):
     """Derived file paths produced during a ``qsv validate`` pass."""

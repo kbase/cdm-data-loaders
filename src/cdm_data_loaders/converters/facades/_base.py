@@ -16,14 +16,14 @@ from cdm_data_loaders.validation.jsonschema.dereference import DereferencingErro
 from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema, ValidatedSchema
 
 
-class JsonSchemaIRReader(Protocol):
+class JsonSchemaIRReader[SchemaT: ValidatedSchema](Protocol):
     """Protocol for JSON Schema IR readers accepted by ``JsonSchemaConverterBase``."""
 
-    def read(self, source: Any) -> SchemaDocument:  # noqa: ANN401
+    def read(self, source: SchemaT) -> SchemaDocument:
         """Read a validated JSON Schema wrapper into a ``SchemaDocument``.
 
         :param source: Validated JSON Schema wrapper instance.
-        :type source: Any
+        :type source: SchemaT
         :return: Parsed ``SchemaDocument``.
         :rtype: SchemaDocument
         """
@@ -46,7 +46,7 @@ def _unwrap_validation_error(exc: Exception) -> Exception:
     return exc
 
 
-class JsonSchemaConverterBase[OutputT](BaseModel):
+class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSchema](BaseModel):
     """Shared base class for schema converter facades supporting string and file input."""
 
     model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
@@ -64,13 +64,13 @@ class JsonSchemaConverterBase[OutputT](BaseModel):
 
     extension_registry: InstanceOf[ExtensionRegistry] = Field(default_factory=default_extension_registry)
 
-    def _reader(self) -> JsonSchemaIRReader:
+    def _reader(self) -> JsonSchemaIRReader[SchemaT]:
         """Configure reader diagnostics for this public facade.
 
         :return: Configured ``JsonSchemaReader`` instance.
-        :rtype: JsonSchemaIRReader
+        :rtype: JsonSchemaIRReader[SchemaT]
         """
-        return JsonSchemaReader(
+        return JsonSchemaReader(  # type: ignore[return-value]
             extension_registry=self.extension_registry,
             error_type=self._error_cls,
             converter_name=self._converter_name or type(self).__name__,

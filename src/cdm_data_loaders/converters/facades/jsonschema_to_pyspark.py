@@ -4,6 +4,7 @@ from typing import ClassVar
 
 from frozendict import frozendict
 from pydantic import Field, field_validator
+from pydantic.json_schema import SkipJsonSchema
 from pyspark.sql.types import DataType, StructType
 
 from cdm_data_loaders.converters.core.errors import ConversionError
@@ -28,7 +29,7 @@ class JSONSchemaToPySpark(JsonSchemaConverterBase[StructType]):
     _converter_name: ClassVar[str] = "JSONSchemaToPySpark"
     _root_target_label: ClassVar[str] = "a StructType"
 
-    format_map: frozendict[str, DataType] = Field(default_factory=lambda: DEFAULT_FORMAT_MAP)
+    format_map: SkipJsonSchema[frozendict[str, DataType]] = DEFAULT_FORMAT_MAP
     treat_unknown_as_string: bool = True
     extra_metadata_keywords: ExtraMetadataKeywords = Field(default_factory=frozenset)
 

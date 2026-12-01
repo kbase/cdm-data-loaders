@@ -228,6 +228,16 @@ class TransformRegistry(RejectedFreezerMixin, BaseModel):
         return (entry,)
 
 
+REGISTRY_CLASSES_BY_ATTR: Final[MappingProxyType[str, type[RejectedFreezerMixin]]] = MappingProxyType(
+    {
+        "ENTITY_MODELS": ModelRegistry,
+        "ENTITY_SCHEMAS": SchemaRegistry,
+        "TABLE_TRANSFORMS": TransformRegistry,
+        "OUTPUT_SCHEMAS": ArrowSchemaRegistry,
+    }
+)
+
+
 class PreprocessorRegistry(RejectedFreezerMixin, BaseModel):
     """A validated registry of pipeline-wide or per-table file pre-processor functions."""
 
@@ -337,6 +347,57 @@ def load_python_module(
     return import_module(target)
 
 
+def load_module_attr(
+    module_spec: str,
+    default_attr: str,
+    *,
+    require_present: bool = False,
+) -> tuple[str, str, object]:
+    """Load ``module_spec`` (with optional ``:ATTR`` suffix) and resolve ``default_attr`` or explicit attr.
+
+    :param module_spec: dotted import path or ``.py`` file path (with optional ``:ATTR`` suffix)
+    :type module_spec: str
+    :param default_attr: attribute name used when ``module_spec`` has no ``:ATTR`` suffix
+    :type default_attr: str
+    :param require_present: raise ``ValueError`` when the resolved attribute is absent on the loaded module
+    :type require_present: bool
+    :return: tuple of ``(target_spec, resolved_attr_name, attribute_value)``
+    :rtype: tuple[str, str, object]
+    :raises ValueError: if ``require_present`` is ``True`` and the attribute does not exist
+    """
+    target, explicit_attr = split_module_attr_spec(module_spec)
+    resolved_attr = explicit_attr or default_attr
+    module = load_python_module(target)
+    if require_present and not hasattr(module, resolved_attr):
+        err_msg = f"Module {target!r} has no attribute {resolved_attr!r}"
+        raise ValueError(err_msg)
+    return target, resolved_attr, getattr(module, resolved_attr, None)
+
+
+def _load_dict_registry[R: RejectedFreezerMixin](
+    module_path: str,
+    attribute_name: str,
+    registry_cls: type[R],
+) -> R:
+    """Import ``module_path`` and validate its dictionary attribute with ``registry_cls``.
+
+    :param module_path: dotted import path or ``.py`` file path of the registry module (optionally ``:ATTR``)
+    :type module_path: str
+    :param attribute_name: default dictionary attribute name on the module
+    :type attribute_name: str
+    :param registry_cls: Pydantic registry model class to instantiate
+    :type registry_cls: type[R]
+    :return: validated registry instance
+    :rtype: R
+    :raises TypeError: if the resolved attribute is not a dictionary
+    """
+    target, resolved_attr, raw_registry = load_module_attr(module_path, attribute_name)
+    if not isinstance(raw_registry, dict):
+        err_msg = f"{target}.{resolved_attr} must be a dictionary, not {type(raw_registry).__name__}"
+        raise TypeError(err_msg)
+    return registry_cls(registry=raw_registry)  # pyright: ignore[reportCallIssue]
+
+
 @overload
 def load_registry_dict(module_path: str, attribute_name: Literal["ENTITY_MODELS"]) -> ModelRegistry: ...
 
@@ -369,25 +430,11 @@ def load_registry_dict(
     :raises ValueError: if ``attribute_name`` is unsupported or uses the reserved ``_rejected`` table name
     :raises TypeError: if the resolved attribute is not a dictionary
     """
-    cls_map = {
-        "ENTITY_MODELS": ModelRegistry,
-        "ENTITY_SCHEMAS": SchemaRegistry,
-        "TABLE_TRANSFORMS": TransformRegistry,
-        "OUTPUT_SCHEMAS": ArrowSchemaRegistry,
-    }
-    if attribute_name not in cls_map:
+    registry_cls = REGISTRY_CLASSES_BY_ATTR.get(attribute_name)
+    if registry_cls is None:
         err_msg = f"Unsupported registry attribute: {attribute_name}"
         raise ValueError(err_msg)
-
-    target, explicit_attr = split_module_attr_spec(module_path)
-    resolved_attr = explicit_attr or attribute_name
-    module = load_python_module(target)
-    raw_registry = getattr(module, resolved_attr, None)
-    if not isinstance(raw_registry, dict):
-        err_msg = f"{target}.{resolved_attr} must be a dictionary, not {type(raw_registry).__name__}"
-        raise TypeError(err_msg)
-
-    return cls_map[attribute_name](registry=raw_registry)  # pyright: ignore[reportArgumentType]
+    return _load_dict_registry(module_path, attribute_name, registry_cls)  # type: ignore[return-value]
 
 
 def load_xsv_schema_registry(
@@ -404,15 +451,7 @@ def load_xsv_schema_registry(
     :rtype: XsvSchemaRegistry
     :raises TypeError: If the resolved attribute is not a dictionary.
     """
-    target, explicit_attr = split_module_attr_spec(module_path)
-    resolved_attr = explicit_attr or attribute_name
-    module = load_python_module(target)
-    raw_registry = getattr(module, resolved_attr, None)
-    if not isinstance(raw_registry, dict):
-        err_msg = f"{target}.{resolved_attr} must be a dictionary, not {type(raw_registry).__name__}"
-        raise TypeError(err_msg)
-
-    return XsvSchemaRegistry(registry=raw_registry)
+    return _load_dict_registry(module_path, attribute_name, XsvSchemaRegistry)
 
 
 def load_file_preprocessors(
@@ -430,10 +469,7 @@ def load_file_preprocessors(
     :raises TypeError: if the attribute is neither a dictionary nor a sequence of callables
     :raises ValueError: if the registry is empty or uses the reserved ``_rejected`` table name
     """
-    target, explicit_attr = split_module_attr_spec(module_path)
-    resolved_attr = explicit_attr or attribute_name
-    module = load_python_module(target)
-    raw_preprocessors = getattr(module, resolved_attr, None)
+    target, resolved_attr, raw_preprocessors = load_module_attr(module_path, attribute_name)
     if isinstance(raw_preprocessors, dict):
         return PreprocessorRegistry(registry=raw_preprocessors)
     if isinstance(raw_preprocessors, Sequence) and not isinstance(raw_preprocessors, (str, bytes)):
@@ -466,3 +502,29 @@ def validate_registry_table_names(
     if unknown_tables:
         err_msg = f"Unknown table names in {module_label}: {', '.join(unknown_tables)}"
         raise ValueError(err_msg)
+
+
+def validate_settings_registry(
+    settings: object,
+    settings_attr: str,
+    valid_tables: Iterable[str],
+    module_label: str,
+) -> None:
+    """Validate table keys on ``getattr(settings, settings_attr)`` against ``valid_tables``.
+
+    :param settings: pipeline settings instance
+    :type settings: object
+    :param settings_attr: attribute name on ``settings`` holding a registry object
+    :type settings_attr: str
+    :param valid_tables: valid table names for the pipeline
+    :type valid_tables: Iterable[str]
+    :param module_label: setting attribute label reported in validation errors
+    :type module_label: str
+    :return: ``None``
+    :rtype: None
+    :raises ValueError: if the registry contains keys missing from ``valid_tables``
+    """
+    registry_obj = getattr(settings, settings_attr, None)
+    if registry_obj is None or not registry_obj.registry:
+        return
+    validate_registry_table_names(registry_obj.registry, valid_tables, module_label)

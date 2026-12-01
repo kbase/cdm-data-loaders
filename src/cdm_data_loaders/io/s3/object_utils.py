@@ -6,7 +6,7 @@ from collections.abc import Callable
 from http import HTTPStatus
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import IO, Any, Final
+from typing import IO, Any, Final, TypedDict, Unpack
 
 from botocore.exceptions import ClientError
 from frozendict import frozendict
@@ -23,6 +23,34 @@ SUCCESS_RESPONSE: Final[int] = 200
 NOT_FOUND_ERROR_CODES: frozenset[str] = frozenset({"404", "NoSuchKey", "NotFound", "NoSuchBucket"})
 
 logger: Logger = getLogger(__name__)
+
+
+class UploadFileobjOptions(TypedDict, total=False):
+    """Keyword options for ``upload_fileobj``."""
+
+    file_path: Path | None
+    file_size: int | None
+    user_metadata: dict[str, str] | None
+    transfer_config_kwargs: dict[str, Any] | None
+    skip_if_exists: bool
+    show_progress: bool
+
+
+class UploadFileOptions(TypedDict, total=False):
+    """Keyword options for ``upload_file``."""
+
+    user_metadata: dict[str, str] | None
+    transfer_config_kwargs: dict[str, Any] | None
+    skip_if_exists: bool
+    show_progress: bool
+
+
+class UploadDirOptions(TypedDict, total=False):
+    """Keyword options for ``upload_dir_files``."""
+
+    show_progress: bool
+    delete_source: bool
+    upload_fn: Callable[..., bool] | None
 
 
 def list_objects(
@@ -187,16 +215,10 @@ def put_object_bytes(
     return s3.put_object(**put_kwargs)
 
 
-def upload_fileobj(  # noqa: PLR0913
+def upload_fileobj(
     fileobj: IO[bytes],
     s3_path: str,
-    *,
-    file_path: Path | None = None,
-    file_size: int | None = 0,
-    user_metadata: dict[str, str] | None = None,
-    transfer_config_kwargs: dict[str, Any] | None = None,
-    skip_if_exists: bool = False,
-    show_progress: bool = True,
+    **options: Unpack[UploadFileobjOptions],
 ) -> bool:
     """Upload data from a binary file-like object to S3.
 
@@ -207,21 +229,18 @@ def upload_fileobj(  # noqa: PLR0913
     :type fileobj: IO[bytes]
     :param s3_path: s3 destination path, including the bucket name
     :type s3_path: str
-    :param file_path: if the input is a file, a Path object for the file (used for calculating checksums, size, etc.)
-    :type file_path: Path | None
-    :param file_size: size of the file in bytes
-    :type file_size: int | None, defaults to 0
-    :param user_metadata: user metadata key/value pairs to attach to the object
-    :type user_metadata: dict[str, str] | None
-    :param transfer_config_kwargs: keyword arguments for configuring the S3 transfer
-    :type transfer_config_kwargs: dict[str, Any] | None
-    :param skip_if_exists: whether to skip the upload if the object already exists
-    :type skip_if_exists: bool
-    :param show_progress: whether to display a tqdm progress bar during upload
-    :type show_progress: bool
+    :param options: optional keyword settings (``file_path``, ``file_size``, ``user_metadata``,
+        ``transfer_config_kwargs``, ``skip_if_exists``, ``show_progress``)
+    :type options: Unpack[UploadFileobjOptions]
     :return: True if the upload succeeded, else False
     :rtype: bool
     """
+    file_path = options.get("file_path")
+    file_size = options.get("file_size", 0)
+    user_metadata = options.get("user_metadata")
+    transfer_config_kwargs = options.get("transfer_config_kwargs")
+    skip_if_exists = options.get("skip_if_exists", False)
+    show_progress = options.get("show_progress", True)
     s3 = client.get_s3_client()
     (bucket, key) = split_s3_path(s3_path)
 
@@ -255,15 +274,11 @@ def upload_fileobj(  # noqa: PLR0913
     return True
 
 
-def upload_file(  # noqa: PLR0913
+def upload_file(
     local_file_path: Path | str,
     destination_dir: str,
     object_name: str | None = None,
-    *,
-    user_metadata: dict[str, str] | None = None,
-    transfer_config_kwargs: dict[str, Any] | None = None,
-    skip_if_exists: bool = False,
-    show_progress: bool = True,
+    **options: Unpack[UploadFileOptions],
 ) -> bool:
     """Upload a local file to an S3 bucket.
 
@@ -275,14 +290,9 @@ def upload_file(  # noqa: PLR0913
     :type destination_dir: str
     :param object_name: S3 object name. If not specified, the name of the file from local_file_path is used.
     :type object_name: str | None
-    :param user_metadata: user metadata key/value pairs to attach to the object; when provided the upload always runs
-    :type user_metadata: dict[str, str] | None
-    :param transfer_config_kwargs: keyword arguments for configuring the S3 transfer
-    :type transfer_config_kwargs: dict[str, Any] | None
-    :param skip_if_exists: whether to skip the upload if the object already exists; not yet implemented
-    :type skip_if_exists: bool
-    :param show_progress: whether to display a tqdm progress bar during upload, defaults to True
-    :type show_progress: bool, optional
+    :param options: optional keyword settings (``user_metadata``, ``transfer_config_kwargs``,
+        ``skip_if_exists``, ``show_progress``)
+    :type options: Unpack[UploadFileOptions]
     :return: True if file was uploaded, else False
     :rtype: bool
     """
@@ -311,21 +321,18 @@ def upload_file(  # noqa: PLR0913
             s3_path,
             file_path=local_file_path,
             file_size=local_file_path.stat().st_size,
-            user_metadata=user_metadata,
-            transfer_config_kwargs=transfer_config_kwargs,
-            skip_if_exists=skip_if_exists,
-            show_progress=show_progress,
+            user_metadata=options.get("user_metadata"),
+            transfer_config_kwargs=options.get("transfer_config_kwargs"),
+            skip_if_exists=options.get("skip_if_exists", False),
+            show_progress=options.get("show_progress", True),
         )
 
 
-def upload_dir_files(  # noqa: PLR0913
+def upload_dir_files(
     local_dir: Path | str,
     destination_dir: str,
     file_glob: str | None = None,
-    *,
-    show_progress: bool = True,
-    delete_source: bool = False,
-    upload_fn: Callable[..., bool] | None = None,
+    **options: Unpack[UploadDirOptions],
 ) -> tuple[int, bool]:
     """Upload files under ``local_dir`` to ``destination_dir`` and return ``(uploaded_count, all_successful)``.
 
@@ -335,15 +342,14 @@ def upload_dir_files(  # noqa: PLR0913
     :type destination_dir: str
     :param file_glob: glob for selecting files to upload (defaults to ``"**/*"``)
     :type file_glob: str | None
-    :param show_progress: whether to display a tqdm progress bar during each upload
-    :type show_progress: bool
-    :param delete_source: whether to delete each file after uploading and remove ``local_dir`` on completion
-    :type delete_source: bool
-    :param upload_fn: callable used to upload each file (defaults to :func:`upload_file`)
-    :type upload_fn: Callable[..., bool] | None
+    :param options: optional keyword settings (``show_progress``, ``delete_source``, ``upload_fn``)
+    :type options: Unpack[UploadDirOptions]
     :return: tuple of ``(uploaded_count, all_successful)``
     :rtype: tuple[int, bool]
     """
+    show_progress = options.get("show_progress", True)
+    delete_source = options.get("delete_source", False)
+    upload_fn = options.get("upload_fn")
     if not local_dir:
         msg = "No source directory supplied for the upload"
         raise ValueError(msg)
@@ -449,7 +455,8 @@ def download_file(
     s3_path: str,
     local_file_path: str | Path,
     transfer_config_kwargs: dict[str, Any] | None = None,
-    show_progress: bool = True,  # noqa: FBT001, FBT002
+    *,
+    show_progress: bool = True,
 ) -> None:
     """Download an object from s3.
 

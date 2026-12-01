@@ -195,7 +195,7 @@ def _run_qsv_step(
         return subprocess.run(
             cmd, check=False, text=True, stderr=subprocess.PIPE, env=args.qsv_env if env is None else env
         )
-    except Exception as exc:  # noqa: BLE001
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError) as exc:
         args.record_exception(exc)
     return None
 

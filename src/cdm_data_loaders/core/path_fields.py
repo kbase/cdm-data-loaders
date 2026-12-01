@@ -1,5 +1,6 @@
 """Path-related fields and utils for pipeline settings."""
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, Final
 
@@ -130,6 +131,37 @@ def normalise_dir(full_path: str | None) -> str:
     return format_protocol_url(protocol, stripped)
 
 
+def _ensure_resolved_local_dir(path: Path) -> str:
+    """Resolve ``path``, create it if absent, and return the absolute directory path string.
+
+    :param path: candidate local directory path
+    :type path: Path
+    :return: resolved absolute directory path string
+    :rtype: str
+    """
+    return str(ensure_dir(path.resolve()))
+
+
+def _check_local_or_remote_dir(value: object, resolve_local: Callable[[Path], str]) -> object:
+    """Validate and normalise a local path, ``file://`` URL, or remote fsspec directory URL.
+
+    :param value: path or URL to validate
+    :type value: object
+    :param resolve_local: callback validating or creating a resolved local ``Path``
+    :type resolve_local: Callable[[Path], str]
+    :return: resolved local path string, normalised remote URL, or non-string/non-Path input unchanged
+    :rtype: object
+    """
+    if isinstance(value, Path):
+        return resolve_local(value)
+    if not isinstance(value, str):
+        return value
+    stripped = value.strip()
+    if is_local_url(stripped):
+        return resolve_local(Path(str(check_local_path(stripped))))
+    return _normalise_remote_dir(stripped)
+
+
 def check_input_dir(value: object) -> object:
     """Validate and normalise a local directory path or fsspec directory URL.
 
@@ -146,14 +178,7 @@ def check_input_dir(value: object) -> object:
     :return: resolved absolute local path string or normalised fsspec URL string
     :rtype: object
     """
-    if isinstance(value, Path):
-        return _resolve_existing_local_dir(value)
-    if not isinstance(value, str):
-        return value
-    value = value.strip()
-    if is_local_url(value):
-        return _resolve_existing_local_dir(Path(str(check_local_path(value))))
-    return _normalise_remote_dir(value)
+    return _check_local_or_remote_dir(value, _resolve_existing_local_dir)
 
 
 def check_output_dir(value: object) -> object:
@@ -171,14 +196,7 @@ def check_output_dir(value: object) -> object:
     :return: resolved absolute local directory path string or normalised fsspec URL string
     :rtype: object
     """
-    if isinstance(value, Path):
-        return str(ensure_dir(to_absolute(value)))
-    if not isinstance(value, str):
-        return value
-    value = value.strip()
-    if is_local_url(value):
-        return str(ensure_dir(to_absolute(Path(str(check_local_path(value))))))
-    return _normalise_remote_dir(value)
+    return _check_local_or_remote_dir(value, _ensure_resolved_local_dir)
 
 
 InputDir = Annotated[

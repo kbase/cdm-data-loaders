@@ -12,7 +12,7 @@ from _pytest.mark.structures import ParameterSet
 from dlt.sources.filesystem import filesystem
 from pydantic import ValidationError
 
-import cdm_data_loaders.pipelines.xmltopyarrow.pipeline as xml_pipeline_module
+import cdm_data_loaders.pipelines.xml_common as xml_common_module
 from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
 from cdm_data_loaders.core.preprocessors import FilePreprocessError
@@ -241,7 +241,7 @@ def test_run_xmltopyarrow_pipeline_end_to_end_pass_cases(
 
     load_info = run_with_duckdb_pipeline(
         tmp_path,
-        xml_pipeline_module,
+        xml_common_module,
         lambda: run_xmltopyarrow_pipeline(settings),
         expected_pipeline_name=PIPELINE_NAME,
         expected_dataset_name=settings.dataset_name,

@@ -6,6 +6,7 @@ from typing import NoReturn, get_origin
 
 from frozendict import frozendict
 from pydantic import BaseModel, ConfigDict, Field, RootModel, StrictBool
+from pydantic.json_schema import SkipJsonSchema
 
 from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap, raise_spec_error
 from cdm_data_loaders.converters.core.inference import unify_scalar_specs
@@ -45,7 +46,7 @@ class PydanticReader(BaseModel):
 
     max_recursion_depth: StrictPositiveRecursionDepth = DEFAULT_MAX_RECURSION_DEPTH
     by_alias: StrictBool = False
-    error_type: type[ConversionError] = Field(default_factory=lambda: ConversionError)
+    error_type: SkipJsonSchema[type[ConversionError]] = ConversionError
     error_by_code: ErrorCodeMap = Field(default_factory=frozendict)
 
     def _raise_err(self, code: str, msg: str) -> NoReturn:

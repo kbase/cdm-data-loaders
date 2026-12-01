@@ -284,3 +284,24 @@ def test_ftp_download_file_invalid_checksum_fn_raises_before_transfer(tmp_path: 
     with pytest.raises(ValueError, match="not supported"):
         ftp_download_file(mock_ftp, PurePosixPath("remote.bin"), tmp_path / "out.bin", checksum_fn="not_an_algo")
     mock_ftp.retrbinary.assert_not_called()
+
+
+@patch("cdm_data_loaders.io.ftp_client.connect_ftp")
+def test_thread_local_ftp_reuses_healthy_reconnects_stale_and_closes_all(mock_connect: MagicMock) -> None:
+    """ThreadLocalFTP reuses live connections, replaces stale ones after NOOP failure, and closes all."""
+    first_ftp = MagicMock(spec=FTP)
+    second_ftp = MagicMock(spec=FTP)
+    mock_connect.side_effect = [first_ftp, second_ftp]
+
+    pool = ThreadLocalFTP("ftp.example.com", timeout=FTP_TIMEOUT)
+    assert pool.get() is first_ftp
+    assert pool.get() is first_ftp
+    first_ftp.voidcmd.assert_called_once_with("NOOP")
+
+    first_ftp.voidcmd.side_effect = BrokenPipeError("stale")
+    assert pool.get() is second_ftp
+    first_ftp.quit.assert_called_once()
+
+    pool.close_all()
+    second_ftp.quit.assert_called_once()
+    assert mock_connect.call_count == EXPECTED_RETRY_COUNT

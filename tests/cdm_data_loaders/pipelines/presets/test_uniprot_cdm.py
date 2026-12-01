@@ -8,6 +8,7 @@ import pytest
 from frozendict import frozendict
 from pydantic_settings import CliApp, SettingsError
 
+import cdm_data_loaders.pipelines.xml_common as xml_common_module
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.registry import TransformRegistry
 from cdm_data_loaders.datasets.uniprot.uniprot_kb import UNIPROT_CDM_SCHEMA_MAP
@@ -22,7 +23,6 @@ from cdm_data_loaders.pipelines.presets.uniprot_cdm import (
     uniprot_cdm_cli,
 )
 from cdm_data_loaders.pipelines.presets.uniprot_xml import UNIPROT_XSD_FILE, UNIREF_XSD_FILE
-from cdm_data_loaders.pipelines.xmltopyarrow import pipeline as xmltopyarrow_pipeline_module
 from cdm_data_loaders.pipelines.xmltopyarrow.pipeline import run_xmltopyarrow_pipeline
 from cdm_data_loaders.pipelines.xmltopyarrow.settings import ENTRY_TABLE_NAME, ENTRY_XML_TAG
 from tests.helpers.cli_assertions import assert_cli_field_roundtrips, check_settings, settings_to_argv
@@ -42,7 +42,7 @@ def test_uniprot_cdm_cli_passes_settings_class_to_run_cli() -> None:
 
 def test_run_uniprot_pipeline_args_set_correctly(uniprot_settings: UniProtSettings) -> None:
     """``run_xmltopyarrow_pipeline`` passes ``UniProtSettings`` and ``uniprot_cdm`` dataset kwargs to ``run_pipeline``."""
-    with patch.object(xmltopyarrow_pipeline_module, "run_pipeline") as mock_run_pipeline:
+    with patch.object(xml_common_module, "run_pipeline") as mock_run_pipeline:
         run_xmltopyarrow_pipeline(uniprot_settings)
 
     assert mock_run_pipeline.call_count == 1
@@ -167,7 +167,7 @@ def test_uniref_cli_passes_settings_class_to_run_cli(
 
 def test_run_uniref_pipeline_args_set_correctly(uniref_settings: UniRefCdmSettings) -> None:
     """Each UniRef CDM variant passes its own ``pipeline_name`` and ``dataset_name`` to ``run_pipeline``."""
-    with patch.object(xmltopyarrow_pipeline_module, "run_pipeline") as mock_run_pipeline:
+    with patch.object(xml_common_module, "run_pipeline") as mock_run_pipeline:
         run_xmltopyarrow_pipeline(uniref_settings)
 
     assert mock_run_pipeline.call_count == 1

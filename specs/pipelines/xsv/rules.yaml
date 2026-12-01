@@ -187,7 +187,7 @@ sections:
       - id: R-XSV-REJECTED
         statement: |
           Every `ErrorRecord` recorded while cleaning or validating a file is emitted to the `_rejected` table
-          (`REJECTED_PYARROW_SCHEMA`) via `ErrorRecord.to_rejected_row` with `table_name=table_config.table_name`,
+          (`REJECTED_PYARROW_SCHEMA`) via `make_rejected_row` with `table_name=table_config.table_name`,
           `source_file` set to the file path relative to `input_dir`, `line_no=None`, `raw_record=None`, and
           `error_detail` set to `ErrorRecord.message`.
       - id: R-XSV-TRANSFORMS

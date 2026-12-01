@@ -71,8 +71,8 @@ class TraversalContext:
     type_counts: Mapping[StrictInt, StrictInt]
     max_recursion_depth: StrictPositiveRecursionDepth | None
     struct_cache: _StructCacheField = field(default_factory=dict)
-    error_type: type[Exception] = field(default_factory=lambda: ValueError)
-    error_by_code: Annotated[Mapping[StrictStr, type[Exception]], AfterValidator(_freeze_exception_map)] = field(
+    error_type: type[Exception] = ValueError
+    error_by_code: Annotated[Mapping[StrictStr, type[Exception]], AfterValidator(freeze_dict)] = field(
         default_factory=frozendict
     )
 

@@ -24,7 +24,7 @@ from dlt.extract.resource import DltResource
 from dlt.sources.filesystem import filesystem
 from pydantic import BaseModel, ConfigDict
 
-from cdm_data_loaders.core.buffer import DictBuffer
+from cdm_data_loaders.core.buffer import DictBuffer, make_rejected_row
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME, LoaderFileFormatEnum
 from cdm_data_loaders.core.file_items import local_copy, source_id
@@ -268,8 +268,10 @@ def _process_local_xsv_file(
                 with gzip.open(file_path, "rb") as gz_in, decompressed_path.open("wb") as raw_out:
                     shutil.copyfileobj(gz_in, raw_out)
             except (OSError, EOFError) as exc:
-                err_rec = ErrorRecord.from_exception(file_source_id, exc)
-                yield from buffer.add_item(REJECTED_TABLE_NAME, err_rec.to_rejected_row(table_name))
+                yield from buffer.add_item(
+                    REJECTED_TABLE_NAME,
+                    make_rejected_row(table_name, str(exc), source_file=file_source_id),
+                )
                 yield from buffer.flush()
                 return
             local_xsv_path = decompressed_path
@@ -307,7 +309,10 @@ def _process_local_xsv_file(
         )
 
     for error in args.errors:
-        yield from buffer.add_item(REJECTED_TABLE_NAME, error.to_rejected_row(table_name))
+        yield from buffer.add_item(
+            REJECTED_TABLE_NAME,
+            make_rejected_row(table_name, error.message, source_file=error.file),
+        )
 
     yield from buffer.flush()
 

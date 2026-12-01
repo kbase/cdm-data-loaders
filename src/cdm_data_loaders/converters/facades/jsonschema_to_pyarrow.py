@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 STRICT_DEFAULT_EMITTER: Final[PyArrowEmitter] = PyArrowEmitter(format_map=STRICT_DEFAULT_FORMAT_MAP)
 
 
-class JSONSchemaToPyArrow(JsonSchemaConverterBase[pa.Schema]):
+class JSONSchemaToPyArrow(JsonSchemaConverterBase[pa.Schema, LocalDefsSchema]):
     """Read Draft 2020-12 JSON Schema through the shared IR reader and emit PyArrow schemas and empty tables."""
 
     _run_root_guards: ClassVar[bool] = False

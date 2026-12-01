@@ -51,11 +51,9 @@ class StrictBuildContext:
     ref_counts: Mapping[StrictStr, StrictInt]
     max_recursion_depth: StrictPositiveRecursionDepth
     extension_registry: InstanceOf[ExtensionRegistry] = field(default_factory=default_extension_registry)
-    error_type: type[ConversionError] = field(default_factory=lambda: ConversionError)
+    error_type: type[ConversionError] = ConversionError
     error_by_code: ErrorCodeMap = field(default_factory=frozendict)
-    forbidden_recursive_formats: frozenset[StrictStr] = field(
-        default_factory=lambda: DEFAULT_FORBIDDEN_RECURSIVE_FORMATS
-    )
+    forbidden_recursive_formats: frozenset[StrictStr] = DEFAULT_FORBIDDEN_RECURSIVE_FORMATS
 
     def with_ref(self, ref_name: str) -> "StrictBuildContext":
         """Return a new context with the recursion counter for ``ref_name`` incremented by 1.

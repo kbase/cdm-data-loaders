@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Final, Self
 
 from jsonschema import FormatChecker
+from jsonschema.protocols import Validator
 from pydantic import BaseModel, Field, PositiveInt, PrivateAttr, ValidationInfo, computed_field, model_validator
 from referencing import Registry
 
@@ -58,13 +59,13 @@ class ExternalRefsCheckedMixin(BaseModel):
             raise RuntimeError(err_msg)
         return self._ref_registry
 
-    def build_validator(self, *, format_checker: FormatChecker | None = None) -> Any:  # noqa: ANN401
+    def build_validator(self, *, format_checker: FormatChecker | None = None) -> Validator:
         """Construct a ``jsonschema`` validator instance wired with ``self.ref_registry``.
 
         :param format_checker: Optional ``FormatChecker`` for format validation.
         :type format_checker: FormatChecker | None
         :return: Configured ``jsonschema`` validator instance.
-        :rtype: Any
+        :rtype: Validator
         """
         kwargs: dict[str, Any] = {"registry": self.ref_registry}
         if format_checker is not None:

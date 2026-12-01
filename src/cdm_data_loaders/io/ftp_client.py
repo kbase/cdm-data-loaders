@@ -11,7 +11,7 @@ import socket
 import threading
 import time
 from collections.abc import Callable, Iterator
-from ftplib import FTP, error_temp
+from ftplib import FTP, all_errors, error_temp
 from logging import Logger, getLogger
 from pathlib import Path, PurePosixPath
 from typing import Any, Final
@@ -248,9 +248,9 @@ class ThreadLocalFTP:
         if ftp is not None:
             try:
                 ftp.voidcmd("NOOP")
-            except Exception:  # noqa: BLE001
-                # Connection is stale — discard it and reconnect below
-                with contextlib.suppress(Exception):
+            except all_errors:
+                # stale connection: discard and reconnect below
+                with contextlib.suppress(*all_errors):
                     ftp.quit()
                 with self._lock, contextlib.suppress(ValueError):
                     self._connections.remove(ftp)
@@ -267,6 +267,6 @@ class ThreadLocalFTP:
         """Close all thread-local FTP connections."""
         with self._lock:
             for ftp in self._connections:
-                with contextlib.suppress(Exception):
+                with contextlib.suppress(*all_errors):
                     ftp.quit()
             self._connections.clear()

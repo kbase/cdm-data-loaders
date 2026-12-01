@@ -7,6 +7,7 @@ from typing import Any, Final, Never
 import pyarrow as pa
 from frozendict import frozendict
 from pydantic import BaseModel, ConfigDict, Field, InstanceOf, StrictBool
+from pydantic.json_schema import SkipJsonSchema
 
 from cdm_data_loaders.converters.core.constants import DECIMAL128_BITS, DECIMAL256_BITS
 from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap, raise_spec_error
@@ -99,7 +100,7 @@ class PyArrowReader(BaseModel):
     source_name: Source = "pyarrow"
     extension_registry: InstanceOf[ExtensionRegistry] = Field(default_factory=default_extension_registry)
     include_pyarrow_metadata: StrictBool = True
-    error_type: type[ConversionError] = Field(default_factory=lambda: PyArrowReaderError)
+    error_type: SkipJsonSchema[type[ConversionError]] = PyArrowReaderError
     error_by_code: ErrorCodeMap = Field(default_factory=frozendict)
 
     def _raise_error(self, code: str, msg: str) -> Never:
@@ -465,6 +466,7 @@ class PyArrowReader(BaseModel):
         return replace(self._scalar(dtype, provenance, path), nullable=nullable)
 
     def _scalar(
+    def _scalar(
         self,
         dtype: pa.DataType,
         provenance: Provenance,
@@ -545,7 +547,7 @@ class PyArrowReader(BaseModel):
                 extensions=self._x_pyarrow(x_pa),
                 provenance=provenance,
             )
-        return self._raise_error(
+        return raise_spec_error(
             ERR_UNSUPPORTED_TYPE,
             f"Unsupported PyArrow scalar type in PyArrowReader at '{_format_path(path)}': {dtype}",
         )

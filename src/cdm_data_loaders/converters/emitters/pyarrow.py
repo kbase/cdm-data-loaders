@@ -7,7 +7,8 @@ from typing import ClassVar, Final
 
 import pyarrow as pa
 from frozendict import frozendict
-from pydantic import Field, field_validator
+from pydantic import field_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from cdm_data_loaders.converters.core.constants import (
     DECIMAL128_MAX_PRECISION,
@@ -122,7 +123,7 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
     _array_label: ClassVar[str] = "Arrow lists"
     _slot_label: ClassVar[str] = "list's"
 
-    format_map: frozendict[str, pa.DataType] = Field(default_factory=lambda: DEFAULT_FORMAT_MAP)
+    format_map: SkipJsonSchema[frozendict[str, pa.DataType]] = DEFAULT_FORMAT_MAP
 
     @field_validator("format_map", mode="before")
     @classmethod

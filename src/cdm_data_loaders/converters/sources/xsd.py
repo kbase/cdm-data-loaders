@@ -8,6 +8,7 @@ from typing import Any, Final, NoReturn
 import xmlschema
 from frozendict import frozendict
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic.json_schema import SkipJsonSchema
 from xmlschema.validators import (
     XsdComplexType,
     XsdElement,
@@ -633,7 +634,7 @@ class XsdReader(BaseModel):
 
     xml_tag: str | None = None
     max_recursion_depth: StrictPositiveRecursionDepth = DEFAULT_MAX_RECURSION_DEPTH
-    error_type: type[ConversionError] = Field(default_factory=lambda: ConversionError)
+    error_type: SkipJsonSchema[type[ConversionError]] = ConversionError
     error_by_code: ErrorCodeMap = Field(default_factory=frozendict)
 
     def _raise_err(self, code: str, msg: str) -> NoReturn:

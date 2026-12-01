@@ -7,6 +7,7 @@ from typing import Any, NoReturn
 from frozendict import frozendict
 from pydantic import BaseModel, ConfigDict, InstanceOf
 from pydantic import Field as PydanticField
+from pydantic.json_schema import SkipJsonSchema
 
 from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap, raise_spec_error
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, default_extension_registry
@@ -50,13 +51,11 @@ class StrictJsonSchemaReader(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True)
 
     extension_registry: InstanceOf[ExtensionRegistry] = PydanticField(default_factory=default_extension_registry)
-    error_type: type[ConversionError] = PydanticField(default_factory=lambda: ConversionError)
+    error_type: SkipJsonSchema[type[ConversionError]] = ConversionError
     converter_name: str = "StrictJsonSchemaReader"
     max_recursion_depth: StrictPositiveRecursionDepth = DEFAULT_MAX_RECURSION_DEPTH
     error_by_code: ErrorCodeMap = PydanticField(default_factory=frozendict)
-    forbidden_recursive_formats: frozenset[str] = PydanticField(
-        default_factory=lambda: DEFAULT_FORBIDDEN_RECURSIVE_FORMATS
-    )
+    forbidden_recursive_formats: frozenset[str] = DEFAULT_FORBIDDEN_RECURSIVE_FORMATS
 
     def _raise_err(self, code: str, msg: str) -> NoReturn:
         """Raise the configured exception subclass for ``code`` or fall back to ``error_type``.

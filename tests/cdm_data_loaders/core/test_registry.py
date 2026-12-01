@@ -22,10 +22,13 @@ from cdm_data_loaders.core.registry import (
     TransformContext,
     TransformRegistry,
     XsvSchemaRegistry,
+    load_file_preprocessors,
+    load_module_attr,
     load_python_module,
     load_registry_dict,
     load_xsv_schema_registry,
     split_module_attr_spec,
+    validate_settings_registry,
 )
 from cdm_data_loaders.validation.jsonschema.metaschema import CUSTOM_META_SCHEMA_URI
 from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema, ValidatedSchema, ValidatedXsvSchema
@@ -696,3 +699,80 @@ def test_load_xsv_schema_registry_pass_and_fail(tmp_path: Path, monkeypatch: pyt
     bad_mod = register_temp_module(monkeypatch, "_test_xsv_bad_reg", ENTITY_SCHEMAS=["not", "a", "dict"])
     with pytest.raises(TypeError, match="must be a dictionary"):
         load_xsv_schema_registry(bad_mod)
+
+
+@pytest.mark.parametrize(
+    ("spec_suffix", "default_attr", "require_present", "expected_attr", "expected_val"),
+    [
+        pytest.param("", "DEFAULT_VAL", False, "DEFAULT_VAL", {"a": 1}, id="default-attr"),
+        pytest.param(":ALT_VAL", "DEFAULT_VAL", True, "ALT_VAL", {"b": 2}, id="explicit-attr"),
+        pytest.param("", "MISSING_ATTR", False, "MISSING_ATTR", None, id="missing-optional"),
+    ],
+)
+def test_load_module_attr_pass(
+    tmp_path: Path,
+    spec_suffix: str,
+    default_attr: str,
+    require_present: bool,
+    expected_attr: str,
+    expected_val: object,
+) -> None:
+    """load_module_attr resolves default or explicit attributes and allows absent attrs when optional."""
+    mod_file = tmp_path / "attr_mod.py"
+    mod_file.write_text("DEFAULT_VAL = {'a': 1}\nALT_VAL = {'b': 2}\n", encoding="utf-8")
+    target, resolved_attr, val = load_module_attr(
+        f"{mod_file}{spec_suffix}",
+        default_attr,
+        require_present=require_present,
+    )
+    assert target == str(mod_file)
+    assert resolved_attr == expected_attr
+    assert val == expected_val
+
+
+def test_load_module_attr_fail_require_present_missing(tmp_path: Path) -> None:
+    """load_module_attr raises ValueError when require_present is True and the attribute is missing."""
+    mod_file = tmp_path / "missing_attr_mod.py"
+    mod_file.write_text("OTHER = 1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="has no attribute 'REQUIRED_ATTR'"):
+        load_module_attr(str(mod_file), "REQUIRED_ATTR", require_present=True)
+
+
+@pytest.mark.parametrize(
+    ("reg_attr", "valid_tables", "should_raise"),
+    [
+        pytest.param("missing_attr", {"items"}, False, id="absent-registry"),
+        pytest.param("empty_reg", {"items"}, False, id="empty-registry"),
+        pytest.param("populated", {"items", "extra"}, False, id="valid-keys"),
+        pytest.param("populated", {"extra"}, True, id="unknown-key-raises"),
+    ],
+)
+def test_validate_settings_registry_cases(
+    reg_attr: str,
+    valid_tables: set[str],
+    should_raise: bool,
+) -> None:
+    """validate_settings_registry allows empty/absent registries and rejects unknown table keys."""
+
+    class _StubReg:
+        def __init__(self, registry: dict[str, object]) -> None:
+            self.registry = registry
+
+    class _StubSettings:
+        empty_reg = _StubReg({})
+        populated = _StubReg({"items": object()})
+
+    settings = _StubSettings()
+    if should_raise:
+        with pytest.raises(ValueError, match="Unknown table names in custom_module: items"):
+            validate_settings_registry(settings, reg_attr, valid_tables, "custom_module")
+    else:
+        validate_settings_registry(settings, reg_attr, valid_tables, "custom_module")
+
+
+def test_load_file_preprocessors_rejects_bad_value(tmp_path: Path) -> None:
+    """load_file_preprocessors raises TypeError when target attribute is a string or missing."""
+    mod_file = tmp_path / "bad_prep.py"
+    mod_file.write_text("FILE_PREPROCESSORS = 'not_a_seq'\n", encoding="utf-8")
+    with pytest.raises(TypeError, match="must be a dictionary or a sequence of callables"):
+        load_file_preprocessors(str(mod_file))

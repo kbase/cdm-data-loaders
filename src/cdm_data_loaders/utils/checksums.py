@@ -5,7 +5,7 @@ import hashlib
 import re
 from logging import Logger, getLogger
 from pathlib import Path, PurePosixPath
-from typing import IO, Any, Final, Protocol, runtime_checkable
+from typing import IO, Final, Protocol, runtime_checkable
 
 from awscrt.checksums import crc64nvme as _crc64nvme
 from pydantic import BaseModel, ConfigDict
@@ -108,11 +108,11 @@ class HashingReader:
     non-seekable by anything inspecting the wrapper.
     """
 
-    def __init__(self, raw: Any, algorithm: str) -> None:
+    def __init__(self, raw: IO[bytes], algorithm: str) -> None:
         """Initialise a hashing wrapper around a readable, file-like object.
 
         :param raw: the underlying file-like object to wrap; must implement `read`
-        :type raw: Any
+        :type raw: IO[bytes]
         :param algorithm: hashlib algorithm name to use for hashing, e.g. "md5"
         :type algorithm: str
         :raises ValueError: if `algorithm` is not a supported hashlib algorithm
@@ -133,13 +133,13 @@ class HashingReader:
             self._hash.update(chunk)
         return chunk
 
-    def __getattr__(self, item: str) -> Any:
+    def __getattr__(self, item: str) -> object:
         """Proxy any attribute not defined on this wrapper to the wrapped object.
 
         :param item: attribute name being accessed
         :type item: str
         :return: the attribute value from the wrapped object
-        :rtype: Any
+        :rtype: object
         :raises AttributeError: if `item` is one of this wrapper's own internal
             attributes (not yet set) or is missing from the wrapped object too
         """
@@ -210,7 +210,7 @@ def compute_file_checksum(file_path: str | Path, algorithm: str) -> str:
         return compute_stream_checksum(f, algorithm)
 
 
-def validate_checksum_fn(checksum_fn: str, include_extras: bool = True) -> str:  # noqa: FBT001, FBT002
+def validate_checksum_fn(checksum_fn: str, *, include_extras: bool = True) -> str:
     """Validate a checksum/hash algorithm name against hashlib + extra algorithms.
 
     :param checksum_fn: name of the algorithm to validate, e.g. "md5" or "sha256"
@@ -233,7 +233,7 @@ def validate_checksum_fn(checksum_fn: str, include_extras: bool = True) -> str: 
     return checksum_fn
 
 
-def new_hasher(algorithm: str, include_extras: bool = True) -> Hasher:  # noqa: FBT001, FBT002
+def new_hasher(algorithm: str, *, include_extras: bool = True) -> Hasher:
     """Construct a Hasher for any supported algorithm (hashlib or crc64nvme).
 
     :param algorithm: algorithm name
