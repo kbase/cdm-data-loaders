@@ -1,6 +1,7 @@
 """Unit tests for registry models and the load_registry_dict loader."""
 
 import json
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from types import MappingProxyType
@@ -570,12 +571,28 @@ def test_split_module_attr_spec(spec: str, expected: tuple[str, str | None]) -> 
     assert split_module_attr_spec(spec) == expected
 
 
-def test_load_python_module_from_file_path(tmp_path: Path) -> None:
-    """Load a Python module from a .py file path on disk."""
+def test_load_python_module_from_file_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Load a Python module from a .py file path or Path object and control sys.modules registration."""
     mod_file = tmp_path / "dynamic_schema_mod.py"
-    mod_file.write_text(f"SAMPLE_VALUE = {EXPECTED_SAMPLE_VALUE}\n", encoding="utf-8")
+    mod_file.write_text(
+        f"from dataclasses import dataclass\n\n@dataclass\nclass SampleRecord:\n    val: int = {EXPECTED_SAMPLE_VALUE}\n",
+        encoding="utf-8",
+    )
     loaded = load_python_module(str(mod_file))
-    assert loaded.SAMPLE_VALUE == EXPECTED_SAMPLE_VALUE
+    assert loaded.SampleRecord().val == EXPECTED_SAMPLE_VALUE
+    assert loaded.__name__ not in sys.modules
+
+    loaded_from_path = load_python_module(mod_file)
+    assert loaded_from_path.SampleRecord().val == EXPECTED_SAMPLE_VALUE
+    assert loaded_from_path.__name__ not in sys.modules
+
+    reg_name = f"_test_registered_mod_{uuid4().hex}"
+    monkeypatch.delitem(sys.modules, reg_name, raising=False)
+    registered = load_python_module(mod_file, module_name=reg_name, register_in_sys_modules=True)
+    assert sys.modules.get(reg_name) is registered
+
+    with pytest.raises(ValueError, match="Cannot load Python module from path"):
+        load_python_module(tmp_path / "missing_dir")
 
 
 def test_xsv_schema_registry_pass_coerces_dict_validated_schema_and_path(tmp_path: Path) -> None:

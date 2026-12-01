@@ -11,6 +11,7 @@ from cdm_data_loaders.core.fields import (
     PREPROCESSORS_MODULE,
     LoaderFileFormatEnum,
 )
+from cdm_data_loaders.pipelines.presets.gtdb import DEFAULT_GTDB_FILE_GLOB
 from cdm_data_loaders.pipelines.presets.uniprot_cdm import (
     UNIPROT_LOG_INTERVAL,
     UniProtSettings,
@@ -21,7 +22,7 @@ from cdm_data_loaders.pipelines.presets.uniprot_idmapping import (
 )
 from cdm_data_loaders.pipelines.presets.uniprot_xml import UNIPROT_XSD_FILE, UNIREF_XSD_FILE
 from cdm_data_loaders.schemas.uniprot.idmapping.schema import IDMAPPING_SCHEMA_FILE
-from tests.cdm_data_loaders.pipelines.presets._helpers import (
+from tests.helpers.fixtures_uniprot import (
     UNIREF_CDM_VARIANTS,
     UniRefCliRunner,
 )
@@ -195,5 +196,43 @@ def test_uniprot_idmapping_settings_reconciled(
             LOADER_FILE_FORMAT: LoaderFileFormatEnum.PARQUET,
             PREPROCESSORS_MODULE: "cdm_data_loaders.core.md5_preprocessor",
             "schema_file": IDMAPPING_SCHEMA_FILE,
+        }
+    )
+
+
+@pytest.fixture
+def test_gtdb_settings(test_cts_settings: frozendict[str, Any]) -> frozendict[str, Any]:
+    """Provide raw ``GtdbSettings`` field values extending ``test_cts_settings``.
+
+    :param test_cts_settings: Shared raw CTS settings dictionary.
+    :type test_cts_settings: frozendict[str, Any]
+    :return: Raw settings mapping covering every field on ``GtdbSettings``.
+    :rtype: frozendict[str, Any]
+    """
+    return frozendict(
+        {
+            **test_cts_settings,
+            FILE_GLOB: DEFAULT_GTDB_FILE_GLOB,
+            LOADER_FILE_FORMAT: "parquet",
+            PREPROCESSORS_MODULE: "cdm_data_loaders.core.md5_preprocessor",
+        }
+    )
+
+
+@pytest.fixture
+def test_gtdb_settings_reconciled(test_cts_settings_reconciled: frozendict[str, Any]) -> frozendict[str, Any]:
+    """Provide reconciled ``GtdbSettings`` field values extending ``test_cts_settings_reconciled``.
+
+    :param test_cts_settings_reconciled: Shared reconciled CTS settings dictionary.
+    :type test_cts_settings_reconciled: frozendict[str, Any]
+    :return: Expected validated field values on ``GtdbSettings``.
+    :rtype: frozendict[str, Any]
+    """
+    return frozendict(
+        {
+            **test_cts_settings_reconciled,
+            FILE_GLOB: DEFAULT_GTDB_FILE_GLOB,
+            LOADER_FILE_FORMAT: LoaderFileFormatEnum.PARQUET,
+            PREPROCESSORS_MODULE: "cdm_data_loaders.core.md5_preprocessor",
         }
     )

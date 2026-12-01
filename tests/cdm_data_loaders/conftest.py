@@ -1,13 +1,12 @@
 """Shared fixtures for ``tests/cdm_data_loaders``."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
 from frozendict import frozendict
-from pydantic import BaseModel
 from pydantic_settings import BaseSettings, CliApp
 
 from cdm_data_loaders.core import reporting
@@ -33,8 +32,6 @@ from tests.helpers.cli_assertions import (
     make_cli_arg,
     make_cts_settings,
 )
-from tests.helpers.fixtures_jsonlines import Widget, make_entity_models_factory
-from tests.helpers.fixtures_jsonschema import build_widget_schema, make_entity_schemas_factory
 from tests.helpers.paths_and_constants import LOCAL_FS
 
 
@@ -186,49 +183,3 @@ def slack_mock(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     mock = MagicMock()
     monkeypatch.setattr(reporting, "send_slack_message", mock)
     return mock
-
-
-@pytest.fixture
-def widget_model() -> type[BaseModel]:
-    """Return the sample ``Widget`` Pydantic entity model.
-
-    :return: ``Widget`` model class.
-    :rtype: type[BaseModel]
-    """
-    return Widget
-
-
-@pytest.fixture
-def entity_models_factory(
-    monkeypatch: pytest.MonkeyPatch,
-) -> Callable[[dict[str, type[BaseModel]]], str]:
-    """Return a factory registering synthetic ``ENTITY_MODELS`` modules in ``sys.modules``.
-
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Module-registration callable.
-    :rtype: Callable[[dict[str, type[BaseModel]]], str]
-    """
-    return make_entity_models_factory(monkeypatch)
-
-
-@pytest.fixture
-def widget_schema() -> dict[str, Any]:
-    """Return a fresh ``widget`` JSON Schema dictionary.
-
-    :return: JSON Schema mapping.
-    :rtype: dict[str, Any]
-    """
-    return build_widget_schema()
-
-
-@pytest.fixture
-def entity_schemas_factory(monkeypatch: pytest.MonkeyPatch) -> Callable[[object], str]:
-    """Return a factory registering synthetic ``ENTITY_SCHEMAS`` modules in ``sys.modules``.
-
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Module-registration callable.
-    :rtype: Callable[[object], str]
-    """
-    return make_entity_schemas_factory(monkeypatch)

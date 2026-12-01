@@ -6,22 +6,12 @@ from typing import Any
 
 import pytest
 from dlt.common.pipeline import LoadInfo
-from frozendict import frozendict
 
 from cdm_data_loaders.pipelines.xmltodict.pipeline import run_xmltodict_pipeline
 from cdm_data_loaders.pipelines.xmltodict.settings import XmlToDictSettings
 from tests.helpers.cli_assertions import make_cts_settings
 from tests.helpers.paths_and_constants import REFERENCE_XML_TAG
-
-DEFAULT_XMLTODICT_SETTINGS: frozendict[str, Any] = frozendict(
-    {
-        "buffer_size": 10,
-        "dlt_dev_mode": False,
-        "file_glob": "*.xml*",
-        "log_interval": 1000,
-        "use_output_dir_for_pipeline_metadata": False,
-    }
-)
+from tests.helpers.xml_samples import DEFAULT_XML_E2E_SETTINGS
 
 
 @pytest.fixture
@@ -44,7 +34,7 @@ def settings_factory(
             "dataset_name": "xml_test_dataset",
             "table_name": "book",
             "xml_tag": "book",
-            **DEFAULT_XMLTODICT_SETTINGS,
+            **DEFAULT_XML_E2E_SETTINGS,
             "use_destination": dlt_destination_config,
         }
         defaults.update(overrides)
@@ -71,7 +61,7 @@ def run_xmltodict_pipeline_fxt(
     :rtype: Callable[..., tuple[LoadInfo | None, Path]]
     """
     base_kwargs: dict[str, Any] = {
-        **DEFAULT_XMLTODICT_SETTINGS,
+        **DEFAULT_XML_E2E_SETTINGS,
         "settings_cls": XmlToDictSettings,
         "table_name": "entry",
         "use_destination": dlt_destination_config,

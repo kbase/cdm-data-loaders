@@ -45,8 +45,10 @@ from cdm_data_loaders.converters.facades.pyarrow_to_linkml import (
 from specs._loader.converter_spec import Case, ErrorCase, Run, load_cases, load_error_cases
 from tests.helpers.paths_and_constants import BASE_DIR
 from tests.helpers.pyarrow_spec import (
+    CONTAINER_DTYPES,
+    CustomStringExtensionType,
+    ipc_roundtrip_table,
     load_fixture_attr,
-    load_input_schema,
     load_input_table,
     load_json_records,
 )
@@ -68,56 +70,21 @@ ERROR_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 )
 
 
-class _CustomAccessionExtensionType(pa.ExtensionType):
-    """Minimal user-defined PyArrow extension type for LinkML rejection tests."""
-
-    def __init__(self) -> None:
-        """Initialize the extension type backed by UTF-8 strings."""
-        super().__init__(pa.string(), "cdm.test.custom_accession")
-
-    def __arrow_ext_serialize__(self) -> bytes:
-        """Serialize extension metadata bytes.
-
-        :return: Empty serialized metadata payload.
-        :rtype: bytes
-        """
-        return b""
-
-    @classmethod
-    def __arrow_ext_deserialize__(cls, storage_type: pa.DataType, serialized: bytes) -> "_CustomAccessionExtensionType":
-        """Deserialize extension metadata bytes into an instance.
-
-        :param storage_type: Underlying Arrow storage type.
-        :type storage_type: pa.DataType
-        :param serialized: Serialized metadata payload.
-        :type serialized: bytes
-        :return: Reconstructed extension type instance.
-        :rtype: _CustomAccessionExtensionType
-        """
-        _ = (storage_type, serialized)
-        return cls()
-
-
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_fixtures_pass_table_and_ipc_roundtrip(case: Case, run: Run) -> None:
     """Verify each fixture table validates against its input schema and round-trips losslessly through Arrow IPC."""
-    pa_schema = load_input_schema(case.schema, run.schema_attr)
+    pa_schema = load_fixture_attr(case.schema, run.schema_attr, pa.Schema)
     table = load_input_table(run.data, run.table_attr)
     table.validate(full=True)
     assert table.num_rows == run.expected_count
     assert table.schema.equals(pa_schema, check_metadata=True)
-
-    sink = pa.BufferOutputStream()
-    with pa.ipc.new_stream(sink, table.schema) as writer:
-        writer.write_table(table)
-    roundtripped = pa.ipc.open_stream(sink.getvalue()).read_all()
-    assert roundtripped.equals(table, check_metadata=True)
+    assert ipc_roundtrip_table(table).equals(table, check_metadata=True)
 
 
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_generate_linkml_schema_pass_cases(case: Case, run: Run) -> None:
     """Verify generate_linkml_schema and PyArrowToLinkML emit valid LinkML models matching expected_schema.yaml."""
-    pa_schema = load_input_schema(case.schema, run.schema_attr)
+    pa_schema = load_fixture_attr(case.schema, run.schema_attr, pa.Schema)
     expected_yaml = case.expected_schema.read_text(encoding="utf-8")
 
     lml_schema = generate_linkml_schema(pa_schema, **run.params)
@@ -134,7 +101,7 @@ def test_generate_linkml_schema_pass_cases(case: Case, run: Run) -> None:
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_serialize_table_and_record_for_linkml_pass_cases(case: Case, run: Run) -> None:
     """Verify serialized Arrow table rows match expected.json and validate against compiled LinkML Pydantic models."""
-    pa_schema = load_input_schema(case.schema, run.schema_attr)
+    pa_schema = load_fixture_attr(case.schema, run.schema_attr, pa.Schema)
     table = load_input_table(run.data, run.table_attr)
     expected_rows = load_json_records(run.expected_json)
 
@@ -249,18 +216,7 @@ def test_convert_field_pass_required_with_description() -> None:
     )
 
 
-@pytest.mark.parametrize(
-    "container_dtype",
-    [
-        pytest.param(pa.struct([pa.field("x", pa.int32())]), id="struct"),
-        pytest.param(pa.list_(pa.int32()), id="list"),
-        pytest.param(pa.large_list(pa.int32()), id="large-list"),
-        pytest.param(pa.list_view(pa.int32()), id="list-view"),
-        pytest.param(pa.large_list_view(pa.int32()), id="large-list-view"),
-        pytest.param(pa.list_(pa.int32(), 2), id="fixed-size-list"),
-        pytest.param(pa.map_(pa.string(), pa.int32()), id="map"),
-    ],
-)
+@pytest.mark.parametrize("container_dtype", CONTAINER_DTYPES)
 def test_resolve_scalar_type_fail_container_types(container_dtype: pa.DataType) -> None:
     """Verify resolve_scalar_type rejects container PyArrow DataTypes with InvalidPyArrowSchemaError."""
     with pytest.raises(InvalidPyArrowSchemaError, match="container type"):
@@ -285,10 +241,10 @@ def test_resolve_scalar_type_fail_container_types(container_dtype: pa.DataType) 
         pytest.param(
             functools.partial(
                 generate_linkml_schema,
-                pa.schema([pa.field("accession", _CustomAccessionExtensionType(), nullable=False)]),
+                pa.schema([pa.field("accession", CustomStringExtensionType(), nullable=False)]),
             ),
             UnsupportedArrowTypeError,
-            "_CustomAccessionExtensionType",
+            "CustomStringExtensionType",
             id="custom-arrow-extension-type",
         ),
     ],

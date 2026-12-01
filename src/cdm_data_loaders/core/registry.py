@@ -1,5 +1,6 @@
 """Validated registries and module loaders for entity models, JSON Schemas, PyArrow schemas, transforms, and pre-processors."""
 
+import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from importlib import import_module
@@ -289,25 +290,50 @@ def split_module_attr_spec(spec: str) -> tuple[str, str | None]:
     return head, tail
 
 
-def load_python_module(target: str) -> ModuleType:
+def load_python_module(
+    target: str | Path,
+    *,
+    module_name: str | None = None,
+    register_in_sys_modules: bool = False,
+) -> ModuleType:
     """Import ``target`` from a ``.py`` file path or as a dotted Python module path.
 
     :param target: Python file path or dotted module import path
-    :type target: str
+    :type target: str | Path
+    :param module_name: explicit synthetic module name when loading from a file path
+    :type module_name: str | None
+    :param register_in_sys_modules: retain loaded file module in ``sys.modules`` after execution
+    :type register_in_sys_modules: bool
     :return: loaded Python module object
     :rtype: ModuleType
     :raises ValueError: if a file path cannot be loaded as a Python module
     """
-    candidate_path = Path(target)
+    is_path_obj = isinstance(target, Path)
+    candidate_path = target if is_path_obj else Path(target)
     if candidate_path.suffix == ".py" or candidate_path.is_file():
         resolved = candidate_path.resolve()
-        spec = spec_from_file_location(f"_dynamic_module_{resolved.stem}", resolved)
+        eff_name = module_name or f"_dynamic_module_{resolved.stem}_{abs(hash(resolved)):x}"
+        spec = spec_from_file_location(eff_name, resolved)
         if spec is None or spec.loader is None:
             msg = f"Cannot load Python module from path: {resolved}"
             raise ValueError(msg)
         module = module_from_spec(spec)
-        spec.loader.exec_module(module)
+        prev_mod = sys.modules.get(eff_name)
+        sys.modules[eff_name] = module
+        completed = False
+        try:
+            spec.loader.exec_module(module)
+            completed = True
+        finally:
+            if not completed or not register_in_sys_modules:
+                if prev_mod is None:
+                    sys.modules.pop(eff_name, None)
+                else:
+                    sys.modules[eff_name] = prev_mod
         return module
+    if is_path_obj:
+        msg = f"Cannot load Python module from path: {target}"
+        raise ValueError(msg)
     return import_module(target)
 
 

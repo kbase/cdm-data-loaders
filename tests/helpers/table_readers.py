@@ -24,7 +24,6 @@ import yaml
 from dlt.common.libs.pyiceberg import get_iceberg_tables
 from dlt.common.normalizers.naming.snake_case import NamingConvention as SnakeCaseNamingConvention
 from dlt.common.pipeline import LoadInfo
-from dlt.common.storages.fsspec_filesystem import FileItemDict
 from dlt.extract import DltResource
 from fsspec import AbstractFileSystem
 from pandas import DataFrame
@@ -32,12 +31,12 @@ from pyiceberg.exceptions import NoSuchTableError
 from pyiceberg.schema import Schema as IcebergSchema
 
 from cdm_data_loaders.core.fields import ICEBERG, PARQUET, PIPELINE_DIR_NAME, LoaderFileFormatEnum
-from cdm_data_loaders.core.file_items import as_file_item, open_binary
+from cdm_data_loaders.core.file_items import open_binary
 from cdm_data_loaders.core.reporting import LOAD_INFO_TABLE_NAME
 from cdm_data_loaders.core.settings import CtsSettings, FileFormatIngestSettings
+from cdm_data_loaders.utils.json_utils import json_default_scalar
 from specs._loader.pipeline_spec import PipelineRun, load_expected_json_tables, load_expected_tables
 from tests.helpers.cli_assertions import set_nested, strip_none_values
-from tests.helpers.pyarrow_spec import json_default
 
 LOGGER: Final[Logger] = getLogger(__name__)
 
@@ -447,17 +446,6 @@ def check_book_list_results(
     return book_df
 
 
-def make_file_item(file_path: Path) -> FileItemDict:
-    """Build a dlt ``FileItemDict`` for a local file.
-
-    :param file_path: Local file path.
-    :type file_path: Path
-    :return: Constructed ``FileItemDict``.
-    :rtype: FileItemDict
-    """
-    return as_file_item(file_path)
-
-
 def fetch_all_duckdb(pipeline: dlt.Pipeline, query: str) -> list[tuple[Any, ...]]:
     """Run ``query`` against ``pipeline``'s DuckDB destination and return all rows.
 
@@ -660,17 +648,6 @@ def run_and_read(
     return load_info, output_dir
 
 
-def denormalize_identifier(name: str) -> str:
-    """Restore an ``xmltodict`` key from a dlt-normalized fragment.
-
-    :param name: Normalized column or table name fragment.
-    :type name: str
-    :return: Restored XML key fragment.
-    :rtype: str
-    """
-    return DLT_TO_XML_NAMES.get(name, name)
-
-
 def denormalize_path(path: str) -> list[str]:
     """Split a dlt ``__``-delimited name into unmangled XML key fragments.
 
@@ -679,7 +656,7 @@ def denormalize_path(path: str) -> list[str]:
     :return: List of restored XML key fragments.
     :rtype: list[str]
     """
-    return [denormalize_identifier(fragment) for fragment in path.split("__")]
+    return [DLT_TO_XML_NAMES.get(fragment, fragment) for fragment in path.split("__")]
 
 
 def rows_as_multiset(tables: dict[str, list[dict[str, Any]]], table_name: str) -> list[str]:
@@ -1130,7 +1107,7 @@ def canonicalize_table_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             for k, v in strip_metadata_columns(row).items()
         }
         stripped = _strip_none_and_empty_lists(parsed_row)
-        normalized = json.loads(json.dumps(stripped, default=json_default))
+        normalized = json.loads(json.dumps(stripped, default=partial(json_default_scalar, bytes_encoding="utf-8")))
         cleaned.append(normalized)
     return sorted(cleaned, key=partial(json.dumps, sort_keys=True))
 
@@ -1176,15 +1153,16 @@ def assert_smoke_run_output(
     if run.expected_report.status == "completed":
         assert not load_info.has_failed_jobs
 
-    report_path = settings.report_path
-    assert report_path.is_file(), f"Missing pipeline report at {report_path}"
-    report_data = yaml.safe_load(report_path.read_text(encoding="utf-8"))
-    assert isinstance(report_data, dict)
-    assert report_data["pipeline"] == load_info.pipeline.pipeline_name
-    assert report_data["dataset"] == load_info.dataset_name
-    assert report_data["status"] == run.expected_report.status
-    assert report_data["pipeline_load_info_errs"] == run.expected_report.pipeline_load_info_errs
-    assert report_data["load_ids"] == list(load_info.loads_ids)
+    report_data = check_pipeline_report(
+        settings.report_path,
+        {
+            "pipeline": load_info.pipeline.pipeline_name,
+            "dataset": load_info.dataset_name,
+            "status": run.expected_report.status,
+            "pipeline_load_info_errs": run.expected_report.pipeline_load_info_errs,
+            "load_ids": list(load_info.loads_ids),
+        },
+    )
     assert report_data["started"] <= report_data["finished"]
 
     if run.expected_report.ingested_files:

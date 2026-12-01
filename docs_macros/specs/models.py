@@ -145,7 +145,23 @@ class ConverterRunContext(FrozenDocModel):
     linked_files: tuple[ConverterLinkedFileContext, ...]
 
 
-class ConverterCaseContext(FrozenDocModel):
+class _CaseRunsModel[R](FrozenDocModel):
+    """Shared base providing comma-separated ``run_ids_csv`` for case view models."""
+
+    runs: tuple[R, ...]
+
+    @computed_field
+    @property
+    def run_ids_csv(self) -> str:
+        """Comma-separated run IDs for the case.
+
+        :return: Comma-separated run identifier string.
+        :rtype: str
+        """
+        return ", ".join(str(getattr(r, "id", "")) for r in self.runs)
+
+
+class ConverterCaseContext(_CaseRunsModel[ConverterRunContext]):
     """View model for a converter or schema-backed pipeline case in ``partials/converter_case.md.j2``."""
 
     suite: str
@@ -162,23 +178,12 @@ class ConverterCaseContext(FrozenDocModel):
     schema_rel_path: str
     schema_url: str
     schema_block: CodeBlockContext
-    runs: tuple[ConverterRunContext, ...]
     run_output_heading: str
     expected_schema_heading: str
     expected_schema_name: str
     expected_schema_url: str
     expected_schema_block: CodeBlockContext
     manifest_url: str
-
-    @computed_field
-    @property
-    def run_ids_csv(self) -> str:
-        """Comma-separated run IDs for the case.
-
-        :return: Comma-separated run identifier string.
-        :rtype: str
-        """
-        return ", ".join(r.id for r in self.runs)
 
 
 class ErrorFixtureRefContext(FrozenDocModel):
@@ -282,7 +287,7 @@ class PipelineRunContext(FrozenDocModel):
     expected_json_block: CodeBlockContext | None
 
 
-class PipelineCaseContext(FrozenDocModel):
+class PipelineCaseContext(_CaseRunsModel[PipelineRunContext]):
     """View model for a smoke or preset pipeline case in ``partials/pipeline_case.md.j2``."""
 
     suite: str
@@ -294,19 +299,8 @@ class PipelineCaseContext(FrozenDocModel):
     directory_rel: str
     rules: tuple[RuleRefContext, ...]
     notes: NonNullStr
-    runs: tuple[PipelineRunContext, ...]
     run_count_entries: tuple[tuple[str, str], ...]
     manifest_url: str
-
-    @computed_field
-    @property
-    def run_ids_csv(self) -> str:
-        """Comma-separated run IDs for the case.
-
-        :return: Comma-separated run identifier string.
-        :rtype: str
-        """
-        return ", ".join(r.id for r in self.runs)
 
 
 class SharedFileContext(FrozenDocModel):
@@ -358,31 +352,20 @@ class ConverterSpecPageContext(FrozenDocModel):
         :return: ``TableRenderContext`` for the converter fixture index.
         :rtype: TableRenderContext
         """
-        if self.target_label:
-            headers = ("Case", f"`{self.target_label}`", "Schema", "Runs")
-            rows = tuple(
-                SimpleTableRow(
-                    cells=(
-                        f"[`{c.suite}/{c.name}`]({c.manifest_url})",
-                        f"`{c.xml_tag}`",
-                        f"[`{c.schema_name}`]({c.schema_url})",
-                        c.run_ids_csv,
-                    )
+        headers = (
+            ("Case", f"`{self.target_label}`", "Schema", "Runs") if self.target_label else ("Case", "Schema", "Runs")
+        )
+        rows = tuple(
+            SimpleTableRow(
+                cells=(
+                    f"[`{c.suite}/{c.name}`]({c.manifest_url})",
+                    *((f"`{c.xml_tag}`",) if self.target_label else ()),
+                    f"[`{c.schema_name}`]({c.schema_url})",
+                    c.run_ids_csv,
                 )
-                for c in self.cases
             )
-        else:
-            headers = ("Case", "Schema", "Runs")
-            rows = tuple(
-                SimpleTableRow(
-                    cells=(
-                        f"[`{c.suite}/{c.name}`]({c.manifest_url})",
-                        f"[`{c.schema_name}`]({c.schema_url})",
-                        c.run_ids_csv,
-                    )
-                )
-                for c in self.cases
-            )
+            for c in self.cases
+        )
         return TableRenderContext(table_id="fixture_index", headers=headers, rows=rows)
 
 

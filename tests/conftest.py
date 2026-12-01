@@ -13,7 +13,6 @@ from copy import deepcopy
 from functools import cache
 from importlib.util import find_spec
 from pathlib import Path
-from types import ModuleType
 from typing import Any, Final
 from unittest.mock import patch
 
@@ -37,17 +36,13 @@ from tests.helpers.paths_and_constants import (
     BUCKETS,
     CASSETTES_DIR,
     LOCAL_FS,
-    NATIVE_SPECLESS_PREFIXES,
-    SPECS_ROOT,
     TEST_DATA_DIR,
-    TRANSIENT_MODULE_NAMES,
-    TRANSIENT_MODULE_PREFIXES,
     generate_dlt_config,
     is_marker_explicitly_selected,
     preserve_logging_state,
     preserve_xsv_metaschema_state,
 )
-from tests.helpers.state_audit import StateAuditPlugin
+from tests.helpers.state_audit import StateAuditPlugin, is_normal_imported_module
 from tests.helpers.xml_samples import LIBRARY_XSD
 
 settings.register_profile(
@@ -64,7 +59,10 @@ settings.register_profile(
 )
 settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "default"))
 
-pytest_plugins = ["tests.helpers.fs_backends"]
+pytest_plugins = [
+    "tests.helpers.fs_backends",
+    "tests.helpers.shared_fixtures",
+]
 
 SAVE_DIR: Final[str] = "spark.sql.warehouse.dir"
 
@@ -234,28 +232,6 @@ def pytest_runtest_setup(item: pytest.Item) -> None:
     pytest.skip("Test is marked requires_spark, but Spark is not available in this environment.")
 
 
-def _is_transient_test_module(name: str, mod: ModuleType | None) -> bool:
-    """Determine whether a ``sys.modules`` entry is a transient test or spec fixture module.
-
-    :param name: Module key in ``sys.modules``.
-    :type name: str
-    :param mod: Module object bound in ``sys.modules``, or ``None``.
-    :type mod: ModuleType | None
-    :return: ``True`` if the entry is a synthetic or file-loaded spec fixture module.
-    :rtype: bool
-    """
-    if mod is None:
-        return False
-    if name in TRANSIENT_MODULE_NAMES or name.startswith(TRANSIENT_MODULE_PREFIXES):
-        return True
-    if getattr(mod, "__spec__", None) is None and getattr(mod, "__file__", None) is None:
-        return not name.startswith(NATIVE_SPECLESS_PREFIXES)
-    if name == "specs" or name.startswith("specs."):
-        return False
-    mod_file = getattr(mod, "__file__", None)
-    return mod_file is not None and Path(mod_file).resolve().is_relative_to(SPECS_ROOT)
-
-
 @contextmanager
 def _preserve_transient_sys_modules() -> Generator[None]:
     """Restore or remove any transient test/spec modules added or replaced during a block.
@@ -270,10 +246,11 @@ def _preserve_transient_sys_modules() -> Generator[None]:
         for name in list(sys.modules):
             current_mod = sys.modules.get(name)
             if name not in saved_modules:
-                if _is_transient_test_module(name, current_mod):
+                if not is_normal_imported_module(name, current_mod):
                     sys.modules.pop(name, None)
             elif current_mod is not saved_modules[name] and (
-                _is_transient_test_module(name, current_mod) or _is_transient_test_module(name, saved_modules[name])
+                not is_normal_imported_module(name, current_mod)
+                or not is_normal_imported_module(name, saved_modules[name])
             ):
                 sys.modules[name] = saved_modules[name]
 
