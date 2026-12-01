@@ -65,11 +65,6 @@ ENUM_TYPE_MAP: Final[frozendict[str, DataType]] = frozendict(
 )
 
 
-def merge_format_map(value: object) -> object:
-    """Validate format overrides and merge them into the built-in mapping."""
-    return merge_format_map_with_defaults(value, DEFAULT_FORMAT_MAP, DataType, "PySpark")
-
-
 class PySparkEmitter(_TabularEmitterBase[DataType]):
     """Convert typed schema nodes into pure Python Spark schema objects."""
 
@@ -91,7 +86,7 @@ class PySparkEmitter(_TabularEmitterBase[DataType]):
     @classmethod
     def _merge_with_builtin_format_map(cls, value: object) -> object:
         """Merge nonempty format overrides into the built-in mapping."""
-        return merge_format_map(value) if value else value
+        return merge_format_map_with_defaults(value, DEFAULT_FORMAT_MAP, DataType, "PySpark") if value else value
 
     def emit(self, document: SchemaDocument) -> StructType:
         """Emit a table schema, requiring the result to be a struct."""
@@ -138,7 +133,7 @@ class PySparkEmitter(_TabularEmitterBase[DataType]):
         return SCALAR_TYPE_MAP
 
     def _infer_enum_type(self, values: list[object]) -> DataType:
-        return infer_type_from_enum(values)
+        return infer_enum_type(values, ENUM_TYPE_MAP)
 
     def _struct_type(self, properties: tuple[SchemaField, ...], ctx: ConversionContext, depth: int) -> StructType:
         return StructType(
@@ -194,8 +189,3 @@ class PySparkEmitter(_TabularEmitterBase[DataType]):
         if node.type == "number" and (logical == "float" or hints.bit_width == INT32_WIDTH):
             return FloatType()
         return {"date": DateType(), "binary": BinaryType(), "fixed": BinaryType()}.get(logical)
-
-
-def infer_type_from_enum(values: list[object]) -> DataType:
-    """Map homogeneous JSON enum values to Spark scalar types."""
-    return infer_enum_type(values, ENUM_TYPE_MAP)

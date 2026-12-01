@@ -2,6 +2,7 @@
 
 import re
 from enum import StrEnum
+from functools import partial
 from typing import Annotated, Final
 
 from frozendict import frozendict
@@ -147,17 +148,6 @@ def _replace_cts_glob_wildcard(match: re.Match[str]) -> str:
     return CTS_GLOB_WILDCARDS[match.group(0)]
 
 
-def expand_cts_glob_wildcards(value: str) -> str:
-    """Replace CTS wildcard tokens in ``value`` with glob metacharacters.
-
-    :param value: raw or CTS-tokenized glob pattern
-    :type value: str
-    :return: glob pattern with CTS wildcard tokens expanded
-    :rtype: str
-    """
-    return CTS_GLOB_WILDCARD_PATTERN.sub(_replace_cts_glob_wildcard, value)
-
-
 def file_glob_description(summary: str) -> str:
     """Build a CLI field description for ``file_glob`` including CTS wildcard tokens.
 
@@ -172,7 +162,7 @@ def file_glob_description(summary: str) -> str:
 
 FileGlob = Annotated[
     NonEmptyStr,
-    AfterValidator(expand_cts_glob_wildcards),
+    AfterValidator(partial(CTS_GLOB_WILDCARD_PATTERN.sub, _replace_cts_glob_wildcard)),
     Field(
         default=DEFAULTS[FILE_GLOB],
         description=file_glob_description("File glob for input files"),

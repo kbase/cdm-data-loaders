@@ -6,7 +6,6 @@ from typing import NoReturn
 import xmlschema
 from frozendict import frozendict
 from xmlschema.validators import (
-    XsdAnyAttribute,
     XsdAnyElement,
     XsdElement,
     XsdGroup,
@@ -109,28 +108,6 @@ def group_max_occurs_by_name(group: XsdGroup, local_name: str) -> int | None:
     return group.max_occurs * inner_max
 
 
-def is_any_element(item: object) -> bool:
-    """Return ``True`` if ``item`` is an ``xs:any`` wildcard particle.
-
-    :param item: XSD model-group item
-    :type item: object
-    :return: ``True`` when ``item`` is an ``XsdAnyElement``
-    :rtype: bool
-    """
-    return isinstance(item, XsdAnyElement)
-
-
-def is_any_attribute(attr: object) -> bool:
-    """Return ``True`` if ``attr`` is an ``xs:anyAttribute`` wildcard declaration.
-
-    :param attr: XSD attribute entry
-    :type attr: object
-    :return: ``True`` when ``attr`` is an ``XsdAnyAttribute``
-    :rtype: bool
-    """
-    return isinstance(attr, XsdAnyAttribute)
-
-
 def validate_group_particles(
     schema: xmlschema.XMLSchema,
     group: XsdGroup,
@@ -151,7 +128,7 @@ def validate_group_particles(
     """
     target_group = group.ref if group.ref is not None else group
     for item in target_group.content:
-        if is_any_element(item):
+        if isinstance(item, XsdAnyElement):
             msg = "Unsupported XSD feature: xs:any wildcard element is not supported"
             raise_xsd_code("E4", msg, error_type=error_type, error_by_code=error_by_code)
         if isinstance(item, XsdGroup):

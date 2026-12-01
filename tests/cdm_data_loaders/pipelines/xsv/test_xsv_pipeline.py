@@ -22,6 +22,7 @@ import cdm_data_loaders.pipelines.xsv.pipeline as xsv_pipeline_module
 from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
+from cdm_data_loaders.core.file_items import as_file_item
 from cdm_data_loaders.pipelines.xsv.pipeline import (
     XsvWorkPaths,
     _process_xsv_file,
@@ -36,7 +37,6 @@ from tests.helpers.fixtures_xsv import VALID_SCHEMA_URI
 from tests.helpers.fs_backends import FsBackend
 from tests.helpers.table_readers import (
     fetch_all_duckdb,
-    make_file_item,
     run_with_duckdb_pipeline,
 )
 
@@ -59,7 +59,7 @@ def test_process_xsv_file_pass_routes_valid_rows_to_table(
     settings = settings_factory(SIMPLE_SCHEMA, {"data.csv": "number,name\n1,alice\n2,bob\n"})
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
 
     assert len(results) == 1
     assert results[0].meta.table_name == "my_table"
@@ -80,7 +80,7 @@ def test_process_xsv_file_pass_replaces_configured_null_placeholder(
     settings = settings_factory(schema, {"data.csv": "number,name\n1,NA\n2,bob\n"})
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
 
     assert isinstance(results[0].data, pa.Table)
     assert results[0].data.to_pylist() == [{"number": 1, "name": None}, {"number": 2, "name": "bob"}]
@@ -94,7 +94,7 @@ def test_process_xsv_file_pass_routes_total_failure_to_rejected_table(
     settings = settings_factory(SIMPLE_SCHEMA, {"bad.csv": "number,name\n1\n2,bob,extra\n"})
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "bad.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "bad.csv"), settings, work_paths))
 
     table_names = [result.meta.table_name for result in results]
     assert table_names == [REJECTED_TABLE_NAME]
@@ -410,7 +410,7 @@ def test_process_xsv_file_pass_filters_and_splits_rows_with_transforms_module(
     )
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
 
     assert [(result.meta.table_name, result.data) for result in results] == [
         ("my_table", [{"number": 2, "name": "BOB"}]),
@@ -464,7 +464,7 @@ def test_process_xsv_file_pass_jsonl_format_yields_lists_of_dicts(
     )
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "mixed.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "mixed.csv"), settings, work_paths))
     by_table = {result.meta.table_name: result.data for result in results}
 
     assert set(by_table) == {"my_table", REJECTED_TABLE_NAME}
@@ -543,7 +543,7 @@ def test_process_xsv_file_pass_gzipped_csv(
 
     valid_gz = Path(settings.input_dir) / "good.csv.gz"
     valid_gz.write_bytes(gzip.compress(b"number,name\n1,alice\n2,bob\n"))
-    results = list(_process_xsv_file(make_file_item(valid_gz), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(valid_gz), settings, work_paths))
     assert len(results) == 1
     assert results[0].meta.table_name == "my_table"
     assert results[0].data.to_pylist() == [
@@ -562,7 +562,7 @@ def test_process_xsv_file_fail_corrupt_gzipped_csv_routes_to_rejected(
 
     bad_gz = Path(settings.input_dir) / "corrupt.csv.gz"
     bad_gz.write_bytes(b"not-a-valid-gzip-stream")
-    results = list(_process_xsv_file(make_file_item(bad_gz), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(bad_gz), settings, work_paths))
     assert [r.meta.table_name for r in results] == [REJECTED_TABLE_NAME]
     (rejected,) = results[0].data.to_pylist()
     assert rejected["table_name"] == "my_table"
@@ -595,7 +595,7 @@ def test_process_xsv_file_pass_pyarrow_table_transform_routes_table_and_dict_out
     )
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
     by_table = {r.meta.table_name: r.data for r in results}
 
     assert set(by_table) == {"my_table", "my_table_summary"}
@@ -628,7 +628,7 @@ def test_process_xsv_file_pass_empty_csv_produces_no_rows(
     settings = settings_factory(schema, {"empty.csv": content})
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "empty.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "empty.csv"), settings, work_paths))
     assert results == []
 
 
@@ -686,7 +686,7 @@ def test_process_xsv_file_pass_empty_or_mismatched_header_routes_to_rejected(
     settings = settings_factory(schema, {file_name: content}, loader_file_format=loader_file_format)
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / file_name), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / file_name), settings, work_paths))
 
     assert [result.meta.table_name for result in results] == [REJECTED_TABLE_NAME]
     if loader_file_format == "parquet":
@@ -744,8 +744,8 @@ def test_xsv_work_paths_create_shares_schema_files_header_and_qsv_env_across_fil
 
     monkeypatch.setattr(xsv_pipeline_module, "clean_validate_file", _recording_clean_validate)
 
-    results_a = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "a.csv"), settings, work_paths))
-    results_b = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "b.csv"), settings, work_paths))
+    results_a = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "a.csv"), settings, work_paths))
+    results_b = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "b.csv"), settings, work_paths))
 
     expected_file_count = 2
     assert len(seen_args) == expected_file_count
@@ -963,7 +963,7 @@ def test_process_xsv_file_pass_custom_quote_and_escape_with_embedded_delimiter_a
     settings = settings_factory(schema, {"data.csv": content})
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
     by_table = {result.meta.table_name: result.data for result in results}
 
     assert set(by_table) == {"my_table", REJECTED_TABLE_NAME}
@@ -1001,7 +1001,7 @@ def test_process_xsv_file_pass_pipe_psv_with_comments_quoted_comment_cell_and_sp
     settings = settings_factory(schema, {"data.psv": content}, file_glob="*.psv")
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.psv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.psv"), settings, work_paths))
 
     assert len(results) == 1
     assert results[0].meta.table_name == "my_table"

@@ -27,7 +27,6 @@ from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
 )
 from cdm_data_loaders.converters.facades.xsd_to_pyarrow import generate_pyarrow_schema
 from cdm_data_loaders.utils.xml_utils import local_name
-from cdm_data_loaders.validation.xsd.traversal import load_schema
 from specs._loader.converter_spec import Case, ErrorCase, Run, load_cases, load_error_cases
 from tests.helpers.paths_and_constants import BASE_DIR
 from tests.helpers.pyarrow_spec import (
@@ -96,7 +95,7 @@ def _xml_tag(run: Run) -> str:
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_fixtures_pass_xml_and_expected_table_validate(case: Case, run: Run) -> None:
     """Input XML validates against the XSD and the expected table matches the expected JSON and schema."""
-    load_schema(case.schema).validate(str(run.data))
+    xmlschema.XMLSchema(case.schema).validate(str(run.data))
     assert_expected_table_valid(
         _extract_matching_elements(run.data, _xml_tag(run)),
         run.expected_json,
@@ -129,7 +128,7 @@ def test_maximal_examples_pass_repeated_elements_have_distinct_content(xml_path:
 def test_generate_pyarrow_schema_pass_cases(case: Case, run: Run) -> None:
     """generate_pyarrow_schema produces the exact expected PyArrow schema."""
     pa_schema = generate_pyarrow_schema(
-        load_schema(case.schema), _xml_tag(run), max_recursion_depth=_max_recursion_depth(run)
+        xmlschema.XMLSchema(case.schema), _xml_tag(run), max_recursion_depth=_max_recursion_depth(run)
     )
     assert_schema_matches_expected(pa_schema, case.expected_schema, run.schema_attr)
 
@@ -199,7 +198,7 @@ def test_generate_pyarrow_schema_pass_mutual_and_self_referential_xsds(
 ) -> None:
     """self_referential.xsd and mutual_recursion.xsd terminate at max_recursion_depth."""
     actual = generate_pyarrow_schema(
-        load_schema(XSD_DATA_DIR / "spec" / xsd_filename), xml_tag, max_recursion_depth=depth
+        xmlschema.XMLSchema(XSD_DATA_DIR / "spec" / xsd_filename), xml_tag, max_recursion_depth=depth
     )
     assert actual.equals(expected, check_metadata=True)
 
@@ -208,7 +207,7 @@ def test_generate_pyarrow_schema_pass_mutual_and_self_referential_xsds(
 def test_generate_pyarrow_schema_fail_error_manifest(err: ErrorCase) -> None:
     """Each error fixture raises the XsdToPyArrowError subclass for its code."""
     assert err.xml_tag is not None
-    schema = load_schema(err.file)
+    schema = xmlschema.XMLSchema(err.file)
     with pytest.raises(ERRORS_BY_CODE[err.code], match=err.match):
         generate_pyarrow_schema(schema, err.xml_tag)
 
@@ -232,7 +231,7 @@ def test_render_schema_module_fail_error_manifest(err: ErrorCase) -> None:
 def test_make_xml_element_converter_fail_error_manifest(err: ErrorCase) -> None:
     """Each error fixture raises the XsdToPyArrowError subclass for its code when building an XML converter."""
     assert err.xml_tag is not None
-    schema = load_schema(err.file)
+    schema = xmlschema.XMLSchema(err.file)
     with pytest.raises(ERRORS_BY_CODE[err.code], match=err.match):
         make_xml_element_converter(schema, err.xml_tag)
 

@@ -2,8 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 from dataclasses import field, replace
-from pathlib import Path
-from typing import Annotated, Any, Literal, NoReturn
+from typing import Annotated, Any, Literal
 
 import xmlschema
 from frozendict import frozendict
@@ -11,17 +10,18 @@ from pydantic import AfterValidator, ConfigDict, GetPydanticSchema, InstanceOf, 
 from pydantic.dataclasses import dataclass
 from pydantic_core import core_schema
 from xmlschema.validators import (
+    XsdAnyAttribute,
     XsdAttribute,
     XsdComplexType,
     XsdElement,
     XsdType,
 )
 
-from cdm_data_loaders.utils.recursion import StrictPositiveRecursionDepth, validate_max_recursion_depth
+from cdm_data_loaders.utils.mappings import freeze_dict
+from cdm_data_loaders.utils.recursion import StrictPositiveRecursionDepth, validate_positive_int_param
 from cdm_data_loaders.utils.xml_utils import local_name as _local_name
 from cdm_data_loaders.validation.xsd.particles import (
     group_max_occurs_by_name,
-    is_any_attribute,
     raise_xsd_code,
     validate_group_particles,
 )
@@ -31,30 +31,6 @@ from cdm_data_loaders.validation.xsd.scalars import (
 )
 
 type LeafKind = Literal["simple", "mixed", "empty_marker"]
-
-
-def load_schema(schema_path: str | Path) -> xmlschema.XMLSchema:
-    """Load an XML Schema Definition (XSD) document into an ``xmlschema.XMLSchema`` object.
-
-    :param schema_path: filesystem path to the XSD file
-    :type schema_path: str | Path
-    :return: loaded ``XMLSchema`` instance
-    :rtype: xmlschema.XMLSchema
-    """
-    return xmlschema.XMLSchema(str(schema_path))
-
-
-def _freeze_exception_map(
-    mapping: Mapping[str, type[Exception]],
-) -> frozendict[str, type[Exception]]:
-    """Copy a validated exception mapping into an immutable ``frozendict``.
-
-    :param mapping: Mapping from specification code to exception class.
-    :type mapping: Mapping[str, type[Exception]]
-    :return: Immutable ``frozendict`` copy.
-    :rtype: frozendict[str, type[Exception]]
-    """
-    return frozendict(mapping)
 
 
 type _StructCacheField = Annotated[
@@ -71,21 +47,10 @@ class TraversalContext:
     type_counts: Mapping[StrictInt, StrictInt]
     max_recursion_depth: StrictPositiveRecursionDepth | None
     struct_cache: _StructCacheField = field(default_factory=dict)
-    error_type: type[Exception] = ValueError
+    error_type: type[Exception] = field(default_factory=lambda: ValueError)
     error_by_code: Annotated[Mapping[StrictStr, type[Exception]], AfterValidator(freeze_dict)] = field(
         default_factory=frozendict
     )
-
-    def raise_err(self, code: str, msg: str) -> NoReturn:
-        """Raise the configured exception subclass for ``code`` or fall back to ``error_type``.
-
-        :param code: specification error code (``E1``-``E9``)
-        :type code: str
-        :param msg: diagnostic error message
-        :type msg: str
-        :raises Exception: always raised using the resolved error class
-        """
-        raise_xsd_code(code, msg, error_type=self.error_type, error_by_code=self.error_by_code)
 
     def with_type(self, type_id: int) -> "TraversalContext":
         """Return a child context incrementing the recursion count for ``type_id`` while preserving error classes.
@@ -131,7 +96,7 @@ def _check_complex_type_forbidden_recursion(
                         f"Unsupported XSD feature: recursive type {root_type.local_name or root_type.name!r} "
                         f"contains attribute @{attr.local_name} of type {xsd_name!r}"
                     )
-                    ctx.raise_err("E9", msg)
+                    raise_xsd_code("E9", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     if current.has_simple_content() and isinstance(current.content, XsdType):
         return [current.content]
@@ -168,7 +133,7 @@ def check_no_forbidden_types_under_recursion(root_type: XsdType, ctx: TraversalC
                         f"Unsupported XSD feature: recursive type {root_type.local_name or root_type.name!r} "
                         f"contains {xsd_name!r}, which cannot be serialized to JSON when recursion is truncated"
                     )
-                    ctx.raise_err("E9", msg)
+                    raise_xsd_code("E9", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
             continue
 
         stack.extend(_check_complex_type_forbidden_recursion(root_type, current, ctx))
@@ -230,7 +195,7 @@ def collect_attributes(
     """
     attrs: list[XsdAttribute] = []
     for attr in complex_type.attributes.values():
-        if is_any_attribute(attr):
+        if isinstance(attr, XsdAnyAttribute):
             msg = "Unsupported XSD feature: xs:anyAttribute wildcard is not supported"
             raise_xsd_code("E5", msg, error_type=error_type, error_by_code=error_by_code)
         if isinstance(attr, XsdAttribute) and getattr(attr, "use", None) != "prohibited":
@@ -474,7 +439,7 @@ def prepare_target_traversal(
     :return: tuple of ``(target_elem, elem_type, traversal_context)``
     :rtype: tuple[XsdElement, XsdComplexType, TraversalContext]
     """
-    validate_max_recursion_depth(max_recursion_depth)
+    validate_positive_int_param(max_recursion_depth)
     target_elem = resolve_target_element(schema, xml_tag, error_type=error_type, error_by_code=error_by_code)
     elem_type = require_complex_type(target_elem.type, xml_tag, error_type=error_type, error_by_code=error_by_code)
     ctx = TraversalContext(
@@ -519,7 +484,7 @@ def validate_complex_subtree(
                 f"Field name collision in {complex_type.local_name or 'complexType'!r}: "
                 f"attribute and child element both map to {child_name!r}"
             )
-            ctx.raise_err("E8", msg)
+            raise_xsd_code("E8", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
         if (
             classify_leaf_element_type(child.type, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
@@ -563,12 +528,12 @@ def validate_target_struct_element(
     """
     if is_empty_marker_complex_type(elem_type):
         msg = f"Top-level xml_tag {xml_tag!r} has an empty complex type with no attributes or child elements"
-        ctx.raise_err("E3", msg)
+        raise_xsd_code("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     attrs = collect_attributes(elem_type, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     if (elem_type.has_simple_content() or elem_type.mixed) and not attrs:
         msg = f"Top-level xml_tag {xml_tag!r} must have a complex type that resolves to a struct"
-        ctx.raise_err("E3", msg)
+        raise_xsd_code("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     validate_complex_subtree(elem_type, ctx)
 

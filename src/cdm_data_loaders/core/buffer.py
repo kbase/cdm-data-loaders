@@ -9,7 +9,7 @@ import functools
 import importlib
 import json
 from collections import defaultdict
-from collections.abc import Callable, Generator, Mapping
+from collections.abc import Generator, Mapping
 from typing import Annotated, Any, Final, Protocol, Self
 
 import dlt
@@ -207,7 +207,11 @@ class DictBuffer(BaseModel):
         :return: configured ``DictBuffer`` instance
         :rtype: Self
         """
-        return make_dict_buffer(settings, cls)  # type: ignore[return-value]
+        return cls(
+            max_items=settings.buffer_size,
+            schema_map=getattr(settings, "schema_map", None),
+            use_pyarrow=getattr(settings, "use_pyarrow", True),
+        )
 
     def _flush_if_full(self, table_name: str) -> Generator[DataItemWithMeta, Any]:
         """Yield and clear the buffer for ``table_name`` if it has reached ``max_items``.
@@ -268,23 +272,3 @@ class DictBuffer(BaseModel):
                 continue
             self._buffers[table_name].extend(contents)
             yield from self._flush_if_full(table_name)
-
-
-def make_dict_buffer(
-    settings: BufferSettings,
-    buffer_cls: Callable[..., DictBuffer] = DictBuffer,
-) -> DictBuffer:
-    """Construct a ``DictBuffer`` from pipeline settings using ``buffer_cls``.
-
-    :param settings: pipeline settings with ``buffer_size`` and optional ``schema_map`` and ``use_pyarrow``
-    :type settings: BufferSettings
-    :param buffer_cls: ``DictBuffer`` constructor or compatible factory
-    :type buffer_cls: Callable[..., DictBuffer]
-    :return: configured ``DictBuffer`` instance
-    :rtype: DictBuffer
-    """
-    return buffer_cls(
-        max_items=settings.buffer_size,
-        schema_map=getattr(settings, "schema_map", None),
-        use_pyarrow=getattr(settings, "use_pyarrow", True),
-    )

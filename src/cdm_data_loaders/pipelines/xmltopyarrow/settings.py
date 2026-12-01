@@ -43,7 +43,6 @@ from cdm_data_loaders.pipelines.xmltopyarrow.exceptions import (
     XmlToPyArrowConfigError,
 )
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
-from cdm_data_loaders.validation.xsd.traversal import load_schema
 
 PIPELINE_NAME: Final[str] = "xmltopyarrow"
 ENTRY_XML_TAG: Final[str] = "entry"
@@ -138,7 +137,7 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
 
         pyarrow_schema: pa.Schema | None = None
         try:
-            self._xsd_schema = load_schema(self.xsd_file)
+            self._xsd_schema = xmlschema.XMLSchema(self.xsd_file)
             if self.xml_level is not None:
                 self._xml_level_converters = make_xml_level_converters(
                     self._xsd_schema,

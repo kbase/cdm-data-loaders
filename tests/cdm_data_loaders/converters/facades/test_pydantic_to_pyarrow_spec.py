@@ -66,11 +66,6 @@ ERROR_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 )
 
 
-def _load_model_class(path: Path) -> object:
-    """Load the ``MODEL`` class attribute from a ``schema.py`` fixture."""
-    return load_fixture_attr(path, "MODEL", object)
-
-
 def _load_pydantic_model_class(path: Path) -> type[BaseModel]:
     """Load a ``BaseModel`` subclass ``MODEL`` attribute from a ``schema.py`` fixture."""
     model_cls = load_fixture_attr(path, "MODEL", type)
@@ -110,7 +105,7 @@ def test_fixtures_pass_records_and_expected_table_validate(case: Case, run: Run)
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_generate_pyarrow_schema_pass_cases(case: Case, run: Run) -> None:
     """Verify generate_pyarrow_schema and PydanticToPyArrow produce the exact expected PyArrow schema and table."""
-    model_cls = _load_model_class(case.schema)
+    model_cls = load_fixture_attr(case.schema, "MODEL", object)
     depth = _max_recursion_depth(run)
     by_alias = _by_alias(run)
 
@@ -138,7 +133,7 @@ def test_generate_pyarrow_schema_pass_cases(case: Case, run: Run) -> None:
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_coerce_pydantic_record_for_pyarrow_pass_cases(case: Case, run: Run, from_model: bool) -> None:
     """Verify coerce_pydantic_record_for_pyarrow produces identical expected tables from dicts and validated BaseModels."""
-    model_cls = _load_model_class(case.schema)
+    model_cls = load_fixture_attr(case.schema, "MODEL", object)
     depth = _max_recursion_depth(run)
     by_alias = _by_alias(run)
     pa_schema = generate_pyarrow_schema(model_cls, max_recursion_depth=depth, by_alias=by_alias)
@@ -163,7 +158,7 @@ def test_coerce_pydantic_record_for_pyarrow_pass_cases(case: Case, run: Run, fro
 @pytest.mark.parametrize("err", ERROR_PARAMS)
 def test_generate_pyarrow_schema_fail_error_manifest(err: ErrorCase) -> None:
     """Verify each error fixture raises the expected PydanticToPyArrowError subclass."""
-    model_cls = _load_model_class(err.file)
+    model_cls = load_fixture_attr(err.file, "MODEL", object)
     with pytest.raises(ERRORS_BY_CODE[err.code], match=err.match):
         generate_pyarrow_schema(model_cls)
 
@@ -481,7 +476,7 @@ def test_coerce_pydantic_record_for_pyarrow_pass_unvalidated_and_boundary_coerci
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_convert_to_python_pass_cases(case: Case, run: Run) -> None:
     """PydanticToPyArrow.convert_to_python renders an executable module whose SCHEMA matches convert()."""
-    model_cls = _load_model_class(case.schema)
+    model_cls = load_fixture_attr(case.schema, "MODEL", object)
     converter = PydanticToPyArrow(max_recursion_depth=_max_recursion_depth(run), by_alias=_by_alias(run))
     expected = converter.convert(model_cls)
     py_source = converter.convert_to_python(model_cls)

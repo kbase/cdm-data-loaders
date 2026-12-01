@@ -2,9 +2,8 @@
 
 import csv
 from collections.abc import Callable, Iterator
-from functools import partial
 from pathlib import Path
-from shutil import copy, copyfileobj, move
+from shutil import copyfileobj
 
 from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs
 from cdm_data_loaders.validation.jsonschema.xsv_config import (
@@ -16,7 +15,7 @@ from cdm_data_loaders.validation.jsonschema.xsv_config import (
 )
 
 
-def _transfer_safely(
+def transfer_safely(
     op: Callable[[Path, Path], object],
     src: Path,
     dst: Path,
@@ -41,36 +40,6 @@ def _transfer_safely(
         args.record_exception(exc)
         return False
     return True
-
-
-def copy_safely(src: Path, dst: Path, args: CleanerValidatorArgs) -> bool:
-    """Copy ``src`` to ``dst``, recording an :class:`ErrorRecord` and returning ``False`` on failure.
-
-    :param src: Source path.
-    :type  src: Path
-    :param dst: Destination path.
-    :type  dst: Path
-    :param args: Arguments for the cleaner/validator.
-    :type  args: CleanerValidatorArgs
-    :return: ``True`` if the copy succeeded, ``False`` otherwise.
-    :rtype: bool
-    """
-    return _transfer_safely(copy, src, dst, args)
-
-
-def move_safely(src: Path, dst: Path, args: CleanerValidatorArgs) -> bool:
-    """Move ``src`` to ``dst``, recording an :class:`ErrorRecord` and returning ``False`` on failure.
-
-    :param src: Source path.
-    :type  src: Path
-    :param dst: Destination path.
-    :type  dst: Path
-    :param args: Arguments for the cleaner/validator.
-    :type  args: CleanerValidatorArgs
-    :return: ``True`` if the move succeeded, ``False`` otherwise.
-    :rtype: bool
-    """
-    return _transfer_safely(move, src, dst, args)
 
 
 def stage_validated_header(
@@ -193,28 +162,6 @@ def prepend_header_bytes(header_bytes: bytes, xsv_file_path: Path, dest: Path) -
     with xsv_file_path.open("rb") as data_in, dest.open("wb") as out:
         out.write(header_bytes)
         copyfileobj(data_in, out)
-
-
-def prepend_header_bytes_safely(
-    header_bytes: bytes,
-    xsv_file_path: Path,
-    dst: Path,
-    args: CleanerValidatorArgs,
-) -> bool:
-    """Prepend ``header_bytes`` to ``xsv_file_path`` into ``dst``, recording an ``OSError`` on failure.
-
-    :param header_bytes: Pre-serialized UTF-8 header bytes.
-    :type  header_bytes: bytes
-    :param xsv_file_path: Path to the headerless data file.
-    :type  xsv_file_path: Path
-    :param dst: Destination combined file path.
-    :type  dst: Path
-    :param args: Arguments for the cleaner/validator.
-    :type  args: CleanerValidatorArgs
-    :return: ``True`` if prepending succeeded, ``False`` otherwise.
-    :rtype: bool
-    """
-    return _transfer_safely(partial(prepend_header_bytes, header_bytes), xsv_file_path, dst, args)
 
 
 def non_header_lines_present(path: Path) -> bool:

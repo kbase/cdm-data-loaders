@@ -8,7 +8,7 @@ import pytest
 from frozendict import frozendict
 from pydantic import BaseModel, PydanticSchemaGenerationError, RootModel, create_model
 
-from cdm_data_loaders.converters.core.errors import ConversionError
+from cdm_data_loaders.converters.core.errors import ConversionError, raise_spec_error
 from cdm_data_loaders.converters.sources.pydantic.model_synthesis import (
     SchemaBuildContext,
     clean_docstring,
@@ -104,22 +104,22 @@ def _error_ctx() -> SchemaBuildContext:
         pytest.param("E99", "other", None, ConversionError, id="unmapped-code-fallback"),
     ],
 )
-def test_schema_build_context_raise_err(
+def test_schema_build_context_error_by_code_freezes_and_raises_with_cause(
     code: str,
     message: str,
     cause: Exception | None,
     expected_exc: type[ConversionError],
 ) -> None:
-    """Verify SchemaBuildContext.raise_err selects mapped or fallback errors and preserves cause."""
+    """Verify SchemaBuildContext freezes error_by_code and raise_spec_error preserves mapped errors and cause."""
     ctx = SchemaBuildContext(
         max_recursion_depth=5,
         by_alias=True,
         error_type=ConversionError,
         error_by_code=frozendict({"E4": CustomConvError}),
     )
-
+    assert isinstance(ctx.error_by_code, frozendict)
     with pytest.raises(expected_exc, match=message) as exc_info:
-        ctx.raise_err(code, message, cause=cause)
+        raise_spec_error(code, message, error_type=ctx.error_type, error_by_code=ctx.error_by_code, cause=cause)
     assert exc_info.value.__cause__ is cause
 
 

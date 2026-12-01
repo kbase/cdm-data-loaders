@@ -41,7 +41,7 @@ The manifests in [`specs/pipelines`](https://github.com/kbase/cdm-data-loaders/b
   - [JSONLines Extract Pipeline Specification](jsonlines_extract_specification.md) (`jsonlines_extract` pipeline)
   - [JSONLines (JSON Schema) Pipeline Specification](jsonlines_jsonschema_specification.md) (`jsonlines_jsonschema` base pipeline and `ncbi_datasets` preset subclass)
   - [JSONLines (Pydantic) Pipeline Specification](jsonlines_pydantic_specification.md) (`jsonlines_pydantic` pipeline)
-  - [XSV (CSV/TSV) Schema and Pipeline Specification](xsv_specification.md) (`xsv` base pipeline and `uniprot_idmapping` preset subclass)
+  - [XSV (CSV/TSV) Schema and Pipeline Specification](xsv_specification.md) (`xsv` base pipeline and `uniprot_idmapping`, `gtdb` preset subclasses)
 
 ---
 

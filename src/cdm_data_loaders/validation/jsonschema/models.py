@@ -277,15 +277,3 @@ def get_xsv_config_subschema() -> ValidatedSubschema:
         context={"validated_validator_cls": resolve_jsonschema_validator(parent_dict)},
     )
     return ValidatedSubschema.from_validated_parent(parent, get_xsv_config_schema())
-
-
-def validate_xsv_jsonschema(schema_path: Path) -> ValidatedXsvSchema:
-    """Load, validate, and dereference an XSV JSON Schema file from ``schema_path``.
-
-    :param schema_path: Path to the JSON Schema file.
-    :type schema_path: Path
-    :return: Validated XSV JSON Schema model.
-    :rtype: ValidatedXsvSchema
-    :raises jsonschema.exceptions.SchemaError: If the schema fails metaschema validation.
-    """
-    return ValidatedXsvSchema.from_file(schema_path)

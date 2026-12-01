@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
-from typing import Any, Final, Never
+from typing import Any, Final
 
 import pyarrow as pa
 from frozendict import frozendict
@@ -103,22 +103,6 @@ class PyArrowReader(BaseModel):
     error_type: SkipJsonSchema[type[ConversionError]] = PyArrowReaderError
     error_by_code: ErrorCodeMap = Field(default_factory=frozendict)
 
-    def _raise_error(self, code: str, msg: str) -> Never:
-        """Raise the configured exception class for ``code``.
-
-        :param code: Specification error code (``E1``..``E8``).
-        :type code: str
-        :param msg: Diagnostic error message.
-        :type msg: str
-        :raises ConversionError: Always raises the mapped ``ConversionError`` subclass.
-        """
-        return raise_spec_error(
-            code,
-            msg,
-            error_type=self.error_type,
-            error_by_code=self.error_by_code,
-        )
-
     def _x_pyarrow(self, payload: Mapping[str, Any]) -> Mapping[str, Value]:
         """Build validated ``x-pyarrow`` extensions when metadata emission is enabled.
 
@@ -149,16 +133,20 @@ class PyArrowReader(BaseModel):
         """
         loc = f" at '{_format_path(path)}'" if path else ""
         if not fields:
-            self._raise_error(
+            raise_spec_error(
                 ERR_EMPTY_CONTAINER,
                 f"Empty PyArrow {container_label} with 0 fields is not supported{loc}.",
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
             )
         seen: set[str] = set()
         for pa_field in fields:
             if pa_field.name in seen:
-                self._raise_error(
+                raise_spec_error(
                     ERR_DUPLICATE_FIELD,
                     f"Duplicate field name {pa_field.name!r} in PyArrow {container_label}{loc}.",
+                    error_type=self.error_type,
+                    error_by_code=self.error_by_code,
                 )
             seen.add(pa_field.name)
 
@@ -182,7 +170,12 @@ class PyArrowReader(BaseModel):
         :raises ConversionError: If ``source`` is not a valid non-empty ``pa.Schema``.
         """
         if not isinstance(source, pa.Schema):
-            self._raise_error(ERR_INVALID_INPUT, f"Expected a pyarrow.Schema instance, got {type(source).__name__}.")
+            raise_spec_error(
+                ERR_INVALID_INPUT,
+                f"Expected a pyarrow.Schema instance, got {type(source).__name__}.",
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
+            )
         raw_fields = list(source)
         self._validate_field_list(raw_fields, "schema", ())
 
@@ -223,7 +216,12 @@ class PyArrowReader(BaseModel):
         :raises ConversionError: If ``source`` is not a ``pa.Field`` or contains an unsupported type.
         """
         if not isinstance(source, pa.Field):
-            self._raise_error(ERR_INVALID_INPUT, f"Expected a pyarrow.Field instance, got {type(source).__name__}.")
+            raise_spec_error(
+                ERR_INVALID_INPUT,
+                f"Expected a pyarrow.Field instance, got {type(source).__name__}.",
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
+            )
         return self._field(source, (source.name,))
 
     def read_node(
@@ -249,7 +247,12 @@ class PyArrowReader(BaseModel):
         :raises ConversionError: If ``dtype`` is not a supported ``pa.DataType``.
         """
         if not isinstance(dtype, pa.DataType):
-            self._raise_error(ERR_INVALID_INPUT, f"Expected a pyarrow.DataType instance, got {type(dtype).__name__}.")
+            raise_spec_error(
+                ERR_INVALID_INPUT,
+                f"Expected a pyarrow.DataType instance, got {type(dtype).__name__}.",
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
+            )
         return self._type(dtype, nullable=nullable, metadata=metadata, path=path)
 
     def _field(self, pa_field: pa.Field, path: tuple[str | int, ...]) -> SchemaField:
@@ -396,23 +399,39 @@ class PyArrowReader(BaseModel):
         loc = _format_path(path)
 
         if pa.types.is_null(dtype):
-            self._raise_error(ERR_NULL_TYPE, f"Standalone PyArrow null type (pa.null()) is not supported at '{loc}'.")
+            raise_spec_error(
+                ERR_NULL_TYPE,
+                f"Standalone PyArrow null type (pa.null()) is not supported at '{loc}'.",
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
+            )
         if isinstance(dtype, pa.BaseExtensionType):
-            self._raise_error(ERR_UNSUPPORTED_TYPE, f"Unsupported PyArrow extension type {dtype!r} at '{loc}'.")
+            raise_spec_error(
+                ERR_UNSUPPORTED_TYPE,
+                f"Unsupported PyArrow extension type {dtype!r} at '{loc}'.",
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
+            )
         if pa.types.is_duration(dtype) or pa.types.is_interval(dtype):
-            self._raise_error(
+            raise_spec_error(
                 ERR_DURATION_OR_INTERVAL,
                 f"Unsupported PyArrow scalar type (duration/interval) {dtype} at '{loc}'.",
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
             )
         if isinstance(dtype, pa.UnionType):
-            self._raise_error(
+            raise_spec_error(
                 ERR_UNION_TYPE,
                 f"Unsupported PyArrow union type ({dtype.mode} union) {dtype} at '{loc}'.",
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
             )
         if pa.types.is_run_end_encoded(dtype):
-            self._raise_error(
+            raise_spec_error(
                 ERR_UNSUPPORTED_TYPE,
                 f"Unsupported PyArrow physical encoding (run_end_encoded) {dtype} at '{loc}'.",
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
             )
 
         if isinstance(dtype, pa.DictionaryType):
@@ -465,8 +484,7 @@ class PyArrowReader(BaseModel):
 
         return replace(self._scalar(dtype, provenance, path), nullable=nullable)
 
-    def _scalar(
-    def _scalar(
+    def _scalar(  # noqa: RET503
         self,
         dtype: pa.DataType,
         provenance: Provenance,
@@ -495,10 +513,12 @@ class PyArrowReader(BaseModel):
             )
         if isinstance(dtype, pa.Decimal128Type | pa.Decimal256Type):
             if dtype.scale < 0 or dtype.scale > dtype.precision:
-                self._raise_error(
+                raise_spec_error(
                     ERR_INVALID_DECIMAL,
                     f"Invalid PyArrow decimal scale/precision in {dtype} at '{_format_path(path)}': "
                     f"require 0 <= scale <= precision, got precision={dtype.precision}, scale={dtype.scale}.",
+                    error_type=self.error_type,
+                    error_by_code=self.error_by_code,
                 )
             is_128 = isinstance(dtype, pa.Decimal128Type)
             arrow_name = "decimal128" if is_128 else "decimal256"
@@ -547,7 +567,9 @@ class PyArrowReader(BaseModel):
                 extensions=self._x_pyarrow(x_pa),
                 provenance=provenance,
             )
-        return raise_spec_error(
+        raise_spec_error(
             ERR_UNSUPPORTED_TYPE,
             f"Unsupported PyArrow scalar type in PyArrowReader at '{_format_path(path)}': {dtype}",
+            error_type=self.error_type,
+            error_by_code=self.error_by_code,
         )

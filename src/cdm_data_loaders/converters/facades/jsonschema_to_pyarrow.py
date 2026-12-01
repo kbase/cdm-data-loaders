@@ -10,10 +10,10 @@ from pydantic import Field, PositiveInt, ValidationError, field_validator
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.io import ExtraMetadataKeywords
+from cdm_data_loaders.converters.emitters._tabular_base import merge_format_map_with_defaults
 from cdm_data_loaders.converters.emitters.pyarrow import (
     STRICT_DEFAULT_FORMAT_MAP,
     PyArrowEmitter,
-    merge_strict_format_map,
 )
 from cdm_data_loaders.converters.emitters.pyarrow_codegen.renderer import (
     render_python_schema_module,
@@ -68,7 +68,9 @@ class JSONSchemaToPyArrow(JsonSchemaConverterBase[pa.Schema, LocalDefsSchema]):
         :return: Merged format map.
         :rtype: object
         """
-        return merge_strict_format_map(value) if value else value
+        return (
+            merge_format_map_with_defaults(value, STRICT_DEFAULT_FORMAT_MAP, pa.DataType, "PyArrow") if value else value
+        )
 
     def _reader(self) -> StrictJsonSchemaReader:
         """Configure strict Draft 2020-12 IR reader with specification error codes.

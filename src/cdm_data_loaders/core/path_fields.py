@@ -44,17 +44,6 @@ def check_local_path(value: object) -> object:
     return path
 
 
-def to_absolute(path: Path) -> Path:
-    """Return the absolute, resolved form of a path.
-
-    :param path: the path to resolve
-    :type  path: Path
-    :return: absolute path
-    :rtype : Path
-    """
-    return path.resolve()
-
-
 def ensure_dir(path: Path) -> Path:
     """Create a directory, converting OS errors to ValueError so pydantic reports them.
 
@@ -85,7 +74,7 @@ def _resolve_existing_local_dir(path: Path) -> str:
             PATH_NOT_DIRECTORY_ERROR_TYPE,
             PATH_NOT_DIRECTORY,
         )
-    return str(to_absolute(path))
+    return str(path.resolve())
 
 
 def _normalise_remote_dir(value: str) -> str:
@@ -196,7 +185,14 @@ def check_output_dir(value: object) -> object:
     :return: resolved absolute local directory path string or normalised fsspec URL string
     :rtype: object
     """
-    return _check_local_or_remote_dir(value, _ensure_resolved_local_dir)
+    if isinstance(value, Path):
+        return str(ensure_dir(value.resolve()))
+    if not isinstance(value, str):
+        return value
+    value = value.strip()
+    if is_local_url(value):
+        return str(ensure_dir(Path(str(check_local_path(value))).resolve()))
+    return _normalise_remote_dir(value)
 
 
 InputDir = Annotated[
@@ -223,7 +219,7 @@ LocalInputDir = Annotated[
         description="Local directory containing file(s) to import",
     ),
     BeforeValidator(check_local_path),
-    AfterValidator(to_absolute),
+    AfterValidator(Path.resolve),
 ]
 
 LocalOutputDir = Annotated[
@@ -232,6 +228,6 @@ LocalOutputDir = Annotated[
         description="Local directory to save output and, if use_output_dir_for_pipeline_metadata is set, pipeline metadata to. Required. Use `use_destination` to set where dlt loads data.",
     ),
     BeforeValidator(check_local_path),
-    AfterValidator(to_absolute),
+    AfterValidator(Path.resolve),
     AfterValidator(ensure_dir),
 ]

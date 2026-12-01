@@ -20,5 +20,6 @@
     "chat.tools.terminal.autoApprove": {
         "/opt/homebrew/bin/uv": true
     },
-    "python.analysis.inlayHints.functionReturnTypes": true
+    "python.analysis.inlayHints.functionReturnTypes": true,
+    "litellm-vscode-chat.consultTool.enabled": false
 }

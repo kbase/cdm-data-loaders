@@ -20,7 +20,8 @@ from pydantic_core import core_schema
 
 from cdm_data_loaders.converters.core.errors import ConversionError, unwrap_conversion_errors
 from cdm_data_loaders.converters.core.extensions import Extensions, validated_extensions
-from cdm_data_loaders.converters.core.ir_values import Value, freeze_dict, freeze_mapping
+from cdm_data_loaders.converters.core.ir_values import Value, freeze_mapping
+from cdm_data_loaders.utils.mappings import freeze_dict
 
 IR_DATACLASS_CONFIG: Final[ConfigDict] = ConfigDict(extra="forbid")
 
@@ -61,19 +62,6 @@ def _schema_metadata(values: Mapping[str, Value]) -> Mapping[str, Value]:
             msg = f"Extension namespace {name} must use extensions"
             raise ConversionError(msg)
     return owned
-
-
-def _validate_schema_metadata(values: Mapping[str, Value]) -> Mapping[str, Value]:
-    """Validate and freeze schema constraints or annotations via ``_schema_metadata``.
-
-    :param values: Candidate schema metadata mapping.
-    :type values: Mapping[str, Value]
-    :return: Deep-frozen schema metadata mapping.
-    :rtype: Mapping[str, Value]
-    :raises ValueError: If ``values`` contains invalid keys or values.
-    :raises ConversionError: If a top-level key starts with ``x-``.
-    """
-    return _schema_metadata(values)
 
 
 def _validate_extensions_map(values: Mapping[str, Value]) -> Extensions:
@@ -128,7 +116,7 @@ def _unique_fields(fields: tuple["Field", ...]) -> tuple["Field", ...]:
 
 
 type FrozenValueMap = Annotated[Mapping[str, Value], _mapping_validator_schema(_validate_frozen_mapping)]
-type SchemaMetadataMap = Annotated[Mapping[str, Value], _mapping_validator_schema(_validate_schema_metadata)]
+type SchemaMetadataMap = Annotated[Mapping[str, Value], _mapping_validator_schema(_schema_metadata)]
 type ExtensionsMap = Annotated[Mapping[str, Value], _mapping_validator_schema(_validate_extensions_map)]
 type NodeMap = Annotated[Mapping[StrictStr, InstanceOf["TypedNode"]], AfterValidator(freeze_dict)]
 type NestedNodeMap = Annotated[Mapping[StrictStr, NodeMap], AfterValidator(freeze_dict)]

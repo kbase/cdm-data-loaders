@@ -9,10 +9,10 @@ from pyspark.sql.types import DataType, StructType
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.io import ExtraMetadataKeywords
+from cdm_data_loaders.converters.emitters._tabular_base import merge_format_map_with_defaults
 from cdm_data_loaders.converters.emitters.pyspark import (
     DEFAULT_FORMAT_MAP,
     PySparkEmitter,
-    merge_format_map,
 )
 from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyspark import (
     InvalidJSONSchemaError,
@@ -37,7 +37,7 @@ class JSONSchemaToPySpark(JsonSchemaConverterBase[StructType]):
     @classmethod
     def _merge_with_builtin_format_map(cls, value: object) -> object:
         """Delegate nonempty format overrides to the emitter."""
-        return merge_format_map(value) if value else value
+        return merge_format_map_with_defaults(value, DEFAULT_FORMAT_MAP, DataType, "PySpark") if value else value
 
     def _emitter(self) -> PySparkEmitter:
         """Pass target policy to the emitter without serializing arbitrary types."""

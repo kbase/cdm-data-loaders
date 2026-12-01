@@ -53,7 +53,6 @@ from cdm_data_loaders.schemas.uniprot.schema import SCHEMAS as UNIPROT_SCHEMAS
 from cdm_data_loaders.schemas.uniref.schema import SCHEMA as UNIREF_SCHEMA
 from cdm_data_loaders.schemas.uniref.schema import SCHEMAS as UNIREF_SCHEMAS
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
-from cdm_data_loaders.validation.xsd.traversal import load_schema
 from tests.helpers.cli_assertions import register_temp_module, settings_to_argv
 
 UNIREF_LIKE_XSD: Final[str] = "uniref_like.xsd"
@@ -110,7 +109,7 @@ def test_xmltopyarrow_settings_pass_schema_properties_populated_when_xsd_file_se
     assert isinstance(settings.xsd_schema, xmlschema.XMLSchema)
     assert settings.schema_map is not None
     expected_schema = generate_pyarrow_schema(
-        load_schema(xsd_file),
+        xmlschema.XMLSchema(xsd_file),
         "entry",
         max_recursion_depth=DEFAULT_MAX_RECURSION_DEPTH,
     )
@@ -127,7 +126,7 @@ def test_xmltopyarrow_settings_pass_custom_max_recursion_depth_controls_pyarrow_
     """Custom max_recursion_depth is forwarded to generate_pyarrow_schema."""
     xsd_file = copy_xsd_fixture("self_referential.xsd")
     settings = settings_factory(xsd_file=xsd_file, xml_tag="node", table_name="node", max_recursion_depth=depth)
-    expected_schema = generate_pyarrow_schema(load_schema(xsd_file), "node", max_recursion_depth=depth)
+    expected_schema = generate_pyarrow_schema(xmlschema.XMLSchema(xsd_file), "node", max_recursion_depth=depth)
 
     assert settings.schema_map is not None
     assert settings.schema_map.registry["node"].equals(expected_schema, check_metadata=True)
@@ -334,7 +333,7 @@ def test_xmltopyarrow_settings_pass_skips_input_schema_generation_when_transform
         expected_map = ArrowSchemaRegistry(
             registry={
                 "entry": generate_pyarrow_schema(
-                    load_schema(xsd_file),
+                    xmlschema.XMLSchema(xsd_file),
                     "entry",
                     max_recursion_depth=DEFAULT_MAX_RECURSION_DEPTH,
                 )
@@ -374,7 +373,7 @@ def test_xmltopyarrow_settings_pass_level_mode_populates_pyarrow_schemas(
     assert settings.pyarrow_schema is None
     assert set(settings.pyarrow_schemas.keys()) == {"PubmedArticle", "PubmedBookArticle", "DeleteCitation"}
     expected_schemas = generate_pyarrow_schemas_at_level(
-        load_schema(PUBMED_XSD_FILE),
+        xmlschema.XMLSchema(PUBMED_XSD_FILE),
         1,
         root_tag=PUBMED_ROOT_TAG,
     )

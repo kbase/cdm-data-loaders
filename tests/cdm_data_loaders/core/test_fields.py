@@ -23,7 +23,6 @@ from cdm_data_loaders.core.fields import (
     LoaderFileFormat,
     LoaderFileFormatEnum,
     TableName,
-    expand_cts_glob_wildcards,
     file_glob_description,
 )
 
@@ -228,15 +227,14 @@ def test_cts_glob_wildcards_pass_match_cts_openapi_regex(wildcard: str) -> None:
         pytest.param("__QMARK__STAR__", "?STAR__", True, id="left_to_right_shared_underscores"),
     ],
 )
-def test_expand_cts_glob_wildcards_and_file_glob_pass(
+def test_file_glob_pass_expands_cts_wildcards(
     raw: str,
     expected: str,
     is_cts_safe: bool,
 ) -> None:
-    """expand_cts_glob_wildcards and FileGlob expand CTS wildcard tokens while preserving raw globs."""
+    """FileGlob expands CTS wildcard tokens while preserving raw globs."""
     if is_cts_safe:
         assert CTS_PARAM_VALUE_PATTERN.fullmatch(raw) is not None
-    assert expand_cts_glob_wildcards(raw) == expected
     assert FileGlobModel.model_validate({"file_glob": raw}).file_glob == expected
 
 

@@ -68,7 +68,10 @@ def test_schema_document_pass_owned_values_and_presence() -> None:
 def test_schema_document_pass_post_init_freezes_annotations_once() -> None:
     """Document construction freezes annotations exactly once, not once per identity field."""
     root = TypedNode(type="any")
-    with patch("cdm_data_loaders.converters.core.ir._schema_metadata", wraps=ir._schema_metadata) as spy:  # noqa: SLF001
+    with patch(
+        "cdm_data_loaders.converters.core.ir._validate_frozen_mapping",
+        wraps=ir._validate_frozen_mapping,  # noqa: SLF001
+    ) as spy:
         SchemaDocument(root=root, name="n", dialect="d", identifier="i", annotations={"a": 1})
     assert spy.call_count == 1
 

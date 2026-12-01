@@ -9,7 +9,6 @@ from enum import Enum, IntEnum, StrEnum
 from typing import (
     Annotated,
     Any,
-    NoReturn,
     NotRequired,
     Required,
     Self,
@@ -58,25 +57,6 @@ class SchemaBuildContext:
     module_ns: _ModuleNamespace = field(default_factory=frozendict)
     error_type: type[ConversionError] = ConversionError
     error_by_code: ErrorCodeMap = field(default_factory=frozendict)
-
-    def raise_err(self, code: str, msg: str, *, cause: BaseException | None = None) -> NoReturn:
-        """Raise the configured exception subclass for ``code`` or fall back to ``error_type``.
-
-        :param code: Specification error code (``E1``-``E12``).
-        :type code: str
-        :param msg: Diagnostic error message.
-        :type msg: str
-        :param cause: Optional underlying exception to chain via ``raise ... from cause``.
-        :type cause: BaseException | None
-        :raises ConversionError: Always raised with the resolved error class.
-        """
-        return raise_spec_error(
-            code,
-            msg,
-            error_type=self.error_type,
-            error_by_code=self.error_by_code,
-            cause=cause,
-        )
 
     def with_model(self, model: type[BaseModel]) -> Self:
         """Return a new context incrementing the expansion count for ``model`` and resetting alias cycle state.
@@ -135,14 +115,14 @@ def ensure_model_complete(model: type[BaseModel], ctx: SchemaBuildContext | None
         except (PydanticUndefinedAnnotation, NameError, TypeError) as exc:
             msg = f"Unresolved forward reference in model {model.__name__}: {exc}"
             if ctx is not None:
-                ctx.raise_err("E9", msg, cause=exc)
+                raise_spec_error("E9", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code, cause=exc)
             raise_spec_error("E9", msg, cause=exc)
         except PydanticSchemaGenerationError:
             return
     if not getattr(model, "__pydantic_complete__", True):
         msg = f"Model {model.__name__} remains incomplete after model_rebuild()"
         if ctx is not None:
-            ctx.raise_err("E9", msg)
+            raise_spec_error("E9", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
         raise_spec_error("E9", msg)
 
 
@@ -161,7 +141,7 @@ def ensure_concrete_model(model: type[BaseModel], ctx: SchemaBuildContext) -> No
         msg = (
             f"Unparameterized generic model {model.__name__} has unbound type parameters: {generic_meta['parameters']}"
         )
-        ctx.raise_err("E4", msg)
+        raise_spec_error("E4", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
 
 def validate_model_class(model: object, ctx: SchemaBuildContext) -> type[BaseModel]:
@@ -177,7 +157,7 @@ def validate_model_class(model: object, ctx: SchemaBuildContext) -> type[BaseMod
     """
     if not isinstance(model, type) or not issubclass(model, BaseModel) or model in {BaseModel, RootModel}:
         msg = f"Expected a concrete Pydantic BaseModel subclass, got {model!r}"
-        ctx.raise_err("E1", msg)
+        raise_spec_error("E1", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     ensure_concrete_model(model, ctx)
     return model
 

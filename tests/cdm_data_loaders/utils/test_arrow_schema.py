@@ -7,11 +7,11 @@ import pyarrow as pa
 import pytest
 
 from cdm_data_loaders.utils.arrow_schema import (
+    ARROW_LIST_TYPES,
     SCHEMA_COMMENT_METADATA_KEY,
     assemble_pyarrow_schema,
     decode_field_metadata,
     is_any_binary_type,
-    is_any_list_type,
     is_any_string_type,
     is_non_json_arrow_type,
     with_schema_description,
@@ -91,7 +91,7 @@ def test_arrow_type_predicates_classify_binary_string_and_list_variants(
     """Classify all PyArrow binary, string, and list type variants without false positives."""
     assert is_any_binary_type(dtype) is expected_binary
     assert is_any_string_type(dtype) is expected_string
-    assert is_any_list_type(dtype) is expected_list
+    assert isinstance(dtype, ARROW_LIST_TYPES) is expected_list
 
 
 @pytest.mark.parametrize(

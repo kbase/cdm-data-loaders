@@ -39,6 +39,8 @@ from cdm_data_loaders.pipelines.xsv.exceptions import (
     UnsupportedXsvDialectError,
     XsvSchemaError,
 )
+from cdm_data_loaders.validation.jsonschema.dereference import contains_dereferencing_error
+from cdm_data_loaders.validation.jsonschema.metaschema import is_unsupported_dialect_error
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 
 PIPELINE_NAME: Final[str] = "xsv"
@@ -199,7 +201,7 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
     ) -> None:
         """Load and validate a single XSV schema file and resolve ``_schema_map``."""
         try:
-            validated_schema = validate_xsv_jsonschema(schema_file)
+            validated_schema = ValidatedXsvSchema.from_file(schema_file)
             pyarrow_schema = self._resolve_input_pyarrow_schema(
                 table_name,
                 validated_schema,

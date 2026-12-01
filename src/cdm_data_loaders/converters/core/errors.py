@@ -7,6 +7,8 @@ from frozendict import frozendict
 from pydantic import AfterValidator, ValidationError
 from pydantic.dataclasses import rebuild_dataclass
 
+from cdm_data_loaders.utils.mappings import freeze_dict
+
 
 class ConversionError(ValueError):
     """Base class for all converter errors; direction-specific errors subclass this."""
@@ -15,20 +17,7 @@ class ConversionError(ValueError):
     title: ClassVar[str] = ""
 
 
-def _freeze_error_by_code(
-    value: Mapping[str, type[ConversionError]],
-) -> frozendict[str, type[ConversionError]]:
-    """Freeze a validated error-code mapping into an immutable ``frozendict``.
-
-    :param value: Validated mapping from specification code to exception class.
-    :type value: Mapping[str, type[ConversionError]]
-    :return: Immutable ``frozendict`` copy.
-    :rtype: frozendict[str, type[ConversionError]]
-    """
-    return frozendict(value)
-
-
-type ErrorCodeMap = Annotated[Mapping[str, type[ConversionError]], AfterValidator(_freeze_error_by_code)]
+type ErrorCodeMap = Annotated[Mapping[str, type[ConversionError]], AfterValidator(freeze_dict)]
 
 
 def build_error_by_code[E: ConversionError](errors: tuple[type[E], ...]) -> frozendict[str, type[E]]:

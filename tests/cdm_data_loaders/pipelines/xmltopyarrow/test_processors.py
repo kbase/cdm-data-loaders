@@ -25,7 +25,6 @@ from cdm_data_loaders.converters.facades.xsd_to_pyarrow import (
     generate_pyarrow_schema,
     generate_pyarrow_schemas_at_level,
 )
-from cdm_data_loaders.core.buffer import DictBuffer
 from cdm_data_loaders.core.fields import BUFFER_SIZE, DEFAULTS, LOG_INTERVAL
 from cdm_data_loaders.core.registry import ArrowSchemaRegistry, TransformContext
 from cdm_data_loaders.pipelines.xmltopyarrow.processors import process_xml_file_to_pyarrow
@@ -522,16 +521,18 @@ def test_process_xml_file_to_pyarrow_pass_uses_dict_buffer_with_table_schema_map
     captured_schema_maps: list[ArrowSchemaRegistry | None] = []
     real_dict_buffer = xml_common_module.DictBuffer
 
-    def _recording_dict_buffer(
-        max_items: int = DEFAULTS[BUFFER_SIZE],
-        schema_map: ArrowSchemaRegistry | None = None,
-        *,
-        use_pyarrow: bool = True,
-    ) -> DictBuffer:
-        captured_schema_maps.append(schema_map)
-        return real_dict_buffer(max_items=max_items, schema_map=schema_map, use_pyarrow=use_pyarrow)
+    class _RecordingDictBuffer(real_dict_buffer):  # type: ignore[misc, valid-type]
+        def __init__(
+            self,
+            max_items: int = DEFAULTS[BUFFER_SIZE],
+            schema_map: ArrowSchemaRegistry | None = None,
+            *,
+            use_pyarrow: bool = True,
+        ) -> None:
+            captured_schema_maps.append(schema_map)
+            super().__init__(max_items=max_items, schema_map=schema_map, use_pyarrow=use_pyarrow)
 
-    monkeypatch.setattr(xml_common_module, "DictBuffer", _recording_dict_buffer)
+    monkeypatch.setattr(xml_common_module, "DictBuffer", _RecordingDictBuffer)
 
     list(process_xml_file_to_pyarrow(file_path, settings))
 

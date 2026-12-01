@@ -96,17 +96,6 @@ def is_any_string_type(dtype: pa.DataType) -> bool:
     return pa.types.is_string(dtype) or pa.types.is_large_string(dtype) or pa.types.is_string_view(dtype)
 
 
-def is_any_list_type(dtype: pa.DataType) -> bool:
-    """Return ``True`` when ``dtype`` is any variable-size, fixed-size, or view PyArrow list type.
-
-    :param dtype: PyArrow data type to inspect.
-    :type dtype: pa.DataType
-    :return: ``True`` for list, large_list, fixed_size_list, list_view, or large_list_view.
-    :rtype: bool
-    """
-    return isinstance(dtype, ARROW_LIST_TYPES)
-
-
 def is_non_json_arrow_type(dtype: pa.DataType) -> bool:
     """Return ``True`` when ``dtype`` cannot be round-tripped directly via ``json.dumps`` at recursion cutoff.
 

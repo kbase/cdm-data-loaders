@@ -18,7 +18,6 @@ from cdm_data_loaders.utils.arrow_schema import (
     ArrowListType,
     decode_field_metadata,
     is_any_binary_type,
-    is_any_list_type,
     is_any_string_type,
 )
 from cdm_data_loaders.utils.json_utils import json_default_scalar
@@ -396,7 +395,7 @@ def coerce_value_for_pyarrow(
     if isinstance(data_type, pa.StructType):
         return coerce_struct_from_mapping_or_tuple(value, data_type, child_coercer, allow_tuple=policy.allow_tuple)
     list_input_types = PYTHON_SEQUENCE_OR_SET_TYPES if policy.allow_tuple else list
-    if is_any_list_type(data_type) and isinstance(data_type, ARROW_LIST_TYPES) and isinstance(value, list_input_types):
+    if isinstance(data_type, ARROW_LIST_TYPES) and isinstance(value, list_input_types):
         return coerce_list_items(value, data_type, child_coercer, sort_items=isinstance(value, set | frozenset))
     if isinstance(data_type, pa.MapType) and isinstance(value, Mapping):
         return coerce_map_entries(value, data_type, child_coercer)

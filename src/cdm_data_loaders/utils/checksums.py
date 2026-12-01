@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import re
+from functools import partial
 from logging import Logger, getLogger
 from pathlib import Path, PurePosixPath
 from typing import IO, Final, Protocol, runtime_checkable
@@ -192,9 +193,47 @@ def compute_stream_checksum(
     :rtype: str
     """
     hasher: Hasher = new_hasher(algorithm)
-    for chunk in iter(lambda: stream.read(chunk_size), b""):
+    for chunk in iter(partial(stream.read, chunk_size), b""):
         hasher.update(chunk)
     return finalize_digest(hasher)
+
+
+def verify_stream_checksum(
+    stream: IO[bytes],
+    algorithm: str,
+    expected: str,
+    *,
+    source_file: str | None = None,
+    error_cls: type[Exception] = ValueError,
+) -> str:
+    """Compute a checksum from ``stream`` and raise ``error_cls`` if it differs from ``expected``.
+
+    Hex digests (all ``hashlib`` algorithms) are compared without case sensitivity and normalized
+    to lowercase; ``crc64nvme`` digests use exact base64 comparison.
+
+    :param stream: readable binary stream
+    :type stream: IO[bytes]
+    :param algorithm: hashlib algorithm name, or ``"crc64nvme"``
+    :type algorithm: str
+    :param expected: expected digest string (hex, or base64 for ``crc64nvme``)
+    :type expected: str
+    :param source_file: optional file identifier included in mismatch error messages
+    :type source_file: str | None
+    :param error_cls: exception class to raise when the computed digest does not match ``expected``
+    :type error_cls: type[Exception]
+    :return: verified canonical digest string (lowercase hex, or base64 for ``crc64nvme``)
+    :rtype: str
+    :raises ValueError: if ``algorithm`` is not supported
+    :raises Exception: instance of ``error_cls`` if the computed digest does not match ``expected``
+    """
+    validated_algorithm = validate_checksum_fn(algorithm)
+    actual = compute_stream_checksum(stream, validated_algorithm)
+    expected_canonical = expected if validated_algorithm in EXTRA_ALGORITHMS else expected.lower()
+    if actual != expected_canonical:
+        target = f" for {source_file}" if source_file else ""
+        msg = f"{validated_algorithm.upper()} mismatch{target}: expected {expected_canonical}, got {actual}"
+        raise error_cls(msg)
+    return actual
 
 
 def compute_file_checksum(file_path: str | Path, algorithm: str) -> str:

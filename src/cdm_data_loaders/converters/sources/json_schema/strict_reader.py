@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 from dataclasses import replace
-from typing import Any, NoReturn
+from typing import Any
 
 from frozendict import frozendict
 from pydantic import BaseModel, ConfigDict, InstanceOf
@@ -57,50 +57,6 @@ class StrictJsonSchemaReader(BaseModel):
     error_by_code: ErrorCodeMap = PydanticField(default_factory=frozendict)
     forbidden_recursive_formats: frozenset[str] = DEFAULT_FORBIDDEN_RECURSIVE_FORMATS
 
-    def _raise_err(self, code: str, msg: str) -> NoReturn:
-        """Raise the configured exception subclass for ``code`` or fall back to ``error_type``.
-
-        :param code: Specification error code (``E1``..``E12``).
-        :type code: str
-        :param msg: Diagnostic error message.
-        :type msg: str
-        :raises ConversionError: Raised with the resolved error class.
-        """
-        return raise_spec_error(code, msg, error_type=self.error_type, error_by_code=self.error_by_code)
-
-    def _validate(self, node: object) -> dict[str, Any]:
-        """Validate ``node`` using the reader's extension registry and error catalog.
-
-        :param node: Raw JSON Schema node.
-        :type node: object
-        :return: Validated schema dictionary.
-        :rtype: dict[str, Any]
-        """
-        return validate_node(
-            node,
-            extension_registry=self.extension_registry,
-            error_type=self.error_type,
-            error_by_code=self.error_by_code,
-        )
-
-    def _classify(self, node: object, defs: Mapping[str, Any]) -> str:
-        """Classify ``node`` into its structural shape using the reader's error catalog.
-
-        :param node: Raw JSON Schema node.
-        :type node: object
-        :param defs: Root ``$defs`` mapping.
-        :type defs: Mapping[str, Any]
-        :return: Structural shape string.
-        :rtype: str
-        """
-        return classify_node_kind(
-            node,
-            defs,
-            extension_registry=self.extension_registry,
-            error_type=self.error_type,
-            error_by_code=self.error_by_code,
-        )
-
     def read(self, source: LocalDefsSchema) -> SchemaDocument:
         """Read and lower a validated Draft 2020-12 JSON Schema under the strict specification.
 
@@ -111,7 +67,7 @@ class StrictJsonSchemaReader(BaseModel):
         """
         if not isinstance(source, LocalDefsSchema):
             msg = f"{self.converter_name} requires a LocalDefsSchema input, got {type(source).__name__}"
-            self._raise_err("E1", msg)
+            raise_spec_error("E1", msg, error_type=self.error_type, error_by_code=self.error_by_code)
         schema = dict(source.jsonschema)
         validator_cls = source.validator_cls
         require_object_root(
@@ -125,14 +81,25 @@ class StrictJsonSchemaReader(BaseModel):
             msg = "$defs must be a mapping of definition names to schema objects"
             raise self.error_type(msg)
 
-        root_dict = self._validate(schema)
-        root_kind = self._classify(root_dict, defs)
+        root_dict = validate_node(
+            schema,
+            extension_registry=self.extension_registry,
+            error_type=self.error_type,
+            error_by_code=self.error_by_code,
+        )
+        root_kind = classify_node_kind(
+            root_dict,
+            defs,
+            extension_registry=self.extension_registry,
+            error_type=self.error_type,
+            error_by_code=self.error_by_code,
+        )
         if root_kind == "map":
             msg = "Top-level root schema cannot be a dynamic map without fixed properties; root JSON Schema did not resolve to a struct"
-            self._raise_err("E2", msg)
+            raise_spec_error("E2", msg, error_type=self.error_type, error_by_code=self.error_by_code)
         if root_kind != "object":
             msg = f"Top-level root schema must resolve to a fixed-property object, got {root_kind!r}"
-            self._raise_err("E2", msg)
+            raise_spec_error("E2", msg, error_type=self.error_type, error_by_code=self.error_by_code)
 
         ctx = StrictBuildContext(
             defs=defs,
@@ -270,7 +237,7 @@ class StrictJsonSchemaReader(BaseModel):
             force_all_nullable = True
             if "_value" in props_by_name:
                 msg = "Property name '_value' in object branch collides with synthesized '_value' field in scalar+object union"
-                self._raise_err("E12", msg)
+                raise_spec_error("E12", msg, error_type=self.error_type, error_by_code=self.error_by_code)
 
         fields: list[Field] = []
         for prop_name, (merged_prop, prop_ctx) in props_by_name.items():
@@ -296,7 +263,7 @@ class StrictJsonSchemaReader(BaseModel):
 
         if not fields:
             msg = "Empty object schema with no properties cannot be converted to a PyArrow struct"
-            self._raise_err("E3", msg)
+            raise_spec_error("E3", msg, error_type=self.error_type, error_by_code=self.error_by_code)
         return TypedNode(
             type="object",
             nullable=meta.nullable,
@@ -329,8 +296,23 @@ class StrictJsonSchemaReader(BaseModel):
         """
         val_schemas: list[dict[str, Any]] = []
         if isinstance(node.get("additionalProperties"), dict):
-            val_schemas.append(self._validate(node["additionalProperties"]))
-        val_schemas.extend(self._validate(pat_schema) for pat_schema in node.get("patternProperties", {}).values())
+            val_schemas.append(
+                validate_node(
+                    node["additionalProperties"],
+                    extension_registry=self.extension_registry,
+                    error_type=self.error_type,
+                    error_by_code=self.error_by_code,
+                )
+            )
+        val_schemas.extend(
+            validate_node(
+                pat_schema,
+                extension_registry=self.extension_registry,
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
+            )
+            for pat_schema in node.get("patternProperties", {}).values()
+        )
         val_schema = merge_property_definitions(val_schemas)
         val_node = self._build_field_node(
             val_schema, ctx, (*meta.path, "additionalProperties"), required_in_parent=True
@@ -373,7 +355,7 @@ class StrictJsonSchemaReader(BaseModel):
         if "prefixItems" in node:
             if node.get("items") not in (False, None):
                 msg = "Open tuple combining prefixItems with schema-valued items is not supported"
-                self._raise_err("E5", msg)
+                raise_spec_error("E5", msg, error_type=self.error_type, error_by_code=self.error_by_code)
             min_items = node.get("minItems", 0)
             fields: list[Field] = []
             for idx, item_schema in enumerate(node["prefixItems"]):
@@ -390,7 +372,7 @@ class StrictJsonSchemaReader(BaseModel):
                 )
             if not fields:
                 msg = "Empty prefixItems tuple cannot be converted to a PyArrow struct"
-                self._raise_err("E3", msg)
+                raise_spec_error("E3", msg, error_type=self.error_type, error_by_code=self.error_by_code)
             return TypedNode(
                 type="object",
                 nullable=meta.nullable,
@@ -404,7 +386,12 @@ class StrictJsonSchemaReader(BaseModel):
                 provenance=Provenance(source="json-schema", path=meta.path),
             )
 
-        validated_items = self._validate(node.get("items"))
+        validated_items = validate_node(
+            node.get("items"),
+            extension_registry=self.extension_registry,
+            error_type=self.error_type,
+            error_by_code=self.error_by_code,
+        )
         item_node = self._build_field_node(validated_items, ctx, (*meta.path, "items"), required_in_parent=True)
         return TypedNode(
             type="array",
@@ -435,24 +422,39 @@ class StrictJsonSchemaReader(BaseModel):
         :rtype: TypedNode
         """
         kw = "anyOf" if "anyOf" in node else "oneOf"
-        non_null = [self._validate(b) for b in node[kw] if not (isinstance(b, Mapping) and is_null_branch(b))]
+        non_null = [
+            validate_node(
+                b,
+                extension_registry=self.extension_registry,
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
+            )
+            for b in node[kw]
+            if not (isinstance(b, Mapping) and is_null_branch(b))
+        ]
         if not non_null:
             msg = f"Standalone null-only {kw} combinator cannot be converted to a PyArrow field"
-            self._raise_err("E11", msg)
+            raise_spec_error("E11", msg, error_type=self.error_type, error_by_code=self.error_by_code)
         if len(non_null) == 1:
             return self._build_type(non_null[0], ctx, meta)
 
         obj_branches: list[dict[str, Any]] = []
         scalar_branches: list[dict[str, Any]] = []
         for branch in non_null:
-            kind = self._classify(branch, ctx.defs)
+            kind = classify_node_kind(
+                branch,
+                ctx.defs,
+                extension_registry=self.extension_registry,
+                error_type=self.error_type,
+                error_by_code=self.error_by_code,
+            )
             if kind == "object":
                 obj_branches.append(branch)
             elif kind == "scalar":
                 scalar_branches.append(branch)
             else:
                 msg = f"Incompatible branch shape {kind!r} in {kw} combinator"
-                self._raise_err("E8", msg)
+                raise_spec_error("E8", msg, error_type=self.error_type, error_by_code=self.error_by_code)
 
         if scalar_branches and not obj_branches:
             u_type, u_hints, u_label = self._resolve_and_unify_scalar_branches(scalar_branches, ctx, meta.path)
@@ -497,7 +499,13 @@ class StrictJsonSchemaReader(BaseModel):
         ref_name, target = resolve_ref(
             validated["$ref"], ctx.defs, error_type=self.error_type, error_by_code=self.error_by_code
         )
-        kind = self._classify(validated, ctx.defs)
+        kind = classify_node_kind(
+            validated,
+            ctx.defs,
+            extension_registry=self.extension_registry,
+            error_type=self.error_type,
+            error_by_code=self.error_by_code,
+        )
         count = ctx.ref_counts.get(ref_name, 0)
         if count >= 1:
             check_no_forbidden_types_in_recursive_cycle(ref_name, target, ctx)
@@ -558,10 +566,15 @@ class StrictJsonSchemaReader(BaseModel):
         :return: Lowered ``TypedNode``.
         :rtype: TypedNode
         """
-        validated = self._validate(node)
+        validated = validate_node(
+            node,
+            extension_registry=self.extension_registry,
+            error_type=self.error_type,
+            error_by_code=self.error_by_code,
+        )
         if is_null_branch(validated):
             msg = "Standalone null-only schema cannot be converted to a PyArrow field"
-            self._raise_err("E11", msg)
+            raise_spec_error("E11", msg, error_type=self.error_type, error_by_code=self.error_by_code)
 
         if "$ref" in validated:
             return self._build_ref_type(validated, ctx, meta)
@@ -573,7 +586,13 @@ class StrictJsonSchemaReader(BaseModel):
         ):
             return self._build_union_type(validated, ctx, meta)
 
-        kind = self._classify(validated, ctx.defs)
+        kind = classify_node_kind(
+            validated,
+            ctx.defs,
+            extension_registry=self.extension_registry,
+            error_type=self.error_type,
+            error_by_code=self.error_by_code,
+        )
         if kind == "object":
             return self._build_merged_object(validated, ctx, meta)
         if kind == "map":
@@ -621,7 +640,12 @@ class StrictJsonSchemaReader(BaseModel):
         :return: Lowered ``TypedNode``.
         :rtype: TypedNode
         """
-        validated = self._validate(node)
+        validated = validate_node(
+            node,
+            extension_registry=self.extension_registry,
+            error_type=self.error_type,
+            error_by_code=self.error_by_code,
+        )
         nullable = (not required_in_parent) or has_null_possibility(
             validated, ctx.defs, error_type=self.error_type, error_by_code=self.error_by_code
         )

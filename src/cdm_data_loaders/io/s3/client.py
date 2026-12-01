@@ -32,15 +32,6 @@ def has_cached_s3_client() -> bool:
     return _s3_state.client is not None
 
 
-def _client_config() -> Config:
-    """Set the configuration for an S3 client."""
-    return Config(
-        retries={"total_max_attempts": AWS_CLIENT_TOTAL_MAX_ATTEMPTS, "mode": AWS_CLIENT_RETRY_MODE},
-        request_checksum_calculation="when_supported",
-        response_checksum_validation="when_supported",
-    )
-
-
 def get_s3_client(args: dict[str, str | None] | None = None) -> S3Client:
     """Create an S3 client using the provided arguments.
 
@@ -78,7 +69,12 @@ def get_s3_client(args: dict[str, str | None] | None = None) -> S3Client:
         raise ValueError(msg)
 
     # initialise using boto3's default config behaviour, plus any overrides from args
-    client = boto3.client("s3", config=_client_config(), **kwargs)  # pyright: ignore[reportArgumentType, reportCallIssue]
+    config = Config(
+        retries={"total_max_attempts": AWS_CLIENT_TOTAL_MAX_ATTEMPTS, "mode": AWS_CLIENT_RETRY_MODE},
+        request_checksum_calculation="when_supported",
+        response_checksum_validation="when_supported",
+    )
+    client = boto3.client("s3", config=config, **kwargs)  # pyright: ignore[reportArgumentType, reportCallIssue]
 
     missing = []
     # boto3 will not raise an error on client creation if credentials are missing, so throw an error now

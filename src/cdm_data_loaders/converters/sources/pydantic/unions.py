@@ -7,6 +7,7 @@ from typing import Any, Final, get_args, get_origin
 from frozendict import frozendict
 from pydantic import BaseModel
 
+from cdm_data_loaders.converters.core.errors import raise_spec_error
 from cdm_data_loaders.converters.core.inference import nodes_same_shape, unify_scalar_specs
 from cdm_data_loaders.converters.core.ir import Field as SchemaField
 from cdm_data_loaders.converters.core.ir import NodeHints, Provenance, TypedNode
@@ -56,7 +57,7 @@ def build_sequence_node(
     args = get_args(parsed.annotation)
     if not args:
         msg = f"Untyped sequence annotation: {parsed.annotation!r}"
-        ctx.raise_err("E4", msg)
+        raise_spec_error("E4", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     item_field = build_field_ir("item", args[0], ctx, (*path, "element"), required_in_parent=True)
     item_node = replace(item_field.node, annotations=item_field.annotations)
     return TypedNode(
@@ -90,10 +91,10 @@ def build_tuple_node(
     args = get_args(parsed.annotation)
     if not args:
         msg = "Empty tuple tuple[()] cannot be converted to a PyArrow struct with zero fields"
-        ctx.raise_err("E3", msg)
+        raise_spec_error("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     if any(is_variadic_unpack(a) for a in args):
         msg = f"Open tuple mixing positional elements and variadic unpack is not supported: {parsed.annotation!r}"
-        ctx.raise_err("E5", msg)
+        raise_spec_error("E5", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     fields = tuple(
         build_field_ir(f"item_{idx}", elem_ann, ctx, (*path, f"item_{idx}"), required_in_parent=True)
@@ -133,11 +134,11 @@ def build_map_node(
     args = get_args(parsed.annotation)
     if len(args) != MAP_TYPE_ARGS_LEN:
         msg = f"Mapping annotation requires key and value type arguments: {parsed.annotation!r}"
-        ctx.raise_err("E4", msg)
+        raise_spec_error("E4", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     key_ann, val_ann = args
     if not is_valid_string_map_key(key_ann, ctx):
         msg = f"Map key type must resolve to str, got {key_ann!r}"
-        ctx.raise_err("E6", msg)
+        raise_spec_error("E6", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     key_node = TypedNode(
         type="string",
         nullable=False,
@@ -210,7 +211,7 @@ def build_merged_models_struct(
 
     if scalar_branches and "_value" in fields_by_name:
         msg = "Field '_value' in model branch collides with synthesized '_value' field in scalar + model union"
-        ctx.raise_err("E12", msg)
+        raise_spec_error("E12", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     ir_fields: list[SchemaField] = []
     for out_name, spec_list in fields_by_name.items():
@@ -265,7 +266,7 @@ def build_merged_models_struct(
     if not ir_fields:
         model_names = ", ".join(m.__name__ for m in models)
         msg = f"Model {model_names} has zero active fields and cannot be converted to a PyArrow struct"
-        ctx.raise_err("E3", msg)
+        raise_spec_error("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     fields_tuple = tuple(ir_fields)
     required_names = tuple(f.name for f in fields_tuple if f.required)
@@ -373,7 +374,8 @@ def build_multi_branch_node(
     non_null = [(b, b_ctx) for b, b_ctx in flat_branches if not is_none_type(b.annotation)]
     if not non_null:
         msg = "Standalone null-only union cannot be converted to a PyArrow field"
-        branches[0][1].raise_err("E7", msg)
+        branch_ctx = branches[0][1]
+        raise_spec_error("E7", msg, error_type=branch_ctx.error_type, error_by_code=branch_ctx.error_by_code)
 
     if len(non_null) == 1:
         return build_parsed_node(non_null[0][0], non_null[0][1], path, nullable=nullable)
@@ -439,7 +441,7 @@ def build_parsed_node(
     tp = parsed.annotation
     if is_none_type(tp):
         msg = "Standalone NoneType field cannot be converted to a PyArrow column"
-        ctx.raise_err("E7", msg)
+        raise_spec_error("E7", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     if is_union_origin(get_origin(tp)):
         return build_multi_branch_node([(parsed, ctx)], path, nullable=nullable)

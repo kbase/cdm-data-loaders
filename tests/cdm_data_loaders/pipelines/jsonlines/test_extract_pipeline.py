@@ -13,6 +13,7 @@ import yaml
 import cdm_data_loaders.pipelines.jsonlines.extract as extract_pipeline_module
 from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 from cdm_data_loaders.core.fields import LoaderFileFormatEnum
+from cdm_data_loaders.core.file_items import as_file_item
 from cdm_data_loaders.core.reporting import LOAD_INFO_TABLE_NAME
 from cdm_data_loaders.pipelines.jsonlines.extract import cli, run_jsonlines_pipeline
 from cdm_data_loaders.pipelines.jsonlines.routing import route_jsonl_lines
@@ -24,7 +25,6 @@ from tests.helpers.table_readers import (
     assert_core_run_pipeline_args,
     assert_pipeline_report_written,
     assert_run_ok,
-    make_file_item,
     run_with_duckdb_pipeline,
 )
 
@@ -73,7 +73,7 @@ def test_route_jsonl_lines_transformer_pass_routes_valid_and_rejected_items(
     file_1.write_text('{"widget_id": "a", "count": 0}\n{"widget_id": "b", "count": 2}\n', encoding="utf-8")
     file_2.write_text("{bad_json\n", encoding="utf-8")
 
-    file_items = [make_file_item(file_1), make_file_item(file_2)]
+    file_items = [as_file_item(file_1), as_file_item(file_2)]
     reader = dlt.transformer(route_jsonl_lines, name="jsonl_reader", parallelized=True)
     pages = list(dlt.resource([file_items], name="files") | reader(settings))
 

@@ -13,7 +13,7 @@ from lxml.etree import Element
 from pydantic import Field, FilePath
 from pydantic_settings import SettingsConfigDict
 
-from cdm_data_loaders.core.buffer import BufferSettings, DictBuffer
+from cdm_data_loaders.core.buffer import DictBuffer
 from cdm_data_loaders.core.fields import (
     FILE_GLOB,
     FileGlob,
@@ -232,7 +232,7 @@ def process_single_tag_xml_file(
         raise RuntimeError(err_msg)
 
     transform = settings.get_table_transform(settings.table_name)
-    buffer = make_dict_buffer(settings, DictBuffer)
+    buffer = DictBuffer.from_settings(settings)
     ctx = TransformContext.for_source(settings.table_name, source_id(file_path))
     yield from stream_and_buffer_element_iter(
         file_path=file_path,

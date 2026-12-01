@@ -71,12 +71,13 @@ from cdm_data_loaders.schemas.uniref.schema import (
     SCHEMAS as UNIREF_SCHEMAS,
 )
 from cdm_data_loaders.utils.arrow_schema import assemble_pyarrow_schema
-from cdm_data_loaders.validation.xsd.traversal import load_schema
 from tests.helpers.paths_and_constants import BASE_DIR
 from tests.helpers.pyarrow_spec import load_module
 
 XSD_DATA_DIR: Final[Path] = (BASE_DIR / "specs" / "schema_converters" / "xsd_to_pyarrow").resolve()
-UNIPROT_XSD_SCHEMA: Final[xmlschema.XMLSchema] = load_schema(XSD_DATA_DIR / "examples" / "uniprot" / "uniprot.xsd")
+UNIPROT_XSD_SCHEMA: Final[xmlschema.XMLSchema] = xmlschema.XMLSchema(
+    XSD_DATA_DIR / "examples" / "uniprot" / "uniprot.xsd"
+)
 EMPTY_MARKER_CHILD_SCHEMA: Final[xmlschema.XMLSchema] = xmlschema.XMLSchema(
     """<?xml version="1.0" encoding="UTF-8"?>
     <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
@@ -218,7 +219,7 @@ def test_generate_pyarrow_struct_pass_components(
     expected_struct: pa.StructType,
 ) -> None:
     """generate_pyarrow_struct builds reusable pa.StructType components for XSD elements."""
-    uniref_xsd = load_schema(XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd")
+    uniref_xsd = xmlschema.XMLSchema(XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd")
     assert generate_pyarrow_struct(uniref_xsd, xml_tag, struct_cache={}) == expected_struct
 
 
@@ -259,7 +260,7 @@ def test_generate_pyarrow_schemas_at_level_pass_bundled_xsds(
     expected_schemas: dict[str, pa.Schema],
 ) -> None:
     """generate_pyarrow_schemas_at_level emits expected level-1 schemas for PubMed and UniProt."""
-    xsd_schema = load_schema(XSD_DATA_DIR / xsd_rel_path)
+    xsd_schema = xmlschema.XMLSchema(XSD_DATA_DIR / xsd_rel_path)
     level_schemas = generate_pyarrow_schemas_at_level(xsd_schema, 1, root_tag=root_tag)
     assert set(level_schemas.keys()) == set(expected_schemas.keys())
     for tag, expected_schema in expected_schemas.items():
@@ -465,7 +466,7 @@ def test_render_schema_module_pass_codegen_rules_and_collisions(tmp_path: Path) 
     edge_mod = load_module(edge_out)
     schemas_map = edge_mod.SCHEMAS
     assert isinstance(schemas_map, dict)
-    expected_level_schemas = generate_pyarrow_schemas_at_level(load_schema(xsd_path), 1, max_recursion_depth=2)
+    expected_level_schemas = generate_pyarrow_schemas_at_level(xmlschema.XMLSchema(xsd_path), 1, max_recursion_depth=2)
     for table_name, expected_schema in expected_level_schemas.items():
         assert schemas_map[table_name].equals(expected_schema, check_metadata=True)
 
