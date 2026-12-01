@@ -20,9 +20,9 @@ from cdm_data_loaders.schemas.uniprot.idmapping.schema import (
     IDMAPPING_SCHEMA_FILE,
     RAW_ID_MAPPING_TABLE_NAME,
 )
-from tests.e2e.pipelines.presets._helpers import SAMPLE_RAW_ROWS
 from tests.helpers.cli_assertions import make_cts_settings
 from tests.helpers.dlt_isolation import isolated_dlt_config
+from tests.helpers.fixtures_uniprot import SAMPLE_RAW_ROWS
 from tests.helpers.iceberg_catalog import configure_pyiceberg_home_sqlite_catalog
 from tests.helpers.paths_and_constants import LOCAL_FS
 from tests.helpers.table_readers import (

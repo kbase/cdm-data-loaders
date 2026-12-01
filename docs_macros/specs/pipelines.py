@@ -185,9 +185,9 @@ def build_pipeline_spec_context(name_or_config: str | PipelineSpecConfig) -> Pip
         else ()
     )
     smoke_base_cases = (
-        () if use_conv_base else tuple(build_pipeline_case_context(c, catalogue) for c in cases if not c.is_preset)
+        () if use_conv_base else tuple(ctx for c, ctx in zip(cases, all_case_contexts, strict=True) if not c.is_preset)
     )
-    preset_cases = tuple(build_pipeline_case_context(c, catalogue) for c in cases if c.is_preset)
+    preset_cases = tuple(ctx for c, ctx in zip(cases, all_case_contexts, strict=True) if c.is_preset)
 
     error_section: ErrorSectionContext | None = None
     if conv_cfg is not None and conv_cfg.error_manifest.is_file():

@@ -6,6 +6,7 @@ import logging
 from typing import Any
 
 import pytest
+import xmlschema
 from lxml.etree import XMLParser, fromstring
 
 import cdm_data_loaders.datasets.uniprot.uniprot_kb as uniprot_kb_module
@@ -34,11 +35,10 @@ from cdm_data_loaders.datasets.uniprot.uniprot_kb import (
 )
 from cdm_data_loaders.pipelines.presets.uniprot_xml import UNIPROT_XSD_FILE
 from cdm_data_loaders.readers.xml import stream_xml_file
-from cdm_data_loaders.validation.xsd.traversal import load_schema
-from tests.cdm_data_loaders.datasets.uniprot._helpers import wrap_entry_xml
+from tests.helpers.fixtures_uniprot import wrap_entry_xml
 from tests.helpers.paths_and_constants import TEST_DATA_DIR
 
-UNIPROT_XSD = load_schema(UNIPROT_XSD_FILE)
+UNIPROT_XSD = xmlschema.XMLSchema(UNIPROT_XSD_FILE)
 CONVERT_ENTRY = make_xml_element_converter(UNIPROT_XSD, "entry")
 
 

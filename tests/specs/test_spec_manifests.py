@@ -2,33 +2,19 @@
 
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import Final
 
 import pytest
 
 from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import (
-    JSONSCHEMA_TO_PYARROW_ERRORS,
-)
-from cdm_data_loaders.converters.exceptions.facades.pyarrow_to_jsonschema import (
-    PYARROW_TO_JSONSCHEMA_ERRORS,
-)
-from cdm_data_loaders.converters.exceptions.facades.pyarrow_to_linkml import (
-    PYARROW_TO_LINKML_ERRORS,
-)
-from cdm_data_loaders.converters.exceptions.facades.pydantic_to_pyarrow import (
-    PYDANTIC_TO_PYARROW_ERRORS,
-)
-from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import XSD_TO_PYARROW_ERRORS
 from cdm_data_loaders.core.cli import SpecError
 from cdm_data_loaders.core.pipeline_catalog import PipelineSpec, resolve_pipeline
-from cdm_data_loaders.pipelines.jsonlines.exceptions import JSONLINES_JSONSCHEMA_ERRORS
-from cdm_data_loaders.pipelines.xmltopyarrow.exceptions import XMLTOPYARROW_CONFIG_ERRORS
-from cdm_data_loaders.pipelines.xsv.exceptions import XSV_SCHEMA_ERRORS
+from docs_macros.specs.discovery import discover_converter_specs, discover_pipeline_specs
 from specs._loader.converter_spec import load_cases, load_error_cases, load_rules
 from specs._loader.pipeline_spec import PipelineCase, PipelineRun, load_pipeline_cases
-from specs._loader.yaml_io import load_yaml_dict
-from tests.helpers.paths_and_constants import PIPELINE_SPECS_DIR, SCHEMA_CONVERTER_SPECS_DIR
+from specs._loader.yaml_io import discover_pipeline_presets, iter_spec_dirs
+from tests.helpers.paths_and_constants import PIPELINE_SPECS_DIR
 from tests.helpers.table_readers import (
     canonicalize_table_rows,
     load_expected_json_tables,
@@ -49,95 +35,62 @@ class SchemaSpecTarget:
     is_pipeline_hybrid: bool = False
 
 
-SCHEMA_SPEC_TARGETS: Final[tuple[SchemaSpecTarget, ...]] = (
-    SchemaSpecTarget(
-        name="jsonschema_to_pyarrow",
-        data_dir=(SCHEMA_CONVERTER_SPECS_DIR / "jsonschema_to_pyarrow").resolve(),
-        suites=("spec", "examples"),
-        error_classes=JSONSCHEMA_TO_PYARROW_ERRORS,
-        error_glob="*.json",
-    ),
-    SchemaSpecTarget(
-        name="pyarrow_to_jsonschema",
-        data_dir=(SCHEMA_CONVERTER_SPECS_DIR / "pyarrow_to_jsonschema").resolve(),
-        suites=("spec", "examples"),
-        error_classes=PYARROW_TO_JSONSCHEMA_ERRORS,
-        error_glob="*.py",
-    ),
-    SchemaSpecTarget(
-        name="pyarrow_to_linkml",
-        data_dir=(SCHEMA_CONVERTER_SPECS_DIR / "pyarrow_to_linkml").resolve(),
-        suites=("spec", "examples"),
-        error_classes=PYARROW_TO_LINKML_ERRORS,
-        error_glob="*.py",
-    ),
-    SchemaSpecTarget(
-        name="pydantic_to_pyarrow",
-        data_dir=(SCHEMA_CONVERTER_SPECS_DIR / "pydantic_to_pyarrow").resolve(),
-        suites=("spec", "examples"),
-        error_classes=PYDANTIC_TO_PYARROW_ERRORS,
-        error_glob="*.py",
-    ),
-    SchemaSpecTarget(
-        name="xsd_to_pyarrow",
-        data_dir=(SCHEMA_CONVERTER_SPECS_DIR / "xsd_to_pyarrow").resolve(),
-        suites=("spec", "examples"),
-        error_classes=XSD_TO_PYARROW_ERRORS,
-        error_glob="*.xsd",
-    ),
-    SchemaSpecTarget(
-        name="jsonlines_jsonschema",
-        data_dir=(PIPELINE_SPECS_DIR / "jsonlines_jsonschema").resolve(),
-        suites=("spec",),
-        error_classes=JSONLINES_JSONSCHEMA_ERRORS,
-        error_glob="*.json",
-        is_pipeline_hybrid=True,
-    ),
-    SchemaSpecTarget(
-        name="xmltopyarrow",
-        data_dir=(PIPELINE_SPECS_DIR / "xmltopyarrow").resolve(),
-        suites=("spec",),
-        error_classes=XMLTOPYARROW_CONFIG_ERRORS,
-        error_glob="*.yaml",
-        is_pipeline_hybrid=True,
-    ),
-    SchemaSpecTarget(
-        name="xsv",
-        data_dir=(PIPELINE_SPECS_DIR / "xsv").resolve(),
-        suites=("spec",),
-        error_classes=XSV_SCHEMA_ERRORS,
-        error_glob="*.json",
-        is_pipeline_hybrid=True,
-    ),
+ERROR_GLOB_BY_SPEC_NAME: Final[MappingProxyType[str, str]] = MappingProxyType(
+    {
+        "jsonschema_to_pyarrow": "*.json",
+        "pyarrow_to_jsonschema": "*.py",
+        "pyarrow_to_linkml": "*.py",
+        "pydantic_to_pyarrow": "*.py",
+        "xsd_to_pyarrow": "*.xsd",
+        "jsonlines_jsonschema": "*.json",
+        "xmltopyarrow": "*.yaml",
+        "xsv": "*.json",
+    }
 )
 
+
+def _build_schema_spec_targets() -> tuple[SchemaSpecTarget, ...]:
+    """Derive converter and schema-backed pipeline targets from ``docs_macros.specs.discovery``.
+
+    :return: Ordered tuple of ``SchemaSpecTarget`` entries for converter and hybrid pipeline specs.
+    :rtype: tuple[SchemaSpecTarget, ...]
+    """
+    targets: list[SchemaSpecTarget] = [
+        SchemaSpecTarget(
+            name=cfg.name,
+            data_dir=cfg.data_dir.resolve(),
+            suites=cfg.suites,
+            error_classes=tuple(cfg.error_classes),
+            error_glob=ERROR_GLOB_BY_SPEC_NAME[cfg.name],
+        )
+        for cfg in discover_converter_specs().values()
+    ]
+    for pipe_cfg in discover_pipeline_specs().values():
+        conv_cfg = pipe_cfg.converter_config
+        if conv_cfg is None:
+            continue
+        targets.append(
+            SchemaSpecTarget(
+                name=conv_cfg.name,
+                data_dir=conv_cfg.data_dir.resolve(),
+                suites=conv_cfg.suites,
+                error_classes=tuple(conv_cfg.error_classes),
+                error_glob=ERROR_GLOB_BY_SPEC_NAME[conv_cfg.name],
+                is_pipeline_hybrid=True,
+            )
+        )
+    return tuple(targets)
+
+
+SCHEMA_SPEC_TARGETS: Final[tuple[SchemaSpecTarget, ...]] = _build_schema_spec_targets()
+
 PIPELINE_FAMILY_DIRS: Final[dict[str, Path]] = {
-    entry.name: entry.resolve()
-    for entry in sorted(PIPELINE_SPECS_DIR.iterdir())
-    if entry.is_dir() and (entry / "rules.yaml").is_file()
+    entry.name: entry.resolve() for entry in iter_spec_dirs(PIPELINE_SPECS_DIR)
 }
 
-
-def _pipeline_presets_by_family() -> dict[str, tuple[str, ...]]:
-    """Read declared preset names from ``rules.yaml`` front-matter and ``presets/*`` subdirectories.
-
-    :return: Mapping from pipeline family name to sorted preset names.
-    :rtype: dict[str, tuple[str, ...]]
-    """
-    result: dict[str, tuple[str, ...]] = {}
-    for family_name, family_dir in PIPELINE_FAMILY_DIRS.items():
-        raw = load_yaml_dict(family_dir / "rules.yaml")
-        declared = [str(item) for item in (raw.get("presets") or ())]
-        presets_dir = family_dir / "presets"
-        if presets_dir.is_dir():
-            for child in sorted(presets_dir.iterdir()):
-                if child.is_dir() and not child.name.startswith(".") and child.name not in declared:
-                    declared.append(child.name)
-        result[family_name] = tuple(declared)
-    return result
-
-
-PIPELINE_PRESETS_BY_FAMILY: Final[dict[str, tuple[str, ...]]] = _pipeline_presets_by_family()
+PIPELINE_PRESETS_BY_FAMILY: Final[dict[str, tuple[str, ...]]] = {
+    family_name: discover_pipeline_presets(family_dir) for family_name, family_dir in PIPELINE_FAMILY_DIRS.items()
+}
 PIPELINE_PRESET_PAIRS: Final[tuple[tuple[str, str], ...]] = tuple(
     (family_name, preset_name)
     for family_name in sorted(PIPELINE_FAMILY_DIRS)

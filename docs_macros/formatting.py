@@ -119,7 +119,9 @@ def slugify_anchor(prefix: str, value: str) -> str:
     :rtype: str
     """
     cleaned = NON_ALNUM_SLUG_RE.sub("-", value.lower()).strip("-")
-    return f"{prefix}-{cleaned}" if cleaned else prefix
+    if prefix and cleaned:
+        return f"{prefix}-{cleaned}"
+    return cleaned or prefix
 
 
 def _resolve_module_origin(module_or_symbol: str) -> Path | None:
@@ -411,6 +413,61 @@ def coerce_non_null_str(value: object) -> str:
     raise TypeError(msg)
 
 
+def _coerce_module_url(
+    value: object,
+    root_path: Path,
+    *,
+    passthrough_check: Callable[[str], bool],
+    resolver: Callable[[str, Path], str | None],
+) -> str | None:
+    """Coerce a module path, class, or pre-resolved URL via ``resolver``.
+
+    :param value: Pre-resolved URL, dotted module/symbol string, Python class, or ``None``.
+    :type value: object
+    :param root_path: Base directory path forwarded to ``resolver``.
+    :type root_path: Path
+    :param passthrough_check: Predicate matching already-resolved URL strings.
+    :type passthrough_check: Callable[[str], bool]
+    :param resolver: Function resolving ``(module_or_symbol, root_path)`` to a URL or ``None``.
+    :type resolver: Callable[[str, Path], str | None]
+    :return: Resolved URL string or ``None``.
+    :rtype: str | None
+    :raises TypeError: If ``value`` is not ``str``, ``type``, or ``None``.
+    """
+    if value is None:
+        return None
+    if isinstance(value, type):
+        return resolver(value.__module__, root_path)
+    if isinstance(value, str):
+        if passthrough_check(value):
+            return value
+        return resolver(value, root_path)
+    msg = f"Expected str, type, or None, got {type(value).__name__}"
+    raise TypeError(msg)
+
+
+def _is_api_page_url(value: str) -> bool:
+    """Return ``True`` when ``value`` is an already-formatted API page path.
+
+    :param value: Candidate URL string.
+    :type value: str
+    :return: ``True`` if ``value`` starts with ``"api/"`` and ends with ``".md"``.
+    :rtype: bool
+    """
+    return value.startswith("api/") and value.endswith(".md")
+
+
+def _is_github_blob_url(value: str) -> bool:
+    """Return ``True`` when ``value`` is an already-formatted GitHub blob URL.
+
+    :param value: Candidate URL string.
+    :type value: str
+    :return: ``True`` if ``value`` starts with ``GITHUB_BLOB_BASE``.
+    :rtype: bool
+    """
+    return value.startswith(GITHUB_BLOB_BASE)
+
+
 def coerce_module_api_url(value: object, info: ValidationInfo) -> str | None:
     """Coerce a module name, ``module:attr``, class, or API page path into an API doc URL.
 
@@ -421,17 +478,13 @@ def coerce_module_api_url(value: object, info: ValidationInfo) -> str | None:
     :return: Docs-root-relative API page path or ``None``.
     :rtype: str | None
     """
-    if value is None:
-        return None
     src_root = info.context.get("src_root", SRC_ROOT) if isinstance(info.context, dict) else SRC_ROOT
-    if isinstance(value, type):
-        return module_api_url(value.__module__, src_root=src_root)
-    if isinstance(value, str):
-        if value.startswith("api/") and value.endswith(".md"):
-            return value
-        return module_api_url(value, src_root=src_root)
-    msg = f"Expected str, type, or None, got {type(value).__name__}"
-    raise TypeError(msg)
+    return _coerce_module_url(
+        value,
+        src_root,
+        passthrough_check=_is_api_page_url,
+        resolver=module_api_url,
+    )
 
 
 def coerce_module_blob_url(value: object, info: ValidationInfo) -> str | None:
@@ -444,17 +497,13 @@ def coerce_module_blob_url(value: object, info: ValidationInfo) -> str | None:
     :return: GitHub ``blob/develop`` URL or ``None``.
     :rtype: str | None
     """
-    if value is None:
-        return None
     repo_root = info.context.get("repo_root", REPO_ROOT) if isinstance(info.context, dict) else REPO_ROOT
-    if isinstance(value, type):
-        return module_blob_url(value.__module__, repo_root=repo_root)
-    if isinstance(value, str):
-        if value.startswith(GITHUB_BLOB_BASE):
-            return value
-        return module_blob_url(value, repo_root=repo_root)
-    msg = f"Expected str, type, or None, got {type(value).__name__}"
-    raise TypeError(msg)
+    return _coerce_module_url(
+        value,
+        repo_root,
+        passthrough_check=_is_github_blob_url,
+        resolver=module_blob_url,
+    )
 
 
 type PyArrowTypeExpr = Annotated[str, BeforeValidator(functools.partial(_coerce_pa_or_str, formatter=pa_ctor_expr))]
