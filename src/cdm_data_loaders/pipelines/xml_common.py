@@ -13,7 +13,7 @@ from lxml.etree import Element
 from pydantic import Field, FilePath
 from pydantic_settings import SettingsConfigDict
 
-from cdm_data_loaders.core.buffer import DictBuffer
+from cdm_data_loaders.core.buffer import BufferSettings, DictBuffer
 from cdm_data_loaders.core.fields import (
     FILE_GLOB,
     FileGlob,
