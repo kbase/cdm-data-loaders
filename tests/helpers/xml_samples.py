@@ -61,12 +61,22 @@ LIBRARY_XSD: Final[str] = """<?xml version="1.0" encoding="UTF-8"?>
 
 MISMATCHED_TAG_XML: Final[str] = '<library><book id="1"><title>Broken</title></library>'
 
+MISMATCHED_CLOSE_TAG_XML: Final[str] = """<?xml version="1.0" encoding="UTF-8"?>
+<library>
+    <book id="1">
+        <title>Broken</title>
+    </wrong>
+</library>
+"""
+
 XML_OPEN_ERROR_CASES: Final[tuple[ParameterSet, ...]] = (
     pytest.param("missing_file", FileNotFoundError, None, id="missing-file"),
     pytest.param("missing_gzip_file", FileNotFoundError, None, id="missing-gzip-file"),
+    pytest.param("non_gzip_with_gz_ext", OSError, "Not a gzipped file", id="non-gzip-with-gz-ext"),
     pytest.param("empty_file", XMLSyntaxError, None, id="empty-file"),
     pytest.param("malformed_xml", XMLSyntaxError, None, id="malformed-xml"),
-    pytest.param("non_gzip_with_gz_ext", OSError, "Not a gzipped file", id="non-gzip-with-gz-ext"),
+    pytest.param("mismatched_tag", XMLSyntaxError, None, id="mismatched-tag"),
+    pytest.param("mismatched_close_tag", XMLSyntaxError, None, id="mismatched-close-tag"),
 )
 
 PEOPLE_XML_2: Final[str] = """<?xml version="1.0" encoding="UTF-8"?>
@@ -177,6 +187,8 @@ def prepare_xml_error_path(scenario: str, tmp_path: Path, xml_path_factory: Call
         return xml_path_factory("not xml at all <<<")
     if scenario == "mismatched_tag":
         return xml_path_factory(MISMATCHED_TAG_XML)
+    if scenario == "mismatched_close_tag":
+        return xml_path_factory(MISMATCHED_CLOSE_TAG_XML)
     if scenario == "non_gzip_with_gz_ext":
         return xml_path_factory("<library/>", gzip_compress=False, filename="not_really_gzipped.xml.gz")
     msg = f"Unknown scenario: {scenario}"

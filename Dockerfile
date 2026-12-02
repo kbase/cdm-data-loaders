@@ -72,7 +72,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # Installing separately from its dependencies allows optimal layer caching
 COPY .dlt /app/.dlt
 COPY docs /app/docs
-COPY docs_macros /app/docs/docs_macros
+COPY docs_macros /app/docs_macros
 COPY notebooks /app/notebooks
 COPY specs /app/specs
 COPY src /app/src
