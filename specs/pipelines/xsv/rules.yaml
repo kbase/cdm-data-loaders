@@ -18,7 +18,7 @@ intro: |
   and the **XSV ingestion pipeline** (`cdm_data_loaders.pipelines.xsv` and `cdm_data_loaders.readers.xsv`)
   determine:
 
-  1. **Schema validation and `x-xsv-config` parser configuration** (`validate_xsv_jsonschema`, `XsvConfig`).
+  1. **Schema validation and `x-xsv-config` parser configuration** (`ValidatedXsvSchema.from_file`, `XsvConfig`).
   2. **The PyArrow `pa.Schema`** produced by `convert_xsv_schema_to_pyarrow`.
   3. **Two-pass `qsv` cleaning, null replacement, and row validation** (`clean_validate_file`).
   4. **DuckDB typed TSV reading and PyArrow table coercion** (`resolve_duckdb_column_config`, `read_validated_rows`).
@@ -224,3 +224,21 @@ sections:
           table description `"Standardised mapping data from UniProt"`) emits `id_mapping` with
           `uniprot_id=f"uniprot:{uniprot_id}"`, `db_reference=f"{db_reference_type}:{db_reference_id}"`, and
           `source` set to the input file basename from `TransformContext`.
+
+  - id: gtdb_preset
+    title: GTDB Multi-XSV Preset Subclass (`GtdbSettings`)
+    rules:
+      - id: R-GTDB-PRESET
+        statement: |
+          `GtdbSettings` (`gtdb` CLI) subclasses `XsvIngestSettings` and shares `run_xsv_pipeline`, locking
+          `dataset_name="gtdb"`, `entity_schemas="cdm_data_loaders.datasets.gtdb.hooks"`,
+          `transforms_module="cdm_data_loaders.datasets.gtdb.hooks"`,
+          `output_schemas_module="cdm_data_loaders.datasets.gtdb.hooks"`, `PRECOMPUTED_SCHEMAS`, and defaulting
+          `file_glob="**/*.tsv*"`.
+      - id: R-GTDB-TABLES
+        statement: |
+          `cdm_data_loaders.datasets.gtdb.hooks` registers `ENTITY_SCHEMAS` (`gtdb_metadata`, `gtdb_taxonomy`,
+          `gtdb_vs_ncbi`, and `ncbi_vs_gtdb` from `schemas/gtdb/`), per-table PyArrow `TABLE_TRANSFORMS`
+          (`transform_gtdb_metadata`, `transform_gtdb_taxonomy`, `transform_gtdb_vs_ncbi`, and
+          `transform_ncbi_vs_gtdb`), and `OUTPUT_SCHEMAS` (`GTDB_METADATA_SCHEMA`, `GTDB_TAXONOMY_SCHEMA`,
+          `GTDB_VS_NCBI_OUTPUT_SCHEMA`, and `NCBI_VS_GTDB_OUTPUT_SCHEMA`).
