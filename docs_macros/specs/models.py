@@ -302,6 +302,18 @@ class PipelineCaseContext(_CaseRunsModel[PipelineRunContext]):
     run_count_entries: tuple[tuple[str, str], ...]
     manifest_url: str
 
+    @computed_field
+    @property
+    def run_ids_csv(self) -> str:
+        """Comma-separated run IDs, falling back to ``run_count_entries`` when detailed run contexts are omitted.
+
+        :return: Comma-separated run identifier string.
+        :rtype: str
+        """
+        if self.runs:
+            return ", ".join(str(r.id) for r in self.runs)
+        return ", ".join(run_id for run_id, _ in self.run_count_entries)
+
 
 class SharedFileContext(FrozenDocModel):
     """Shared Python fixture module block rendered at the start of base pipeline cases."""

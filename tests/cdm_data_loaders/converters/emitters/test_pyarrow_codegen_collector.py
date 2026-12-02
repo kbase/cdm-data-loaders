@@ -206,3 +206,88 @@ def test_ir_component_collector_scan_collect_and_assign_names() -> None:
     # differing pa_struct for same json-schema component_id=10 renders inline
     nested_list_expr = next(f.type_expr for f in collector.components[(20, False)].fields if f.name == "nested_list")
     assert "pa.struct([" in nested_list_expr
+
+
+def test_ir_component_collector_deduplicates_non_xsd_structs_checking_metadata() -> None:
+    """Identical non-XSD inline structs deduplicate while distinct metadata and XSD structs stay separate."""
+    collector = IRComponentCollector()
+    struct_a = TypedNode(
+        "object",
+        properties=(Field("begin", TypedNode("string")),),
+        provenance=Provenance("json-schema", ()),
+    )
+    struct_b_same = TypedNode(
+        "object",
+        properties=(Field("begin", TypedNode("string")),),
+        provenance=Provenance("json-schema", ()),
+    )
+    struct_c_diff_meta = TypedNode(
+        "object",
+        properties=(Field("begin", TypedNode("string")),),
+        provenance=Provenance("json-schema", ()),
+    )
+    root_doc = SchemaDocument(
+        root=TypedNode(
+            "object",
+            properties=(
+                Field(
+                    "first_holder",
+                    TypedNode("object", properties=(Field("tag_a", TypedNode("string")), Field("range", struct_a))),
+                ),
+                Field(
+                    "second_holder",
+                    TypedNode(
+                        "object", properties=(Field("tag_b", TypedNode("string")), Field("range", struct_b_same))
+                    ),
+                ),
+                Field(
+                    "meta_holder",
+                    TypedNode(
+                        "object", properties=(Field("tag_c", TypedNode("string")), Field("range", struct_c_diff_meta))
+                    ),
+                ),
+            ),
+            provenance=Provenance("json-schema", (), {"component_id": 1}),
+        )
+    )
+    pa_same = pa.struct([pa.field("begin", pa.string(), metadata={"k": "v1"})])
+    pa_diff_meta = pa.struct([pa.field("begin", pa.string(), metadata={"k": "v2"})])
+    pa_schema = pa.schema(
+        [
+            pa.field("first_holder", pa.struct([pa.field("tag_a", pa.string()), pa.field("range", pa_same)])),
+            pa.field("second_holder", pa.struct([pa.field("tag_b", pa.string()), pa.field("range", pa_same)])),
+            pa.field("meta_holder", pa.struct([pa.field("tag_c", pa.string()), pa.field("range", pa_diff_meta)])),
+        ]
+    )
+
+    collector.register_document("report", root_doc)
+    collector.collect_document("report", root_doc, pa_schema)
+    names = collector.assign_component_names()
+
+    range_names = [name for key, name in names.items() if collector.components[key].el_name == "range"]
+    assert len(range_names) == len(["same", "diff_meta"])
+    assert not any("RANGE_RANGE" in name for name in range_names)
+    first_expr = next(
+        f.type_expr
+        for f in collector.components[(id(root_doc.root.properties[0].node), False)].fields
+        if f.name == "range"
+    )
+    second_expr = next(
+        f.type_expr
+        for f in collector.components[(id(root_doc.root.properties[1].node), False)].fields
+        if f.name == "range"
+    )
+    assert first_expr == second_expr
+
+    # XSD components with distinct component_id must never be deduplicated structurally
+    xsd_collector = IRComponentCollector()
+    xsd_a = TypedNode(
+        "object", properties=(Field("v", TypedNode("string")),), provenance=Provenance("xsd", (), {"component_id": 100})
+    )
+    xsd_b = TypedNode(
+        "object", properties=(Field("v", TypedNode("string")),), provenance=Provenance("xsd", (), {"component_id": 200})
+    )
+    xsd_pa = pa.schema([pa.field("v", pa.string())])
+    key_a = xsd_collector.collect_document("first", SchemaDocument(root=xsd_a), xsd_pa)
+    key_b = xsd_collector.collect_document("second", SchemaDocument(root=xsd_b), xsd_pa)
+    assert key_a != key_b

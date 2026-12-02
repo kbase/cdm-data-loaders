@@ -113,14 +113,14 @@ class _RefTransformMixin(BaseModel):
 class DereferencedMixin(_RefTransformMixin):
     """Fully dereference all ``$ref`` pointers and merge ``allOf`` branches offline."""
 
-    _ref_transform_fn = staticmethod(dereference_schema)
-    _skip_when_already_dereferenced = True
+    _ref_transform_fn: ClassVar[Callable[..., dict[str, Any]]] = staticmethod(dereference_schema)
+    _skip_when_already_dereferenced: ClassVar[bool] = True
 
 
 class ExternalRefsInlinedMixin(_RefTransformMixin):
     """Inline external and non-``#/$defs/<name>`` refs while preserving local ``$defs`` and ``allOf``."""
 
-    _ref_transform_fn = staticmethod(inline_external_and_non_defs_refs)
+    _ref_transform_fn: ClassVar[Callable[..., dict[str, Any]]] = staticmethod(inline_external_and_non_defs_refs)
 
 
 class XsvStructureMixin(BaseModel):
