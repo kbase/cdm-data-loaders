@@ -1,6 +1,7 @@
 """XSD schema loading, multi-level element resolution, and complex-type traversal helpers."""
 
 from collections.abc import Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import field, replace
 from typing import Annotated, Any, Literal
 
@@ -23,6 +24,7 @@ from cdm_data_loaders.utils.xml_utils import local_name as _local_name
 from cdm_data_loaders.validation.xsd.particles import (
     group_max_occurs_by_name,
     raise_xsd_code,
+    validate_element_constraints,
     validate_group_particles,
 )
 from cdm_data_loaders.validation.xsd.scalars import (
@@ -143,6 +145,7 @@ def collect_unique_children(
     schema: xmlschema.XMLSchema,
     complex_type: XsdComplexType,
     *,
+    attr_field_names: AbstractSet[str] = frozenset(),
     error_type: type[Exception] = ValueError,
     error_by_code: Mapping[str, type[Exception]] = frozendict(),
 ) -> list[XsdElement]:
@@ -152,6 +155,8 @@ def collect_unique_children(
     :type schema: xmlschema.XMLSchema
     :param complex_type: XSD complex type whose content model is inspected
     :type complex_type: XsdComplexType
+    :param attr_field_names: attribute field names (for example ``_id``) to check against child names for E8 collisions
+    :type attr_field_names: AbstractSet[str]
     :param error_type: fallback exception class
     :type error_type: type[Exception]
     :param error_by_code: mapping of specification error codes to exception classes
@@ -171,6 +176,13 @@ def collect_unique_children(
         max_occurs = group_max_occurs_by_name(model_group, child.local_name)
         if max_occurs == 0 or child.local_name in seen_names:
             continue
+        child_name = child.local_name or ""
+        if child_name in attr_field_names:
+            msg = (
+                f"Field name collision in {complex_type.local_name or 'complexType'!r}: "
+                f"attribute and child element both map to {child_name!r}"
+            )
+            raise_xsd_code("E8", msg, error_type=error_type, error_by_code=error_by_code)
         seen_names.add(child.local_name)
         children.append(child)
     return children
@@ -318,13 +330,7 @@ def _deduplicate_target_elements(
         msg = f"Ambiguous xml_tag {xml_tag!r}: found {len(by_type)} declarations with different types"
         raise_xsd_code("E2", msg, error_type=error_type, error_by_code=error_by_code)
     target = next(iter(by_type.values()))
-    target_ref = target.ref if target.ref is not None else target
-    if getattr(target, "abstract", False) or getattr(target_ref, "abstract", False):
-        msg = f"Unsupported XSD feature: abstract element {xml_tag!r} is not supported"
-        raise_xsd_code("E6", msg, error_type=error_type, error_by_code=error_by_code)
-    if target.type is not None and getattr(target.type, "abstract", False):
-        msg = f"Unsupported XSD feature: abstract type on {xml_tag!r} is not supported"
-        raise_xsd_code("E6", msg, error_type=error_type, error_by_code=error_by_code)
+    validate_element_constraints(target, xml_tag, error_type=error_type, error_by_code=error_by_code)
     return target
 
 
@@ -475,16 +481,11 @@ def validate_complex_subtree(
     for child in collect_unique_children(
         ctx.schema,
         complex_type,
+        attr_field_names=attr_field_names,
         error_type=ctx.error_type,
         error_by_code=ctx.error_by_code,
     ):
         child_name = child.local_name or ""
-        if child_name in attr_field_names:
-            msg = (
-                f"Field name collision in {complex_type.local_name or 'complexType'!r}: "
-                f"attribute and child element both map to {child_name!r}"
-            )
-            raise_xsd_code("E8", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
         if (
             classify_leaf_element_type(child.type, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
@@ -512,6 +513,38 @@ def validate_complex_subtree(
             visited_set.add(child_id)
 
 
+def require_struct_complex_type(
+    elem_type: XsdType | None,
+    xml_tag: str,
+    *,
+    error_type: type[Exception] = ValueError,
+    error_by_code: Mapping[str, type[Exception]] = frozendict(),
+) -> XsdComplexType:
+    """Validate that ``elem_type`` is a non-empty struct ``XsdComplexType`` suitable for a target element.
+
+    :param elem_type: XSD type to inspect.
+    :type elem_type: XsdType | None
+    :param xml_tag: XML element tag name for error diagnostics.
+    :type xml_tag: str
+    :param error_type: Fallback exception class.
+    :type error_type: type[Exception]
+    :param error_by_code: Mapping of specification error codes to exception classes.
+    :type error_by_code: Mapping[str, type[Exception]]
+    :return: Validated ``XsdComplexType``.
+    :rtype: XsdComplexType
+    """
+    complex_type = require_complex_type(elem_type, xml_tag, error_type=error_type, error_by_code=error_by_code)
+    if is_empty_marker_complex_type(complex_type):
+        msg = f"Top-level xml_tag {xml_tag!r} has an empty complex type with no attributes or child elements"
+        raise_xsd_code("E3", msg, error_type=error_type, error_by_code=error_by_code)
+
+    attrs = collect_attributes(complex_type, error_type=error_type, error_by_code=error_by_code)
+    if (complex_type.has_simple_content() or complex_type.mixed) and not attrs:
+        msg = f"Top-level xml_tag {xml_tag!r} must have a complex type that resolves to a struct"
+        raise_xsd_code("E3", msg, error_type=error_type, error_by_code=error_by_code)
+    return complex_type
+
+
 def validate_target_struct_element(
     elem_type: XsdComplexType,
     xml_tag: str,
@@ -526,16 +559,13 @@ def validate_target_struct_element(
     :param ctx: Active traversal context carrying ``error_type`` and ``error_by_code``.
     :type ctx: TraversalContext
     """
-    if is_empty_marker_complex_type(elem_type):
-        msg = f"Top-level xml_tag {xml_tag!r} has an empty complex type with no attributes or child elements"
-        raise_xsd_code("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
-
-    attrs = collect_attributes(elem_type, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
-    if (elem_type.has_simple_content() or elem_type.mixed) and not attrs:
-        msg = f"Top-level xml_tag {xml_tag!r} must have a complex type that resolves to a struct"
-        raise_xsd_code("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
-
-    validate_complex_subtree(elem_type, ctx)
+    validated_type = require_struct_complex_type(
+        elem_type,
+        xml_tag,
+        error_type=ctx.error_type,
+        error_by_code=ctx.error_by_code,
+    )
+    validate_complex_subtree(validated_type, ctx)
 
 
 def _collect_referenced_global_element_names(schema: xmlschema.XMLSchema) -> set[str]:

@@ -14,10 +14,8 @@ from cdm_data_loaders.converters.sources.json_schema.strict_refs import (
     resolve_ref,
     validate_node,
 )
-from cdm_data_loaders.validation.jsonschema.keywords import (
-    DICT_OF_SCHEMAS_KEYWORDS,
-    strip_ref_target_identity,
-)
+from cdm_data_loaders.validation.jsonschema.dereference import merge_schema_pair
+from cdm_data_loaders.validation.jsonschema.keywords import strip_ref_target_identity
 
 
 def merge_property_definitions(prop_defs: list[dict[str, Any]]) -> dict[str, Any]:
@@ -58,27 +56,9 @@ def merge_ref_target_and_siblings(
     :return: Merged schema dictionary.
     :rtype: dict[str, Any]
     """
-    merged: dict[str, Any] = strip_ref_target_identity(copy.deepcopy(dict(target)))
-    for key, value in node.items():
-        if key in exclude_keys:
-            continue
-        if key in DICT_OF_SCHEMAS_KEYWORDS and isinstance(merged.get(key), Mapping) and isinstance(value, Mapping):
-            sub_map: dict[str, Any] = dict(merged[key])
-            for sub_key, sub_val in value.items():
-                existing = sub_map.get(sub_key)
-                if isinstance(existing, dict) and isinstance(sub_val, dict):
-                    sub_map[sub_key] = merge_property_definitions([existing, copy.deepcopy(sub_val)])
-                else:
-                    sub_map[sub_key] = copy.deepcopy(sub_val)
-            merged[key] = sub_map
-        elif key == "required" and isinstance(value, list):
-            prior_req = merged["required"] if isinstance(merged.get("required"), list) else []
-            merged["required"] = list(dict.fromkeys([*prior_req, *value]))
-        elif key == "allOf" and isinstance(merged.get("allOf"), list) and isinstance(value, list):
-            merged["allOf"] = [*merged["allOf"], *copy.deepcopy(value)]
-        else:
-            merged[key] = copy.deepcopy(value)
-    return merged
+    stripped_target = strip_ref_target_identity(copy.deepcopy(dict(target)))
+    overlay = {key: copy.deepcopy(value) for key, value in node.items() if key not in exclude_keys}
+    return merge_schema_pair(stripped_target, overlay, pair_subschema_merger=merge_property_definitions)
 
 
 def classify_resolved_node_kind(

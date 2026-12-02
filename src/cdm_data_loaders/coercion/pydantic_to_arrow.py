@@ -38,6 +38,7 @@ from cdm_data_loaders.coercion._arrow_core import (
     coerce_string,
     coerce_value_for_pyarrow,
     comparable_sort_key,
+    project_coerced_fields,
 )
 from cdm_data_loaders.utils.json_utils import json_default_scalar
 
@@ -260,13 +261,5 @@ def coerce_pydantic_record_for_pyarrow(
         source_map = record
 
     policy = PYDANTIC_BY_ALIAS_POLICY if by_alias else PYDANTIC_DEFAULT_POLICY
-    return {
-        field.name: coerce_value_for_pyarrow(
-            source_map[field.name],
-            field.type,
-            field.metadata,
-            policy=policy,
-        )
-        for field in schema
-        if field.name in source_map
-    }
+    coerce_child = functools.partial(coerce_value_for_pyarrow, policy=policy)
+    return project_coerced_fields(source_map, schema, coerce_child)

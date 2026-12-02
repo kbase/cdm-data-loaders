@@ -2,7 +2,8 @@
 
 import itertools
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from http import HTTPStatus
 from logging import Logger, getLogger
 from pathlib import Path
@@ -53,6 +54,40 @@ class UploadDirOptions(TypedDict, total=False):
     upload_fn: Callable[..., bool] | None
 
 
+def _s3_client_and_key(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[Any, str, str | None]:
+    """Return ``(s3_client, bucket, key)`` for ``s3_path``.
+
+    :param s3_path: S3 path string including bucket name.
+    :type s3_path: str
+    :param allow_bucket_only: Whether a bucket-only path is permitted.
+    :type allow_bucket_only: bool
+    :return: Tuple of ``(s3_client, bucket, key)``.
+    :rtype: tuple[Any, str, str | None]
+    """
+    bucket, key = split_s3_path(s3_path, allow_bucket_only=allow_bucket_only)
+    return client.get_s3_client(), bucket, key
+
+
+@contextmanager
+def _suppress_not_found(s3_path: str, error_prefix: str) -> Iterator[None]:
+    """Suppress S3 not-found ``ClientError``s and log all other exceptions before re-raising.
+
+    :param s3_path: S3 path string for diagnostic logging.
+    :type s3_path: str
+    :param error_prefix: Prefix message included in exception logs.
+    :type error_prefix: str
+    """
+    try:
+        yield
+    except ClientError as exc:
+        if not is_not_found_client_error(exc):
+            logger.exception("%s: %s", error_prefix, s3_path)
+            raise
+    except Exception:
+        logger.exception("%s: %s", error_prefix, s3_path)
+        raise
+
+
 def list_objects(
     s3_path: str,
     *,
@@ -76,8 +111,7 @@ def list_objects(
     :return: list of object metadata dicts in the directory
     :rtype: list[dict[str, Any]]
     """
-    s3 = client.get_s3_client()
-    (bucket, key) = split_s3_path(s3_path, allow_bucket_only=allow_bucket_only)
+    s3, bucket, key = _s3_client_and_key(s3_path, allow_bucket_only=allow_bucket_only)
     paginator = s3.get_paginator("list_objects_v2")
     page_iterator = paginator.paginate(Bucket=bucket, Prefix=key or "", MaxKeys=max_keys)
 
@@ -96,8 +130,7 @@ def head_object(s3_path: str) -> dict[str, Any]:
     :return: response from the head_object request
     :rtype: dict[str, Any]
     """
-    s3 = client.get_s3_client()
-    (bucket, key) = split_s3_path(s3_path)
+    s3, bucket, key = _s3_client_and_key(s3_path)
     return s3.head_object(Bucket=bucket, Key=key, ChecksumMode="ENABLED")  # type: ignore[call-arg]
 
 
@@ -123,18 +156,9 @@ def get_existing_object_info(s3_path: str) -> dict[str, Any] | None:
     :return: metadata for the object, or ``None`` if no object exists at ``s3_path``
     :rtype: dict[str, Any] | None
     """
-    try:
-        response = head_object(s3_path)
-    except ClientError as exc:
-        if is_not_found_client_error(exc):
-            return None
-        logger.exception("Error checking for existing object: %s", s3_path)
-        raise
-    except Exception:
-        logger.exception("Error checking for existing object: %s", s3_path)
-        raise
-
-    return response
+    with _suppress_not_found(s3_path, "Error checking for existing object"):
+        return head_object(s3_path)
+    return None
 
 
 def object_exists(s3_path: str) -> bool:
@@ -171,13 +195,9 @@ def get_object_bytes_if_exists(s3_path: str) -> bytes | None:
     :return: object payload bytes, or ``None`` if not found
     :rtype: bytes | None
     """
-    try:
+    with _suppress_not_found(s3_path, "Error reading object"):
         return get_object_bytes(s3_path)
-    except ClientError as exc:
-        if is_not_found_client_error(exc):
-            return None
-        logger.exception("Error reading object: %s", s3_path)
-        raise
+    return None
 
 
 def put_object_bytes(
@@ -241,8 +261,7 @@ def upload_fileobj(
     transfer_config_kwargs = options.get("transfer_config_kwargs")
     skip_if_exists = options.get("skip_if_exists", False)
     show_progress = options.get("show_progress", True)
-    s3 = client.get_s3_client()
-    (bucket, key) = split_s3_path(s3_path)
+    s3, bucket, key = _s3_client_and_key(s3_path)
 
     if skip_if_exists:
         logger.debug("To be implemented")
@@ -483,8 +502,7 @@ def download_file(
             logger.exception("Could not save s3 file to %s", local_file_path)
             raise
 
-    s3 = client.get_s3_client()
-    (bucket, key) = split_s3_path(s3_path)
+    s3, bucket, key = _s3_client_and_key(s3_path)
 
     download_args = {
         "Filename": str(local_file_path),
@@ -530,8 +548,7 @@ def copy_object(
     :return: dictionary containing response from the copy operation
     :rtype: dict[str, Any]
     """
-    s3 = client.get_s3_client()
-    (current_s3_bucket, current_s3_key) = split_s3_path(current_s3_path)
+    s3, current_s3_bucket, current_s3_key = _s3_client_and_key(current_s3_path)
     (new_s3_bucket, new_s3_key) = split_s3_path(new_s3_path)
 
     return s3.copy_object(
@@ -608,8 +625,7 @@ def delete_object(s3_path: str) -> dict[str, Any]:
     :return: dictionary containing response
     :rtype: dict[str, Any]
     """
-    s3 = client.get_s3_client()
-    (bucket, key) = split_s3_path(s3_path)
+    s3, bucket, key = _s3_client_and_key(s3_path)
     return s3.delete_object(Bucket=bucket, Key=key)
 
 

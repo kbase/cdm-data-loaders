@@ -7,8 +7,6 @@ from shutil import copyfileobj
 
 from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs
 from cdm_data_loaders.validation.jsonschema.xsv_config import (
-    STANDARD_DELIMITER,
-    STANDARD_QUOTE,
     HeaderDialect,
     XsvConfig,
     serialize_header_line,
@@ -89,22 +87,12 @@ def stage_validated_header(
             for next_line in iter(raw_in.readline, b""):
                 yield next_line.decode("utf-8")
 
-        if no_quoting:
-            reader = csv.reader(
-                _iter_header_and_tail_lines(),
-                delimiter=xsv_config.delimiter,
-                quoting=csv.QUOTE_NONE,
-                strict=True,
-            )
-        else:
-            reader = csv.reader(
-                _iter_header_and_tail_lines(),
-                delimiter=xsv_config.delimiter,
-                quotechar=xsv_config.quote,
-                escapechar=xsv_config.escape,
-                doublequote=xsv_config.escape is None,
-                strict=True,
-            )
+        dialect = HeaderDialect.from_xsv_config(xsv_config)
+        reader = csv.reader(
+            _iter_header_and_tail_lines(),
+            **dialect.csv_kwargs(no_quoting=no_quoting),
+            strict=True,
+        )
         raw_headers = next(reader)
         parsed_headers = [col.strip() for col in raw_headers]
         if parsed_headers != expected_headers:
@@ -113,7 +101,7 @@ def stage_validated_header(
 
         header_bytes = serialize_header_line(
             expected_headers,
-            HeaderDialect.from_xsv_config(xsv_config),
+            dialect,
             no_quoting=no_quoting,
         )
         with dest.open("wb") as out:
@@ -178,12 +166,7 @@ def non_header_lines_present(path: Path) -> bool:
     """
     seen_header = False
     with path.open(encoding="utf-8", newline="") as f:
-        reader = csv.reader(
-            f,
-            delimiter=STANDARD_DELIMITER,
-            quotechar=STANDARD_QUOTE,
-            doublequote=True,
-        )
+        reader = csv.reader(f, **HeaderDialect().csv_kwargs())
         for row in reader:
             if not row or (len(row) == 1 and not row[0].strip()):
                 continue

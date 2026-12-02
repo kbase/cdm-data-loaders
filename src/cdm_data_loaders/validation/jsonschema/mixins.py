@@ -1,7 +1,7 @@
 """Composable Pydantic mixins for JSON Schema reference checking, dereferencing, and XSV constraints."""
 
-from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, Final, Self
+from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING, Any, ClassVar, Final, Self
 
 from jsonschema import FormatChecker
 from jsonschema.protocols import Validator
@@ -73,70 +73,54 @@ class ExternalRefsCheckedMixin(BaseModel):
         return self.validator_cls(self.jsonschema, **kwargs)
 
 
-class DereferencedMixin(BaseModel):
-    """Fully dereference all ``$ref`` pointers and merge ``allOf`` branches offline."""
+class _RefTransformMixin(BaseModel):
+    """Apply a reference-normalization function to ``self.jsonschema`` while preserving ``$schema``."""
 
     if TYPE_CHECKING:
         jsonschema: dict[str, Any]
         additional_resources: dict[str, dict[str, Any]]
         base_dir: Path | None
 
+    _ref_transform_fn: ClassVar[Callable[..., dict[str, Any]]]
+    _skip_when_already_dereferenced: ClassVar[bool] = False
     max_ref_depth: PositiveInt = Field(default=50, exclude=True)
 
     @model_validator(mode="after")
-    def _apply_dereference(self, info: ValidationInfo) -> Self:
-        """Dereference ``self.jsonschema`` offline while preserving top-level ``$schema``.
+    def _apply_ref_transform(self, info: ValidationInfo) -> Self:
+        """Transform ``self.jsonschema`` offline while preserving a top-level ``$schema`` keyword.
 
-        :param info: Pydantic validation context (may carry ``already_dereferenced=True``).
+        :param info: Pydantic validation context.
         :type info: ValidationInfo
-        :return: Schema wrapper with ``self.jsonschema`` fully dereferenced.
+        :return: Schema wrapper with ``self.jsonschema`` updated.
         :rtype: Self
-        :raises DereferencingError: If any ``$ref`` is unresolvable, circular, or exceeds ``max_ref_depth``.
+        :raises DereferencingError: If any reference is unresolvable, circular, or exceeds ``max_ref_depth``.
         """
-        if info.context and info.context.get("already_dereferenced"):
+        if self._skip_when_already_dereferenced and info.context and info.context.get("already_dereferenced"):
             return self
         raw_schema = self.jsonschema
-        dereferenced = dereference_schema(
+        transformed = self._ref_transform_fn(
             raw_schema,
             self.additional_resources,
             max_ref_depth=self.max_ref_depth,
             base_dir=self.base_dir,
         )
-        if "$schema" not in dereferenced and "$schema" in raw_schema:
-            dereferenced = {"$schema": raw_schema["$schema"], **dereferenced}
-        object.__setattr__(self, "jsonschema", dereferenced)
+        if "$schema" not in transformed and "$schema" in raw_schema:
+            transformed = {"$schema": raw_schema["$schema"], **transformed}
+        object.__setattr__(self, "jsonschema", transformed)
         return self
 
 
-class ExternalRefsInlinedMixin(BaseModel):
+class DereferencedMixin(_RefTransformMixin):
+    """Fully dereference all ``$ref`` pointers and merge ``allOf`` branches offline."""
+
+    _ref_transform_fn = staticmethod(dereference_schema)
+    _skip_when_already_dereferenced = True
+
+
+class ExternalRefsInlinedMixin(_RefTransformMixin):
     """Inline external and non-``#/$defs/<name>`` refs while preserving local ``$defs`` and ``allOf``."""
 
-    if TYPE_CHECKING:
-        jsonschema: dict[str, Any]
-        additional_resources: dict[str, dict[str, Any]]
-        base_dir: Path | None
-
-    max_ref_depth: PositiveInt = Field(default=50, exclude=True)
-
-    @model_validator(mode="after")
-    def _apply_inline_non_defs(self) -> Self:
-        """Inline external and non-``#/$defs/<name>`` refs in ``self.jsonschema`` offline.
-
-        :return: Schema wrapper with only local ``#/$defs/<name>`` references remaining.
-        :rtype: Self
-        :raises DereferencingError: If any reference is unresolvable, circular (for inlined refs), or too deep.
-        """
-        raw_schema = self.jsonschema
-        normalized = inline_external_and_non_defs_refs(
-            raw_schema,
-            self.additional_resources,
-            max_ref_depth=self.max_ref_depth,
-            base_dir=self.base_dir,
-        )
-        if "$schema" not in normalized and "$schema" in raw_schema:
-            normalized = {"$schema": raw_schema["$schema"], **normalized}
-        object.__setattr__(self, "jsonschema", normalized)
-        return self
+    _ref_transform_fn = staticmethod(inline_external_and_non_defs_refs)
 
 
 class XsvStructureMixin(BaseModel):

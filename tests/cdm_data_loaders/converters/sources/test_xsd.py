@@ -11,7 +11,7 @@ import xmlschema
 from pydantic import ValidationError
 from pyspark.sql.types import StructType
 
-from cdm_data_loaders.converters.core.ir import Provenance, TypedNode
+from cdm_data_loaders.converters.core.ir import Provenance, TypedNode, string_ir_node
 from cdm_data_loaders.converters.emitters.dlt import DltEmitter
 from cdm_data_loaders.converters.emitters.json_schema.emitter import JsonSchemaEmitter
 from cdm_data_loaders.converters.emitters.pyarrow import PyArrowEmitter
@@ -24,7 +24,6 @@ from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
 from cdm_data_loaders.converters.facades.xsd_to_pyarrow import XsdToPyArrow
 from cdm_data_loaders.converters.sources.xsd import (
     XsdReader,
-    _string_ir_node,
     _wrap_truncated_leaf_ir_field,
     simple_type_to_ir_node,
 )
@@ -391,14 +390,14 @@ def test_string_ir_node_pass(
     metadata: dict[str, Any] | None,
     expected_metadata: dict[str, Any],
 ) -> None:
-    """_string_ir_node preserves nullable, provenance path, and metadata."""
+    """string_ir_node preserves source, nullable, provenance path, and metadata."""
     node = (
-        _string_ir_node(path, nullable=nullable)
+        string_ir_node("xsd", path, nullable=nullable)
         if metadata is None
-        else _string_ir_node(path, nullable=nullable, metadata=metadata)
+        else string_ir_node("xsd", path, nullable=nullable, metadata=metadata)
     )
-    assert node.nullable is nullable
     assert node.provenance == Provenance("xsd", path, expected_metadata)
+    assert node.nullable is nullable
 
 
 @pytest.mark.parametrize(

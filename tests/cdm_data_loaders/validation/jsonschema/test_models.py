@@ -1329,3 +1329,31 @@ def test_validated_xsv_schema_first_pass_and_qsv_schema_are_lazily_cached_and_sk
     assert xsv_schema.qsv_schema is qsv_dict
     assert qsv_dict["$schema"] == DRAFT_2020_12_SCHEMA_URI
     assert first_pass.qsv_schema["$schema"] == DRAFT_2020_12_SCHEMA_URI
+
+
+@pytest.mark.parametrize(
+    ("dialect", "no_quoting", "expected"),
+    [
+        pytest.param(
+            HeaderDialect(),
+            False,
+            {"delimiter": "\t", "quotechar": '"', "escapechar": None, "doublequote": True},
+            id="default-quoted",
+        ),
+        pytest.param(
+            HeaderDialect(delimiter=",", quote="'", escape="\\"),
+            False,
+            {"delimiter": ",", "quotechar": "'", "escapechar": "\\", "doublequote": False},
+            id="custom-escape-quoted",
+        ),
+        pytest.param(
+            HeaderDialect(delimiter=","),
+            True,
+            {"delimiter": ",", "quoting": 3},
+            id="no-quoting",
+        ),
+    ],
+)
+def test_header_dialect_csv_kwargs(dialect: HeaderDialect, *, no_quoting: bool, expected: dict[str, Any]) -> None:
+    """HeaderDialect.csv_kwargs emits expected csv dialect options for quoted and unquoted parsing."""
+    assert dialect.csv_kwargs(no_quoting=no_quoting) == expected

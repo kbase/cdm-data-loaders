@@ -1,6 +1,6 @@
 """Built-in XSD simpleType scalar, list, union, and documentation helpers."""
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from typing import Any, Final, Literal
 
 from frozendict import frozendict
@@ -127,6 +127,20 @@ def extract_doc_comment(component: object, fallback_type: object = None) -> str 
     return None
 
 
+def _iter_restriction_chain(simple_type: XsdType) -> Iterator[Any]:
+    """Yield ``simple_type`` and each successive ``base_type`` in its restriction chain.
+
+    :param simple_type: Starting XSD simpleType or restriction.
+    :type simple_type: XsdType
+    :return: Iterator over type nodes from most derived to built-in base.
+    :rtype: Iterator[Any]
+    """
+    cur: Any = simple_type
+    while cur is not None:
+        yield cur
+        cur = getattr(cur, "base_type", None)
+
+
 def builtin_xsd_name(simple_type: XsdType) -> str:
     """Resolve an atomic simpleType or restriction to its built-in ``xs:<name>`` identifier.
 
@@ -135,12 +149,10 @@ def builtin_xsd_name(simple_type: XsdType) -> str:
     :return: built-in ``xs:<name>`` identifier, defaulting to ``'xs:string'``
     :rtype: str
     """
-    cur: Any = simple_type
-    while cur is not None:
+    for cur in _iter_restriction_chain(simple_type):
         name = getattr(cur, "name", None)
         if isinstance(name, str) and name.startswith(XSD_NAMESPACE):
             return f"xs:{cur.local_name}"
-        cur = getattr(cur, "base_type", None)
     return "xs:string"
 
 
@@ -152,12 +164,10 @@ def unwrap_member_types(simple_type: XsdType) -> list[XsdSimpleType]:
     :return: ordered list of union member simpleTypes
     :rtype: list[XsdSimpleType]
     """
-    cur: Any = simple_type
-    while cur is not None:
+    for cur in _iter_restriction_chain(simple_type):
         members = getattr(cur, "member_types", None)
         if members:
             return list(members)
-        cur = getattr(cur, "base_type", None)
     return []
 
 
@@ -169,12 +179,10 @@ def unwrap_item_type(simple_type: XsdType) -> XsdSimpleType | None:
     :return: list item simpleType, or ``None`` if unavailable
     :rtype: XsdSimpleType | None
     """
-    cur: Any = simple_type
-    while cur is not None:
+    for cur in _iter_restriction_chain(simple_type):
         item_type = getattr(cur, "item_type", None)
         if item_type is not None:
             return item_type
-        cur = getattr(cur, "base_type", None)
     return None
 
 

@@ -108,6 +108,47 @@ def group_max_occurs_by_name(group: XsdGroup, local_name: str) -> int | None:
     return group.max_occurs * inner_max
 
 
+def validate_element_constraints(
+    element: XsdElement,
+    elem_label: str,
+    *,
+    schema: xmlschema.XMLSchema | None = None,
+    error_type: type[Exception] = ValueError,
+    error_by_code: Mapping[str, type[Exception]] = frozendict(),
+) -> None:
+    """Validate that ``element`` is not abstract and does not belong to a substitutionGroup.
+
+    :param element: XSD element declaration to validate.
+    :type element: XsdElement
+    :param elem_label: Element name label used in error messages.
+    :type elem_label: str
+    :param schema: Loaded ``XMLSchema`` instance when checking particle-level substitution groups and named abstract types.
+    :type schema: xmlschema.XMLSchema | None
+    :param error_type: Fallback exception class.
+    :type error_type: type[Exception]
+    :param error_by_code: Mapping of specification error codes to exception classes.
+    :type error_by_code: Mapping[str, type[Exception]]
+    """
+    target_el = element.ref if element.ref is not None else element
+    if getattr(element, "abstract", False) or getattr(target_el, "abstract", False):
+        msg = f"Unsupported XSD feature: abstract element {elem_label!r} is not supported"
+        raise_xsd_code("E6", msg, error_type=error_type, error_by_code=error_by_code)
+    if schema is not None and (
+        element.name in schema.substitution_groups
+        or target_el.name in schema.substitution_groups
+        or getattr(element, "substitution_group", None) is not None
+        or getattr(target_el, "substitution_group", None) is not None
+    ):
+        msg = f"Unsupported XSD feature: substitutionGroup on element {elem_label!r} is not supported"
+        raise_xsd_code("E7", msg, error_type=error_type, error_by_code=error_by_code)
+    if element.type is not None and getattr(element.type, "abstract", False):
+        type_subject = (
+            f"{element.type.local_name!r}" if schema is not None and element.type.local_name else f"on {elem_label!r}"
+        )
+        msg = f"Unsupported XSD feature: abstract type {type_subject} is not supported"
+        raise_xsd_code("E6", msg, error_type=error_type, error_by_code=error_by_code)
+
+
 def validate_group_particles(
     schema: xmlschema.XMLSchema,
     group: XsdGroup,
@@ -134,21 +175,13 @@ def validate_group_particles(
         if isinstance(item, XsdGroup):
             validate_group_particles(schema, item, error_type=error_type, error_by_code=error_by_code)
         elif isinstance(item, XsdElement):
-            target_el = item.ref if item.ref is not None else item
-            if getattr(item, "abstract", False) or getattr(target_el, "abstract", False):
-                msg = f"Unsupported XSD feature: abstract element {item.local_name!r} is not supported"
-                raise_xsd_code("E6", msg, error_type=error_type, error_by_code=error_by_code)
-            if (
-                item.name in schema.substitution_groups
-                or target_el.name in schema.substitution_groups
-                or getattr(item, "substitution_group", None) is not None
-                or getattr(target_el, "substitution_group", None) is not None
-            ):
-                msg = f"Unsupported XSD feature: substitutionGroup on element {item.local_name!r} is not supported"
-                raise_xsd_code("E7", msg, error_type=error_type, error_by_code=error_by_code)
-            if item.type is not None and getattr(item.type, "abstract", False):
-                msg = f"Unsupported XSD feature: abstract type {item.type.local_name!r} is not supported"
-                raise_xsd_code("E6", msg, error_type=error_type, error_by_code=error_by_code)
+            validate_element_constraints(
+                item,
+                item.local_name or "",
+                schema=schema,
+                error_type=error_type,
+                error_by_code=error_by_code,
+            )
 
 
 def resolve_child_cardinality(

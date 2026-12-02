@@ -279,6 +279,29 @@ def coerce_scalar_for_pyarrow(
     return value
 
 
+def project_coerced_fields(
+    source_map: Mapping[str, Any],
+    fields: Iterable[pa.Field],
+    coerce_child: ValueCoercer,
+) -> dict[str, Any]:
+    """Coerce fields present in ``source_map`` according to ``fields``.
+
+    :param source_map: Input mapping keyed by field name.
+    :type source_map: Mapping[str, Any]
+    :param fields: Target PyArrow field definitions.
+    :type fields: Iterable[pa.Field]
+    :param coerce_child: Child value coercion callback.
+    :type coerce_child: ValueCoercer
+    :return: Dictionary containing coerced values for fields present in ``source_map``.
+    :rtype: dict[str, Any]
+    """
+    return {
+        field.name: coerce_child(source_map[field.name], field.type, field.metadata)
+        for field in fields
+        if field.name in source_map
+    }
+
+
 def coerce_struct_from_mapping_or_tuple(
     value: object,
     data_type: pa.StructType,
@@ -300,11 +323,7 @@ def coerce_struct_from_mapping_or_tuple(
     :rtype: object
     """
     if isinstance(value, Mapping):
-        return {
-            field.name: coerce_child(value[field.name], field.type, field.metadata)
-            for field in data_type
-            if field.name in value
-        }
+        return project_coerced_fields(value, data_type, coerce_child)
     is_tuple_seq = isinstance(value, list | tuple) if allow_tuple else isinstance(value, list)
     if is_tuple_seq and len(data_type) > 0 and data_type[0].name == "item_0":
         return {

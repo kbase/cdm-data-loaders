@@ -15,12 +15,13 @@ from cdm_data_loaders.validation.jsonschema.dereference import (
     DereferencingError,
     _dereference,
     _merge_all_of,
-    _merge_schema_pair,
     check_refs_resolvable,
     contains_dereferencing_error,
     dereference_schema,
     inline_external_and_non_defs_refs,
+    merge_schema_pair,
 )
+from cdm_data_loaders.validation.jsonschema.keywords import extract_local_def_name
 
 
 def _make_ctx(
@@ -770,9 +771,24 @@ def test_merge_all_of_fail_non_list_all_of() -> None:
 
 
 def test_merge_schema_pair_pass_concatenates_all_of_lists() -> None:
-    """_merge_schema_pair concatenates allOf lists from both schemas."""
-    merged = _merge_schema_pair({"allOf": [{"type": "string"}]}, {"allOf": [{"minLength": 2}]})
+    """merge_schema_pair concatenates allOf lists from both schemas."""
+    merged = merge_schema_pair({"allOf": [{"type": "string"}]}, {"allOf": [{"minLength": 2}]})
     assert merged == {"allOf": [{"type": "string"}, {"minLength": 2}]}
+
+
+@pytest.mark.parametrize(
+    ("ref", "expected"),
+    [
+        pytest.param("#/$defs/Widget", "Widget", id="valid-local-def"),
+        pytest.param("#/$defs/Nested/Item", None, id="nested-pointer"),
+        pytest.param("#/$defs/", None, id="empty-def-name"),
+        pytest.param("https://example.com/common.json#/$defs/Widget", None, id="external-uri"),
+        pytest.param(123, None, id="non-string"),
+    ],
+)
+def test_extract_local_def_name_cases(ref: object, expected: str | None) -> None:
+    """extract_local_def_name returns flat $defs names and rejects invalid pointers."""
+    assert extract_local_def_name(ref) == expected
 
 
 def test_check_refs_resolvable_pass_handles_recursive_and_external_refs() -> None:

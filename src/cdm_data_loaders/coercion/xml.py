@@ -17,7 +17,7 @@ from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
 )
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, validate_positive_int_param
 from cdm_data_loaders.utils.xml_utils import local_name
-from cdm_data_loaders.validation.xsd.particles import raise_xsd_code, resolve_child_cardinality
+from cdm_data_loaders.validation.xsd.particles import resolve_child_cardinality
 from cdm_data_loaders.validation.xsd.scalars import (
     BUILTIN_LIST_ITEM_TYPES,
     INTEGER_SCALAR_KINDS,
@@ -264,16 +264,11 @@ def _convert_complex_struct(
     for child_decl in collect_unique_children(
         ctx.schema,
         complex_type,
+        attr_field_names=attr_field_names,
         error_type=ctx.error_type,
         error_by_code=ctx.error_by_code,
     ):
         child_name = child_decl.local_name or ""
-        if child_name in attr_field_names:
-            msg = (
-                f"Field name collision in {complex_type.local_name or 'complexType'!r}: "
-                f"attribute and child element both map to {child_name!r}"
-            )
-            raise_xsd_code("E8", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
         matching_elements = children_by_name.get(child_name)
         if not matching_elements:
             continue

@@ -17,6 +17,7 @@ from cdm_data_loaders.io.ftp_client import (
     ftp_list_dir,
     ftp_noop_keepalive,
     ftp_retrieve_text,
+    ftp_retry,
     ftp_session,
 )
 from cdm_data_loaders.utils.checksums import compute_file_checksum
@@ -305,3 +306,27 @@ def test_thread_local_ftp_reuses_healthy_reconnects_stale_and_closes_all(mock_co
     pool.close_all()
     second_ftp.quit.assert_called_once()
     assert mock_connect.call_count == EXPECTED_RETRY_COUNT
+
+
+def test_ftp_retry_uses_custom_wait_and_retries() -> None:
+    """ftp_retry retries transient FTP exceptions up to the configured attempt count."""
+    attempts = 0
+    wait_calls = 0
+
+    def _zero_wait(_retry_state: object) -> float:
+        nonlocal wait_calls
+        wait_calls += 1
+        return 0.0
+
+    @ftp_retry(retries=EXPECTED_RETRY_COUNT, wait=_zero_wait)  # type: ignore[arg-type]
+    def _flaky() -> str:
+        nonlocal attempts
+        attempts += 1
+        if attempts < EXPECTED_RETRY_COUNT:
+            msg = "stale"
+            raise BrokenPipeError(msg)
+        return "ok"
+
+    assert _flaky() == "ok"
+    assert attempts == EXPECTED_RETRY_COUNT
+    assert wait_calls == 1

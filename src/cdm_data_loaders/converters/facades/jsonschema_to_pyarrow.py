@@ -1,23 +1,18 @@
 """Convert JSON Schema through the shared reader and PyArrow emitter."""
 
 from collections.abc import Mapping
-from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar, Final
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Final
 
 import pyarrow as pa
 from frozendict import frozendict
-from pydantic import Field, PositiveInt, ValidationError, field_validator
+from pydantic import BeforeValidator, Field, PositiveInt, ValidationError
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.io import ExtraMetadataKeywords
-from cdm_data_loaders.converters.emitters._tabular_base import merge_format_map_with_defaults
+from cdm_data_loaders.converters.emitters._tabular_base import make_format_map_validator
 from cdm_data_loaders.converters.emitters.pyarrow import (
     STRICT_DEFAULT_FORMAT_MAP,
     PyArrowEmitter,
-)
-from cdm_data_loaders.converters.emitters.pyarrow_codegen.renderer import (
-    render_python_schema_module,
-    write_python_schema_file,
 )
 from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import (
     ERROR_BY_CODE,
@@ -26,7 +21,11 @@ from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import
     UnsupportedDialectError,
     UnsupportedRefError,
 )
-from cdm_data_loaders.converters.facades._base import JsonSchemaConverterBase
+from cdm_data_loaders.converters.facades._base import (
+    JsonSchemaConverterBase,
+    PyArrowCodegenMixin,
+    unwrap_validation_error,
+)
 from cdm_data_loaders.converters.sources.json_schema.strict_reader import StrictJsonSchemaReader
 from cdm_data_loaders.utils.arrow_schema import is_non_json_arrow_type
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, StrictPositiveRecursionDepth
@@ -39,7 +38,10 @@ if TYPE_CHECKING:
 STRICT_DEFAULT_EMITTER: Final[PyArrowEmitter] = PyArrowEmitter(format_map=STRICT_DEFAULT_FORMAT_MAP)
 
 
-class JSONSchemaToPyArrow(JsonSchemaConverterBase[pa.Schema, LocalDefsSchema]):
+class JSONSchemaToPyArrow(
+    PyArrowCodegenMixin[ValidatedSchema | Mapping[str, Any]],
+    JsonSchemaConverterBase[pa.Schema, LocalDefsSchema],
+):
     """Read Draft 2020-12 JSON Schema through the shared IR reader and emit PyArrow schemas and empty tables."""
 
     _run_root_guards: ClassVar[bool] = False
@@ -52,25 +54,14 @@ class JSONSchemaToPyArrow(JsonSchemaConverterBase[pa.Schema, LocalDefsSchema]):
     _root_target_label: ClassVar[str] = "a struct schema"
 
     max_recursion_depth: StrictPositiveRecursionDepth = DEFAULT_MAX_RECURSION_DEPTH
-    format_map: frozendict[str, pa.DataType] = Field(default=STRICT_DEFAULT_FORMAT_MAP)
+    format_map: Annotated[
+        frozendict[str, pa.DataType],
+        BeforeValidator(make_format_map_validator(STRICT_DEFAULT_FORMAT_MAP, pa.DataType, "PyArrow")),
+    ] = Field(default=STRICT_DEFAULT_FORMAT_MAP)
     treat_unknown_as_string: bool = True
     emit_unions_as_json: bool = False
     extra_metadata_keywords: ExtraMetadataKeywords = Field(default_factory=frozenset)
     max_nesting: PositiveInt = Field(default=100)
-
-    @field_validator("format_map", mode="before")
-    @classmethod
-    def _merge_with_builtin_format_map(cls, value: object) -> object:
-        """Delegate nonempty format overrides to the strict emitter defaults.
-
-        :param value: Input format map.
-        :type value: object
-        :return: Merged format map.
-        :rtype: object
-        """
-        return (
-            merge_format_map_with_defaults(value, STRICT_DEFAULT_FORMAT_MAP, pa.DataType, "PyArrow") if value else value
-        )
 
     def _reader(self) -> StrictJsonSchemaReader:
         """Configure strict Draft 2020-12 IR reader with specification error codes.
@@ -101,56 +92,6 @@ class JSONSchemaToPyArrow(JsonSchemaConverterBase[pa.Schema, LocalDefsSchema]):
             extra_metadata_keywords=self.extra_metadata_keywords,
             max_nesting=self.max_nesting,
         )
-
-    def convert_to_table(self, schema: ValidatedSchema | Mapping[str, Any]) -> pa.Table:
-        """Convert a Draft 2020-12 JSON Schema object document to an empty Arrow table.
-
-        :param schema: The JSON Schema wrapper or mapping, declaring ``$schema`` with an object root.
-        :type schema: ValidatedSchema | Mapping[str, Any]
-        :return: A zero-row table with the converted schema.
-        :rtype: pa.Table
-        :raises InvalidJSONSchemaError: If ``$schema`` is missing/unsupported or metaschema validation fails.
-        :raises JSONSchemaToPyArrowError: If the root is not an object or a construct cannot be converted.
-        """
-        return self.convert(schema).empty_table()
-
-    def convert_to_python(self, schema: ValidatedSchema | Mapping[str, Any], *, docstring: str | None = None) -> str:
-        """Convert a Draft 2020-12 JSON Schema object document to a static Python schema module.
-
-        :param schema: The JSON Schema wrapper or mapping, declaring ``$schema`` with an object root.
-        :type schema: ValidatedSchema | Mapping[str, Any]
-        :param docstring: Optional module docstring header.
-        :type docstring: str | None
-        :return: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
-        :rtype: str
-        :raises InvalidJSONSchemaError: If ``$schema`` is missing/unsupported or metaschema validation fails.
-        :raises JSONSchemaToPyArrowError: If the root is not an object or a construct cannot be converted.
-        """
-        doc = self._read(schema)
-        return render_python_schema_module(self._emitter(), doc, docstring=docstring)
-
-    def convert_to_python_file(
-        self,
-        schema: ValidatedSchema | Mapping[str, Any],
-        output: str | Path,
-        *,
-        docstring: str | None = None,
-    ) -> Path:
-        """Convert a Draft 2020-12 JSON Schema object document and write a static Python schema module to ``output``.
-
-        :param schema: The JSON Schema wrapper or mapping, declaring ``$schema`` with an object root.
-        :type schema: ValidatedSchema | Mapping[str, Any]
-        :param output: Destination file path for the generated Python module.
-        :type output: str | Path
-        :param docstring: Optional module docstring header.
-        :type docstring: str | None
-        :return: Resolved output ``Path``.
-        :rtype: Path
-        :raises InvalidJSONSchemaError: If ``$schema`` is missing/unsupported or metaschema validation fails.
-        :raises JSONSchemaToPyArrowError: If the root is not an object or a construct cannot be converted.
-        """
-        doc = self._read(schema)
-        return write_python_schema_file(self._emitter(), doc, output, docstring=docstring)
 
 
 def resolve_scalar_type(node: Mapping[str, Any]) -> tuple[pa.DataType, str]:
@@ -206,10 +147,9 @@ def convert_schema_to_pyarrow(schema: ValidatedSchema) -> pa.Schema:
     try:
         dereferenced = DereferencedSchema.from_validated(schema)
     except ValidationError as exc:
-        for err in exc.errors():
-            cause = err.get("ctx", {}).get("error")
-            if isinstance(cause, DereferencingError):
-                raise cause from exc
+        inner = unwrap_validation_error(exc)
+        if isinstance(inner, DereferencingError):
+            raise inner from exc
         raise UnsupportedDialectError(str(exc)) from exc
     except ValueError as exc:
         raise UnsupportedDialectError(str(exc)) from exc

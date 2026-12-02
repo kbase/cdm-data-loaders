@@ -13,7 +13,7 @@ from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMa
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, default_extension_registry
 from cdm_data_loaders.converters.sources.json_schema.common import extract_extensions
 from cdm_data_loaders.utils.recursion import StrictPositiveRecursionDepth
-from cdm_data_loaders.validation.jsonschema.keywords import iter_child_subschemas
+from cdm_data_loaders.validation.jsonschema.keywords import extract_local_def_name, iter_child_subschemas
 
 CONSTRAINING_KEYWORDS: Final[frozenset[str]] = frozenset(
     {
@@ -121,11 +121,10 @@ def resolve_ref(
     :return: Tuple of ``(definition_name, target_schema_dict)``.
     :rtype: tuple[str, dict[str, Any]]
     """
-    prefix = "#/$defs/"
-    if not isinstance(ref, str) or not ref.startswith(prefix):
+    name = extract_local_def_name(ref)
+    if name is None:
         msg = f"Unresolved or unsupported non-local $ref: {ref!r}"
         return raise_spec_error("E9", msg, error_type=error_type, error_by_code=error_by_code)
-    name = ref[len(prefix) :]
     if name not in defs or not isinstance(defs[name], dict):
         msg = f"Unresolvable or unresolved $ref {ref!r}: definition {name!r} does not exist in $defs"
         return raise_spec_error("E9", msg, error_type=error_type, error_by_code=error_by_code)

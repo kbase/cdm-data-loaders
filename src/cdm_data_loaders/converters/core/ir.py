@@ -1,8 +1,8 @@
 """Immutable, target-independent schema facts and composition contracts."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import field
-from typing import Annotated, Final, Literal, Protocol
+from typing import Annotated, Final, Literal, Protocol, TypedDict, Unpack
 
 from frozendict import frozendict
 from pydantic import (
@@ -250,3 +250,86 @@ class Emitter[Output](Protocol):
 
 for _ir_cls in (TypedNode, Field, SchemaDocument):
     unwrap_conversion_errors(_ir_cls)
+
+
+NEVER_NODE: Final[TypedNode] = TypedNode(type="never", nullable=False)
+
+
+class NodeMetadataOptions(TypedDict, total=False):
+    """Optional node hints, metadata maps, and provenance for IR factory helpers."""
+
+    hints: NodeHints
+    annotations: Mapping[str, Value]
+    extensions: Mapping[str, Value]
+    constraints: Mapping[str, Value]
+    provenance: Provenance | None
+
+
+def closed_object_node(
+    properties: Sequence[Field],
+    *,
+    nullable: bool = False,
+    required_names: tuple[str, ...] | None = None,
+    **options: Unpack[NodeMetadataOptions],
+) -> TypedNode:
+    """Create a closed ``object`` ``TypedNode`` with ``additional_properties=NEVER_NODE``.
+
+    :param properties: Ordered object property ``Field`` sequence.
+    :type properties: Sequence[Field]
+    :param nullable: Whether the object node is nullable.
+    :type nullable: bool
+    :param required_names: Explicit required property names, or derived from ``f.required`` when ``None``.
+    :type required_names: tuple[str, ...] | None
+    :param options: Optional hints, annotations, extensions, constraints, and provenance.
+    :type options: Unpack[NodeMetadataOptions]
+    :return: Closed object ``TypedNode``.
+    :rtype: TypedNode
+    """
+    props = tuple(properties)
+    resolved_required = tuple(f.name for f in props if f.required) if required_names is None else required_names
+    return TypedNode(
+        type="object",
+        nullable=nullable,
+        hints=options.get("hints", NodeHints()),
+        properties=props,
+        required_names=resolved_required,
+        additional_properties=NEVER_NODE,
+        annotations=options.get("annotations", frozendict()),
+        extensions=options.get("extensions", frozendict()),
+        constraints=options.get("constraints", frozendict()),
+        provenance=options.get("provenance"),
+    )
+
+
+def string_ir_node(
+    source: Source,
+    path: tuple[str | int, ...] = (),
+    *,
+    nullable: bool = False,
+    metadata: Mapping[str, Value] | None = None,
+    **options: Unpack[NodeMetadataOptions],
+) -> TypedNode:
+    """Create a string IR ``TypedNode`` with ``NodeHints(logical_type="string")``.
+
+    :param source: IR provenance source label.
+    :type source: Source
+    :param path: IR provenance path.
+    :type path: tuple[str | int, ...]
+    :param nullable: Whether the node is nullable.
+    :type nullable: bool
+    :param metadata: Optional provenance metadata mapping.
+    :type metadata: Mapping[str, Value] | None
+    :param options: Optional annotations, extensions, and constraints mappings.
+    :type options: Unpack[NodeMetadataOptions]
+    :return: String IR ``TypedNode``.
+    :rtype: TypedNode
+    """
+    return TypedNode(
+        type="string",
+        nullable=nullable,
+        hints=NodeHints(logical_type="string"),
+        annotations=options.get("annotations", frozendict()),
+        extensions=options.get("extensions", frozendict()),
+        constraints=options.get("constraints", frozendict()),
+        provenance=Provenance(source=source, path=path, metadata=metadata or {}),
+    )

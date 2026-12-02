@@ -1,7 +1,6 @@
 """Parallel batch download and S3 staging for NCBI FTP assemblies."""
 
 import json
-import logging
 import tempfile
 import threading
 from collections.abc import Callable
@@ -12,7 +11,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, TypedDict, Unpack
 
 import tqdm
-from tenacity import before_sleep_log, retry, retry_if_exception_type, stop_after_attempt, wait_exponential
+from tenacity import wait_exponential
 
 from cdm_data_loaders.datasets.ncbi_ftp.assembly import (
     build_accession_path,
@@ -21,7 +20,7 @@ from cdm_data_loaders.datasets.ncbi_ftp.assembly import (
 )
 from cdm_data_loaders.datasets.ncbi_ftp.constants import FTP_HOST
 from cdm_data_loaders.datasets.ncbi_ftp.manifest import read_manifest_lines
-from cdm_data_loaders.io.ftp_client import TRANSIENT_FTP_EXCEPTIONS, ThreadLocalFTP
+from cdm_data_loaders.io.ftp_client import ThreadLocalFTP, ftp_retry
 from cdm_data_loaders.io.s3.object_utils import get_object_bytes, upload_dir_files, upload_file
 
 logger: Logger = getLogger(__name__)
@@ -118,13 +117,7 @@ def download_batch(
     def _download_one(path: PurePosixPath) -> tuple[str, Exception | None]:
         nonlocal success_count
 
-        @retry(
-            retry=retry_if_exception_type(TRANSIENT_FTP_EXCEPTIONS),
-            stop=stop_after_attempt(5),
-            wait=wait_exponential(multiplier=1, min=5, max=60),
-            reraise=True,
-            before_sleep=before_sleep_log(logger, logging.WARNING),
-        )
+        @ftp_retry(retries=5, wait=wait_exponential(multiplier=1, min=5, max=60), retry_logger=logger)
         def _attempt() -> dict[str, Any]:
             return download_assembly_to_local(path, output_dir, ftp_host=ftp_host, ftp=pool.get())
 

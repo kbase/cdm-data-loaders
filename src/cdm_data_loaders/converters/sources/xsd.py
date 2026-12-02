@@ -35,6 +35,8 @@ from cdm_data_loaders.converters.core.ir import (
     Provenance,
     SchemaDocument,
     TypedNode,
+    closed_object_node,
+    string_ir_node,
 )
 from cdm_data_loaders.converters.core.ir import Field as SchemaField
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, StrictPositiveRecursionDepth
@@ -59,6 +61,7 @@ from cdm_data_loaders.validation.xsd.traversal import (
     is_empty_marker_complex_type,
     prepare_target_traversal,
     require_complex_type,
+    require_struct_complex_type,
     resolve_elements_at_level,
     resolve_root_elements,
 )
@@ -84,31 +87,6 @@ SCALAR_KIND_TO_IR_SPEC: Final[Mapping[XsdScalarKind, tuple[NodeType, NodeHints]]
 XSD_SCALAR_SPEC: Final[Mapping[str, tuple[NodeType, NodeHints]]] = frozendict(
     {xsd_name: SCALAR_KIND_TO_IR_SPEC[kind] for xsd_name, kind in XSD_SCALAR_KINDS.items()}
 )
-
-
-def _string_ir_node(
-    path: tuple[str | int, ...],
-    *,
-    nullable: bool,
-    metadata: Mapping[str, Any] | None = None,
-) -> TypedNode:
-    """Create a string IR ``TypedNode`` with ``source="xsd"`` provenance.
-
-    :param path: IR provenance path.
-    :type path: tuple[str | int, ...]
-    :param nullable: Whether the node is nullable.
-    :type nullable: bool
-    :param metadata: Optional provenance metadata mapping.
-    :type metadata: Mapping[str, Any] | None
-    :return: String IR ``TypedNode``.
-    :rtype: TypedNode
-    """
-    return TypedNode(
-        type="string",
-        nullable=nullable,
-        hints=NodeHints(logical_type="string"),
-        provenance=Provenance(source="xsd", path=path, metadata=metadata or {}),
-    )
 
 
 def _resolve_scalar_ir_spec(simple_type: XsdType) -> tuple[NodeType, NodeHints, str]:
@@ -199,10 +177,10 @@ def _resolve_non_struct_element_node(
     if kind == "simple":
         if simple_type is not None:
             return simple_type_to_ir_node(simple_type, path, nullable=nullable)
-        return _string_ir_node(path, nullable=nullable, metadata={"xsd_type": "xs:string"})
+        return string_ir_node("xsd", path, nullable=nullable, metadata={"xsd_type": "xs:string"})
     if kind == "mixed":
-        return _string_ir_node(path, nullable=nullable, metadata={"xsd_type": "xs:string"})
-    return _string_ir_node(path, nullable=nullable)
+        return string_ir_node("xsd", path, nullable=nullable, metadata={"xsd_type": "xs:string"})
+    return string_ir_node("xsd", path, nullable=nullable)
 
 
 def _wrap_leaf_ir_field(
@@ -234,8 +212,8 @@ def _wrap_leaf_ir_field(
     annotations = {"description": comment} if comment else {}
     leaf_path = (*path, "item") if is_list else path
     leaf_nullable = True if is_list else nullable
-    leaf_node = _resolve_non_struct_element_node(ctx, elem_type, leaf_path, nullable=leaf_nullable) or _string_ir_node(
-        leaf_path, nullable=leaf_nullable
+    leaf_node = _resolve_non_struct_element_node(ctx, elem_type, leaf_path, nullable=leaf_nullable) or string_ir_node(
+        "xsd", leaf_path, nullable=leaf_nullable
     )
 
     if is_list:
@@ -287,7 +265,7 @@ def _wrap_truncated_leaf_ir_field(
     leaf_nullable = True if is_list else nullable
     trunc_meta = {"truncated_component_id": id(elem_type)} if elem_type is not None else {}
 
-    leaf_node = _string_ir_node(leaf_path, nullable=leaf_nullable, metadata=trunc_meta)
+    leaf_node = string_ir_node("xsd", leaf_path, nullable=leaf_nullable, metadata=trunc_meta)
     field_node = (
         TypedNode(
             type="array",
@@ -339,7 +317,7 @@ def _build_complex_struct_fields(
         node = (
             simple_type_to_ir_node(attr_type, attr_path, nullable=nullable)
             if attr_type is not None
-            else _string_ir_node(attr_path, nullable=nullable, metadata={"xsd_type": "xs:string"})
+            else string_ir_node("xsd", attr_path, nullable=nullable, metadata={"xsd_type": "xs:string"})
         )
         comment = extract_doc_comment(attr, attr_type)
         annotations = {"description": comment} if comment else {}
@@ -360,7 +338,7 @@ def _build_complex_struct_fields(
         node = (
             simple_type_to_ir_node(content_type, text_path, nullable=True)
             if isinstance(content_type, XsdType)
-            else _string_ir_node(text_path, nullable=True, metadata={"xsd_type": "xs:string"})
+            else string_ir_node("xsd", text_path, nullable=True, metadata={"xsd_type": "xs:string"})
         )
         prov_meta = dict(node.provenance.metadata) if node.provenance is not None else {}
         fields.append(
@@ -380,16 +358,11 @@ def _build_complex_struct_fields(
     for child in collect_unique_children(
         ctx.schema,
         complex_type,
+        attr_field_names=attr_field_names,
         error_type=ctx.error_type,
         error_by_code=ctx.error_by_code,
     ):
         child_name = child.local_name or ""
-        if child_name in attr_field_names:
-            msg = (
-                f"Field name collision in {complex_type.local_name or 'complexType'!r}: "
-                f"attribute and child element both map to {child_name!r}"
-            )
-            raise_xsd_code("E8", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
         is_list, nullable = resolve_child_cardinality(model_group, child, parent_nillable=parent_nillable)
         fields.append(_build_element_ir_field(ctx, child, (*path, child_name), is_list=is_list, nullable=nullable))
@@ -449,18 +422,13 @@ def _build_element_ir_field(
     else:
         next_ctx = ctx.with_type(type_id)
         struct_fields = _build_complex_struct_fields(next_ctx, elem_type, path, parent_nillable=element.nillable)
-        required_names = tuple(f.name for f in struct_fields if f.required)
         struct_meta: dict[str, Any] = {"component_id": type_id, "nillable": bool(element.nillable)}
         if elem_type.local_name is not None:
             struct_meta["type_name"] = elem_type.local_name
         if not is_cacheable:
             struct_meta["inline_struct"] = True
-        struct_node = TypedNode(
-            type="object",
-            nullable=False,
-            properties=struct_fields,
-            required_names=required_names,
-            additional_properties=TypedNode(type="never", nullable=False),
+        struct_node = closed_object_node(
+            struct_fields,
             provenance=Provenance(source="xsd", path=path, metadata=struct_meta),
         )
         if is_cacheable:
@@ -502,36 +470,23 @@ def _build_element_struct_node(
     :return: root object ``TypedNode``
     :rtype: TypedNode
     """
-    elem_type = require_complex_type(
+    elem_type = require_struct_complex_type(
         target_elem.type,
         xml_tag,
         error_type=ctx.error_type,
         error_by_code=ctx.error_by_code,
     )
-    if is_empty_marker_complex_type(elem_type):
-        msg = f"Top-level xml_tag {xml_tag!r} has an empty complex type with no attributes or child elements"
-        raise_xsd_code("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
-
-    attrs = collect_attributes(elem_type, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
-    if (elem_type.has_simple_content() or elem_type.mixed) and not attrs:
-        msg = f"Top-level xml_tag {xml_tag!r} must have a complex type that resolves to a struct"
-        raise_xsd_code("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     fields = _build_complex_struct_fields(ctx, elem_type, (), parent_nillable=target_elem.nillable)
     if not fields:
         msg = f"Top-level xml_tag {xml_tag!r} must have a complex type with at least one field"
         raise_xsd_code("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
-    required_names = tuple(f.name for f in fields if f.required)
     struct_meta: dict[str, Any] = {"component_id": id(elem_type), "nillable": bool(target_elem.nillable)}
     if elem_type.local_name is not None:
         struct_meta["type_name"] = elem_type.local_name
-    return TypedNode(
-        type="object",
-        nullable=False,
-        properties=fields,
-        required_names=required_names,
-        additional_properties=TypedNode(type="never", nullable=False),
+    return closed_object_node(
+        fields,
         provenance=Provenance(source="xsd", path=(), metadata=struct_meta),
     )
 
@@ -595,12 +550,9 @@ def _build_element_table_doc(
         is not None
     ):
         text_field = _wrap_leaf_ir_field(base_ctx, target_elem, ("#text",), is_list=False, nullable=True)
-        root_node = TypedNode(
-            type="object",
-            nullable=False,
-            properties=(text_field,),
+        root_node = closed_object_node(
+            (text_field,),
             required_names=(),
-            additional_properties=TypedNode(type="never", nullable=False),
             provenance=Provenance(source="xsd", path=(), metadata={"scalar_leaf_table": True}),
         )
     else:

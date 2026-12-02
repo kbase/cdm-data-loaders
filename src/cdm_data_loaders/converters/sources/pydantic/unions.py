@@ -8,9 +8,18 @@ from frozendict import frozendict
 from pydantic import BaseModel
 
 from cdm_data_loaders.converters.core.errors import raise_spec_error
-from cdm_data_loaders.converters.core.inference import nodes_same_shape, unify_scalar_specs
+from cdm_data_loaders.converters.core.inference import (
+    build_synthesized_value_field,
+    nodes_same_shape,
+    unify_scalar_specs,
+)
 from cdm_data_loaders.converters.core.ir import Field as SchemaField
-from cdm_data_loaders.converters.core.ir import NodeHints, Provenance, TypedNode
+from cdm_data_loaders.converters.core.ir import (
+    Provenance,
+    TypedNode,
+    closed_object_node,
+    string_ir_node,
+)
 from cdm_data_loaders.converters.sources.pydantic.annotations import (
     MAP_TYPE_ARGS_LEN,
     ParsedAnnotation,
@@ -100,13 +109,9 @@ def build_tuple_node(
         build_field_ir(f"item_{idx}", elem_ann, ctx, (*path, f"item_{idx}"), required_in_parent=True)
         for idx, elem_ann in enumerate(args)
     )
-    required_names = tuple(f.name for f in fields if f.required)
-    return TypedNode(
-        type="object",
+    return closed_object_node(
+        fields,
         nullable=nullable,
-        properties=fields,
-        required_names=required_names,
-        additional_properties=TypedNode(type="never", nullable=False),
         provenance=Provenance(source="pydantic", path=path),
     )
 
@@ -139,12 +144,7 @@ def build_map_node(
     if not is_valid_string_map_key(key_ann, ctx):
         msg = f"Map key type must resolve to str, got {key_ann!r}"
         raise_spec_error("E6", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
-    key_node = TypedNode(
-        type="string",
-        nullable=False,
-        hints=NodeHints(logical_type="string"),
-        provenance=Provenance(source="pydantic", path=(*path, "key")),
-    )
+    key_node = string_ir_node("pydantic", (*path, "key"))
     val_field = build_field_ir("value", val_ann, ctx, (*path, "value"), required_in_parent=True)
     val_node = replace(val_field.node, annotations=val_field.annotations)
     return TypedNode(
@@ -257,11 +257,14 @@ def build_merged_models_struct(
 
     if scalar_branches:
         resolved_scalars = [resolve_parsed_scalar(sb, ctx) for sb in scalar_branches]
-        val_node_type, val_hints, val_label = unify_scalar_specs(resolved_scalars)
-        val_path = (*path, "_value")
-        val_prov = Provenance(source="pydantic", path=val_path, metadata={"pydantic_type": val_label})
-        val_node = TypedNode(type=val_node_type, nullable=True, hints=val_hints, provenance=val_prov)
-        ir_fields.append(SchemaField(name="_value", node=val_node, required=False, provenance=val_prov))
+        ir_fields.append(
+            build_synthesized_value_field(
+                resolved_scalars,
+                source="pydantic",
+                parent_path=path,
+                type_metadata_key="pydantic_type",
+            )
+        )
 
     if not ir_fields:
         model_names = ", ".join(m.__name__ for m in models)
@@ -269,19 +272,15 @@ def build_merged_models_struct(
         raise_spec_error("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     fields_tuple = tuple(ir_fields)
-    required_names = tuple(f.name for f in fields_tuple if f.required)
     prov_meta: dict[str, Any] = {}
     if len(models) == 1 and not scalar_branches:
         prov_meta["component_id"] = id(models[0])
         prov_meta["type_name"] = models[0].__name__
     if any(ctx.model_counts.get(m, 0) >= 1 for m in models):
         prov_meta["inline_struct"] = True
-    return TypedNode(
-        type="object",
+    return closed_object_node(
+        fields_tuple,
         nullable=nullable,
-        properties=fields_tuple,
-        required_names=required_names,
-        additional_properties=TypedNode(type="never", nullable=False),
         provenance=Provenance(source="pydantic", path=path, metadata=prov_meta),
     )
 
@@ -402,12 +401,7 @@ def build_multi_branch_node(
 
     active_models = [m for m in model_branches if base_ctx.model_counts.get(m, 0) < base_ctx.max_recursion_depth]
     if not active_models and not scalar_branches:
-        return TypedNode(
-            type="string",
-            nullable=nullable,
-            hints=NodeHints(logical_type="string"),
-            provenance=Provenance(source="pydantic", path=path),
-        )
+        return string_ir_node("pydantic", path, nullable=nullable)
 
     return build_merged_models_struct(
         active_models,
@@ -452,12 +446,7 @@ def build_parsed_node(
         if ctx.model_counts.get(model_cls, 0) >= 1:
             check_no_forbidden_types_in_recursive_model(model_cls, ctx)
         if ctx.model_counts.get(model_cls, 0) >= ctx.max_recursion_depth:
-            return TypedNode(
-                type="string",
-                nullable=nullable,
-                hints=NodeHints(logical_type="string"),
-                provenance=Provenance(source="pydantic", path=path),
-            )
+            return string_ir_node("pydantic", path, nullable=nullable)
         return build_merged_models_struct([model_cls], ctx, path, nullable=nullable)
     builder = CONTAINER_NODE_BUILDERS.get(kind)
     if builder is not None:

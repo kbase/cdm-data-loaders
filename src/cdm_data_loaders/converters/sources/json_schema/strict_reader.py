@@ -12,7 +12,7 @@ from pydantic.json_schema import SkipJsonSchema
 from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap, raise_spec_error
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, default_extension_registry
 from cdm_data_loaders.converters.core.guards import require_object_root
-from cdm_data_loaders.converters.core.inference import unify_scalar_specs
+from cdm_data_loaders.converters.core.inference import build_synthesized_value_field, unify_scalar_specs
 from cdm_data_loaders.converters.core.ir import (
     Field,
     NodeHints,
@@ -20,6 +20,8 @@ from cdm_data_loaders.converters.core.ir import (
     Provenance,
     SchemaDocument,
     TypedNode,
+    closed_object_node,
+    string_ir_node,
 )
 from cdm_data_loaders.converters.sources.json_schema.common import extract_constraints, extract_extensions
 from cdm_data_loaders.converters.sources.json_schema.strict_combinators import (
@@ -175,13 +177,13 @@ class StrictJsonSchemaReader(BaseModel):
             constraints=extract_constraints(source),
         )
 
-    def _resolve_and_unify_scalar_branches(
+    def _resolve_scalar_branch_specs(
         self,
         scalar_branches: list[dict[str, Any]],
         ctx: StrictBuildContext,
         path: tuple[str | int, ...],
-    ) -> tuple[NodeType, NodeHints, str]:
-        """Build each scalar branch node and unify their scalar types and labels.
+    ) -> list[tuple[NodeType, NodeHints, str]]:
+        """Build each scalar branch node and collect its ``(NodeType, NodeHints, jsonschema_type)`` tuple.
 
         :param scalar_branches: List of scalar branch schema dictionaries.
         :type scalar_branches: list[dict[str, Any]]
@@ -189,8 +191,8 @@ class StrictJsonSchemaReader(BaseModel):
         :type ctx: StrictBuildContext
         :param path: Provenance path for scalar branch evaluation.
         :type path: tuple[str | int, ...]
-        :return: Unified ``(NodeType, NodeHints, jsonschema_type)`` tuple.
-        :rtype: tuple[NodeType, NodeHints, str]
+        :return: Sequence of resolved scalar ``(NodeType, NodeHints, jsonschema_type)`` tuples.
+        :rtype: list[tuple[NodeType, NodeHints, str]]
         """
         resolved_scalars: list[tuple[NodeType, NodeHints, str]] = []
         branch_meta = StrictNodeMeta(path=path)
@@ -201,7 +203,7 @@ class StrictJsonSchemaReader(BaseModel):
                 msg = f"Expected scalar branch with jsonschema_type label, got {scalar_branch!r}"
                 raise self.error_type(msg)
             resolved_scalars.append((s_node.type, s_node.hints, s_label))
-        return unify_scalar_specs(resolved_scalars)
+        return resolved_scalars
 
     def _build_merged_object(
         self,
@@ -256,21 +258,22 @@ class StrictJsonSchemaReader(BaseModel):
 
         if all_scalars:
             val_path = (*meta.path, "_value")
-            val_type, val_hints, val_label = self._resolve_and_unify_scalar_branches(all_scalars, ctx, val_path)
-            val_prov = Provenance(source="json-schema", path=val_path, metadata={"jsonschema_type": val_label})
-            val_node = TypedNode(type=val_type, nullable=True, hints=val_hints, provenance=val_prov)
-            fields.append(Field(name="_value", node=val_node, required=False, provenance=val_prov))
+            fields.append(
+                build_synthesized_value_field(
+                    self._resolve_scalar_branch_specs(all_scalars, ctx, val_path),
+                    source="json-schema",
+                    parent_path=meta.path,
+                    type_metadata_key="jsonschema_type",
+                )
+            )
 
         if not fields:
             msg = "Empty object schema with no properties cannot be converted to a PyArrow struct"
             raise_spec_error("E3", msg, error_type=self.error_type, error_by_code=self.error_by_code)
-        return TypedNode(
-            type="object",
+        return closed_object_node(
+            fields,
             nullable=meta.nullable,
             hints=NodeHints(logical_type="struct"),
-            properties=tuple(fields),
-            required_names=tuple(f.name for f in fields if f.required),
-            additional_properties=TypedNode(type="never", nullable=False),
             annotations=meta.annotations,
             extensions=meta.extensions,
             constraints=meta.constraints,
@@ -317,12 +320,7 @@ class StrictJsonSchemaReader(BaseModel):
         val_node = self._build_field_node(
             val_schema, ctx, (*meta.path, "additionalProperties"), required_in_parent=True
         )
-        key_node = TypedNode(
-            type="string",
-            nullable=False,
-            hints=NodeHints(logical_type="string"),
-            provenance=Provenance(source="json-schema", path=meta.path, metadata={"jsonschema_type": "string"}),
-        )
+        key_node = string_ir_node("json-schema", meta.path, metadata={"jsonschema_type": "string"})
         return TypedNode(
             type="map",
             nullable=meta.nullable,
@@ -373,13 +371,10 @@ class StrictJsonSchemaReader(BaseModel):
             if not fields:
                 msg = "Empty prefixItems tuple cannot be converted to a PyArrow struct"
                 raise_spec_error("E3", msg, error_type=self.error_type, error_by_code=self.error_by_code)
-            return TypedNode(
-                type="object",
+            return closed_object_node(
+                fields,
                 nullable=meta.nullable,
                 hints=NodeHints(logical_type="struct"),
-                properties=tuple(fields),
-                required_names=tuple(f.name for f in fields if f.required),
-                additional_properties=TypedNode(type="never", nullable=False),
                 annotations=meta.annotations,
                 extensions=meta.extensions,
                 constraints=meta.constraints,
@@ -457,7 +452,9 @@ class StrictJsonSchemaReader(BaseModel):
                 raise_spec_error("E8", msg, error_type=self.error_type, error_by_code=self.error_by_code)
 
         if scalar_branches and not obj_branches:
-            u_type, u_hints, u_label = self._resolve_and_unify_scalar_branches(scalar_branches, ctx, meta.path)
+            u_type, u_hints, u_label = unify_scalar_specs(
+                self._resolve_scalar_branch_specs(scalar_branches, ctx, meta.path)
+            )
             return TypedNode(
                 type=u_type,
                 nullable=meta.nullable,
@@ -510,14 +507,13 @@ class StrictJsonSchemaReader(BaseModel):
         if count >= 1:
             check_no_forbidden_types_in_recursive_cycle(ref_name, target, ctx)
         if count >= ctx.max_recursion_depth:
-            return TypedNode(
-                type="string",
+            return string_ir_node(
+                "json-schema",
+                meta.path,
                 nullable=meta.nullable,
-                hints=NodeHints(logical_type="string"),
                 annotations=meta.annotations,
                 extensions=meta.extensions,
                 constraints=meta.constraints,
-                provenance=Provenance(source="json-schema", path=meta.path),
             )
         sibling_keys = {k: v for k, v in validated.items() if k not in {"$ref", "description"}}
         if not sibling_keys:

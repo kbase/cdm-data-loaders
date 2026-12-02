@@ -4,7 +4,6 @@ from collections.abc import Mapping
 from typing import ClassVar, Final
 
 from frozendict import frozendict
-from pydantic import field_validator
 from pydantic.json_schema import SkipJsonSchema
 from pyspark.sql.types import (
     ArrayType,
@@ -36,7 +35,6 @@ from cdm_data_loaders.converters.emitters._tabular_base import (
     DEFAULT_STRING_FORMATS,
     _TabularEmitterBase,
     infer_enum_type,
-    merge_format_map_with_defaults,
     resolve_logical_decimal,
 )
 from cdm_data_loaders.converters.exceptions.emitters.pyspark import PySparkEmitterError
@@ -79,26 +77,21 @@ class PySparkEmitter(_TabularEmitterBase[DataType]):
     _union_approx_reason: ClassVar[str] = "PySpark has no union type."
     _array_label: ClassVar[str] = "PySpark arrays"
     _slot_label: ClassVar[str] = "array's"
+    _default_format_map: ClassVar[Mapping[str, DataType]] = DEFAULT_FORMAT_MAP
+    _format_data_type_cls: ClassVar[type[DataType]] = DataType
+    _format_target_label: ClassVar[str] = "PySpark"
+    _root_struct_name: ClassVar[str] = "a StructType"
+    _root_map_name: ClassVar[str] = "MapType"
+    _root_table_clause: ClassVar[str] = "PySpark requires a StructType at the top level of the table schema."
 
     format_map: SkipJsonSchema[frozendict[str, DataType]] = DEFAULT_FORMAT_MAP
-
-    @field_validator("format_map", mode="before")
-    @classmethod
-    def _merge_with_builtin_format_map(cls, value: object) -> object:
-        """Merge nonempty format overrides into the built-in mapping."""
-        return merge_format_map_with_defaults(value, DEFAULT_FORMAT_MAP, DataType, "PySpark") if value else value
 
     def emit(self, document: SchemaDocument) -> StructType:
         """Emit a table schema, requiring the result to be a struct."""
         result = self._emit_root_node(document)
         if isinstance(result, StructType):
             return result
-        msg = (
-            "Root JSON Schema did not resolve to a StructType.\nThis can happen if it has no "
-            "'properties' but does have 'patternProperties' or 'additionalProperties', which map to "
-            "MapType instead. PySpark requires a StructType at the top level of the table schema."
-        )
-        raise PySparkEmitterError(msg)
+        raise self._non_struct_root_error()
 
     def build_metadata(
         self, node: TypedNode, ctx: ConversionContext, field: SchemaField | None = None

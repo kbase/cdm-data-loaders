@@ -19,7 +19,7 @@ from pydantic import (
 )
 
 from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
-from cdm_data_loaders.validation.jsonschema.keywords import iter_child_subschemas
+from cdm_data_loaders.validation.jsonschema.keywords import extract_local_def_name, iter_child_subschemas
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     CUSTOM_META_SCHEMA_URI,
     check_jsonschema_document,
@@ -198,8 +198,8 @@ def _find_dangling_local_refs(node: object, local_defs: Mapping[str, Any]) -> li
     orphaned: list[str] = []
     ref = node.get("$ref")
     if isinstance(ref, str) and ref.startswith("#/"):
-        prefix = "#/$defs/"
-        if not ref.startswith(prefix) or ref[len(prefix) :] not in local_defs:
+        def_name = extract_local_def_name(ref)
+        if def_name is None or def_name not in local_defs:
             orphaned.append(ref)
     for child in iter_child_subschemas(node):
         orphaned.extend(_find_dangling_local_refs(child, local_defs))

@@ -31,13 +31,14 @@ from cdm_data_loaders.converters.core.ir import (
     SchemaDocument,
     Source,
     TypedNode,
+    closed_object_node,
 )
 from cdm_data_loaders.converters.core.ir import (
     Field as SchemaField,
 )
 from cdm_data_loaders.converters.core.ir_values import Value, mutable_value
 from cdm_data_loaders.converters.exceptions.sources.pyarrow import PyArrowReaderError
-from cdm_data_loaders.utils.arrow_schema import decode_field_metadata
+from cdm_data_loaders.utils.arrow_schema import ARROW_LIST_TYPES, decode_field_metadata
 
 SPEC_FLOAT16: Final[tuple[NodeType, NodeHints]] = ("number", NodeHints(logical_type="float16", bit_width=16))
 SPEC_FLOAT32: Final[tuple[NodeType, NodeHints]] = ("number", NodeHints(logical_type="float", bit_width=32))
@@ -180,7 +181,6 @@ class PyArrowReader(BaseModel):
         self._validate_field_list(raw_fields, "schema", ())
 
         fields = tuple(self._field(pa_field, (pa_field.name,)) for pa_field in raw_fields)
-        required_names = tuple(f.name for f in fields if f.required)
         meta = decode_field_metadata(source.metadata)
         annotations: dict[str, Value] = {"description": meta["comment"]} if meta.get("comment") else {}
         resolved_name = schema_name if schema_name is not None else (meta["title"] if meta.get("title") else None)
@@ -188,12 +188,8 @@ class PyArrowReader(BaseModel):
         extra_meta = {k: v for k, v in meta.items() if k not in RESERVED_SCHEMA_METADATA_KEYS}
         doc_extensions = self._x_pyarrow({"metadata": extra_meta} if extra_meta else {})
 
-        root = TypedNode(
-            type="object",
-            nullable=False,
-            properties=fields,
-            required_names=required_names,
-            additional_properties=TypedNode(type="never", nullable=False),
+        root = closed_object_node(
+            fields,
             annotations=annotations,
             provenance=Provenance(source=self.source_name),
         )
@@ -453,21 +449,14 @@ class PyArrowReader(BaseModel):
             struct_fields = list(dtype)
             self._validate_field_list(struct_fields, "struct", path)
             fields = tuple(self._field(child, (*path, child.name)) for child in struct_fields)
-            required_names = tuple(f.name for f in fields if f.required)
-            return TypedNode(
-                type="object",
+            return closed_object_node(
+                fields,
                 nullable=nullable,
-                properties=fields,
-                required_names=required_names,
-                additional_properties=TypedNode(type="never", nullable=False),
                 extensions=self._x_pyarrow({"arrow_type": "struct"}),
                 provenance=provenance,
             )
 
-        if isinstance(
-            dtype,
-            pa.ListType | pa.LargeListType | pa.ListViewType | pa.LargeListViewType | pa.FixedSizeListType,
-        ):
+        if isinstance(dtype, ARROW_LIST_TYPES):
             return self._list_node(dtype, nullable=nullable, provenance=provenance, path=path)
 
         if isinstance(dtype, pa.MapType):

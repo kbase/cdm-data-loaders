@@ -8,6 +8,7 @@ JSONSCHEMA_PRIMITIVE_TYPES: Final[frozenset[str]] = frozenset(
 )
 
 DECLARATION_ONLY_KEYWORDS: Final[frozenset[str]] = frozenset({"$defs"})
+LOCAL_DEFS_PREFIX: Final[str] = "#/$defs/"
 
 REF_TARGET_IDENTITY_KEYWORDS: Final[frozenset[str]] = frozenset(
     {"$anchor", "$dynamicAnchor", "$id", "$schema", "$vocabulary"}
@@ -60,6 +61,22 @@ STRUCTURAL_OR_COMPOSITIONAL_KEYWORDS: Final[frozenset[str]] = (
 STRUCTURE: Final[frozenset[str]] = (
     (STRUCTURAL_OR_COMPOSITIONAL_KEYWORDS - {"dependentRequired"}) | DECLARATION_ONLY_KEYWORDS | {"$ref"}
 )
+
+
+def extract_local_def_name(ref: object) -> str | None:
+    """Return the flat definition name when ``ref`` is a local ``#/$defs/<name>`` pointer.
+
+    :param ref: Candidate JSON Schema ``$ref`` string or arbitrary value.
+    :type ref: object
+    :return: Non-empty flat definition name without slashes, or ``None`` otherwise.
+    :rtype: str | None
+    """
+    if not isinstance(ref, str) or not ref.startswith(LOCAL_DEFS_PREFIX):
+        return None
+    def_name = ref[len(LOCAL_DEFS_PREFIX) :]
+    if not def_name or "/" in def_name:
+        return None
+    return def_name
 
 
 def strip_ref_target_identity(target: Mapping[str, Any]) -> dict[str, Any]:

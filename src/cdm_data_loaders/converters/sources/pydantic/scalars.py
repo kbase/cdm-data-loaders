@@ -46,7 +46,7 @@ from pydantic_core import Url
 from cdm_data_loaders.converters.core.constants import DECIMAL128_MAX_PRECISION
 from cdm_data_loaders.converters.core.errors import raise_spec_error
 from cdm_data_loaders.converters.core.guards import FORBIDDEN_RECURSIVE_LOGICAL_TYPES
-from cdm_data_loaders.converters.core.inference import unify_scalar_specs
+from cdm_data_loaders.converters.core.inference import scalar_spec_from_literal, unify_scalar_specs
 from cdm_data_loaders.converters.core.ir import (
     SPEC_BINARY,
     SPEC_BOOL,
@@ -138,17 +138,10 @@ def scalar_spec_for_runtime_value(
     :rtype: tuple[NodeType, NodeHints, str]
     :raises ConversionError: If ``val`` is not ``bool``, ``int``, ``float``, ``str``, or ``bytes``.
     """
-    if isinstance(val, bool):
-        return *SPEC_BOOL, "boolean"
-    if isinstance(val, int):
-        return *SPEC_INT64, "integer"
-    if isinstance(val, float):
-        return *SPEC_FLOAT64, "number"
-    if isinstance(val, str):
-        return *SPEC_STRING, "string"
-    if isinstance(val, bytes):
-        return *SPEC_BINARY, "binary"
-    raise ctx.error_by_code.get("E7", ctx.error_type)(error_msg)
+    spec = scalar_spec_from_literal(val, allow_bytes=True)
+    if spec is None:
+        raise_spec_error("E7", error_msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
+    return spec
 
 
 def resolve_literal_scalar(tp: object, ctx: SchemaBuildContext) -> tuple[NodeType, NodeHints, str]:

@@ -7,7 +7,6 @@ from typing import ClassVar, Final
 
 import pyarrow as pa
 from frozendict import frozendict
-from pydantic import field_validator
 from pydantic.json_schema import SkipJsonSchema
 
 from cdm_data_loaders.converters.core.constants import (
@@ -29,7 +28,6 @@ from cdm_data_loaders.converters.emitters._tabular_base import (
     _TabularEmitterBase,
     element_nullable,
     infer_enum_type,
-    merge_format_map_with_defaults,
     resolve_logical_decimal,
 )
 from cdm_data_loaders.converters.exceptions.emitters.pyarrow import PyArrowEmitterError
@@ -98,14 +96,14 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
     _union_approx_reason: ClassVar[str] = "Arrow has no union type compatible with table storage."
     _array_label: ClassVar[str] = "Arrow lists"
     _slot_label: ClassVar[str] = "list's"
+    _default_format_map: ClassVar[Mapping[str, pa.DataType]] = DEFAULT_FORMAT_MAP
+    _format_data_type_cls: ClassVar[type[pa.DataType]] = pa.DataType
+    _format_target_label: ClassVar[str] = "PyArrow"
+    _root_struct_name: ClassVar[str] = "a struct"
+    _root_map_name: ClassVar[str] = "a map type"
+    _root_table_clause: ClassVar[str] = "An Arrow table requires a struct at the top level of its schema."
 
     format_map: SkipJsonSchema[frozendict[str, pa.DataType]] = DEFAULT_FORMAT_MAP
-
-    @field_validator("format_map", mode="before")
-    @classmethod
-    def _merge_with_builtin_format_map(cls, value: object) -> object:
-        """Merge nonempty format overrides into the built-in mapping."""
-        return merge_format_map_with_defaults(value, DEFAULT_FORMAT_MAP, pa.DataType, "PyArrow") if value else value
 
     def emit(self, document: SchemaDocument) -> pa.Schema:
         """Emit a table schema, requiring the root to be a struct.
@@ -119,12 +117,7 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
         result = self._emit_root_node(document)
         if pa.types.is_struct(result):
             return pa.schema([result.field(index) for index in range(result.num_fields)])
-        msg = (
-            "Root JSON Schema did not resolve to a struct.\nThis can happen if it has no "
-            "'properties' but does have 'patternProperties' or 'additionalProperties', which map to "
-            "a map type instead. An Arrow table requires a struct at the top level of its schema."
-        )
-        raise PyArrowEmitterError(msg)
+        raise self._non_struct_root_error()
 
     def emit_table(self, document: SchemaDocument) -> pa.Table:
         """Emit an empty table with the document's schema.
