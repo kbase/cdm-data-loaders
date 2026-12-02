@@ -32,10 +32,10 @@ from docs_macros.tables.dlt_pyarrow import (
 from docs_macros.tables.dlt_shared import (
     SlotKind,
     format_arrow_field_summary,
-    format_arrow_type_label,
+    format_arrow_type,
     format_dlt_column_def,
     format_iceberg_slot_summary,
-    format_iceberg_type_label,
+    format_iceberg_type,
     format_metadata_keys,
 )
 from docs_macros.tables.registry import TABLE_TEMPLATE_REGISTRY
@@ -62,9 +62,9 @@ pytestmark = pytest.mark.docs
         pytest.param(pa.map_(pa.string(), pa.int64()), "pa.map_(...)", id="nested_map"),
     ],
 )
-def test_format_arrow_type_label_formats_scalar_and_nested_types(dtype: pa.DataType, expected: str) -> None:
-    """format_arrow_type_label returns pa.* expressions for scalars and concise labels for nested types."""
-    assert format_arrow_type_label(dtype) == expected
+def test_format_arrow_type_formats_scalar_and_nested_types(dtype: pa.DataType, expected: str) -> None:
+    """format_arrow_type(expand_children=False) returns pa.* expressions for scalars and concise labels for nested types."""
+    assert format_arrow_type(dtype, expand_children=False) == expected
 
 
 @pytest.mark.parametrize(
@@ -90,12 +90,12 @@ def test_format_arrow_type_label_formats_scalar_and_nested_types(dtype: pa.DataT
         ),
     ],
 )
-def test_format_iceberg_type_label_formats_primitives_and_containers(
+def test_format_iceberg_type_formats_primitives_and_containers(
     iceberg_type: IcebergType,
     expected: str,
 ) -> None:
-    """format_iceberg_type_label formats primitive, decimal, and container Iceberg types."""
-    assert format_iceberg_type_label(iceberg_type) == expected
+    """format_iceberg_type(expand_children=False) formats primitive, decimal, and container Iceberg types."""
+    assert format_iceberg_type(iceberg_type, expand_children=False) == expected
 
 
 @pytest.mark.parametrize(

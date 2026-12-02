@@ -2,12 +2,13 @@
 
 import sys
 from dataclasses import replace
-from typing import NoReturn, get_origin
+from typing import get_origin
 
 from frozendict import frozendict
 from pydantic import BaseModel, ConfigDict, Field, RootModel, StrictBool
+from pydantic.json_schema import SkipJsonSchema
 
-from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap, raise_spec_error
+from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap
 from cdm_data_loaders.converters.core.inference import unify_scalar_specs
 from cdm_data_loaders.converters.core.ir import Provenance, SchemaDocument, TypedNode
 from cdm_data_loaders.converters.sources.pydantic.annotations import (
@@ -26,6 +27,7 @@ from cdm_data_loaders.converters.sources.pydantic.model_synthesis import (
 from cdm_data_loaders.converters.sources.pydantic.scalars import resolve_parsed_scalar
 from cdm_data_loaders.converters.sources.pydantic.unions import build_merged_models_struct
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, StrictPositiveRecursionDepth
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 
 class PydanticReader(BaseModel):
@@ -45,19 +47,8 @@ class PydanticReader(BaseModel):
 
     max_recursion_depth: StrictPositiveRecursionDepth = DEFAULT_MAX_RECURSION_DEPTH
     by_alias: StrictBool = False
-    error_type: type[ConversionError] = Field(default_factory=lambda: ConversionError)
+    error_type: SkipJsonSchema[type[ConversionError]] = ConversionError
     error_by_code: ErrorCodeMap = Field(default_factory=frozendict)
-
-    def _raise_err(self, code: str, msg: str) -> NoReturn:
-        """Raise the configured exception subclass for ``code`` or fall back to ``error_type``.
-
-        :param code: Specification error code (``E1``-``E12``).
-        :type code: str
-        :param msg: Diagnostic error message.
-        :type msg: str
-        :raises ConversionError: Always raised with the resolved error class.
-        """
-        return raise_spec_error(code, msg, error_type=self.error_type, error_by_code=self.error_by_code)
 
     def read(self, source: type[BaseModel]) -> SchemaDocument:
         """Read a Pydantic ``BaseModel`` subclass into a ``SchemaDocument``.
@@ -99,7 +90,7 @@ class PydanticReader(BaseModel):
                     msg = (
                         f"RootModel union must consist exclusively of BaseModel branches, got {root_finfo.annotation!r}"
                     )
-                    self._raise_err("E2", msg)
+                    raise_spec_error("E2", msg, error_type=self.error_type, error_by_code=self.error_by_code)
                 root_struct = build_merged_models_struct(
                     [b.annotation for b, _ in non_null],
                     next_ctx,
@@ -108,7 +99,7 @@ class PydanticReader(BaseModel):
                 )
             elif classify_parsed_kind(parsed, next_ctx) != "model":
                 msg = f"RootModel must wrap a BaseModel or union of BaseModels, got {parsed.annotation!r}"
-                self._raise_err("E2", msg)
+                raise_spec_error("E2", msg, error_type=self.error_type, error_by_code=self.error_by_code)
             else:
                 root_struct = build_merged_models_struct([parsed.annotation], next_ctx, (), nullable=False)
         else:
@@ -148,7 +139,7 @@ class PydanticReader(BaseModel):
             non_null = [(b, b_ctx) for b, b_ctx in branches if not is_none_type(b.annotation)]
             if not non_null:
                 msg = "Union contains only NoneType branches"
-                self._raise_err("E7", msg)
+                raise_spec_error("E7", msg, error_type=self.error_type, error_by_code=self.error_by_code)
             node_type, hints, pyd_type = unify_scalar_specs([resolve_parsed_scalar(b, b_ctx) for b, b_ctx in non_null])
         else:
             node_type, hints, pyd_type = resolve_parsed_scalar(parsed, next_ctx)

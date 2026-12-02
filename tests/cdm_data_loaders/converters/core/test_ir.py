@@ -12,7 +12,15 @@ from pydantic import ValidationError
 
 from cdm_data_loaders.converters.core import ir
 from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.converters.core.ir import Field, NodeHints, Provenance, SchemaDocument, TypedNode
+from cdm_data_loaders.converters.core.ir import (
+    NEVER_NODE,
+    Field,
+    NodeHints,
+    Provenance,
+    SchemaDocument,
+    TypedNode,
+    closed_object_node,
+)
 from cdm_data_loaders.converters.core.ir_values import freeze_mapping, freeze_value, mutable_value
 
 METADATA_POSITIONS: Final = [
@@ -68,7 +76,10 @@ def test_schema_document_pass_owned_values_and_presence() -> None:
 def test_schema_document_pass_post_init_freezes_annotations_once() -> None:
     """Document construction freezes annotations exactly once, not once per identity field."""
     root = TypedNode(type="any")
-    with patch("cdm_data_loaders.converters.core.ir._schema_metadata", wraps=ir._schema_metadata) as spy:  # noqa: SLF001
+    with patch(
+        "cdm_data_loaders.converters.core.ir._validate_frozen_mapping",
+        wraps=ir._validate_frozen_mapping,  # noqa: SLF001
+    ) as spy:
         SchemaDocument(root=root, name="n", dialect="d", identifier="i", annotations={"a": 1})
     assert spy.call_count == 1
 
@@ -229,3 +240,17 @@ def test_ir_models_pass_slots_and_replace_revalidation() -> None:
         replace(node, nullable="bad")  # type: ignore[arg-type]
     with pytest.raises(ConversionError, match="extensions"):
         replace(node, annotations={"x-pii": True})
+
+
+def test_closed_object_node_defaults_and_overrides() -> None:
+    """closed_object_node sets NEVER_NODE additional_properties and derives required_names unless overridden."""
+    req_field = Field("id", TypedNode("string"), required=True)
+    opt_field = Field("note", TypedNode("string"), required=False)
+
+    derived = closed_object_node([req_field, opt_field], nullable=True)
+    assert derived.additional_properties is NEVER_NODE
+    assert derived.required_names == ("id",)
+    assert derived.nullable is True
+
+    explicit = closed_object_node([req_field, opt_field], required_names=())
+    assert explicit.required_names == ()

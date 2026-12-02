@@ -74,6 +74,22 @@ def write_schema_text(text: str, out_file: Path, log: Logger) -> None:
     log.info("Wrote schema to %s", out_file)
 
 
+def write_output_text(output: str | Path, text: str) -> Path:
+    """Create parent directories and write UTF-8 text to ``output``.
+
+    :param output: Destination file path.
+    :type output: str | Path
+    :param text: Text payload to write.
+    :type text: str
+    :return: Resolved ``Path`` object written on disk.
+    :rtype: Path
+    """
+    out_path = Path(output)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(text, encoding="utf-8")
+    return out_path
+
+
 def coerce_extra_metadata_keywords(value: object) -> object:
     """Normalize supported metadata keyword collections into a frozenset.
 

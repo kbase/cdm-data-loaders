@@ -250,7 +250,7 @@ async def test_checksum_mismatch(tmp_path: Path, sample_content: bytes, download
     downloader = downloader_adapter.make_downloader(handler)
     destination = tmp_path / "file.txt"
 
-    with pytest.raises(ChecksumMismatchError, match="Checksum mismatch: expected=some_checksum_or_other, actual="):
+    with pytest.raises(ChecksumMismatchError, match=r"SHA256 mismatch for .*: expected some_checksum_or_other, got "):
         await downloader_adapter.download(
             downloader,
             DOWNLOAD_URL,

@@ -9,9 +9,10 @@ from pyiceberg import types as iceberg_types
 from pyiceberg.schema import Schema
 
 from cdm_data_loaders.converters.core.ir import NodeHints, NodeType, Provenance, TypedNode
+from cdm_data_loaders.converters.emitters._tabular_base import merge_format_map_with_defaults
 from cdm_data_loaders.converters.emitters.pyarrow import (
+    DEFAULT_FORMAT_MAP,
     PyArrowEmitter,
-    merge_format_map,
 )
 from cdm_data_loaders.converters.exceptions.emitters.pyarrow import PyArrowEmitterError
 from cdm_data_loaders.converters.sources.dlt import DltReader
@@ -314,4 +315,4 @@ def test_build_metadata_pass_original_union(emit_unions_as_json: bool, expected_
 
 def test_merge_format_map_pass_non_mapping_unchanged() -> None:
     """Non-mapping values pass through for model validation to reject."""
-    assert merge_format_map("text") == "text"
+    assert merge_format_map_with_defaults("text", DEFAULT_FORMAT_MAP, pa.DataType, "PyArrow") == "text"

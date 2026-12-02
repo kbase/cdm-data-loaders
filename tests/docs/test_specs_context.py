@@ -255,3 +255,18 @@ def test_render_error_section_boundary_cases_pass(
     )
     rendered = template.render(error_section=section)
     assert expected_snippet in rendered
+
+
+def test_build_pipeline_spec_context_skips_converter_backed_base_runs_while_keeping_index() -> None:
+    """Converter-backed base pipeline cases omit detailed runs while retaining run_ids_csv and index entries."""
+    ctx = build_pipeline_spec_context("xmltopyarrow")
+    assert ctx.use_converter_base_cases is True
+    base_cases = [c for c in ctx.all_cases if c.suite == "spec"]
+    preset_cases = [c for c in ctx.all_cases if c.suite != "spec"]
+    assert base_cases
+    assert preset_cases
+    assert all(c.runs == () for c in base_cases)
+    assert all(bool(c.run_ids_csv) for c in base_cases)
+    assert any(bool(c.runs) for c in preset_cases)
+    index_runs = [row.cells[-1] for row in ctx.fixture_index_table.rows]
+    assert all(bool(runs_csv) for runs_csv in index_runs)

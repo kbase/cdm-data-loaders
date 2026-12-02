@@ -17,7 +17,7 @@ from tests.helpers.fixtures_xsv import (
     DEFAULT_XSV_SCHEMA,
     PARTIAL_RAGGED_ROWS,
     VALID_ROWS,
-    rows_to_csv,
+    build_xsv_content,
 )
 from tests.helpers.paths_and_constants import DEFAULT_DLT_TABLES
 from tests.helpers.table_readers import (
@@ -39,7 +39,7 @@ def test_run_xsv_pipeline_pass_writes_expected_output(
 ) -> None:
     """A clean, valid file is loaded, with every row cast to its declared schema types."""
     settings = settings_factory(file_glob="*.csv")
-    write_xsv_file(settings, "data.csv", rows_to_csv(VALID_ROWS))
+    write_xsv_file(settings, "data.csv", build_xsv_content(VALID_ROWS, delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, settings=settings))
 
@@ -61,8 +61,8 @@ def test_run_xsv_pipeline_pass_multiple_files_loaded_together(
 ) -> None:
     """Every file matching file_glob is cleaned, validated, and loaded into the same table."""
     settings = settings_factory(file_glob="*.csv")
-    write_xsv_file(settings, "part_1.csv", rows_to_csv([VALID_ROWS[0]]))
-    write_xsv_file(settings, "part_2.csv", rows_to_csv([VALID_ROWS[1]]))
+    write_xsv_file(settings, "part_1.csv", build_xsv_content([VALID_ROWS[0]], delimiter=",", header=COLUMNS))
+    write_xsv_file(settings, "part_2.csv", build_xsv_content([VALID_ROWS[1]], delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, settings=settings))
 
@@ -82,7 +82,7 @@ def test_run_xsv_pipeline_pass_partial_ragged_file_recovers_valid_rows(
     recorded as a rejected-table row for the file.
     """
     settings = settings_factory(file_glob="*.csv")
-    write_xsv_file(settings, "data.csv", rows_to_csv(PARTIAL_RAGGED_ROWS))
+    write_xsv_file(settings, "data.csv", build_xsv_content(PARTIAL_RAGGED_ROWS, delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, settings=settings))
 
@@ -106,7 +106,7 @@ def test_run_xsv_pipeline_pass_fully_ragged_file_is_entirely_rejected(
 ) -> None:
     """A file where every row is ragged yields no valid rows; the failure is recorded as rejected."""
     settings = settings_factory(file_glob="*.csv")
-    write_xsv_file(settings, "bad.csv", rows_to_csv(ALL_RAGGED_ROWS))
+    write_xsv_file(settings, "bad.csv", build_xsv_content(ALL_RAGGED_ROWS, delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, settings=settings))
 
@@ -147,8 +147,10 @@ def test_run_xsv_pipeline_pass_configured_null_regex_replaces_placeholder(
     write_xsv_file(
         settings,
         "data.csv",
-        rows_to_csv(
-            [["2", "2023-01-15", "NA", "true", "key:value1"], ["3", "2023-02-20", "1.11", "false", "key:value2"]]
+        build_xsv_content(
+            [["2", "2023-01-15", "NA", "true", "key:value1"], ["3", "2023-02-20", "1.11", "false", "key:value2"]],
+            delimiter=",",
+            header=COLUMNS,
         ),
     )
 
@@ -174,7 +176,7 @@ def test_run_xsv_pipeline_pass_parquet_format_loads_expected_row_count(
     which can differ from the jsonl path used by the other tests in this module.
     """
     settings = settings_factory(loader_file_format=loader_file_format, file_glob="*.csv")
-    write_xsv_file(settings, "data.csv", rows_to_csv(VALID_ROWS))
+    write_xsv_file(settings, "data.csv", build_xsv_content(VALID_ROWS, delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, settings=settings))
 
@@ -193,7 +195,7 @@ def test_cli_pass_runs_end_to_end_from_command_line_arguments(
 ) -> None:
     """cli() reads command-line arguments and runs the pipeline, producing the expected output."""
     settings = settings_factory(dataset_name=f"cli_dataset_{uuid4().hex}", dlt_dev_mode=False, file_glob="*.csv")
-    write_xsv_file(settings, "data.csv", rows_to_csv(VALID_ROWS))
+    write_xsv_file(settings, "data.csv", build_xsv_content(VALID_ROWS, delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, cli_args=settings_to_argv(settings)))
 

@@ -14,7 +14,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from specs._loader.yaml_io import CASE_MANIFEST, load_yaml_dict
+from specs._loader.yaml_io import CASE_MANIFEST, format_case_anchor, load_yaml_dict
 
 
 class Rule(BaseModel):
@@ -109,7 +109,7 @@ class Case(BaseModel):
         :return: Lowercase kebab-case HTML anchor string.
         :rtype: str
         """
-        return f"case-{self.suite}-{self.name}".replace("_", "-").lower()
+        return format_case_anchor(self.suite, self.name)
 
 
 class ErrorCase(BaseModel):

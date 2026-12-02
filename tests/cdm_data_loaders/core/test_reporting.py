@@ -77,7 +77,7 @@ def test_send_slack_message_carefully_markdown_params(markdown: bool | None, sla
     if markdown is None:
         send_slack_message_carefully(SLACK_HOOK, f"  {TEST_MESSAGE} \n")
     else:
-        send_slack_message_carefully(SLACK_HOOK, f"  {TEST_MESSAGE} \n", markdown)
+        send_slack_message_carefully(SLACK_HOOK, f"  {TEST_MESSAGE} \n", is_markdown=markdown)
 
     slack_mock.assert_called_once_with(SLACK_HOOK, TEST_MESSAGE, bool(markdown))
 

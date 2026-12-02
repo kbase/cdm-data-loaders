@@ -15,7 +15,7 @@ from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
     ERROR_BY_CODE,
     XsdToPyArrowError,
 )
-from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, validate_max_recursion_depth
+from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, validate_positive_int_param
 from cdm_data_loaders.utils.xml_utils import local_name
 from cdm_data_loaders.validation.xsd.particles import resolve_child_cardinality
 from cdm_data_loaders.validation.xsd.scalars import (
@@ -264,16 +264,11 @@ def _convert_complex_struct(
     for child_decl in collect_unique_children(
         ctx.schema,
         complex_type,
+        attr_field_names=attr_field_names,
         error_type=ctx.error_type,
         error_by_code=ctx.error_by_code,
     ):
         child_name = child_decl.local_name or ""
-        if child_name in attr_field_names:
-            msg = (
-                f"Field name collision in {complex_type.local_name or 'complexType'!r}: "
-                f"attribute and child element both map to {child_name!r}"
-            )
-            ctx.raise_err("E8", msg)
         matching_elements = children_by_name.get(child_name)
         if not matching_elements:
             continue
@@ -435,7 +430,7 @@ def _make_resolved_element_converter(
     :return: Function converting an lxml Element into a dictionary.
     :rtype: Callable[[Element], dict[str, Any]]
     """
-    validate_max_recursion_depth(max_recursion_depth)
+    validate_positive_int_param(max_recursion_depth)
     leaf_info = classify_leaf_element_type(
         target_elem.type,
         error_type=XsdToPyArrowError,
@@ -516,7 +511,7 @@ def make_xml_level_converters(
     :return: Mapping of element local tag name to its element-to-dict converter function.
     :rtype: dict[str, Callable[[Element], dict[str, Any]]]
     """
-    validate_max_recursion_depth(max_recursion_depth)
+    validate_positive_int_param(max_recursion_depth)
     elements_at_level = resolve_elements_at_level(
         schema,
         level,

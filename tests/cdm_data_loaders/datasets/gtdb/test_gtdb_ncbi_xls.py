@@ -32,7 +32,7 @@ from cdm_data_loaders.datasets.gtdb.gtdb_ncbi_xls import (
     parse_workbook_filename,
     process_directory,
 )
-from cdm_data_loaders.validation.jsonschema.models import validate_xsv_jsonschema
+from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 
 EXPECTED_TSV_ROW_COUNT = 2
 NON_PATH_SENTINEL = 123
@@ -456,7 +456,7 @@ def test_bundled_gtdb_vs_schemas_validate_dereference_and_match_tsv_output(
 ) -> None:
     """Load bundled GTDB comparison schema via relative $ref, convert to PyArrow, and validate extracted TSV rows."""
     schema_path = Path(str(importlib.resources.files("cdm_data_loaders.schemas.gtdb").joinpath(schema_name)))
-    validated = validate_xsv_jsonschema(schema_path)
+    validated = ValidatedXsvSchema.from_file(schema_path)
 
     assert validated.headers == list(expected_fields)
     assert validated.xsv_config.has_headers is True

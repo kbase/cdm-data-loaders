@@ -4,17 +4,21 @@ import logging
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 import pyarrow as pa
 import pytest
 from lxml import etree
 
+import cdm_data_loaders.pipelines.xml_common as xml_common_module
 from cdm_data_loaders.core.buffer import DictBuffer
 from cdm_data_loaders.core.registry import ArrowSchemaRegistry, TransformContext
 from cdm_data_loaders.pipelines.xml_common import (
+    XmlIngestSettings,
     _log_interval_final,
     buffer_single_tag_element,
     process_single_tag_xml_file,
+    run_xml_file_pipeline,
     stream_and_buffer_element_iter,
 )
 
@@ -130,3 +134,46 @@ def test_stream_and_buffer_element_iter_flushes_and_logs(caplog: pytest.LogCaptu
     assert len(pages) == 1
     assert pages[0].data == [{"id": "x"}, {"id": "x"}]
     assert "Processed 2 entries" in caplog.text
+
+
+def test_run_xml_file_pipeline_builds_resource_and_calls_run_pipeline(
+    tmp_path: Path,
+    dlt_destination_config: str,
+) -> None:
+    """run_xml_file_pipeline builds a non-parallel per-file resource and invokes run_pipeline."""
+    input_dir = tmp_path / "in"
+    input_dir.mkdir()
+    settings = XmlIngestSettings(
+        input_dir=input_dir,
+        output_dir=tmp_path / "out",
+        dataset_name="xml_ds",
+        use_destination=dlt_destination_config,
+    )
+
+    def _processor(_file_item: object, _settings: XmlIngestSettings) -> list[dict[str, str]]:
+        return []
+
+    with (
+        patch.object(xml_common_module, "build_per_file_filesystem_resource", return_value="fake-res") as mock_build,
+        patch.object(xml_common_module, "run_pipeline", return_value="fake-info") as mock_run,
+    ):
+        result = run_xml_file_pipeline(
+            settings,
+            _processor,
+            reader_name="xml_test_reader",
+            pipeline_name="xml_test_pipe",
+        )
+
+    assert result == "fake-info"
+    mock_build.assert_called_once_with(
+        settings,
+        _processor,
+        name="xml_test_reader",
+        parallelized=False,
+    )
+    mock_run.assert_called_once()
+    assert mock_run.call_args.kwargs["resource"] == "fake-res"
+    assert mock_run.call_args.kwargs["pipeline_kwargs"] == {
+        "pipeline_name": "xml_test_pipe",
+        "dataset_name": "xml_ds",
+    }

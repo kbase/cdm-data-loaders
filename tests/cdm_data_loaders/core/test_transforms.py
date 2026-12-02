@@ -10,6 +10,7 @@ from typing import Annotated, Any, Final, Union
 import pyarrow as pa
 import pytest
 from frozendict import frozendict
+from jsonschema.exceptions import SchemaError
 from pydantic import BaseModel, SecretStr, ValidationError
 from pydantic_settings import CliApp, SettingsError
 
@@ -47,6 +48,8 @@ from cdm_data_loaders.core.transforms.routing import (
 from cdm_data_loaders.core.transforms.settings_mixin import (
     LockedTransformHooksMixin,
     TransformSettingsMixin,
+    classify_common_jsonschema_error,
+    format_pyarrow_conversion_errors,
     reconcile_multi_table_schema_map,
     validate_table_transforms,
 )
@@ -54,6 +57,11 @@ from cdm_data_loaders.pipelines.jsonlines.routing import route_jsonl_lines
 from cdm_data_loaders.pipelines.jsonlines.settings import JsonlExtractSettings
 from cdm_data_loaders.pipelines.xmltodict.processors import process_xml_file_to_dict
 from cdm_data_loaders.pipelines.xmltodict.settings import XmlToDictSettings
+from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
+from cdm_data_loaders.validation.jsonschema.metaschema import (
+    MISSING_SCHEMA_KEYWORD_MSG,
+    UNSUPPORTED_DRAFT_MSG_PREFIX,
+)
 from tests.helpers.cli_assertions import make_cts_settings, register_temp_module, settings_to_argv
 
 
@@ -1697,3 +1705,56 @@ def test_transform_settings_mixin_multi_table_and_no_table_name(
         if "other" in expected_keys:
             expected_registry["other"] = other_schema
         assert settings.schema_map == ArrowSchemaRegistry(registry=expected_registry)
+
+
+def test_format_pyarrow_conversion_errors_formats_all_entries() -> None:
+    """format_pyarrow_conversion_errors formats table errors under a uniform header."""
+    msg = format_pyarrow_conversion_errors({"alpha": "bad type", "beta": ValueError("invalid")}, "XSV schemas")
+    assert msg == (
+        "The following errors were found when converting XSV schemas to PyArrow:\nalpha: bad type\nbeta: invalid\n"
+    )
+
+
+class _RefError(Exception):
+    pass
+
+
+class _DialectError(Exception):
+    pass
+
+
+class _SchemaError(Exception):
+    pass
+
+
+@pytest.mark.parametrize(
+    ("exc", "include_invalid_schema_cls", "expected_cls"),
+    [
+        pytest.param(DereferencingError("missing ref"), True, _RefError, id="dereferencing-error"),
+        pytest.param(ValueError(MISSING_SCHEMA_KEYWORD_MSG), True, _DialectError, id="missing-dialect"),
+        pytest.param(
+            ValueError(f"{UNSUPPORTED_DRAFT_MSG_PREFIX} draft-07"), True, _DialectError, id="unsupported-draft"
+        ),
+        pytest.param(SchemaError("bad keyword"), True, _SchemaError, id="schema-error-mapped"),
+        pytest.param(SchemaError("bad keyword"), False, None, id="schema-error-unmapped"),
+        pytest.param(ValueError("unrelated"), True, None, id="unrelated-error"),
+    ],
+)
+def test_classify_common_jsonschema_error_cases(
+    exc: Exception,
+    include_invalid_schema_cls: bool,
+    expected_cls: type[Exception] | None,
+) -> None:
+    """classify_common_jsonschema_error maps shared JSON Schema causes or returns None."""
+    result = classify_common_jsonschema_error(
+        exc,
+        "formatted",
+        unresolvable_ref_cls=_RefError,
+        unsupported_dialect_cls=_DialectError,
+        invalid_schema_cls=_SchemaError if include_invalid_schema_cls else None,
+    )
+    if expected_cls is None:
+        assert result is None
+    else:
+        assert isinstance(result, expected_cls)
+        assert str(result) == "formatted"

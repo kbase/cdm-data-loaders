@@ -6,7 +6,7 @@ from typing import Final
 import markdown
 import pytest
 
-from cdm_data_loaders.cli.xsd_to_pyarrow import check_or_write_files
+from cdm_data_loaders.utils.paths import check_or_write_files
 from docs_macros.cli_context import load_cli_entries
 from docs_macros.constants import (
     DOCS_DIR,

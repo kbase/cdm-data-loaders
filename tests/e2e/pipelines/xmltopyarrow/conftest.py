@@ -6,23 +6,11 @@ from typing import Any
 
 import pytest
 from dlt.common.pipeline import LoadInfo
-from frozendict import frozendict
 
-from cdm_data_loaders.core.settings import CtsSettings
 from cdm_data_loaders.pipelines.xmltopyarrow.pipeline import run_xmltopyarrow_pipeline
 from cdm_data_loaders.pipelines.xmltopyarrow.settings import XmlToPyArrowSettings
-from tests.helpers.cli_assertions import make_cts_settings
 from tests.helpers.paths_and_constants import REFERENCE_XML_TAG
-
-DEFAULT_XMLTOPYARROW_SETTINGS: frozendict[str, Any] = frozendict(
-    {
-        "buffer_size": 10,
-        "dlt_dev_mode": False,
-        "file_glob": "*.xml*",
-        "log_interval": 1000,
-        "use_output_dir_for_pipeline_metadata": False,
-    }
-)
+from tests.helpers.xml_samples import DEFAULT_XML_E2E_SETTINGS, make_xmltopyarrow_settings_factory
 
 
 @pytest.fixture
@@ -42,33 +30,11 @@ def settings_factory(
     :return: Settings factory callable.
     :rtype: Callable[..., Any]
     """
-
-    def _factory(
-        settings_cls: type[CtsSettings] = XmlToPyArrowSettings,
-        **overrides: object,
-    ) -> CtsSettings:
-        defaults: dict[str, Any] = {
-            **DEFAULT_XMLTOPYARROW_SETTINGS,
-            "use_destination": dlt_destination_config,
-        }
-        if settings_cls is XmlToPyArrowSettings:
-            defaults.update(
-                {
-                    "dataset_name": "xml_test_dataset",
-                    "xsd_file": str(library_xsd),
-                }
-            )
-            if overrides.get("xml_level") is None:
-                defaults.update(
-                    {
-                        "table_name": "book",
-                        "xml_tag": "book",
-                    }
-                )
-        defaults.update(overrides)
-        return make_cts_settings(settings_cls, tmp_path, **defaults)
-
-    return _factory
+    return make_xmltopyarrow_settings_factory(
+        tmp_path,
+        library_xsd,
+        {**DEFAULT_XML_E2E_SETTINGS, "use_destination": dlt_destination_config},
+    )
 
 
 @pytest.fixture
@@ -89,7 +55,7 @@ def run_xmltopyarrow_pipeline_fxt(
     :rtype: Callable[..., tuple[LoadInfo | None, Path]]
     """
     base_kwargs: dict[str, Any] = {
-        **DEFAULT_XMLTOPYARROW_SETTINGS,
+        **DEFAULT_XML_E2E_SETTINGS,
         "settings_cls": XmlToPyArrowSettings,
         "table_name": "entry",
         "use_destination": dlt_destination_config,

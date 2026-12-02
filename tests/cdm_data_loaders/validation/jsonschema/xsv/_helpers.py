@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Final
 
 from cdm_data_loaders.validation.jsonschema.xsv.models import (
-    CLEANED_SUFFIX,
     HEADER_SUFFIX,
     CleanerValidatorArgs,
 )
@@ -83,50 +82,6 @@ def write_validator_input_file(
         input_file_name,
     )
     return input_file_name
-
-
-def write_header_input_file(
-    args: CleanerValidatorArgs,
-    write_working_file: WriteFile,
-    rows: Sequence[Row] = VALID_ROWS,
-    delimiter: str | None = None,
-) -> str:
-    """Write a ``-header``-suffixed working file for ``args`` and return its filename.
-
-    :param args: Validator arguments.
-    :type args: CleanerValidatorArgs
-    :param write_working_file: Writer fixture bound to ``args.tmp_dir_path``.
-    :type write_working_file: WriteFile
-    :param rows: Data rows to serialize.
-    :type rows: Sequence[Row]
-    :param delimiter: Optional delimiter override.
-    :type delimiter: str | None
-    :return: Relative filename written inside ``args.tmp_dir_path``.
-    :rtype: str
-    """
-    return write_validator_input_file(args, write_working_file, rows, HEADER_SUFFIX, delimiter=delimiter)
-
-
-def write_cleaned_input_file(
-    args: CleanerValidatorArgs,
-    write_working_file: WriteFile,
-    rows: Sequence[Row],
-    delimiter: str | None = None,
-) -> str:
-    """Write a ``-cleaned``-suffixed working file for ``args`` and return its filename.
-
-    :param args: Validator arguments.
-    :type args: CleanerValidatorArgs
-    :param write_working_file: Writer fixture bound to ``args.tmp_dir_path``.
-    :type write_working_file: WriteFile
-    :param rows: Data rows to serialize.
-    :type rows: Sequence[Row]
-    :param delimiter: Optional delimiter override.
-    :type delimiter: str | None
-    :return: Relative filename written inside ``args.tmp_dir_path``.
-    :rtype: str
-    """
-    return write_validator_input_file(args, write_working_file, rows, CLEANED_SUFFIX, delimiter=delimiter)
 
 
 def snapshot_dir(dir_path: Path) -> set[str]:

@@ -13,9 +13,11 @@ from cdm_data_loaders.converters.core.inference import (
     decimal_pattern,
     decimal_places,
     infer_implicit_type,
+    integer_bit_bounds,
     is_unconstrained_node,
     json_type_from_enum,
     nodes_same_shape,
+    scalar_spec_from_literal,
     unify_scalar_specs,
 )
 from cdm_data_loaders.converters.core.ir import (
@@ -339,3 +341,34 @@ def test_unify_scalar_specs_pass(
 def test_nodes_same_shape_pass(left: TypedNode, right: TypedNode, *, expected: bool) -> None:
     """nodes_same_shape compares types, hints, arrays, maps, and objects recursively."""
     assert nodes_same_shape(left, right) is expected
+
+
+@pytest.mark.parametrize(
+    ("bit_width", "unsigned", "expected"),
+    [
+        pytest.param(8, False, (-128, 127), id="signed-int8"),
+        pytest.param(8, True, (0, 255), id="unsigned-uint8"),
+        pytest.param(16, True, (0, 65535), id="unsigned-uint16"),
+    ],
+)
+def test_integer_bit_bounds_pass(bit_width: int, *, unsigned: bool, expected: tuple[int, int]) -> None:
+    """integer_bit_bounds computes inclusive signed and unsigned bounds from bit_width."""
+    assert integer_bit_bounds(bit_width, unsigned=unsigned) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "allow_bytes", "expected_type_name"),
+    [
+        pytest.param(True, False, "boolean", id="bool"),
+        pytest.param(42, False, "integer", id="int"),
+        pytest.param(3.5, False, "number", id="float"),
+        pytest.param("abc", False, "string", id="str"),
+        pytest.param(b"raw", True, "binary", id="bytes-allowed"),
+        pytest.param(b"raw", False, None, id="bytes-disallowed"),
+        pytest.param({"a": 1}, True, None, id="mapping-unsupported"),
+    ],
+)
+def test_scalar_spec_from_literal_cases(value: object, *, allow_bytes: bool, expected_type_name: str | None) -> None:
+    """scalar_spec_from_literal maps runtime primitives and rejects unsupported values."""
+    result = scalar_spec_from_literal(value, allow_bytes=allow_bytes)
+    assert (result[2] if result is not None else None) == expected_type_name

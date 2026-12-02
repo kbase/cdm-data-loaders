@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterable, Mapping
 from typing import Any, ClassVar, Self
 
 import pyarrow as pa
+from jsonschema.exceptions import SchemaError
 from pydantic import BaseModel, PrivateAttr, model_validator
 
 from cdm_data_loaders.core.fields import (
@@ -22,9 +23,12 @@ from cdm_data_loaders.core.registry import (
     TransformRegistry,
     load_file_preprocessors,
     load_registry_dict,
-    validate_registry_table_names,
+    validate_settings_registry,
 )
 from cdm_data_loaders.core.transforms.routing import compose_transforms, resolve_schema_map
+from cdm_data_loaders.utils.spec_errors import find_validation_cause
+from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
+from cdm_data_loaders.validation.jsonschema.metaschema import is_unsupported_dialect_error
 
 
 class LockedTransformHooksMixin:
@@ -47,10 +51,56 @@ def validate_table_transforms(
     :return: ``None``
     :rtype: None
     """
-    table_transforms: TransformRegistry | None = getattr(settings, "table_transforms", None)
-    if table_transforms is None:
-        return
-    validate_registry_table_names(table_transforms.registry, valid_tables, "transforms_module")
+    validate_settings_registry(settings, "table_transforms", valid_tables, "transforms_module")
+
+
+def format_pyarrow_conversion_errors(
+    errors: Mapping[str, object],
+    schema_kind: str = "schemas",
+) -> str:
+    """Format per-table schema conversion failures into one multi-line diagnostic message.
+
+    :param errors: mapping of table name to error object or message
+    :type errors: Mapping[str, object]
+    :param schema_kind: label inserted after ``converting`` (defaults to ``"schemas"``)
+    :type schema_kind: str
+    :return: combined diagnostic error message listing every table error
+    :rtype: str
+    """
+    details = "".join(f"{table_name}: {error}\n" for table_name, error in errors.items())
+    return f"The following errors were found when converting {schema_kind} to PyArrow:\n{details}"
+
+
+def classify_common_jsonschema_error[E: Exception](
+    exc: Exception,
+    err_msg: str,
+    *,
+    unresolvable_ref_cls: type[E],
+    unsupported_dialect_cls: type[E],
+    invalid_schema_cls: type[E] | None = None,
+) -> E | None:
+    """Classify dereferencing, dialect, or ``SchemaError`` causes into pipeline domain exceptions.
+
+    :param exc: raised schema loading or validation exception
+    :type exc: Exception
+    :param err_msg: message passed to the constructed exception instance
+    :type err_msg: str
+    :param unresolvable_ref_cls: exception class returned for ``DereferencingError`` causes
+    :type unresolvable_ref_cls: type[E]
+    :param unsupported_dialect_cls: exception class returned for unsupported ``$schema`` dialects
+    :type unsupported_dialect_cls: type[E]
+    :param invalid_schema_cls: optional exception class returned for ``SchemaError`` causes
+    :type invalid_schema_cls: type[E] | None
+    :return: mapped exception instance, or ``None`` when none of the shared causes match
+    :rtype: E | None
+    """
+    if find_validation_cause(exc, DereferencingError) is not None:
+        return unresolvable_ref_cls(err_msg)
+    if is_unsupported_dialect_error(exc):
+        return unsupported_dialect_cls(err_msg)
+    if invalid_schema_cls is not None and (isinstance(exc, SchemaError) or isinstance(exc.__cause__, SchemaError)):
+        return invalid_schema_cls(err_msg)
+    return None
 
 
 def uses_pyarrow_format(settings: object) -> bool:

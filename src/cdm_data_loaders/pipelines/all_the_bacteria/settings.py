@@ -8,7 +8,7 @@ from typing import ClassVar, Final, Self
 from pydantic import Field, FilePath, computed_field, model_validator
 from pydantic_settings import SettingsConfigDict
 
-from cdm_data_loaders.core.fields import DestinationFileFormat, NonEmptyStr
+from cdm_data_loaders.core.fields import DestinationFileFormat
 from cdm_data_loaders.core.settings import (
     FILE_FORMAT_CLI_SHORTCUTS,
     FileFormatIngestSettings,
@@ -20,6 +20,7 @@ from cdm_data_loaders.datasets.all_the_bacteria.osf import (
     PROJECT_PART_REGEX,
     load_patterns,
 )
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 
 VERSION: Final[str] = "version"
 

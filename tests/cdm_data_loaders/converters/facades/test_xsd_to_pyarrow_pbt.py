@@ -44,7 +44,6 @@ from cdm_data_loaders.validation.xsd.traversal import (
     classify_leaf_element_type,
     collect_attributes,
     collect_unique_children,
-    load_schema,
     require_complex_type,
     resolve_target_element,
 )
@@ -410,7 +409,7 @@ def _cached_xsd_context(
     depth: int,
 ) -> tuple[xmlschema.XMLSchema, pa.Schema, Callable[[Element], dict[str, Any]]]:
     """Load and cache the parsed ``XMLSchema``, emitted ``pa.Schema``, and reusable element converter."""
-    schema = load_schema(schema_path)
+    schema = xmlschema.XMLSchema(schema_path)
     pa_schema = generate_pyarrow_schema(schema, xml_tag, max_recursion_depth=depth)
     reusable_converter = make_xml_element_converter(schema, xml_tag, max_recursion_depth=depth)
     return schema, pa_schema, reusable_converter

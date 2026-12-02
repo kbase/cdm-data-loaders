@@ -7,17 +7,17 @@ from dataclasses import field
 from typing import Annotated, Final, cast
 
 from dlt.common.schema.typing import TTableSchema
-from pydantic import ConfigDict, GetPydanticSchema, InstanceOf, StrictStr
+from pydantic import ConfigDict, InstanceOf, StrictStr
 from pydantic.dataclasses import dataclass, rebuild_dataclass
-from pydantic_core import core_schema
 
 from cdm_data_loaders.converters.core.errors import ConversionError
+from cdm_data_loaders.utils.pydantic_utils import instance_pydantic_schema
 
 NESTED_TABLE_SEPARATOR: Final[str] = "__"
 
 type _TableSchemaField = Annotated[
     TTableSchema,
-    GetPydanticSchema(lambda _tp, _handler: core_schema.is_instance_schema(Mapping)),
+    instance_pydantic_schema(Mapping),
 ]
 
 

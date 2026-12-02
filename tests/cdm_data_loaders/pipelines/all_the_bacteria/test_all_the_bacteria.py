@@ -20,14 +20,14 @@ from cdm_data_loaders.core.fields import PIPELINE_DIR_NAME
 from cdm_data_loaders.datasets.all_the_bacteria.osf import (
     ALL_ATB_FILE_NAME,
     DATASET_NAME,
+    download_osf_files,
+    download_osf_index_tsv,
+    iter_atb_download_links,
 )
 from cdm_data_loaders.io.core import NonRetryableDownloadError
 from cdm_data_loaders.pipelines.all_the_bacteria import pipeline as all_the_bacteria
 from cdm_data_loaders.pipelines.all_the_bacteria.pipeline import (
     cli,
-    download_atb_index_tsv,
-    get_file_download_links,
-    osf_file_downloader,
     run_atb_pipeline,
 )
 from cdm_data_loaders.pipelines.all_the_bacteria.settings import AtbSettings
@@ -43,8 +43,8 @@ def test_cli_passes_settings_class_to_run_cli() -> None:
 
 @pytest.mark.vcr
 def test_download_atb_index_tsv_vcr(test_settings: AtbSettings) -> None:
-    """Ensure that the download_atb_index function fetches the correct file."""
-    output_file = download_atb_index_tsv(test_settings)
+    """Ensure that the download_osf_index_tsv function fetches the correct file."""
+    output_file = download_osf_index_tsv(test_settings.raw_data_dir)
     raw_data_dir = Path(test_settings.raw_data_dir)
     assert raw_data_dir.is_dir()
     assert output_file.exists()
@@ -54,8 +54,8 @@ def test_download_atb_index_tsv_vcr(test_settings: AtbSettings) -> None:
 @pytest.mark.vcr
 @pytest.mark.default_cassette("test_download_atb_index_tsv_vcr.yaml")
 def test_download_atb_index_tsv_vcr_destination_s3(test_s3_settings: AtbSettings) -> None:
-    """Ensure that the download_atb_index function fetches the correct file."""
-    output_file = download_atb_index_tsv(test_s3_settings)
+    """Ensure that the download_osf_index_tsv function fetches the correct file."""
+    output_file = download_osf_index_tsv(test_s3_settings.raw_data_dir)
     raw_data_dir = Path(test_s3_settings.raw_data_dir)
     assert raw_data_dir.is_dir()
     assert output_file.exists()
@@ -66,7 +66,7 @@ def test_download_atb_index_tsv_vcr_destination_s3(test_s3_settings: AtbSettings
 def test_download_atb_index_tsv_error_404(test_settings: AtbSettings) -> None:
     """Ensure that a 404 response causes an error and the function to die."""
     with pytest.raises(NonRetryableDownloadError, match="Client error: 404 Not Found"):
-        download_atb_index_tsv(test_settings)
+        download_osf_index_tsv(test_settings.raw_data_dir)
 
 
 @pytest.mark.vcr
@@ -79,7 +79,7 @@ def test_download_atb_index_s3_error_boom(test_s3_settings: AtbSettings) -> None
         patch("cdm_data_loaders.datasets.all_the_bacteria.osf.FileDownloader", return_value=mock_download_client),
         pytest.raises(ValueError, match="ZOMG!"),
     ):
-        download_atb_index_tsv(test_s3_settings)
+        download_osf_index_tsv(test_s3_settings.raw_data_dir)
 
     download_url = "https://osf.io/download/r6gcp/"
     mock_download_client.download.assert_called_once_with(
@@ -92,15 +92,15 @@ def test_download_atb_index_s3_error_boom(test_s3_settings: AtbSettings) -> None
 def test_download_atv_index_tsv_error_missing_key(test_settings: AtbSettings) -> None:
     """Ensure that the lack of a download link in the response throws an error."""
     with pytest.raises(RuntimeError, match="Could not find download URL in response from "):
-        download_atb_index_tsv(test_settings)
+        download_osf_index_tsv(test_settings.raw_data_dir)
 
 
 def test_download_atv_index_cannot_create_dir(tmp_path: Path) -> None:
     """Ensure that the output raw_data_dir directory can be saved to."""
     # N.b. error message is OS specific -- may not work on Windows
     with pytest.raises(ValidationError, match=r"(Read-only file system|Permission denied)"):
-        download_atb_index_tsv(
-            AtbSettings(input_dir=str(tmp_path), output_dir="/path/to/file", use_destination="local_fs")  # pyright: ignore[reportCallIssue]
+        download_osf_index_tsv(
+            AtbSettings(input_dir=str(tmp_path), output_dir="/path/to/file", use_destination="local_fs").raw_data_dir  # pyright: ignore[reportCallIssue]
         )
 
 
@@ -108,13 +108,13 @@ def test_download_atv_index_cannot_create_dir(tmp_path: Path) -> None:
 def test_download_atv_index_tsv_error_cannot_download_tsv(test_settings: AtbSettings) -> None:
     """Ensure that the lack of a download link in the response throws an error."""
     with pytest.raises(NonRetryableDownloadError, match="Client error: 404 Not Found"):
-        download_atb_index_tsv(test_settings)
+        download_osf_index_tsv(test_settings.raw_data_dir)
 
 
 def test_get_file_download_links(test_settings: AtbSettings) -> None:
     """Ensure that the appropriate files are picked out of the ATB file index TSV file using the default matcher."""
     file_path = Path("tests") / "data" / "atb" / "all_atb_files.tsv"
-    filtered_files = list(get_file_download_links(test_settings, file_path))
+    filtered_files = list(iter_atb_download_links(file_path, test_settings.pattern_matches))
     # load the expected results
     expected = Path("tests") / "data" / "atb" / "filtered_files.tsv"
     with expected.open() as fh:
@@ -134,7 +134,7 @@ EXPECTED_LINES = {
 
 @pytest.mark.parametrize("pattern_lines", EXPECTED_LINES)
 def test_get_file_download_links_use_pattern_file(tmp_path: Path, pattern_lines: str) -> None:
-    """Generate a pattern file from EXPECTED_LINES and check that the output from get_file_download_links is correct."""
+    """Generate a pattern file from EXPECTED_LINES and check that the output from iter_atb_download_links is correct."""
     # create the pattern file
     p = tmp_path / "patterns.txt"
     p.write_text(f"{pattern_lines}\n", encoding="utf-8")
@@ -146,7 +146,7 @@ def test_get_file_download_links_use_pattern_file(tmp_path: Path, pattern_lines:
         use_destination="local_fs",
     )  # pyright: ignore[reportCallIssue]
     file_path = Path("tests") / "data" / "atb" / "all_atb_files.tsv"
-    filtered_files = list(get_file_download_links(settings, file_path))
+    filtered_files = list(iter_atb_download_links(file_path, settings.pattern_matches))
     # load the expected results
     expected = Path("tests") / "data" / "atb" / EXPECTED_LINES[pattern_lines]
     with expected.open() as fh:
@@ -160,7 +160,7 @@ def test_get_file_download_links_invalid_file(test_settings: AtbSettings, caplog
     """Ensure that the correct fields are present in the ATB TSV file and throw an error if not."""
     file_path = Path("tests") / "data" / "atb" / "invalid_atb_files.tsv"
     with pytest.raises(RuntimeError, match="Missing required ATB file index TSV headers"):
-        list(get_file_download_links(test_settings, file_path))
+        list(iter_atb_download_links(file_path, test_settings.pattern_matches))
     records = caplog.records
     assert records[-1].levelno == logging.ERROR
     assert (
@@ -179,7 +179,7 @@ def test_get_file_download_links_empty_file(
     file_path = tmp_path / "fake_file.tsv"
     file_path.touch()
     with pytest.raises(RuntimeError, match=f"No valid TSV data found in {file_path!s}"):
-        list(get_file_download_links(test_settings, file_path))
+        list(iter_atb_download_links(file_path, test_settings.pattern_matches))
     records = caplog.records
     assert records[-1].levelno == logging.ERROR
     assert records[-1].getMessage() == f"No valid TSV data found in {file_path!s}"
@@ -189,7 +189,7 @@ def test_get_file_download_links_no_file(test_settings: AtbSettings) -> None:
     """Ensure an error is thrown if the file cannot be found."""
     file_path = Path("/path") / "to" / "file"
     with pytest.raises(FileNotFoundError, match="No such file or directory"):
-        list(get_file_download_links(test_settings, file_path))
+        list(iter_atb_download_links(file_path, test_settings.pattern_matches))
 
 
 FILE_DOWNLOADER_OUTPUT = [
@@ -232,7 +232,7 @@ FILE_DOWNLOADER_OUTPUT = [
 ]
 
 
-# osf_file_downloader tests
+# download_osf_files tests
 @pytest.mark.parametrize(
     "atb_input",
     [
@@ -248,7 +248,7 @@ def test_osf_file_downloader_success(
     use_destination: str,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Ensure that the osf_file_downloader function correctly calls the download client for each file."""
+    """Ensure that download_osf_files calls the download client for each file."""
     settings = request.getfixturevalue("test_s3_settings" if use_destination == S3 else "test_settings")
 
     atb_file_list = [{k: v for k, v in f.items() if k != "path"} for f in atb_input]
@@ -263,8 +263,8 @@ def test_osf_file_downloader_success(
         "cdm_data_loaders.datasets.all_the_bacteria.osf.FileDownloader",
         return_value=mock_download_client,
     ):
-        # get the output from the generator
-        output = list(osf_file_downloader(settings, atb_file_list))
+        # get the output from download_osf_files
+        output = download_osf_files(settings.raw_data_dir, atb_file_list)
 
     # should have a separate call for each file downloaded
     assert mock_download_client.download.call_count == len(atb_file_list)
@@ -281,8 +281,7 @@ def test_osf_file_downloader_success(
     ]
     assert call_list == expected_calls
 
-    # output from dlt.mark.with_table_name
-    assert output[0].data == expected_output
+    assert output == expected_output
     # the input args are mutated in place
     assert atb_file_list == expected_output
 
@@ -368,7 +367,7 @@ def test_osf_file_downloader_error_handling(
         "cdm_data_loaders.datasets.all_the_bacteria.osf.FileDownloader",
         return_value=mock_download_client,
     ):
-        list(osf_file_downloader(settings, atb_file_list))
+        download_osf_files(settings.raw_data_dir, atb_file_list)
 
     assert mock_download_client.download.call_count == len(atb_file_list)
 
@@ -530,7 +529,7 @@ def test_get_file_download_links_pass_concurrent_downloads_across_worker_threads
     monkeypatch.setattr(all_the_bacteria, "file_downloader", file_downloader_copy)
 
     tsv_path = Path("tests") / "data" / "atb" / "filtered_files.tsv"
-    monkeypatch.setattr(all_the_bacteria, "download_atb_index_tsv", lambda _settings: tsv_path)
+    monkeypatch.setattr(all_the_bacteria, "download_osf_index_tsv", lambda _dir: tsv_path)
 
     in_flight = 0
     max_in_flight = 0
@@ -581,7 +580,7 @@ def test_file_downloader_pass_parallelized_transformer_runs_on_worker_threads(
     monkeypatch.setattr(all_the_bacteria, "file_downloader", file_downloader_copy)
 
     # Yield 4 separate 1-file batches so dlt fans out 4 calls to file_downloader, isolating the
-    # parallelized=True generator-return threading bug from get_file_download_links' single-list yield.
+    # parallelized=True generator-return threading bug from iter_atb_download_links' single-list yield.
     batches = [
         (
             {
@@ -596,8 +595,8 @@ def test_file_downloader_pass_parallelized_transformer_runs_on_worker_threads(
         )
         for idx in range(4)
     ]
-    monkeypatch.setattr(all_the_bacteria, "download_atb_index_tsv", lambda _settings: tmp_path / ALL_ATB_FILE_NAME)
-    monkeypatch.setattr(all_the_bacteria, "get_file_download_links", lambda _settings, _tsv: iter(batches))
+    monkeypatch.setattr(all_the_bacteria, "download_osf_index_tsv", lambda _dir: tmp_path / ALL_ATB_FILE_NAME)
+    monkeypatch.setattr(all_the_bacteria, "iter_atb_download_links", lambda _tsv, _patterns: iter(batches))
 
     main_tid = threading.get_ident()
     download_threads: set[int] = set()
@@ -629,15 +628,33 @@ def test_file_downloader_pass_parallelized_transformer_runs_on_worker_threads(
     assert len(download_threads) > 1
 
 
-def test_osf_file_downloader_pass_tags_downloaded_files_table(
+def test_file_downloader_pass_tags_downloaded_files_table(
     test_settings: AtbSettings,
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    """osf_file_downloader tags yielded items with the downloaded_files table name."""
+    """file_downloader tags yielded items with the downloaded_files table name."""
+    atb_file_list_copy, file_downloader_copy = copy.deepcopy(
+        (all_the_bacteria.atb_file_list, all_the_bacteria.file_downloader)
+    )
+    monkeypatch.setattr(all_the_bacteria, "atb_file_list", atb_file_list_copy)
+    monkeypatch.setattr(all_the_bacteria, "file_downloader", file_downloader_copy)
+    monkeypatch.setattr(all_the_bacteria, "download_osf_index_tsv", lambda _dir: tmp_path / ALL_ATB_FILE_NAME)
+    monkeypatch.setattr(
+        all_the_bacteria, "iter_atb_download_links", lambda _tsv, _patterns: iter([[{"file_id": "f1"}]])
+    )
     monkeypatch.setattr(all_the_bacteria, "download_osf_files", lambda _dir, _files: [{"file_id": "f1"}])
-    items = list(osf_file_downloader(test_settings, []))
-    assert len(items) == 1
-    assert items[0].meta.table_name == "downloaded_files"
+    atb_file_list_copy.bind(test_settings)
+    file_downloader_copy.bind(test_settings)
+
+    pipeline = dlt.pipeline(
+        pipeline_name="test_atb_table_tag",
+        destination=dlt.destinations.dummy(completed_prob=1.0),
+        pipelines_dir=str(tmp_path / "dlt_pipelines"),
+        dev_mode=True,
+    )
+    pipeline.extract(file_downloader_copy)
+    assert "downloaded_files" in pipeline.default_schema.tables
 
 
 def test_run_atb_pipeline_pass_passes_dataset_name(

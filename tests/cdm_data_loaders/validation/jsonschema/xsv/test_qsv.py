@@ -47,8 +47,6 @@ from tests.cdm_data_loaders.validation.jsonschema.xsv._helpers import (
     interleave_comments,
     parse_xsv,
     snapshot_dir,
-    write_cleaned_input_file,
-    write_header_input_file,
     write_validator_input_file,
 )
 from tests.helpers.fixtures_xsv import (
@@ -233,7 +231,7 @@ def test_run_qsv_input_fail_qsv_binary_not_found(
     monkeypatch.setenv("PATH", str(tmp_path))
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
-    input_file_name = write_header_input_file(args, write_working_file)
+    input_file_name = write_validator_input_file(args, write_working_file, suffix=HEADER_SUFFIX)
 
     result = run_qsv_input(args, input_file_name)
 
@@ -254,7 +252,7 @@ def test_run_qsv_input_mocked_qsv_pass_returns_cleaned_file_name(
     """On a simulated exit code 0, the expected -cleaned file name is returned and populated."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
-    input_file_name = write_header_input_file(args, write_working_file)
+    input_file_name = write_validator_input_file(args, write_working_file, suffix=HEADER_SUFFIX)
     mock_qsv_run(returncode=0, output_content="mocked cleaned output\n")
 
     result = run_qsv_input(args, input_file_name)
@@ -274,7 +272,7 @@ def test_run_qsv_input_mocked_qsv_pass_invokes_expected_command(
     """The constructed qsv command and subprocess kwargs match what run_qsv_input is documented to build."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
-    input_file_name = write_header_input_file(args, write_working_file)
+    input_file_name = write_validator_input_file(args, write_working_file, suffix=HEADER_SUFFIX)
     mock = mock_qsv_run(returncode=0, output_content="content\n")
 
     run_qsv_input(args, input_file_name)
@@ -320,7 +318,7 @@ def test_run_qsv_input_mocked_qsv_pass_omits_quote_and_escape_flags(
     """run_qsv_input omits --quote, --escape, and --no-quoting because first-pass validate normalizes quoting."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source, quote=quote, escape=escape)
-    input_file_name = write_header_input_file(args, write_working_file)
+    input_file_name = write_validator_input_file(args, write_working_file, suffix=HEADER_SUFFIX)
     mock = mock_qsv_run(returncode=0, output_content="content\n")
 
     run_qsv_input(args, input_file_name)
@@ -360,7 +358,9 @@ def test_run_qsv_input_mocked_qsv_pass_always_uses_standard_delimiter(
         build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter), f"data{SOURCE_EXTENSIONS[delimiter]}"
     )
     args = make_mock_args(source, delimiter=delimiter)
-    input_file_name = write_header_input_file(args, write_working_file, delimiter=STANDARD_DELIMITER)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, suffix=HEADER_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
     mock = mock_qsv_run(returncode=0, output_content="content\n")
 
     run_qsv_input(args, input_file_name)
@@ -407,7 +407,7 @@ def test_run_qsv_input_mocked_qsv_fail_records_error_and_returns_none_on_nonzero
     """Any non-zero exit code is records a single ErrorRecord and returns None."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
-    input_file_name = write_header_input_file(args, write_working_file)
+    input_file_name = write_validator_input_file(args, write_working_file, suffix=HEADER_SUFFIX)
     mock_qsv_run(returncode=returncode, stderr="simulated failure", output_content=output_content)
 
     result = run_qsv_input(args, input_file_name)
@@ -427,7 +427,7 @@ def test_run_qsv_input_pass_returns_cleaned_file_name(
     """On success, the -cleaned file is written to tmp_dir_path and its name is returned."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_args(source)
-    input_file_name = write_header_input_file(args, write_working_file)
+    input_file_name = write_validator_input_file(args, write_working_file, suffix=HEADER_SUFFIX)
 
     result = run_qsv_input(args, input_file_name)
 
@@ -468,7 +468,9 @@ def test_run_qsv_input_pass_outputs_standardized_tsv_across_source_delimiters(
     content = build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter)
     source = write_source_file(content, f"data{SOURCE_EXTENSIONS[delimiter]}")
     args = make_args(source, delimiter=delimiter)
-    input_file_name = write_header_input_file(args, write_working_file, delimiter=STANDARD_DELIMITER)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, suffix=HEADER_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
 
     result = run_qsv_input(args, input_file_name)
     assert result is not None
@@ -486,7 +488,7 @@ def test_run_qsv_input_pass_header_only_file(
     """A file containing only a header row (no data rows) is valid input to `qsv input`."""
     source = write_source_file(build_xsv_content([], header=COLUMNS), "data.tsv")
     args = make_args(source)
-    input_file_name = write_header_input_file(args, write_working_file, rows=[])
+    input_file_name = write_validator_input_file(args, write_working_file, rows=[], suffix=HEADER_SUFFIX)
 
     result: str | None = run_qsv_input(args, input_file_name)
     assert result
@@ -578,7 +580,9 @@ def test_run_qsv_input_fail_ragged_records_error_and_returns_none(
     """
     source = write_source_file(build_xsv_content(ragged_row_fixture, header=COLUMNS), "data.tsv")
     args = make_args(source)
-    input_file_name = write_header_input_file(args, write_working_file, rows=ragged_row_fixture)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, rows=ragged_row_fixture, suffix=HEADER_SUFFIX
+    )
 
     result = run_qsv_input(args, input_file_name)
 
@@ -630,7 +634,7 @@ def test_run_qsv_input_fail_records_error_on_bad_cli_flag(
     """A malformed CLI invocation (bad flag) is recorded as an ErrorRecord, and returns None."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_args(source)
-    input_file_name = write_header_input_file(args, write_working_file)
+    input_file_name = write_validator_input_file(args, write_working_file, suffix=HEADER_SUFFIX)
 
     result = run_qsv_input(args, input_file_name)
 
@@ -655,7 +659,7 @@ def test_run_qsv_null_replacement_mocked_qsv_pass_returns_norm_file_name(
     """On a simulated exit code 0, the expected -norm file name is returned and populated."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source, null_regex=NULL_REGEX)
-    input_file_name = write_cleaned_input_file(args, write_working_file, VALID_ROWS)
+    input_file_name = write_validator_input_file(args, write_working_file, VALID_ROWS, CLEANED_SUFFIX)
     mock_qsv_run(returncode=0, output_content="mocked normalised output\n")
 
     result = run_qsv_null_replacement(args, input_file_name)
@@ -675,7 +679,7 @@ def test_run_qsv_null_replacement_mocked_qsv_pass_invokes_expected_command_witho
     """When null_cols is unset, no -s flag/columns are added to the command."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source, null_regex=NULL_REGEX)
-    input_file_name = write_cleaned_input_file(args, write_working_file, VALID_ROWS)
+    input_file_name = write_validator_input_file(args, write_working_file, VALID_ROWS, CLEANED_SUFFIX)
     mock = mock_qsv_run(returncode=0, output_content="content\n")
 
     run_qsv_null_replacement(args, input_file_name)
@@ -708,7 +712,7 @@ def test_run_qsv_null_replacement_mocked_qsv_pass_invokes_expected_command_with_
     """Ensure that the `cols` to be regexed are correctly conveyed to qsv."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source, null_regex=NULL_REGEX, null_cols=["float", "string"])
-    input_file_name = write_cleaned_input_file(args, write_working_file, VALID_ROWS)
+    input_file_name = write_validator_input_file(args, write_working_file, VALID_ROWS, CLEANED_SUFFIX)
     mock = mock_qsv_run(returncode=0, output_content="content\n")
 
     run_qsv_null_replacement(args, input_file_name)
@@ -745,7 +749,9 @@ def test_run_qsv_null_replacement_mocked_qsv_pass_always_uses_standard_delimiter
         build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter), f"data{SOURCE_EXTENSIONS[delimiter]}"
     )
     args = make_mock_args(source, delimiter=delimiter, null_regex=NULL_REGEX)
-    input_file_name = write_cleaned_input_file(args, write_working_file, VALID_ROWS, delimiter=STANDARD_DELIMITER)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, VALID_ROWS, CLEANED_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
     mock = mock_qsv_run(returncode=0, output_content="content\n")
 
     run_qsv_null_replacement(args, input_file_name)
@@ -771,7 +777,7 @@ def test_run_qsv_null_replacement_mocked_qsv_fail_records_error_and_returns_none
     """Any non-zero exit code is handled uniformly with an ErrorRecord and return None."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source, null_regex=NULL_REGEX)
-    input_file_name = write_cleaned_input_file(args, write_working_file, VALID_ROWS)
+    input_file_name = write_validator_input_file(args, write_working_file, VALID_ROWS, CLEANED_SUFFIX)
     original_input_content = (args.tmp_dir_path / input_file_name).read_text()
     mock_qsv_run(returncode=returncode, stderr="simulated failure", output_content=output_content)
 
@@ -803,11 +809,11 @@ def test_run_qsv_null_replacement_mocked_qsv_fail_records_both_qsv_and_copy_erro
     """A copy failure after a qsv failure generates a second error."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source, null_regex=NULL_REGEX)
-    input_file_name = write_cleaned_input_file(args, write_working_file, VALID_ROWS)
+    input_file_name = write_validator_input_file(args, write_working_file, VALID_ROWS, CLEANED_SUFFIX)
     mock_qsv_run(returncode=1, stderr="simulated qsv failure", output_content=None)
 
     # remove the output directory out from under run_qsv_null_replacement so the subsequent
-    # copy_safely call fails with a real OSError
+    # transfer_safely(copy, ...) call fails with a real OSError
     args.qsv_output_dir_path.rmdir()
 
     result = run_qsv_null_replacement(args, input_file_name)
@@ -870,7 +876,7 @@ def test_run_qsv_null_replacement_pass_matches_various_placeholder_regex_pairs(
     """Each documented (placeholder, regex) pair -- including case-insensitive and alternation regexes -- replaces matching cells with empty strings."""
     source = write_source_file(build_xsv_content(rows, header=COLUMNS), "data.tsv")
     args = make_args(source, null_regex=regex)
-    input_file_name = write_cleaned_input_file(args, write_working_file, rows)
+    input_file_name = write_validator_input_file(args, write_working_file, rows, CLEANED_SUFFIX)
 
     result = run_qsv_null_replacement(args, input_file_name)
 
@@ -899,7 +905,7 @@ def test_run_qsv_null_replacement_pass_restricts_replacement_to_selected_columns
     ]
     source = write_source_file(build_xsv_content(rows, header=COLUMNS), "data.tsv")
     args = make_args(source, null_regex=NULL_REGEX, null_cols=cols)
-    input_file_name = write_cleaned_input_file(args, write_working_file, rows)
+    input_file_name = write_validator_input_file(args, write_working_file, rows, CLEANED_SUFFIX)
 
     result = run_qsv_null_replacement(args, input_file_name)
 
@@ -927,7 +933,9 @@ def test_run_qsv_null_replacement_pass_outputs_standardized_tsv_across_source_de
         build_xsv_content(ROWS_WITH_NULLS, header=COLUMNS, delimiter=delimiter), f"data{SOURCE_EXTENSIONS[delimiter]}"
     )
     args = make_args(source, delimiter=delimiter, null_regex=NULL_REGEX)
-    input_file_name = write_cleaned_input_file(args, write_working_file, ROWS_WITH_NULLS, delimiter=STANDARD_DELIMITER)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, ROWS_WITH_NULLS, CLEANED_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
 
     result = run_qsv_null_replacement(args, input_file_name)
 
@@ -942,7 +950,7 @@ def test_run_qsv_null_replacement_pass_returns_output_unchanged_when_no_matches_
     """`--not-one` means qsv still exits 0 (success) even when the regex matches nothing at all."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_args(source, null_regex=r"^this-will-never-match$")
-    input_file_name = write_cleaned_input_file(args, write_working_file, VALID_ROWS)
+    input_file_name = write_validator_input_file(args, write_working_file, VALID_ROWS, CLEANED_SUFFIX)
 
     result = run_qsv_null_replacement(args, input_file_name)
 
@@ -1008,7 +1016,7 @@ def test_run_qsv_null_replacement_fail_ragged_rows_records_error_and_returns_non
     """When rows are ragged, qsv's CSV reader fails."""
     source = write_source_file(build_xsv_content(ragged_row_fixture, header=COLUMNS), "data.tsv")
     args = make_args(source, null_regex=NULL_REGEX)
-    input_file_name = write_cleaned_input_file(args, write_working_file, ragged_row_fixture)
+    input_file_name = write_validator_input_file(args, write_working_file, ragged_row_fixture, CLEANED_SUFFIX)
 
     result = run_qsv_null_replacement(args, input_file_name)
 
@@ -1350,7 +1358,12 @@ def test_run_qsv_validate_mocked_qsv_fail_returns_none_when_move_of_valid_lines_
             errors_file: "some rows failed\n",
         },
     )
-    monkeypatch.setattr(qsv, "move_safely", lambda *_a, **_k: False)
+    original_transfer_safely = qsv.transfer_safely
+    monkeypatch.setattr(
+        qsv,
+        "transfer_safely",
+        lambda op, src, dst, a: False if op is qsv.move else original_transfer_safely(op, src, dst, a),
+    )
 
     result = run_qsv_validate(args, input_file_name, first_pass=True)
 
@@ -1781,7 +1794,7 @@ def test_clean_validate_file_forwards_no_quoting_to_stage_and_first_pass_only(
     monkeypatch.setattr(qsv, "_stage_header_file", mock_stage)
     monkeypatch.setattr(qsv, "run_qsv_validate", mock_validate)
     monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
-    monkeypatch.setattr(qsv, "move_safely", MagicMock(return_value=True))
+    monkeypatch.setattr(qsv, "transfer_safely", MagicMock(return_value=True))
 
     result = clean_validate_file(args, no_quoting=True)
 
@@ -1916,7 +1929,7 @@ def test_clean_validate_file_pass_skips_null_replacement_when_null_regex_unset(
     monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
     mock_null_replace = MagicMock()
     monkeypatch.setattr(qsv, "run_qsv_null_replacement", mock_null_replace)
-    monkeypatch.setattr(qsv, "move_safely", MagicMock(return_value=True))
+    monkeypatch.setattr(qsv, "transfer_safely", MagicMock(return_value=True))
 
     result = clean_validate_file(args)
 
@@ -1941,7 +1954,7 @@ def test_clean_validate_file_pass_runs_null_replacement_when_null_regex_set_and_
     monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
     mock_null_replace = MagicMock(return_value="normalised.tsv")
     monkeypatch.setattr(qsv, "run_qsv_null_replacement", mock_null_replace)
-    monkeypatch.setattr(qsv, "move_safely", MagicMock(return_value=True))
+    monkeypatch.setattr(qsv, "transfer_safely", MagicMock(return_value=True))
 
     result = clean_validate_file(args)
 
@@ -1982,7 +1995,7 @@ def test_clean_validate_file_fail_second_pass_validate_returns_none_skips_move_a
     monkeypatch.setattr(qsv, "run_qsv_validate", MagicMock(side_effect=["first-pass-output.tsv", None]))
     monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
     mock_move = MagicMock()
-    monkeypatch.setattr(qsv, "move_safely", mock_move)
+    monkeypatch.setattr(qsv, "transfer_safely", mock_move)
 
     result = clean_validate_file(args)
 
@@ -2001,34 +2014,34 @@ def test_clean_validate_file_pass_moves_validated_output_to_validated_file_dir_p
     monkeypatch.setattr(qsv, "run_qsv_validate", MagicMock(side_effect=["first-pass-output.tsv", "final-output.tsv"]))
     monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
     mock_move = MagicMock(return_value=True)
-    monkeypatch.setattr(qsv, "move_safely", mock_move)
+    monkeypatch.setattr(qsv, "transfer_safely", mock_move)
 
     result = clean_validate_file(args)
 
     assert result == "final-output.tsv"
     mock_move.assert_called_once_with(
-        args.tmp_dir_path / "final-output.tsv", args.validated_file_dir_path / "final-output.tsv", args
+        qsv.move, args.tmp_dir_path / "final-output.tsv", args.validated_file_dir_path / "final-output.tsv", args
     )
 
 
-def test_clean_validate_file_fail_move_safely_failure_returns_none_despite_valid_output(
+def test_clean_validate_file_fail_transfer_safely_move_failure_returns_none_despite_valid_output(
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Even when both validation passes succeed, a failed move_safely means None is returned, not the file name."""
+    """Even when both validation passes succeed, a failed transfer_safely move means None is returned, not the file name."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
     monkeypatch.setattr(qsv, "run_qsv_validate", MagicMock(side_effect=["first-pass-output.tsv", "final-output.tsv"]))
     monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
     mock_move = MagicMock(return_value=False)
-    monkeypatch.setattr(qsv, "move_safely", mock_move)
+    monkeypatch.setattr(qsv, "transfer_safely", mock_move)
 
     result = clean_validate_file(args)
 
     assert result is None
     mock_move.assert_called_once_with(
-        args.tmp_dir_path / "final-output.tsv", args.validated_file_dir_path / "final-output.tsv", args
+        qsv.move, args.tmp_dir_path / "final-output.tsv", args.validated_file_dir_path / "final-output.tsv", args
     )
 
 
@@ -2065,15 +2078,15 @@ def test_clean_validate_file_fail_end_to_end_move_failure_returns_none(
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_args(source)
 
-    original_move_safely = qsv.move_safely
+    original_transfer_safely = qsv.transfer_safely
 
-    def selective_move(src: Path, dst: Path, args: CleanerValidatorArgs) -> bool:
+    def selective_move(op: Callable[[Path, Path], object], src: Path, dst: Path, args: CleanerValidatorArgs) -> bool:
         """Throw an error if the move is to the validated_file_dir_path."""
-        if src.name == "data-normalised-validated-valid.tsv":
-            return original_move_safely(src, Path("/some/random/place"), args)
-        return original_move_safely(src, dst, args)
+        if op is qsv.move and src.name == "data-normalised-validated-valid.tsv":
+            return original_transfer_safely(op, src, Path("/some/random/place"), args)
+        return original_transfer_safely(op, src, dst, args)
 
-    monkeypatch.setattr(qsv, "move_safely", selective_move)
+    monkeypatch.setattr(qsv, "transfer_safely", selective_move)
 
     result = clean_validate_file(args)
 

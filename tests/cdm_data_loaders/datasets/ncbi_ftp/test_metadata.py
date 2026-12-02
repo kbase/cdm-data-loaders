@@ -20,7 +20,7 @@ from cdm_data_loaders.datasets.ncbi_ftp.metadata import (
     create_descriptor,
     upload_descriptor,
 )
-from tests.cdm_data_loaders.datasets.ncbi_ftp._helpers import TEST_BUCKET
+from tests.helpers.fixtures_ncbi_ftp import TEST_BUCKET
 
 ACCESSION = "GCF_000001215.4"
 ASSEMBLY_DIR = PurePosixPath("GCF_000001215.4_Release_6_plus_ISO1_MT")

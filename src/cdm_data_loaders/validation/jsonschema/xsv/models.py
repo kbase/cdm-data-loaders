@@ -15,8 +15,9 @@ from pydantic import (
     SkipValidation,
 )
 
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
-from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_EXT, NonEmptyStr
+from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_EXT
 
 
 def build_qsv_env(comment_char: str | None) -> dict[str, str]:
@@ -82,22 +83,6 @@ class ErrorRecord(BaseModel):
         :rtype: Self
         """
         return cls(file=file_name, message=str(exc))
-
-    def to_rejected_row(self, table_name: str) -> dict[str, str | int | None]:
-        """Format this error record for the ``_rejected`` table.
-
-        :param table_name: Target table name.
-        :type  table_name: str
-        :return: Rejected row dictionary.
-        :rtype: dict[str, str | int | None]
-        """
-        return {
-            "table_name": table_name,
-            "source_file": self.file,
-            "line_no": None,
-            "raw_record": None,
-            "error_detail": self.message,
-        }
 
 
 class FileNames(BaseModel):

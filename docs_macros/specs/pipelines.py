@@ -103,13 +103,20 @@ def build_pipeline_run_context(case: PipelineCase, run: PipelineRun) -> Pipeline
     )
 
 
-def build_pipeline_case_context(case: PipelineCase, catalogue: RuleCatalogue) -> PipelineCaseContext:
+def build_pipeline_case_context(
+    case: PipelineCase,
+    catalogue: RuleCatalogue,
+    *,
+    include_runs: bool = True,
+) -> PipelineCaseContext:
     """Build ``PipelineCaseContext`` for a ``PipelineCase`` manifest entry.
 
     :param case: Pipeline case manifest.
     :type case: PipelineCase
     :param catalogue: Parsed rule catalogue.
     :type catalogue: RuleCatalogue
+    :param include_runs: Whether to load detailed run input and output previews.
+    :type include_runs: bool
     :return: Populated ``PipelineCaseContext``.
     :rtype: PipelineCaseContext
     """
@@ -126,7 +133,7 @@ def build_pipeline_case_context(case: PipelineCase, catalogue: RuleCatalogue) ->
             "directory_rel": rel_posix(case.directory),
             "rules": resolve_rule_refs(case.rules, catalogue),
             "notes": case.notes,
-            "runs": tuple(build_pipeline_run_context(case, run) for run in case.runs),
+            "runs": tuple(build_pipeline_run_context(case, run) for run in case.runs) if include_runs else (),
             "run_count_entries": tuple((r.id, repr(r.expected_counts)) for r in case.runs),
             "manifest_url": repo_blob_url(case.directory / "case.yaml"),
         }
@@ -177,17 +184,19 @@ def build_pipeline_spec_context(name_or_config: str | PipelineSpecConfig) -> Pip
         if shared_file.is_file()
     )
 
-    all_case_contexts = tuple(build_pipeline_case_context(c, catalogue) for c in cases)
     use_conv_base = conv_cfg is not None and (spec.data_dir / "spec").is_dir()
+    all_case_contexts = tuple(
+        build_pipeline_case_context(c, catalogue, include_runs=c.is_preset or not use_conv_base) for c in cases
+    )
     conv_base_cases = (
         tuple(build_converter_case_context(c, catalogue, conv_cfg) for c in load_cases(spec.data_dir / "spec"))
         if use_conv_base and conv_cfg is not None
         else ()
     )
     smoke_base_cases = (
-        () if use_conv_base else tuple(build_pipeline_case_context(c, catalogue) for c in cases if not c.is_preset)
+        () if use_conv_base else tuple(ctx for c, ctx in zip(cases, all_case_contexts, strict=True) if not c.is_preset)
     )
-    preset_cases = tuple(build_pipeline_case_context(c, catalogue) for c in cases if c.is_preset)
+    preset_cases = tuple(ctx for c, ctx in zip(cases, all_case_contexts, strict=True) if c.is_preset)
 
     error_section: ErrorSectionContext | None = None
     if conv_cfg is not None and conv_cfg.error_manifest.is_file():

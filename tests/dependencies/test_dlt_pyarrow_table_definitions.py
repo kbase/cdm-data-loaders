@@ -36,6 +36,7 @@ from pyiceberg.types import (
 from cdm_data_loaders.core.buffer import DictBuffer
 from cdm_data_loaders.core.fields import LoaderFileFormatEnum
 from cdm_data_loaders.core.registry import ArrowSchemaRegistry
+from cdm_data_loaders.utils.arrow_schema import decode_field_metadata
 from cdm_data_loaders.utils.iceberg.cleanup import install_iceberg_catalog_cleanup
 from specs._loader.dlt_contracts import (
     CAMEL_FLAT_ARROW_SCHEMA,
@@ -52,7 +53,6 @@ from specs._loader.dlt_contracts import (
     TABLE_METADATA_KEYS,
     TABLE_SHAPES,
     TableShape,
-    decode_arrow_metadata,
     extract_arrow_field_metadata,
     with_parquet_compliant_list_elements,
 )
@@ -86,13 +86,13 @@ def assert_arrow_schemas_equal_with_metadata(actual: pa.Schema, expected: pa.Sch
     :type expected: pa.Schema
     """
     assert actual == expected
-    assert decode_arrow_metadata(actual.metadata) == decode_arrow_metadata(expected.metadata)
+    assert decode_field_metadata(actual.metadata) == decode_field_metadata(expected.metadata)
     assert actual.names == expected.names
 
     def _assert_field_equal(actual_field: pa.Field, expected_field: pa.Field) -> None:
         assert actual_field.name == expected_field.name
         assert actual_field.nullable == expected_field.nullable
-        assert decode_arrow_metadata(actual_field.metadata) == decode_arrow_metadata(expected_field.metadata)
+        assert decode_field_metadata(actual_field.metadata) == decode_field_metadata(expected_field.metadata)
         actual_type = actual_field.type
         expected_type = expected_field.type
         if pa.types.is_struct(actual_type):
@@ -309,7 +309,7 @@ def assert_parquet_definitions(
 
     expected_parquet_schema = with_parquet_compliant_list_elements(expected_schema)
     pq_schema = pq.read_schema(parquet_files[0])
-    assert decode_arrow_metadata(pq_schema.metadata) == expected_table_metadata
+    assert decode_field_metadata(pq_schema.metadata) == expected_table_metadata
     assert extract_arrow_field_metadata(pq_schema) == extract_arrow_field_metadata(expected_parquet_schema)
     assert_arrow_schemas_equal_with_metadata(pq_schema, expected_parquet_schema)
 
@@ -358,7 +358,7 @@ def assert_iceberg_definitions(
 
         arrow_table = table.scan().to_arrow()
         scan_schema = arrow_table.schema
-        assert decode_arrow_metadata(scan_schema.metadata) == {}
+        assert decode_field_metadata(scan_schema.metadata) == {}
         assert extract_arrow_field_metadata(scan_schema) == extract_arrow_field_metadata(expected_scan_arrow_schema)
         assert_arrow_schemas_equal_with_metadata(scan_schema, expected_scan_arrow_schema)
         assert scan_schema.equals(expected_scan_arrow_schema, check_metadata=True)
@@ -371,8 +371,8 @@ def assert_iceberg_definitions(
     data_files = sorted((bucket_dir / PYARROW_PROBE_DATASET_NAME / table_name / "data").glob("*.parquet"))
     assert len(data_files) == 1
     data_file_schema = pq.read_schema(data_files[0])
-    assert decode_arrow_metadata(data_file_schema.metadata) == {}
-    assert "PARQUET:field_id" in decode_arrow_metadata(data_file_schema.field(0).metadata)
+    assert decode_field_metadata(data_file_schema.metadata) == {}
+    assert "PARQUET:field_id" in decode_field_metadata(data_file_schema.field(0).metadata)
 
 
 @pytest.mark.parametrize("loader_file_format", LOADER_FORMATS, ids=[fmt.value for fmt in LOADER_FORMATS])
@@ -465,7 +465,7 @@ def test_dlt_pyarrow_identifier_normalization_definitions(
         assert_parquet_definitions(
             bucket_dir,
             expected_schema=expected_parquet_schema,
-            expected_table_metadata=decode_arrow_metadata(input_schema.metadata),
+            expected_table_metadata=decode_field_metadata(input_schema.metadata),
             expected_rows=expected_rows,
         )
     elif is_flat:

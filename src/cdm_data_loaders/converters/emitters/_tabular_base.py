@@ -1,13 +1,13 @@
 """Shared base class and helpers for tabular schema emitters (PySpark and PyArrow)."""
 
 import logging
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from decimal import Decimal
-from typing import ClassVar, Final
+from typing import Any, ClassVar, Final
 
 from frozendict import frozendict
 from jsonschema import Draft202012Validator
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, field_validator
 
 from cdm_data_loaders.converters.core.constants import DECIMAL128_MAX_PRECISION, INT32_MAX, INT32_MIN
 from cdm_data_loaders.converters.core.errors import ConversionError
@@ -48,6 +48,31 @@ def merge_format_map_with_defaults[DataTypeT](
             raise ValueError(msg)
         return frozendict({**default_map, **value})
     return value
+
+
+def make_format_map_validator[DataTypeT](
+    default_map: Mapping[str, DataTypeT],
+    data_type_cls: type[DataTypeT],
+    target_label: str,
+) -> Callable[[object], object]:
+    """Create a Pydantic ``BeforeValidator`` merging non-empty ``format_map`` overrides with ``default_map``.
+
+    :param default_map: Built-in format mapping used as fallback defaults.
+    :type default_map: Mapping[str, DataTypeT]
+    :param data_type_cls: Required target data type base class.
+    :type data_type_cls: type[DataTypeT]
+    :param target_label: Target backend label for validation diagnostics.
+    :type target_label: str
+    :return: Validator function merging non-empty overrides into ``default_map``.
+    :rtype: Callable[[object], object]
+    """
+
+    def _validate(value: object) -> object:
+        if not value:
+            return value
+        return merge_format_map_with_defaults(value, default_map, data_type_cls, target_label)
+
+    return _validate
 
 
 def fits_int32_bounds(node: TypedNode) -> bool:
@@ -106,12 +131,40 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
     _union_approx_reason: ClassVar[str] = ""
     _array_label: ClassVar[str] = "arrays"
     _slot_label: ClassVar[str] = "array's"
+    _default_format_map: ClassVar[Mapping[str, Any]] = frozendict()
+    _format_data_type_cls: ClassVar[type[Any]] = object
+    _format_target_label: ClassVar[str] = ""
+    _root_struct_name: ClassVar[str] = "struct"
+    _root_map_name: ClassVar[str] = "map type"
+    _root_table_clause: ClassVar[str] = ""
 
     treat_unknown_as_string: bool = True
     emit_unions_as_json: bool = False
     extra_metadata_keywords: ExtraMetadataKeywords = Field(default_factory=frozenset)
     max_nesting: PositiveInt = Field(default=10)
     format_map: frozendict[str, DataTypeT] = Field(default_factory=frozendict)
+
+    @field_validator("format_map", mode="before")
+    @classmethod
+    def _merge_with_builtin_format_map(cls, value: object) -> object:
+        """Merge non-empty format overrides into the target emitter's built-in mapping."""
+        if not value or not cls._default_format_map:
+            return value
+        return merge_format_map_with_defaults(
+            value,
+            cls._default_format_map,
+            cls._format_data_type_cls,
+            cls._format_target_label,
+        )
+
+    def _non_struct_root_error(self) -> ConversionError:
+        """Build the emitter error explaining why a non-struct root cannot form a table."""
+        msg = (
+            f"Root JSON Schema did not resolve to {self._root_struct_name}.\nThis can happen if it has no "
+            f"'properties' but does have 'patternProperties' or 'additionalProperties', which map to "
+            f"{self._root_map_name} instead. {self._root_table_clause}"
+        )
+        return self._error_cls(msg)
 
     def _logger(self) -> logging.Logger:
         """Return the concrete emitter module logger."""

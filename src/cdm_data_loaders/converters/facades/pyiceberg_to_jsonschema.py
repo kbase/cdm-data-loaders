@@ -7,6 +7,7 @@ from pyiceberg.types import IcebergType, NestedField, StructType
 
 from cdm_data_loaders.converters.core.extensions import DEFAULT_EXTENSIONS, ExtensionRegistry
 from cdm_data_loaders.converters.emitters.json_schema.emitter import JsonSchemaEmitter
+from cdm_data_loaders.converters.facades._base import emit_or_emit_into
 from cdm_data_loaders.converters.sources.iceberg import IcebergReader
 
 
@@ -61,5 +62,4 @@ def table_to_json_schema(
     document = IcebergReader(extension_registry=extension_registry, mapping_target="JSON Schema").read_table(
         table, identifier
     )
-    emitter = JsonSchemaEmitter()
-    return emitter.emit(document) if schema is None else emitter.emit_into(document, schema)
+    return emit_or_emit_into(JsonSchemaEmitter(), document, schema)

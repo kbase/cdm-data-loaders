@@ -11,7 +11,7 @@ import xmlschema
 from pydantic import ValidationError
 from pyspark.sql.types import StructType
 
-from cdm_data_loaders.converters.core.ir import Provenance, TypedNode
+from cdm_data_loaders.converters.core.ir import Provenance, TypedNode, string_ir_node
 from cdm_data_loaders.converters.emitters.dlt import DltEmitter
 from cdm_data_loaders.converters.emitters.json_schema.emitter import JsonSchemaEmitter
 from cdm_data_loaders.converters.emitters.pyarrow import PyArrowEmitter
@@ -24,14 +24,12 @@ from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
 from cdm_data_loaders.converters.facades.xsd_to_pyarrow import XsdToPyArrow
 from cdm_data_loaders.converters.sources.xsd import (
     XsdReader,
-    _string_ir_node,
     _wrap_truncated_leaf_ir_field,
     simple_type_to_ir_node,
 )
 from cdm_data_loaders.schemas.uniref.schema import SCHEMAS as UNIREF_SCHEMAS
 from cdm_data_loaders.utils.xml_utils import local_name
 from cdm_data_loaders.validation.xsd.traversal import (
-    load_schema,
     resolve_elements_at_level,
     resolve_root_elements,
 )
@@ -71,7 +69,7 @@ def test_resolve_root_elements_pass_deduces_or_resolves_roots(
     expected_roots: list[str],
 ) -> None:
     """resolve_root_elements deduces unreferenced global roots or resolves an explicit root_tag."""
-    schema = load_schema(XSD_DATA_DIR / xsd_rel_path)
+    schema = xmlschema.XMLSchema(XSD_DATA_DIR / xsd_rel_path)
     roots = resolve_root_elements(schema, root_tag=root_tag)
     assert [local_name(elem.name) for elem in roots if elem.name is not None] == expected_roots
 
@@ -153,7 +151,7 @@ def test_resolve_elements_at_level_pass_level_1_and_level_2(
     expected_tags: list[str],
 ) -> None:
     """resolve_elements_at_level deduces all element declarations at level 0, 1, and 2."""
-    schema = load_schema(XSD_DATA_DIR / xsd_rel_path)
+    schema = xmlschema.XMLSchema(XSD_DATA_DIR / xsd_rel_path)
     elements = resolve_elements_at_level(schema, level, root_tag=root_tag)
     assert list(elements.keys()) == expected_tags
 
@@ -171,7 +169,7 @@ def test_resolve_elements_at_level_fail_invalid_or_empty_level(
     match: str,
 ) -> None:
     """resolve_elements_at_level raises ValueError for level < 0 and XmlTagNotFoundError beyond max depth."""
-    schema = load_schema(XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd")
+    schema = xmlschema.XMLSchema(XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd")
     with pytest.raises(exc_cls, match=match):
         resolve_elements_at_level(schema, level, error_type=XsdToPyArrowError, error_by_code=ERROR_BY_CODE)
 
@@ -392,14 +390,14 @@ def test_string_ir_node_pass(
     metadata: dict[str, Any] | None,
     expected_metadata: dict[str, Any],
 ) -> None:
-    """_string_ir_node preserves nullable, provenance path, and metadata."""
+    """string_ir_node preserves source, nullable, provenance path, and metadata."""
     node = (
-        _string_ir_node(path, nullable=nullable)
+        string_ir_node("xsd", path, nullable=nullable)
         if metadata is None
-        else _string_ir_node(path, nullable=nullable, metadata=metadata)
+        else string_ir_node("xsd", path, nullable=nullable, metadata=metadata)
     )
-    assert node.nullable is nullable
     assert node.provenance == Provenance("xsd", path, expected_metadata)
+    assert node.nullable is nullable
 
 
 @pytest.mark.parametrize(

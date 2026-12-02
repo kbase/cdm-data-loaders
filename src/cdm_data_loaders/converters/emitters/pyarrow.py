@@ -7,7 +7,7 @@ from typing import ClassVar, Final
 
 import pyarrow as pa
 from frozendict import frozendict
-from pydantic import Field, field_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from cdm_data_loaders.converters.core.constants import (
     DECIMAL128_MAX_PRECISION,
@@ -28,7 +28,6 @@ from cdm_data_loaders.converters.emitters._tabular_base import (
     _TabularEmitterBase,
     element_nullable,
     infer_enum_type,
-    merge_format_map_with_defaults,
     resolve_logical_decimal,
 )
 from cdm_data_loaders.converters.exceptions.emitters.pyarrow import PyArrowEmitterError
@@ -83,30 +82,6 @@ UNSIGNED_INT_LOGICAL_TYPE_MAP: Final[frozendict[str, pa.DataType]] = frozendict(
 )
 
 
-def merge_format_map(value: object) -> object:
-    """Validate format overrides and merge them into the built-in mapping.
-
-    :param value: a mapping from JSON Schema format names to PyArrow types
-    :type value: object
-    :return: the merged mapping, or ``value`` unchanged when it is not a mapping
-    :rtype: object
-    :raises ValueError: if a key is not a string or a value is not a PyArrow ``DataType``
-    """
-    return merge_format_map_with_defaults(value, DEFAULT_FORMAT_MAP, pa.DataType, "PyArrow")
-
-
-def merge_strict_format_map(value: object) -> object:
-    """Validate format overrides and merge them into the strict specification format mapping.
-
-    :param value: a mapping from JSON Schema format names to PyArrow types
-    :type value: object
-    :return: the merged mapping, or ``value`` unchanged when it is not a mapping
-    :rtype: object
-    :raises ValueError: if a key is not a string or a value is not a PyArrow ``DataType``
-    """
-    return merge_format_map_with_defaults(value, STRICT_DEFAULT_FORMAT_MAP, pa.DataType, "PyArrow")
-
-
 class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
     """Convert typed schema nodes into PyArrow schemas and empty tables."""
 
@@ -121,14 +96,14 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
     _union_approx_reason: ClassVar[str] = "Arrow has no union type compatible with table storage."
     _array_label: ClassVar[str] = "Arrow lists"
     _slot_label: ClassVar[str] = "list's"
+    _default_format_map: ClassVar[Mapping[str, pa.DataType]] = DEFAULT_FORMAT_MAP
+    _format_data_type_cls: ClassVar[type[pa.DataType]] = pa.DataType
+    _format_target_label: ClassVar[str] = "PyArrow"
+    _root_struct_name: ClassVar[str] = "a struct"
+    _root_map_name: ClassVar[str] = "a map type"
+    _root_table_clause: ClassVar[str] = "An Arrow table requires a struct at the top level of its schema."
 
-    format_map: frozendict[str, pa.DataType] = Field(default_factory=lambda: DEFAULT_FORMAT_MAP)
-
-    @field_validator("format_map", mode="before")
-    @classmethod
-    def _merge_with_builtin_format_map(cls, value: object) -> object:
-        """Merge nonempty format overrides into the built-in mapping."""
-        return merge_format_map(value) if value else value
+    format_map: SkipJsonSchema[frozendict[str, pa.DataType]] = DEFAULT_FORMAT_MAP
 
     def emit(self, document: SchemaDocument) -> pa.Schema:
         """Emit a table schema, requiring the root to be a struct.
@@ -142,12 +117,7 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
         result = self._emit_root_node(document)
         if pa.types.is_struct(result):
             return pa.schema([result.field(index) for index in range(result.num_fields)])
-        msg = (
-            "Root JSON Schema did not resolve to a struct.\nThis can happen if it has no "
-            "'properties' but does have 'patternProperties' or 'additionalProperties', which map to "
-            "a map type instead. An Arrow table requires a struct at the top level of its schema."
-        )
-        raise PyArrowEmitterError(msg)
+        raise self._non_struct_root_error()
 
     def emit_table(self, document: SchemaDocument) -> pa.Table:
         """Emit an empty table with the document's schema.
@@ -177,7 +147,10 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
         values, jsonschema, original_union = self._select_metadata_parts(node, ctx, field)
         metadata: dict[str, str] = {}
         if jsonschema:
-            metadata["jsonschema"] = _dump_json(jsonschema)
+            metadata["jsonschema"] = json.dumps(
+                jsonschema,
+                default=functools.partial(json_default_scalar, bytes_encoding="disallow"),
+            )
         description = values.get("description")
         if isinstance(description, str):
             metadata["comment"] = description
@@ -188,7 +161,10 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
                     if isinstance(val, str):
                         metadata.setdefault(key, val)
         if original_union is not None:
-            metadata["original_union"] = _dump_json(original_union)
+            metadata["original_union"] = json.dumps(
+                original_union,
+                default=functools.partial(json_default_scalar, bytes_encoding="disallow"),
+            )
         return metadata
 
     def _string_type(self) -> pa.DataType:
@@ -210,7 +186,7 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
         return SCALAR_TYPE_MAP
 
     def _infer_enum_type(self, values: list[object]) -> pa.DataType:
-        return infer_type_from_enum(values)
+        return infer_enum_type(values, ENUM_TYPE_MAP)
 
     def _struct_type(self, properties: tuple[SchemaField, ...], ctx: ConversionContext, depth: int) -> pa.DataType:
         return pa.struct(
@@ -304,17 +280,6 @@ def _emit_logical_integer(hints: NodeHints) -> pa.DataType | None:
     return _integer_type(hints.bit_width) if hints.bit_width is not None else None
 
 
-def infer_type_from_enum(values: list[object]) -> pa.DataType:
-    """Map homogeneous JSON enum values to Arrow scalar types.
-
-    :param values: the enum members
-    :type values: list[object]
-    :return: ``bool_``, ``int64``, ``float64`` or ``string``
-    :rtype: pa.DataType
-    """
-    return infer_enum_type(values, ENUM_TYPE_MAP)
-
-
 def _decimal_type(hints: NodeHints, *, wei: bool) -> pa.DataType:
     """Select decimal128 or decimal256 from precision and scale hints."""
     precision, scale = resolve_logical_decimal(
@@ -345,8 +310,3 @@ def _integer_type(bit_width: int) -> pa.DataType:
     if bit_width <= INT16_WIDTH:
         return pa.int16()
     return pa.int32() if bit_width <= INT32_WIDTH else pa.int64()
-
-
-def _dump_json(value: object) -> str:
-    """Serialize metadata without converting decimals to binary floats."""
-    return json.dumps(value, default=functools.partial(json_default_scalar, bytes_encoding="disallow"))

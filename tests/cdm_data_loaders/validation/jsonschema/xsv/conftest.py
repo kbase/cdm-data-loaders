@@ -4,6 +4,7 @@ import json
 import subprocess
 from collections.abc import Callable
 from copy import deepcopy
+from functools import partial
 from pathlib import Path
 from typing import Any, Final
 from unittest.mock import MagicMock
@@ -22,7 +23,7 @@ from tests.cdm_data_loaders.validation.jsonschema.xsv._helpers import (
 )
 from tests.helpers.fixtures_xsv import (
     WriteFile,
-    make_xsv_writer,
+    write_xsv,
 )
 from tests.helpers.paths_and_constants import TEST_DATA_DIR
 
@@ -212,7 +213,7 @@ def write_source_file(source_dir_path: Path) -> WriteFile:
     :return: XSV file writer callable.
     :rtype: WriteFile
     """
-    return make_xsv_writer(source_dir_path)
+    return partial(write_xsv, source_dir_path)
 
 
 @pytest.fixture
@@ -224,7 +225,7 @@ def write_working_file(tmp_dir_path: Path) -> WriteFile:
     :return: XSV file writer callable.
     :rtype: WriteFile
     """
-    return make_xsv_writer(tmp_dir_path)
+    return partial(write_xsv, tmp_dir_path)
 
 
 @pytest.fixture

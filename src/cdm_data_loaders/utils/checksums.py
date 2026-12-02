@@ -3,9 +3,12 @@
 import base64
 import hashlib
 import re
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
+from functools import partial
 from logging import Logger, getLogger
 from pathlib import Path, PurePosixPath
-from typing import IO, Any, Final, Protocol, runtime_checkable
+from typing import IO, Final, Protocol, runtime_checkable
 
 from awscrt.checksums import crc64nvme as _crc64nvme
 from pydantic import BaseModel, ConfigDict
@@ -108,11 +111,11 @@ class HashingReader:
     non-seekable by anything inspecting the wrapper.
     """
 
-    def __init__(self, raw: Any, algorithm: str) -> None:
+    def __init__(self, raw: IO[bytes], algorithm: str) -> None:
         """Initialise a hashing wrapper around a readable, file-like object.
 
         :param raw: the underlying file-like object to wrap; must implement `read`
-        :type raw: Any
+        :type raw: IO[bytes]
         :param algorithm: hashlib algorithm name to use for hashing, e.g. "md5"
         :type algorithm: str
         :raises ValueError: if `algorithm` is not a supported hashlib algorithm
@@ -133,13 +136,13 @@ class HashingReader:
             self._hash.update(chunk)
         return chunk
 
-    def __getattr__(self, item: str) -> Any:
+    def __getattr__(self, item: str) -> object:
         """Proxy any attribute not defined on this wrapper to the wrapped object.
 
         :param item: attribute name being accessed
         :type item: str
         :return: the attribute value from the wrapped object
-        :rtype: Any
+        :rtype: object
         :raises AttributeError: if `item` is one of this wrapper's own internal
             attributes (not yet set) or is missing from the wrapped object too
         """
@@ -192,9 +195,117 @@ def compute_stream_checksum(
     :rtype: str
     """
     hasher: Hasher = new_hasher(algorithm)
-    for chunk in iter(lambda: stream.read(chunk_size), b""):
+    for chunk in iter(partial(stream.read, chunk_size), b""):
         hasher.update(chunk)
     return finalize_digest(hasher)
+
+
+def verify_hasher_digest(
+    hasher: Hasher,
+    algorithm: str,
+    expected: str,
+    *,
+    source_file: str | None = None,
+    error_cls: type[Exception] = ValueError,
+) -> str:
+    """Finalize ``hasher`` and raise ``error_cls`` when its digest differs from ``expected``.
+
+    Hex digests (all ``hashlib`` algorithms) are compared without case sensitivity and normalized
+    to lowercase; ``crc64nvme`` digests use exact base64 comparison.
+
+    :param hasher: Hasher that has consumed all payload bytes.
+    :type hasher: Hasher
+    :param algorithm: Checksum algorithm name (hashlib name or ``"crc64nvme"``).
+    :type algorithm: str
+    :param expected: Expected digest string.
+    :type expected: str
+    :param source_file: Optional source path or URL included in mismatch diagnostics.
+    :type source_file: str | None
+    :param error_cls: Exception class to raise on mismatch.
+    :type error_cls: type[Exception]
+    :return: Verified canonical digest string.
+    :rtype: str
+    :raises ValueError: If ``algorithm`` is not supported.
+    :raises Exception: Instance of ``error_cls`` on digest mismatch.
+    """
+    validated_algorithm = validate_checksum_fn(algorithm)
+    actual = finalize_digest(hasher)
+    expected_canonical = expected if validated_algorithm in EXTRA_ALGORITHMS else expected.lower()
+    if actual != expected_canonical:
+        target = f" for {source_file}" if source_file else ""
+        msg = f"{validated_algorithm.upper()} mismatch{target}: expected {expected_canonical}, got {actual}"
+        raise error_cls(msg)
+    return actual
+
+
+@contextmanager
+def open_hashing_writer(
+    destination: Path,
+    algorithm: str | None = None,
+    *,
+    include_extras: bool = True,
+) -> Generator[tuple[Callable[[bytes], None], Hasher | None]]:
+    """Open ``destination`` for binary writing and yield ``(write_chunk, hasher)``.
+
+    :param destination: Local file path to write.
+    :type destination: Path
+    :param algorithm: Optional checksum algorithm name; when ``None``, hashing is disabled.
+    :type algorithm: str | None
+    :param include_extras: Whether non-hashlib algorithms such as ``crc64nvme`` are accepted.
+    :type include_extras: bool
+    :yield: Tuple of chunk writer callback and active ``Hasher`` (or ``None``).
+    :rtype: Generator[tuple[Callable[[bytes], None], Hasher | None]]
+    """
+    hasher = new_hasher(algorithm, include_extras=include_extras) if algorithm is not None else None
+    with destination.open("wb") as fh:
+
+        def _write_chunk(chunk: bytes) -> None:
+            fh.write(chunk)
+            if hasher is not None:
+                hasher.update(chunk)
+
+        yield _write_chunk, hasher
+
+
+def verify_stream_checksum(
+    stream: IO[bytes],
+    algorithm: str,
+    expected: str,
+    *,
+    source_file: str | None = None,
+    error_cls: type[Exception] = ValueError,
+) -> str:
+    """Compute a checksum from ``stream`` and raise ``error_cls`` if it differs from ``expected``.
+
+    Hex digests (all ``hashlib`` algorithms) are compared without case sensitivity and normalized
+    to lowercase; ``crc64nvme`` digests use exact base64 comparison.
+
+    :param stream: readable binary stream
+    :type stream: IO[bytes]
+    :param algorithm: hashlib algorithm name, or ``"crc64nvme"``
+    :type algorithm: str
+    :param expected: expected digest string (hex, or base64 for ``crc64nvme``)
+    :type expected: str
+    :param source_file: optional file identifier included in mismatch error messages
+    :type source_file: str | None
+    :param error_cls: exception class to raise when the computed digest does not match ``expected``
+    :type error_cls: type[Exception]
+    :return: verified canonical digest string (lowercase hex, or base64 for ``crc64nvme``)
+    :rtype: str
+    :raises ValueError: if ``algorithm`` is not supported
+    :raises Exception: instance of ``error_cls`` if the computed digest does not match ``expected``
+    """
+    validated_algorithm = validate_checksum_fn(algorithm)
+    hasher: Hasher = new_hasher(validated_algorithm)
+    for chunk in iter(partial(stream.read, HASH_CHUNK_BYTES), b""):
+        hasher.update(chunk)
+    return verify_hasher_digest(
+        hasher,
+        validated_algorithm,
+        expected,
+        source_file=source_file,
+        error_cls=error_cls,
+    )
 
 
 def compute_file_checksum(file_path: str | Path, algorithm: str) -> str:
@@ -210,7 +321,7 @@ def compute_file_checksum(file_path: str | Path, algorithm: str) -> str:
         return compute_stream_checksum(f, algorithm)
 
 
-def validate_checksum_fn(checksum_fn: str, include_extras: bool = True) -> str:  # noqa: FBT001, FBT002
+def validate_checksum_fn(checksum_fn: str, *, include_extras: bool = True) -> str:
     """Validate a checksum/hash algorithm name against hashlib + extra algorithms.
 
     :param checksum_fn: name of the algorithm to validate, e.g. "md5" or "sha256"
@@ -233,7 +344,7 @@ def validate_checksum_fn(checksum_fn: str, include_extras: bool = True) -> str: 
     return checksum_fn
 
 
-def new_hasher(algorithm: str, include_extras: bool = True) -> Hasher:  # noqa: FBT001, FBT002
+def new_hasher(algorithm: str, *, include_extras: bool = True) -> Hasher:
     """Construct a Hasher for any supported algorithm (hashlib or crc64nvme).
 
     :param algorithm: algorithm name

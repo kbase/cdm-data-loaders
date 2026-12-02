@@ -6,7 +6,7 @@ from collections.abc import Generator, Iterable
 from dlt.extract.items import DataItemWithMeta
 from lxml.etree import Element
 
-from cdm_data_loaders.core.buffer import DictBuffer, make_dict_buffer
+from cdm_data_loaders.core.buffer import DictBuffer
 from cdm_data_loaders.core.file_items import FileSource, source_id
 from cdm_data_loaders.core.transforms.routing import route_and_coerce_record
 from cdm_data_loaders.pipelines.xml_common import (
@@ -74,7 +74,7 @@ def _process_xml_file_to_pyarrow_at_level(
     :yield: Pages of PyArrow tables.
     :rtype: Generator[DataItemWithMeta]
     """
-    buffer = make_dict_buffer(settings, DictBuffer)
+    buffer = DictBuffer.from_settings(settings)
 
     yield from stream_and_buffer_element_iter(
         file_path=file_path,

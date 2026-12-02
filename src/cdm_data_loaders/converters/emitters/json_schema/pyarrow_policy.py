@@ -2,19 +2,17 @@
 
 from typing import Any, Final
 
-from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.converters.core.inference import decimal_pattern
 from cdm_data_loaders.converters.core.ir import Field, SchemaDocument, TypedNode
 from cdm_data_loaders.converters.core.ir_values import mutable_value
 from cdm_data_loaders.converters.emitters.json_schema.common import (
     JSON_SCHEMA_DIALECT,
     closed_object_schema,
+    emit_common_logical_scalar,
     kv_array_schema,
+    merge_annotations_and_extensions,
     nullable_schema,
 )
 
-PYARROW_SIGNED_INT_TYPES: Final[frozenset[str]] = frozenset({"int8", "int16", "int32", "long"})
-PYARROW_UNSIGNED_INT_TYPES: Final[frozenset[str]] = frozenset({"uint8", "uint16", "uint32", "uint64"})
 PYARROW_LOGICAL_TYPES: Final[frozenset[str]] = frozenset(
     {
         "boolean",
@@ -61,13 +59,12 @@ def emit_pyarrow_document(document: SchemaDocument) -> dict[str, Any]:
     if "description" in annotations:
         envelope["description"] = annotations["description"]
     envelope.update({key: val for key, val in body.items() if key != "description"})
-    envelope.update({key: val for key, val in annotations.items() if key != "description"})
-    extensions = mutable_value(document.extensions)
-    pa_meta = extensions.pop("x-pyarrow", {})
-    if pa_meta:
-        envelope.setdefault("x-pyarrow", {}).update(pa_meta)
-    envelope.update(extensions)
-    return envelope
+    return merge_annotations_and_extensions(
+        envelope,
+        annotations={key: val for key, val in annotations.items() if key != "description"},
+        extensions=document.extensions,
+        extension_namespace="x-pyarrow",
+    )
 
 
 def emit_pyarrow_node(node: TypedNode) -> dict[str, Any]:
@@ -79,16 +76,14 @@ def emit_pyarrow_node(node: TypedNode) -> dict[str, Any]:
     :rtype: dict[str, Any]
     """
     result = emit_pyarrow_type(node)
-    result.update(mutable_value(node.constraints))
-    annotations = mutable_value(node.annotations)
-    if not annotations.get("description"):
-        annotations.pop("description", None)
-    result.update(annotations)
-    extensions = mutable_value(node.extensions)
-    pa_meta = extensions.pop("x-pyarrow", {})
-    if pa_meta:
-        result.setdefault("x-pyarrow", {}).update(pa_meta)
-    result.update(extensions)
+    merge_annotations_and_extensions(
+        result,
+        constraints=node.constraints,
+        annotations=node.annotations,
+        extensions=node.extensions,
+        drop_empty_description=True,
+        extension_namespace="x-pyarrow",
+    )
     return nullable_schema(result, nullable=node.nullable is True)
 
 
@@ -117,44 +112,11 @@ def emit_pyarrow_type(node: TypedNode) -> dict[str, Any]:
             value_schema=emit_pyarrow_node(node.value_type),
             description="PyArrow map rendered as key/value pairs (JSON object keys must be strings).",
         )
-    return emit_pyarrow_scalar(node)
-
-
-def emit_pyarrow_scalar(node: TypedNode) -> dict[str, Any]:
-    """Apply physical bounds and logical encodings to PyArrow scalar nodes.
-
-    :param node: Scalar PyArrow IR node.
-    :type node: TypedNode
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
-    :raises ConversionError: If the logical type is unsupported or missing required parameters.
-    """
-    hints = node.hints
-    logical = hints.logical_type
-    if logical not in PYARROW_LOGICAL_TYPES:
-        msg = f"No JSON Schema mapping for PyArrow type: {logical or node.type}"
-        raise ConversionError(msg)
-    result: dict[str, Any] = {"type": node.type}
-    if logical in PYARROW_SIGNED_INT_TYPES and hints.bit_width:
-        bound = 2 ** (hints.bit_width - 1)
-        result.update(minimum=-bound, maximum=bound - 1)
-    elif logical in PYARROW_UNSIGNED_INT_TYPES and hints.bit_width:
-        result.update(minimum=0, maximum=(2**hints.bit_width) - 1)
-    if logical in {"date", "time", "timestamp-with-tz"}:
-        result["format"] = "date-time" if logical == "timestamp-with-tz" else logical
-    elif logical == "timestamp-without-tz":
-        result["description"] = "ISO 8601 timestamp with no timezone attached."
-    elif logical in {"binary", "fixed"}:
-        result["contentEncoding"] = "base64"
-    elif logical == "decimal":
-        if hints.precision is None or hints.scale is None:
-            msg = "PyArrow decimals require precision and scale"
-            raise ConversionError(msg)
-        result = {
-            "type": "string",
-            "pattern": decimal_pattern(hints.precision, hints.scale),
-        }
-    return result
+    return emit_common_logical_scalar(
+        node,
+        allowed_logical_types=PYARROW_LOGICAL_TYPES,
+        source_label="PyArrow",
+    )
 
 
 def emit_pyarrow_field(field: Field) -> dict[str, Any]:
@@ -166,13 +128,10 @@ def emit_pyarrow_field(field: Field) -> dict[str, Any]:
     :rtype: dict[str, Any]
     """
     result = emit_pyarrow_node(field.node)
-    annotations = mutable_value(field.annotations)
-    if not annotations.get("description"):
-        annotations.pop("description", None)
-    result.update(annotations)
-    extensions = mutable_value(field.extensions)
-    pa_meta = extensions.pop("x-pyarrow", {})
-    if pa_meta:
-        result.setdefault("x-pyarrow", {}).update(pa_meta)
-    result.update(extensions)
-    return result
+    return merge_annotations_and_extensions(
+        result,
+        annotations=field.annotations,
+        extensions=field.extensions,
+        drop_empty_description=True,
+        extension_namespace="x-pyarrow",
+    )

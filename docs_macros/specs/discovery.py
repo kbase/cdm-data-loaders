@@ -2,13 +2,13 @@
 
 import functools
 import importlib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Final
 
 from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.core.cli import SpecError
+from cdm_data_loaders.utils.spec_errors import SpecError
 from docs_macros.constants import CONVERTER_SPECS_ROOT, DOCS_DIR, PIPELINE_SPECS_ROOT
 from docs_macros.specs.models import (
     ConverterSpecConfig,
@@ -17,7 +17,7 @@ from docs_macros.specs.models import (
     TargetFormatDefaults,
 )
 from docs_macros.tables.registry import TABLE_TEMPLATE_REGISTRY
-from specs._loader.yaml_io import load_yaml_dict
+from specs._loader.yaml_io import discover_pipeline_presets, iter_spec_dirs, load_yaml_dict
 
 CONVERTER_SUITE_NAMES: Final[tuple[str, ...]] = ("spec", "examples")
 CONVERTER_FACADES_PACKAGE: Final[str] = "cdm_data_loaders.converters.facades"
@@ -241,17 +241,14 @@ def _scan_converter_specs(
     :return: Read-only mapping from converter name to ``ConverterSpecConfig``.
     :rtype: MappingProxyType[str, ConverterSpecConfig]
     """
-    if not specs_root.is_dir():
-        return MappingProxyType({})
     configs: dict[str, ConverterSpecConfig] = {}
-    for candidate in sorted(specs_root.iterdir()):
-        if candidate.is_dir() and (candidate / "rules.yaml").is_file():
-            configs[candidate.name] = _build_converter_spec_config(
-                candidate,
-                docs_dir,
-                facade_package=facade_package,
-                exceptions_package=exceptions_package,
-            )
+    for candidate in iter_spec_dirs(specs_root):
+        configs[candidate.name] = _build_converter_spec_config(
+            candidate,
+            docs_dir,
+            facade_package=facade_package,
+            exceptions_package=exceptions_package,
+        )
     return MappingProxyType(configs)
 
 
@@ -356,16 +353,7 @@ def _build_pipeline_spec_config(data_dir: Path, docs_dir: Path) -> PipelineSpecC
     """
     name = data_dir.name
     raw_rules = load_yaml_dict(data_dir / "rules.yaml")
-    explicit_presets = raw_rules.get("presets")
-    if isinstance(explicit_presets, list | tuple):
-        presets = tuple(str(item) for item in explicit_presets)
-    else:
-        presets_dir = data_dir / "presets"
-        presets = (
-            tuple(sorted(p.name for p in presets_dir.iterdir() if p.is_dir() and not p.name.startswith("_")))
-            if presets_dir.is_dir()
-            else ()
-        )
+    presets = discover_pipeline_presets(data_dir, raw_rules)
     shared_files = tuple(sorted(p for p in data_dir.glob("*.py") if p.is_file() and p.name != "__init__.py"))
     converter_cfg = _build_pipeline_converter_config(name, data_dir, docs_dir, raw_rules)
     return PipelineSpecConfig(
@@ -388,12 +376,9 @@ def _scan_pipeline_specs(specs_root: Path, docs_dir: Path) -> MappingProxyType[s
     :return: Read-only mapping from pipeline family name to ``PipelineSpecConfig``.
     :rtype: MappingProxyType[str, PipelineSpecConfig]
     """
-    if not specs_root.is_dir():
-        return MappingProxyType({})
     configs: dict[str, PipelineSpecConfig] = {}
-    for candidate in sorted(specs_root.iterdir()):
-        if candidate.is_dir() and (candidate / "rules.yaml").is_file():
-            configs[candidate.name] = _build_pipeline_spec_config(candidate, docs_dir)
+    for candidate in iter_spec_dirs(specs_root):
+        configs[candidate.name] = _build_pipeline_spec_config(candidate, docs_dir)
     return MappingProxyType(configs)
 
 
@@ -425,6 +410,36 @@ def discover_pipeline_specs(
     return _scan_pipeline_specs(specs_root, docs_dir)
 
 
+def _resolve_spec_config[C](
+    name_or_config: str | C,
+    config_cls: type[C],
+    discovered_fn: Callable[[], Mapping[str, C]],
+    kind_label: str,
+) -> C:
+    """Resolve a specification key or config instance via ``discovered_fn``.
+
+    :param name_or_config: Specification key string or pre-built config instance.
+    :type name_or_config: str | C
+    :param config_cls: Concrete configuration class type.
+    :type config_cls: type[C]
+    :param discovered_fn: Zero-argument callable returning discovered specification configs.
+    :type discovered_fn: Callable[[], Mapping[str, C]]
+    :param kind_label: Human-readable specification kind used in ``KeyError`` messages.
+    :type kind_label: str
+    :raises KeyError: If string key is missing from discovered configs.
+    :return: Resolved configuration instance.
+    :rtype: C
+    """
+    if isinstance(name_or_config, config_cls):
+        return name_or_config
+    discovered = discovered_fn()
+    key = str(name_or_config)
+    if key not in discovered:
+        msg = f"Unknown {kind_label} specification: {key!r}"
+        raise KeyError(msg)
+    return discovered[key]
+
+
 def resolve_converter_config(
     name_or_config: str | ConverterSpecConfig,
     *,
@@ -442,13 +457,12 @@ def resolve_converter_config(
     :return: Resolved ``ConverterSpecConfig``.
     :rtype: ConverterSpecConfig
     """
-    if isinstance(name_or_config, ConverterSpecConfig):
-        return name_or_config
-    discovered = discover_converter_specs(specs_root=specs_root, docs_dir=docs_dir)
-    if name_or_config not in discovered:
-        msg = f"Unknown converter specification: {name_or_config!r}"
-        raise KeyError(msg)
-    return discovered[name_or_config]
+    return _resolve_spec_config(
+        name_or_config,
+        ConverterSpecConfig,
+        functools.partial(discover_converter_specs, specs_root=specs_root, docs_dir=docs_dir),
+        "converter",
+    )
 
 
 def resolve_pipeline_config(
@@ -468,10 +482,9 @@ def resolve_pipeline_config(
     :return: Resolved ``PipelineSpecConfig``.
     :rtype: PipelineSpecConfig
     """
-    if isinstance(name_or_config, PipelineSpecConfig):
-        return name_or_config
-    discovered = discover_pipeline_specs(specs_root=specs_root, docs_dir=docs_dir)
-    if name_or_config not in discovered:
-        msg = f"Unknown pipeline specification: {name_or_config!r}"
-        raise KeyError(msg)
-    return discovered[name_or_config]
+    return _resolve_spec_config(
+        name_or_config,
+        PipelineSpecConfig,
+        functools.partial(discover_pipeline_specs, specs_root=specs_root, docs_dir=docs_dir),
+        "pipeline",
+    )

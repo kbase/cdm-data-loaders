@@ -16,6 +16,7 @@ from docs_macros.constants import (
 from docs_macros.formatting import FrozenDocModel
 from docs_macros.render import render_macro_stub
 from docs_macros.schemas_context import discover_schema_assets
+from specs._loader.yaml_io import iter_spec_dirs
 
 GENERATED_MACRO_STUB_RE: Final[re.Pattern[str]] = re.compile(
     r"\{\{\s*render_(?:cli_reference|bundled_schemas|converter_spec|pipeline_spec)\("
@@ -53,9 +54,7 @@ def discover_spec_names(specs_root: Path) -> tuple[str, ...]:
     :return: Sorted tuple of directory names containing ``rules.yaml``.
     :rtype: tuple[str, ...]
     """
-    if not specs_root.is_dir():
-        return ()
-    return tuple(sorted(p.name for p in specs_root.iterdir() if p.is_dir() and (p / "rules.yaml").is_file()))
+    return tuple(spec_dir.name for spec_dir in iter_spec_dirs(specs_root))
 
 
 def build_generated_docs_plan(

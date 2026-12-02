@@ -166,6 +166,27 @@ def _resolve_runner_spec(
     )
 
 
+def _spec_from_script_entry(
+    cli_command: str,
+    scripts: Mapping[str, str],
+    module: ModuleType | None = None,
+) -> PipelineSpec:
+    """Resolve a :class:`PipelineSpec` from ``scripts[cli_command]`` and optional preloaded ``module``.
+
+    :param cli_command: console-script command name present in ``scripts``
+    :type cli_command: str
+    :param scripts: registered ``[project.scripts]`` mapping
+    :type scripts: Mapping[str, str]
+    :param module: optional already-imported Python module matching ``scripts[cli_command]``
+    :type module: ModuleType | None
+    :return: resolved :class:`PipelineSpec`
+    :rtype: PipelineSpec
+    """
+    module_path, _, attr_name = scripts[cli_command].partition(":")
+    resolved_module = module if module is not None else import_module(module_path)
+    return _spec_from_module(cli_command, resolved_module, attr_name or None)
+
+
 def _resolve_string_spec(
     identifier: str,
     scripts: Mapping[str, str],
@@ -184,19 +205,15 @@ def _resolve_string_spec(
     """
     stripped = identifier.strip()
     if stripped in scripts:
-        module_path, _, attr_name = scripts[stripped].partition(":")
-        return _spec_from_module(stripped, import_module(module_path), attr_name or None)
+        return _spec_from_script_entry(stripped, scripts)
 
     normalized = stripped.removeprefix("cdm_data_loaders.pipelines.")
     if normalized in scripts:
-        module_path, _, attr_name = scripts[normalized].partition(":")
-        return _spec_from_module(normalized, import_module(module_path), attr_name or None)
+        return _spec_from_script_entry(normalized, scripts)
 
     for candidate_module in (stripped, f"cdm_data_loaders.pipelines.{normalized}"):
         if candidate_module in module_to_cli:
-            cli_command = module_to_cli[candidate_module]
-            _, _, attr_name = scripts[cli_command].partition(":")
-            return _spec_from_module(cli_command, import_module(candidate_module), attr_name or None)
+            return _spec_from_script_entry(module_to_cli[candidate_module], scripts)
 
     return None
 
@@ -219,9 +236,7 @@ def _resolve_module_spec(
     """
     module_path = module.__name__
     if module_path in module_to_cli:
-        cli_command = module_to_cli[module_path]
-        _, _, attr_name = scripts[cli_command].partition(":")
-        return _spec_from_module(cli_command, module, attr_name or None)
+        return _spec_from_script_entry(module_to_cli[module_path], scripts, module=module)
     cli_attr = getattr(module, "cli", None)
     prog_name = cli_attr.settings_cls.model_config.get("cli_prog_name") if isinstance(cli_attr, CliRunner) else None
     short_key = module_path.removeprefix("cdm_data_loaders.pipelines.")
@@ -250,9 +265,7 @@ def _resolve_callable_spec(
     module = (sys.modules.get(module_path) or import_module(module_path)) if module_path else None
     if module is not None:
         if module_path in module_to_cli:
-            cli_command = module_to_cli[module_path]
-            _, _, attr_name = scripts[cli_command].partition(":")
-            return _spec_from_module(cli_command, module, attr_name or None)
+            return _spec_from_script_entry(module_to_cli[module_path], scripts, module=module)
         cli_attr = getattr(module, "cli", None)
         if isinstance(cli_attr, CliRunner) and cli_attr.action_fn is fn:
             return _resolve_runner_spec(cli_attr, scripts, module_to_cli)

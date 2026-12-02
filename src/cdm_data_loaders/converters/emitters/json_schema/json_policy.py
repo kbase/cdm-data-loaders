@@ -4,8 +4,12 @@ from typing import Any
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.ir import Field, SchemaDocument, TypedNode
-from cdm_data_loaders.converters.core.ir_values import mutable_value
-from cdm_data_loaders.converters.emitters.json_schema.common import kv_array_schema, nullable_schema, schema_object
+from cdm_data_loaders.converters.emitters.json_schema.common import (
+    kv_array_schema,
+    merge_annotations_and_extensions,
+    nullable_schema,
+    schema_object,
+)
 
 
 def emit_json_document(document: SchemaDocument) -> dict[str, Any]:
@@ -17,8 +21,7 @@ def emit_json_document(document: SchemaDocument) -> dict[str, Any]:
     :rtype: dict[str, Any]
     """
     result = schema_object(schema=emit_json_node(document.root))
-    result.update(mutable_value(document.annotations))
-    result.update(mutable_value(document.extensions))
+    merge_annotations_and_extensions(result, annotations=document.annotations, extensions=document.extensions)
     if document.dialect is not None:
         result["$schema"] = document.dialect
     if document.identifier is not None:
@@ -38,9 +41,13 @@ def emit_json_node(node: TypedNode) -> dict[str, Any] | bool:
     :raises ConversionError: If ``node.type`` is ``unknown`` without a declaration.
     """
     from_json = node.provenance is not None and node.provenance.source == "json-schema"
-    result = mutable_value(node.constraints)
-    result.update(mutable_value(node.annotations))
-    result.update(mutable_value(node.extensions))
+    result: dict[str, Any] = {}
+    merge_annotations_and_extensions(
+        result,
+        constraints=node.constraints,
+        annotations=node.annotations,
+        extensions=node.extensions,
+    )
     if node.declared_type is not None:
         result["type"] = list(node.declared_type) if isinstance(node.declared_type, tuple) else node.declared_type
     elif not from_json and node.type not in {"any", "never", "unknown", "map"}:
@@ -111,9 +118,11 @@ def emit_json_field(field: Field) -> dict[str, Any] | bool:
     if not field.annotations and not field.extensions:
         return schema
     result = schema_object(schema=schema)
-    result.update(mutable_value(field.annotations))
-    result.update(mutable_value(field.extensions))
-    return result
+    return merge_annotations_and_extensions(
+        result,
+        annotations=field.annotations,
+        extensions=field.extensions,
+    )
 
 
 def emit_json_map(node: TypedNode) -> dict[str, Any]:

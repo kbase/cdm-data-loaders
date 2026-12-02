@@ -1,14 +1,29 @@
 """Sample XML/XSD documents and XML test file helpers shared across reader and pipeline tests."""
 
 import gzip
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any, Final
 
 import pytest
 from _pytest.mark.structures import ParameterSet
 from dlt.extract.items import DataItemWithMeta, TableNameMeta
+from frozendict import frozendict
 from lxml.etree import XMLSyntaxError
+
+from cdm_data_loaders.core.settings import CtsSettings
+from cdm_data_loaders.pipelines.xmltopyarrow.settings import XmlToPyArrowSettings
+from tests.helpers.cli_assertions import make_cts_settings
+
+DEFAULT_XML_E2E_SETTINGS: Final[frozendict[str, Any]] = frozendict(
+    {
+        "buffer_size": 10,
+        "dlt_dev_mode": False,
+        "file_glob": "*.xml*",
+        "log_interval": 1000,
+        "use_output_dir_for_pipeline_metadata": False,
+    }
+)
 
 SIMPLE_LIBRARY_XML: Final[str] = """<?xml version="1.0"?>
 <library>
@@ -206,3 +221,45 @@ def table_and_data(items: Iterable[DataItemWithMeta]) -> list[tuple[str, Any]]:
         assert isinstance(item.meta, TableNameMeta)
         result.append((item.meta.table_name, item.data))
     return result
+
+
+def make_xmltopyarrow_settings_factory(
+    tmp_path: Path,
+    library_xsd: Path,
+    base_defaults: Mapping[str, Any],
+) -> Callable[..., Any]:
+    """Build a factory creating ``XmlToPyArrowSettings`` or ``CtsSettings`` with shared XML defaults.
+
+    :param tmp_path: Per-test temporary directory.
+    :type tmp_path: Path
+    :param library_xsd: Minimal library XSD file path.
+    :type library_xsd: Path
+    :param base_defaults: Base keyword defaults merged before per-call overrides.
+    :type base_defaults: Mapping[str, Any]
+    :return: Settings factory callable.
+    :rtype: Callable[..., Any]
+    """
+
+    def _factory(
+        settings_cls: type[CtsSettings] = XmlToPyArrowSettings,
+        **overrides: object,
+    ) -> CtsSettings:
+        defaults: dict[str, Any] = dict(base_defaults)
+        if settings_cls is XmlToPyArrowSettings:
+            defaults.update(
+                {
+                    "dataset_name": "xml_test_dataset",
+                    "xsd_file": str(library_xsd),
+                }
+            )
+            if overrides.get("xml_level") is None:
+                defaults.update(
+                    {
+                        "table_name": "book",
+                        "xml_tag": "book",
+                    }
+                )
+        defaults.update(overrides)
+        return make_cts_settings(settings_cls, tmp_path, **defaults)
+
+    return _factory

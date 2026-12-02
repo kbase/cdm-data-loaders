@@ -28,17 +28,4 @@ def validate_positive_int_param(value: int, name: str = "max_recursion_depth") -
     return value
 
 
-def validate_max_recursion_depth(depth: int) -> int:
-    """Validate that ``depth`` is a positive integer (excluding booleans).
-
-    :param depth: Recursion depth limit to validate.
-    :type depth: int
-    :return: Validated recursion depth integer ``>= 1``.
-    :rtype: int
-    :raises TypeError: If ``depth`` is a boolean or not an integer.
-    :raises ValueError: If ``depth`` is less than ``1``.
-    """
-    return validate_positive_int_param(depth, "max_recursion_depth")
-
-
 StrictPositiveRecursionDepth = Annotated[PositiveInt, Field(strict=True)]

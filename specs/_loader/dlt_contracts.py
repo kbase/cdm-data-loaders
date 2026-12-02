@@ -969,17 +969,6 @@ EXPECTED_CAMEL_NESTED_ROWS: Final[list[dict[str, Any]]] = [
 ]
 
 
-def decode_arrow_metadata(metadata: dict[bytes, bytes] | None) -> dict[str, str]:
-    """Decode a PyArrow ``bytes -> bytes`` metadata dict into ``str -> str``.
-
-    :param metadata: Raw ``pa.Schema.metadata`` or ``pa.Field.metadata`` mapping.
-    :type metadata: dict[bytes, bytes] | None
-    :return: UTF-8 decoded key/value mapping.
-    :rtype: dict[str, str]
-    """
-    return decode_field_metadata(metadata)
-
-
 def with_parquet_compliant_list_elements(schema: pa.Schema) -> pa.Schema:
     """Return ``schema`` with ``pa.list_`` element fields renamed to ``"element"``, matching Parquet output.
 
@@ -1018,7 +1007,7 @@ def extract_arrow_field_metadata(schema: pa.Schema) -> dict[str, dict[str, str]]
 
     def _visit_field(field: pa.Field, prefix: str) -> None:
         path = f"{prefix}.{field.name}" if prefix else field.name
-        collected[path] = decode_arrow_metadata(field.metadata)
+        collected[path] = decode_field_metadata(field.metadata)
         dtype = field.type
         if pa.types.is_struct(dtype):
             for child in dtype:
