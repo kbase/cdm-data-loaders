@@ -21,5 +21,4 @@
         "/opt/homebrew/bin/uv": true
     },
     "python.analysis.inlayHints.functionReturnTypes": true,
-    "litellm-vscode-chat.consultTool.enabled": false
 }
