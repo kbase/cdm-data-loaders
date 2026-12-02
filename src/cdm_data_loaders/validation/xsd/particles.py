@@ -1,7 +1,6 @@
 """XSD model-group particle cardinality computation and wildcard/abstract validation."""
 
 from collections.abc import Mapping
-from typing import NoReturn
 
 import xmlschema
 from frozendict import frozendict
@@ -11,28 +10,7 @@ from xmlschema.validators import (
     XsdGroup,
 )
 
-
-def raise_xsd_code(
-    code: str,
-    msg: str,
-    *,
-    error_type: type[Exception] = ValueError,
-    error_by_code: Mapping[str, type[Exception]] = frozendict(),
-) -> NoReturn:
-    """Raise the configured exception subclass for ``code`` or fall back to ``error_type``.
-
-    :param code: specification error code (``E1``-``E9``)
-    :type code: str
-    :param msg: diagnostic error message
-    :type msg: str
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping from specification error code to exception class
-    :type error_by_code: Mapping[str, type[Exception]]
-    :raises Exception: always raised using the resolved error class
-    """
-    cls = error_by_code.get(code, error_type)
-    raise cls(msg)
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 
 def group_min_occurs_by_name(group: XsdGroup, local_name: str) -> int:
@@ -132,7 +110,7 @@ def validate_element_constraints(
     target_el = element.ref if element.ref is not None else element
     if getattr(element, "abstract", False) or getattr(target_el, "abstract", False):
         msg = f"Unsupported XSD feature: abstract element {elem_label!r} is not supported"
-        raise_xsd_code("E6", msg, error_type=error_type, error_by_code=error_by_code)
+        raise_spec_error("E6", msg, error_type=error_type, error_by_code=error_by_code)
     if schema is not None and (
         element.name in schema.substitution_groups
         or target_el.name in schema.substitution_groups
@@ -140,13 +118,13 @@ def validate_element_constraints(
         or getattr(target_el, "substitution_group", None) is not None
     ):
         msg = f"Unsupported XSD feature: substitutionGroup on element {elem_label!r} is not supported"
-        raise_xsd_code("E7", msg, error_type=error_type, error_by_code=error_by_code)
+        raise_spec_error("E7", msg, error_type=error_type, error_by_code=error_by_code)
     if element.type is not None and getattr(element.type, "abstract", False):
         type_subject = (
             f"{element.type.local_name!r}" if schema is not None and element.type.local_name else f"on {elem_label!r}"
         )
         msg = f"Unsupported XSD feature: abstract type {type_subject} is not supported"
-        raise_xsd_code("E6", msg, error_type=error_type, error_by_code=error_by_code)
+        raise_spec_error("E6", msg, error_type=error_type, error_by_code=error_by_code)
 
 
 def validate_group_particles(
@@ -171,7 +149,7 @@ def validate_group_particles(
     for item in target_group.content:
         if isinstance(item, XsdAnyElement):
             msg = "Unsupported XSD feature: xs:any wildcard element is not supported"
-            raise_xsd_code("E4", msg, error_type=error_type, error_by_code=error_by_code)
+            raise_spec_error("E4", msg, error_type=error_type, error_by_code=error_by_code)
         if isinstance(item, XsdGroup):
             validate_group_particles(schema, item, error_type=error_type, error_by_code=error_by_code)
         elif isinstance(item, XsdElement):

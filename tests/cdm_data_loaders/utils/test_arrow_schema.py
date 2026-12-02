@@ -7,6 +7,7 @@ import pyarrow as pa
 import pytest
 
 from cdm_data_loaders.utils.arrow_schema import (
+    ARROW_CONTAINER_TYPES,
     ARROW_LIST_TYPES,
     SCHEMA_COMMENT_METADATA_KEY,
     assemble_pyarrow_schema,
@@ -14,6 +15,7 @@ from cdm_data_loaders.utils.arrow_schema import (
     is_any_binary_type,
     is_any_string_type,
     is_non_json_arrow_type,
+    unwrap_dictionary_type,
     with_schema_description,
 )
 
@@ -157,3 +159,13 @@ def test_with_schema_description_attaches_comment_and_preserves_metadata(
     assert updated.metadata == expected_metadata
     assert updated.field("id").metadata == {b"definition": b"ID"}
     assert base_schema.metadata == initial_metadata
+
+
+def test_unwrap_dictionary_type_and_container_types() -> None:
+    """unwrap_dictionary_type extracts value_type and ARROW_CONTAINER_TYPES matches containers."""
+    dict_type = pa.dictionary(pa.int32(), pa.string())
+    assert unwrap_dictionary_type(dict_type) == pa.string()
+    assert unwrap_dictionary_type(pa.int64()) == pa.int64()
+    assert pa.StructType in ARROW_CONTAINER_TYPES
+    assert pa.MapType in ARROW_CONTAINER_TYPES
+    assert decode_field_metadata({"k": b"v", b"b": "s"}) == {"k": "v", "b": "s"}

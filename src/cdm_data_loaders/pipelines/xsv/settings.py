@@ -16,7 +16,6 @@ from cdm_data_loaders.core.fields import (
     FILE_GLOB,
     TABLE_NAME,
     FileGlob,
-    NonEmptyStr,
     TableName,
 )
 from cdm_data_loaders.core.registry import XsvSchemaRegistry, load_xsv_schema_registry
@@ -39,8 +38,7 @@ from cdm_data_loaders.pipelines.xsv.exceptions import (
     UnsupportedXsvDialectError,
     XsvSchemaError,
 )
-from cdm_data_loaders.validation.jsonschema.dereference import contains_dereferencing_error
-from cdm_data_loaders.validation.jsonschema.metaschema import is_unsupported_dialect_error
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 
 PIPELINE_NAME: Final[str] = "xsv"

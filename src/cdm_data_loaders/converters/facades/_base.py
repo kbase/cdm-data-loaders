@@ -19,7 +19,8 @@ from cdm_data_loaders.converters.emitters.pyarrow_codegen.renderer import (
     write_python_schema_file,
 )
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
-from cdm_data_loaders.utils.arrow_schema import ARROW_LIST_TYPES
+from cdm_data_loaders.utils.arrow_schema import ARROW_CONTAINER_TYPES
+from cdm_data_loaders.utils.spec_errors import find_validation_cause
 from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
 from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema, ValidatedSchema
 
@@ -41,22 +42,6 @@ class JsonSchemaIRReader[SchemaT: ValidatedSchema](Protocol):
         ...
 
 
-def unwrap_validation_error(exc: Exception) -> Exception:
-    """Return the first underlying domain exception inside a Pydantic ``ValidationError``, if any.
-
-    :param exc: Exception raised while constructing a schema wrapper model.
-    :type exc: Exception
-    :return: Underlying exception from ``ctx["error"]`` when present, else ``exc``.
-    :rtype: Exception
-    """
-    if isinstance(exc, ValidationError):
-        for err in exc.errors():
-            cause = err.get("ctx", {}).get("error")
-            if isinstance(cause, Exception):
-                return cause
-    return exc
-
-
 def reject_container_arrow_type(dtype: pa.DataType, error_cls: type[ConversionError]) -> None:
     """Raise ``error_cls`` when ``resolve_scalar_type`` receives a struct, list, or map type.
 
@@ -65,7 +50,7 @@ def reject_container_arrow_type(dtype: pa.DataType, error_cls: type[ConversionEr
     :param error_cls: Target facade error class to raise.
     :type error_cls: type[ConversionError]
     """
-    if isinstance(dtype, (pa.StructType, *ARROW_LIST_TYPES, pa.MapType)):
+    if isinstance(dtype, ARROW_CONTAINER_TYPES):
         msg = f"Expected a scalar PyArrow DataType in resolve_scalar_type, got container type {dtype}."
         raise error_cls(msg)
 
@@ -300,7 +285,7 @@ class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSc
         :type exc: Exception
         :raises ConversionError: Translated facade-specific exception.
         """
-        inner = unwrap_validation_error(exc)
+        inner = find_validation_cause(exc, Exception) or exc
         if isinstance(inner, DereferencingError):
             err_cls = self._dereferencing_error_cls or self._error_cls
             raise err_cls(str(inner)) from exc

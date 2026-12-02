@@ -2,7 +2,7 @@
 
 from typing import ClassVar, Final
 
-from cdm_data_loaders.core.cli import SpecError
+from cdm_data_loaders.utils.spec_errors import SpecError
 
 
 class XmlToPyArrowConfigError(SpecError, ValueError):

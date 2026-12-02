@@ -18,10 +18,11 @@ from pydantic import Field as PydanticField
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from pydantic_core import core_schema
 
-from cdm_data_loaders.converters.core.errors import ConversionError, unwrap_conversion_errors
+from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.extensions import Extensions, validated_extensions
 from cdm_data_loaders.converters.core.ir_values import Value, freeze_mapping
 from cdm_data_loaders.utils.mappings import freeze_dict
+from cdm_data_loaders.utils.spec_errors import unwrap_validation_causes
 
 IR_DATACLASS_CONFIG: Final[ConfigDict] = ConfigDict(extra="forbid")
 
@@ -249,7 +250,7 @@ class Emitter[Output](Protocol):
 
 
 for _ir_cls in (TypedNode, Field, SchemaDocument):
-    unwrap_conversion_errors(_ir_cls)
+    unwrap_validation_causes(ConversionError)(_ir_cls)
 
 
 NEVER_NODE: Final[TypedNode] = TypedNode(type="never", nullable=False)

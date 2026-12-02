@@ -15,7 +15,7 @@ from xmlschema.validators import (
     XsdType,
 )
 
-from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap, raise_spec_error
+from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap
 from cdm_data_loaders.converters.core.ir import (
     SPEC_BINARY,
     SPEC_BOOL,
@@ -40,8 +40,9 @@ from cdm_data_loaders.converters.core.ir import (
 )
 from cdm_data_loaders.converters.core.ir import Field as SchemaField
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, StrictPositiveRecursionDepth
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 from cdm_data_loaders.utils.xml_utils import local_name as _local_name
-from cdm_data_loaders.validation.xsd.particles import raise_xsd_code, resolve_child_cardinality
+from cdm_data_loaders.validation.xsd.particles import resolve_child_cardinality
 from cdm_data_loaders.validation.xsd.scalars import (
     BUILTIN_LIST_ITEM_TYPES,
     XSD_SCALAR_KINDS,
@@ -480,7 +481,7 @@ def _build_element_struct_node(
     fields = _build_complex_struct_fields(ctx, elem_type, (), parent_nillable=target_elem.nillable)
     if not fields:
         msg = f"Top-level xml_tag {xml_tag!r} must have a complex type with at least one field"
-        raise_xsd_code("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
+        raise_spec_error("E3", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     struct_meta: dict[str, Any] = {"component_id": id(elem_type), "nillable": bool(target_elem.nillable)}
     if elem_type.local_name is not None:
@@ -539,7 +540,7 @@ def _build_element_table_doc(
     """
     if isinstance(target_elem.type, XsdComplexType) and is_empty_marker_complex_type(target_elem.type):
         msg = f"Top-level xml_tag {tag_name!r} has an empty complex type with no attributes or child elements"
-        raise_xsd_code("E3", msg, error_type=base_ctx.error_type, error_by_code=base_ctx.error_by_code)
+        raise_spec_error("E3", msg, error_type=base_ctx.error_type, error_by_code=base_ctx.error_by_code)
 
     if (
         classify_leaf_element_type(

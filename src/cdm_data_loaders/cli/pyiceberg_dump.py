@@ -11,10 +11,11 @@ from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 from pyiceberg.table import Table
 
-from cdm_data_loaders.core.fields import OUTPUT_DIR, NonEmptyStr
+from cdm_data_loaders.core.fields import OUTPUT_DIR
 from cdm_data_loaders.core.path_fields import LocalOutputDir
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
 from cdm_data_loaders.utils.iceberg.catalog import connect_catalog
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 
 CATALOG_CLI_SHORTCUTS: Final[dict[str, str]] = {
     OUTPUT_DIR: "o",

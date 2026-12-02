@@ -17,10 +17,10 @@ from cdm_data_loaders.core.buffer import BufferSettings, DictBuffer
 from cdm_data_loaders.core.fields import (
     FILE_GLOB,
     FileGlob,
-    NonEmptyStr,
     TableName,
     file_glob_description,
 )
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.core.file_items import FileSource, source_id, source_url
 from cdm_data_loaders.core.filesystem import build_file_ingest_kwargs, build_per_file_filesystem_resource
 from cdm_data_loaders.core.registry import TableTransformFn, TransformContext
@@ -33,6 +33,7 @@ from cdm_data_loaders.core.transforms.routing import route_and_coerce_record
 from cdm_data_loaders.core.transforms.settings_mixin import TransformSettingsMixin
 from cdm_data_loaders.pipelines.runner import run_pipeline
 from cdm_data_loaders.readers.xml import clear_xml_element, stream_elements
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 
 logger: Logger = getLogger(__name__)
 

@@ -35,7 +35,6 @@ from pydantic.dataclasses import dataclass as pydantic_dataclass
 from pydantic.fields import FieldInfo
 from pydantic_core import PydanticUndefined
 
-from cdm_data_loaders.converters.core.errors import raise_spec_error
 from cdm_data_loaders.converters.sources.pydantic.model_synthesis import (
     ModelFieldSpec,
     SchemaBuildContext,
@@ -44,6 +43,8 @@ from cdm_data_loaders.converters.sources.pydantic.model_synthesis import (
     ensure_model_complete,
     extract_class_docstring,
 )
+from cdm_data_loaders.utils.pydantic_utils import iter_active_computed_fields, iter_active_model_fields
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 VARIADIC_TUPLE_ARGS_LEN: Final[int] = 2
 MAP_TYPE_ARGS_LEN: Final[int] = 2
@@ -505,10 +506,7 @@ def extract_model_field_specs(
     model_ctx = ctx.with_model(model)
     specs: list[ModelFieldSpec] = []
 
-    for field_name, finfo in model.model_fields.items():
-        if finfo.exclude is True:
-            continue
-        out_name = (finfo.serialization_alias or finfo.alias or field_name) if ctx.by_alias else field_name
+    for _field_name, out_name, finfo in iter_active_model_fields(model, by_alias=ctx.by_alias):
         ann: object = finfo.annotation if finfo.annotation is not None else Any
         allows_none = allows_null(ann, model_ctx) or (finfo.default is None and not finfo.is_required())
         parsed_ann, _ = unwrap_annotation(ann, model_ctx, field_info=finfo)
@@ -523,10 +521,7 @@ def extract_model_field_specs(
             )
         )
 
-    for comp_name, comp_info in model.model_computed_fields.items():
-        if comp_info.repr is False and getattr(comp_info, "exclude", False):
-            continue
-        out_name = (comp_info.alias or comp_name) if ctx.by_alias else comp_name
+    for _comp_name, out_name, comp_info in iter_active_computed_fields(model, by_alias=ctx.by_alias):
         ret_type: object = comp_info.return_type
         if ret_type is PydanticUndefined or ret_type is None:
             fget = getattr(comp_info.wrapped_property, "fget", None)

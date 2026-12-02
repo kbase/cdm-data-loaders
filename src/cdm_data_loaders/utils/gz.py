@@ -11,6 +11,21 @@ logger: Logger = getLogger(__name__)
 GZIP_SUFFIX: Final[str] = ".gz"
 
 
+def decompress_gzip_to(src: Path, dst: Path) -> Path:
+    """Decompress gzip file ``src`` to destination path ``dst``.
+
+    :param src: Source ``.gz`` file path.
+    :type src: Path
+    :param dst: Destination uncompressed file path.
+    :type dst: Path
+    :return: Destination file path ``dst``.
+    :rtype: Path
+    """
+    with gzip.open(src, "rb") as f_in, dst.open("wb") as f_out:
+        shutil.copyfileobj(f_in, f_out)
+    return dst
+
+
 def decompress_file(file: str | Path) -> None:
     """Decompress a gzip file in place unless the uncompressed target exists.
 
@@ -38,8 +53,7 @@ def decompress_file(file: str | Path) -> None:
         logger.info("Found existing file %s: skipping decompression", output_file)
         return
 
-    with gzip.open(file, "rb") as f_in, output_file.open("wb") as f_out:
-        shutil.copyfileobj(f_in, f_out)
+    decompress_gzip_to(file, output_file)
     logger.info("Created output file %s", output_file)
 
 

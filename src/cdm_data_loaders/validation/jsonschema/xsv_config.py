@@ -5,13 +5,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from io import StringIO
-from typing import Annotated, Any, Final, Self
+from typing import Any, Final, Self
 
 from frozendict import frozendict
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field
 
-NonEmptyStr = Annotated[str, StringConstraints(min_length=1)]
-CharStr = Annotated[str, StringConstraints(min_length=1, max_length=1)]
+from cdm_data_loaders.utils.pydantic_utils import CharStr, NonEmptyStr
 
 STANDARD_DELIMITER: Final[str] = "\t"
 STANDARD_QUOTE: Final[str] = '"'

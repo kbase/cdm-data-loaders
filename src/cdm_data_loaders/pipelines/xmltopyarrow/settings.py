@@ -1,7 +1,6 @@
 """Settings class for the XML to PyArrow pipeline for the KBase CTS."""
 
 from collections.abc import Callable, Mapping
-from pathlib import Path
 from typing import Annotated, Any, ClassVar, Final
 from xml.etree import ElementTree as ET
 
@@ -21,9 +20,6 @@ from cdm_data_loaders.converters.facades.xsd_to_pyarrow import (
     generate_pyarrow_schema,
     generate_pyarrow_schemas_at_level,
 )
-from cdm_data_loaders.core.fields import (
-    NonEmptyStr,
-)
 from cdm_data_loaders.core.registry import (
     ArrowSchemaRegistry,
     RecordTransformFn,
@@ -42,12 +38,12 @@ from cdm_data_loaders.pipelines.xmltopyarrow.exceptions import (
     XmlTargetNotFoundError,
     XmlToPyArrowConfigError,
 )
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
 
 PIPELINE_NAME: Final[str] = "xmltopyarrow"
 ENTRY_XML_TAG: Final[str] = "entry"
 ENTRY_TABLE_NAME: Final[str] = "entry"
-SCHEMAS_DIR: Final[Path] = Path(__file__).resolve().parents[2] / "schemas"
 
 
 def _classify_xmltopyarrow_xsd_error(exc: Exception) -> XmlToPyArrowConfigError:

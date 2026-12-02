@@ -9,7 +9,6 @@ Usage::
         --schema-key id_mapping
 """
 
-import json
 import sys
 from collections.abc import Mapping, Sequence
 from logging import Logger, getLogger
@@ -22,7 +21,6 @@ from pydantic_settings import SettingsConfigDict
 
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
-from cdm_data_loaders.core.fields import NonEmptyStr
 from cdm_data_loaders.core.registry import (
     ArrowSchemaRegistry,
     load_module_attr,
@@ -43,6 +41,8 @@ from cdm_data_loaders.utils.iceberg.schema_sync import (
     apply_schema_definitions,
     extract_metadata_definition,
 )
+from cdm_data_loaders.utils.json_utils import load_json_mapping
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.validation.jsonschema.models import LocalDefsSchema
 
 logger: Logger = getLogger(__name__)
@@ -162,10 +162,7 @@ def _load_json_schema_as_pyarrow(json_path: Path, *, schema_key: str | None = No
     if schema_key is not None:
         msg = f"schema_key={schema_key!r} is not supported when loading JSON Schema file {json_path}"
         raise ValueError(msg)
-    raw = json.loads(json_path.read_text(encoding="utf-8"))
-    if not isinstance(raw, dict):
-        msg = f"JSON Schema file {json_path} must contain a JSON object at root"
-        raise TypeError(msg)
+    raw = load_json_mapping(json_path)
     validated = LocalDefsSchema(jsonschema=raw)
     converted = JSONSchemaToPyArrow().convert(validated)
     root_desc = validated.jsonschema.get("description")

@@ -24,11 +24,11 @@ from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import
 from cdm_data_loaders.converters.facades._base import (
     JsonSchemaConverterBase,
     PyArrowCodegenMixin,
-    unwrap_validation_error,
 )
 from cdm_data_loaders.converters.sources.json_schema.strict_reader import StrictJsonSchemaReader
 from cdm_data_loaders.utils.arrow_schema import is_non_json_arrow_type
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, StrictPositiveRecursionDepth
+from cdm_data_loaders.utils.spec_errors import find_validation_cause
 from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
 from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema, LocalDefsSchema, ValidatedSchema
 
@@ -147,7 +147,7 @@ def convert_schema_to_pyarrow(schema: ValidatedSchema) -> pa.Schema:
     try:
         dereferenced = DereferencedSchema.from_validated(schema)
     except ValidationError as exc:
-        inner = unwrap_validation_error(exc)
+        inner = find_validation_cause(exc, Exception) or exc
         if isinstance(inner, DereferencingError):
             raise inner from exc
         raise UnsupportedDialectError(str(exc)) from exc

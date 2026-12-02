@@ -6,7 +6,9 @@ from functools import partial
 from typing import Annotated, Final
 
 from frozendict import frozendict
-from pydantic import AfterValidator, Field, PositiveInt, StringConstraints
+from pydantic import AfterValidator, Field, PositiveInt
+
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 
 INPUT_MOUNT: Final[str] = "/input_dir"
 OUTPUT_MOUNT: Final[str] = "/output_dir"
@@ -114,10 +116,6 @@ DEFAULTS = frozendict(
         USE_OUTPUT_DIR_FOR_PIPELINE_METADATA: False,
     }
 )
-
-
-NonEmptyStr = Annotated[str, StringConstraints(min_length=1)]
-CharStr = Annotated[str, StringConstraints(min_length=1, max_length=1)]
 
 
 BufferSize = Annotated[

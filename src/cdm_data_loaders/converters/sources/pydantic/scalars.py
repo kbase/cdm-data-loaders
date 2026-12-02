@@ -3,14 +3,6 @@
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from enum import Enum, IntEnum, StrEnum
-from ipaddress import (
-    IPv4Address,
-    IPv4Interface,
-    IPv4Network,
-    IPv6Address,
-    IPv6Interface,
-    IPv6Network,
-)
 from pathlib import PurePath
 from typing import Any, Final, Literal, TypeVar, get_args, get_origin
 from uuid import UUID
@@ -44,7 +36,6 @@ from pydantic.networks import IPvAnyAddress, IPvAnyInterface, IPvAnyNetwork
 from pydantic_core import Url
 
 from cdm_data_loaders.converters.core.constants import DECIMAL128_MAX_PRECISION
-from cdm_data_loaders.converters.core.errors import raise_spec_error
 from cdm_data_loaders.converters.core.guards import FORBIDDEN_RECURSIVE_LOGICAL_TYPES
 from cdm_data_loaders.converters.core.inference import scalar_spec_from_literal, unify_scalar_specs
 from cdm_data_loaders.converters.core.ir import (
@@ -70,14 +61,11 @@ from cdm_data_loaders.converters.sources.pydantic.annotations import (
     unwrap_annotation,
 )
 from cdm_data_loaders.converters.sources.pydantic.model_synthesis import SchemaBuildContext
+from cdm_data_loaders.utils.pydantic_utils import STDLIB_IP_CLASSES
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 IP_CLASSES: Final[tuple[type[Any], ...]] = (
-    IPv4Address,
-    IPv6Address,
-    IPv4Network,
-    IPv6Network,
-    IPv4Interface,
-    IPv6Interface,
+    *STDLIB_IP_CLASSES,
     IPvAnyAddress,
     IPvAnyInterface,
     IPvAnyNetwork,
@@ -313,7 +301,7 @@ def resolve_parsed_scalar(
             return resolved
 
     msg = f"Unsupported field type annotation: {tp!r}"
-    raise ctx.error_by_code.get("E7", ctx.error_type)(msg)
+    return raise_spec_error("E7", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
 
 def check_no_forbidden_types_in_recursive_model(

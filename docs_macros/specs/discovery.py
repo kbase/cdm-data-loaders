@@ -8,7 +8,7 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.core.cli import SpecError
+from cdm_data_loaders.utils.spec_errors import SpecError
 from docs_macros.constants import CONVERTER_SPECS_ROOT, DOCS_DIR, PIPELINE_SPECS_ROOT
 from docs_macros.specs.models import (
     ConverterSpecConfig,

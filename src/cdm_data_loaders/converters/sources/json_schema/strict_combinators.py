@@ -5,7 +5,7 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
-from cdm_data_loaders.converters.core.errors import ConversionError, raise_spec_error
+from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry
 from cdm_data_loaders.converters.sources.json_schema.strict_refs import (
     StrictBuildContext,
@@ -14,6 +14,7 @@ from cdm_data_loaders.converters.sources.json_schema.strict_refs import (
     resolve_ref,
     validate_node,
 )
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 from cdm_data_loaders.validation.jsonschema.dereference import merge_schema_pair
 from cdm_data_loaders.validation.jsonschema.keywords import strip_ref_target_identity
 

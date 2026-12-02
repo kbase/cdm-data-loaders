@@ -26,7 +26,8 @@ from cdm_data_loaders.core.registry import (
     validate_settings_registry,
 )
 from cdm_data_loaders.core.transforms.routing import compose_transforms, resolve_schema_map
-from cdm_data_loaders.validation.jsonschema.dereference import contains_dereferencing_error
+from cdm_data_loaders.utils.spec_errors import find_validation_cause
+from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
 from cdm_data_loaders.validation.jsonschema.metaschema import is_unsupported_dialect_error
 
 
@@ -93,7 +94,7 @@ def classify_common_jsonschema_error[E: Exception](
     :return: mapped exception instance, or ``None`` when none of the shared causes match
     :rtype: E | None
     """
-    if contains_dereferencing_error(exc):
+    if find_validation_cause(exc, DereferencingError) is not None:
         return unresolvable_ref_cls(err_msg)
     if is_unsupported_dialect_error(exc):
         return unsupported_dialect_cls(err_msg)

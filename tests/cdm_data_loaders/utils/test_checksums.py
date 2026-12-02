@@ -25,9 +25,11 @@ from cdm_data_loaders.utils.checksums import (
     compute_stream_checksum,
     finalize_digest,
     new_hasher,
+    open_hashing_writer,
     parse_md5_checksums_file,
     parse_md5_sidecar,
     validate_checksum_fn,
+    verify_hasher_digest,
     verify_stream_checksum,
 )
 
@@ -777,3 +779,28 @@ def test_verify_stream_checksum_fail_unsupported_algorithm(
     """Raise ValueError when verify_stream_checksum is called with an unsupported algorithm."""
     with pytest.raises(ValueError, match="not supported"):
         verify_stream_checksum(BytesIO(b"data"), transformation(algorithm), "00")
+
+
+def test_open_hashing_writer_and_verify_hasher_digest(tmp_path: Path) -> None:
+    """open_hashing_writer hashes written chunks and verify_hasher_digest validates or rejects digests."""
+    dest = tmp_path / "out.bin"
+    payload = b"hello world"
+    expected_sha256 = hashlib.sha256(payload).hexdigest()
+
+    with open_hashing_writer(dest, "sha256", include_extras=False) as (write_chunk, hasher):
+        assert hasher is not None
+        write_chunk(b"hello ")
+        write_chunk(b"world")
+
+    assert dest.read_bytes() == payload
+    assert hasher is not None
+    assert verify_hasher_digest(hasher, "sha256", expected_sha256.upper(), source_file="out.bin") == expected_sha256
+
+    with pytest.raises(FilePreprocessError, match=r"SHA256 mismatch for out\.bin"):
+        verify_hasher_digest(hasher, "sha256", "0" * 64, source_file="out.bin", error_cls=FilePreprocessError)
+
+    plain_dest = tmp_path / "plain.bin"
+    with open_hashing_writer(plain_dest, None) as (write_plain, plain_hasher):
+        assert plain_hasher is None
+        write_plain(payload)
+    assert plain_dest.read_bytes() == payload

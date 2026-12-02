@@ -25,7 +25,7 @@ from tenacity import (
 )
 from tenacity.wait import wait_base
 
-from cdm_data_loaders.utils.checksums import finalize_digest, new_hasher, validate_checksum_fn
+from cdm_data_loaders.utils.checksums import finalize_digest, open_hashing_writer, validate_checksum_fn
 
 logger: Logger = getLogger(__name__)
 
@@ -189,15 +189,8 @@ def ftp_download_file(
 
     @ftp_retry(retries)
     def _download() -> str | None:
-        hasher = new_hasher(validated_algo) if validated_algo is not None else None
-        with local_path.open("wb") as f:
-
-            def _write_chunk(chunk: bytes) -> None:
-                f.write(chunk)
-                if hasher is not None:
-                    hasher.update(chunk)
-
-            ftp.retrbinary(f"RETR {remote_path}", _write_chunk)
+        with open_hashing_writer(local_path, validated_algo) as (write_chunk, hasher):
+            ftp.retrbinary(f"RETR {remote_path}", write_chunk)
         return finalize_digest(hasher) if hasher is not None else None
 
     return _download()

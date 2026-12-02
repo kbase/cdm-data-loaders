@@ -3,6 +3,8 @@
 import base64
 import hashlib
 import re
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from functools import partial
 from logging import Logger, getLogger
 from pathlib import Path, PurePosixPath
@@ -198,6 +200,73 @@ def compute_stream_checksum(
     return finalize_digest(hasher)
 
 
+def verify_hasher_digest(
+    hasher: Hasher,
+    algorithm: str,
+    expected: str,
+    *,
+    source_file: str | None = None,
+    error_cls: type[Exception] = ValueError,
+) -> str:
+    """Finalize ``hasher`` and raise ``error_cls`` when its digest differs from ``expected``.
+
+    Hex digests (all ``hashlib`` algorithms) are compared without case sensitivity and normalized
+    to lowercase; ``crc64nvme`` digests use exact base64 comparison.
+
+    :param hasher: Hasher that has consumed all payload bytes.
+    :type hasher: Hasher
+    :param algorithm: Checksum algorithm name (hashlib name or ``"crc64nvme"``).
+    :type algorithm: str
+    :param expected: Expected digest string.
+    :type expected: str
+    :param source_file: Optional source path or URL included in mismatch diagnostics.
+    :type source_file: str | None
+    :param error_cls: Exception class to raise on mismatch.
+    :type error_cls: type[Exception]
+    :return: Verified canonical digest string.
+    :rtype: str
+    :raises ValueError: If ``algorithm`` is not supported.
+    :raises Exception: Instance of ``error_cls`` on digest mismatch.
+    """
+    validated_algorithm = validate_checksum_fn(algorithm)
+    actual = finalize_digest(hasher)
+    expected_canonical = expected if validated_algorithm in EXTRA_ALGORITHMS else expected.lower()
+    if actual != expected_canonical:
+        target = f" for {source_file}" if source_file else ""
+        msg = f"{validated_algorithm.upper()} mismatch{target}: expected {expected_canonical}, got {actual}"
+        raise error_cls(msg)
+    return actual
+
+
+@contextmanager
+def open_hashing_writer(
+    destination: Path,
+    algorithm: str | None = None,
+    *,
+    include_extras: bool = True,
+) -> Generator[tuple[Callable[[bytes], None], Hasher | None]]:
+    """Open ``destination`` for binary writing and yield ``(write_chunk, hasher)``.
+
+    :param destination: Local file path to write.
+    :type destination: Path
+    :param algorithm: Optional checksum algorithm name; when ``None``, hashing is disabled.
+    :type algorithm: str | None
+    :param include_extras: Whether non-hashlib algorithms such as ``crc64nvme`` are accepted.
+    :type include_extras: bool
+    :yield: Tuple of chunk writer callback and active ``Hasher`` (or ``None``).
+    :rtype: Generator[tuple[Callable[[bytes], None], Hasher | None]]
+    """
+    hasher = new_hasher(algorithm, include_extras=include_extras) if algorithm is not None else None
+    with destination.open("wb") as fh:
+
+        def _write_chunk(chunk: bytes) -> None:
+            fh.write(chunk)
+            if hasher is not None:
+                hasher.update(chunk)
+
+        yield _write_chunk, hasher
+
+
 def verify_stream_checksum(
     stream: IO[bytes],
     algorithm: str,
@@ -227,13 +296,16 @@ def verify_stream_checksum(
     :raises Exception: instance of ``error_cls`` if the computed digest does not match ``expected``
     """
     validated_algorithm = validate_checksum_fn(algorithm)
-    actual = compute_stream_checksum(stream, validated_algorithm)
-    expected_canonical = expected if validated_algorithm in EXTRA_ALGORITHMS else expected.lower()
-    if actual != expected_canonical:
-        target = f" for {source_file}" if source_file else ""
-        msg = f"{validated_algorithm.upper()} mismatch{target}: expected {expected_canonical}, got {actual}"
-        raise error_cls(msg)
-    return actual
+    hasher: Hasher = new_hasher(validated_algorithm)
+    for chunk in iter(partial(stream.read, HASH_CHUNK_BYTES), b""):
+        hasher.update(chunk)
+    return verify_hasher_digest(
+        hasher,
+        validated_algorithm,
+        expected,
+        source_file=source_file,
+        error_cls=error_cls,
+    )
 
 
 def compute_file_checksum(file_path: str | Path, algorithm: str) -> str:

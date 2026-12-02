@@ -12,6 +12,11 @@ ARROW_LIST_TYPES: Final[tuple[type[pa.DataType], ...]] = (
     pa.ListViewType,
     pa.LargeListViewType,
 )
+ARROW_CONTAINER_TYPES: Final[tuple[type[pa.DataType], ...]] = (
+    pa.StructType,
+    *ARROW_LIST_TYPES,
+    pa.MapType,
+)
 SCHEMA_COMMENT_METADATA_KEY: Final[bytes] = b"comment"
 
 type ArrowListType = pa.ListType | pa.LargeListType | pa.FixedSizeListType | pa.ListViewType | pa.LargeListViewType
@@ -56,17 +61,31 @@ def assemble_pyarrow_schema(
     return pa.schema(fields, metadata=metadata)
 
 
-def decode_field_metadata(metadata: Mapping[bytes, bytes] | None) -> dict[str, str]:
-    """Decode PyArrow UTF-8 byte key/value metadata into string key/value pairs.
+def unwrap_dictionary_type(dtype: pa.DataType) -> pa.DataType:
+    """Unwrap ``pa.DictionaryType`` to its underlying ``value_type``.
 
-    :param metadata: optional raw PyArrow field metadata mapping
-    :type metadata: Mapping[bytes, bytes] | None
-    :return: decoded string-to-string metadata dictionary
+    :param dtype: Input PyArrow data type.
+    :type dtype: pa.DataType
+    :return: Underlying ``value_type`` when dictionary-encoded, else ``dtype``.
+    :rtype: pa.DataType
+    """
+    return dtype.value_type if isinstance(dtype, pa.DictionaryType) else dtype
+
+
+def decode_field_metadata(metadata: Mapping[bytes | str, bytes | str] | None) -> dict[str, str]:
+    """Decode PyArrow UTF-8 byte or string key/value metadata into string pairs.
+
+    :param metadata: Optional raw PyArrow field metadata mapping.
+    :type metadata: Mapping[bytes | str, bytes | str] | None
+    :return: Decoded string-to-string metadata dictionary.
     :rtype: dict[str, str]
     """
     if not metadata:
         return {}
-    return {k.decode("utf-8"): v.decode("utf-8") for k, v in metadata.items()}
+    return {
+        (k.decode("utf-8") if isinstance(k, bytes) else k): (v.decode("utf-8") if isinstance(v, bytes) else v)
+        for k, v in metadata.items()
+    }
 
 
 def is_any_binary_type(dtype: pa.DataType) -> bool:

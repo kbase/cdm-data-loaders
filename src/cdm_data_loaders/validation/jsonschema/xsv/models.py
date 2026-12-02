@@ -15,8 +15,9 @@ from pydantic import (
     SkipValidation,
 )
 
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
-from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_EXT, NonEmptyStr
+from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_EXT
 
 
 def build_qsv_env(comment_char: str | None) -> dict[str, str]:

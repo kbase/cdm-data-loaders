@@ -8,7 +8,7 @@ from frozendict import frozendict
 from pydantic import BaseModel, ConfigDict, Field, RootModel, StrictBool
 from pydantic.json_schema import SkipJsonSchema
 
-from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap, raise_spec_error
+from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap
 from cdm_data_loaders.converters.core.inference import unify_scalar_specs
 from cdm_data_loaders.converters.core.ir import Provenance, SchemaDocument, TypedNode
 from cdm_data_loaders.converters.sources.pydantic.annotations import (
@@ -27,6 +27,7 @@ from cdm_data_loaders.converters.sources.pydantic.model_synthesis import (
 from cdm_data_loaders.converters.sources.pydantic.scalars import resolve_parsed_scalar
 from cdm_data_loaders.converters.sources.pydantic.unions import build_merged_models_struct
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, StrictPositiveRecursionDepth
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 
 class PydanticReader(BaseModel):

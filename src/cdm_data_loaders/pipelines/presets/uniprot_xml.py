@@ -9,11 +9,11 @@ from pydantic import Field, FilePath
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.pipelines.xmltopyarrow.pipeline import run_xmltopyarrow_pipeline
 from cdm_data_loaders.pipelines.xmltopyarrow.settings import (
-    SCHEMAS_DIR,
     PresetXmlToPyArrowSettings,
 )
 from cdm_data_loaders.schemas.uniprot.schema import SCHEMA as UNIPROT_SCHEMA
 from cdm_data_loaders.schemas.uniref.schema import SCHEMA as UNIREF_SCHEMA
+from cdm_data_loaders.utils.paths import SCHEMAS_DIR
 
 UNIPROT_PIPELINE_NAME: Final[str] = "uniprot"
 UNIREF_PIPELINE_NAME: Final[str] = "uniref"

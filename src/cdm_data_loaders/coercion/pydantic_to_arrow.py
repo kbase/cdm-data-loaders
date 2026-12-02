@@ -9,14 +9,6 @@ from dataclasses import is_dataclass
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from enum import Enum
-from ipaddress import (
-    IPv4Address,
-    IPv4Interface,
-    IPv4Network,
-    IPv6Address,
-    IPv6Interface,
-    IPv6Network,
-)
 from pathlib import PurePath
 from typing import Any, Final
 from uuid import UUID
@@ -41,15 +33,12 @@ from cdm_data_loaders.coercion._arrow_core import (
     project_coerced_fields,
 )
 from cdm_data_loaders.utils.json_utils import json_default_scalar
-
-IP_CLASSES: Final[tuple[type, ...]] = (
-    IPv4Address,
-    IPv4Interface,
-    IPv4Network,
-    IPv6Address,
-    IPv6Interface,
-    IPv6Network,
+from cdm_data_loaders.utils.pydantic_utils import (
+    STDLIB_IP_CLASSES,
+    iter_active_computed_fields,
+    iter_active_model_fields,
 )
+
 TIMEDELTA_ADAPTER: Final[TypeAdapter[timedelta]] = TypeAdapter(timedelta)
 
 
@@ -75,20 +64,14 @@ def _extract_model_dict(instance: BaseModel, *, by_alias: bool = False) -> dict[
     result: dict[str, Any] = {}
     fields_set = instance.model_fields_set
 
-    for field_name, finfo in model_cls.model_fields.items():
-        if finfo.exclude is True:
-            continue
+    for field_name, out_name, _finfo in iter_active_model_fields(model_cls, by_alias=by_alias):
         val = getattr(instance, field_name)
         if field_name in fields_set or val is not None:
-            out_name = (finfo.serialization_alias or finfo.alias or field_name) if by_alias else field_name
             result[out_name] = val
 
-    for comp_name, comp_info in model_cls.model_computed_fields.items():
-        if comp_info.repr is False and getattr(comp_info, "exclude", False):
-            continue
+    for comp_name, out_name, _comp_info in iter_active_computed_fields(model_cls, by_alias=by_alias):
         val = getattr(instance, comp_name)
         if val is not None:
-            out_name = (comp_info.alias or comp_name) if by_alias else comp_name
             result[out_name] = val
 
     return result
@@ -120,7 +103,7 @@ def _to_jsonable_scalar(value: object) -> object:
     """
     if isinstance(value, timedelta):
         return TIMEDELTA_ADAPTER.dump_python(value, mode="json")
-    if isinstance(value, (AnyUrl, Url, NameEmail, *IP_CLASSES)):
+    if isinstance(value, (AnyUrl, Url, NameEmail, *STDLIB_IP_CLASSES)):
         return str(value)
     if isinstance(value, date | datetime | time | Decimal | UUID | PurePath | bytes | bytearray):
         return json_default_scalar(value, bytes_encoding="utf-8-replace")

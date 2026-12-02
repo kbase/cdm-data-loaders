@@ -8,7 +8,7 @@ import pytest
 from frozendict import frozendict
 from pyspark.sql.types import ArrayType, DataType, DoubleType, LongType, NullType, StringType, StructType
 
-from cdm_data_loaders.converters.core.errors import ConversionError, build_error_by_code
+from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.inference import decimal_places, infer_implicit_type
 from cdm_data_loaders.converters.exceptions.facades.dlt_to_jsonschema import DltToJSONSchemaError
 from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_dlt import (
@@ -21,6 +21,7 @@ from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyspark import
 from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyspark import JSONSchemaToPySparkError
 from cdm_data_loaders.converters.facades import jsonschema_to_dlt as dlt_module
 from cdm_data_loaders.converters.facades import jsonschema_to_pyspark as spark_module
+from cdm_data_loaders.utils.spec_errors import build_error_by_code
 
 
 def property_schema(fragment: dict[str, Any]) -> dict[str, Any]:

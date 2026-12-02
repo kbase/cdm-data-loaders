@@ -11,9 +11,10 @@ from pydantic.json_schema import GenerateJsonSchema, JsonSchemaMode, JsonSchemaV
 from pydantic_core import core_schema
 from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 
-from cdm_data_loaders.cli.xsd_to_pyarrow import REPO_ROOT, SCHEMAS_DIR, check_or_write_files
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
+from cdm_data_loaders.utils.json_utils import load_json_mapping
+from cdm_data_loaders.utils.paths import REPO_ROOT, SCHEMAS_DIR, check_or_write_files
 from cdm_data_loaders.validation.jsonschema.dereference import dereference_schema
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     CUSTOM_META_SCHEMA_URI,
@@ -181,13 +182,7 @@ def render_xsv_meta_schema(
     :rtype: str
     :raises TypeError: If an existing file at ``schema_path`` does not hold a JSON object.
     """
-    raw: dict[str, Any] | None = None
-    if schema_path.is_file():
-        loaded = json.loads(schema_path.read_text(encoding="utf-8"))
-        if not isinstance(loaded, dict):
-            msg = "Metaschema file must contain a JSON object"
-            raise TypeError(msg)
-        raw = loaded
+    raw: dict[str, Any] | None = load_json_mapping(schema_path) if schema_path.is_file() else None
     meta_schema = build_xsv_meta_schema(raw, model_cls=model_cls)
     return f"{json.dumps(meta_schema, indent=JSON_INDENT)}\n"
 

@@ -5,7 +5,7 @@ from typing import Any, Final
 
 from frozendict import frozendict
 
-from cdm_data_loaders.converters.core.errors import ConversionError, raise_spec_error
+from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.inference import scalar_spec_from_literal, unify_scalar_specs
 from cdm_data_loaders.converters.core.ir import (
     SPEC_BINARY,
@@ -18,6 +18,7 @@ from cdm_data_loaders.converters.core.ir import (
     NodeType,
 )
 from cdm_data_loaders.converters.sources.json_schema.strict_refs import is_null_branch
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 NON_EXTENDABLE_SCALAR_HINTS: Final[frozendict[str, tuple[NodeType, NodeHints, str]]] = frozendict(
     {

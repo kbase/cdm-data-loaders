@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, InstanceOf, StrictBool
 from pydantic.json_schema import SkipJsonSchema
 
 from cdm_data_loaders.converters.core.constants import DECIMAL128_BITS, DECIMAL256_BITS
-from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap, raise_spec_error
+from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, Extensions, default_extension_registry
 from cdm_data_loaders.converters.core.ir import (
     SPEC_BINARY,
@@ -39,6 +39,7 @@ from cdm_data_loaders.converters.core.ir import (
 from cdm_data_loaders.converters.core.ir_values import Value, mutable_value
 from cdm_data_loaders.converters.exceptions.sources.pyarrow import PyArrowReaderError
 from cdm_data_loaders.utils.arrow_schema import ARROW_LIST_TYPES, decode_field_metadata
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 SPEC_FLOAT16: Final[tuple[NodeType, NodeHints]] = ("number", NodeHints(logical_type="float16", bit_width=16))
 SPEC_FLOAT32: Final[tuple[NodeType, NodeHints]] = ("number", NodeHints(logical_type="float", bit_width=32))

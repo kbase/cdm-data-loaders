@@ -7,9 +7,8 @@ from typing import Annotated, Any, Literal
 
 import xmlschema
 from frozendict import frozendict
-from pydantic import AfterValidator, ConfigDict, GetPydanticSchema, InstanceOf, StrictInt, StrictStr
+from pydantic import AfterValidator, ConfigDict, InstanceOf, StrictInt, StrictStr
 from pydantic.dataclasses import dataclass
-from pydantic_core import core_schema
 from xmlschema.validators import (
     XsdAnyAttribute,
     XsdAttribute,
@@ -19,11 +18,12 @@ from xmlschema.validators import (
 )
 
 from cdm_data_loaders.utils.mappings import freeze_dict
+from cdm_data_loaders.utils.pydantic_utils import instance_pydantic_schema
 from cdm_data_loaders.utils.recursion import StrictPositiveRecursionDepth, validate_positive_int_param
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 from cdm_data_loaders.utils.xml_utils import local_name as _local_name
 from cdm_data_loaders.validation.xsd.particles import (
     group_max_occurs_by_name,
-    raise_xsd_code,
     validate_element_constraints,
     validate_group_particles,
 )
@@ -37,7 +37,7 @@ type LeafKind = Literal["simple", "mixed", "empty_marker"]
 
 type _StructCacheField = Annotated[
     dict[tuple[int, bool], Any],
-    GetPydanticSchema(lambda _tp, _handler: core_schema.is_instance_schema(dict)),
+    instance_pydantic_schema(dict),
 ]
 
 
@@ -98,7 +98,7 @@ def _check_complex_type_forbidden_recursion(
                         f"Unsupported XSD feature: recursive type {root_type.local_name or root_type.name!r} "
                         f"contains attribute @{attr.local_name} of type {xsd_name!r}"
                     )
-                    raise_xsd_code("E9", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
+                    raise_spec_error("E9", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     if current.has_simple_content() and isinstance(current.content, XsdType):
         return [current.content]
@@ -135,7 +135,7 @@ def check_no_forbidden_types_under_recursion(root_type: XsdType, ctx: TraversalC
                         f"Unsupported XSD feature: recursive type {root_type.local_name or root_type.name!r} "
                         f"contains {xsd_name!r}, which cannot be serialized to JSON when recursion is truncated"
                     )
-                    raise_xsd_code("E9", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
+                    raise_spec_error("E9", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
             continue
 
         stack.extend(_check_complex_type_forbidden_recursion(root_type, current, ctx))
@@ -182,7 +182,7 @@ def collect_unique_children(
                 f"Field name collision in {complex_type.local_name or 'complexType'!r}: "
                 f"attribute and child element both map to {child_name!r}"
             )
-            raise_xsd_code("E8", msg, error_type=error_type, error_by_code=error_by_code)
+            raise_spec_error("E8", msg, error_type=error_type, error_by_code=error_by_code)
         seen_names.add(child.local_name)
         children.append(child)
     return children
@@ -209,7 +209,7 @@ def collect_attributes(
     for attr in complex_type.attributes.values():
         if isinstance(attr, XsdAnyAttribute):
             msg = "Unsupported XSD feature: xs:anyAttribute wildcard is not supported"
-            raise_xsd_code("E5", msg, error_type=error_type, error_by_code=error_by_code)
+            raise_spec_error("E5", msg, error_type=error_type, error_by_code=error_by_code)
         if isinstance(attr, XsdAttribute) and getattr(attr, "use", None) != "prohibited":
             if attr.local_name is None:
                 continue
@@ -328,7 +328,7 @@ def _deduplicate_target_elements(
     by_type: dict[int, XsdElement] = {id(el.type): el for el in matches}
     if len(by_type) > 1:
         msg = f"Ambiguous xml_tag {xml_tag!r}: found {len(by_type)} declarations with different types"
-        raise_xsd_code("E2", msg, error_type=error_type, error_by_code=error_by_code)
+        raise_spec_error("E2", msg, error_type=error_type, error_by_code=error_by_code)
     target = next(iter(by_type.values()))
     validate_element_constraints(target, xml_tag, error_type=error_type, error_by_code=error_by_code)
     return target
@@ -393,7 +393,7 @@ def resolve_target_element(
         current_level = next_level
 
     msg = f"Element {xml_tag!r} not found in XSD schema"
-    return raise_xsd_code("E1", msg, error_type=error_type, error_by_code=error_by_code)
+    return raise_spec_error("E1", msg, error_type=error_type, error_by_code=error_by_code)
 
 
 def require_complex_type(
@@ -418,7 +418,7 @@ def require_complex_type(
     """
     if not isinstance(elem_type, XsdComplexType):
         msg = f"Top-level xml_tag {xml_tag!r} must have a complex type with attributes or child elements"
-        raise_xsd_code("E3", msg, error_type=error_type, error_by_code=error_by_code)
+        raise_spec_error("E3", msg, error_type=error_type, error_by_code=error_by_code)
     return elem_type
 
 
@@ -536,12 +536,12 @@ def require_struct_complex_type(
     complex_type = require_complex_type(elem_type, xml_tag, error_type=error_type, error_by_code=error_by_code)
     if is_empty_marker_complex_type(complex_type):
         msg = f"Top-level xml_tag {xml_tag!r} has an empty complex type with no attributes or child elements"
-        raise_xsd_code("E3", msg, error_type=error_type, error_by_code=error_by_code)
+        raise_spec_error("E3", msg, error_type=error_type, error_by_code=error_by_code)
 
     attrs = collect_attributes(complex_type, error_type=error_type, error_by_code=error_by_code)
     if (complex_type.has_simple_content() or complex_type.mixed) and not attrs:
         msg = f"Top-level xml_tag {xml_tag!r} must have a complex type that resolves to a struct"
-        raise_xsd_code("E3", msg, error_type=error_type, error_by_code=error_by_code)
+        raise_spec_error("E3", msg, error_type=error_type, error_by_code=error_by_code)
     return complex_type
 
 
@@ -638,7 +638,7 @@ def resolve_root_elements(
     global_elements = [el for el in schema.elements.values() if isinstance(el, XsdElement)]
     if not global_elements:
         msg = "No global elements found in XSD schema"
-        raise_xsd_code("E1", msg, error_type=error_type, error_by_code=error_by_code)
+        raise_spec_error("E1", msg, error_type=error_type, error_by_code=error_by_code)
 
     referenced_names = _collect_referenced_global_element_names(schema)
     unreferenced = [el for el in global_elements if el.name not in referenced_names]
@@ -753,5 +753,5 @@ def resolve_elements_at_level(
     deduped = _group_and_deduplicate_elements(current_elements, error_type=error_type, error_by_code=error_by_code)
     if not deduped:
         msg = f"No XML elements found at level {level} in XSD schema"
-        raise_xsd_code("E1", msg, error_type=error_type, error_by_code=error_by_code)
+        raise_spec_error("E1", msg, error_type=error_type, error_by_code=error_by_code)
     return deduped

@@ -8,7 +8,7 @@ import pytest
 from frozendict import frozendict
 from pydantic import BaseModel, PydanticSchemaGenerationError, RootModel, create_model
 
-from cdm_data_loaders.converters.core.errors import ConversionError, raise_spec_error
+from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.sources.pydantic.model_synthesis import (
     SchemaBuildContext,
     clean_docstring,
@@ -21,6 +21,7 @@ from cdm_data_loaders.converters.sources.pydantic.model_synthesis import (
     typeddict_to_model,
     validate_model_class,
 )
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 
 class CustomConvError(ConversionError):

@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlsplit
 
-from pydantic import ValidationError
 from referencing import Registry, Resource
 from referencing._core import Resolved, Resolver
 from referencing.exceptions import CannotDetermineSpecification, NoSuchResource, Unresolvable
@@ -27,21 +26,6 @@ from cdm_data_loaders.validation.jsonschema.keywords import (
 
 class DereferencingError(ValueError):
     """Raised when a JSON Schema document cannot be dereferenced or has unresolvable references."""
-
-
-def contains_dereferencing_error(exc: Exception) -> bool:
-    """Return ``True`` if ``exc`` is or wraps a :class:`DereferencingError`.
-
-    :param exc: Exception raised while loading or validating a JSON Schema.
-    :type exc: Exception
-    :return: ``True`` if ``exc`` is or wraps a :class:`DereferencingError`, ``False`` otherwise.
-    :rtype: bool
-    """
-    if isinstance(exc, DereferencingError):
-        return True
-    if isinstance(exc, ValidationError):
-        return any(isinstance(err.get("ctx", {}).get("error"), DereferencingError) for err in exc.errors())
-    return False
 
 
 @dataclass

@@ -17,8 +17,9 @@ import pyarrow as pa
 from dlt.extract.items import DataItemWithMeta
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, PrivateAttr
 
-from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME, NonEmptyStr
+from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
 from cdm_data_loaders.core.registry import ArrowSchemaRegistry
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 
 # preload pandas on the main thread before dlt worker threads yield arrow tables
 importlib.import_module("pandas")

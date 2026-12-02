@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any, Final
 import numpy as np
 import pyarrow as pa
 
-from cdm_data_loaders.utils.arrow_schema import is_any_binary_type, is_any_string_type
+from cdm_data_loaders.utils.arrow_schema import ARROW_LIST_TYPES, is_any_binary_type, is_any_string_type
 
 if TYPE_CHECKING:
     from datetime import date, time
@@ -204,10 +204,7 @@ def _serialize_arrow_scalar(
             )
             for child_field in dtype
         }
-    if isinstance(
-        dtype,
-        pa.ListType | pa.LargeListType | pa.ListViewType | pa.LargeListViewType | pa.FixedSizeListType,
-    ):
+    if isinstance(dtype, ARROW_LIST_TYPES):
         return _serialize_list_scalar(scalar, dtype, for_linkml=for_linkml)
     if isinstance(dtype, pa.MapType):
         return _serialize_map_scalar(scalar, dtype, for_linkml=for_linkml)
@@ -271,10 +268,7 @@ def _normalize_python_for_arrow_table(value: object, dtype: pa.DataType) -> obje
     if isinstance(dtype, pa.StructType) and isinstance(value, Mapping):
         return {f.name: _normalize_python_for_arrow_table(value.get(f.name), f.type) for f in dtype if f.name in value}
     if (
-        isinstance(
-            dtype,
-            pa.ListType | pa.LargeListType | pa.ListViewType | pa.LargeListViewType | pa.FixedSizeListType,
-        )
+        isinstance(dtype, ARROW_LIST_TYPES)
         and isinstance(value, Sequence)
         and not isinstance(value, str | bytes | bytearray)
     ):

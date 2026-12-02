@@ -54,7 +54,7 @@ class UploadDirOptions(TypedDict, total=False):
     upload_fn: Callable[..., bool] | None
 
 
-def _s3_client_and_key(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[Any, str, str | None]:
+def _s3_client_and_key(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[Any, str, str]:
     """Return ``(s3_client, bucket, key)`` for ``s3_path``.
 
     :param s3_path: S3 path string including bucket name.
@@ -62,7 +62,7 @@ def _s3_client_and_key(s3_path: str, *, allow_bucket_only: bool = False) -> tupl
     :param allow_bucket_only: Whether a bucket-only path is permitted.
     :type allow_bucket_only: bool
     :return: Tuple of ``(s3_client, bucket, key)``.
-    :rtype: tuple[Any, str, str | None]
+    :rtype: tuple[Any, str, str]
     """
     bucket, key = split_s3_path(s3_path, allow_bucket_only=allow_bucket_only)
     return client.get_s3_client(), bucket, key

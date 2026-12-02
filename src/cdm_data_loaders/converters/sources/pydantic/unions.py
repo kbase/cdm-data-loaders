@@ -7,7 +7,6 @@ from typing import Any, Final, get_args, get_origin
 from frozendict import frozendict
 from pydantic import BaseModel
 
-from cdm_data_loaders.converters.core.errors import raise_spec_error
 from cdm_data_loaders.converters.core.inference import (
     build_synthesized_value_field,
     nodes_same_shape,
@@ -41,6 +40,7 @@ from cdm_data_loaders.converters.sources.pydantic.scalars import (
     check_no_forbidden_types_in_recursive_model,
     resolve_parsed_scalar,
 )
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 
 def build_sequence_node(
@@ -346,7 +346,7 @@ def resolve_container_union_branches(
         f"scalars={len(scalar_branches)}, containers={list(other_kinds)}"
     )
     first_ctx = non_null[0][1]
-    raise first_ctx.error_by_code.get("E8", first_ctx.error_type)(msg)
+    return raise_spec_error("E8", msg, error_type=first_ctx.error_type, error_by_code=first_ctx.error_by_code)
 
 
 def build_multi_branch_node(

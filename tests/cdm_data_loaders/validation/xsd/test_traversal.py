@@ -13,7 +13,7 @@ from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
     WildcardAttributeError,
     XsdToPyArrowError,
 )
-from cdm_data_loaders.validation.xsd.particles import raise_xsd_code
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 from cdm_data_loaders.validation.xsd.traversal import (
     LeafKind,
     TraversalContext,
@@ -588,7 +588,7 @@ def test_traversal_context_error_by_code_freezes_and_resolves_exceptions(
     error_by_code: dict[str, type[Exception]],
     expected_exc: type[Exception],
 ) -> None:
-    """TraversalContext freezes error_by_code and raises mapped or fallback exceptions via raise_xsd_code."""
+    """TraversalContext freezes error_by_code and raises mapped or fallback exceptions via raise_spec_error."""
     ctx = TraversalContext(
         schema=hierarchy_schema,
         type_counts={},
@@ -598,7 +598,7 @@ def test_traversal_context_error_by_code_freezes_and_resolves_exceptions(
     )
     assert isinstance(ctx.error_by_code, frozendict)
     with pytest.raises(expected_exc, match="boom"):
-        raise_xsd_code("E1", "boom", error_type=ctx.error_type, error_by_code=ctx.error_by_code)
+        raise_spec_error("E1", "boom", error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
 
 @pytest.mark.parametrize(

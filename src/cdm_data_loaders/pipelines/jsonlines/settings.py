@@ -27,10 +27,10 @@ from cdm_data_loaders.core.fields import (
     FILE_GLOB,
     TABLE_NAME,
     FileGlob,
-    NonEmptyStr,
     TableName,
     file_glob_description,
 )
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.core.registry import (
     ArrowSchemaRegistry,
     ModelRegistry,
@@ -58,6 +58,7 @@ from cdm_data_loaders.pipelines.jsonlines.exceptions import (
     UnsupportedJsonlArrowSchemaError,
     UnsupportedJsonlSchemaDialectError,
 )
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
 from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
 

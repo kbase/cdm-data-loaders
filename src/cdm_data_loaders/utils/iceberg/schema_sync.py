@@ -14,6 +14,8 @@ from pyiceberg.schema import Schema
 from pyiceberg.table import Table
 from pyiceberg.types import IcebergType, ListType, MapType, NestedField, StructType
 
+from cdm_data_loaders.utils.arrow_schema import unwrap_dictionary_type
+
 logger: Logger = getLogger(__name__)
 
 TABLE_COMMENT_PROPERTY: Final[str] = "comment"
@@ -162,19 +164,6 @@ def extract_metadata_definition(
     return None
 
 
-def _unwrap_dictionary_type(pa_type: pa.DataType) -> pa.DataType:
-    """Unwrap ``pa.DictionaryType`` to its underlying ``value_type``.
-
-    :param pa_type: input PyArrow data type
-    :type pa_type: pa.DataType
-    :return: underlying value type when dictionary-encoded, else ``pa_type``
-    :rtype: pa.DataType
-    """
-    if pa.types.is_dictionary(pa_type):
-        return pa_type.value_type
-    return pa_type
-
-
 def _is_arrow_list_type(pa_type: pa.DataType) -> bool:
     """Return ``True`` if ``pa_type`` is a list-like Arrow container (excluding ``MapType``).
 
@@ -240,7 +229,7 @@ def _collect_skipped_subtree_definitions(
     if definition := extract_metadata_definition(pa_field.metadata, metadata_keys):
         target[".".join(field_path)] = definition
 
-    pa_type = _unwrap_dictionary_type(pa_field.type)
+    pa_type = unwrap_dictionary_type(pa_field.type)
     if pa.types.is_struct(pa_type):
         for idx in range(pa_type.num_fields):
             _collect_skipped_subtree_definitions(pa_type.field(idx), field_path, metadata_keys, target)
@@ -265,7 +254,7 @@ def _collect_unmatched_arrow_fields(
     :param unmatched: accumulator of dot-joined unmatched Arrow field paths
     :type unmatched: list[str]
     """
-    resolved = _unwrap_dictionary_type(pa_type)
+    resolved = unwrap_dictionary_type(pa_type)
     if pa.types.is_struct(resolved):
         unmatched.extend(".".join((*arrow_path, resolved.field(idx).name)) for idx in range(resolved.num_fields))
     elif pa.types.is_map(resolved):
@@ -294,7 +283,7 @@ def _walk_field_types(
     :param state: mutable planning state
     :type state: _PlannerState
     """
-    resolved_pa = _unwrap_dictionary_type(pa_type)
+    resolved_pa = unwrap_dictionary_type(pa_type)
     if pa.types.is_struct(resolved_pa):
         if isinstance(iceberg_type, StructType):
             child_fields = [resolved_pa.field(idx) for idx in range(resolved_pa.num_fields)]

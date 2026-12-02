@@ -6,7 +6,6 @@ from typing import Any
 
 import pytest
 from frozendict import frozendict
-from pydantic import BaseModel, ValidationError, field_validator
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
@@ -16,7 +15,6 @@ from cdm_data_loaders.validation.jsonschema.dereference import (
     _dereference,
     _merge_all_of,
     check_refs_resolvable,
-    contains_dereferencing_error,
     dereference_schema,
     inline_external_and_non_defs_refs,
     merge_schema_pair,
@@ -859,51 +857,6 @@ def test_inline_external_and_non_defs_refs_pass_preserves_recursive_defs_and_inl
     assert result["$defs"]["Node"]["properties"]["child"] == {"$ref": "#/$defs/Node"}
     assert result["properties"]["ext"] == {"type": "string", "description": "lbl"}
     assert result["properties"]["nested"] == {"type": "string"}
-
-
-def _make_validation_error(raised: Exception | None) -> ValidationError:
-    """Build a Pydantic ValidationError optionally wrapping ``raised`` inside a field validator."""
-
-    class _Probe(BaseModel):
-        value: int
-
-        @field_validator("value")
-        @classmethod
-        def _fail(cls, value: int) -> int:
-            if raised is not None:
-                raise raised
-            return value
-
-    with pytest.raises(ValidationError) as exc_info:
-        _Probe(value="not-an-int" if raised is None else 1)  # type: ignore[arg-type]
-    return exc_info.value
-
-
-@pytest.mark.parametrize(
-    ("exc", "expected"),
-    [
-        pytest.param(DereferencingError("unresolvable ref"), True, id="direct-dereferencing-error"),
-        pytest.param(
-            _make_validation_error(DereferencingError("wrapped ref error")),
-            True,
-            id="validation-error-wrapping-dereferencing-error",
-        ),
-        pytest.param(
-            _make_validation_error(ValueError("other value error")),
-            False,
-            id="validation-error-wrapping-value-error",
-        ),
-        pytest.param(
-            _make_validation_error(None),
-            False,
-            id="validation-error-without-ctx-error",
-        ),
-        pytest.param(ValueError("plain value error"), False, id="plain-value-error"),
-    ],
-)
-def test_contains_dereferencing_error_various_exceptions(exc: Exception, expected: bool) -> None:
-    """contains_dereferencing_error detects direct and Pydantic-wrapped DereferencingError instances."""
-    assert contains_dereferencing_error(exc) is expected
 
 
 def test_dereference_schema_resolves_relative_file_ref_with_base_dir(tmp_path: Path) -> None:
