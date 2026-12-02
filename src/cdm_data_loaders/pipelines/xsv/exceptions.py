@@ -2,7 +2,7 @@
 
 from typing import ClassVar, Final
 
-from cdm_data_loaders.core.cli import SpecError
+from cdm_data_loaders.utils.spec_errors import SpecError
 
 
 class XsvSchemaError(SpecError, RuntimeError):
@@ -21,10 +21,10 @@ class UnsupportedXsvDialectError(XsvSchemaError):
 
 
 class MissingRequiredColumnsError(XsvSchemaError):
-    """XSV schemas must declare a non-empty list of column headers in the top-level `required` array."""
+    """XSV schemas must declare a non-empty list of column headers in ``x-xsv-config.x-headers``."""
 
     code: ClassVar[str] = "E2"
-    title: ClassVar[str] = "Missing or empty `required` column list"
+    title: ClassVar[str] = "Missing or empty `x-headers` column list"
 
 
 class InvalidXsvSchemaDefinitionError(XsvSchemaError):
@@ -48,10 +48,18 @@ class UnsupportedXsvArrowConstructError(XsvSchemaError):
     title: ClassVar[str] = "Unsupported PyArrow column construct"
 
 
+class InvalidXsvEntitySchemasRegistryError(XsvSchemaError):
+    """The ``entity_schemas`` module must define a non-empty ``ENTITY_SCHEMAS`` dictionary and cannot use the reserved ``_rejected`` table name."""
+
+    code: ClassVar[str] = "E6"
+    title: ClassVar[str] = "Invalid or empty ENTITY_SCHEMAS registry"
+
+
 XSV_SCHEMA_ERRORS: Final[tuple[type[XsvSchemaError], ...]] = (
     UnsupportedXsvDialectError,
     MissingRequiredColumnsError,
     InvalidXsvSchemaDefinitionError,
     UnresolvableXsvRefError,
     UnsupportedXsvArrowConstructError,
+    InvalidXsvEntitySchemasRegistryError,
 )

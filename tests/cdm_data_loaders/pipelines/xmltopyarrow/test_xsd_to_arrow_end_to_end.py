@@ -2,18 +2,19 @@
 
 import json
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 import pyarrow as pa
 import pytest
+import xmlschema
 
 from cdm_data_loaders.converters.facades.xsd_to_pyarrow import generate_pyarrow_schema
 from cdm_data_loaders.pipelines.xmltopyarrow.processors import process_xml_file_to_pyarrow
 from cdm_data_loaders.pipelines.xmltopyarrow.settings import XmlToPyArrowSettings
-from cdm_data_loaders.validation.xsd.traversal import load_schema
+from cdm_data_loaders.utils.json_utils import json_default_scalar
 from tests.helpers.cli_assertions import strip_none_values
 from tests.helpers.paths_and_constants import XSD_SPEC_DIR
-from tests.helpers.pyarrow_spec import json_default
 
 
 @pytest.mark.parametrize(
@@ -172,11 +173,13 @@ def test_process_xml_file_to_pyarrow_pass_yields_arrow_tables_for_spec_and_examp
     assert isinstance(items[0].data, pa.Table)
 
     table: pa.Table = items[0].data
-    expected_pa_schema = generate_pyarrow_schema(load_schema(xsd_path), xml_tag, max_recursion_depth=2)
+    expected_pa_schema = generate_pyarrow_schema(xmlschema.XMLSchema(xsd_path), xml_tag, max_recursion_depth=2)
     assert table.schema.equals(expected_pa_schema, check_metadata=True)
     assert table.num_rows == len(expected)
 
-    actual_rows = json.loads(json.dumps(strip_none_values(table.to_pylist()), default=json_default))
+    actual_rows = json.loads(
+        json.dumps(strip_none_values(table.to_pylist()), default=partial(json_default_scalar, bytes_encoding="utf-8"))
+    )
     assert actual_rows == expected
 
 

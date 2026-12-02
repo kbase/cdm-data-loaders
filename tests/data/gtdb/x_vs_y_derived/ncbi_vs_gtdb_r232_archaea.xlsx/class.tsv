@@ -1,0 +1,68 @@
+ncbi_taxon	n_genomes	n_gtdb_taxa	gtdb_taxon_list	rank	release	kingdom
+c__Thermoplasmata	2509	12	c__Thermoplasmata 91.23%, c__E2 5.46%, c__Penumbrarchaeia 1.04%, c__Poseidoniia 0.92%, c__DTKX01 0.64%, c__SW-10-69-26 0.32%, c__B47-G6 0.12%, c__JASEFT01 0.08%, c__DAOVMN01 0.08%, c__UBA186 0.04%, c__JAKEGO01 0.04%, c__Micrarchaeia(p__Micrarchaeota) 0.04%	class	232.0	archaea
+c__Nitrososphaeria	1537	5	c__Nitrososphaeria(p__Thermoproteota) 98.44%, c__Nitrososphaeria_A(p__Thermoproteota) 1.24%, c__Poseidoniia(p__Thermoplasmatota) 0.2%, c__Syntropharchaeia(p__Halobacteriota) 0.07%, c__EX4484-205(p__Thermoproteota) 0.07%	class	232.0	archaea
+c__Halobacteria	1383	8	c__Halobacteria(p__Halobacteriota) 97.98%, c__Syntropharchaeia(p__Halobacteriota) 0.94%, c__E2(p__Thermoplasmatota) 0.58%, c__Methanoliparia(p__Halobacteriota) 0.14%, c__Methanosarcinia(p__Halobacteriota) 0.14%, c__Methanomicrobia(p__Halobacteriota) 0.07%, c__SW-10-69-26(p__Thermoplasmatota) 0.07%, c__Thermococci(p__Methanobacteriota_B) 0.07%	class	232.0	archaea
+c__Thermoprotei	1741	4	c__Thermoprotei_A 77.54%, c__Thermoprotei 22.17%, c__Methanomethylicia 0.17%, c__Nitrososphaeria 0.11%	class	232.0	archaea
+c__Candidatus Poseidoniia	1309	1	c__Poseidoniia 100.0%	class	232.0	archaea
+c__Methanomicrobia	2221	15	c__Methanosarcinia(p__Halobacteriota) 40.3%, c__Methanomicrobia(p__Halobacteriota) 39.44%, c__Nanobdellia(p__Nanobdellota) 12.43%, c__Syntropharchaeia(p__Halobacteriota) 4.46%, c__UBA148(p__Halobacteriota) 0.95%, c__Methanocellia(p__Halobacteriota) 0.77%, c__Bog-38(p__Halobacteriota) 0.5%, c__Thermoplasmata(p__Thermoplasmatota) 0.5%, c__Thermococci(p__Methanobacteriota_B) 0.18%, c__JAWCLZ01(p__Halobacteriota) 0.18%, c__Bathyarchaeia(p__Thermoproteota) 0.09%, c__Micrarchaeia(p__Micrarchaeota) 0.09%, c__EX4484-52(p__EX4484-52) 0.05%, c__Methanococci(p__AGJL01) 0.05%, c__Methanobacteria 0.05%	class	232.0	archaea
+c__Candidatus Bathyarchaeia	684	5	c__Bathyarchaeia(p__Thermoproteota) 94.59%, c__CALKCG01(p__Thermoproteota) 4.97%, c__Heimdallarchaeia(p__Asgardarchaeota) 0.15%, c__Syntropharchaeia(p__Halobacteriota) 0.15%, c__Bog-38(p__Halobacteriota) 0.15%	class	232.0	archaea
+c__Candidatus Micrarchaeia	268	3	c__Micrarchaeia 99.25%, c__SpSt-1190(p__SpSt-1190) 0.37%, c__EX4484-205(p__Thermoproteota) 0.37%	class	232.0	archaea
+c__Thermococci	198	3	c__Thermococci(p__Methanobacteriota_B) 98.99%, c__CAYQAE01(p__CAYQAE01) 0.51%, c__B88-G9(p__Hadarchaeota) 0.51%	class	232.0	archaea
+c__Candidatus Nanoarchaeia	158	3	c__Nanobdellia 98.73%, c__Methanosarcinia(p__Halobacteriota) 0.63%, c__Bathyarchaeia(p__Thermoproteota) 0.63%	class	232.0	archaea
+c__Methanosuratincolia	118	1	c__Methanomethylicia 100.0%	class	232.0	archaea
+c__Candidatus Iainarchaeia	129	4	c__Iainarchaeia 88.37%, c__Micrarchaeia(p__Micrarchaeota) 5.43%, c__B1Sed10-29(p__B1Sed10-29) 5.43%, c__Nanobdellia(p__Nanobdellota) 0.78%	class	232.0	archaea
+c__Candidatus Hadarchaeia	78	2	c__Hadarchaeia 98.72%, c__Methanobacteria(p__Methanobacteriota) 1.28%	class	232.0	archaea
+c__Candidatus Methanofastidiosia	51	1	c__Thermococci(p__Methanobacteriota_B) 100.0%	class	232.0	archaea
+c__Conexivisphaeria	48	1	c__Nitrososphaeria(p__Thermoproteota) 100.0%	class	232.0	archaea
+c__Candidatus Nezhaarchaeia	45	1	c__Methanomethylicia(p__Thermoproteota) 100.0%	class	232.0	archaea
+c__Candidatus Altiarchaeia	40	1	c__Altiarchaeia(p__Altiarchaeota) 100.0%	class	232.0	archaea
+c__Candidatus Jordarchaeia	38	1	c__Jordiarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Candidatus Nanohaloarchaea	45	3	c__Nanosalinia(p__Nanohalarchaeota) 84.44%, c__EX4484-52(p__EX4484-52) 13.33%, c__Syntropharchaeia(p__Halobacteriota) 2.22%	class	232.0	archaea
+c__Candidatus Korarchaeia	36	1	c__Korarchaeia(p__Korarchaeota) 100.0%	class	232.0	archaea
+c__Alphaproteobacteria	38	2	c__Poseidoniia(p__Thermoplasmatota) 92.11%, c__Nanobdellia(p__Nanobdellota) 7.89%	class	232.0	archaea
+c__Clostridia	33	2	c__Thermoplasmata(p__Thermoplasmatota) 87.88%, c__Methanobacteria(p__Methanobacteriota) 12.12%	class	232.0	archaea
+c__Promethearchaeia	20	1	c__Lokiarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Actinomycetes	20	3	c__Poseidoniia(p__Thermoplasmatota) 80.0%, c__Thermoplasmata(p__Thermoplasmatota) 15.0%, c__Lokiarchaeia(p__Asgardarchaeota) 5.0%	class	232.0	archaea
+c__Gammaproteobacteria	21	6	c__Poseidoniia(p__Thermoplasmatota) 76.19%, c__Thermoplasmata(p__Thermoplasmatota) 4.76%, c__Nanosalinia(p__Nanohalarchaeota) 4.76%, c__Methanosarcinia(p__Halobacteriota) 4.76%, c__Nitrososphaeria(p__Thermoproteota) 4.76%, c__Aenigmatarchaeia(p__Aenigmatarchaeota) 4.76%	class	232.0	archaea
+c__Flavobacteriia	10	1	c__Poseidoniia(p__Thermoplasmatota) 100.0%	class	232.0	archaea
+c__Bacteroidia	15	2	c__Thermoplasmata(p__Thermoplasmatota) 66.67%, c__Methanobacteria(p__Methanobacteriota) 33.33%	class	232.0	archaea
+c__Candidatus Nanohalobia	10	1	c__Nanosalinia 100.0%	class	232.0	archaea
+c__Candidatus Huberarchaeia	8	1	c__Huberarchaeia 100.0%	class	232.0	archaea
+c__Candidatus Culexarchaeia	8	1	c__Methanomethylicia(p__Thermoproteota) 100.0%	class	232.0	archaea
+c__Candidatus Hydrothermarchaeia	7	1	c__Hydrothermarchaeia 100.0%	class	232.0	archaea
+c__Terriglobia	9	3	c__Bathyarchaeia(p__Thermoproteota) 66.67%, c__Micrarchaeia(p__Micrarchaeota) 22.22%, c__Bog-38(p__Halobacteriota) 11.11%	class	232.0	archaea
+c__Candidatus Undinarchaeia	7	2	c__Undinarchaeia 71.43%, c__SpSt-1190(p__SpSt-1190) 28.57%	class	232.0	archaea
+c__Candidatus Methanoliparia	5	1	c__Methanoliparia(p__Halobacteriota) 100.0%	class	232.0	archaea
+c__Candidatus Hikarchaeia	5	1	c__Halobacteria(p__Halobacteriota) 100.0%	class	232.0	archaea
+c__Candidatus Borrarchaeia	3	1	c__Sifarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Theionarchaea	3	1	c__Thermococci(p__Methanobacteriota_B) 100.0%	class	232.0	archaea
+c__Coriobacteriia	3	1	c__Thermoplasmata(p__Thermoplasmatota) 100.0%	class	232.0	archaea
+c__Candidatus Baldrarchaeia	3	1	c__Baldrarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Candidatus Sifarchaeia	2	1	c__Sifarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Myxococcia	5	4	c__Methanosarcinia(p__Halobacteriota) 40.0%, c__Poseidoniia(p__Thermoplasmatota) 20.0%, c__EX4484-52(p__EX4484-52) 20.0%, c__Syntropharchaeia(p__Halobacteriota) 20.0%	class	232.0	archaea
+c__Candidatus Kariarchaeia	2	1	c__Heimdallarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Bdellovibrionia	2	1	c__Nanobdellia(p__Nanobdellota) 100.0%	class	232.0	archaea
+c__Candidatus Odinarchaeia	2	1	c__Odinarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Candidatus Krumholzibacteriia	2	1	c__Bathyarchaeia(p__Thermoproteota) 100.0%	class	232.0	archaea
+c__Candidatus Hodarchaeia	3	2	c__Hadarchaeia(p__Hadarchaeota) 66.67%, c__Heimdallarchaeia(p__Asgardarchaeota) 33.33%	class	232.0	archaea
+c__Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.)	2	1	c__Heimdallarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Candidatus Saccharimonadia	1	1	c__Micrarchaeia(p__Micrarchaeota) 100.0%	class	232.0	archaea
+c__Candidatus Aenigmatarchaeia	2	2	c__Aenigmatarchaeia 50.0%, c__Nanobdellia(p__Nanobdellota) 50.0%	class	232.0	archaea
+c__Blastocatellia	1	1	c__Methanosarcinia(p__Halobacteriota) 100.0%	class	232.0	archaea
+c__Betaproteobacteria	3	3	c__Methanomicrobia(p__Halobacteriota) 33.33%, c__Thermoplasmata(p__Thermoplasmatota) 33.33%, c__Nitrososphaeria(p__Thermoproteota) 33.33%	class	232.0	archaea
+c__Opitutia	1	1	c__Thermoplasmata(p__Thermoplasmatota) 100.0%	class	232.0	archaea
+c__Candidatus Binatia	1	1	c__Nanobdellia(p__Nanobdellota) 100.0%	class	232.0	archaea
+c__Epsilonproteobacteria	3	3	c__EX4484-52(p__EX4484-52) 33.33%, c__CAZHTU01(p__Undinarchaeota) 33.33%, c__Methanosarcinia(p__Halobacteriota) 33.33%	class	232.0	archaea
+c__Negativicutes	1	1	c__Thermoplasmata(p__Thermoplasmatota) 100.0%	class	232.0	archaea
+c__Anaerolineae	3	3	c__Altiarchaeia(p__Altiarchaeota) 33.33%, c__Methanosarcinia(p__Halobacteriota) 33.33%, c__Methanobacteria(p__Methanobacteriota) 33.33%	class	232.0	archaea
+c__Candidatus Wukongarchaeia	1	1	c__Wukongarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Desulfobacteria	2	2	c__Bathyarchaeia(p__Thermoproteota) 50.0%, c__Syntropharchaeia(p__Halobacteriota) 50.0%	class	232.0	archaea
+c__Verrucomicrobiia	1	1	c__Poseidoniia(p__Thermoplasmatota) 100.0%	class	232.0	archaea
+c__Erysipelotrichia	1	1	c__Thermoplasmata(p__Thermoplasmatota) 100.0%	class	232.0	archaea
+c__Candidatus Deferrimicrobia	1	1	c__Lokiarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Candidatus Hermodarchaeia	1	1	c__Hermodarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Candidatus Sigynarchaeia	1	1	c__Lokiarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Candidatus Njordarchaeia	1	1	c__Njordarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea
+c__Desulfuromonadia	1	1	c__Thermoprotei(p__Thermoproteota) 100.0%	class	232.0	archaea
+c__Candidatus Limnocylindria	1	1	c__Bathyarchaeia(p__Thermoproteota) 100.0%	class	232.0	archaea
+c__Candidatus Asgardarchaeia (ex Tamarit et al. 2024)	1	1	c__Asgardarchaeia(p__Asgardarchaeota) 100.0%	class	232.0	archaea

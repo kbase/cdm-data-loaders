@@ -16,7 +16,12 @@ from tenacity import (
     wait_exponential,
 )
 
-from cdm_data_loaders.utils.checksums import Hasher, new_hasher, validate_checksum_fn
+from cdm_data_loaders.utils.checksums import (
+    Hasher,
+    open_hashing_writer,
+    validate_checksum_fn,
+    verify_hasher_digest,
+)
 
 logger: Logger = getLogger(__name__)
 
@@ -231,10 +236,13 @@ class DownloadCore:
         :raises ChecksumMismatchError: if the digest does not match ``expected_checksum``
         """
         if hash_obj is not None:
-            actual = hash_obj.hexdigest()
-            if actual.lower() != expected_checksum.lower():
-                msg = f"{url}: Checksum mismatch: expected={expected_checksum}, actual={actual}"
-                raise ChecksumMismatchError(msg)
+            verify_hasher_digest(
+                hash_obj,
+                checksum_fn,
+                expected_checksum,
+                source_file=url,
+                error_cls=ChecksumMismatchError,
+            )
             logger.info("%s: %s checksum matches", url, checksum_fn)
 
     @staticmethod
@@ -258,15 +266,12 @@ class DownloadCore:
         :yield: callback accepting a ``bytes`` chunk to write and hash
         :rtype: Generator[Callable[[bytes], None]]
         """
-        hash_obj = new_hasher(checksum_fn) if expected_checksum else None
-        with destination.open("wb") as fh:
-
-            def _write_chunk(chunk: bytes) -> None:
-                fh.write(chunk)
-                if hash_obj is not None:
-                    hash_obj.update(chunk)
-
-            yield _write_chunk
+        with open_hashing_writer(
+            destination,
+            checksum_fn if expected_checksum else None,
+            include_extras=False,
+        ) as (write_chunk, hash_obj):
+            yield write_chunk
 
         if hash_obj is not None and expected_checksum:
             DownloadCore.check_hash(url, expected_checksum, checksum_fn, hash_obj)

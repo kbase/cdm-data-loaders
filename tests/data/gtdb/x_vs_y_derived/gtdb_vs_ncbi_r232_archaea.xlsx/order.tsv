@@ -1,0 +1,266 @@
+gtdb_taxon	n_genomes	n_ncbi_taxa	ncbi_taxon_list	rank	release	kingdom
+o__Halobacteriales	1388	4	o__Halobacteriales 97.12%, o__(c__) 2.52%, o__Candidatus Hikarchaeales(c__Candidatus Hikarchaeia) 0.22%, o__Halorutilales 0.14%	order	232.0	archaea
+o__Poseidoniales	1726	3	o__Candidatus Poseidoniales 71.44%, o__(c__) 28.39%, o__Nitrosopumilales(c__Nitrososphaeria) 0.17%	order	232.0	archaea
+o__Methanobacteriales	1115	4	o__Methanobacteriales 95.87%, o__(c__) 3.95%, o__Candidatus Hadarchaeales(c__Candidatus Hadarchaeia) 0.09%, o__Methanomicrobiales(c__Methanomicrobia) 0.09%	order	232.0	archaea
+o__Methanomicrobiales	932	2	o__Methanomicrobiales 93.99%, o__(c__) 6.01%	order	232.0	archaea
+o__Pacearchaeales	851	3	o__(c__) 99.76%, o__Candidatus Iainarchaeales(c__Candidatus Iainarchaeia) 0.12%, o__Candidatus Aenigmatarchaeales(c__Candidatus Aenigmatarchaeia) 0.12%	order	232.0	archaea
+o__Micrarchaeales	931	4	o__(c__) 89.15%, o__Candidatus Micrarchaeales 10.53%, o__Methanotrichales(c__Methanomicrobia) 0.21%, o__Thermoplasmatales(c__Thermoplasmata) 0.11%	order	232.0	archaea
+o__Woesearchaeales	1072	3	o__(c__) 74.16%, o__Methanosarcinales(c__Methanomicrobia) 25.75%, o__Nanoarchaeales(c__Candidatus Nanoarchaeia) 0.09%	order	232.0	archaea
+o__Bathyarchaeales	761	3	o__(c__) 95.66%, o__Candidatus Bathyarchaeales 4.2%, o__Methanocellales(c__Methanomicrobia) 0.13%	order	232.0	archaea
+o__Nitrososphaerales	2085	7	o__Nitrososphaerales 33.29%, o__(c__) 31.08%, o__Nitrosopumilales 27.91%, o__Candidatus Nitrosocaldales 4.17%, o__Nitrosotaleales 2.11%, o__Candidatus Cenarchaeales(c__) 1.39%, o__Candidatus Nitrosomirales(c__) 0.05%	order	232.0	archaea
+o__Methanomassiliicoccales	731	4	o__Methanomassiliicoccales 89.6%, o__(c__) 8.62%, o__Methanomicrobiales(c__Methanomicrobia) 1.23%, o__Thermoplasmatales 0.55%	order	232.0	archaea
+o__Thermoplasmatales	939	2	o__Thermoplasmatales 63.68%, o__(c__) 36.32%	order	232.0	archaea
+o__Sulfolobales	1337	5	o__Desulfurococcales(c__Thermoprotei) 43.83%, o__Sulfolobales(c__Thermoprotei) 38.89%, o__Acidilobales(c__Thermoprotei) 11.44%, o__Fervidicoccales(c__Thermoprotei) 4.04%, o__(c__) 1.8%	order	232.0	archaea
+o__Methanosarcinales	619	2	o__Methanosarcinales(c__Methanomicrobia) 94.35%, o__(c__) 5.65%	order	232.0	archaea
+o__Lutacidiplasmatales	543	3	o__(c__) 98.53%, o__Thermoplasmatales 1.1%, o__Candidatus Lutacidiplasmatales(c__) 0.37%	order	232.0	archaea
+o__Caldarchaeales	484	3	o__(c__) 66.32%, o__Candidatus Caldarchaeales(c__) 33.47%, o__Nitrososphaerales(c__Nitrososphaeria) 0.21%	order	232.0	archaea
+o__SCGC-AAA011-G17	321	2	o__(c__) 99.69%, o__Nanoarchaeales(c__Candidatus Nanoarchaeia) 0.31%	order	232.0	archaea
+o__Methanotrichales	313	3	o__Methanotrichales(c__Methanomicrobia) 90.73%, o__Methanosarcinales(c__Methanomicrobia) 6.07%, o__(c__) 3.19%	order	232.0	archaea
+o__Parvarchaeales	229	1	o__(c__) 100.0%	order	232.0	archaea
+o__Sigyniarchaeales	219	3	o__(c__) 96.8%, o__Promethearchaeales(c__Promethearchaeia) 2.74%, o__Candidatus Sigynarchaeales(c__Candidatus Sigynarchaeia) 0.46%	order	232.0	archaea
+o__Thermoproteales	211	2	o__Thermoproteales 97.16%, o__(c__) 2.84%	order	232.0	archaea
+o__Anstonellales	262	4	o__(c__) 73.66%, o__Candidatus Anstonellales 23.66%, o__Candidatus Iainarchaeales(c__Candidatus Iainarchaeia) 2.29%, o__Candidatus Micrarchaeales 0.38%	order	232.0	archaea
+o__Archaeoglobales	217	2	o__Archaeoglobales 82.95%, o__(c__) 17.05%	order	232.0	archaea
+o__CG10238-14	176	1	o__(c__) 100.0%	order	232.0	archaea
+o__40CM-2-53-6	170	1	o__(c__) 100.0%	order	232.0	archaea
+o__Thermococcales	182	2	o__Thermococcales 92.31%, o__(c__) 7.69%	order	232.0	archaea
+o__Iainarchaeales	255	2	o__(c__) 58.43%, o__Candidatus Iainarchaeales 41.57%	order	232.0	archaea
+o__Thermofilales	159	3	o__Thermofilales 84.91%, o__(c__) 9.43%, o__Thermoproteales 5.66%	order	232.0	archaea
+o__Thorarchaeales	120	1	o__(c__) 100.0%	order	232.0	archaea
+o__QMZP01	110	1	o__(c__) 100.0%	order	232.0	archaea
+o__MGIII	148	3	o__(c__) 72.97%, o__Candidatus Poseidoniales 16.89%, o__Candidatus Thermoprofundales(c__Thermoplasmata) 10.14%	order	232.0	archaea
+o__TCS64	107	2	o__(c__) 99.07%, o__Methanosarcinales(c__Methanomicrobia) 0.93%	order	232.0	archaea
+o__Methanoflorentales	98	1	o__(c__) 100.0%	order	232.0	archaea
+o__EX4484-205	95	2	o__(c__) 98.95%, o__Nitrososphaerales(c__Nitrososphaeria) 1.05%	order	232.0	archaea
+o__GW2011-AR5	89	1	o__(c__) 100.0%	order	232.0	archaea
+o__RBG-16-68-12	111	3	o__(c__) 80.18%, o__Methanomassiliicoccales 18.92%, o__Methanosarcinales(c__Methanomicrobia) 0.9%	order	232.0	archaea
+o__DHVEG-1	153	2	o__(c__) 56.86%, o__Thermoplasmatales(c__Thermoplasmata) 43.14%	order	232.0	archaea
+o__Norongarragalinales	92	2	o__(c__) 93.48%, o__Candidatus Norongarragalinales 6.52%	order	232.0	archaea
+o__Methanococcales	86	3	o__Methanococcales 96.51%, o__(c__) 2.33%, o__Methanocellales(c__Methanomicrobia) 1.16%	order	232.0	archaea
+o__Conexivisphaerales	140	3	o__(c__) 57.86%, o__Conexivisphaerales(c__Conexivisphaeria) 34.29%, o__Nitrososphaerales 7.86%	order	232.0	archaea
+o__Methanomethylicales	108	3	o__Candidatus Methanomethylicales(c__Methanosuratincolia) 69.44%, o__(c__) 25.0%, o__Methanosuratincolales(c__Methanosuratincolia) 5.56%	order	232.0	archaea
+o__Heimdallarchaeales	79	3	o__(c__) 94.94%, o__Candidatus Kariarchaeales(c__Candidatus Kariarchaeia) 2.53%, o__Candidatus Heimdallarchaeales(c__Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.)) 2.53%	order	232.0	archaea
+o__Nanosalinales	83	2	o__(c__) 87.95%, o__Candidatus Nanohalobiales(c__Candidatus Nanohalobia) 12.05%	order	232.0	archaea
+o__Korarchaeales	96	2	o__(c__) 68.75%, o__Candidatus Korarchaeales 31.25%	order	232.0	archaea
+o__Hadarchaeales	114	3	o__(c__) 54.39%, o__Candidatus Hadarchaeales 43.86%, o__Candidatus Hodarchaeales(c__Candidatus Hodarchaeia) 1.75%	order	232.0	archaea
+o__UBA10834	62	1	o__(c__) 100.0%	order	232.0	archaea
+o__Aenigmatarchaeales	58	2	o__(c__) 98.28%, o__Candidatus Aenigmatarchaeales 1.72%	order	232.0	archaea
+o__UBA10117	57	1	o__(c__) 100.0%	order	232.0	archaea
+o__Sysuiplasmatales	66	3	o__(c__) 81.82%, o__Candidatus Sysuiplasmatales 15.15%, o__Methanomassiliicoccales 3.03%	order	232.0	archaea
+o__EX4484-52	53	2	o__(c__) 98.11%, o__Methanosarcinales(c__Methanomicrobia) 1.89%	order	232.0	archaea
+o__Halarchaeoplasmatales	59	2	o__(c__) 84.75%, o__Candidatus Halarchaeoplasmatales 15.25%	order	232.0	archaea
+o__Alkanophagales	118	6	o__Candidatus Methanophagales(c__Methanomicrobia) 41.53%, o__(c__) 33.9%, o__Methanosarcinales(c__Methanomicrobia) 20.34%, o__Candidatus Alkanophagales(c__Methanomicrobia) 2.54%, o__Methanomicrobiales(c__Methanomicrobia) 0.85%, o__Nitrosotaleales(c__Nitrososphaeria) 0.85%	order	232.0	archaea
+o__B24	46	1	o__(c__) 100.0%	order	232.0	archaea
+o__Nezhaarchaeales	63	2	o__Candidatus Nezhaarchaeales(c__Candidatus Nezhaarchaeia) 71.43%, o__(c__) 28.57%	order	232.0	archaea
+o__Methanofastidiosales	81	2	o__Candidatus Methanofastidiosales(c__Candidatus Methanofastidiosia) 53.09%, o__(c__) 46.91%	order	232.0	archaea
+o__IMC4	63	2	o__(c__) 68.25%, o__Candidatus Altarchaeales 31.75%	order	232.0	archaea
+o__Marsarchaeales	41	1	o__(c__) 100.0%	order	232.0	archaea
+o__Hydrothermarchaeales	48	2	o__(c__) 85.42%, o__Candidatus Hydrothermarchaeales 14.58%	order	232.0	archaea
+o__Njordarchaeales	37	2	o__(c__) 97.3%, o__Candidatus Njordarchaeales 2.7%	order	232.0	archaea
+o__Minisyncoccales	36	1	o__(c__) 100.0%	order	232.0	archaea
+o__Culexarchaeales	42	2	o__(c__) 80.95%, o__Candidatus Culexarchaeles(c__Candidatus Culexarchaeia) 19.05%	order	232.0	archaea
+o__JACPAO01	42	2	o__(c__) 80.95%, o__Halobacteriales(c__Halobacteria) 19.05%	order	232.0	archaea
+o__Burarchaeales	38	5	o__(c__) 86.84%, o__Candidatus Burarchaeales 5.26%, o__Candidatus Gugararchaeales 2.63%, o__Candidatus Iainarchaeales(c__Candidatus Iainarchaeia) 2.63%, o__Candidatus Fermentimicrarchaeales(c__) 2.63%	order	232.0	archaea
+o__Jordiarchaeales	44	2	o__Candidatus Jordarchaeales(c__Candidatus Jordarchaeia) 70.45%, o__(c__) 29.55%	order	232.0	archaea
+o__Penumbrarchaeales	41	2	o__(c__) 75.61%, o__Thermoplasmatales(c__Thermoplasmata) 24.39%	order	232.0	archaea
+o__PWEA01	31	1	o__(c__) 100.0%	order	232.0	archaea
+o__JACIWG01	30	1	o__(c__) 100.0%	order	232.0	archaea
+o__Hodarchaeales	31	2	o__(c__) 96.77%, o__Candidatus Hodarchaeales(c__Candidatus Hodarchaeia) 3.23%	order	232.0	archaea
+o__Nanobdellales	35	3	o__Nanoarchaeales(c__Candidatus Nanoarchaeia) 80.0%, o__(c__) 17.14%, o__Nanobdellales 2.86%	order	232.0	archaea
+o__RBG-16-48-13	28	1	o__(c__) 100.0%	order	232.0	archaea
+o__Geothermarchaeales	30	2	o__(c__) 86.67%, o__Candidatus Geothermarchaeales(c__) 13.33%	order	232.0	archaea
+o__Hermodarchaeales	27	2	o__(c__) 96.3%, o__Candidatus Hermodarchaeales 3.7%	order	232.0	archaea
+o__UBA202	48	2	o__(c__) 52.08%, o__Thermoplasmatales(c__Thermoplasmata) 47.92%	order	232.0	archaea
+o__Gearchaeales	23	1	o__(c__) 100.0%	order	232.0	archaea
+o__B1Sed10-29	25	2	o__(c__) 88.0%, o__Candidatus Iainarchaeales(c__Candidatus Iainarchaeia) 12.0%	order	232.0	archaea
+o__SG8-5	31	3	o__(c__) 67.74%, o__Methanomassiliicoccales 29.03%, o__Candidatus Proteinoplasmatales(c__) 3.23%	order	232.0	archaea
+o__QMZS01	20	1	o__(c__) 100.0%	order	232.0	archaea
+o__Altiarchaeales	19	1	o__Candidatus Altarchaeales 100.0%	order	232.0	archaea
+o__UBA148	22	3	o__Methanocellales(c__Methanomicrobia) 86.36%, o__Methanosarcinales(c__Methanomicrobia) 9.09%, o__(c__) 4.55%	order	232.0	archaea
+o__CABMEP01	19	2	o__(c__) 94.74%, o__Candidatus Micrarchaeales 5.26%	order	232.0	archaea
+o__Bacteroidales	23	4	o__Methanomassiliicoccales(c__Thermoplasmata) 78.26%, o__Methanobacteriales(c__Methanobacteria) 13.04%, o__Methanosarcinales(c__Methanomicrobia) 4.35%, o__(c__) 4.35%	order	232.0	archaea
+o__Undinarchaeales	22	3	o__(c__) 77.27%, o__Candidatus Undinarchaeales 13.64%, o__Candidatus Naiadarchaeales 9.09%	order	232.0	archaea
+o__Methanocellales	18	2	o__Methanocellales(c__Methanomicrobia) 94.44%, o__(c__) 5.56%	order	232.0	archaea
+o__JABLTI01	16	1	o__(c__) 100.0%	order	232.0	archaea
+o__Hecatellales	23	2	o__(c__) 65.22%, o__Candidatus Hecatellales 34.78%	order	232.0	archaea
+o__DTKX01	14	1	o__(c__) 100.0%	order	232.0	archaea
+o__QMSL01	13	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAADDC01	19	2	o__(c__) 68.42%, o__Candidatus Iainarchaeales 31.58%	order	232.0	archaea
+o__Tiddalikarchaeales	13	2	o__(c__) 92.31%, o__Candidatus Tiddalikarchaeales(c__Candidatus Nanoarchaeia) 7.69%	order	232.0	archaea
+o__WALL01	16	2	o__(c__) 75.0%, o__Candidatus Iainarchaeales(c__Candidatus Iainarchaeia) 25.0%	order	232.0	archaea
+o__JACQPN01	14	3	o__(c__) 85.71%, o__Halobacteriales(c__Halobacteria) 7.14%, o__Thermoplasmatales(c__Thermoplasmata) 7.14%	order	232.0	archaea
+o__SpSt-1190	11	1	o__(c__) 100.0%	order	232.0	archaea
+o__CALHIW01	10	1	o__(c__) 100.0%	order	232.0	archaea
+o__Odinarchaeales	11	2	o__(c__) 90.91%, o__Candidatus Odinarchaeales 9.09%	order	232.0	archaea
+o__CAILAH01	11	2	o__(c__) 90.91%, o__Candidatus Micrarchaeales 9.09%	order	232.0	archaea
+o__JAPDLS01	16	2	o__(c__) 56.25%, o__Candidatus Jingweiarchaeales(c__) 43.75%	order	232.0	archaea
+o__CSSed11-243R1	9	1	o__(c__) 100.0%	order	232.0	archaea
+o__EX4484-135	9	1	o__(c__) 100.0%	order	232.0	archaea
+o__Huberarchaeales	11	2	o__Candidatus Huberarchaeales 72.73%, o__(c__) 27.27%	order	232.0	archaea
+o__JACPZZ01	8	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAFGQM01	8	1	o__(c__) 100.0%	order	232.0	archaea
+o__Rhizobiales	8	1	o__(c__) 100.0%	order	232.0	archaea
+o__Jingweiarchaeales	14	2	o__Candidatus Jingweiarchaeales(c__) 50.0%, o__(c__) 50.0%	order	232.0	archaea
+o__Baldrarchaeales	10	2	o__(c__) 70.0%, o__Candidatus Baldrarchaeales 30.0%	order	232.0	archaea
+o__B47-G6	7	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAOZGF01	7	1	o__(c__) 100.0%	order	232.0	archaea
+o__EX4484-217-1	10	2	o__Desulfurococcales(c__Thermoprotei) 70.0%, o__(c__) 30.0%	order	232.0	archaea
+o__Helarchaeales	7	1	o__(c__) 100.0%	order	232.0	archaea
+o__WALJ01	7	1	o__(c__) 100.0%	order	232.0	archaea
+o__Enterobacterales	10	3	o__(c__) 70.0%, o__Methanobacteriales(c__Methanobacteria) 20.0%, o__Methanomassiliicoccales(c__Thermoplasmata) 10.0%	order	232.0	archaea
+o__Mycobacteriales	7	1	o__(c__) 100.0%	order	232.0	archaea
+o__DSM-18856	9	3	o__Methanosarcinales(c__Methanomicrobia) 66.67%, o__(c__) 22.22%, o__Methanotrichales(c__Methanomicrobia) 11.11%	order	232.0	archaea
+o__Methanopyrales	10	2	o__(c__) 60.0%, o__Methanopyrales 40.0%	order	232.0	archaea
+o__Oscillospirales	13	3	o__Methanomassiliicoccales(c__Thermoplasmata) 46.15%, o__Methanobacteriales(c__Methanobacteria) 46.15%, o__(c__) 7.69%	order	232.0	archaea
+o__Erysipelotrichales	9	3	o__(c__) 66.67%, o__Methanomassiliicoccales(c__Thermoplasmata) 22.22%, o__Methanobacteriales(c__Methanobacteria) 11.11%	order	232.0	archaea
+o__Actinomycetales	6	1	o__(c__) 100.0%	order	232.0	archaea
+o__VGTL01	5	1	o__(c__) 100.0%	order	232.0	archaea
+o__JACQPP01	5	1	o__(c__) 100.0%	order	232.0	archaea
+o__Syntropharchaeales	5	1	o__Methanosarcinales(c__Methanomicrobia) 100.0%	order	232.0	archaea
+o__Methanoliparales	7	2	o__Candidatus Methanoliparales 71.43%, o__(c__) 28.57%	order	232.0	archaea
+o__DYHY01	6	2	o__(c__) 83.33%, o__Candidatus Micrarchaeales(c__Candidatus Micrarchaeia) 16.67%	order	232.0	archaea
+o__JAFCGN01	5	1	o__(c__) 100.0%	order	232.0	archaea
+o__B33-G15	5	1	o__(c__) 100.0%	order	232.0	archaea
+o__JASLWR01	5	1	o__(c__) 100.0%	order	232.0	archaea
+o__SW-10-69-26	6	2	o__Thermoplasmatales(c__Thermoplasmata) 83.33%, o__(c__) 16.67%	order	232.0	archaea
+o__GCA-020350865	6	2	o__(c__) 83.33%, o__Methanomassiliicoccales 16.67%	order	232.0	archaea
+o__Acidimicrobiales	8	3	o__Nitrosopumilales(c__Nitrososphaeria) 62.5%, o__(c__) 25.0%, o__Candidatus Poseidoniales(c__Candidatus Poseidoniia) 12.5%	order	232.0	archaea
+o__Wukongarchaeales	5	2	o__(c__) 80.0%, o__Candidatus Wukongarchaeales 20.0%	order	232.0	archaea
+o__Methanonatronarchaeales	8	2	o__Methanonatronarchaeales 50.0%, o__(c__) 50.0%	order	232.0	archaea
+o__JASEFT01	5	2	o__(c__) 80.0%, o__Thermoplasmatales(c__Thermoplasmata) 20.0%	order	232.0	archaea
+o__Atabeyarchaeales	4	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAWCLZ01	4	1	o__Methanocellales(c__Methanomicrobia) 100.0%	order	232.0	archaea
+o__JAEHCK01	4	1	o__(c__) 100.0%	order	232.0	archaea
+o__DAOWMC01	4	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAYVLA01	4	1	o__(c__) 100.0%	order	232.0	archaea
+o__WJKC01	4	1	o__(c__) 100.0%	order	232.0	archaea
+o__Bacillales	4	1	o__(c__) 100.0%	order	232.0	archaea
+o__Pseudomonadales	9	3	o__(c__) 44.44%, o__Nitrosopumilales(c__Nitrososphaeria) 44.44%, o__Candidatus Poseidoniales(c__Candidatus Poseidoniia) 11.11%	order	232.0	archaea
+o__Rhodobacterales	7	2	o__(c__) 57.14%, o__Nitrosopumilales(c__Nitrososphaeria) 42.86%	order	232.0	archaea
+o__Flavobacteriales	8	3	o__Nitrosopumilales(c__Nitrososphaeria) 50.0%, o__(c__) 37.5%, o__Halobacteriales(c__Halobacteria) 12.5%	order	232.0	archaea
+o__UBA1146	6	2	o__Nitrosopumilales(c__Nitrososphaeria) 66.67%, o__(c__) 33.33%	order	232.0	archaea
+o__Lachnospirales	6	3	o__Methanomassiliicoccales(c__Thermoplasmata) 66.67%, o__Methanobacteriales(c__Methanobacteria) 16.67%, o__(c__) 16.67%	order	232.0	archaea
+o__Mnemosynellales	5	2	o__Candidatus Mnemosynellales 60.0%, o__(c__) 40.0%	order	232.0	archaea
+o__B14-G2	3	1	o__(c__) 100.0%	order	232.0	archaea
+o__Borrarchaeales	7	3	o__(c__) 42.86%, o__Candidatus Borrarchaeales(c__Candidatus Borrarchaeia) 42.86%, o__Candidatus Sifarchaeales 14.29%	order	232.0	archaea
+o__JALTZZ01	3	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAGHBH01	3	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAYMVK01	3	1	o__(c__) 100.0%	order	232.0	archaea
+o__UBA287	3	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAKEGO01	3	1	o__(c__) 100.0%	order	232.0	archaea
+o__Magnimaribacterales	3	1	o__Nitrosopumilales(c__Nitrososphaeria) 100.0%	order	232.0	archaea
+o__Flavobacteriales_D	4	2	o__Nitrosopumilales(c__Nitrososphaeria) 75.0%, o__(c__) 25.0%	order	232.0	archaea
+o__UBA1565	3	1	o__(c__) 100.0%	order	232.0	archaea
+o__UBA1400	3	1	o__(c__) 100.0%	order	232.0	archaea
+o__Desulfofervidales	3	1	o__Methanosarcinales(c__Methanomicrobia) 100.0%	order	232.0	archaea
+o__UBA9214	3	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAPDIZ01	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__UBA9212	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__JASMDC01	3	2	o__Candidatus Undinarchaeales(c__Candidatus Undinarchaeia) 66.67%, o__(c__) 33.33%	order	232.0	archaea
+o__CAZCWL01	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__DAOVMN01	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__PEZQ01	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAZHTU01	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAAOXT01	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAYFZR01	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAZTBM01	2	1	o__Desulfurococcales(c__Thermoprotei) 100.0%	order	232.0	archaea
+o__JAJSAE01	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__Cyanobacteriales	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__Christensenellales	3	2	o__Methanomassiliicoccales(c__Thermoplasmata) 66.67%, o__Methanobacteriales(c__Methanobacteria) 33.33%	order	232.0	archaea
+o__Thermoactinomycetales	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__Diplorickettsiales	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__Fibrobacterales	2	1	o__Methanomassiliicoccales(c__Thermoplasmata) 100.0%	order	232.0	archaea
+o__Streptosporangiales	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__Burkholderiales	4	3	o__Nitrosopumilales(c__Nitrososphaeria) 50.0%, o__Methanomassiliicoccales(c__Thermoplasmata) 25.0%, o__(c__) 25.0%	order	232.0	archaea
+o__Pirellulales	2	1	o__Nitrosopumilales(c__Nitrososphaeria) 100.0%	order	232.0	archaea
+o__Coriobacteriales	4	2	o__Methanobacteriales(c__Methanobacteria) 50.0%, o__Methanomassiliicoccales(c__Thermoplasmata) 50.0%	order	232.0	archaea
+o__Anaerolineales	4	3	o__(c__) 50.0%, o__Methanobacteriales(c__Methanobacteria) 25.0%, o__Methanosarcinales(c__Methanomicrobia) 25.0%	order	232.0	archaea
+o__Dissulfuribacterales	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__Terriglobales	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__Dormibacterales	4	3	o__Nitrosotaleales(c__Nitrososphaeria) 50.0%, o__Candidatus Micrarchaeales(c__Candidatus Micrarchaeia) 25.0%, o__Nitrososphaerales(c__Nitrososphaeria) 25.0%	order	232.0	archaea
+o__Woykebacterales	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__PFEM01	2	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAUWGG01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__JBHIEI01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAQUSD01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAFGOX01	2	2	o__Candidatus Iainarchaeales 50.0%, o__(c__) 50.0%	order	232.0	archaea
+o__JAQUQK01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAZSUE01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAYQNF01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAZUZU01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__JBBABA01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__JACRDV01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Asgardarchaeales	1	1	o__Candidatus Asgardarchaeales (ex Tamarit et al. 2024)(c__Candidatus Asgardarchaeia (ex Tamarit et al. 2024)) 100.0%	order	232.0	archaea
+o__JANQNL01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__PSMU01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAYNNH01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__DRAE01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAHFTX01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__QMWL01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAYZOK01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__DAOWOJ01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__GCA-002838935	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAZPOY01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAUWIL01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAZGMV01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__JAANXF01	1	1	o__Methanonatronarchaeales 100.0%	order	232.0	archaea
+o__Sifarchaeales	1	1	o__Candidatus Sifarchaeales 100.0%	order	232.0	archaea
+o__JAGGVJ01	1	1	o__Candidatus Iainarchaeales 100.0%	order	232.0	archaea
+o__B31-G17	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__DSM-2088	1	1	o__Methanobacteriales 100.0%	order	232.0	archaea
+o__CAZWFW01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAZXUR01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__B88-G9	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAYQAE01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__UBA186	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__CAZVOT01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__UBA1381	1	1	o__Methanomassiliicoccales(c__Thermoplasmata) 100.0%	order	232.0	archaea
+o__Limisphaerales	2	2	o__(c__) 50.0%, o__Nitrosopumilales(c__Nitrososphaeria) 50.0%	order	232.0	archaea
+o__Lactobacillales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Caulobacterales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Veillonellales	1	1	o__Methanomassiliicoccales(c__Thermoplasmata) 100.0%	order	232.0	archaea
+o__TANB77	2	2	o__Methanobacteriales(c__Methanobacteria) 50.0%, o__Methanomassiliicoccales(c__Thermoplasmata) 50.0%	order	232.0	archaea
+o__Exiguobacteriales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Selenomonadales	1	1	o__Methanomassiliicoccales(c__Thermoplasmata) 100.0%	order	232.0	archaea
+o__Deferrimicrobiales	1	1	o__Nitrosopumilales(c__Nitrososphaeria) 100.0%	order	232.0	archaea
+o__Xanthomonadales	2	2	o__Nitrosopumilales(c__Nitrososphaeria) 50.0%, o__(c__) 50.0%	order	232.0	archaea
+o__Desulfovibrionales	1	1	o__Methanomassiliicoccales(c__Thermoplasmata) 100.0%	order	232.0	archaea
+o__Sphingomonadales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__UBA1149	1	1	o__Nitrosopumilales(c__Nitrososphaeria) 100.0%	order	232.0	archaea
+o__SM23-42	1	1	o__Methanosarcinales(c__Methanomicrobia) 100.0%	order	232.0	archaea
+o__UBA1135	2	2	o__Nitrosopumilales(c__Nitrososphaeria) 50.0%, o__(c__) 50.0%	order	232.0	archaea
+o__Joyebacterales	1	1	o__Methanosarcinales(c__Methanomicrobia) 100.0%	order	232.0	archaea
+o__Aminicenantales	1	1	o__Candidatus Altarchaeales(c__Candidatus Altiarchaeia) 100.0%	order	232.0	archaea
+o__Methylococcales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Jiangellales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Parvibaculales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__SLGR01	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__GIF9	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__UBA6429	1	1	o__Methanosarcinales(c__Methanomicrobia) 100.0%	order	232.0	archaea
+o__Alicyclobacillales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Propionibacteriales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Thermoanaerobaculales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__RFN20	1	1	o__Methanomassiliicoccales(c__Thermoplasmata) 100.0%	order	232.0	archaea
+o__Streptomycetales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Bacillales_A	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Chitinophagales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__UBA4664	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__GRL18	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Duberdicusellales	1	1	o__Methanosarcinales(c__Methanomicrobia) 100.0%	order	232.0	archaea
+o__Chromatiales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Gastranaerophilales	2	2	o__Methanomassiliicoccales(c__Thermoplasmata) 50.0%, o__Methanobacteriales(c__Methanobacteria) 50.0%	order	232.0	archaea
+o__Moranbacterales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Aeolococcales	2	2	o__(c__) 50.0%, o__Candidatus Micrarchaeales(c__Candidatus Micrarchaeia) 50.0%	order	232.0	archaea
+o__Brevibacillales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Patescibacteriales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__GWA2-58-10	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__UBA727	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__UBA6257	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__UBA12405	1	1	o__Methanosarcinales(c__Methanomicrobia) 100.0%	order	232.0	archaea
+o__P2-11E	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Hydrogenedentales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Rokubacteriales	2	2	o__Nitrososphaerales(c__Nitrososphaeria) 50.0%, o__Nitrosotaleales(c__Nitrososphaeria) 50.0%	order	232.0	archaea
+o__Desulfobulbales	1	1	o__(c__) 100.0%	order	232.0	archaea
+o__Fimbriimonadales	2	2	o__(c__) 50.0%, o__Methanomicrobiales(c__Methanomicrobia) 50.0%	order	232.0	archaea
+o__RFP12	1	1	o__Methanomassiliicoccales(c__Thermoplasmata) 100.0%	order	232.0	archaea
+o__Phycocordibacterales	1	1	o__(c__) 100.0%	order	232.0	archaea

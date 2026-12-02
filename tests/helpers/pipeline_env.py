@@ -171,6 +171,23 @@ class PipelineEnvSpec:
     s3_client: S3Client | None = None
     s3_input_bucket: str | None = None
 
+    def _resolve_bool_option(self, pipeline_name: str, option_key: str, *, default: bool) -> bool:
+        """Resolve a boolean per-pipeline test flag with global fallback.
+
+        :param pipeline_name: Pipeline identifier.
+        :type pipeline_name: str
+        :param option_key: Override dictionary key in ``pipeline_settings_overrides``.
+        :type option_key: str
+        :param default: Fallback flag value when absent from ``pipeline_settings_overrides``.
+        :type default: bool
+        :return: Resolved boolean option value.
+        :rtype: bool
+        """
+        pipe_cfg = self.pipeline_settings_overrides.get(pipeline_name, {})
+        if option_key in pipe_cfg:
+            return bool(pipe_cfg[option_key])
+        return default
+
     def should_drop_existing_tables(self, pipeline_name: str, *, cli_flag: bool = False) -> bool:
         """Return whether existing tables for ``pipeline_name`` should be dropped before running.
 
@@ -181,10 +198,11 @@ class PipelineEnvSpec:
         :return: ``True`` when pre-run table drop is enabled.
         :rtype: bool
         """
-        pipe_cfg = self.pipeline_settings_overrides.get(pipeline_name, {})
-        if "drop_existing_tables" in pipe_cfg:
-            return bool(pipe_cfg["drop_existing_tables"])
-        return bool(cli_flag or self.drop_existing_tables)
+        return self._resolve_bool_option(
+            pipeline_name,
+            "drop_existing_tables",
+            default=bool(cli_flag or self.drop_existing_tables),
+        )
 
     def should_drop_tables_after(self, pipeline_name: str, *, cli_flag: bool = False) -> bool:
         """Return whether tables added by ``pipeline_name`` should be dropped after the test finishes.
@@ -196,10 +214,11 @@ class PipelineEnvSpec:
         :return: ``True`` when post-run table drop is enabled.
         :rtype: bool
         """
-        pipe_cfg = self.pipeline_settings_overrides.get(pipeline_name, {})
-        if "drop_tables_after" in pipe_cfg:
-            return bool(pipe_cfg["drop_tables_after"])
-        return bool(cli_flag or self.drop_tables_after)
+        return self._resolve_bool_option(
+            pipeline_name,
+            "drop_tables_after",
+            default=bool(cli_flag or self.drop_tables_after),
+        )
 
     def settings_for_pipeline(
         self,

@@ -1,0 +1,22 @@
+title: Repeated Header Lines Ingested as Data Rows When `x-has-header` Is `true` and Columns Accept Strings
+schema: schema.json
+rules:
+  - R-XSV-HEADER
+  - R-XSV-HEADER-DIVERGENCE
+  - R-XSV-FIRST-PASS
+  - R-XSV-SECOND-PASS
+  - R-XSV-DUCKDB-TYPES
+  - R-XSV-ARROW-CAST
+notes: |
+  - `x-has-header` is `true` and `x-headers` declares `["locus", "product"]`, where both columns accept unconstrained strings.
+  - `duplicate_headers.csv` contains two identical `locus,product` lines and zero other rows; line 1 passes pre-`qsv` header staging and line 2 passes both `qsv validate` passes and loads as a data record.
+runs:
+  - id: duplicate_header_line_ingested_as_row
+    data: duplicate_headers.csv
+    expected_report:
+      status: completed
+      ingested_files:
+        - duplicate_headers.csv
+      pipeline_load_info_errs: null
+    params:
+      table_name: genes

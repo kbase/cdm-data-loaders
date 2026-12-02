@@ -18,7 +18,7 @@ from frozendict import frozendict
 from lxml.etree import _Element, parse, tostring
 
 from cdm_data_loaders.cli.xsd_to_pyarrow import SchemaCodegenConfig, render_schema_module
-from cdm_data_loaders.coercion.xml import convert_xml_element, make_xml_element_converter
+from cdm_data_loaders.coercion.xml import make_xml_element_converter
 from cdm_data_loaders.converters.emitters.pyarrow_codegen.naming import to_upper_snake
 from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
     ERROR_BY_CODE,
@@ -27,12 +27,10 @@ from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
 )
 from cdm_data_loaders.converters.facades.xsd_to_pyarrow import generate_pyarrow_schema
 from cdm_data_loaders.utils.xml_utils import local_name
-from cdm_data_loaders.validation.xsd.traversal import load_schema
 from specs._loader.converter_spec import Case, ErrorCase, Run, load_cases, load_error_cases
 from tests.helpers.paths_and_constants import BASE_DIR
 from tests.helpers.pyarrow_spec import (
     assert_expected_table_valid,
-    assert_rows_and_table_match_expected,
     assert_schema_matches_expected,
     list_field,
     load_module,
@@ -97,7 +95,7 @@ def _xml_tag(run: Run) -> str:
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_fixtures_pass_xml_and_expected_table_validate(case: Case, run: Run) -> None:
     """Input XML validates against the XSD and the expected table matches the expected JSON and schema."""
-    load_schema(case.schema).validate(str(run.data))
+    xmlschema.XMLSchema(case.schema).validate(str(run.data))
     assert_expected_table_valid(
         _extract_matching_elements(run.data, _xml_tag(run)),
         run.expected_json,
@@ -130,7 +128,7 @@ def test_maximal_examples_pass_repeated_elements_have_distinct_content(xml_path:
 def test_generate_pyarrow_schema_pass_cases(case: Case, run: Run) -> None:
     """generate_pyarrow_schema produces the exact expected PyArrow schema."""
     pa_schema = generate_pyarrow_schema(
-        load_schema(case.schema), _xml_tag(run), max_recursion_depth=_max_recursion_depth(run)
+        xmlschema.XMLSchema(case.schema), _xml_tag(run), max_recursion_depth=_max_recursion_depth(run)
     )
     assert_schema_matches_expected(pa_schema, case.expected_schema, run.schema_attr)
 
@@ -171,22 +169,6 @@ def test_render_schema_module_pass_cases(case: Case, run: Run, tmp_path: Path) -
     assert all(isinstance(val, pa.StructType) for val in struct_vars)
 
 
-@pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
-def test_convert_xml_element_pass_cases(case: Case, run: Run) -> None:
-    """XML elements convert to the expected rows, build the expected table and round-trip through Parquet."""
-    schema = load_schema(case.schema)
-    depth = _max_recursion_depth(run)
-    xml_tag = _xml_tag(run)
-    pa_schema = generate_pyarrow_schema(schema, xml_tag, max_recursion_depth=depth)
-    rows = [
-        convert_xml_element(elem, schema, xml_tag, max_recursion_depth=depth)
-        for elem in _extract_matching_elements(run.data, xml_tag)
-    ]
-    assert_rows_and_table_match_expected(
-        rows, pa_schema, run.expected_json, run.expected_table, table_attr=run.table_attr
-    )
-
-
 @pytest.mark.parametrize(
     ("xsd_filename", "xml_tag", "depth", "expected"),
     [
@@ -216,7 +198,7 @@ def test_generate_pyarrow_schema_pass_mutual_and_self_referential_xsds(
 ) -> None:
     """self_referential.xsd and mutual_recursion.xsd terminate at max_recursion_depth."""
     actual = generate_pyarrow_schema(
-        load_schema(XSD_DATA_DIR / "spec" / xsd_filename), xml_tag, max_recursion_depth=depth
+        xmlschema.XMLSchema(XSD_DATA_DIR / "spec" / xsd_filename), xml_tag, max_recursion_depth=depth
     )
     assert actual.equals(expected, check_metadata=True)
 
@@ -225,7 +207,7 @@ def test_generate_pyarrow_schema_pass_mutual_and_self_referential_xsds(
 def test_generate_pyarrow_schema_fail_error_manifest(err: ErrorCase) -> None:
     """Each error fixture raises the XsdToPyArrowError subclass for its code."""
     assert err.xml_tag is not None
-    schema = load_schema(err.file)
+    schema = xmlschema.XMLSchema(err.file)
     with pytest.raises(ERRORS_BY_CODE[err.code], match=err.match):
         generate_pyarrow_schema(schema, err.xml_tag)
 
@@ -249,7 +231,7 @@ def test_render_schema_module_fail_error_manifest(err: ErrorCase) -> None:
 def test_make_xml_element_converter_fail_error_manifest(err: ErrorCase) -> None:
     """Each error fixture raises the XsdToPyArrowError subclass for its code when building an XML converter."""
     assert err.xml_tag is not None
-    schema = load_schema(err.file)
+    schema = xmlschema.XMLSchema(err.file)
     with pytest.raises(ERRORS_BY_CODE[err.code], match=err.match):
         make_xml_element_converter(schema, err.xml_tag)
 

@@ -307,7 +307,7 @@ def test_extensions_fail_nonfinite_numbers(
     [
         {"x-dlt": {"data_type": "decimal", "precision": 20, "scale": 2, "timezone": None}},
         {"x-iceberg": {"field_id": 1, "required": False, "initial_default": [None, Decimal("1.20")]}},
-        {"x-xsv-config": {"x-delimiter": "\t", "x-null-cols": ["a"]}},
+        {"x-xsv-config": {"x-headers": ["a"], "x-has-header": True, "x-delimiter": "\t", "x-null-cols": ["a"]}},
         {"x-file-glob": "*.tsv", "x-delimiter": ",", "x-dlt-prefix": "id:", "x-dlt-split": ";", "x-pii": True},
         {},
     ],

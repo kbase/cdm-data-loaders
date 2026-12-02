@@ -9,7 +9,6 @@ Usage::
         --schema-key id_mapping
 """
 
-import json
 import sys
 from collections.abc import Mapping, Sequence
 from logging import Logger, getLogger
@@ -22,20 +21,29 @@ from pydantic_settings import SettingsConfigDict
 
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
-from cdm_data_loaders.core.fields import NonEmptyStr
-from cdm_data_loaders.core.registry import ArrowSchemaRegistry, load_python_module, split_module_attr_spec
+from cdm_data_loaders.core.registry import (
+    ArrowSchemaRegistry,
+    load_module_attr,
+    load_python_module,
+    split_module_attr_spec,
+)
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
 from cdm_data_loaders.utils.iceberg.catalog import (
-    DEFAULT_CATALOG_NAME,
     PolarisCatalogConfig,
+    PolarisCatalogFieldsMixin,
     connect_polaris_catalog,
 )
 from cdm_data_loaders.utils.iceberg.schema_sync import (
+    DEFAULT_DEFINITION_METADATA_KEY_NAMES,
+    DefinitionSyncFieldsMixin,
     DefinitionSyncOptions,
     SchemaDefinitionsReport,
     apply_schema_definitions,
     extract_metadata_definition,
 )
+from cdm_data_loaders.utils.json_utils import load_json_mapping
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.validation.jsonschema.models import LocalDefsSchema
 
 logger: Logger = getLogger(__name__)
 
@@ -48,7 +56,7 @@ CLI_SHORTCUTS: Final[dict[str, str]] = {
 }
 
 
-class PolarisSchemaDefinitionsSettings(LoggerSettings):
+class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin, DefinitionSyncFieldsMixin):
     """CLI settings for applying PyArrow table and field definitions to a Polaris table."""
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(
@@ -56,13 +64,6 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings):
         cli_shortcuts=CLI_SHORTCUTS,
     )
 
-    catalog: Annotated[
-        NonEmptyStr,
-        Field(
-            default=DEFAULT_CATALOG_NAME,
-            description="Catalog name in ~/.pyiceberg.yaml or Polaris catalog identifier",
-        ),
-    ]
     table: Annotated[
         NonEmptyStr,
         Field(description="Dot-separated table identifier in Polaris (for example, 'my_namespace.my_table')"),
@@ -82,59 +83,11 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings):
             description="Key in a schema mapping or ArrowSchemaRegistry when schema_source exports multiple schemas",
         ),
     ]
-    table_description: Annotated[
-        NonEmptyStr | None,
-        Field(default=None, description="Table comment override replacing schema-level metadata"),
-    ]
-    uri: Annotated[
-        NonEmptyStr | None,
-        Field(
-            default=None,
-            description="Polaris REST catalog URI override (for example, 'http://polaris:8181/api/catalog')",
-        ),
-    ]
-    warehouse: Annotated[
-        NonEmptyStr | None,
-        Field(default=None, description="Polaris warehouse name override"),
-    ]
-    credential: Annotated[
-        NonEmptyStr | None,
-        Field(default=None, description="OAuth2 'client_id:client_secret' credential override"),
-    ]
-    token: Annotated[
-        NonEmptyStr | None,
-        Field(default=None, description="Bearer token override"),
-    ]
-    scope: Annotated[
-        NonEmptyStr | None,
-        Field(default=None, description="OAuth2 scope override (for example, 'PRINCIPAL_ROLE:ALL')"),
-    ]
     metadata_keys: Annotated[
         tuple[NonEmptyStr, ...],
         Field(
-            default=("doc", "comment", "description"),
+            default=DEFAULT_DEFINITION_METADATA_KEY_NAMES,
             description="Ordered Arrow metadata keys inspected for table and field definitions",
-        ),
-    ]
-    normalize_root_names: Annotated[
-        bool,
-        Field(
-            default=True,
-            description="Fall back to dlt snake_case root column names when exact Arrow names are absent",
-        ),
-    ]
-    strict: Annotated[
-        bool,
-        Field(
-            default=False,
-            description="Raise an error if any PyArrow field has no match in the target Polaris table",
-        ),
-    ]
-    dry_run: Annotated[
-        bool,
-        Field(
-            default=False,
-            description="Compute table and field definition updates without committing to Polaris",
         ),
     ]
 
@@ -209,12 +162,10 @@ def _load_json_schema_as_pyarrow(json_path: Path, *, schema_key: str | None = No
     if schema_key is not None:
         msg = f"schema_key={schema_key!r} is not supported when loading JSON Schema file {json_path}"
         raise ValueError(msg)
-    raw = json.loads(json_path.read_text(encoding="utf-8"))
-    if not isinstance(raw, dict):
-        msg = f"JSON Schema file {json_path} must contain a JSON object at root"
-        raise TypeError(msg)
-    converted = JSONSchemaToPyArrow().convert(raw)
-    root_desc = raw.get("description")
+    raw = load_json_mapping(json_path)
+    validated = LocalDefsSchema(jsonschema=raw)
+    converted = JSONSchemaToPyArrow().convert(validated)
+    root_desc = validated.jsonschema.get("description")
     if isinstance(root_desc, str) and root_desc.strip() and extract_metadata_definition(converted.metadata) is None:
         merged_meta: dict[bytes | str, bytes | str] = dict(converted.metadata or {})
         merged_meta[b"comment"] = root_desc
@@ -238,12 +189,11 @@ def load_pyarrow_schema(schema_source: str, *, schema_key: str | None = None) ->
     if attr_name is None and target_path.suffix.lower() == ".json":
         return _load_json_schema_as_pyarrow(target_path, schema_key=schema_key)
 
-    module = load_python_module(target)
     if attr_name is not None:
-        if not hasattr(module, attr_name):
-            msg = f"Module {target!r} has no attribute {attr_name!r}"
-            raise ValueError(msg)
-        return _select_schema_from_object(getattr(module, attr_name), f"{target}:{attr_name}", schema_key=schema_key)
+        resolved_target, resolved_attr, attr_val = load_module_attr(schema_source, attr_name, require_present=True)
+        return _select_schema_from_object(attr_val, f"{resolved_target}:{resolved_attr}", schema_key=schema_key)
+
+    module = load_python_module(target)
 
     if schema_key is not None:
         for candidate in ("OUTPUT_SCHEMAS", "SCHEMAS"):
@@ -272,21 +222,8 @@ def run_from_settings(settings: PolarisSchemaDefinitionsSettings) -> SchemaDefin
     :rtype: SchemaDefinitionsReport
     """
     schema = load_pyarrow_schema(settings.schema_source, schema_key=settings.schema_key)
-    catalog_cfg = PolarisCatalogConfig(
-        catalog=settings.catalog,
-        uri=settings.uri,
-        warehouse=settings.warehouse,
-        credential=settings.credential,
-        token=settings.token,
-        scope=settings.scope,
-    )
-    options = DefinitionSyncOptions(
-        table_description=settings.table_description,
-        metadata_keys=settings.metadata_keys,
-        normalize_root_names=settings.normalize_root_names,
-        strict=settings.strict,
-        dry_run=settings.dry_run,
-    )
+    catalog_cfg = PolarisCatalogConfig.model_validate(settings, from_attributes=True)
+    options = DefinitionSyncOptions.model_validate(settings, from_attributes=True)
     with connect_polaris_catalog(catalog_cfg) as catalog:
         report = apply_schema_definitions(catalog, settings.table, schema, options=options)
 

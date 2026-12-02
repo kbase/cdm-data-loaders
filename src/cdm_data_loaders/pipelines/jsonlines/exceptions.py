@@ -2,7 +2,7 @@
 
 from typing import ClassVar, Final
 
-from cdm_data_loaders.core.cli import SpecError
+from cdm_data_loaders.utils.spec_errors import SpecError
 
 
 class JsonlJsonschemaError(SpecError, RuntimeError):
@@ -17,7 +17,7 @@ class InvalidEntitySchemasRegistryError(JsonlJsonschemaError):
 
 
 class UnsupportedJsonlSchemaDialectError(JsonlJsonschemaError):
-    """Every entity JSON Schema must declare a supported `$schema` draft URI (Draft 4, 6, 7, 2019-09, 2020-12, or KBase xsv_config)."""
+    """Every entity JSON Schema must declare Draft 2020-12 or the KBase xsv_config `$schema` URI."""
 
     code: ClassVar[str] = "E2"
     title: ClassVar[str] = "Missing or unsupported JSON Schema $schema dialect"

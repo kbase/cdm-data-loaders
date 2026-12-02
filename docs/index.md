@@ -4,7 +4,7 @@ Data loaders, schema converters, and ingestion wranglers for the KBase Common Da
 
 `cdm-data-loaders` provides CLI entry points (registered under `[project.scripts]` in [`pyproject.toml`](https://github.com/kbase/cdm-data-loaders/blob/develop/pyproject.toml)) and Python APIs for:
 
-- **Ingestion pipelines** ([`src/cdm_data_loaders/pipelines`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines)): `dlt`-backed data loaders for JSONLines, XSV (CSV/TSV), XML, UniProt/UniRef, All The Bacteria, and NCBI FTP assemblies, designed to run locally via `uv run` or in containers on the KBase CDM Task Service (CTS).
+- **Ingestion pipelines** ([`src/cdm_data_loaders/pipelines`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines)): `dlt`-backed data loaders for JSONLines, XSV (CSV/TSV), XML, UniProt/UniRef, GTDB, All The Bacteria, and NCBI FTP assemblies, designed to run locally via `uv run` or in containers on the KBase CDM Task Service (CTS).
 - **Schema converters** ([`src/cdm_data_loaders/converters`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/converters)): translation CLIs and Python facades across JSON Schema, Pydantic, XSD, PyArrow, PyIceberg, LinkML, `dlt`, and PySpark.
 - **Streaming readers, parsers, and bundled schemas** ([`src/cdm_data_loaders/readers`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/readers), [`src/cdm_data_loaders/parsers`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/parsers), [`src/cdm_data_loaders/schemas`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/schemas)): streaming file readers, domain parsers, and bundled XSD and JSON Schema assets.
 
@@ -33,7 +33,7 @@ Data loaders, schema converters, and ingestion wranglers for the KBase Common Da
 
 ### Pipeline Specifications
 
-- **[XSV (CSV/TSV) Schema and Pipeline Specification](xsv_specification.md)**: Auto-generated XSV schema validation, `x-xsv-config` parsing, PyArrow conversion, two-pass `qsv` cleaning/validation, DuckDB coercion, `uniprot_idmapping` preset, and pipeline execution specification.
+- **[XSV (CSV/TSV) Schema and Pipeline Specification](xsv_specification.md)**: Auto-generated XSV schema validation, `x-xsv-config` parsing, PyArrow conversion, two-pass `qsv` cleaning/validation, DuckDB coercion, `uniprot_idmapping` and `gtdb` presets, and pipeline execution specification.
 - **[XML to PyArrow Pipeline Specification](xmltopyarrow_specification.md)**: Auto-generated target selection, preset pipelines, streaming XML-to-PyArrow coercion, MD5 pre-processing, dead-letter routing, and table transform specification.
 - **[XML to Dict Pipeline Specification](xmltodict_specification.md)**: Auto-generated outermost `<xml_tag>` streaming, `xmltodict` parsing (`_` attribute prefix and `_xmlns` stripping), MD5 pre-processing, dead-letter routing, and table transform specification.
 - **[JSONLines Extract Pipeline Specification](jsonlines_extract_specification.md)**: Auto-generated plain JSONL file discovery, `.gz` decompression, MD5 pre-processing, dead-letter routing, and table transform specification.

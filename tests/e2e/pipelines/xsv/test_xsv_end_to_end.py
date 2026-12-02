@@ -17,7 +17,7 @@ from tests.helpers.fixtures_xsv import (
     DEFAULT_XSV_SCHEMA,
     PARTIAL_RAGGED_ROWS,
     VALID_ROWS,
-    rows_to_csv,
+    build_xsv_content,
 )
 from tests.helpers.paths_and_constants import DEFAULT_DLT_TABLES
 from tests.helpers.table_readers import (
@@ -38,8 +38,8 @@ def test_run_xsv_pipeline_pass_writes_expected_output(
     pipeline_runner: PipelineTestRunner,
 ) -> None:
     """A clean, valid file is loaded, with every row cast to its declared schema types."""
-    settings = settings_factory()
-    write_xsv_file(settings, "data.csv", rows_to_csv(VALID_ROWS))
+    settings = settings_factory(file_glob="*.csv")
+    write_xsv_file(settings, "data.csv", build_xsv_content(VALID_ROWS, delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, settings=settings))
 
@@ -51,7 +51,7 @@ def test_run_xsv_pipeline_pass_writes_expected_output(
         {"number": 2, "date": "2023-01-15", "float": "3.14", "boolean": True, "string": "key:value1"},
         {"number": 3, "date": "2023-02-20", "float": "1.11", "boolean": False, "string": "key:value2"},
     ]
-    assert_pipeline_report_written(Path(settings.output_dir), load_info, ingested_files={"data.csv", "schema.json"})
+    assert_pipeline_report_written(Path(settings.output_dir), load_info, ingested_files={"data.csv"})
 
 
 def test_run_xsv_pipeline_pass_multiple_files_loaded_together(
@@ -60,9 +60,9 @@ def test_run_xsv_pipeline_pass_multiple_files_loaded_together(
     pipeline_runner: PipelineTestRunner,
 ) -> None:
     """Every file matching file_glob is cleaned, validated, and loaded into the same table."""
-    settings = settings_factory()
-    write_xsv_file(settings, "part_1.csv", rows_to_csv([VALID_ROWS[0]]))
-    write_xsv_file(settings, "part_2.csv", rows_to_csv([VALID_ROWS[1]]))
+    settings = settings_factory(file_glob="*.csv")
+    write_xsv_file(settings, "part_1.csv", build_xsv_content([VALID_ROWS[0]], delimiter=",", header=COLUMNS))
+    write_xsv_file(settings, "part_2.csv", build_xsv_content([VALID_ROWS[1]], delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, settings=settings))
 
@@ -81,8 +81,8 @@ def test_run_xsv_pipeline_pass_partial_ragged_file_recovers_valid_rows(
     subset is promoted through cleaning/validation and loaded, while the ragged-row count is also
     recorded as a rejected-table row for the file.
     """
-    settings = settings_factory()
-    write_xsv_file(settings, "data.csv", rows_to_csv(PARTIAL_RAGGED_ROWS))
+    settings = settings_factory(file_glob="*.csv")
+    write_xsv_file(settings, "data.csv", build_xsv_content(PARTIAL_RAGGED_ROWS, delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, settings=settings))
 
@@ -105,8 +105,8 @@ def test_run_xsv_pipeline_pass_fully_ragged_file_is_entirely_rejected(
     pipeline_runner: PipelineTestRunner,
 ) -> None:
     """A file where every row is ragged yields no valid rows; the failure is recorded as rejected."""
-    settings = settings_factory()
-    write_xsv_file(settings, "bad.csv", rows_to_csv(ALL_RAGGED_ROWS))
+    settings = settings_factory(file_glob="*.csv")
+    write_xsv_file(settings, "bad.csv", build_xsv_content(ALL_RAGGED_ROWS, delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, settings=settings))
 
@@ -125,7 +125,7 @@ def test_run_xsv_pipeline_pass_no_matching_files_yields_no_data_table(
     pipeline_runner: PipelineTestRunner,
 ) -> None:
     """An input dir with no matching data files does not fail the run and creates no data table."""
-    settings = settings_factory()
+    settings = settings_factory(file_glob="*.csv")
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, settings=settings))
 
@@ -143,12 +143,14 @@ def test_run_xsv_pipeline_pass_configured_null_regex_replaces_placeholder(
         **DEFAULT_XSV_SCHEMA,
         "x-xsv-config": {**DEFAULT_XSV_SCHEMA["x-xsv-config"], "x-null-regex": "^NA$"},
     }
-    settings = settings_factory(schema=schema)
+    settings = settings_factory(schema=schema, file_glob="*.csv")
     write_xsv_file(
         settings,
         "data.csv",
-        rows_to_csv(
-            [["2", "2023-01-15", "NA", "true", "key:value1"], ["3", "2023-02-20", "1.11", "false", "key:value2"]]
+        build_xsv_content(
+            [["2", "2023-01-15", "NA", "true", "key:value1"], ["3", "2023-02-20", "1.11", "false", "key:value2"]],
+            delimiter=",",
+            header=COLUMNS,
         ),
     )
 
@@ -173,8 +175,8 @@ def test_run_xsv_pipeline_pass_parquet_format_loads_expected_row_count(
     during parquet normalization (e.g. ISO-looking date strings may become typed date columns),
     which can differ from the jsonl path used by the other tests in this module.
     """
-    settings = settings_factory(loader_file_format=loader_file_format)
-    write_xsv_file(settings, "data.csv", rows_to_csv(VALID_ROWS))
+    settings = settings_factory(loader_file_format=loader_file_format, file_glob="*.csv")
+    write_xsv_file(settings, "data.csv", build_xsv_content(VALID_ROWS, delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, settings=settings))
 
@@ -192,11 +194,11 @@ def test_cli_pass_runs_end_to_end_from_command_line_arguments(
     pipeline_runner: PipelineTestRunner,
 ) -> None:
     """cli() reads command-line arguments and runs the pipeline, producing the expected output."""
-    settings = settings_factory(dataset_name=f"cli_dataset_{uuid4().hex}", dlt_dev_mode=False)
-    write_xsv_file(settings, "data.csv", rows_to_csv(VALID_ROWS))
+    settings = settings_factory(dataset_name=f"cli_dataset_{uuid4().hex}", dlt_dev_mode=False, file_glob="*.csv")
+    write_xsv_file(settings, "data.csv", build_xsv_content(VALID_ROWS, delimiter=",", header=COLUMNS))
 
     load_info = assert_run_ok(pipeline_runner.run(PIPELINE_NAME, cli_args=settings_to_argv(settings)))
 
     df = load_info.pipeline.dataset().table("my_table").df()
     assert sorted(df["number"].tolist()) == [2, 3]
-    assert_pipeline_report_written(Path(settings.output_dir), load_info, ingested_files={"data.csv", "schema.json"})
+    assert_pipeline_report_written(Path(settings.output_dir), load_info, ingested_files={"data.csv"})

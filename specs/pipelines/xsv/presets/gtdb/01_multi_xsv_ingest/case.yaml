@@ -1,0 +1,34 @@
+title: Multi-Table GTDB XSV Ingest (`gtdb_metadata`, `gtdb_taxonomy`, `gtdb_vs_ncbi`, and `ncbi_vs_gtdb`)
+pipeline: gtdb
+settings_file: settings.toml
+rules:
+  - R-XSV-ENTITY-REGISTRY
+  - R-XSV-MULTI-ENTITY-GLOB
+  - R-XSV-HEADER
+  - R-XSV-GZIP
+  - R-GTDB-PRESET
+  - R-GTDB-TABLES
+notes: |
+  Multi-schema GTDB ingest across all four bundled XSV schemas under `schemas/gtdb/`: headerless
+  files `gtdb_metadata/ar53_metadata.tsv` and  `gtdb_taxonomy/ar53_taxonomy.tsv.gz`, and nested
+  headered comparison TSVs under `gtdb_vs_ncbi/` and `ncbi_vs_gtdb/`. Validates each table with
+  `qsv`, runs the per-table PyArrow table transforms in `cdm_data_loaders.datasets.gtdb.hooks`,
+  and coerces against `OUTPUT_SCHEMAS`.
+runs:
+  - id: default
+    input_dir: input
+    expected_report:
+      status: completed
+      ingested_files:
+        - gtdb_metadata/ar53_metadata.tsv
+        - gtdb_taxonomy/ar53_taxonomy.tsv.gz
+        - gtdb_vs_ncbi/gtdb_vs_ncbi_r232_archaea.xlsx/order.tsv
+        - ncbi_vs_gtdb/ncbi_vs_gtdb_r232_archaea.xlsx/order.tsv
+      pipeline_load_info_errs: null
+    expected_counts:
+      gtdb_metadata: 1
+      gtdb_taxonomy: 1
+      gtdb_vs_ncbi: 1
+      ncbi_vs_gtdb: 1
+    expected_tables: expected_tables.py
+    expected_json: expected.json

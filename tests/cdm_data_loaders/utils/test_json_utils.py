@@ -2,12 +2,12 @@
 
 from datetime import UTC, date, datetime, time
 from decimal import Decimal
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from uuid import UUID
 
 import pytest
 
-from cdm_data_loaders.utils.json_utils import BytesJsonEncoding, json_default_scalar
+from cdm_data_loaders.utils.json_utils import BytesJsonEncoding, json_default_scalar, load_json_mapping
 
 
 @pytest.mark.parametrize(
@@ -60,3 +60,15 @@ def test_json_default_scalar_raises_type_error_for_unsupported_values(
     """Raise TypeError for unsupported objects or bytes when bytes_encoding is 'disallow'."""
     with pytest.raises(TypeError, match="is not JSON serializable"):
         json_default_scalar(value, bytes_encoding=bytes_encoding)
+
+
+def test_load_json_mapping_reads_object_or_rejects_non_object(tmp_path: Path) -> None:
+    """load_json_mapping returns parsed dicts and raises TypeError for non-object JSON roots."""
+    obj_path = tmp_path / "obj.json"
+    obj_path.write_text('{"a": 1}', encoding="utf-8")
+    assert load_json_mapping(obj_path) == {"a": 1}
+
+    list_path = tmp_path / "list.json"
+    list_path.write_text("[1, 2]", encoding="utf-8")
+    with pytest.raises(TypeError, match="must contain a JSON object at root"):
+        load_json_mapping(list_path)

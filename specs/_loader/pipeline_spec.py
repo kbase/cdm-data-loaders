@@ -1,7 +1,6 @@
 """Load pipeline specification manifests, per-case runs, and expected output tables."""
 
 import json
-import sys
 from pathlib import Path
 from typing import Any, Final
 
@@ -9,7 +8,13 @@ import pyarrow as pa
 from pydantic import BaseModel, ConfigDict, Field
 
 from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
-from specs._loader.yaml_io import CASE_MANIFEST, load_settings_file, load_spec_module, load_yaml_dict
+from specs._loader.yaml_io import (
+    CASE_MANIFEST,
+    format_case_anchor,
+    load_settings_file,
+    load_spec_module,
+    load_yaml_dict,
+)
 
 RELATIVE_PATH_SETTINGS_KEYS: Final[frozenset[str]] = frozenset({"xsd_file", "schema_file", "log_config_file"})
 
@@ -77,7 +82,7 @@ class PipelineCase(BaseModel):
         :return: Lowercase kebab-case HTML anchor string.
         :rtype: str
         """
-        return f"case-{self.suite}-{self.name}".replace("/", "-").replace("_", "-").lower()
+        return format_case_anchor(self.suite, self.name)
 
 
 def _load_expected_report(raw: dict[str, Any] | None) -> ExpectedReport:
@@ -116,6 +121,43 @@ def _resolve_relative_path_settings(directory: Path, settings_dict: dict[str, An
             if candidate.exists():
                 resolved[key] = str(candidate)
     return resolved
+
+
+def _resolve_entity_schema_routing(
+    dataset_name: str,
+    case_raw: dict[str, Any],
+    params: dict[str, Any],
+    data_path: Path,
+    *,
+    default_entity_schemas: str | None = None,
+) -> tuple[dict[str, Any], str | None, str | None]:
+    """Build settings and table routing metadata for multi-entity ``entity_schemas`` runs.
+
+    :param dataset_name: Default destination dataset name.
+    :type dataset_name: str
+    :param case_raw: Raw case-level YAML mapping.
+    :type case_raw: dict[str, Any]
+    :param params: Mutable run parameter dictionary.
+    :type params: dict[str, Any]
+    :param data_path: Resolved input data file or directory path.
+    :type data_path: Path
+    :param default_entity_schemas: Fallback ``entity_schemas`` module path when omitted.
+    :type default_entity_schemas: str | None
+    :return: Tuple of ``(settings_dict, primary_table, input_subdir)``.
+    :rtype: tuple[dict[str, Any], str | None, str | None]
+    """
+    entity_type = params.pop("entity_type", case_raw.get("xml_tag"))
+    params.pop("extra_entities", None)
+    primary_table = str(entity_type) if entity_type else None
+    input_subdir = primary_table if data_path.is_file() else None
+    if default_entity_schemas is not None and "entity_schemas" not in params:
+        params["entity_schemas"] = default_entity_schemas
+    settings: dict[str, Any] = {
+        "dataset_name": dataset_name,
+        "loader_file_format": "parquet",
+        **params,
+    }
+    return settings, primary_table, input_subdir
 
 
 def _derive_spec_run_settings(
@@ -161,20 +203,17 @@ def _derive_spec_run_settings(
         return settings, (str(primary_table) if primary_table else None), None
 
     if pipeline == "jsonlines_jsonschema":
-        entity_type = params.pop("entity_type", case_raw.get("xml_tag"))
-        params.pop("extra_entities", None)
-        primary_table = str(entity_type) if entity_type else None
-        input_subdir = primary_table if data_path.is_file() else None
-        if "entity_schemas" not in params:
-            params["entity_schemas"] = "specs.pipelines.jsonlines_jsonschema.sample_registry"
-        settings = {
-            "dataset_name": "jsonl_spec_dataset",
-            "loader_file_format": "parquet",
-            **params,
-        }
-        return settings, primary_table, input_subdir
+        return _resolve_entity_schema_routing(
+            "jsonl_spec_dataset",
+            case_raw,
+            params,
+            data_path,
+            default_entity_schemas="specs.pipelines.jsonlines_jsonschema.sample_registry",
+        )
 
     if pipeline == "xsv":
+        if "entity_schemas" in params:
+            return _resolve_entity_schema_routing("xsv_spec_dataset", case_raw, params, data_path)
         table_name = str(params.get("table_name", "spec_table"))
         if data_path.is_file() and "file_glob" not in params:
             params["file_glob"] = data_path.name
@@ -340,22 +379,7 @@ def _load_pipeline_run(ctx: _CaseRunContext, raw: dict[str, Any]) -> PipelineRun
     else:
         expected_counts = {name: len(rows) for name, rows in load_expected_json_tables(provisional_run).items()}
 
-    return PipelineRun(
-        id=provisional_run.id,
-        input_dir=provisional_run.input_dir,
-        input_subdir=provisional_run.input_subdir,
-        settings_file=provisional_run.settings_file,
-        settings=provisional_run.settings,
-        expected_report=provisional_run.expected_report,
-        expected_counts=expected_counts,
-        expected_tables=provisional_run.expected_tables,
-        expected_json=provisional_run.expected_json,
-        tables_attr=provisional_run.tables_attr,
-        primary_table=provisional_run.primary_table,
-        expected_rejected=provisional_run.expected_rejected,
-        extra_expected_json=provisional_run.extra_expected_json,
-        smoke=provisional_run.smoke,
-    )
+    return provisional_run.model_copy(update={"expected_counts": expected_counts})
 
 
 def load_pipeline_case(
@@ -484,18 +508,7 @@ def load_expected_tables(run: PipelineRun) -> dict[str, pa.Table]:
     if run.expected_tables is None:
         return {}
 
-    previous_schema_mod = sys.modules.get("expected_schema")
-    schema_sibling = run.expected_tables.parent / "expected_schema.py"
-    if run.expected_tables.stem != "expected_schema" and schema_sibling.is_file():
-        sys.modules["expected_schema"] = load_spec_module(schema_sibling)
-    try:
-        mod = load_spec_module(run.expected_tables)
-    finally:
-        if previous_schema_mod is None:
-            sys.modules.pop("expected_schema", None)
-        else:
-            sys.modules["expected_schema"] = previous_schema_mod
-
+    mod = load_spec_module(run.expected_tables, sibling_binding=("expected_schema", "expected_schema.py"))
     raw_tables = _extract_raw_tables(mod, run)
 
     result: dict[str, pa.Table] = {}

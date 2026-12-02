@@ -2,10 +2,13 @@
 
 import re
 from enum import StrEnum
+from functools import partial
 from typing import Annotated, Final
 
 from frozendict import frozendict
-from pydantic import AfterValidator, Field, PositiveInt, StringConstraints
+from pydantic import AfterValidator, Field, PositiveInt
+
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 
 INPUT_MOUNT: Final[str] = "/input_dir"
 OUTPUT_MOUNT: Final[str] = "/output_dir"
@@ -75,7 +78,6 @@ CTS: Final[str] = "cts"
 
 # field names
 BUFFER_SIZE: Final[str] = "buffer_size"
-DATASET_NAME: Final[str] = "dataset_name"
 DLT_DEV_MODE: Final[str] = "dlt_dev_mode"
 FILE_GLOB: Final[str] = "file_glob"
 INPUT_DIR: Final[str] = "input_dir"
@@ -116,10 +118,6 @@ DEFAULTS = frozendict(
 )
 
 
-NonEmptyStr = Annotated[str, StringConstraints(min_length=1)]
-CharStr = Annotated[str, StringConstraints(min_length=1, max_length=1)]
-
-
 BufferSize = Annotated[
     PositiveInt,
     Field(
@@ -148,17 +146,6 @@ def _replace_cts_glob_wildcard(match: re.Match[str]) -> str:
     return CTS_GLOB_WILDCARDS[match.group(0)]
 
 
-def expand_cts_glob_wildcards(value: str) -> str:
-    """Replace CTS wildcard tokens in ``value`` with glob metacharacters.
-
-    :param value: raw or CTS-tokenized glob pattern
-    :type value: str
-    :return: glob pattern with CTS wildcard tokens expanded
-    :rtype: str
-    """
-    return CTS_GLOB_WILDCARD_PATTERN.sub(_replace_cts_glob_wildcard, value)
-
-
 def file_glob_description(summary: str) -> str:
     """Build a CLI field description for ``file_glob`` including CTS wildcard tokens.
 
@@ -173,7 +160,7 @@ def file_glob_description(summary: str) -> str:
 
 FileGlob = Annotated[
     NonEmptyStr,
-    AfterValidator(expand_cts_glob_wildcards),
+    AfterValidator(partial(CTS_GLOB_WILDCARD_PATTERN.sub, _replace_cts_glob_wildcard)),
     Field(
         default=DEFAULTS[FILE_GLOB],
         description=file_glob_description("File glob for input files"),

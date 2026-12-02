@@ -6,6 +6,7 @@ import logging
 import logging.config
 import os
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
 from typing import Any, Final
@@ -17,7 +18,16 @@ DLT_LOGGER_NAME: Final[str] = "dlt"
 JSON_FORMATTER_NAME: Final[str] = "dlt_json"
 LOG_CONFIG_ENV_VAR: Final[str] = "CDL_LOG_CONFIG_FILE"
 FALLBACK_KEY: Final[tuple[str, int]] = ("<built-in>", 0)
-applied_key: tuple[str, int] | None = None
+
+
+@dataclass(slots=True)
+class LoggerConfigState:
+    """Mutable holder tracking the config key applied by ``init_logger``."""
+
+    applied_key: tuple[str, int] | None = None
+
+
+logger_state: LoggerConfigState = LoggerConfigState()
 
 
 def _default_config() -> dict[str, Any]:
@@ -120,18 +130,16 @@ def init_logger(log_config_file: str | Path | None = None, *, force: bool = Fals
     :param force: whether to reapply the configuration even when unchanged
     :type force: bool
     """
-    global applied_key  # noqa: PLW0603
-
     resolved_input = log_config_file if log_config_file is not None else (os.environ.get(LOG_CONFIG_ENV_VAR) or None)
     path = Path(resolved_input).resolve() if resolved_input else None
     key = (str(path), path.stat().st_mtime_ns) if path else FALLBACK_KEY
 
-    if force or key != applied_key:
+    if force or key != logger_state.applied_key:
         config = _load_config_from_path(path) if path else _default_config()
         logging.config.dictConfig(_enforce_json_formatter(config))
-        applied_key = key
+        logger_state.applied_key = key
         if path is None:
-            logging.getLogger(__name__).warning("No logging config file found. Falling back to built-in config.")
+            logging.getLogger(__name__).info("No logging config file found. Falling back to built-in config.")
 
     sys.excepthook = log_exception
     adopt_dlt_logger()

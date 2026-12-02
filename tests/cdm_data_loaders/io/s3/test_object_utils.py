@@ -590,7 +590,9 @@ def test_upload_file_forwards_file_path_and_size_to_upload_fileobj(
     assert captured["file_size"] == sample_file.stat().st_size
 
 
-# upload_fileobj (direct)
+"""upload_fileobj (direct)"""
+
+
 @pytest.mark.s3
 @pytest.mark.parametrize("destination_dir", ["uploads", "uploads/", "some/uploads"])
 @pytest.mark.parametrize("bucket", BUCKETS)
@@ -607,9 +609,8 @@ def test_upload_fileobj_succeeds(mock_s3_client: S3Client, protocol: str, bucket
 
 
 @pytest.mark.s3
-def test_upload_fileobj_default_file_size_is_zero_when_unspecified(
-    mock_s3_client: S3Client, monkeypatch: pytest.MonkeyPatch
-) -> None:
+@pytest.mark.usefixtures("mock_s3_client")
+def test_upload_fileobj_default_file_size_is_zero_when_unspecified(monkeypatch: pytest.MonkeyPatch) -> None:
     """When file_size is not supplied, build_transfer_config receives 0 (the declared default)."""
     captured = _capture_transfer_config(monkeypatch)
     result = upload_fileobj(io.BytesIO(b"data"), f"{TEST_BUCKET}/uploads/stream.bin")
@@ -618,7 +619,8 @@ def test_upload_fileobj_default_file_size_is_zero_when_unspecified(
 
 
 @pytest.mark.s3
-def test_upload_fileobj_explicit_file_size_used_for_progress_bar(mock_s3_client: S3Client) -> None:
+@pytest.mark.usefixtures("mock_s3_client")
+def test_upload_fileobj_explicit_file_size_used_for_progress_bar() -> None:
     """Passing file_size explicitly sizes the progress bar accordingly."""
     data = b"12345"
     captured_totals: list[int | None] = []

@@ -20,7 +20,7 @@ ALLOWED_PACKAGE_IMPORTS: Final[MappingProxyType[str, frozenset[str]]] = MappingP
         "utils": frozenset({"utils"}),
         # Layer 1: io and validation
         "io": frozenset({"utils", "io"}),
-        "validation": frozenset({"utils", "validation"}),
+        "validation": frozenset({"utils", "io", "validation"}),
         # Bundled schema catalog: static PyArrow schemas only
         "schemas": frozenset({"utils", "schemas"}),
         # Layer 2: converters and coercion

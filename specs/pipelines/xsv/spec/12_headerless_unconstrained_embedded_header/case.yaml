@@ -1,0 +1,22 @@
+title: Headerless Config (`x-has-header` Set to `false`) Ingesting an Embedded Header Row When Columns Are Unconstrained Strings
+schema: schema.json
+rules:
+  - R-XSV-HEADER
+  - R-XSV-HEADER-DIVERGENCE
+  - R-XSV-FIRST-PASS
+  - R-XSV-SECOND-PASS
+  - R-XSV-DUCKDB-TYPES
+  - R-XSV-ARROW-CAST
+notes: |
+  - `x-has-header` is `false` and `x-headers` declares `["locus", "product"]`, where both columns accept unconstrained strings.
+  - `with_header.csv` starts with `locus,product`; prepending `x-headers` shifts that line to data row 1, which passes both `qsv validate` passes and is loaded as the first record alongside `L001` and `L002`.
+runs:
+  - id: embedded_header_ingested_as_row
+    data: with_header.csv
+    expected_report:
+      status: completed
+      ingested_files:
+        - with_header.csv
+      pipeline_load_info_errs: null
+    params:
+      table_name: genes

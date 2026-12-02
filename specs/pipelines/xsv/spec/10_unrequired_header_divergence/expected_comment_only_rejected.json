@@ -1,0 +1,9 @@
+[
+  {
+    "table_name": "records",
+    "source_file": "comment_only.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Missing header row: expected ['col_a', 'col_b']"
+  }
+]

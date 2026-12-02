@@ -6,7 +6,7 @@ import pyarrow as pa
 
 from cdm_data_loaders.utils.arrow_schema import assemble_pyarrow_schema
 
-GENE_RANGE_RANGE_STRUCT: Final[pa.StructType] = pa.struct(
+RANGE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("begin", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
         pa.field("end", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
@@ -16,93 +16,30 @@ GENE_RANGE_RANGE_STRUCT: Final[pa.StructType] = pa.struct(
     ]
 )
 
-REFERENCE_STANDARDS_GENE_RANGE_STRUCT: Final[pa.StructType] = pa.struct(
+GENE_RANGE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("accession_version", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("range", pa.list_(pa.field("item", GENE_RANGE_RANGE_STRUCT, nullable=False)), nullable=True),
+        pa.field("range", pa.list_(pa.field("item", RANGE_STRUCT, nullable=False)), nullable=True),
     ]
 )
 
 REFERENCE_STANDARDS_STRUCT: Final[pa.StructType] = pa.struct(
     [
-        pa.field("gene_range", REFERENCE_STANDARDS_GENE_RANGE_STRUCT, nullable=True),
+        pa.field("gene_range", GENE_RANGE_STRUCT, nullable=True),
         pa.field("type", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
     ]
 )
 
-GENE_RANGE_GENE_RANGE_RANGE_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("begin", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("end", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("orientation", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("order", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-        pa.field("ribosomal_slippage", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-    ]
-)
-
-GENOMIC_REGIONS_GENE_RANGE_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("accession_version", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field(
-            "range", pa.list_(pa.field("item", GENE_RANGE_GENE_RANGE_RANGE_STRUCT, nullable=False)), nullable=True
-        ),
-    ]
-)
-
-GENOMIC_REGIONS_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("gene_range", GENOMIC_REGIONS_GENE_RANGE_STRUCT, nullable=True),
-        pa.field("type", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-    ]
-)
-
-CDS_RANGE_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("begin", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("end", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("orientation", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("order", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-        pa.field("ribosomal_slippage", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-    ]
-)
-
-CDS_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("accession_version", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("range", pa.list_(pa.field("item", CDS_RANGE_STRUCT, nullable=False)), nullable=True),
-    ]
-)
-
-GENOMIC_LOCATIONS_GENOMIC_RANGE_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("begin", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("end", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("orientation", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("order", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-        pa.field("ribosomal_slippage", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-    ]
-)
-
-GENOMIC_LOCATIONS_EXONS_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("begin", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("end", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("orientation", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("order", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-        pa.field("ribosomal_slippage", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-    ]
-)
-
-TRANSCRIPTS_GENOMIC_LOCATIONS_STRUCT: Final[pa.StructType] = pa.struct(
+GENOMIC_LOCATIONS_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("genomic_accession_version", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("sequence_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("genomic_range", GENOMIC_LOCATIONS_GENOMIC_RANGE_STRUCT, nullable=True),
-        pa.field("exons", pa.list_(pa.field("item", GENOMIC_LOCATIONS_EXONS_STRUCT, nullable=False)), nullable=True),
+        pa.field("genomic_range", RANGE_STRUCT, nullable=True),
+        pa.field("exons", pa.list_(pa.field("item", RANGE_STRUCT, nullable=False)), nullable=True),
     ]
 )
 
-PROTEIN_MATURE_PEPTIDES_STRUCT: Final[pa.StructType] = pa.struct(
+MATURE_PEPTIDES_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("accession_version", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
@@ -117,9 +54,7 @@ PROTEIN_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("length", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
         pa.field("isoform_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("ensembl_protein", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field(
-            "mature_peptides", pa.list_(pa.field("item", PROTEIN_MATURE_PEPTIDES_STRUCT, nullable=False)), nullable=True
-        ),
+        pa.field("mature_peptides", pa.list_(pa.field("item", MATURE_PEPTIDES_STRUCT, nullable=False)), nullable=True),
     ]
 )
 
@@ -128,72 +63,14 @@ TRANSCRIPTS_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("accession_version", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("length", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-        pa.field("cds", CDS_STRUCT, nullable=True),
+        pa.field("cds", GENE_RANGE_STRUCT, nullable=True),
         pa.field(
-            "genomic_locations",
-            pa.list_(pa.field("item", TRANSCRIPTS_GENOMIC_LOCATIONS_STRUCT, nullable=False)),
-            nullable=True,
+            "genomic_locations", pa.list_(pa.field("item", GENOMIC_LOCATIONS_STRUCT, nullable=False)), nullable=True
         ),
         pa.field("ensembl_transcript", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("protein", PROTEIN_STRUCT, nullable=True),
         pa.field("type", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("select_category", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-    ]
-)
-
-PROTEINS_MATURE_PEPTIDES_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("accession_version", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("length", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-    ]
-)
-
-PROTEINS_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("accession_version", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("length", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-        pa.field("isoform_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("ensembl_protein", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field(
-            "mature_peptides",
-            pa.list_(pa.field("item", PROTEINS_MATURE_PEPTIDES_STRUCT, nullable=False)),
-            nullable=True,
-        ),
-    ]
-)
-
-GENOMIC_LOCATIONS_GENOMIC_LOCATIONS_GENOMIC_RANGE_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("begin", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("end", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("orientation", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("order", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-        pa.field("ribosomal_slippage", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-    ]
-)
-
-GENOMIC_LOCATIONS_GENOMIC_LOCATIONS_EXONS_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("begin", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("end", pa.string(), nullable=True, metadata={"jsonschema_type": "string (integer)"}),
-        pa.field("orientation", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("order", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-        pa.field("ribosomal_slippage", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-    ]
-)
-
-ANNOTATIONS_GENOMIC_LOCATIONS_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("genomic_accession_version", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("sequence_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("genomic_range", GENOMIC_LOCATIONS_GENOMIC_LOCATIONS_GENOMIC_RANGE_STRUCT, nullable=True),
-        pa.field(
-            "exons",
-            pa.list_(pa.field("item", GENOMIC_LOCATIONS_GENOMIC_LOCATIONS_EXONS_STRUCT, nullable=False)),
-            nullable=True,
-        ),
     ]
 )
 
@@ -204,9 +81,7 @@ ANNOTATIONS_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("annotation_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("annotation_release_date", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field(
-            "genomic_locations",
-            pa.list_(pa.field("item", ANNOTATIONS_GENOMIC_LOCATIONS_STRUCT, nullable=False)),
-            nullable=True,
+            "genomic_locations", pa.list_(pa.field("item", GENOMIC_LOCATIONS_STRUCT, nullable=False)), nullable=True
         ),
     ]
 )
@@ -228,9 +103,11 @@ ANNOTATION_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "reference_standards", pa.list_(pa.field("item", REFERENCE_STANDARDS_STRUCT, nullable=False)), nullable=True
         ),
-        pa.field("genomic_regions", pa.list_(pa.field("item", GENOMIC_REGIONS_STRUCT, nullable=False)), nullable=True),
+        pa.field(
+            "genomic_regions", pa.list_(pa.field("item", REFERENCE_STANDARDS_STRUCT, nullable=False)), nullable=True
+        ),
         pa.field("transcripts", pa.list_(pa.field("item", TRANSCRIPTS_STRUCT, nullable=False)), nullable=True),
-        pa.field("proteins", pa.list_(pa.field("item", PROTEINS_STRUCT, nullable=False)), nullable=True),
+        pa.field("proteins", pa.list_(pa.field("item", PROTEIN_STRUCT, nullable=False)), nullable=True),
         pa.field(
             "chromosomes",
             pa.list_(pa.field("item", pa.string(), nullable=False, metadata={"jsonschema_type": "string"})),
@@ -260,19 +137,19 @@ ANNOTATION_STRUCT: Final[pa.StructType] = pa.struct(
     ]
 )
 
-WARNING_REPLACED_ID_STRUCT: Final[pa.StructType] = pa.struct(
+REPLACED_ID_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("requested", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("returned", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
     ]
 )
 
-REPORTS_WARNING_STRUCT: Final[pa.StructType] = pa.struct(
+WARNING_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("gene_warning_code", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("reason", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("message", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("replaced_id", WARNING_REPLACED_ID_STRUCT, nullable=True),
+        pa.field("replaced_id", REPLACED_ID_STRUCT, nullable=True),
         pa.field("unrecognized_identifier", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
     ]
 )
@@ -303,51 +180,16 @@ REPORTS_STRUCT: Final[pa.StructType] = pa.struct(
             pa.list_(pa.field("item", pa.string(), nullable=False, metadata={"jsonschema_type": "string"})),
             nullable=True,
         ),
-        pa.field("warning", REPORTS_WARNING_STRUCT, nullable=True),
+        pa.field("warning", WARNING_STRUCT, nullable=True),
         pa.field("errors", pa.list_(pa.field("item", ERRORS_STRUCT, nullable=False)), nullable=True),
         pa.field("row_id", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
     ]
 )
 
-ERROR_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("assembly_error_code", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("gene_error_code", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("organelle_error_code", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("virus_error_code", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("taxonomy_error_code", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("sequence_error_code", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("reason", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("message", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field(
-            "invalid_identifiers",
-            pa.list_(pa.field("item", pa.string(), nullable=False, metadata={"jsonschema_type": "string"})),
-            nullable=True,
-        ),
-    ]
-)
-
-WARNING_WARNING_REPLACED_ID_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("requested", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("returned", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-    ]
-)
-
-MESSAGES_WARNING_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("gene_warning_code", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("reason", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("message", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("replaced_id", WARNING_WARNING_REPLACED_ID_STRUCT, nullable=True),
-        pa.field("unrecognized_identifier", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-    ]
-)
-
 MESSAGES_STRUCT: Final[pa.StructType] = pa.struct(
     [
-        pa.field("error", ERROR_STRUCT, nullable=True),
-        pa.field("warning", MESSAGES_WARNING_STRUCT, nullable=True),
+        pa.field("error", ERRORS_STRUCT, nullable=True),
+        pa.field("warning", WARNING_STRUCT, nullable=True),
     ]
 )
 
@@ -360,14 +202,14 @@ ANNOTATION_REPORT_STRUCT: Final[pa.StructType] = pa.struct(
     ]
 )
 
-ORGANISM_LINEAGE_STRUCT: Final[pa.StructType] = pa.struct(
+LINEAGE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("tax_id", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
         pa.field("name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
     ]
 )
 
-ORGANISM_INFRASPECIFIC_NAMES_STRUCT: Final[pa.StructType] = pa.struct(
+INFRASPECIFIC_NAMES_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("breed", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("cultivar", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
@@ -378,16 +220,16 @@ ORGANISM_INFRASPECIFIC_NAMES_STRUCT: Final[pa.StructType] = pa.struct(
     ]
 )
 
-DATASET_REPORT_ORGANISM_STRUCT: Final[pa.StructType] = pa.struct(
+ORGANISM_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("tax_id", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
         pa.field("sci_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("organism_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("common_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("lineage", pa.list_(pa.field("item", ORGANISM_LINEAGE_STRUCT, nullable=False)), nullable=True),
+        pa.field("lineage", pa.list_(pa.field("item", LINEAGE_STRUCT, nullable=False)), nullable=True),
         pa.field("strain", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("pangolin_classification", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("infraspecific_names", ORGANISM_INFRASPECIFIC_NAMES_STRUCT, nullable=True),
+        pa.field("infraspecific_names", INFRASPECIFIC_NAMES_STRUCT, nullable=True),
     ]
 )
 
@@ -405,7 +247,7 @@ PAIRED_ASSEMBLY_STRUCT: Final[pa.StructType] = pa.struct(
     ]
 )
 
-BIOPROJECT_LINEAGE_BIOPROJECTS_STRUCT: Final[pa.StructType] = pa.struct(
+BIOPROJECTS_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("accession", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("title", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
@@ -419,13 +261,7 @@ BIOPROJECT_LINEAGE_BIOPROJECTS_STRUCT: Final[pa.StructType] = pa.struct(
 )
 
 BIOPROJECT_LINEAGE_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field(
-            "bioprojects",
-            pa.list_(pa.field("item", BIOPROJECT_LINEAGE_BIOPROJECTS_STRUCT, nullable=False)),
-            nullable=True,
-        )
-    ]
+    [pa.field("bioprojects", pa.list_(pa.field("item", BIOPROJECTS_STRUCT, nullable=False)), nullable=True)]
 )
 
 LINKED_ASSEMBLIES_STRUCT: Final[pa.StructType] = pa.struct(
@@ -454,43 +290,10 @@ SAMPLE_IDS_STRUCT: Final[pa.StructType] = pa.struct(
     ]
 )
 
-ORGANISM_ORGANISM_LINEAGE_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("tax_id", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-        pa.field("name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-    ]
-)
-
-ORGANISM_ORGANISM_INFRASPECIFIC_NAMES_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("breed", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("cultivar", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("ecotype", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("isolate", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("sex", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("strain", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-    ]
-)
-
-DESCRIPTION_ORGANISM_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("tax_id", pa.int64(), nullable=True, metadata={"jsonschema_type": "integer"}),
-        pa.field("sci_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("organism_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("common_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field(
-            "lineage", pa.list_(pa.field("item", ORGANISM_ORGANISM_LINEAGE_STRUCT, nullable=False)), nullable=True
-        ),
-        pa.field("strain", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("pangolin_classification", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("infraspecific_names", ORGANISM_ORGANISM_INFRASPECIFIC_NAMES_STRUCT, nullable=True),
-    ]
-)
-
 DESCRIPTION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("title", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("organism", DESCRIPTION_ORGANISM_STRUCT, nullable=True),
+        pa.field("organism", ORGANISM_STRUCT, nullable=True),
         pa.field("comment", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
     ]
 )
@@ -503,19 +306,6 @@ OWNER_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("contacts", pa.list_(pa.field("item", CONTACTS_STRUCT, nullable=False)), nullable=True),
-    ]
-)
-
-BIOSAMPLE_BIOPROJECTS_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("accession", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("title", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("parent_accession", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field(
-            "parent_accessions",
-            pa.list_(pa.field("item", pa.string(), nullable=False, metadata={"jsonschema_type": "string"})),
-            nullable=True,
-        ),
     ]
 )
 
@@ -547,9 +337,7 @@ BIOSAMPLE_STRUCT: Final[pa.StructType] = pa.struct(
             pa.list_(pa.field("item", pa.string(), nullable=False, metadata={"jsonschema_type": "string"})),
             nullable=True,
         ),
-        pa.field(
-            "bioprojects", pa.list_(pa.field("item", BIOSAMPLE_BIOPROJECTS_STRUCT, nullable=False)), nullable=True
-        ),
+        pa.field("bioprojects", pa.list_(pa.field("item", BIOPROJECTS_STRUCT, nullable=False)), nullable=True),
         pa.field("package", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("attributes", pa.list_(pa.field("item", ATTRIBUTES_STRUCT, nullable=False)), nullable=True),
         pa.field("status", STATUS_STRUCT, nullable=True),
@@ -747,17 +535,6 @@ SUBMITTED_ANI_MATCH_STRUCT: Final[pa.StructType] = pa.struct(
     ]
 )
 
-BEST_ANI_MATCH_STRUCT: Final[pa.StructType] = pa.struct(
-    [
-        pa.field("assembly", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("organism_name", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("category", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("ani", pa.float64(), nullable=True, metadata={"jsonschema_type": "number"}),
-        pa.field("assembly_coverage", pa.float64(), nullable=True, metadata={"jsonschema_type": "number"}),
-        pa.field("type_assembly_coverage", pa.float64(), nullable=True, metadata={"jsonschema_type": "number"}),
-    ]
-)
-
 AVERAGE_NUCLEOTIDE_IDENTITY_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field("taxonomy_check_status", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
@@ -766,7 +543,7 @@ AVERAGE_NUCLEOTIDE_IDENTITY_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("submitted_species", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("category", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("submitted_ani_match", SUBMITTED_ANI_MATCH_STRUCT, nullable=True),
-        pa.field("best_ani_match", BEST_ANI_MATCH_STRUCT, nullable=True),
+        pa.field("best_ani_match", SUBMITTED_ANI_MATCH_STRUCT, nullable=True),
         pa.field("comment", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
     ]
 )
@@ -777,7 +554,7 @@ DATASET_REPORT_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("current_accession", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("paired_accession", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
         pa.field("source_database", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
-        pa.field("organism", DATASET_REPORT_ORGANISM_STRUCT, nullable=True),
+        pa.field("organism", ORGANISM_STRUCT, nullable=True),
         pa.field("assembly_info", ASSEMBLY_INFO_STRUCT, nullable=True),
         pa.field("assembly_stats", ASSEMBLY_STATS_STRUCT, nullable=True),
         pa.field("organelle_info", pa.list_(pa.field("item", ORGANELLE_INFO_STRUCT, nullable=False)), nullable=True),

@@ -17,6 +17,7 @@ from cdm_data_loaders.core.buffer import (
     REJECTED_PYARROW_SCHEMA,
     DictBuffer,
     format_rejected_records,
+    make_marked_page,
     make_rejected_row,
     make_rejected_table_result,
     resolve_destination_schema,
@@ -515,3 +516,28 @@ def test_dict_buffer_from_settings_preserves_subclass_and_defaults() -> None:
     assert sub_buf.max_items == expected_max_items
     assert sub_buf.schema_map is None
     assert sub_buf.use_pyarrow is True
+
+
+@pytest.mark.parametrize(
+    ("table_name", "use_pyarrow", "expect_arrow"),
+    [
+        pytest.param(PEOPLE, True, True, id="mapped-pyarrow"),
+        pytest.param(PEOPLE, False, False, id="mapped-jsonl"),
+        pytest.param("unmapped", True, False, id="unmapped-pyarrow"),
+        pytest.param(REJECTED_TABLE_NAME, True, True, id="rejected-pyarrow"),
+    ],
+)
+def test_make_marked_page_formats_and_tags(
+    table_name: str,
+    use_pyarrow: bool,
+    expect_arrow: bool,
+) -> None:
+    """make_marked_page builds Arrow tables when schematized in PyArrow mode and attaches table metadata."""
+    rows = [make_rejected_row("people", "err")] if table_name == REJECTED_TABLE_NAME else [name_row(1)]
+    item = make_marked_page(table_name, rows, schema_map=PEOPLE_SCHEMA_MAP, use_pyarrow=use_pyarrow)
+    assert item.meta.table_name == table_name
+    if expect_arrow:
+        assert isinstance(item.data, pa.Table)
+        assert item.data.to_pylist() == rows
+    else:
+        assert item.data == rows

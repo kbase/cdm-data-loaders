@@ -5,6 +5,7 @@ from typing import Final
 
 import pytest
 import xmlschema
+from frozendict import frozendict
 from xmlschema.validators import XsdComplexType
 
 from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
@@ -12,6 +13,7 @@ from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
     WildcardAttributeError,
     XsdToPyArrowError,
 )
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 from cdm_data_loaders.validation.xsd.traversal import (
     LeafKind,
     TraversalContext,
@@ -21,7 +23,6 @@ from cdm_data_loaders.validation.xsd.traversal import (
     collect_attributes,
     collect_unique_children,
     is_empty_marker_complex_type,
-    load_schema,
     prepare_target_traversal,
     require_complex_type,
     resolve_elements_at_level,
@@ -86,7 +87,7 @@ RECURSIVE_NODE_XSD: Final[str] = """<?xml version="1.0" encoding="UTF-8"?>
 
 @pytest.fixture
 def hierarchy_schema(tmp_path: Path) -> xmlschema.XMLSchema:
-    """Write ``HIERARCHY_XSD`` to ``tmp_path`` and load it via ``load_schema``.
+    """Write ``HIERARCHY_XSD`` to ``tmp_path`` and load it via ``xmlschema.XMLSchema``.
 
     :param tmp_path: Per-test temporary directory.
     :type tmp_path: Path
@@ -95,7 +96,7 @@ def hierarchy_schema(tmp_path: Path) -> xmlschema.XMLSchema:
     """
     xsd_file = tmp_path / "hierarchy.xsd"
     xsd_file.write_text(HIERARCHY_XSD, encoding="utf-8")
-    return load_schema(xsd_file)
+    return xmlschema.XMLSchema(xsd_file)
 
 
 @pytest.mark.parametrize(
@@ -582,12 +583,12 @@ class CustomCodeError(Exception):
         pytest.param({"E1": CustomCodeError}, CustomCodeError, id="mapped-error-code"),
     ],
 )
-def test_traversal_context_raise_err_fail_fallback_and_code_map(
+def test_traversal_context_error_by_code_freezes_and_resolves_exceptions(
     hierarchy_schema: xmlschema.XMLSchema,
     error_by_code: dict[str, type[Exception]],
     expected_exc: type[Exception],
 ) -> None:
-    """TraversalContext.raise_err uses error_by_code when matched and error_type otherwise."""
+    """TraversalContext freezes error_by_code and raises mapped or fallback exceptions via raise_spec_error."""
     ctx = TraversalContext(
         schema=hierarchy_schema,
         type_counts={},
@@ -595,8 +596,9 @@ def test_traversal_context_raise_err_fail_fallback_and_code_map(
         error_type=CustomFallbackError,
         error_by_code=error_by_code,
     )
+    assert isinstance(ctx.error_by_code, frozendict)
     with pytest.raises(expected_exc, match="boom"):
-        ctx.raise_err("E1", "boom")
+        raise_spec_error("E1", "boom", error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
 
 @pytest.mark.parametrize(

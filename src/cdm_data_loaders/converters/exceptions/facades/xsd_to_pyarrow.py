@@ -4,7 +4,8 @@ from typing import ClassVar, Final
 
 from frozendict import frozendict
 
-from cdm_data_loaders.converters.core.errors import ConversionError, build_error_by_code
+from cdm_data_loaders.converters.core.errors import ConversionError
+from cdm_data_loaders.utils.spec_errors import build_error_by_code
 
 
 class XsdToPyArrowError(ConversionError):

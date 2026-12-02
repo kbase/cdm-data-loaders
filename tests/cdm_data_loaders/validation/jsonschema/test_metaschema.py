@@ -10,24 +10,28 @@ import jsonschema.exceptions
 import jsonschema.validators
 import pytest
 from frozendict import frozendict
+from pydantic import ValidationError
 
 import cdm_data_loaders.validation.jsonschema.metaschema as metaschema_module
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.io.core import NonRetryableDownloadError
+from cdm_data_loaders.validation.jsonschema.dereference import dereference_schema
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     CUSTOM_META_SCHEMA_URI,
     DRAFT_2020_12_SCHEMA_URI,
-    STRICT_SUPPORTED_SCHEMA_DIALECTS,
+    MISSING_SCHEMA_KEYWORD_MSG,
     SUPPORTED_JSONSCHEMA_DRAFT_URIS,
+    UNSUPPORTED_DRAFT_MSG_PREFIX,
     XSV_CONFIG_SCHEMA_REL_PATH,
     check_jsonschema_document,
-    ensure_custom_metaschema_registered,
     get_xsv_config_schema,
     get_xsv_meta_schema,
+    is_unsupported_dialect_error,
     load_xsv_meta_schema,
     register_xsv_validator,
     resolve_jsonschema_validator,
 )
-from cdm_data_loaders.validation.jsonschema.models import ValidatedSchema
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema, ValidatedSchema, ValidatedXsvSchema
 from tests.helpers.paths_and_constants import preserve_xsv_metaschema_state
 
 SCHEMAS_PACKAGE_DIR: Final[Path] = Path(str(importlib.resources.files("cdm_data_loaders.schemas")))
@@ -118,8 +122,8 @@ def test_load_xsv_meta_schema_fail_malformed_local_json(tmp_path: Path) -> None:
 
 @pytest.mark.vcr
 def test_load_xsv_meta_schema_fail_remote_http_error(tmp_path: Path) -> None:
-    """Raise ``HTTPStatusError`` when the fallback remote URL responds with an HTTP error."""
-    with pytest.raises(httpx.HTTPStatusError):
+    """Raise ``NonRetryableDownloadError`` when the fallback remote URL responds with a 404 HTTP error."""
+    with pytest.raises(NonRetryableDownloadError):
         load_xsv_meta_schema(local_schema_path=tmp_path / "missing_schema.json")
 
 
@@ -262,7 +266,7 @@ def test_get_xsv_config_schema_fail_missing_or_non_mapping_xsv_config_property(
                 "type": "object",
                 "required": ["id"],
                 "properties": {"id": {"type": "string"}},
-                "x-xsv-config": {"x-delimiter": "\t", "x-has-header": True},
+                "x-xsv-config": {"x-delimiter": "\t", "x-has-header": True, "x-headers": ["id"]},
             },
             1,
             True,
@@ -308,7 +312,7 @@ def test_validated_schema_pass_lazy_remote_fallback_when_local_schema_absent(
         "type": "object",
         "required": ["gene_id"],
         "properties": {"gene_id": {"type": "string"}},
-        "x-xsv-config": {"x-delimiter": ","},
+        "x-xsv-config": {"x-delimiter": ",", "x-has-header": True, "x-headers": ["gene_id"]},
     }
     validated = ValidatedSchema(jsonschema=pipeline_schema)
     assert validated.jsonschema == pipeline_schema
@@ -321,9 +325,9 @@ def test_json_schema_reader_pass_lazy_registers_xsv_validator() -> None:
         "$schema": CUSTOM_META_SCHEMA_URI,
         "type": "object",
         "properties": {"id": {"type": "string"}},
-        "x-xsv-config": {"x-delimiter": ","},
+        "x-xsv-config": {"x-delimiter": ",", "x-has-header": True, "x-headers": ["gene_id"]},
     }
-    doc = JsonSchemaReader().read(schema)
+    doc = JsonSchemaReader().read(DereferencedSchema(jsonschema=schema))
     assert doc.dialect == CUSTOM_META_SCHEMA_URI
     assert doc.jsonschema_validator_cls is not None
     assert get_xsv_meta_schema() == doc.jsonschema_validator_cls.META_SCHEMA
@@ -416,8 +420,17 @@ def test_validated_schema_pass_bundled_schemas_discovered() -> None:
 def test_validated_schema_pass_bundled_schemas(schema_path: Path) -> None:
     """Validate each bundled JSON Schema under ``cdm_data_loaders.schemas`` against its declared metaschema."""
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    validated = ValidatedSchema(jsonschema=schema)
+    validated = ValidatedSchema.from_file(schema_path)
     assert validated.jsonschema == schema
+    assert validated.base_dir == schema_path.resolve().parent
+    # ensure that all xsv schemas can create ValidatedXsvSchema objects
+    if schema.get("$schema") == CUSTOM_META_SCHEMA_URI:
+        validated_xsv = ValidatedXsvSchema.from_file(schema_path)
+        expected_xsv_schema = dereference_schema(schema, base_dir=schema_path.resolve().parent)
+        assert validated_xsv.jsonschema == expected_xsv_schema
+        assert ValidatedXsvSchema.from_validated(validated) == validated_xsv
+        assert validated_xsv.has_xsv_metaschema is True
+        assert validated_xsv.headers == schema["x-xsv-config"]["x-headers"]
 
 
 @pytest.mark.parametrize(
@@ -426,7 +439,7 @@ def test_validated_schema_pass_bundled_schemas(schema_path: Path) -> None:
 )
 def test_resolve_jsonschema_validator_and_check_document_pass_supported_drafts(draft_uri: str) -> None:
     """Resolve validators and check valid documents across all supported JSON Schema draft URIs."""
-    assert frozenset({DRAFT_2020_12_SCHEMA_URI, CUSTOM_META_SCHEMA_URI}) == STRICT_SUPPORTED_SCHEMA_DIALECTS
+    assert frozenset({DRAFT_2020_12_SCHEMA_URI, CUSTOM_META_SCHEMA_URI}) == frozenset(SUPPORTED_JSONSCHEMA_DRAFT_URIS)
     doc: dict[str, Any] = {"$schema": draft_uri, "type": "object"}
     if draft_uri == CUSTOM_META_SCHEMA_URI:
         doc["required"] = ["id"]
@@ -443,12 +456,12 @@ def test_resolve_jsonschema_validator_and_check_document_pass_supported_drafts(d
         pytest.param(CUSTOM_META_SCHEMA_URI, 1, id="custom-xsv-loads"),
     ],
 )
-def test_ensure_custom_metaschema_registered_pass_lazy_registration(
+def test_resolve_jsonschema_validator_pass_cache_size(
     schema_uri: str,
     expected_currsize: int,
 ) -> None:
     """Register the custom XSV validator only when ``$schema`` matches ``CUSTOM_META_SCHEMA_URI``."""
-    ensure_custom_metaschema_registered({"$schema": schema_uri})
+    resolve_jsonschema_validator({"$schema": schema_uri})
     assert get_xsv_meta_schema.cache_info().currsize == expected_currsize
 
 
@@ -533,6 +546,8 @@ def test_load_xsv_meta_schema_fail_forwards_remote_url_and_rejects_self_referenc
     captured_urls: list[str] = []
 
     class _FakeResponse:
+        status_code: int = 200
+
         def raise_for_status(self) -> None:
             return None
 
@@ -549,7 +564,7 @@ def test_load_xsv_meta_schema_fail_forwards_remote_url_and_rejects_self_referenc
         def __exit__(self, *_args: object) -> None:
             return None
 
-        def get(self, url: str) -> _FakeResponse:
+        def get(self, url: str, **_kwargs: object) -> _FakeResponse:
             captured_urls.append(url)
             return _FakeResponse()
 
@@ -557,3 +572,38 @@ def test_load_xsv_meta_schema_fail_forwards_remote_url_and_rejects_self_referenc
     with pytest.raises(ValueError, match=r"Custom metaschema cannot declare itself"):
         load_xsv_meta_schema(local_schema_path=tmp_path / "missing.json", remote_url=custom_url)
     assert captured_urls == [custom_url]
+
+
+def _make_schema_validation_error(schema: dict[str, Any]) -> ValidationError:
+    """Validate ``schema`` with ``ValidatedSchema`` and return the raised ``ValidationError``."""
+    with pytest.raises(ValidationError) as exc_info:
+        ValidatedSchema(jsonschema=schema)
+    return exc_info.value
+
+
+@pytest.mark.parametrize(
+    ("exc", "expected"),
+    [
+        pytest.param(ValueError(MISSING_SCHEMA_KEYWORD_MSG), True, id="direct-missing-schema-keyword"),
+        pytest.param(
+            ValueError(f"{UNSUPPORTED_DRAFT_MSG_PREFIX} http://json-schema.org/draft-07/schema#"),
+            True,
+            id="direct-unsupported-draft",
+        ),
+        pytest.param(
+            _make_schema_validation_error({"type": "object"}),
+            True,
+            id="validation-error-missing-schema-keyword",
+        ),
+        pytest.param(
+            _make_schema_validation_error({"$schema": "http://json-schema.org/draft-07/schema#", "type": "object"}),
+            True,
+            id="validation-error-unsupported-draft",
+        ),
+        pytest.param(ValueError("unrelated error"), False, id="unrelated-value-error"),
+        pytest.param(RuntimeError(""), False, id="empty-error-message"),
+    ],
+)
+def test_is_unsupported_dialect_error_various_exceptions(exc: Exception, expected: bool) -> None:
+    """is_unsupported_dialect_error matches direct and Pydantic-wrapped dialect errors only."""
+    assert is_unsupported_dialect_error(exc) is expected

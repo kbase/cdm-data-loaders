@@ -1,16 +1,19 @@
 """Shared XSV sample rows, file-building helpers, and qsv binary discovery."""
 
 import json
-import os
-import shutil
 from collections.abc import Callable, Sequence
-from functools import partial
 from pathlib import Path
 from typing import Any, Final
 
 import pytest
 
 from cdm_data_loaders.pipelines.xsv.settings import XsvIngestSettings
+from cdm_data_loaders.validation.jsonschema.xsv.qsv import (
+    MIN_QSV_VERSION_STR,
+    QSV_BIN_ENV_VAR,
+    QsvNotFoundError,
+    qsv_check,
+)
 from tests.helpers.cli_assertions import make_cts_settings
 
 type Row = Sequence[str]
@@ -31,7 +34,7 @@ DEFAULT_XSV_SCHEMA: Final[dict[str, Any]] = {
         "boolean": {"type": "boolean"},
         "string": {"type": "string"},
     },
-    "x-xsv-config": {"x-delimiter": ",", "x-has-header": True},
+    "x-xsv-config": {"x-delimiter": ",", "x-has-header": True, "x-headers": COLUMNS},
 }
 
 VALID_ROWS: Final[list[list[str]]] = [
@@ -75,21 +78,6 @@ def build_xsv_content(
     return "\n".join(lines) + "\n"
 
 
-def rows_to_csv(rows: Sequence[Row], header: Sequence[str] = COLUMNS, delimiter: str = ",") -> str:
-    """Render rows and ``header`` as delimited text content.
-
-    :param rows: Sequence of row cell sequences.
-    :type rows: Sequence[Row]
-    :param header: Header column names.
-    :type header: Sequence[str]
-    :param delimiter: Field delimiter character.
-    :type delimiter: str
-    :return: Newline-terminated delimited text.
-    :rtype: str
-    """
-    return build_xsv_content(rows, delimiter=delimiter, header=header)
-
-
 def write_xsv(directory: Path, content: str | bytes, file_name: str = "data.tsv") -> Path:
     """Write ``content`` to ``directory / file_name`` and return the written ``Path``.
 
@@ -110,27 +98,16 @@ def write_xsv(directory: Path, content: str | bytes, file_name: str = "data.tsv"
     return path
 
 
-def make_xsv_writer(directory: Path) -> WriteFile:
-    """Build a helper that writes ``content`` to ``directory / file_name``.
-
-    :param directory: Target directory.
-    :type directory: Path
-    :return: Curried file writer callable.
-    :rtype: WriteFile
-    """
-    return partial(write_xsv, directory)
-
-
 def resolve_qsv_cmd() -> str:
-    """Resolve the ``qsv`` binary from ``PATH`` or ``QSV_BIN``, calling ``pytest.skip`` when absent.
+    """Resolve and version-check the ``qsv`` binary via :func:`qsv_check`, skipping when not installed.
 
-    :return: Path to the ``qsv`` executable.
+    :return: Path to the validated ``qsv`` executable.
     :rtype: str
     """
-    cmd = shutil.which("qsv") or os.environ.get("QSV_BIN")
-    if not cmd or not Path(cmd).is_file():
-        pytest.skip(f"qsv binary not found at {cmd!r}; set QSV_BIN to point at a real binary")
-    return cmd
+    try:
+        return qsv_check()
+    except QsvNotFoundError as exc:
+        pytest.skip(f"{exc}; install qsv >= {MIN_QSV_VERSION_STR} or set {QSV_BIN_ENV_VAR}")
 
 
 def make_xsv_settings_factory(tmp_path: Path, dlt_destination_config: str) -> Callable[..., XsvIngestSettings]:
@@ -164,10 +141,11 @@ def make_xsv_settings_factory(tmp_path: Path, dlt_destination_config: str) -> Ca
         defaults: dict[str, object] = {
             "dataset_name": "xsv_test_dataset",
             "file_glob": "*",
-            "schema_file": str(input_dir / "schema.json"),
-            "table_name": "my_table",
             "use_destination": dlt_destination_config,
         }
+        if overrides.get("entity_schemas") is None:
+            defaults["schema_file"] = str(input_dir / "schema.json")
+            defaults["table_name"] = "my_table"
         defaults.update(overrides)
         return make_cts_settings(XsvIngestSettings, tmp_path, **defaults)
 

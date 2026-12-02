@@ -70,7 +70,7 @@ errors:
     description: Self-referential `allOf` `$ref` cycle in `$defs` fails `dereference_schema`.
 
   - file: 12_draft07_without_output_schema.json
-    code: E5
-    exception: UnsupportedJsonlArrowSchemaError
+    code: E2
+    exception: UnsupportedJsonlSchemaDialectError
     match: "2020-12"
-    description: Draft-07 entity schema without `TABLE_TRANSFORMS` or `OUTPUT_SCHEMAS` fails Draft 2020-12 PyArrow conversion.
+    description: Draft-07 entity schema is rejected as an unsupported dialect (only Draft 2020-12 and KBase `xsv_config` are supported).

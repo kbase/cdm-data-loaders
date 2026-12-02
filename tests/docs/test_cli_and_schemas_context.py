@@ -6,7 +6,7 @@ from typing import Final
 import markdown
 import pytest
 
-from cdm_data_loaders.cli.xsd_to_pyarrow import check_or_write_files
+from cdm_data_loaders.utils.paths import check_or_write_files
 from docs_macros.cli_context import load_cli_entries
 from docs_macros.constants import (
     DOCS_DIR,
@@ -21,6 +21,7 @@ from docs_macros.formatting import (
     escape_table_cell,
     module_api_url,
     module_blob_url,
+    read_code_block,
     repo_blob_url,
     slugify_anchor,
 )
@@ -303,3 +304,10 @@ def test_module_blob_url_cases(module_or_symbol: str, expected: str | None) -> N
 def test_module_api_url_cases(module_or_symbol: str, expected: str | None) -> None:
     """Verify module_api_url resolves src modules and packages to API doc paths while returning None otherwise."""
     assert module_api_url(module_or_symbol) == expected
+
+
+def test_read_code_block_non_utf8_bytes_renders_backslash_escapes(tmp_path: Path) -> None:
+    """Verify read_code_block renders non-UTF-8 bytes using backslash escapes instead of failing."""
+    csv_path = tmp_path / "invalid_utf8.csv"
+    csv_path.write_bytes(b"id,score,\xff\nrec-1,10,5\n")
+    assert read_code_block(csv_path).content == "id,score,\\xff\nrec-1,10,5"

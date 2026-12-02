@@ -3,10 +3,11 @@
 from functools import cache
 from typing import Final
 
-from jsonschema import Draft7Validator
 from pydantic import BaseModel, ConfigDict, Field
 
 from cdm_data_loaders.validation.jsonschema.keywords import (
+    ANNOTATION_ONLY_KEYWORDS,
+    CONTENT_KEYWORDS,
     REF_AND_IDENTITY_KEYWORDS,
     STRUCTURAL_OR_COMPOSITIONAL_KEYWORDS,
 )
@@ -15,8 +16,14 @@ DEFAULT_METADATA_KEYWORDS: Final[frozenset[str]] = frozenset({"title"})
 
 
 def get_known_jsonschema_keywords(validator_cls: type) -> set[str]:
-    """Combine draft-specific assertions with the Draft-07 annotation vocabulary."""
-    keywords = set(Draft7Validator.META_SCHEMA["properties"]) | set(validator_cls.VALIDATORS)
+    """Combine Draft 2020-12 assertions with the annotation and content vocabularies.
+
+    :param validator_cls: Resolved ``jsonschema`` validator class.
+    :type validator_cls: type
+    :return: Set of recognized non-identity JSON Schema keywords.
+    :rtype: set[str]
+    """
+    keywords = set(validator_cls.VALIDATORS) | ANNOTATION_ONLY_KEYWORDS | CONTENT_KEYWORDS
     return keywords - REF_AND_IDENTITY_KEYWORDS
 
 

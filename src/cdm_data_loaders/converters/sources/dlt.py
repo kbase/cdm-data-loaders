@@ -11,7 +11,15 @@ from pydantic import Field as PydanticField
 from cdm_data_loaders.converters.core.dlt_normalization import DltTableNode, unflatten_tables
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, Extensions, default_extension_registry
-from cdm_data_loaders.converters.core.ir import Field, NodeHints, NodeType, Provenance, SchemaDocument, TypedNode
+from cdm_data_loaders.converters.core.ir import (
+    Field,
+    NodeHints,
+    NodeType,
+    Provenance,
+    SchemaDocument,
+    TypedNode,
+    closed_object_node,
+)
 
 logger = logging.getLogger(__name__)
 DLT_INTERNAL_PREFIX: Final = "_dlt_"
@@ -107,12 +115,9 @@ class DltReader(BaseModel):
                 required_names.append(name)
         annotations = {"description": table.table["description"]} if "description" in table.table else {}
         provenance = Provenance(source="dlt", path=("tables", table.name), metadata=table.table)
-        object_node = TypedNode(
-            type="object",
-            nullable=False,
-            properties=tuple(properties.values()),
+        object_node = closed_object_node(
+            tuple(properties.values()),
             required_names=tuple(required_names),
-            additional_properties=TypedNode(type="never", nullable=False),
             annotations=annotations,
             provenance=provenance,
         )

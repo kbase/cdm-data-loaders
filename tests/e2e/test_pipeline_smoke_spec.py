@@ -25,6 +25,7 @@ from specs._loader.pipeline_spec import (
     load_pipeline_cases,
     load_settings_file,
 )
+from specs._loader.yaml_io import iter_spec_dirs
 from tests.e2e import framework
 from tests.e2e.framework import (
     ExecutionMode,
@@ -32,6 +33,7 @@ from tests.e2e.framework import (
 )
 from tests.helpers.cli_assertions import make_cts_settings
 from tests.helpers.dlt_isolation import isolated_dlt_config, load_dlt_toml_files
+from tests.helpers.fixtures_xsv import resolve_qsv_cmd
 from tests.helpers.fs_backends import MOTO_AWS_CREDENTIALS
 from tests.helpers.paths_and_constants import (
     LOCAL_FS,
@@ -50,9 +52,7 @@ from tests.helpers.pipeline_env import (
 )
 from tests.helpers.table_readers import assert_smoke_run_output
 
-PIPELINE_FAMILY_DIRS: dict[str, Path] = {
-    p.name: p for p in sorted(PIPELINE_SPECS_DIR.iterdir()) if p.is_dir() and (p / "rules.yaml").is_file()
-}
+PIPELINE_FAMILY_DIRS: dict[str, Path] = {p.name: p for p in iter_spec_dirs(PIPELINE_SPECS_DIR)}
 CASES_BY_FAMILY: dict[str, list[PipelineCase]] = {
     name: load_pipeline_cases(family_dir) for name, family_dir in PIPELINE_FAMILY_DIRS.items()
 }
@@ -202,6 +202,8 @@ def execute_smoke_case_run(
     """Stage input files, merge case and environment settings, run the pipeline, and verify all outputs."""
     if execution_mode == ExecutionMode.DOCKER and env.name == "s3_moto":
         pytest.skip("s3_moto runs in-process and is not reachable from a Docker container")
+    if execution_mode != ExecutionMode.DOCKER and case.family == "xsv":
+        resolve_qsv_cmd()
 
     spec = resolve_pipeline(case.pipeline)
     assert spec.settings_cls is not None

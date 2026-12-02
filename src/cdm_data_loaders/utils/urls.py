@@ -1,7 +1,5 @@
 """URL protocol inspection, path joining, and S3 bucket/key parsing helpers."""
 
-import posixpath
-from pathlib import Path
 from typing import Final
 
 from fsspec.core import split_protocol
@@ -21,6 +19,24 @@ def url_protocol(url: str) -> str:
     return (protocol or FILE_PROTOCOL).lower()
 
 
+def format_protocol_url(protocol: str | None, path: str, *, strip_file_protocol: bool = False) -> str:
+    """Format ``protocol`` and ``path`` with ``:`` for ``data`` URLs or ``://`` for other protocols.
+
+    :param protocol: URL protocol name or ``None``
+    :type protocol: str | None
+    :param path: URL path component
+    :type path: str
+    :param strip_file_protocol: return plain ``path`` when ``protocol`` is ``'file'``
+    :type strip_file_protocol: bool
+    :return: formatted URL or plain path
+    :rtype: str
+    """
+    if not protocol or (strip_file_protocol and protocol.lower() == FILE_PROTOCOL):
+        return path
+    sep = ":" if protocol == "data" else "://"
+    return f"{protocol}{sep}{path}"
+
+
 def is_local_url(url: str) -> bool:
     """Return whether a path or URL uses the local ``'file'`` protocol.
 
@@ -32,24 +48,7 @@ def is_local_url(url: str) -> bool:
     return url_protocol(url) == FILE_PROTOCOL
 
 
-def join_url(bucket_url: str, *parts: str) -> str:
-    """Join path segments onto a URL or local filesystem path.
-
-    URLs containing ``://`` join with ``/``; local paths join with the OS path separator.
-
-    :param bucket_url: base URL or local directory path
-    :type bucket_url: str
-    :param parts: path segments to append
-    :type parts: str
-    :return: joined URL or local path string
-    :rtype: str
-    """
-    if "://" in bucket_url:
-        return posixpath.join(bucket_url, *parts)
-    return str(Path(bucket_url, *parts))
-
-
-def split_s3_path(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[str, str | None]:
+def split_s3_path(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[str, str]:
     """Split an S3 path (``s3://bucket/key`` or ``bucket/key``) into ``(bucket, key)``.
 
     :param s3_path: S3 path including the bucket name
@@ -57,7 +56,7 @@ def split_s3_path(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[str
     :param allow_bucket_only: whether to permit a bucket-only path with no object key
     :type allow_bucket_only: bool
     :return: tuple of ``(bucket, key)``
-    :rtype: tuple[str, str | None]
+    :rtype: tuple[str, str]
     :raises ValueError: if ``s3_path`` is empty, starts with ``/``, or lacks a required key
     """
     if "://" in s3_path:

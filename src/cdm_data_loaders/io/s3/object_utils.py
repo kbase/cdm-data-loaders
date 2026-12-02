@@ -2,11 +2,12 @@
 
 import itertools
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from http import HTTPStatus
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import IO, Any, Final
+from typing import IO, Any, Final, TypedDict, Unpack
 
 from botocore.exceptions import ClientError
 from frozendict import frozendict
@@ -23,6 +24,68 @@ SUCCESS_RESPONSE: Final[int] = 200
 NOT_FOUND_ERROR_CODES: frozenset[str] = frozenset({"404", "NoSuchKey", "NotFound", "NoSuchBucket"})
 
 logger: Logger = getLogger(__name__)
+
+
+class UploadFileobjOptions(TypedDict, total=False):
+    """Keyword options for ``upload_fileobj``."""
+
+    file_path: Path | None
+    file_size: int | None
+    user_metadata: dict[str, str] | None
+    transfer_config_kwargs: dict[str, Any] | None
+    skip_if_exists: bool
+    show_progress: bool
+
+
+class UploadFileOptions(TypedDict, total=False):
+    """Keyword options for ``upload_file``."""
+
+    user_metadata: dict[str, str] | None
+    transfer_config_kwargs: dict[str, Any] | None
+    skip_if_exists: bool
+    show_progress: bool
+
+
+class UploadDirOptions(TypedDict, total=False):
+    """Keyword options for ``upload_dir_files``."""
+
+    show_progress: bool
+    delete_source: bool
+    upload_fn: Callable[..., bool] | None
+
+
+def _s3_client_and_key(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[Any, str, str]:
+    """Return ``(s3_client, bucket, key)`` for ``s3_path``.
+
+    :param s3_path: S3 path string including bucket name.
+    :type s3_path: str
+    :param allow_bucket_only: Whether a bucket-only path is permitted.
+    :type allow_bucket_only: bool
+    :return: Tuple of ``(s3_client, bucket, key)``.
+    :rtype: tuple[Any, str, str]
+    """
+    bucket, key = split_s3_path(s3_path, allow_bucket_only=allow_bucket_only)
+    return client.get_s3_client(), bucket, key
+
+
+@contextmanager
+def _suppress_not_found(s3_path: str, error_prefix: str) -> Iterator[None]:
+    """Suppress S3 not-found ``ClientError``s and log all other exceptions before re-raising.
+
+    :param s3_path: S3 path string for diagnostic logging.
+    :type s3_path: str
+    :param error_prefix: Prefix message included in exception logs.
+    :type error_prefix: str
+    """
+    try:
+        yield
+    except ClientError as exc:
+        if not is_not_found_client_error(exc):
+            logger.exception("%s: %s", error_prefix, s3_path)
+            raise
+    except Exception:
+        logger.exception("%s: %s", error_prefix, s3_path)
+        raise
 
 
 def list_objects(
@@ -48,8 +111,7 @@ def list_objects(
     :return: list of object metadata dicts in the directory
     :rtype: list[dict[str, Any]]
     """
-    s3 = client.get_s3_client()
-    (bucket, key) = split_s3_path(s3_path, allow_bucket_only=allow_bucket_only)
+    s3, bucket, key = _s3_client_and_key(s3_path, allow_bucket_only=allow_bucket_only)
     paginator = s3.get_paginator("list_objects_v2")
     page_iterator = paginator.paginate(Bucket=bucket, Prefix=key or "", MaxKeys=max_keys)
 
@@ -68,8 +130,7 @@ def head_object(s3_path: str) -> dict[str, Any]:
     :return: response from the head_object request
     :rtype: dict[str, Any]
     """
-    s3 = client.get_s3_client()
-    (bucket, key) = split_s3_path(s3_path)
+    s3, bucket, key = _s3_client_and_key(s3_path)
     return s3.head_object(Bucket=bucket, Key=key, ChecksumMode="ENABLED")  # type: ignore[call-arg]
 
 
@@ -95,18 +156,9 @@ def get_existing_object_info(s3_path: str) -> dict[str, Any] | None:
     :return: metadata for the object, or ``None`` if no object exists at ``s3_path``
     :rtype: dict[str, Any] | None
     """
-    try:
-        response = head_object(s3_path)
-    except ClientError as exc:
-        if is_not_found_client_error(exc):
-            return None
-        logger.exception("Error checking for existing object: %s", s3_path)
-        raise
-    except Exception:
-        logger.exception("Error checking for existing object: %s", s3_path)
-        raise
-
-    return response
+    with _suppress_not_found(s3_path, "Error checking for existing object"):
+        return head_object(s3_path)
+    return None
 
 
 def object_exists(s3_path: str) -> bool:
@@ -143,13 +195,9 @@ def get_object_bytes_if_exists(s3_path: str) -> bytes | None:
     :return: object payload bytes, or ``None`` if not found
     :rtype: bytes | None
     """
-    try:
+    with _suppress_not_found(s3_path, "Error reading object"):
         return get_object_bytes(s3_path)
-    except ClientError as exc:
-        if is_not_found_client_error(exc):
-            return None
-        logger.exception("Error reading object: %s", s3_path)
-        raise
+    return None
 
 
 def put_object_bytes(
@@ -187,16 +235,10 @@ def put_object_bytes(
     return s3.put_object(**put_kwargs)
 
 
-def upload_fileobj(  # noqa: PLR0913
+def upload_fileobj(
     fileobj: IO[bytes],
     s3_path: str,
-    *,
-    file_path: Path | None = None,
-    file_size: int | None = 0,
-    user_metadata: dict[str, str] | None = None,
-    transfer_config_kwargs: dict[str, Any] | None = None,
-    skip_if_exists: bool = False,
-    show_progress: bool = True,
+    **options: Unpack[UploadFileobjOptions],
 ) -> bool:
     """Upload data from a binary file-like object to S3.
 
@@ -207,23 +249,19 @@ def upload_fileobj(  # noqa: PLR0913
     :type fileobj: IO[bytes]
     :param s3_path: s3 destination path, including the bucket name
     :type s3_path: str
-    :param file_path: if the input is a file, a Path object for the file (used for calculating checksums, size, etc.)
-    :type file_path: Path | None
-    :param file_size: size of the file in bytes
-    :type file_size: int | None, defaults to 0
-    :param user_metadata: user metadata key/value pairs to attach to the object
-    :type user_metadata: dict[str, str] | None
-    :param transfer_config_kwargs: keyword arguments for configuring the S3 transfer
-    :type transfer_config_kwargs: dict[str, Any] | None
-    :param skip_if_exists: whether to skip the upload if the object already exists
-    :type skip_if_exists: bool
-    :param show_progress: whether to display a tqdm progress bar during upload
-    :type show_progress: bool
+    :param options: optional keyword settings (``file_path``, ``file_size``, ``user_metadata``,
+        ``transfer_config_kwargs``, ``skip_if_exists``, ``show_progress``)
+    :type options: Unpack[UploadFileobjOptions]
     :return: True if the upload succeeded, else False
     :rtype: bool
     """
-    s3 = client.get_s3_client()
-    (bucket, key) = split_s3_path(s3_path)
+    file_path = options.get("file_path")
+    file_size = options.get("file_size", 0)
+    user_metadata = options.get("user_metadata")
+    transfer_config_kwargs = options.get("transfer_config_kwargs")
+    skip_if_exists = options.get("skip_if_exists", False)
+    show_progress = options.get("show_progress", True)
+    s3, bucket, key = _s3_client_and_key(s3_path)
 
     if skip_if_exists:
         logger.debug("To be implemented")
@@ -255,15 +293,11 @@ def upload_fileobj(  # noqa: PLR0913
     return True
 
 
-def upload_file(  # noqa: PLR0913
+def upload_file(
     local_file_path: Path | str,
     destination_dir: str,
     object_name: str | None = None,
-    *,
-    user_metadata: dict[str, str] | None = None,
-    transfer_config_kwargs: dict[str, Any] | None = None,
-    skip_if_exists: bool = False,
-    show_progress: bool = True,
+    **options: Unpack[UploadFileOptions],
 ) -> bool:
     """Upload a local file to an S3 bucket.
 
@@ -275,14 +309,9 @@ def upload_file(  # noqa: PLR0913
     :type destination_dir: str
     :param object_name: S3 object name. If not specified, the name of the file from local_file_path is used.
     :type object_name: str | None
-    :param user_metadata: user metadata key/value pairs to attach to the object; when provided the upload always runs
-    :type user_metadata: dict[str, str] | None
-    :param transfer_config_kwargs: keyword arguments for configuring the S3 transfer
-    :type transfer_config_kwargs: dict[str, Any] | None
-    :param skip_if_exists: whether to skip the upload if the object already exists; not yet implemented
-    :type skip_if_exists: bool
-    :param show_progress: whether to display a tqdm progress bar during upload, defaults to True
-    :type show_progress: bool, optional
+    :param options: optional keyword settings (``user_metadata``, ``transfer_config_kwargs``,
+        ``skip_if_exists``, ``show_progress``)
+    :type options: Unpack[UploadFileOptions]
     :return: True if file was uploaded, else False
     :rtype: bool
     """
@@ -311,21 +340,18 @@ def upload_file(  # noqa: PLR0913
             s3_path,
             file_path=local_file_path,
             file_size=local_file_path.stat().st_size,
-            user_metadata=user_metadata,
-            transfer_config_kwargs=transfer_config_kwargs,
-            skip_if_exists=skip_if_exists,
-            show_progress=show_progress,
+            user_metadata=options.get("user_metadata"),
+            transfer_config_kwargs=options.get("transfer_config_kwargs"),
+            skip_if_exists=options.get("skip_if_exists", False),
+            show_progress=options.get("show_progress", True),
         )
 
 
-def upload_dir_files(  # noqa: PLR0913
+def upload_dir_files(
     local_dir: Path | str,
     destination_dir: str,
     file_glob: str | None = None,
-    *,
-    show_progress: bool = True,
-    delete_source: bool = False,
-    upload_fn: Callable[..., bool] | None = None,
+    **options: Unpack[UploadDirOptions],
 ) -> tuple[int, bool]:
     """Upload files under ``local_dir`` to ``destination_dir`` and return ``(uploaded_count, all_successful)``.
 
@@ -335,15 +361,14 @@ def upload_dir_files(  # noqa: PLR0913
     :type destination_dir: str
     :param file_glob: glob for selecting files to upload (defaults to ``"**/*"``)
     :type file_glob: str | None
-    :param show_progress: whether to display a tqdm progress bar during each upload
-    :type show_progress: bool
-    :param delete_source: whether to delete each file after uploading and remove ``local_dir`` on completion
-    :type delete_source: bool
-    :param upload_fn: callable used to upload each file (defaults to :func:`upload_file`)
-    :type upload_fn: Callable[..., bool] | None
+    :param options: optional keyword settings (``show_progress``, ``delete_source``, ``upload_fn``)
+    :type options: Unpack[UploadDirOptions]
     :return: tuple of ``(uploaded_count, all_successful)``
     :rtype: tuple[int, bool]
     """
+    show_progress = options.get("show_progress", True)
+    delete_source = options.get("delete_source", False)
+    upload_fn = options.get("upload_fn")
     if not local_dir:
         msg = "No source directory supplied for the upload"
         raise ValueError(msg)
@@ -449,7 +474,8 @@ def download_file(
     s3_path: str,
     local_file_path: str | Path,
     transfer_config_kwargs: dict[str, Any] | None = None,
-    show_progress: bool = True,  # noqa: FBT001, FBT002
+    *,
+    show_progress: bool = True,
 ) -> None:
     """Download an object from s3.
 
@@ -476,8 +502,7 @@ def download_file(
             logger.exception("Could not save s3 file to %s", local_file_path)
             raise
 
-    s3 = client.get_s3_client()
-    (bucket, key) = split_s3_path(s3_path)
+    s3, bucket, key = _s3_client_and_key(s3_path)
 
     download_args = {
         "Filename": str(local_file_path),
@@ -523,8 +548,7 @@ def copy_object(
     :return: dictionary containing response from the copy operation
     :rtype: dict[str, Any]
     """
-    s3 = client.get_s3_client()
-    (current_s3_bucket, current_s3_key) = split_s3_path(current_s3_path)
+    s3, current_s3_bucket, current_s3_key = _s3_client_and_key(current_s3_path)
     (new_s3_bucket, new_s3_key) = split_s3_path(new_s3_path)
 
     return s3.copy_object(
@@ -601,8 +625,7 @@ def delete_object(s3_path: str) -> dict[str, Any]:
     :return: dictionary containing response
     :rtype: dict[str, Any]
     """
-    s3 = client.get_s3_client()
-    (bucket, key) = split_s3_path(s3_path)
+    s3, bucket, key = _s3_client_and_key(s3_path)
     return s3.delete_object(Bucket=bucket, Key=key)
 
 

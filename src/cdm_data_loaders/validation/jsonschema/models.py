@@ -1,50 +1,88 @@
-"""Validated JSON Schema and XSV JSON Schema models and header generation helpers."""
+"""Validated JSON Schema wrapper classes."""
 
 import json
 import logging
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Any, Self
 
 import jsonschema.exceptions
+from jsonschema import Draft202012Validator
 from pydantic import (
     BaseModel,
-    DirectoryPath,
-    StringConstraints,
+    Field,
+    PrivateAttr,
+    ValidationInfo,
     computed_field,
     field_validator,
-    validate_call,
+    model_validator,
 )
 
+from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
+from cdm_data_loaders.validation.jsonschema.keywords import extract_local_def_name, iter_child_subschemas
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     CUSTOM_META_SCHEMA_URI,
-    X_XSV_CONFIG_KEY,
     check_jsonschema_document,
+    get_xsv_config_schema,
+    get_xsv_meta_schema,
+    resolve_jsonschema_validator,
+)
+from cdm_data_loaders.validation.jsonschema.mixins import (
+    DereferencedMixin,
+    ExternalRefsCheckedMixin,
+    ExternalRefsInlinedMixin,
+    XsvStructureMixin,
 )
 
 logger: logging.Logger = logging.getLogger(__name__)
 
-ModelNonEmptyStr = Annotated[str, StringConstraints(min_length=1)]
-ModelCharStr = Annotated[str, StringConstraints(min_length=1, max_length=1)]
-
 
 class ValidatedSchema(BaseModel):
-    """A JSON Schema document validated against its declared ``$schema`` metaschema."""
+    """A Draft 2020-12 or custom XSV JSON Schema document validated against its metaschema."""
 
     jsonschema: dict[str, Any]
+    additional_resources: dict[str, dict[str, Any]] = Field(default_factory=dict, exclude=True)
+    base_dir: Path | None = Field(default=None, exclude=True)
+    _validator_cls: type | None = PrivateAttr(default=None)
+
+    @computed_field
+    @property
+    def has_xsv_metaschema(self) -> bool:
+        """Return whether ``$schema`` equals ``CUSTOM_META_SCHEMA_URI``.
+
+        :return: ``True`` if the schema declares the custom KBase XSV metaschema.
+        :rtype: bool
+        """
+        return self.jsonschema.get("$schema") == CUSTOM_META_SCHEMA_URI
+
+    @property
+    def validator_cls(self) -> type:
+        """Return the resolved ``jsonschema`` validator class for this schema.
+
+        :return: Resolved ``jsonschema`` validator class.
+        :rtype: type
+        """
+        if self._validator_cls is None:
+            self._validator_cls = resolve_jsonschema_validator(self.jsonschema)
+        return self._validator_cls
 
     @field_validator("jsonschema", mode="after")
     @classmethod
-    def validate_jsonschema(cls, schema: dict[str, Any]) -> dict[str, Any]:
+    def validate_jsonschema(cls, schema: dict[str, Any], info: ValidationInfo) -> dict[str, Any]:
         """Validate ``schema`` against the metaschema identified by its ``$schema`` keyword.
 
-        :param schema: candidate JSON Schema dictionary
+        :param schema: Candidate JSON Schema dictionary.
         :type schema: dict[str, Any]
-        :return: validated JSON Schema dictionary
+        :param info: Pydantic validation context (may carry ``validated_validator_cls`` to skip re-validation).
+        :type info: ValidationInfo
+        :return: Validated JSON Schema dictionary.
         :rtype: dict[str, Any]
-        :raises ValueError: if ``$schema`` is missing or identifies an unsupported draft
-        :raises jsonschema.exceptions.SchemaError: if the schema fails metaschema validation
-        :raises jsonschema.exceptions.ValidationError: if validation raises a schema validation error
+        :raises ValueError: If ``$schema`` is missing or identifies an unsupported draft.
+        :raises jsonschema.exceptions.SchemaError: If the schema fails metaschema validation.
+        :raises jsonschema.exceptions.ValidationError: If validation raises a schema validation error.
         """
+        if info.context and info.context.get("validated_validator_cls") is not None:
+            return schema
         try:
             check_jsonschema_document(schema)
         except (jsonschema.exceptions.SchemaError, jsonschema.exceptions.ValidationError):
@@ -52,118 +90,190 @@ class ValidatedSchema(BaseModel):
             raise
         return schema
 
+    @field_validator("additional_resources", mode="after")
+    @classmethod
+    def validate_additional_resources(
+        cls,
+        resources: dict[str, dict[str, Any]],
+        info: ValidationInfo,
+    ) -> dict[str, dict[str, Any]]:
+        """Validate every external resource schema against its declared metaschema.
 
-class ValidatedXsvSchema(ValidatedSchema):
-    """A JSON Schema document validated for tabular XSV parsing and validation."""
+        :param resources: Mapping of URI to external JSON Schema document.
+        :type resources: dict[str, dict[str, Any]]
+        :param info: Pydantic validation context.
+        :type info: ValidationInfo
+        :return: Validated external resources mapping.
+        :rtype: dict[str, dict[str, Any]]
+        """
+        if info.context and info.context.get("validated_validator_cls") is not None:
+            return resources
+        for doc in resources.values():
+            if "$schema" in doc:
+                check_jsonschema_document(doc)
+            else:
+                Draft202012Validator.check_schema(doc)
+        return resources
 
-    @computed_field
-    @property
-    def has_xsv_parser_config(self) -> bool:
-        """Return whether this schema contains non-empty ``x-xsv-config`` metadata."""
-        return len(self.jsonschema.get(X_XSV_CONFIG_KEY, {}).keys()) > 0
+    @model_validator(mode="after")
+    def _cache_validator_cls(self, info: ValidationInfo) -> Self:
+        """Cache the resolved ``jsonschema`` validator class on the model instance.
 
-    @computed_field
-    @property
-    def has_xsv_metaschema(self) -> bool:
-        """Return whether ``$schema`` equals ``CUSTOM_META_SCHEMA_URI``."""
-        return self.jsonschema.get("$schema") == CUSTOM_META_SCHEMA_URI
+        :param info: Pydantic validation context.
+        :type info: ValidationInfo
+        :return: Validated schema instance.
+        :rtype: Self
+        """
+        if info.context and info.context.get("validated_validator_cls") is not None:
+            self._validator_cls = info.context["validated_validator_cls"]
+        else:
+            self._validator_cls = resolve_jsonschema_validator(self.jsonschema)
+        return self
 
-    @computed_field
-    @property
-    def required_cols(self) -> list[str]:
-        """Return the ordered column names from the top-level ``required`` list."""
-        return self.jsonschema.get("required", [])
+    @classmethod
+    def from_file(cls, schema_path: Path, **kwargs: object) -> Self:
+        """Load and validate a JSON Schema file from ``schema_path``.
+
+        :param schema_path: Path to the JSON Schema file.
+        :type schema_path: Path
+        :param kwargs: Additional keyword arguments passed to the model constructor.
+        :type kwargs: object
+        :return: Validated schema model instance.
+        :rtype: Self
+        """
+        schema = json.loads(schema_path.read_bytes())
+        payload: dict[str, object] = {"jsonschema": schema, "base_dir": schema_path.resolve().parent, **kwargs}
+        return cls.model_validate(payload)
+
+    @classmethod
+    def from_validated(cls, existing: "ValidatedSchema", **kwargs: object) -> Self:
+        """Upgrade an already-validated schema into ``cls`` without re-running metaschema validation.
+
+        :param existing: Already-validated ``ValidatedSchema`` instance.
+        :type existing: ValidatedSchema
+        :param kwargs: Optional overrides for subclass fields (e.g. ``max_ref_depth``).
+        :type kwargs: object
+        :return: Instance of ``cls``.
+        :rtype: Self
+        """
+        if isinstance(existing, cls) and not kwargs:
+            return existing
+        payload: dict[str, Any] = {
+            "jsonschema": existing.jsonschema,
+            "additional_resources": existing.additional_resources,
+            "base_dir": existing.base_dir,
+            **kwargs,
+        }
+        return cls.model_validate(payload, context={"validated_validator_cls": existing.validator_cls})
+
+
+class RefCheckedSchema(ExternalRefsCheckedMixin, ValidatedSchema):
+    """A metaschema-validated JSON Schema whose internal and external ``$ref`` pointers all resolve offline."""
+
+
+class DereferencedSchema(DereferencedMixin, ValidatedSchema):
+    """A metaschema-validated JSON Schema with all ``$ref`` pointers inlined and ``allOf`` branches merged."""
+
+
+class LocalDefsSchema(ExternalRefsInlinedMixin, ValidatedSchema):
+    """A metaschema-validated JSON Schema with external and non-``#/$defs/<name>`` refs inlined offline."""
+
+
+class ValidatedXsvSchema(XsvStructureMixin, DereferencedSchema):
+    """A metaschema-validated, dereferenced JSON Schema validated for tabular XSV parsing and validation."""
+
+
+def _find_dangling_local_refs(node: object, local_defs: Mapping[str, Any]) -> list[str]:
+    """Collect any local ``$ref`` pointers inside ``node`` that cannot resolve within ``local_defs``.
+
+    :param node: Extracted subschema mapping or boolean.
+    :type node: object
+    :param local_defs: ``$defs`` mapping defined on the extracted subschema itself.
+    :type local_defs: Mapping[str, Any]
+    :return: List of orphaned local ``$ref`` strings.
+    :rtype: list[str]
+    """
+    if isinstance(node, bool) or not isinstance(node, Mapping):
+        return []
+    orphaned: list[str] = []
+    ref = node.get("$ref")
+    if isinstance(ref, str) and ref.startswith("#/"):
+        def_name = extract_local_def_name(ref)
+        if def_name is None or def_name not in local_defs:
+            orphaned.append(ref)
+    for child in iter_child_subschemas(node):
+        orphaned.extend(_find_dangling_local_refs(child, local_defs))
+    return orphaned
+
+
+class ValidatedSubschema(BaseModel):
+    """A Draft 2020-12 subschema fragment or boolean schema without a top-level ``$schema`` keyword."""
+
+    jsonschema: dict[str, Any] | bool
 
     @field_validator("jsonschema", mode="after")
     @classmethod
-    def validate_jsonschema(cls, schema: dict[str, Any]) -> dict[str, Any]:
-        """Validate ``schema`` and require a non-empty top-level ``required`` column list.
+    def validate_subschema(cls, schema: object, info: ValidationInfo) -> dict[str, Any] | bool:
+        """Validate ``schema`` against Draft 2020-12 unless constructed from a trusted validated parent.
 
-        :param schema: candidate XSV JSON Schema dictionary
-        :type schema: dict[str, Any]
-        :return: validated XSV JSON Schema dictionary
-        :rtype: dict[str, Any]
-        :raises ValueError: if ``$schema`` or ``required`` is missing/empty or uses an unsupported draft
-        :raises jsonschema.exceptions.SchemaError: if the schema fails metaschema validation
+        :param schema: Candidate subschema dictionary or boolean.
+        :type schema: object
+        :param info: Pydantic validation context (may carry ``trusted=True``).
+        :type info: ValidationInfo
+        :return: Validated subschema dictionary or boolean.
+        :rtype: dict[str, Any] | bool
         """
-        validated_schema = super().validate_jsonschema(schema)
-        required_cols = validated_schema.get("required")
-        if not isinstance(required_cols, list) or not required_cols:
-            err_msg = "Could not find any required cols in schema"
-            raise ValueError(err_msg)
-        return validated_schema
+        if not isinstance(schema, (dict, bool)):
+            err_msg = f"Subschema must be a dict or bool, got {type(schema).__name__}"
+            raise TypeError(err_msg)
+        if info.context and info.context.get("trusted"):
+            return schema
+        Draft202012Validator.check_schema(schema)
+        return schema
+
+    @classmethod
+    def from_validated_parent(
+        cls,
+        parent: ValidatedSchema,
+        subschema: object,
+    ) -> Self:
+        """Wrap ``subschema`` extracted from an already-validated ``parent`` without redundant metaschema checks.
+
+        :param parent: Already-validated parent ``ValidatedSchema`` document.
+        :type parent: ValidatedSchema
+        :param subschema: Extracted subschema mapping or boolean.
+        :type subschema: object
+        :return: Trusted ``ValidatedSubschema`` wrapper.
+        :rtype: Self
+        :raises TypeError: If ``subschema`` is neither a mapping nor a boolean.
+        :raises DereferencingError: If ``subschema`` contains local ``$ref`` pointers orphaned from ``parent``.
+        """
+        del parent
+        if isinstance(subschema, Mapping):
+            raw_defs = subschema.get("$defs")
+            local_defs: Mapping[str, Any] = raw_defs if isinstance(raw_defs, Mapping) else {}
+            orphaned = _find_dangling_local_refs(subschema, local_defs)
+            if orphaned:
+                err_msg = f"Extracted subschema contains orphaned local $ref(s): {orphaned!r}"
+                raise DereferencingError(err_msg)
+            payload: dict[str, Any] | bool = dict(subschema)
+        elif isinstance(subschema, bool):
+            payload = subschema
+        else:
+            err_msg = f"Subschema must be a mapping or bool, got {type(subschema).__name__}"
+            raise TypeError(err_msg)
+        return cls.model_validate({"jsonschema": payload}, context={"trusted": True})
 
 
-def validate_xsv_jsonschema(schema_path: Path) -> ValidatedXsvSchema:
-    """Load and validate an XSV JSON Schema file from ``schema_path``.
+def get_xsv_config_subschema() -> ValidatedSubschema:
+    """Return the ``x-xsv-config`` subschema wrapped from the already-validated custom XSV metaschema.
 
-    :param schema_path: path to the JSON Schema file
-    :type schema_path: Path
-    :return: validated XSV JSON Schema model
-    :rtype: ValidatedXsvSchema
-    :raises jsonschema.exceptions.SchemaError: if the schema fails metaschema validation
+    :return: Trusted ``ValidatedSubschema`` for ``x-xsv-config``.
+    :rtype: ValidatedSubschema
     """
-    schema = json.loads(schema_path.read_bytes())
-    return ValidatedXsvSchema(jsonschema=schema)
-
-
-@validate_call
-def generate_first_pass_schema(validated_schema: ValidatedXsvSchema) -> ValidatedXsvSchema:
-    """Build a permissive string-or-null first-pass schema checking top-level required columns.
-
-    :param validated_schema: parsed, validated XSV JSON Schema
-    :type validated_schema: ValidatedXsvSchema
-    :return: validated first-pass XSV JSON Schema
-    :rtype: ValidatedXsvSchema
-    """
-    first_pass_schema = {
-        k: v for k, v in validated_schema.jsonschema.items() if k in ["$schema", "$id", "title", "required"]
-    }
-    first_pass_schema["type"] = "object"
-    first_pass_schema["properties"] = {req: {"type": ["string", "null"]} for req in validated_schema.required_cols}
-
-    return ValidatedXsvSchema(jsonschema=first_pass_schema)
-
-
-@validate_call
-def generate_header(
-    validated_schema: ValidatedXsvSchema,
-    target_dir: DirectoryPath,
-    header_file_name: ModelNonEmptyStr = "header.txt",
-    delimiter: ModelCharStr = "\t",
-) -> Path:
-    r"""Write an XSV header file from ``validated_schema.required_cols`` inside ``target_dir``.
-
-    :param validated_schema: parsed, validated XSV JSON Schema
-    :type validated_schema: ValidatedXsvSchema
-    :param target_dir: directory in which to save the header file
-    :type target_dir: DirectoryPath
-    :param header_file_name: file name for the header file, defaults to ``'header.txt'``
-    :type header_file_name: ModelNonEmptyStr
-    :param delimiter: column delimiter, defaults to ``'\t'``
-    :type delimiter: ModelCharStr
-    :return: path to the generated header file
-    :rtype: Path
-    """
-    header_file_path = target_dir / header_file_name
-    header_file_path.write_text(delimiter.join(validated_schema.required_cols) + "\n", encoding="utf-8")
-    return header_file_path
-
-
-def get_schema_parsing_metadata(validated_schema: ValidatedXsvSchema) -> dict[str, Any]:
-    """Extract normalized ``x-xsv-config`` parser parameters from ``validated_schema``.
-
-    :param validated_schema: parsed, validated XSV JSON Schema
-    :type validated_schema: ValidatedXsvSchema
-    :return: dictionary of XSV parser parameters with ``x-`` stripped and ``-`` replaced by ``_``
-    :rtype: dict[str, Any]
-    :raises ValueError: if ``validated_schema`` has no ``x-xsv-config`` metadata
-    """
-    if not validated_schema.has_xsv_parser_config:
-        err_msg = "No xsv config information found in schema"
-        raise ValueError(err_msg)
-
-    return {
-        k.replace("x-", "").replace("-", "_"): v
-        for k, v in validated_schema.jsonschema.get(X_XSV_CONFIG_KEY, {}).items()
-    }
+    parent_dict = dict(get_xsv_meta_schema())
+    parent = ValidatedSchema.model_validate(
+        {"jsonschema": parent_dict},
+        context={"validated_validator_cls": resolve_jsonschema_validator(parent_dict)},
+    )
+    return ValidatedSubschema.from_validated_parent(parent, get_xsv_config_schema())

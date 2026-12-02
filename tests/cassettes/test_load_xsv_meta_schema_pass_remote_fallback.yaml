@@ -16,126 +16,78 @@ interactions:
     uri: https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json
   response:
     body:
-      string: |
-        {
-            "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json",
-            "$vocabulary": {
-                "https://json-schema.org/draft/2020-12/vocab/core": true,
-                "https://json-schema.org/draft/2020-12/vocab/applicator": true,
-                "https://json-schema.org/draft/2020-12/vocab/unevaluated": true,
-                "https://json-schema.org/draft/2020-12/vocab/validation": true,
-                "https://json-schema.org/draft/2020-12/vocab/meta-data": true,
-                "https://json-schema.org/draft/2020-12/vocab/format-annotation": true,
-                "https://json-schema.org/draft/2020-12/vocab/content": true
-            },
-            "title": "Draft 2020-12 meta-schema extended with x-xsv-config",
-            "allOf": [
-                {
-                    "$ref": "https://json-schema.org/draft/2020-12/schema"
-                }
-            ],
-            "properties": {
-                "x-xsv-config": {
-                    "type": "object",
-                    "properties": {
-                        "x-has-header": {
-                            "type": "boolean",
-                            "description": "whether or not the file has a header line"
-                        },
-                        "x-delimiter": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 1,
-                            "description": "the delimiter used to demarcate columns in the xsv file"
-                        },
-                        "x-comment-char": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 1,
-                            "description": "the comment character"
-                        },
-                        "x-quote": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 1,
-                            "description": "quote character"
-                        },
-                        "x-escape": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 1,
-                            "description": "escape character"
-                        },
-                        "x-quoting-policy": {
-                            "type": "string",
-                            "enum": [
-                                "all",
-                                "necessary",
-                                "nonnumeric",
-                                "never"
-                            ],
-                            "description": "Quoting style to use when writing XSV using qsv. Possible values: all, necessary, nonnumeric and never.\n\nAll: Quotes all fields. \nNecessary: Quotes fields only when necessary - when fields contain a quote, delimiter or record terminator. Quotes are also necessary when writing an empty record (which is indistinguishable from a record with one empty field).\nNonNumeric: Quotes all fields that are non-numeric.\nNever: Never write quotes, even if the resulting XSV file is invalid."
-                        },
-                        "x-null-regex": {
-                            "type": "string",
-                            "description": "regular expression capturing the strings that are used to represent NULL values"
-                        },
-                        "x-null-cols": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            },
-                            "minItems": 1,
-                            "description": "list of columns in which the null regex is applicable; if not supplied, it is assumed that all columns may contain the NULL value"
-                        }
-                    },
-                    "additionalProperties": false,
-                    "anyOf": [
-                        {
-                            "required": [
-                                "x-has-header"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "x-delimiter"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "x-comment-char"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "x-quote"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "x-escape"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "x-quoting-policy"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "x-null-regex"
-                            ]
-                        },
-                        {
-                            "required": [
-                                "x-null-cols"
-                            ]
-                        }
-                    ]
-                }
-            }
-        }
+      string: "{\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\"\
+        ,\n    \"$id\": \"https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json\"\
+        ,\n    \"$vocabulary\": {\n        \"https://json-schema.org/draft/2020-12/vocab/core\"\
+        : true,\n        \"https://json-schema.org/draft/2020-12/vocab/applicator\"\
+        : true,\n        \"https://json-schema.org/draft/2020-12/vocab/unevaluated\"\
+        : true,\n        \"https://json-schema.org/draft/2020-12/vocab/validation\"\
+        : true,\n        \"https://json-schema.org/draft/2020-12/vocab/meta-data\"\
+        : true,\n        \"https://json-schema.org/draft/2020-12/vocab/format-annotation\"\
+        : true,\n        \"https://json-schema.org/draft/2020-12/vocab/content\":\
+        \ true\n    },\n    \"title\": \"Draft 2020-12 meta-schema extended with x-xsv-config\"\
+        ,\n    \"allOf\": [\n        {\n            \"$ref\": \"https://json-schema.org/draft/2020-12/schema\"\
+        \n        }\n    ],\n    \"properties\": {\n        \"x-xsv-config\": {\n\
+        \            \"additionalProperties\": false,\n            \"description\"\
+        : \"Parser configuration for reading an xsv (delimiter-separated values) file.\"\
+        ,\n            \"properties\": {\n                \"x-headers\": {\n     \
+        \               \"description\": \"Ordered array of column headers for xsv\
+        \ files that lack a header line.\",\n                    \"items\": {\n  \
+        \                      \"minLength\": 1,\n                        \"type\"\
+        : \"string\"\n                    },\n                    \"minItems\": 1,\n\
+        \                    \"type\": \"array\"\n                },\n           \
+        \     \"x-has-header\": {\n                    \"description\": \"Whether\
+        \ or not the file has a header line.\",\n                    \"type\": \"\
+        boolean\"\n                },\n                \"x-delimiter\": {\n      \
+        \              \"default\": \",\",\n                    \"description\": \"\
+        The delimiter used to demarcate columns in the xsv file. Must be a single\
+        \ character.\",\n                    \"maxLength\": 1,\n                 \
+        \   \"minLength\": 1,\n                    \"type\": \"string\"\n        \
+        \        },\n                \"x-comment-char\": {\n                    \"\
+        default\": null,\n                    \"description\": \"The comment character\
+        \ to use (single-byte; only the first byte of the UTF-8 encoding is matched).\
+        \ When set, lines starting with this byte will be skipped.\",\n          \
+        \          \"maxLength\": 1,\n                    \"minLength\": 1,\n    \
+        \                \"type\": [\n                        \"string\",\n      \
+        \                  \"null\"\n                    ]\n                },\n \
+        \               \"x-quote\": {\n                    \"default\": \"\\\"\"\
+        ,\n                    \"description\": \"The quote character to use. qsv\
+        \ defaults to using '\\\"'.\",\n                    \"maxLength\": 1,\n  \
+        \                  \"minLength\": 1,\n                    \"type\": \"string\"\
+        \n                },\n                \"x-escape\": {\n                  \
+        \  \"default\": null,\n                    \"description\": \"The escape character\
+        \ to use. If not specified, quotes are escaped by doubling them.\",\n    \
+        \                \"maxLength\": 1,\n                    \"minLength\": 1,\n\
+        \                    \"type\": [\n                        \"string\",\n  \
+        \                      \"null\"\n                    ]\n                },\n\
+        \                \"x-quote-style\": {\n                    \"default\": \"\
+        necessary\",\n                    \"description\": \"Quoting style to use\
+        \ when writing XSV using qsv. Possible values: all, necessary, nonnumeric\
+        \ and never.\\n\\nAll: Quotes all fields. \\nNecessary: Quotes fields only\
+        \ when necessary - when fields contain a quote, delimiter or record terminator.\
+        \ Quotes are also necessary when writing an empty record (which is indistinguishable\
+        \ from a record with one empty field).\\nNonNumeric: Quotes all fields that\
+        \ are non-numeric.\\nNever: Never write quotes, even if the resulting XSV\
+        \ file is invalid.\",\n                    \"enum\": [\n                 \
+        \       \"all\",\n                        \"necessary\",\n               \
+        \         \"nonnumeric\",\n                        \"never\"\n           \
+        \         ],\n                    \"type\": \"string\"\n                },\n\
+        \                \"x-null-regex\": {\n                    \"default\": null,\n\
+        \                    \"description\": \"Regular expression capturing the strings\
+        \ that are used to represent NULL values.\",\n                    \"minLength\"\
+        : 1,\n                    \"type\": [\n                        \"string\"\
+        ,\n                        \"null\"\n                    ]\n             \
+        \   },\n                \"x-null-cols\": {\n                    \"default\"\
+        : null,\n                    \"description\": \"List of columns in which the\
+        \ null regex is applicable; if not supplied, it is assumed that all columns\
+        \ may contain the NULL value.\",\n                    \"items\": {\n     \
+        \                   \"minLength\": 1,\n                        \"type\": \"\
+        string\"\n                    },\n                    \"minItems\": 1,\n \
+        \                   \"type\": [\n                        \"array\",\n    \
+        \                    \"null\"\n                    ]\n                }\n\
+        \            },\n            \"required\": [\n                \"x-headers\"\
+        ,\n                \"x-has-header\"\n            ],\n            \"type\"\
+        : \"object\"\n        }\n    }\n}\n"
     headers:
       Content-Type:
       - application/json; charset=utf-8

@@ -5,7 +5,7 @@ import sys
 from collections.abc import Callable
 from dataclasses import FrozenInstanceError
 from pathlib import Path
-from typing import Any, ClassVar, Final, cast
+from typing import Any, Final, cast
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -13,7 +13,7 @@ from dlt.common.pipeline import LoadInfo
 from pydantic import ValidationError
 from pydantic_settings import SettingsError
 
-from cdm_data_loaders.core.cli import CliRunner, SpecError, run_cli
+from cdm_data_loaders.core.cli import CliRunner, run_cli
 from cdm_data_loaders.core.settings import (
     CdmDataLoadersBase,
     CtsSettings,
@@ -38,13 +38,6 @@ SETTINGS_CLASS_IDS: Final[list[str]] = [
 ]
 
 
-class _SampleSpecError(SpecError):
-    """Concrete ``SpecError`` subclass for metadata assertions."""
-
-    code: ClassVar[str] = "E1"
-    title: ClassVar[str] = "Sample spec failure"
-
-
 def _settings_kwargs_for(settings_cls: type[CdmDataLoadersBase], tmp_path: Path) -> dict[str, Any]:
     """Return minimal required kwargs for instantiating ``settings_cls`` in ``run_cli`` tests."""
     if issubclass(settings_cls, CtsSettings):
@@ -63,16 +56,6 @@ def _make_recorder() -> tuple[list[CtsSettings], Callable[[CtsSettings], LoadInf
         return RUN_RESULT
 
     return received, action_fn
-
-
-def test_spec_error_exposes_code_and_title() -> None:
-    """Verify SpecError subclasses retain code, title, and message attributes."""
-    err = _SampleSpecError("invalid input")
-    assert err.code == "E1"
-    assert err.title == "Sample spec failure"
-    assert str(err) == "invalid input"
-    assert SpecError.code == ""
-    assert SpecError.title == ""
 
 
 @pytest.mark.parametrize("settings_cls", SETTINGS_CLASSES, ids=SETTINGS_CLASS_IDS)

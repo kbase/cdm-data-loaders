@@ -14,10 +14,10 @@ from cdm_data_loaders.core.registry import FilePreprocessFn
 from cdm_data_loaders.pipelines.xml_common import XML_GZ_FILE_GLOB
 from cdm_data_loaders.pipelines.xmltopyarrow.pipeline import run_xmltopyarrow_pipeline
 from cdm_data_loaders.pipelines.xmltopyarrow.settings import (
-    SCHEMAS_DIR,
     LevelPresetXmlToPyArrowSettings,
 )
 from cdm_data_loaders.schemas.pubmed.schema import SCHEMAS as PUBMED_SCHEMAS
+from cdm_data_loaders.utils.paths import SCHEMAS_DIR
 
 PUBMED_PIPELINE_NAME: Final[str] = "pubmed"
 PUBMED_ROOT_TAG: Final[str] = "PubmedArticleSet"

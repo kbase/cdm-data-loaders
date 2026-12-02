@@ -3,14 +3,13 @@
 import datetime as dt
 import json
 import logging
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from typing import Any, Final
 
 import pytest
 
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
 from cdm_data_loaders.core.registry import TransformContext
-from cdm_data_loaders.core.transforms.introspection import inspect_transform_signature
 from cdm_data_loaders.datasets.uniprot.common import (
     DEFAULT_ENTRY_TABLE_NAME,
     NCBI_TAXON_PREFIX,
@@ -21,7 +20,6 @@ from cdm_data_loaders.datasets.uniprot.common import (
     format_curie,
     format_date,
     iter_mappings,
-    make_cdm_entry_transform,
     reject_cdm_entry,
     resolve_timestamp,
     run_cdm_entry_parser,
@@ -229,33 +227,3 @@ def test_run_cdm_entry_parser_returns_parsed_or_routes_exception_with_ctx(
         assert expected_log_substr in caplog.text
     else:
         assert caplog.records == []
-
-
-@pytest.mark.parametrize(
-    ("extra_args", "expected_source"),
-    [
-        pytest.param((), None, id="without-ctx"),
-        pytest.param((TransformContext(table_name="entry", source_file="chunk.xml"),), "chunk.xml", id="with-ctx"),
-    ],
-)
-def test_make_cdm_entry_transform_supports_single_arg_and_context_invocation(
-    extra_args: tuple[TransformContext, ...],
-    expected_source: str | None,
-) -> None:
-    """make_cdm_entry_transform produces a context-aware RecordTransformFn callable with or without ctx."""
-
-    def _entry_fn(entry: Mapping[str, Any], ctx: TransformContext | None) -> dict[str, list[dict[str, Any]]]:
-        return {
-            "entity": [
-                {
-                    "id": entry["id"],
-                    "source": ctx.source_file if ctx is not None else None,
-                }
-            ]
-        }
-
-    transform_fn = make_cdm_entry_transform(_entry_fn)
-    _, _, takes_ctx = inspect_transform_signature(transform_fn)
-
-    assert takes_ctx is True
-    assert transform_fn({"id": "P1"}, *extra_args) == {"entity": [{"id": "P1", "source": expected_source}]}

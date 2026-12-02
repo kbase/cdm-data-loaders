@@ -55,5 +55,17 @@
         "size(MB)"
     ],
     "title": "JSON Schema for the All The Bacteria index file.",
-    "type": "object"
+    "type": "object",
+    "x-xsv-config": {
+        "x-has-header": true,
+        "x-delimiter": "\t",
+        "x-headers": [
+            "project",
+            "project_id",
+            "filename",
+            "url",
+            "md5",
+            "size(MB)"
+        ]
+    }
 }

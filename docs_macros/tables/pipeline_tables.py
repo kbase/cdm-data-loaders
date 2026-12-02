@@ -1,6 +1,7 @@
 """Live pipeline configuration, column-type, preset, dialect, and rejected-schema table builders."""
 
 import json
+from enum import Enum
 from types import MappingProxyType
 from typing import Any, Final
 
@@ -21,8 +22,7 @@ from cdm_data_loaders.pipelines.presets.uniprot_xml import (
     UniRef100XmlToPyArrowSettings,
 )
 from cdm_data_loaders.pipelines.xmltopyarrow.settings import XmlToPyArrowSettings
-from cdm_data_loaders.readers.xsv.duckdb_reader import PARSING_CONFIG_KEYS, resolve_duckdb_column_config
-from cdm_data_loaders.readers.xsv.models import CleanerValidatorArgs
+from cdm_data_loaders.readers.xsv.duckdb_reader import resolve_duckdb_column_config
 from cdm_data_loaders.validation.jsonschema.dereference import dereference_schema
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     SUPPORTED_JSONSCHEMA_DRAFT_URIS,
@@ -30,6 +30,7 @@ from cdm_data_loaders.validation.jsonschema.metaschema import (
     resolve_jsonschema_validator,
 )
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
+from cdm_data_loaders.validation.jsonschema.xsv_config import XsvConfig
 from docs_macros.constants import PIPELINE_SPECS_ROOT
 from docs_macros.tables.models import (
     RejectedColumnRow,
@@ -64,70 +65,59 @@ REJECTED_COLUMN_DESCRIPTIONS: Final[MappingProxyType[str, str]] = MappingProxyTy
 )
 
 
+NON_CONSTRAINT_SCHEMA_KEYS: Final[frozenset[str]] = frozenset({"description", "default"})
+
+
 def build_xsv_config_rows() -> tuple[XsvConfigRow, ...]:
-    """Extract ``x-xsv-config`` metaschema and ``CleanerValidatorArgs`` field mapping rows.
+    """Extract ``x-xsv-config`` metaschema and ``XsvConfig`` field mapping rows.
 
     :return: Tuple of ``XsvConfigRow`` records.
     :rtype: tuple[XsvConfigRow, ...]
     """
     props: dict[str, Any] = get_xsv_config_schema()["properties"]
-    arg_fields = CleanerValidatorArgs.model_fields
+    fields_by_alias = {
+        field_info.alias or name: (name, field_info) for name, field_info in XsvConfig.model_fields.items()
+    }
     rows: list[XsvConfigRow] = []
     for raw_key, prop_schema in props.items():
-        stripped = raw_key.removeprefix("x-").replace("-", "_")
-        constraint_dict = {k: v for k, v in prop_schema.items() if k != "description"}
-        if stripped == "has_header":
-            rows.append(
-                XsvConfigRow.model_validate(
-                    {
-                        "key": raw_key,
-                        "constraint_json": constraint_dict,
-                        "target_field": "missing_header",
-                        "is_has_header": True,
-                        "metadata_only": False,
-                        "default_repr": "False",
-                    }
-                )
-            )
-        elif stripped in PARSING_CONFIG_KEYS:
-            target_field = PARSING_CONFIG_KEYS[stripped]
-            default_val = arg_fields[target_field].default
+        constraint_dict = {k: v for k, v in prop_schema.items() if k not in NON_CONSTRAINT_SCHEMA_KEYS}
+        target_field, field_info = fields_by_alias[raw_key]
+        if field_info.is_required():
             rows.append(
                 XsvConfigRow.model_validate(
                     {
                         "key": raw_key,
                         "constraint_json": constraint_dict,
                         "target_field": target_field,
-                        "is_has_header": False,
-                        "metadata_only": False,
-                        "default_repr": repr(default_val),
+                        "is_required": True,
+                        "default_repr": None,
                     }
                 )
             )
         else:
+            default_val = field_info.default.value if isinstance(field_info.default, Enum) else field_info.default
             rows.append(
                 XsvConfigRow.model_validate(
                     {
                         "key": raw_key,
                         "constraint_json": constraint_dict,
-                        "target_field": None,
-                        "is_has_header": False,
-                        "metadata_only": True,
-                        "default_repr": None,
+                        "target_field": target_field,
+                        "is_required": False,
+                        "default_repr": repr(default_val),
                     }
                 )
             )
     return tuple(rows)
 
 
-def _build_xsv_column_probes() -> list[dict[str, Any] | None]:
+def _build_xsv_column_probes() -> list[dict[str, Any]]:
     """Derive XSV column probes from scalar type hints and the XSV specification case schemas.
 
-    :return: Ordered list of distinct column JSON Schema dicts (plus ``None`` for unlisted ``required`` columns).
-    :rtype: list[dict[str, Any] | None]
+    :return: Ordered list of distinct column JSON Schema dicts.
+    :rtype: list[dict[str, Any]]
     """
     seen: set[str] = set()
-    probes: list[dict[str, Any] | None] = []
+    probes: list[dict[str, Any]] = []
 
     def add_probe(probe: dict[str, Any]) -> None:
         """Record ``probe`` if its canonical JSON key has not been seen.
@@ -146,19 +136,14 @@ def _build_xsv_column_probes() -> list[dict[str, Any] | None]:
         add_probe({"type": scalar_type})
         add_probe({"type": [scalar_type, "null"]})
 
-    has_unlisted_required = False
     for case in load_cases(PIPELINE_SPECS_ROOT / "xsv" / "spec"):
         raw_schema = json.loads(case.schema.read_text(encoding="utf-8"))
         deref = dereference_schema(raw_schema)
         props = deref.get("properties", {})
-        if any(col not in props for col in deref.get("required", ())):
-            has_unlisted_required = True
         for prop_schema in props.values():
             cleaned = {k: v for k, v in prop_schema.items() if k not in {"title", "description"}}
             add_probe(cleaned)
 
-    if has_unlisted_required:
-        probes.append(None)
     return probes
 
 
@@ -170,17 +155,17 @@ def build_xsv_column_type_rows() -> tuple[XsvColumnTypeRow, ...]:
     """
     rows: list[XsvColumnTypeRow] = []
     for probe in _build_xsv_column_probes():
-        properties: dict[str, Any] = {"col": dict(probe)} if probe is not None else {}
         raw_schema: dict[str, Any] = {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
             "required": ["col"],
-            "properties": properties,
+            "properties": {"col": dict(probe)},
+            "x-xsv-config": {"x-has-header": True, "x-headers": ["col"]},
         }
         pa_schema = convert_xsv_schema_to_pyarrow(ValidatedXsvSchema(jsonschema=raw_schema))
         pa_field = pa_schema.field("col")
-        duckdb_cfg = resolve_duckdb_column_config(pa_schema if probe is not None else None)
-        duckdb_dtype = str(duckdb_cfg.get("dtype", {}).get("col", "VARCHAR (auto)"))
+        duckdb_cfg = resolve_duckdb_column_config(["col"], pa_schema)
+        duckdb_dtype = str(duckdb_cfg["columns"]["col"])
         force_not_null = "col" in duckdb_cfg.get("force_not_null", [])
         rows.append(
             XsvColumnTypeRow.model_validate(

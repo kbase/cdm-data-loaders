@@ -5,6 +5,7 @@ skipped when qsv is not available on PATH or via the QSV_BIN env var.
 """
 
 import gzip
+import json
 import sys
 import threading
 from collections.abc import Callable
@@ -21,6 +22,7 @@ import cdm_data_loaders.pipelines.xsv.pipeline as xsv_pipeline_module
 from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
+from cdm_data_loaders.core.file_items import as_file_item
 from cdm_data_loaders.pipelines.xsv.pipeline import (
     XsvWorkPaths,
     _process_xsv_file,
@@ -28,14 +30,13 @@ from cdm_data_loaders.pipelines.xsv.pipeline import (
     run_xsv_pipeline,
 )
 from cdm_data_loaders.pipelines.xsv.settings import PIPELINE_NAME, XsvIngestSettings
-from cdm_data_loaders.readers.xsv.models import CleanerValidatorArgs
-from cdm_data_loaders.readers.xsv.qsv import clean_validate_file
+from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs
+from cdm_data_loaders.validation.jsonschema.xsv.qsv import clean_validate_file
 from tests.helpers.cli_assertions import register_temp_module, settings_to_argv
 from tests.helpers.fixtures_xsv import VALID_SCHEMA_URI
 from tests.helpers.fs_backends import FsBackend
 from tests.helpers.table_readers import (
     fetch_all_duckdb,
-    make_file_item,
     run_with_duckdb_pipeline,
 )
 
@@ -43,7 +44,7 @@ SIMPLE_SCHEMA: dict[str, Any] = {
     "$schema": VALID_SCHEMA_URI,
     "required": ["number", "name"],
     "properties": {"number": {"type": "integer"}, "name": {"type": "string"}},
-    "x-xsv-config": {"x-delimiter": ",", "x-has-header": True},
+    "x-xsv-config": {"x-headers": ["number", "name"], "x-delimiter": ",", "x-has-header": True},
 }
 
 
@@ -58,7 +59,7 @@ def test_process_xsv_file_pass_routes_valid_rows_to_table(
     settings = settings_factory(SIMPLE_SCHEMA, {"data.csv": "number,name\n1,alice\n2,bob\n"})
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
 
     assert len(results) == 1
     assert results[0].meta.table_name == "my_table"
@@ -79,7 +80,7 @@ def test_process_xsv_file_pass_replaces_configured_null_placeholder(
     settings = settings_factory(schema, {"data.csv": "number,name\n1,NA\n2,bob\n"})
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
 
     assert isinstance(results[0].data, pa.Table)
     assert results[0].data.to_pylist() == [{"number": 1, "name": None}, {"number": 2, "name": "bob"}]
@@ -93,7 +94,7 @@ def test_process_xsv_file_pass_routes_total_failure_to_rejected_table(
     settings = settings_factory(SIMPLE_SCHEMA, {"bad.csv": "number,name\n1\n2,bob,extra\n"})
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "bad.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "bad.csv"), settings, work_paths))
 
     table_names = [result.meta.table_name for result in results]
     assert table_names == [REJECTED_TABLE_NAME]
@@ -269,6 +270,7 @@ def test_run_xsv_pipeline_pass_end_to_end_via_duckdb(
             "part_1.csv": "number,name\n1,alice\n",
             "part_2.csv": "number,name\n2,bob\n",
         },
+        file_glob="*.csv",
     )
 
     load_info = run_with_duckdb_pipeline(
@@ -365,6 +367,7 @@ def test_cli_pass_runs_end_to_end_from_command_line_arguments(
         SIMPLE_SCHEMA,
         {"data.csv": "number,name\n1,alice\n2,bob\n"},
         dataset_name="cli_dataset",
+        file_glob="*.csv",
     )
     monkeypatch.setattr(sys, "argv", ["xsv", *settings_to_argv(settings)])
 
@@ -407,7 +410,7 @@ def test_process_xsv_file_pass_filters_and_splits_rows_with_transforms_module(
     )
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
 
     assert [(result.meta.table_name, result.data) for result in results] == [
         ("my_table", [{"number": 2, "name": "BOB"}]),
@@ -461,7 +464,7 @@ def test_process_xsv_file_pass_jsonl_format_yields_lists_of_dicts(
     )
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "mixed.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "mixed.csv"), settings, work_paths))
     by_table = {result.meta.table_name: result.data for result in results}
 
     assert set(by_table) == {"my_table", REJECTED_TABLE_NAME}
@@ -540,7 +543,7 @@ def test_process_xsv_file_pass_gzipped_csv(
 
     valid_gz = Path(settings.input_dir) / "good.csv.gz"
     valid_gz.write_bytes(gzip.compress(b"number,name\n1,alice\n2,bob\n"))
-    results = list(_process_xsv_file(make_file_item(valid_gz), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(valid_gz), settings, work_paths))
     assert len(results) == 1
     assert results[0].meta.table_name == "my_table"
     assert results[0].data.to_pylist() == [
@@ -559,7 +562,7 @@ def test_process_xsv_file_fail_corrupt_gzipped_csv_routes_to_rejected(
 
     bad_gz = Path(settings.input_dir) / "corrupt.csv.gz"
     bad_gz.write_bytes(b"not-a-valid-gzip-stream")
-    results = list(_process_xsv_file(make_file_item(bad_gz), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(bad_gz), settings, work_paths))
     assert [r.meta.table_name for r in results] == [REJECTED_TABLE_NAME]
     (rejected,) = results[0].data.to_pylist()
     assert rejected["table_name"] == "my_table"
@@ -592,7 +595,7 @@ def test_process_xsv_file_pass_pyarrow_table_transform_routes_table_and_dict_out
     )
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
     by_table = {r.meta.table_name: r.data for r in results}
 
     assert set(by_table) == {"my_table", "my_table_summary"}
@@ -604,13 +607,406 @@ def test_process_xsv_file_pass_pyarrow_table_transform_routes_table_and_dict_out
     assert by_table["my_table_summary"] == [{"count": 2}]
 
 
+@pytest.mark.parametrize(
+    ("has_headers", "content"),
+    [
+        pytest.param(True, "number,name\n", id="header-only-with-has-headers-true"),
+        pytest.param(False, "", id="empty-file-with-has-headers-false"),
+    ],
+)
 def test_process_xsv_file_pass_empty_csv_produces_no_rows(
     settings_factory: Callable[..., XsvIngestSettings],
     work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+    has_headers: bool,
+    content: str,
 ) -> None:
-    """A completely empty CSV yields no rows and no errors."""
-    settings = settings_factory(SIMPLE_SCHEMA, {"empty.csv": ""})
+    """A header-only CSV (has_headers=True) or empty CSV (has_headers=False) yields no rows and no errors."""
+    schema = {
+        **SIMPLE_SCHEMA,
+        "x-xsv-config": {**SIMPLE_SCHEMA["x-xsv-config"], "x-has-header": has_headers},
+    }
+    settings = settings_factory(schema, {"empty.csv": content})
     work_paths = work_paths_factory(settings)
 
-    results = list(_process_xsv_file(make_file_item(Path(settings.input_dir) / "empty.csv"), settings, work_paths))
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "empty.csv"), settings, work_paths))
     assert results == []
+
+
+@pytest.mark.parametrize(
+    ("comment_char", "loader_file_format", "file_name", "content", "expected_detail"),
+    [
+        pytest.param(
+            None,
+            "parquet",
+            "empty.csv",
+            "",
+            "Missing header row: expected ['number', 'name']",
+            id="empty-file-parquet",
+        ),
+        pytest.param(
+            "#",
+            "parquet",
+            "comments_only.csv",
+            "# note\n\n",
+            "Missing header row: expected ['number', 'name']",
+            id="comment-only-file-parquet",
+        ),
+        pytest.param(
+            None,
+            "parquet",
+            "reordered.csv",
+            "name,number\nalice,1\n",
+            "Header mismatch: expected ['number', 'name'], got ['name', 'number']",
+            id="mismatched-header-parquet",
+        ),
+        pytest.param(
+            None,
+            "jsonl",
+            "reordered.csv",
+            "name,number\nalice,1\n",
+            "Header mismatch: expected ['number', 'name'], got ['name', 'number']",
+            id="mismatched-header-jsonl",
+        ),
+    ],
+)
+def test_process_xsv_file_pass_empty_or_mismatched_header_routes_to_rejected(
+    settings_factory: Callable[..., XsvIngestSettings],
+    work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+    comment_char: str | None,
+    loader_file_format: str,
+    file_name: str,
+    content: str,
+    expected_detail: str,
+) -> None:
+    """Empty, comment-only, or mismatched-header files when x-has-header is True route to _rejected."""
+    xsv_config = {**SIMPLE_SCHEMA["x-xsv-config"]}
+    if comment_char is not None:
+        xsv_config["x-comment-char"] = comment_char
+    schema = {**SIMPLE_SCHEMA, "x-xsv-config": xsv_config}
+    settings = settings_factory(schema, {file_name: content}, loader_file_format=loader_file_format)
+    work_paths = work_paths_factory(settings)
+
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / file_name), settings, work_paths))
+
+    assert [result.meta.table_name for result in results] == [REJECTED_TABLE_NAME]
+    if loader_file_format == "parquet":
+        assert isinstance(results[0].data, pa.Table)
+        (rejected,) = results[0].data.to_pylist()
+    else:
+        assert isinstance(results[0].data, list)
+        (rejected,) = results[0].data
+    assert rejected["table_name"] == "my_table"
+    assert rejected["source_file"] == file_name
+    assert rejected["line_no"] is None
+    assert rejected["raw_record"] is None
+    assert rejected["error_detail"] == expected_detail
+
+
+def test_xsv_work_paths_create_shares_schema_files_header_and_qsv_env_across_files(
+    settings_factory: Callable[..., XsvIngestSettings],
+    work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """XsvWorkPaths.create materializes shared schemas, header, and qsv_env once and passes them to each file."""
+    schema = {
+        **SIMPLE_SCHEMA,
+        "x-xsv-config": {**SIMPLE_SCHEMA["x-xsv-config"], "x-comment-char": "#"},
+    }
+    settings = settings_factory(
+        schema,
+        {
+            "a.csv": "# comment\nnumber,name\n1,alice\n",
+            "b.csv": "# comment\nnumber,name\n2,bob\n",
+        },
+    )
+    work_paths = work_paths_factory(settings)
+
+    assert work_paths.header_bytes == b"number,name\n"
+    assert work_paths.first_pass_schema_path.is_file()
+    assert work_paths.validated_schema_path.is_file()
+    assert "QSV_COMMENT_CHAR" not in work_paths.qsv_env
+    assert json.loads(work_paths.first_pass_schema_path.read_text(encoding="utf-8")) == (
+        settings.validated_schema.first_pass_schema.qsv_schema
+    )
+    assert json.loads(work_paths.validated_schema_path.read_text(encoding="utf-8")) == (
+        settings.validated_schema.qsv_schema
+    )
+
+    seen_args: list[CleanerValidatorArgs] = []
+    real_clean_validate = clean_validate_file
+
+    def _recording_clean_validate(args: CleanerValidatorArgs) -> str | None:
+        seen_args.append(args)
+        assert list(args.tmp_dir_path.glob("*.jsonschema.json")) == []
+        result = real_clean_validate(args)
+        assert list(args.tmp_dir_path.glob("*.jsonschema.json")) == []
+        return result
+
+    monkeypatch.setattr(xsv_pipeline_module, "clean_validate_file", _recording_clean_validate)
+
+    results_a = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "a.csv"), settings, work_paths))
+    results_b = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "b.csv"), settings, work_paths))
+
+    expected_file_count = 2
+    assert len(seen_args) == expected_file_count
+    for args in seen_args:
+        assert args.header_bytes == work_paths.header_bytes
+        assert args.first_pass_schema_path == work_paths.first_pass_schema_path
+        assert args.validated_schema_path == work_paths.validated_schema_path
+        assert args.qsv_env == work_paths.qsv_env
+        assert args.first_pass_qsv_env["QSV_COMMENT_CHAR"] == "#"
+    assert results_a[0].data.to_pylist() == [{"number": 1, "name": "alice"}]
+    assert results_b[0].data.to_pylist() == [{"number": 2, "name": "bob"}]
+
+
+@pytest.mark.usefixtures("qsv_cmd")
+def test_run_xsv_pipeline_pass_multi_schema_ingests_subdirectories_dialects_and_rejected(
+    settings_factory: Callable[..., XsvIngestSettings],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Multi-schema mode ingests subdirectories with distinct dialects, skips missing subdirs, and tags _rejected."""
+    csv_schema = {
+        "$schema": VALID_SCHEMA_URI,
+        "type": "object",
+        "properties": {"id": {"type": "string"}, "note": {"type": ["string", "null"]}},
+        "x-xsv-config": {
+            "x-delimiter": ",",
+            "x-has-header": True,
+            "x-null-regex": "^NA$",
+            "x-headers": ["id", "note"],
+        },
+    }
+    tsv_schema = {
+        "$schema": VALID_SCHEMA_URI,
+        "type": "object",
+        "properties": {"code": {"type": "integer"}, "label": {"type": "string"}},
+        "x-xsv-config": {
+            "x-delimiter": "\t",
+            "x-has-header": False,
+            "x-comment-char": ";",
+            "x-headers": ["code", "label"],
+        },
+    }
+    schemas_mod = register_temp_module(
+        monkeypatch,
+        "_test_xsv_multi_pipeline_schemas",
+        ENTITY_SCHEMAS={"alpha": csv_schema, "beta": tsv_schema, "missing_entity": csv_schema},
+    )
+    settings = settings_factory(
+        schema=None,
+        entity_schemas=schemas_mod,
+        file_glob="**/*",
+        data_files={
+            "alpha/valid.csv": "id,note\na1,NA\na2,ok\n",
+            "beta/good.tsv": "; comment line\n10\tfirst\n20\tsecond\n",
+            "beta/bad.tsv": "not_an_int\tbroken\n",
+        },
+    )
+
+    load_info = run_with_duckdb_pipeline(
+        tmp_path,
+        xsv_pipeline_module,
+        lambda: run_xsv_pipeline(settings),
+        expected_pipeline_name=PIPELINE_NAME,
+        expected_dataset_name=settings.dataset_name,
+        pipeline_name_prefix="test_xsv_multi_schema",
+    )
+
+    alpha_rows = fetch_all_duckdb(load_info.pipeline, "SELECT id, note FROM alpha ORDER BY id")
+    assert alpha_rows == [("a1", None), ("a2", "ok")]
+
+    beta_rows = fetch_all_duckdb(load_info.pipeline, "SELECT code, label FROM beta ORDER BY code")
+    assert beta_rows == [(10, "first"), (20, "second")]
+
+    assert "missing_entity" not in load_info.pipeline.default_schema.tables
+
+    rejected_rows = fetch_all_duckdb(
+        load_info.pipeline,
+        "SELECT table_name, source_file, line_no, raw_record, error_detail FROM _rejected",
+    )
+    assert len(rejected_rows) == 1
+    assert rejected_rows[0][:4] == ("beta", "beta/bad.tsv", None, None)
+    assert rejected_rows[0][4]
+
+
+def test_run_xsv_pipeline_pass_multi_schema_file_listing(
+    settings_factory: Callable[..., XsvIngestSettings],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Multi-schema file_listing matches only files under configured entity subdirectories without calling qsv."""
+    monkeypatch.setattr(xsv_pipeline_module, "qsv_check", lambda: (_ for _ in ()).throw(AssertionError("no qsv")))
+    schemas_mod = register_temp_module(
+        monkeypatch,
+        "_test_xsv_multi_listing_schemas",
+        ENTITY_SCHEMAS={"alpha": SIMPLE_SCHEMA, "missing_entity": SIMPLE_SCHEMA},
+    )
+    settings = settings_factory(
+        schema=None,
+        entity_schemas=schemas_mod,
+        file_glob="**/*.csv",
+        loader_file_format="file_listing",
+        use_destination="unconfigured_dest",
+        data_files={
+            "alpha/part1.csv": "number,name\n1,a\n",
+            "alpha/nested/part2.csv": "number,name\n2,b\n",
+            "alpha/ignore.txt": "ignored\n",
+            "unregistered/other.csv": "number,name\n3,c\n",
+        },
+    )
+
+    assert run_xsv_pipeline(settings) is None
+    assert yaml.safe_load(settings.file_listing_path.read_text(encoding="utf-8")) == {
+        "input_dir_files": [
+            "alpha/ignore.txt",
+            "alpha/nested/part2.csv",
+            "alpha/part1.csv",
+            "unregistered/other.csv",
+        ],
+        "matched_files": [
+            "alpha/nested/part2.csv",
+            "alpha/part1.csv",
+        ],
+    }
+
+
+@pytest.mark.usefixtures("qsv_cmd")
+def test_run_xsv_pipeline_pass_multi_schema_preprocessors_and_transforms(
+    settings_factory: Callable[..., XsvIngestSettings],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Multi-schema mode applies per-table FILE_PREPROCESSORS and Arrow/dict TABLE_TRANSFORMS."""
+    beta_schema = {
+        "$schema": VALID_SCHEMA_URI,
+        "type": "object",
+        "properties": {"id": {"type": "string"}, "val": {"type": "integer"}},
+        "x-xsv-config": {"x-delimiter": "\t", "x-has-header": True, "x-headers": ["id", "val"]},
+    }
+    schemas_mod = register_temp_module(
+        monkeypatch,
+        "_test_xsv_multi_hooks_pipeline_schemas",
+        ENTITY_SCHEMAS={"alpha": SIMPLE_SCHEMA, "beta": beta_schema},
+    )
+
+    def skip_flagged_alpha(file_item: Any) -> Any:  # noqa: ANN401
+        if Path(file_item["relative_path"]).name.startswith("skip_"):
+            return None
+        return file_item
+
+    def arrow_alpha(table: pa.Table) -> dict[str, pa.Table]:
+        return {"alpha_arrow": table}
+
+    def dict_beta(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+        return {"beta_out": [{"id": row["id"].upper(), "doubled": row["val"] * 2}]}
+
+    hooks_mod = register_temp_module(
+        monkeypatch,
+        "_test_xsv_multi_pipeline_hooks",
+        FILE_PREPROCESSORS={"alpha": [skip_flagged_alpha]},
+        TABLE_TRANSFORMS={"alpha": arrow_alpha, "beta": dict_beta},
+        OUTPUT_SCHEMAS={
+            "alpha_arrow": pa.schema(
+                [pa.field("number", pa.int64(), nullable=False), pa.field("name", pa.string(), nullable=False)]
+            ),
+            "beta_out": pa.schema(
+                [pa.field("id", pa.string(), nullable=False), pa.field("doubled", pa.int64(), nullable=False)]
+            ),
+        },
+    )
+    settings = settings_factory(
+        schema=None,
+        entity_schemas=schemas_mod,
+        preprocessors_module=hooks_mod,
+        transforms_module=hooks_mod,
+        output_schemas_module=hooks_mod,
+        file_glob="*",
+        data_files={
+            "alpha/keep.csv": "number,name\n1,alice\n",
+            "alpha/skip_me.csv": "number,name\n99,skip\n",
+            "beta/data.tsv": "id\tval\nb1\t7\n",
+        },
+    )
+
+    load_info = run_with_duckdb_pipeline(
+        tmp_path,
+        xsv_pipeline_module,
+        lambda: run_xsv_pipeline(settings),
+        expected_pipeline_name=PIPELINE_NAME,
+        expected_dataset_name=settings.dataset_name,
+        pipeline_name_prefix="test_xsv_multi_hooks",
+    )
+
+    assert fetch_all_duckdb(load_info.pipeline, "SELECT number, name FROM alpha_arrow") == [(1, "alice")]
+    assert fetch_all_duckdb(load_info.pipeline, "SELECT id, doubled FROM beta_out") == [("B1", 14)]
+
+
+def test_process_xsv_file_pass_custom_quote_and_escape_with_embedded_delimiter_and_ragged_row(
+    settings_factory: Callable[..., XsvIngestSettings],
+    work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+) -> None:
+    """Custom x-quote and x-escape preserve delimiters and escaped quotes across first-pass validation, cleaning, and DuckDB reading."""
+    schema = {
+        "$schema": VALID_SCHEMA_URI,
+        "type": "object",
+        "required": ["number", "name"],
+        "properties": {"number": {"type": "integer"}, "name": {"type": "string"}},
+        "x-xsv-config": {
+            "x-headers": ["number", "name"],
+            "x-delimiter": ";",
+            "x-quote": "'",
+            "x-escape": "\\",
+            "x-has-header": True,
+        },
+    }
+    content = "number;name\n1;'alice; \"quoted\" \\'here\\''\n99\n2;'bob'\n"
+    settings = settings_factory(schema, {"data.csv": content})
+    work_paths = work_paths_factory(settings)
+
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.csv"), settings, work_paths))
+    by_table = {result.meta.table_name: result.data for result in results}
+
+    assert set(by_table) == {"my_table", REJECTED_TABLE_NAME}
+    assert isinstance(by_table["my_table"], pa.Table)
+    assert by_table["my_table"].to_pylist() == [
+        {"number": 1, "name": "alice; \"quoted\" 'here'"},
+        {"number": 2, "name": "bob"},
+    ]
+    assert isinstance(by_table[REJECTED_TABLE_NAME], pa.Table)
+    assert [(row["table_name"], row["source_file"]) for row in by_table[REJECTED_TABLE_NAME].to_pylist()] == [
+        ("my_table", "data.csv")
+    ]
+
+
+def test_process_xsv_file_pass_pipe_psv_with_comments_quoted_comment_cell_and_special_headers(
+    settings_factory: Callable[..., XsvIngestSettings],
+    work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+) -> None:
+    """Pipe-delimited .psv files with custom quotes, comments, quoted # values, and special headers ingest cleanly."""
+    schema = {
+        "$schema": VALID_SCHEMA_URI,
+        "type": "object",
+        "required": ["#id|col", "count"],
+        "properties": {"#id|col": {"type": "string"}, "count": {"type": "integer"}},
+        "x-xsv-config": {
+            "x-headers": ["#id|col", "count"],
+            "x-delimiter": "|",
+            "x-comment-char": "#",
+            "x-quote": "'",
+            "x-escape": "\\",
+            "x-has-header": True,
+        },
+    }
+    content = "# file comment\n'#id|col'|count\n'#row1'|10\n'a\\'b\tc'|20\n"
+    settings = settings_factory(schema, {"data.psv": content}, file_glob="*.psv")
+    work_paths = work_paths_factory(settings)
+
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.psv"), settings, work_paths))
+
+    assert len(results) == 1
+    assert results[0].meta.table_name == "my_table"
+    assert isinstance(results[0].data, pa.Table)
+    assert results[0].data.to_pylist() == [
+        {"#id|col": "#row1", "count": 10},
+        {"#id|col": "a'b\tc", "count": 20},
+    ]

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json",
+  "title": "HeaderDivergenceAndAlignment",
+  "type": "object",
+  "required": [
+    "id",
+    "score"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "score": {
+      "type": "integer"
+    },
+    "bonus": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "x-xsv-config": {
+    "x-delimiter": ",",
+    "x-has-header": true,
+    "x-headers": [
+      "id",
+      "score",
+      "bonus"
+    ]
+  }
+}

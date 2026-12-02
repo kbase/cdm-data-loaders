@@ -1,40 +1,10 @@
 """Tests for converter and pipeline specification documentation rendering and live reference tables."""
 
 from pathlib import Path
-from typing import Final
 
 import pyarrow as pa
 import pytest
-from frozendict import frozendict
 
-from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import (
-    JSONSCHEMA_TO_PYARROW_ERRORS,
-)
-from cdm_data_loaders.converters.exceptions.facades.pyarrow_to_jsonschema import (
-    PYARROW_TO_JSONSCHEMA_ERRORS,
-)
-from cdm_data_loaders.converters.exceptions.facades.pyarrow_to_linkml import (
-    PYARROW_TO_LINKML_ERRORS,
-)
-from cdm_data_loaders.converters.exceptions.facades.pydantic_to_pyarrow import (
-    PYDANTIC_TO_PYARROW_ERRORS,
-)
-from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
-    XSD_TO_PYARROW_ERRORS,
-)
-from cdm_data_loaders.pipelines.jsonlines.exceptions import (
-    JSONLINES_JSONSCHEMA_ERRORS,
-    JsonlJsonschemaError,
-)
-from cdm_data_loaders.pipelines.xmltopyarrow.exceptions import (
-    XMLTOPYARROW_CONFIG_ERRORS,
-    XmlToPyArrowConfigError,
-)
-from cdm_data_loaders.pipelines.xsv.exceptions import (
-    XSV_SCHEMA_ERRORS,
-    XsvSchemaError,
-)
 from cdm_data_loaders.pipelines.xsv.settings import XsvIngestSettings
 from docs_macros.formatting import pyarrow_to_python_type_label
 from docs_macros.render import (
@@ -51,44 +21,22 @@ from specs._loader.pipeline_spec import load_pipeline_cases
 
 pytestmark = pytest.mark.docs
 
-type SpecErrorClass = type[ConversionError | JsonlJsonschemaError | XmlToPyArrowConfigError | XsvSchemaError]
-
-CONVERTER_ERRORS_BY_SPEC: Final[frozendict[str, tuple[type[ConversionError], ...]]] = frozendict(
-    {
-        "jsonschema_to_pyarrow": JSONSCHEMA_TO_PYARROW_ERRORS,
-        "pyarrow_to_jsonschema": PYARROW_TO_JSONSCHEMA_ERRORS,
-        "pyarrow_to_linkml": PYARROW_TO_LINKML_ERRORS,
-        "pydantic_to_pyarrow": PYDANTIC_TO_PYARROW_ERRORS,
-        "xsd_to_pyarrow": XSD_TO_PYARROW_ERRORS,
-    }
-)
-
-PIPELINE_ERRORS_BY_FAMILY: Final[frozendict[str, tuple[SpecErrorClass, ...]]] = frozendict(
-    {
-        "jsonlines_extract": (),
-        "jsonlines_jsonschema": JSONLINES_JSONSCHEMA_ERRORS,
-        "jsonlines_pydantic": (),
-        "xmltodict": (),
-        "xmltopyarrow": XMLTOPYARROW_CONFIG_ERRORS,
-        "xsv": XSV_SCHEMA_ERRORS,
-    }
-)
-
 
 def test_converter_and_pipeline_spec_error_registries_cover_all_specs() -> None:
-    """Every converter and pipeline specification in docs_macros is covered by the spec doc test registries."""
-    assert set(CONVERTER_ERRORS_BY_SPEC) == set(discover_converter_specs())
-    assert set(PIPELINE_ERRORS_BY_FAMILY) == set(discover_pipeline_specs())
+    """Every converter specification and schema-backed pipeline specification exposes non-empty error classes."""
+    converter_specs = discover_converter_specs()
+    assert converter_specs
+    assert all(cfg.error_classes for cfg in converter_specs.values())
+
+    pipeline_specs = discover_pipeline_specs()
+    assert pipeline_specs
+    assert all(
+        cfg.converter_config.error_classes for cfg in pipeline_specs.values() if cfg.converter_config is not None
+    )
 
 
-@pytest.mark.parametrize(
-    ("spec_name", "error_classes"),
-    [pytest.param(name, errs, id=name) for name, errs in sorted(CONVERTER_ERRORS_BY_SPEC.items())],
-)
-def test_converter_specification_document_pass_up_to_date(
-    spec_name: str,
-    error_classes: tuple[type[ConversionError], ...],
-) -> None:
+@pytest.mark.parametrize("spec_name", sorted(discover_converter_specs()), ids=str)
+def test_converter_specification_document_pass_up_to_date(spec_name: str) -> None:
     """Each converter specification stub invokes render_converter_spec and renders all rules, cases, and errors."""
     spec_cfg = discover_converter_specs()[spec_name]
     stub_text = build_generated_docs_plan()[Path(spec_cfg.output.name)]
@@ -105,19 +53,13 @@ def test_converter_specification_document_pass_up_to_date(
         assert f'<a id="{rule_id.lower()}"></a>' in rendered
     for case in cases:
         assert f'<a id="{case.anchor}"></a>' in rendered
-    for err_cls in error_classes:
+    for err_cls in spec_cfg.error_classes:
         assert f"**{err_cls.code}**" in rendered
         assert f"`{err_cls.__name__}`" in rendered
 
 
-@pytest.mark.parametrize(
-    ("family_name", "error_classes"),
-    [pytest.param(name, errs, id=name) for name, errs in sorted(PIPELINE_ERRORS_BY_FAMILY.items())],
-)
-def test_pipeline_specification_document_pass_up_to_date(
-    family_name: str,
-    error_classes: tuple[SpecErrorClass, ...],
-) -> None:
+@pytest.mark.parametrize("family_name", sorted(discover_pipeline_specs()), ids=str)
+def test_pipeline_specification_document_pass_up_to_date(family_name: str) -> None:
     """Each pipeline specification stub invokes render_pipeline_spec and renders all rules, cases, and errors."""
     spec = discover_pipeline_specs()[family_name]
     stub_text = build_generated_docs_plan()[Path(spec.output_path.name)]
@@ -127,6 +69,7 @@ def test_pipeline_specification_document_pass_up_to_date(
     catalogue = load_rules(spec.data_dir / "rules.yaml")
     pipeline_cases = load_pipeline_cases(spec.data_dir)
     converter_cases = load_cases(spec.data_dir / "spec") if spec.converter_config is not None else []
+    error_classes = spec.converter_config.error_classes if spec.converter_config is not None else ()
 
     rendered = render_pipeline_spec(spec)
     assert f"# {catalogue.title}" in rendered
@@ -155,12 +98,6 @@ def test_render_pipeline_spec_pass_custom_config() -> None:
     assert "# XML to PyArrow Pipeline Specification" in rendered
 
 
-def test_render_pipeline_spec_fail_unknown_name() -> None:
-    """render_pipeline_spec raises KeyError when given an unknown pipeline specification name."""
-    with pytest.raises(KeyError, match="Unknown pipeline specification"):
-        render_pipeline_spec("nonexistent_pipeline")
-
-
 @pytest.mark.parametrize(
     ("table_id", "expected_fragments"),
     [
@@ -174,7 +111,7 @@ def test_render_pipeline_spec_fail_unknown_name() -> None:
             (
                 "| `BIGINT` | `False` | `pa.int64()` | `False` |",
                 "| `VARCHAR` | `True` | `pa.string()` | `False` |",
-                "| `VARCHAR (auto)` | `False` | `pa.string()` | `True` |",
+                "| `VARCHAR` | `False` | `pa.string()` | `True` |",
             ),
             id="column_type_table",
         ),

@@ -7,6 +7,7 @@ import pytest
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.ir import Field, NodeHints, Provenance, TypedNode
 from cdm_data_loaders.converters.sources.json_schema.strict_reader import StrictJsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.models import LocalDefsSchema
 
 DIALECT: Final[str] = "https://json-schema.org/draft/2020-12/schema"
 
@@ -125,7 +126,7 @@ def test_strict_json_schema_reader_read_refs_unions_and_cutoff() -> None:
             "node": {"$ref": "#/$defs/Node"},
         },
     }
-    doc = StrictJsonSchemaReader(max_recursion_depth=1).read(schema)
+    doc = StrictJsonSchemaReader(max_recursion_depth=1).read(LocalDefsSchema(jsonschema=schema))
     assert doc.dialect == DIALECT
     assert doc.identifier == "urn:test:strict"
     assert doc.annotations == {"description": "root doc"}
@@ -212,7 +213,7 @@ def test_strict_json_schema_reader_read_inline_struct_siblings_and_object_union(
             "obj_union": {"oneOf": [{"$ref": "#/$defs/PartA"}, {"$ref": "#/$defs/PartB"}]},
         },
     }
-    doc = StrictJsonSchemaReader(max_recursion_depth=2).read(schema)
+    doc = StrictJsonSchemaReader(max_recursion_depth=2).read(LocalDefsSchema(jsonschema=schema))
     by_name = {f.name: f for f in doc.root.properties}
 
     assert by_name["bounded"].node.constraints == {"minimum": expected_min, "maximum": expected_max}

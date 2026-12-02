@@ -103,7 +103,7 @@
         }
     },
     "required": [
-        "sequid",
+        "seqid",
         "source",
         "type",
         "start",
@@ -113,8 +113,20 @@
         "phase",
         "attributes"
     ],
+    "additionalProperties": false,
     "x-xsv-config": {
         "x-has-header": false,
-        "x-delimiter": "\t"
+        "x-delimiter": "\t",
+        "x-headers": [
+            "seqid",
+            "source",
+            "type",
+            "start",
+            "end",
+            "score",
+            "strand",
+            "phase",
+            "attributes"
+        ]
     }
 }

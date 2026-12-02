@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from cdm_data_loaders.converters.core.io import write_output_text
 from cdm_data_loaders.converters.core.ir import SchemaDocument
 from cdm_data_loaders.converters.emitters.pyarrow_codegen.collector import IRComponentCollector
 from cdm_data_loaders.converters.emitters.pyarrow_codegen.formatting import (
@@ -105,8 +106,5 @@ def write_python_schema_file(
     :return: Resolved output ``Path``.
     :rtype: Path
     """
-    out_path = Path(output)
     source = render_python_schema_module(emitter, document, docstring=docstring)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(source, encoding="utf-8")
-    return out_path
+    return write_output_text(output, source)

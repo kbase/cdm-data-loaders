@@ -2,18 +2,19 @@
 
 from collections.abc import Mapping
 from dataclasses import field, replace
-from typing import Annotated, Any, Final
+from typing import Any, Final
 
 from frozendict import frozendict
-from pydantic import ConfigDict, GetPydanticSchema, InstanceOf, StrictBool, StrictInt, StrictStr
+from pydantic import ConfigDict, InstanceOf, StrictBool, StrictInt, StrictStr
 from pydantic.dataclasses import dataclass
-from pydantic_core import core_schema
 
-from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap, raise_spec_error
+from cdm_data_loaders.converters.core.errors import ConversionError, ErrorCodeMap
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, default_extension_registry
 from cdm_data_loaders.converters.sources.json_schema.common import extract_extensions
+from cdm_data_loaders.utils.pydantic_utils import MappingInstance
 from cdm_data_loaders.utils.recursion import StrictPositiveRecursionDepth
-from cdm_data_loaders.validation.jsonschema.keywords import iter_child_subschemas
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
+from cdm_data_loaders.validation.jsonschema.keywords import extract_local_def_name, iter_child_subschemas
 
 CONSTRAINING_KEYWORDS: Final[frozenset[str]] = frozenset(
     {
@@ -37,25 +38,17 @@ CONSTRAINING_KEYWORDS: Final[frozenset[str]] = frozenset(
 DEFAULT_FORBIDDEN_RECURSIVE_FORMATS: Final[frozenset[str]] = frozenset({"date"})
 
 
-type _MappingInstance[K, V] = Annotated[
-    Mapping[K, V],
-    GetPydanticSchema(lambda _tp, _handler: core_schema.is_instance_schema(Mapping)),
-]
-
-
 @dataclass(frozen=True, slots=True, config=ConfigDict(arbitrary_types_allowed=True, extra="forbid"))
 class StrictBuildContext:
     """Immutable traversal context for strict JSON Schema IR lowering."""
 
-    defs: _MappingInstance[str, Any]
+    defs: MappingInstance[str, Any]
     ref_counts: Mapping[StrictStr, StrictInt]
     max_recursion_depth: StrictPositiveRecursionDepth
     extension_registry: InstanceOf[ExtensionRegistry] = field(default_factory=default_extension_registry)
-    error_type: type[ConversionError] = field(default_factory=lambda: ConversionError)
+    error_type: type[ConversionError] = ConversionError
     error_by_code: ErrorCodeMap = field(default_factory=frozendict)
-    forbidden_recursive_formats: frozenset[StrictStr] = field(
-        default_factory=lambda: DEFAULT_FORBIDDEN_RECURSIVE_FORMATS
-    )
+    forbidden_recursive_formats: frozenset[StrictStr] = DEFAULT_FORBIDDEN_RECURSIVE_FORMATS
 
     def with_ref(self, ref_name: str) -> "StrictBuildContext":
         """Return a new context with the recursion counter for ``ref_name`` incremented by 1.
@@ -77,9 +70,9 @@ class StrictNodeMeta:
 
     path: tuple[StrictStr | StrictInt, ...] = ()
     nullable: StrictBool = False
-    annotations: _MappingInstance[str, Any] = field(default_factory=frozendict)
-    extensions: _MappingInstance[str, Any] = field(default_factory=frozendict)
-    constraints: _MappingInstance[str, Any] = field(default_factory=frozendict)
+    annotations: MappingInstance[str, Any] = field(default_factory=frozendict)
+    extensions: MappingInstance[str, Any] = field(default_factory=frozendict)
+    constraints: MappingInstance[str, Any] = field(default_factory=frozendict)
 
 
 def is_null_branch(node: Mapping[str, Any]) -> bool:
@@ -123,11 +116,10 @@ def resolve_ref(
     :return: Tuple of ``(definition_name, target_schema_dict)``.
     :rtype: tuple[str, dict[str, Any]]
     """
-    prefix = "#/$defs/"
-    if not isinstance(ref, str) or not ref.startswith(prefix):
+    name = extract_local_def_name(ref)
+    if name is None:
         msg = f"Unresolved or unsupported non-local $ref: {ref!r}"
         return raise_spec_error("E9", msg, error_type=error_type, error_by_code=error_by_code)
-    name = ref[len(prefix) :]
     if name not in defs or not isinstance(defs[name], dict):
         msg = f"Unresolvable or unresolved $ref {ref!r}: definition {name!r} does not exist in $defs"
         return raise_spec_error("E9", msg, error_type=error_type, error_by_code=error_by_code)
@@ -163,7 +155,7 @@ def validate_node(
     if "not" in node:
         msg = "Unsupported JSON Schema keyword 'not': negation schemas cannot be converted to PyArrow"
         return raise_spec_error("E7", msg, error_type=error_type, error_by_code=error_by_code)
-    if "$dynamicRef" in node or "$recursiveRef" in node:
+    if "$dynamicRef" in node:
         msg = "Unresolved or unsupported dynamic reference keyword '$dynamicRef' in JSON Schema"
         return raise_spec_error("E9", msg, error_type=error_type, error_by_code=error_by_code)
 

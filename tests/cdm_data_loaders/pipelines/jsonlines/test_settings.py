@@ -380,6 +380,14 @@ def test_build_output_schema_registry_pass_converts_and_applies_overrides(
     )
 
 
+CIRCULAR_REF_SCHEMA: dict[str, Any] = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {"node": {"$ref": "#/$defs/Node"}},
+    "$defs": {"Node": {"type": "object", "properties": {"next": {"$ref": "#/$defs/Node"}}}},
+}
+
+
 @pytest.mark.parametrize("kind", ["pydantic", "jsonschema"], ids=["pydantic", "jsonschema"])
 def test_build_output_schema_registry_fail_aggregates_conversion_errors(
     kind: str,
@@ -399,7 +407,7 @@ def test_build_output_schema_registry_fail_aggregates_conversion_errors(
         else SchemaRegistry(
             registry={
                 "valid_widget": widget_schema,
-                "bad_first": BROKEN_REF_SCHEMA,
+                "bad_first": CIRCULAR_REF_SCHEMA,
                 "bad_second": NON_OBJECT_ROOT_SCHEMA,
             }
         )
@@ -429,7 +437,7 @@ def test_jsonlines_settings_pass_no_cli_clashes(settings_cls: type[CdmDataLoader
 
 
 def test_jsonl_ingest_settings_pass_defaults(test_defaults: dict[str, Any]) -> None:
-    """JsonlIngestSettings defaults file_glob to '*.jsonl*' and loader_file_format to parquet."""
+    """JsonlIngestSettings sets file_glob, loader_file_format, and transform defaults."""
     settings = JsonlIngestSettings(**test_defaults, dataset_name="test_ds")
     check_settings(
         settings,
@@ -438,6 +446,9 @@ def test_jsonl_ingest_settings_pass_defaults(test_defaults: dict[str, Any]) -> N
             dataset_name="test_ds",
             loader_file_format=LoaderFileFormatEnum.PARQUET,
             file_glob=DEFAULT_JSONL_FILE_GLOB,
+            preprocessors_module=None,
+            transforms_module=None,
+            output_schemas_module=None,
         ),
     )
 
@@ -654,7 +665,7 @@ def test_validated_jsonl_settings_pass_transforms_and_output_schemas(
             {
                 "widget": widget_schema,
                 "transformed_raw": NON_OBJECT_ROOT_SCHEMA,
-                "overridden_empty": BROKEN_REF_SCHEMA,
+                "overridden_empty": CIRCULAR_REF_SCHEMA,
             }
             if with_output_schemas
             else {"widget": NON_OBJECT_ROOT_SCHEMA}
@@ -746,7 +757,7 @@ def test_validated_jsonl_settings_fail_unconvertible_schemas(
         monkeypatch,
         f"_test_unconvertible_entities_{kind}",
         ENTITY_MODELS={"bad_one": EmptyEntityModel, "bad_two": UnconstrainedEntityModel},
-        ENTITY_SCHEMAS={"bad_one": BROKEN_REF_SCHEMA, "bad_two": NON_OBJECT_ROOT_SCHEMA},
+        ENTITY_SCHEMAS={"bad_one": CIRCULAR_REF_SCHEMA, "bad_two": NON_OBJECT_ROOT_SCHEMA},
     )
     settings_cls, mod_kwarg = (
         (JsonlPydanticIngestSettings, ENTITY_MODELS_MODULE)
@@ -895,7 +906,7 @@ def test_jsonl_jsonschema_settings_pass_lazy_loads_and_validates_custom_metasche
             "gadget": {
                 **GADGET_SCHEMA,
                 "$schema": CUSTOM_META_SCHEMA_URI,
-                "x-xsv-config": {"x-delimiter": "\t"},
+                "x-xsv-config": {"x-headers": ["id"], "x-has-header": True, "x-delimiter": "\t"},
             }
         }
         if use_custom_metaschema

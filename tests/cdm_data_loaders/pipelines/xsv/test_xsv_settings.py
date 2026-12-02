@@ -20,6 +20,15 @@ from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import (
 )
 from cdm_data_loaders.core.fields import DEFAULTS
 from cdm_data_loaders.core.registry import ArrowSchemaRegistry
+from cdm_data_loaders.pipelines.xsv.exceptions import (
+    InvalidXsvEntitySchemasRegistryError,
+    InvalidXsvSchemaDefinitionError,
+    MissingRequiredColumnsError,
+    UnresolvableXsvRefError,
+    UnsupportedXsvArrowConstructError,
+    UnsupportedXsvDialectError,
+    XsvSchemaError,
+)
 from cdm_data_loaders.pipelines.xsv.settings import (
     PIPELINE_NAME,
     XsvIngestSettings,
@@ -50,7 +59,7 @@ def test_xsv_settings_pass_loads_and_validates_schema(
 ) -> None:
     """validated_schema exposes the parsed schema's required columns."""
     settings = settings_factory()
-    assert settings.validated_schema.required_cols == COLUMNS
+    assert settings.validated_schema.headers == COLUMNS
 
 
 def test_xsv_settings_fail_missing_schema_file(settings_factory: Callable[..., XsvIngestSettings]) -> None:
@@ -81,95 +90,16 @@ def test_xsv_settings_fail_empty_schema_file_name(settings_factory: Callable[...
         settings_factory(schema_file="")
 
 
-"""derived properties: first_pass_schema and parsing_config"""
-
-
-@pytest.mark.parametrize(
-    ("schema_overrides", "expected_kept_keys"),
-    [
-        pytest.param(
-            {},
-            {"$schema", "required", "type", "properties"},
-            id="strips_xsv_config_and_omits_absent_metadata_keys",
-        ),
-        pytest.param(
-            {"$id": "https://example.org/xsv.json", "title": "My XSV", "description": "dropped"},
-            {"$schema", "$id", "title", "required", "type", "properties"},
-            id="preserves_id_and_title_and_drops_description",
-        ),
-    ],
-)
-def test_xsv_settings_pass_first_pass_schema_is_loose_and_cached(
-    settings_factory: Callable[..., XsvIngestSettings],
-    schema_overrides: dict[str, Any],
-    expected_kept_keys: set[str],
-) -> None:
-    """first_pass_schema derives a loose string-or-null schema, preserves metadata keys, and caches the instance."""
-    base_schema = {k: v for k, v in DEFAULT_XSV_SCHEMA.items() if k not in ("$id", "title")}
-    settings = settings_factory(schema={**base_schema, **schema_overrides})
-    first_pass = settings.first_pass_schema
-    assert set(first_pass.jsonschema.keys()) == expected_kept_keys
-    assert first_pass.required_cols == COLUMNS
-    assert first_pass.jsonschema["type"] == "object"
-    assert first_pass.jsonschema["properties"] == {col: {"type": ["string", "null"]} for col in COLUMNS}
-    assert settings.first_pass_schema is first_pass
-
-
-@pytest.mark.parametrize(
-    ("xsv_config", "expected_parsing_config"),
-    [
-        pytest.param(None, {}, id="missing_xsv_config_block"),
-        pytest.param({"x-quoting-policy": "all"}, {}, id="only_ignored_quoting_policy"),
-        pytest.param(
-            {"x-delimiter": ",", "x-has-header": True},
-            {"delimiter": ",", "missing_header": False},
-            id="comma_delimiter_with_header",
-        ),
-        pytest.param(
-            {
-                "x-delimiter": "\t",
-                "x-comment-char": "#",
-                "x-quote": "'",
-                "x-escape": "\\",
-                "x-null-regex": "^NA$",
-                "x-null-cols": ["col_1", "col_2"],
-                "x-has-header": False,
-                "x-quoting-policy": "all",
-            },
-            {
-                "delimiter": "\t",
-                "comment_char": "#",
-                "quote": "'",
-                "escape": "\\",
-                "null_regex": "^NA$",
-                "null_regex_cols": ["col_1", "col_2"],
-                "missing_header": True,
-            },
-            id="all_supported_keys_mapped_and_quoting_policy_ignored",
-        ),
-    ],
-)
-def test_xsv_settings_pass_parsing_config_resolved_and_cached(
-    settings_factory: Callable[..., XsvIngestSettings],
-    xsv_config: dict[str, Any] | None,
-    expected_parsing_config: dict[str, Any],
-) -> None:
-    """parsing_config resolves qsv kwargs from the schema's x-xsv-config block and caches the dict."""
-    base_schema = {k: v for k, v in DEFAULT_XSV_SCHEMA.items() if k != "x-xsv-config"}
-    if xsv_config is not None:
-        base_schema["x-xsv-config"] = xsv_config
-    settings = settings_factory(schema=base_schema)
-    assert settings.parsing_config == expected_parsing_config
-    assert settings.parsing_config is settings.parsing_config
+"""unset schema properties"""
 
 
 @pytest.mark.parametrize(
     "property_name",
-    ["validated_schema", "first_pass_schema", "parsing_config", "pyarrow_schema"],
-    ids=["validated_schema", "first_pass_schema", "parsing_config", "pyarrow_schema"],
+    ["validated_schema", "pyarrow_schema"],
+    ids=["validated_schema", "pyarrow_schema"],
 )
 def test_xsv_settings_fail_unset_schema_properties_raise(property_name: str) -> None:
-    """Accessing validated_schema, first_pass_schema, parsing_config, or pyarrow_schema before validation raises RuntimeError."""
+    """Accessing validated_schema or pyarrow_schema before validation raises RuntimeError."""
     settings = XsvIngestSettings.model_construct()
     with pytest.raises(RuntimeError, match="Schema has not been validated"):
         getattr(settings, property_name)
@@ -189,6 +119,10 @@ def test_xsv_settings_fail_unset_schema_properties_raise(property_name: str) -> 
                     "non_null_int": {"type": "integer"},
                     "nullable_str": {"type": ["string", "null"]},
                     "extra_col": {"type": "boolean"},
+                },
+                "x-xsv-config": {
+                    "x-has-header": True,
+                    "x-headers": ["unlisted_col", "non_null_int", "nullable_str"],
                 },
             },
             pa.schema(
@@ -226,6 +160,20 @@ def test_xsv_settings_fail_unset_schema_properties_raise(property_name: str) -> 
                     "enum_not_null": {"enum": ["a", "b"]},
                     "enum_with_null": {"enum": ["a", "b", None]},
                 },
+                "x-xsv-config": {
+                    "x-has-header": True,
+                    "x-headers": [
+                        "str_not_null",
+                        "list_not_null",
+                        "list_with_null",
+                        "anyof_not_null",
+                        "anyof_with_null",
+                        "oneof_not_null",
+                        "oneof_with_null",
+                        "enum_not_null",
+                        "enum_with_null",
+                    ],
+                },
             },
             pa.schema(
                 [
@@ -247,6 +195,7 @@ def test_xsv_settings_fail_unset_schema_properties_raise(property_name: str) -> 
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "$ref": "#/$defs/RowDef",
                 "required": ["id", "label"],
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["id", "label"]},
                 "$defs": {
                     "RowDef": {
                         "type": "object",
@@ -271,7 +220,7 @@ def test_convert_xsv_schema_to_pyarrow_pass(
     raw_schema: dict[str, Any],
     expected_pa_schema: pa.Schema,
 ) -> None:
-    """convert_xsv_schema_to_pyarrow orders columns by required_cols, infers nullability, and dereferences $ref."""
+    """convert_xsv_schema_to_pyarrow orders columns by headers, infers nullability, and dereferences $ref."""
     validated = ValidatedXsvSchema(jsonschema=raw_schema)
     assert convert_xsv_schema_to_pyarrow(validated) == expected_pa_schema
 
@@ -294,6 +243,7 @@ def test_convert_xsv_schema_to_pyarrow_pass(
                 "type": "array",
                 "required": ["id"],
                 "properties": {"id": {"type": "integer"}},
+                "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
             },
             JSONSchemaToPyArrowError,
             id="non_object_root_type",
@@ -304,7 +254,11 @@ def test_convert_xsv_schema_to_pyarrow_fail(
     raw_schema: dict[str, Any],
     exc_type: type[Exception],
 ) -> None:
-    """convert_xsv_schema_to_pyarrow raises DereferencingError or JSONSchemaToPyArrowError on invalid schemas."""
+    """ValidatedXsvSchema / convert_xsv_schema_to_pyarrow rejects unresolvable refs and invalid schemas."""
+    if exc_type is DereferencingError:
+        with pytest.raises(ValidationError, match="Unable to resolve"):
+            ValidatedXsvSchema(jsonschema=raw_schema)
+        return
     validated = ValidatedXsvSchema(jsonschema=raw_schema)
     with pytest.raises(exc_type):
         convert_xsv_schema_to_pyarrow(validated)
@@ -405,9 +359,7 @@ def test_xsv_settings_pass_lazy_loads_and_validates_custom_metaschema(
 ) -> None:
     """XsvIngestSettings leaves the custom XSV metaschema unloaded for Draft 2020-12 and lazily loads it when declared."""
     schema: dict[str, Any] = (
-        {**DEFAULT_XSV_SCHEMA, "$schema": CUSTOM_META_SCHEMA_URI}
-        if use_custom_metaschema
-        else {k: v for k, v in DEFAULT_XSV_SCHEMA.items() if k != "x-xsv-config"}
+        {**DEFAULT_XSV_SCHEMA, "$schema": CUSTOM_META_SCHEMA_URI} if use_custom_metaschema else dict(DEFAULT_XSV_SCHEMA)
     )
     settings = settings_factory(schema=schema)
     assert settings.validated_schema.has_xsv_metaschema is use_custom_metaschema
@@ -446,3 +398,231 @@ def test_xsv_settings_fail_custom_metaschema_validation(
 
     with pytest.raises(RuntimeError, match="Could not load JSON Schema"):
         settings_factory(schema=target_schema)
+
+
+@pytest.mark.parametrize(
+    ("overrides", "match"),
+    [
+        pytest.param(
+            {"schema": None, "schema_file": None, "table_name": None},
+            "Either entity_schemas or both schema_file and table_name must be provided",
+            id="neither-mode-set",
+        ),
+        pytest.param(
+            {"schema": None, "schema_file": None},
+            "Either entity_schemas or both schema_file and table_name must be provided",
+            id="only-table-name",
+        ),
+        pytest.param(
+            {"table_name": None},
+            "Either entity_schemas or both schema_file and table_name must be provided",
+            id="only-schema-file",
+        ),
+        pytest.param(
+            {"entity_schemas": "dummy.mod", "use_schema_file": True, "table_name": None},
+            "entity_schemas cannot be combined with schema_file or table_name",
+            id="entity-schemas-with-schema-file",
+        ),
+        pytest.param(
+            {"schema": None, "entity_schemas": "dummy.mod", "table_name": "my_table"},
+            "entity_schemas cannot be combined with schema_file or table_name",
+            id="entity-schemas-with-table-name",
+        ),
+        pytest.param(
+            {"entity_schemas": "dummy.mod", "use_schema_file": True, "table_name": "my_table"},
+            "entity_schemas cannot be combined with schema_file or table_name",
+            id="entity-schemas-with-both",
+        ),
+    ],
+)
+def test_xsv_settings_fail_mode_exclusivity(
+    settings_factory: Callable[..., XsvIngestSettings],
+    tmp_path: Path,
+    overrides: dict[str, Any],
+    match: str,
+) -> None:
+    """XsvIngestSettings enforces mutually exclusive single-table and multi-schema modes."""
+    resolved = dict(overrides)
+    if resolved.pop("use_schema_file", False):
+        resolved["schema_file"] = str(tmp_path / "input" / "schema.json")
+    with pytest.raises(ValidationError, match=match):
+        settings_factory(**resolved)
+
+
+def test_xsv_settings_pass_multi_schema_loads_configs_and_disables_single_properties(
+    settings_factory: Callable[..., XsvIngestSettings],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Multi-schema mode populates table_configs and schema_map while single-table properties raise."""
+    second_schema = {
+        "$schema": VALID_SCHEMA_URI,
+        "type": "object",
+        "properties": {"id": {"type": "string"}, "count": {"type": "integer"}},
+        "x-xsv-config": {"x-delimiter": "\t", "x-has-header": False, "x-headers": ["id", "count"]},
+    }
+    mod_name = register_temp_module(
+        monkeypatch,
+        "_test_xsv_multi_schemas_ok",
+        ENTITY_SCHEMAS={"alpha": DEFAULT_XSV_SCHEMA, "beta": second_schema},
+    )
+    settings = settings_factory(schema=None, entity_schemas=mod_name)
+
+    assert settings.is_multi_table is True
+    assert settings.schema_registry is not None
+    assert sorted(settings.table_configs) == ["alpha", "beta"]
+    assert settings.table_configs["alpha"].pyarrow_schema == convert_xsv_schema_to_pyarrow(
+        ValidatedXsvSchema(jsonschema=DEFAULT_XSV_SCHEMA)
+    )
+    assert settings.table_configs["beta"].validated_schema.xsv_config.has_headers is False
+    assert settings.schema_map is not None
+    assert set(settings.schema_map.registry) == {"alpha", "beta"}
+
+    for prop_name in ("validated_schema", "pyarrow_schema"):
+        with pytest.raises(RuntimeError, match="Single-table schema properties are unavailable"):
+            getattr(settings, prop_name)
+
+
+@pytest.mark.parametrize(
+    ("entity_schemas_value", "expected_exc", "match"),
+    [
+        pytest.param(
+            "missing.xsv.registry.module",
+            InvalidXsvEntitySchemasRegistryError,
+            "No module named",
+            id="E6-missing-module",
+        ),
+        pytest.param(
+            ["not", "a", "dict"], InvalidXsvEntitySchemasRegistryError, "must be a dictionary", id="E6-non-dict"
+        ),
+        pytest.param({}, InvalidXsvEntitySchemasRegistryError, "at least 1 item", id="E6-empty-dict"),
+        pytest.param(
+            {"   ": DEFAULT_XSV_SCHEMA}, InvalidXsvEntitySchemasRegistryError, "at least 1 character", id="E6-blank-key"
+        ),
+        pytest.param(
+            {"_rejected": DEFAULT_XSV_SCHEMA}, InvalidXsvEntitySchemasRegistryError, "_rejected", id="E6-reserved-key"
+        ),
+        pytest.param(
+            {"t1": {"type": "object", "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]}}},
+            UnsupportedXsvDialectError,
+            "\\$schema",
+            id="E1-missing-dialect",
+        ),
+        pytest.param(
+            {
+                "t1": {
+                    "$schema": VALID_SCHEMA_URI,
+                    "type": "object",
+                    "x-xsv-config": {"x-has-header": True, "x-headers": []},
+                }
+            },
+            MissingRequiredColumnsError,
+            "x-headers",
+            id="E2-empty-x-headers",
+        ),
+        pytest.param(
+            {"t1": {"$schema": VALID_SCHEMA_URI, "type": "object"}},
+            InvalidXsvSchemaDefinitionError,
+            "x-xsv-config",
+            id="E3-missing-xsv-config",
+        ),
+        pytest.param(
+            {
+                "t1": {
+                    "$schema": VALID_SCHEMA_URI,
+                    "type": "object",
+                    "properties": {"id": {"$ref": "#/$defs/Missing"}},
+                    "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+                }
+            },
+            UnresolvableXsvRefError,
+            "Unable to resolve",
+            id="E4-dangling-ref",
+        ),
+        pytest.param(
+            {
+                "t1": {
+                    "$schema": VALID_SCHEMA_URI,
+                    "type": "array",
+                    "properties": {"id": {"type": "string"}},
+                    "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+                },
+                "t2": {
+                    "$schema": VALID_SCHEMA_URI,
+                    "type": "array",
+                    "properties": {"name": {"type": "string"}},
+                    "x-xsv-config": {"x-has-header": True, "x-headers": ["name"]},
+                },
+            },
+            UnsupportedXsvArrowConstructError,
+            "(?s)t1:.*t2:",
+            id="E5-aggregates-multiple-failing-tables",
+        ),
+    ],
+)
+def test_xsv_settings_fail_multi_schema_error_classification(
+    settings_factory: Callable[..., XsvIngestSettings],
+    monkeypatch: pytest.MonkeyPatch,
+    entity_schemas_value: object,
+    expected_exc: type[XsvSchemaError],
+    match: str,
+) -> None:
+    """Multi-schema ENTITY_SCHEMAS loading and conversion errors map to E1-E6 XsvSchemaError subclasses."""
+    if isinstance(entity_schemas_value, str):
+        mod_spec = entity_schemas_value
+    else:
+        mod_spec = register_temp_module(
+            monkeypatch,
+            "_test_xsv_multi_err_mod",
+            ENTITY_SCHEMAS=entity_schemas_value,
+        )
+    with pytest.raises(expected_exc, match=match):
+        settings_factory(schema=None, entity_schemas=mod_spec)
+
+
+def test_xsv_settings_pass_multi_schema_transforms_preprocessors_and_output_schemas(
+    settings_factory: Callable[..., XsvIngestSettings],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Multi-schema mode validates table hooks against ENTITY_SCHEMAS and preserves input schemas for transformed tables."""
+    override_b = pa.schema([pa.field("id", pa.string(), nullable=False)])
+    override_a = pa.schema([pa.field("derived", pa.int64(), nullable=False)])
+    second_schema = {
+        "$schema": VALID_SCHEMA_URI,
+        "type": "object",
+        "properties": {"id": {"type": "string"}},
+        "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+    }
+    schemas_mod = register_temp_module(
+        monkeypatch,
+        "_test_xsv_multi_hooks_schemas",
+        ENTITY_SCHEMAS={"alpha": DEFAULT_XSV_SCHEMA, "beta": second_schema},
+    )
+    hooks_mod = register_temp_module(
+        monkeypatch,
+        "_test_xsv_multi_hooks",
+        FILE_PREPROCESSORS={"alpha": lambda item: item},
+        TABLE_TRANSFORMS={"alpha": lambda row: {"alpha_out": [row]}},
+        OUTPUT_SCHEMAS={"alpha_out": override_a, "beta": override_b},
+    )
+
+    settings = settings_factory(
+        schema=None,
+        entity_schemas=schemas_mod,
+        preprocessors_module=hooks_mod,
+        transforms_module=hooks_mod,
+        output_schemas_module=hooks_mod,
+    )
+
+    assert settings.table_configs["alpha"].pyarrow_schema == convert_xsv_schema_to_pyarrow(
+        ValidatedXsvSchema(jsonschema=DEFAULT_XSV_SCHEMA)
+    )
+    assert settings.table_configs["beta"].pyarrow_schema == override_b
+    assert settings.schema_map == ArrowSchemaRegistry(registry={"alpha_out": override_a, "beta": override_b})
+
+    bad_hooks_mod = register_temp_module(
+        monkeypatch,
+        "_test_xsv_multi_bad_hooks",
+        FILE_PREPROCESSORS={"unknown_entity": lambda item: item},
+    )
+    with pytest.raises(ValidationError, match="Unknown table names in preprocessors_module: unknown_entity"):
+        settings_factory(schema=None, entity_schemas=schemas_mod, preprocessors_module=bad_hooks_mod)

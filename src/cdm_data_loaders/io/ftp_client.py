@@ -11,7 +11,7 @@ import socket
 import threading
 import time
 from collections.abc import Callable, Iterator
-from ftplib import FTP, error_temp
+from ftplib import FTP, all_errors, error_temp
 from logging import Logger, getLogger
 from pathlib import Path, PurePosixPath
 from typing import Any, Final
@@ -23,8 +23,9 @@ from tenacity import (
     stop_after_attempt,
     wait_fixed,
 )
+from tenacity.wait import wait_base
 
-from cdm_data_loaders.utils.checksums import finalize_digest, new_hasher, validate_checksum_fn
+from cdm_data_loaders.utils.checksums import finalize_digest, open_hashing_writer, validate_checksum_fn
 
 logger: Logger = getLogger(__name__)
 
@@ -112,20 +113,29 @@ def ftp_noop_keepalive(ftp: FTP, last_activity: float, interval: int = 25) -> fl
     return last_activity
 
 
-def _ftp_retry(retries: int) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def ftp_retry(
+    retries: int = DEFAULT_RETRIES,
+    *,
+    wait: wait_base | None = None,
+    retry_logger: Logger | None = None,
+) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Build a tenacity retry decorator for transient FTP and socket errors.
 
-    :param retries: total attempt count before re-raising
+    :param retries: Total attempt count before re-raising.
     :type retries: int
-    :return: tenacity retry decorator
+    :param wait: Optional tenacity wait strategy; defaults to ``wait_fixed(RETRY_WAIT_SECONDS)``.
+    :type wait: wait_base | None
+    :param retry_logger: Optional logger receiving pre-sleep warnings; defaults to this module logger.
+    :type retry_logger: Logger | None
+    :return: Tenacity retry decorator.
     :rtype: Callable[[Callable[..., Any]], Callable[..., Any]]
     """
     return retry(
         retry=retry_if_exception_type(TRANSIENT_FTP_EXCEPTIONS),
         stop=stop_after_attempt(retries),
-        wait=wait_fixed(RETRY_WAIT_SECONDS),
+        wait=wait if wait is not None else wait_fixed(RETRY_WAIT_SECONDS),
         reraise=True,
-        before_sleep=before_sleep_log(logger, logging.WARNING),
+        before_sleep=before_sleep_log(retry_logger if retry_logger is not None else logger, logging.WARNING),
     )
 
 
@@ -143,7 +153,7 @@ def ftp_list_dir(ftp: FTP, path: PurePosixPath, retries: int = DEFAULT_RETRIES) 
     """
     ftp.cwd(str(path))
 
-    @_ftp_retry(retries)
+    @ftp_retry(retries)
     def _list() -> list[PurePosixPath]:
         file_strings: list[str] = []
         ftp.retrlines("NLST", file_strings.append)
@@ -177,17 +187,10 @@ def ftp_download_file(
     """
     validated_algo = validate_checksum_fn(checksum_fn) if checksum_fn is not None else None
 
-    @_ftp_retry(retries)
+    @ftp_retry(retries)
     def _download() -> str | None:
-        hasher = new_hasher(validated_algo) if validated_algo is not None else None
-        with local_path.open("wb") as f:
-
-            def _write_chunk(chunk: bytes) -> None:
-                f.write(chunk)
-                if hasher is not None:
-                    hasher.update(chunk)
-
-            ftp.retrbinary(f"RETR {remote_path}", _write_chunk)
+        with open_hashing_writer(local_path, validated_algo) as (write_chunk, hasher):
+            ftp.retrbinary(f"RETR {remote_path}", write_chunk)
         return finalize_digest(hasher) if hasher is not None else None
 
     return _download()
@@ -206,7 +209,7 @@ def ftp_retrieve_text(ftp: FTP, remote_path: PurePosixPath, retries: int = DEFAU
     :rtype: str
     """
 
-    @_ftp_retry(retries)
+    @ftp_retry(retries)
     def _retrieve() -> str:
         lines: list[str] = []
         ftp.retrlines(f"RETR {remote_path}", lines.append)
@@ -248,9 +251,9 @@ class ThreadLocalFTP:
         if ftp is not None:
             try:
                 ftp.voidcmd("NOOP")
-            except Exception:  # noqa: BLE001
-                # Connection is stale — discard it and reconnect below
-                with contextlib.suppress(Exception):
+            except all_errors:
+                # stale connection: discard and reconnect below
+                with contextlib.suppress(*all_errors):
                     ftp.quit()
                 with self._lock, contextlib.suppress(ValueError):
                     self._connections.remove(ftp)
@@ -267,6 +270,6 @@ class ThreadLocalFTP:
         """Close all thread-local FTP connections."""
         with self._lock:
             for ftp in self._connections:
-                with contextlib.suppress(Exception):
+                with contextlib.suppress(*all_errors):
                     ftp.quit()
             self._connections.clear()

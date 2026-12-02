@@ -24,7 +24,11 @@
     "x-quote": "'",
     "x-escape": "\\",
     "x-has-header": true,
-    "x-quoting-policy": "necessary"
+    "x-quote-style": "necessary",
+    "x-headers": [
+      "sample_id",
+      "measurement",
+      "label"
+    ]
   }
 }
-

@@ -8,7 +8,6 @@ from pydantic import BaseModel, ValidationError
 from cdm_data_loaders.utils.recursion import (
     DEFAULT_MAX_RECURSION_DEPTH,
     StrictPositiveRecursionDepth,
-    validate_max_recursion_depth,
     validate_positive_int_param,
 )
 
@@ -22,20 +21,17 @@ class _DepthModel(BaseModel):
 @pytest.mark.parametrize(
     ("value", "name"),
     [
-        pytest.param(1, "max_recursion_depth", id="one-default-name"),
-        pytest.param(2, "max_recursion_depth", id="two-default-name"),
+        pytest.param(1, None, id="one-default-name"),
+        pytest.param(2, "max_recursion_depth", id="two-explicit-default-name"),
         pytest.param(50, "max_ref_depth", id="fifty-custom-name"),
     ],
 )
-def test_validate_positive_int_param_pass_valid_values(value: int, name: str) -> None:
+def test_validate_positive_int_param_pass_valid_values(value: int, name: str | None) -> None:
     """Return positive integers unchanged for both default and custom parameter names."""
-    assert validate_positive_int_param(value, name) == value
-
-
-@pytest.mark.parametrize("depth", [pytest.param(1, id="one"), pytest.param(4, id="four")])
-def test_validate_max_recursion_depth_pass_valid_depths(depth: int) -> None:
-    """Return positive integer recursion depths unchanged."""
-    assert validate_max_recursion_depth(depth) == depth
+    if name is None:
+        assert validate_positive_int_param(value) == value
+    else:
+        assert validate_positive_int_param(value, name) == value
 
 
 positive_int_params = [

@@ -1,13 +1,10 @@
 """Unit tests for ``cdm_data_loaders.utils.urls``."""
 
-from pathlib import Path
-
 import pytest
 
 from cdm_data_loaders.utils.urls import (
     FILE_PROTOCOL,
     is_local_url,
-    join_url,
     split_s3_path,
     url_protocol,
 )
@@ -40,28 +37,6 @@ def test_url_protocol(url: str, expected: str) -> None:
 def test_is_local_url(url: str, expected: bool) -> None:
     """Classify local filesystem paths and ``file://`` URLs as local."""
     assert is_local_url(url) is expected
-
-
-@pytest.mark.parametrize(
-    ("base", "parts", "expected"),
-    [
-        pytest.param(
-            "s3://my-bucket/prefix",
-            ("sub", "item.parquet"),
-            "s3://my-bucket/prefix/sub/item.parquet",
-            id="s3-remote-url",
-        ),
-        pytest.param(
-            "/var/data",
-            ("sub", "item.parquet"),
-            str(Path("/var/data", "sub", "item.parquet")),
-            id="local-path",
-        ),
-    ],
-)
-def test_join_url_remote_and_local(base: str, parts: tuple[str, ...], expected: str) -> None:
-    """Join remote URLs with POSIX slashes and local paths with ``Path``."""
-    assert join_url(base, *parts) == expected
 
 
 @pytest.mark.parametrize(

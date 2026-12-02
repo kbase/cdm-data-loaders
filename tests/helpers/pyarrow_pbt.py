@@ -3,16 +3,15 @@
 import base64
 import datetime as dt
 import functools
-import io
 import json
 from typing import Any, Final
 
 import pyarrow as pa
-import pyarrow.parquet as pq
 from hypothesis import strategies as st
 from hypothesis.strategies import SearchStrategy
 
 from cdm_data_loaders.utils.json_utils import json_default_scalar
+from tests.helpers.pyarrow_spec import assert_parquet_roundtrip
 
 INT8_MIN: Final[int] = -128
 INT8_MAX: Final[int] = 127
@@ -153,14 +152,5 @@ def assert_coerced_rows_roundtrip(rows: list[dict[str, Any]], pa_schema: pa.Sche
     assert table.schema.equals(pa_schema, check_metadata=True)
     assert table.num_rows == len(rows)
 
-    buf = io.BytesIO()
-    pq.write_table(table, buf)
-    buf.seek(0)
-    roundtrip_table = pq.read_table(buf)
-    assert roundtrip_table.num_rows == table.num_rows
-    for col_name in pa_schema.names:
-        assert (col_name, roundtrip_table.column(col_name).to_pylist()) == (
-            col_name,
-            table.column(col_name).to_pylist(),
-        )
+    assert_parquet_roundtrip(table)
     return table

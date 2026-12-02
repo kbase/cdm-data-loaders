@@ -8,7 +8,6 @@ if TYPE_CHECKING:
 
 import pyarrow as pa
 from frozendict import frozendict
-from jsonschema.exceptions import SchemaError
 from pydantic import Field, PositiveInt, PrivateAttr
 from pydantic_settings import SettingsConfigDict
 
@@ -28,10 +27,10 @@ from cdm_data_loaders.core.fields import (
     FILE_GLOB,
     TABLE_NAME,
     FileGlob,
-    NonEmptyStr,
     TableName,
     file_glob_description,
 )
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.core.registry import (
     ArrowSchemaRegistry,
     ModelRegistry,
@@ -46,6 +45,8 @@ from cdm_data_loaders.core.settings import (
 )
 from cdm_data_loaders.core.transforms.settings_mixin import (
     TransformSettingsMixin,
+    classify_common_jsonschema_error,
+    format_pyarrow_conversion_errors,
     reconcile_multi_table_schema_map,
     validate_table_transforms,
 )
@@ -57,6 +58,7 @@ from cdm_data_loaders.pipelines.jsonlines.exceptions import (
     UnsupportedJsonlArrowSchemaError,
     UnsupportedJsonlSchemaDialectError,
 )
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
 from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
 
@@ -85,12 +87,17 @@ LOCAL_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
 
 def _classify_jsonl_schema_error(exc: Exception) -> JsonlJsonschemaError:
     """Classify an ``ENTITY_SCHEMAS`` loading or schema validation exception into a :class:`JsonlJsonschemaError` subclass."""
-    if isinstance(exc, SchemaError) or isinstance(exc.__cause__, SchemaError):
-        return InvalidJsonlEntitySchemaError(str(exc))
-    msg = str(exc)
-    if "JSON Schema is missing the $schema keyword" in msg or "Unsupported JSON Schema draft:" in msg:
-        return UnsupportedJsonlSchemaDialectError(msg)
-    return InvalidEntitySchemasRegistryError(msg)
+    if (
+        common_err := classify_common_jsonschema_error(
+            exc,
+            str(exc),
+            unresolvable_ref_cls=UnresolvableJsonlSchemaRefError,
+            unsupported_dialect_cls=UnsupportedJsonlSchemaDialectError,
+            invalid_schema_cls=InvalidJsonlEntitySchemaError,
+        )
+    ) is not None:
+        return common_err
+    return InvalidEntitySchemasRegistryError(str(exc))
 
 
 def build_output_schema_registry(
@@ -158,8 +165,7 @@ def build_output_schema_registry(
     )
 
     if errors:
-        details = "".join(f"{table_name}: {error}\n" for table_name, error in errors.items())
-        err_msg = f"The following errors were found when converting schemas to PyArrow:\n{details}"
+        err_msg = format_pyarrow_conversion_errors(errors)
         if is_model_registry:
             raise RuntimeError(err_msg)
         if has_arrow_error:
@@ -169,7 +175,7 @@ def build_output_schema_registry(
     return registry_result
 
 
-class JsonlIngestSettings(FileFormatIngestSettings):
+class JsonlIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
     """Settings for the JSONL ingest pipeline."""
 
     file_glob: Annotated[
@@ -181,7 +187,7 @@ class JsonlIngestSettings(FileFormatIngestSettings):
     ]
 
     def _resolve_entity_registry_schema_map(
-        self: Any,
+        self,
         registry: ModelRegistry | SchemaRegistry,
     ) -> None:
         """Validate configured tables against ``registry`` and resolve ``_schema_map``."""
@@ -202,7 +208,7 @@ class JsonlIngestSettings(FileFormatIngestSettings):
         )
 
 
-class JsonlExtractSettings(JsonlIngestSettings, TransformSettingsMixin):
+class JsonlExtractSettings(JsonlIngestSettings):
     """Settings for the JSONL extraction-only pipeline."""
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(
@@ -213,7 +219,7 @@ class JsonlExtractSettings(JsonlIngestSettings, TransformSettingsMixin):
     table_name: TableName
 
 
-class JsonlPydanticIngestSettings(JsonlIngestSettings, TransformSettingsMixin):
+class JsonlPydanticIngestSettings(JsonlIngestSettings):
     """Pipeline settings for JSONL pipeline that uses Pydantic for validation."""
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(
@@ -266,7 +272,7 @@ class JsonlPydanticIngestSettings(JsonlIngestSettings, TransformSettingsMixin):
         return self._model_registry
 
 
-class JsonlJsonschemaIngestSettings(JsonlIngestSettings, TransformSettingsMixin):
+class JsonlJsonschemaIngestSettings(JsonlIngestSettings):
     """Pipeline settings for JSONL ingestion with JSON Schema validation."""
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(

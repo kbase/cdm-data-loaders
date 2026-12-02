@@ -1,0 +1,9 @@
+[
+  {
+    "table_name": "spec_table",
+    "source_file": "wrong_column_count.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "2 out of 2 records invalid."
+  }
+]

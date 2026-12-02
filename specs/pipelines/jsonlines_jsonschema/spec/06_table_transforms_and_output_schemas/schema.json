@@ -1,5 +1,5 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SampleRecord",
   "type": "object",
   "required": [
@@ -8,7 +8,7 @@
     "collected_at",
     "sample_time"
   ],
-  "definitions": {
+  "$defs": {
     "IsoTimestamp": {
       "type": "string",
       "format": "date-time"
@@ -22,7 +22,7 @@
       "type": "number"
     },
     "collected_at": {
-      "$ref": "#/definitions/IsoTimestamp"
+      "$ref": "#/$defs/IsoTimestamp"
     },
     "sample_time": {
       "type": "string"

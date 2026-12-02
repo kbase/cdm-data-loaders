@@ -16,30 +16,33 @@ from cdm_data_loaders.converters.exceptions.emitters.linkml import (
     NestedLinkMLMultivaluedError,
 )
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 
 
 def test_emit_pass_nested_enum_array_constraints() -> None:
     """Objects, enums, arrays, descriptions, and scalar constraints emit LinkML definitions."""
     document = JsonSchemaReader().read(
-        {
-            "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": "https://example.org/record",
-            "title": "record",
-            "description": "A record.",
-            "type": "object",
-            "properties": {
-                "id": {"type": "integer", "minimum": 1, "maximum": 10},
-                "status": {"enum": ["active", "retired"]},
-                "tags": {"type": "array", "items": {"type": "string", "pattern": "^[a-z]+$"}},
-                "address": {
-                    "type": "object",
-                    "description": "Mailing address.",
-                    "properties": {"city": {"type": "string"}},
-                    "required": ["city"],
+        DereferencedSchema(
+            jsonschema={
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$id": "https://example.org/record",
+                "title": "record",
+                "description": "A record.",
+                "type": "object",
+                "properties": {
+                    "id": {"type": "integer", "minimum": 1, "maximum": 10},
+                    "status": {"enum": ["active", "retired"]},
+                    "tags": {"type": "array", "items": {"type": "string", "pattern": "^[a-z]+$"}},
+                    "address": {
+                        "type": "object",
+                        "description": "Mailing address.",
+                        "properties": {"city": {"type": "string"}},
+                        "required": ["city"],
+                    },
                 },
-            },
-            "required": ["id", "status"],
-        }
+                "required": ["id", "status"],
+            }
+        )
     )
 
     result = LinkMLEmitter().emit(document)
@@ -76,15 +79,17 @@ def test_emit_pass_nested_enum_array_constraints() -> None:
 def test_emit_pass_linkml_metamodel_validation(tmp_path: Path) -> None:
     """Emitted schemas conform to the LinkML metamodel."""
     document = JsonSchemaReader().read(
-        {
-            "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "type": "object",
-            "properties": {
-                "id": {"type": "integer", "minimum": 1},
-                "status": {"enum": ["active", "retired"]},
-            },
-            "required": ["id"],
-        }
+        DereferencedSchema(
+            jsonschema={
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                    "id": {"type": "integer", "minimum": 1},
+                    "status": {"enum": ["active", "retired"]},
+                },
+                "required": ["id"],
+            }
+        )
     )
     schema_path = tmp_path / "record.yaml"
     schema_path.write_text(yaml_dumper.dumps(LinkMLEmitter().emit(document)), encoding="utf-8")
@@ -98,7 +103,7 @@ def test_emit_pass_linkml_metamodel_validation(tmp_path: Path) -> None:
         {"type": ["string", "integer"]},
         {"anyOf": [{"type": "string"}, {"type": "integer"}]},
         {"oneOf": [{"type": "string"}, {"type": "integer"}]},
-        {"type": "array", "items": [{"type": "string"}, {"type": "integer"}]},
+        {"type": "array", "prefixItems": [{"type": "string"}, {"type": "integer"}]},
         {"enum": [1, 2]},
         {"type": "null"},
         {"type": "string", "minLength": 1},
@@ -108,11 +113,13 @@ def test_emit_pass_linkml_metamodel_validation(tmp_path: Path) -> None:
 def test_emit_fail_unsupported_node(property_schema: dict[str, object]) -> None:
     """Unsupported JSON Schema constructs fail rather than silently changing their meaning."""
     document = JsonSchemaReader().read(
-        {
-            "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "type": "object",
-            "properties": {"value": property_schema},
-        }
+        DereferencedSchema(
+            jsonschema={
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {"value": property_schema},
+            }
+        )
     )
 
     with pytest.raises(LinkMLEmitterError):

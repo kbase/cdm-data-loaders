@@ -2,12 +2,17 @@
 
 import datetime as dt
 from collections.abc import Mapping
+from functools import partial
 from logging import Logger, getLogger
 from typing import Any, Final
 
 import pyarrow as pa
 
-from cdm_data_loaders.core.registry import ArrowSchemaRegistry, RecordTransformFn, TransformContext
+from cdm_data_loaders.core.registry import (
+    ArrowSchemaRegistry,
+    RecordTransformFn,
+    TransformContext,
+)
 from cdm_data_loaders.datasets.uniprot.common import (
     NCBI_TAXON_PREFIX,
     UNIPROT_CURIE_PREFIX,
@@ -15,7 +20,6 @@ from cdm_data_loaders.datasets.uniprot.common import (
     format_curie,
     format_date,
     iter_mappings,
-    make_cdm_entry_transform,
     reject_cdm_entry,
     resolve_timestamp,
     run_cdm_entry_parser,
@@ -29,11 +33,16 @@ NCBI_TAXON: Final[str] = NCBI_TAXON_PREFIX
 XREF: Final[str] = "xref"
 
 # XML namespace mapping for UniProt entries
-HTTPS_NS: Final[str] = "https://uniprot.org/uniprot"
-NS: Final[dict[str, str]] = {"ns": HTTPS_NS, "": HTTPS_NS}
-ENTRY_XML_TAG: Final[str] = f"{{{HTTPS_NS}}}entry"
+UNIPROT_NS: Final[str] = "https://uniprot.org/uniprot"
+ENTRY_XML_TAG: Final[str] = f"{{{UNIPROT_NS}}}entry"
 
-REF_DB_PRIORITY_ORDER: Final[tuple[str, ...]] = ("doi", "pmcid", "pmid", "pubmed", "agricola")
+REF_DB_PRIORITY_ORDER: Final[tuple[str, ...]] = (
+    "doi",
+    "pmcid",
+    "pmid",
+    "pubmed",
+    "agricola",
+)
 
 ENTITY_SCHEMA: Final[pa.Schema] = pa.schema(
     [
@@ -174,7 +183,7 @@ def parse_cross_references(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
     prop_list_dispatch_hash = {
         "Ensembl": parse_ensembl_dbxref,
         "EMBL": parse_embl_dbxref,
-        "RefSeq": parse_refseq_dbxref,
+        "RefSeq": partial(_parse_typed_dbxref, ("refseq", "RefSeq", "protein sequence")),
         "MANE-Select": parse_mane_dbxref,
     }
     for dbxref in iter_mappings(entry.get("dbReference")):
@@ -234,7 +243,14 @@ def _parse_typed_dbxref(
     db, label, id_type = db_info
     return [
         {DB: db, XREF: xref, DESCRIPTION: f"{label} {id_type} ID{description_suffix}"},
-        *[{DB: db, XREF: p["value"], DESCRIPTION: f"{label} {p['type']}{description_suffix}"} for p in prop_list],
+        *[
+            {
+                DB: db,
+                XREF: p["value"],
+                DESCRIPTION: f"{label} {p['type']}{description_suffix}",
+            }
+            for p in prop_list
+        ],
     ]
 
 
@@ -251,21 +267,6 @@ def parse_ensembl_dbxref(xref: str, prop_list: list[dict[str, str]], description
     :rtype: list[dict[str, str]]
     """
     return _parse_typed_dbxref(("ensembl", "Ensembl", ensembl_type(xref)), xref, prop_list, description_suffix)
-
-
-def parse_refseq_dbxref(xref: str, prop_list: list[dict[str, str]], description_suffix: str) -> list[dict[str, str]]:
-    """Parse a RefSeq dbxref.
-
-    :param xref: primary RefSeq cross-reference
-    :type xref: str
-    :param prop_list: property dicts attached to the dbReference
-    :type prop_list: list[dict[str, str]]
-    :param description_suffix: optional molecule suffix
-    :type description_suffix: str
-    :return: list of parsed RefSeq cross-reference dicts
-    :rtype: list[dict[str, str]]
-    """
-    return _parse_typed_dbxref(("refseq", "RefSeq", "protein sequence"), xref, prop_list, description_suffix)
 
 
 def parse_embl_dbxref(xref: str, prop_list: list[dict[str, str]], description_suffix: str) -> list[dict[str, str]]:
@@ -285,7 +286,11 @@ def parse_embl_dbxref(xref: str, prop_list: list[dict[str, str]], description_su
     return [
         {DB: "genbank", XREF: xref, DESCRIPTION: f"{description}{description_suffix}"},
         *[
-            {DB: "genbank", XREF: p["value"], DESCRIPTION: f"EMBL/GenBank {p['type']}{description_suffix}"}
+            {
+                DB: "genbank",
+                XREF: p["value"],
+                DESCRIPTION: f"EMBL/GenBank {p['type']}{description_suffix}",
+            }
             for p in prop_list
             if p["type"] not in ("molecule type", "status")
         ],
@@ -406,7 +411,10 @@ def parse_references(entry: Mapping[str, Any]) -> list[dict[str, str]]:
         all_ref_types = {c[DB] for c in citation_refs}
         unexpected_types = all_ref_types - set(REF_DB_PRIORITY_ORDER)
         if unexpected_types:
-            logger.warning("Unexpected dbxref types in publications: %s", ", ".join(sorted(unexpected_types)))
+            logger.warning(
+                "Unexpected dbxref types in publications: %s",
+                ", ".join(sorted(unexpected_types)),
+            )
 
         ref_found = False
         for ref_type in REF_DB_PRIORITY_ORDER:
@@ -466,7 +474,11 @@ def parse_uniprot_entry(
             "entity": [entity],
             "identifier": [
                 {ENTITY_ID: uniprot_id, **e}
-                for e in [*parse_identifiers(entry), *parse_cross_references(entry), *parse_organism(entry)]
+                for e in [
+                    *parse_identifiers(entry),
+                    *parse_cross_references(entry),
+                    *parse_organism(entry),
+                ]
             ],
             "name": [{ENTITY_ID: uniprot_id, **e} for e in parse_names(entry)],
             "protein": [{"protein_id": uniprot_id, **parse_protein_info(entry)}],
@@ -495,9 +507,9 @@ def make_uniprot_cdm_transform(
     resolved_ts = resolve_timestamp(timestamp)
 
     def _parse_entry(
-        entry: Mapping[str, Any],
-        ctx: TransformContext | None,
+        entry: dict[str, Any],
+        ctx: TransformContext | None = None,
     ) -> dict[str, list[dict[str, Any]]]:
         return parse_uniprot_entry(entry, resolved_ts, ctx=ctx)
 
-    return make_cdm_entry_transform(_parse_entry)
+    return _parse_entry

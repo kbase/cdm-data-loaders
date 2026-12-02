@@ -61,8 +61,8 @@ PURE_MEMO_CACHE_SUFFIXES: Final[tuple[str, ...]] = (
 )
 DEDICATED_GLOBAL_VARS: Final[frozenset[str]] = frozenset(
     {
-        "cdm_data_loaders.utils.logging.applied_key",
-        "cdm_data_loaders.io.s3.client._s3_client",
+        "cdm_data_loaders.utils.logging.logger_state",
+        "cdm_data_loaders.io.s3.client._s3_state",
         "tests.e2e.framework._built_docker_images",
     }
 )
@@ -257,9 +257,9 @@ def take_state_snapshot(item: pytest.Item | None = None) -> StateSnapshot:
         warnings_filters=list(warnings.filters),
         importlib_resources_files_id=id(importlib.resources.files),
         boto3_default_session_set=boto3.DEFAULT_SESSION is not None,
-        s3_client_cached=vars(s3_client).get("_s3_client") is not None,
+        s3_client_cached=s3_client.has_cached_s3_client(),
         dlt_pipeline_active=Container()[PipelineContext].is_active(),
-        cdm_logger_applied_key=cdm_logging.applied_key,
+        cdm_logger_applied_key=cdm_logging.logger_state.applied_key,
         logging_disable_level=logging.Logger.manager.disable,
         loggers=snapshot_loggers(),
         jsonschema_validators=frozenset(validators_map.keys()),

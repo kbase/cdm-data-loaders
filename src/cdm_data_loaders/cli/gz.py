@@ -5,12 +5,15 @@ from typing import Annotated, Final
 
 from frozendict import frozendict
 from pydantic import BeforeValidator, Field
-from pydantic_settings import CliApp, SettingsConfigDict
+from pydantic_settings import SettingsConfigDict
 
+from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.fields import FILE_GLOB, FileGlob
 from cdm_data_loaders.core.path_fields import check_local_path
-from cdm_data_loaders.core.settings import CdmDataLoadersBase, default_settings_with_shortcuts
+from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
 from cdm_data_loaders.utils.gz import compress_file, compress_files
+
+PIPELINE_NAME: Final[str] = "gz"
 
 GZ_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
     {
@@ -20,10 +23,13 @@ GZ_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
 )
 
 
-class GzSettings(CdmDataLoadersBase):
+class GzSettings(LoggerSettings):
     """Settings for compressing a file or directory from the command line."""
 
-    model_config: SettingsConfigDict = default_settings_with_shortcuts(cli_shortcuts=GZ_CLI_SHORTCUTS)
+    model_config: SettingsConfigDict = default_settings_with_shortcuts(
+        cli_prog_name=PIPELINE_NAME,
+        cli_shortcuts=GZ_CLI_SHORTCUTS,
+    )
 
     source: Annotated[
         Path,
@@ -33,14 +39,13 @@ class GzSettings(CdmDataLoadersBase):
     file_glob: FileGlob
 
 
-def main(cli_args: list[str] | None = None) -> None:
-    """Compress a file or directory from the command line.
+def run_gz(settings: GzSettings) -> None:
+    """Compress a file or directory according to ``settings``.
 
-    :param cli_args: command-line arguments; defaults to ``sys.argv[1:]`` when ``None``
-    :type cli_args: list[str] | None
-    :raises RuntimeError: if ``source`` does not exist
+    :param settings: validated CLI settings
+    :type settings: GzSettings
+    :raises RuntimeError: if ``settings.source`` does not exist
     """
-    settings = CliApp.run(GzSettings, cli_args=cli_args)
     if not settings.source.exists():
         msg = f"Path {settings.source} does not exist"
         raise RuntimeError(msg)
@@ -51,5 +56,8 @@ def main(cli_args: list[str] | None = None) -> None:
         compress_file(settings.source)
 
 
+cli = CliRunner(GzSettings, run_gz)
+
+
 if __name__ == "__main__":
-    main()
+    cli()

@@ -8,7 +8,7 @@ import pytest
 from frozendict import frozendict
 from pyspark.sql.types import ArrayType, DataType, DoubleType, LongType, NullType, StringType, StructType
 
-from cdm_data_loaders.converters.core.errors import ConversionError, build_error_by_code
+from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.inference import decimal_places, infer_implicit_type
 from cdm_data_loaders.converters.exceptions.facades.dlt_to_jsonschema import DltToJSONSchemaError
 from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_dlt import (
@@ -21,6 +21,7 @@ from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyspark import
 from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyspark import JSONSchemaToPySparkError
 from cdm_data_loaders.converters.facades import jsonschema_to_dlt as dlt_module
 from cdm_data_loaders.converters.facades import jsonschema_to_pyspark as spark_module
+from cdm_data_loaders.utils.spec_errors import build_error_by_code
 
 
 def property_schema(fragment: dict[str, Any]) -> dict[str, Any]:
@@ -153,20 +154,14 @@ def test_convert_type_pass_combiner_precedence(
 
 UNSUPPORTED_FALLBACK_FRAGMENTS: Final[tuple[dict[str, Any], ...]] = (
     {},
-    {"type": "unknown"},
     {"type": ["integer", "string"]},
-    {"oneOf": []},
-    {"anyOf": []},
     {"oneOf": [True]},
     {"anyOf": [False]},
     {"oneOf": [{"anyOf": [True]}]},
 )
 UNSUPPORTED_FALLBACK_IDS: Final[tuple[str, ...]] = (
     "empty",
-    "unknown",
     "mixed-union",
-    "empty-one-of",
-    "empty-any-of",
     "true-branch",
     "false-branch",
     "nested-boolean",

@@ -4,7 +4,8 @@ from typing import ClassVar, Final
 
 from frozendict import frozendict
 
-from cdm_data_loaders.converters.core.errors import ConversionError, build_error_by_code
+from cdm_data_loaders.converters.core.errors import ConversionError
+from cdm_data_loaders.utils.spec_errors import build_error_by_code
 
 
 class JSONSchemaToPyArrowError(ConversionError):
@@ -78,7 +79,7 @@ class IncompatibleBranchShapesError(JSONSchemaToPyArrowError):
 
 
 class UnsupportedRefError(JSONSchemaToPyArrowError):
-    """Every `$ref` must resolve to an acyclic local `#/$defs/...` definition; direct alias cycles, `$dynamicRef`, and `$recursiveRef` are not supported."""
+    """Every `$ref` must resolve to an acyclic local `#/$defs/...` definition; direct alias cycles and `$dynamicRef` are not supported."""
 
     code: ClassVar[str] = "E9"
     title: ClassVar[str] = "Unresolvable or unsupported reference"

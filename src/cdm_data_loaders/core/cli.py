@@ -3,7 +3,6 @@
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from logging import Logger, getLogger
-from typing import ClassVar
 
 from pydantic import ValidationError
 from pydantic_settings import CliApp, SettingsError
@@ -12,13 +11,6 @@ from cdm_data_loaders.core.settings import LoggerSettings
 from cdm_data_loaders.utils.logging import init_logger
 
 logger: Logger = getLogger(__name__)
-
-
-class SpecError(Exception):
-    """Base exception carrying specification ``code`` and ``title`` metadata."""
-
-    code: ClassVar[str] = ""
-    title: ClassVar[str] = ""
 
 
 @dataclass(frozen=True, slots=True)

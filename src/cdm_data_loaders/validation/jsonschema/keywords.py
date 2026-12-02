@@ -7,13 +7,14 @@ JSONSCHEMA_PRIMITIVE_TYPES: Final[frozenset[str]] = frozenset(
     {"object", "array", "string", "integer", "number", "boolean", "null"}
 )
 
-DECLARATION_ONLY_KEYWORDS: Final[frozenset[str]] = frozenset({"$defs", "definitions"})
+DECLARATION_ONLY_KEYWORDS: Final[frozenset[str]] = frozenset({"$defs"})
+LOCAL_DEFS_PREFIX: Final[str] = "#/$defs/"
 
 REF_TARGET_IDENTITY_KEYWORDS: Final[frozenset[str]] = frozenset(
-    {"$anchor", "$dynamicAnchor", "$id", "$recursiveAnchor", "$schema", "$vocabulary", "id"}
+    {"$anchor", "$dynamicAnchor", "$id", "$schema", "$vocabulary"}
 )
 
-REFERENCE_KEYWORDS: Final[frozenset[str]] = frozenset({"$ref", "$dynamicRef", "$recursiveRef"})
+REFERENCE_KEYWORDS: Final[frozenset[str]] = frozenset({"$ref", "$dynamicRef"})
 
 REF_AND_IDENTITY_KEYWORDS: Final[frozenset[str]] = (
     DECLARATION_ONLY_KEYWORDS | REF_TARGET_IDENTITY_KEYWORDS | REFERENCE_KEYWORDS
@@ -22,6 +23,8 @@ REF_AND_IDENTITY_KEYWORDS: Final[frozenset[str]] = (
 ANNOTATION_ONLY_KEYWORDS: Final[frozenset[str]] = frozenset(
     {"$comment", "title", "description", "default", "examples", "readOnly", "writeOnly", "deprecated"}
 )
+
+CONTENT_KEYWORDS: Final[frozenset[str]] = frozenset({"contentEncoding", "contentMediaType", "contentSchema"})
 
 ANNOTATIONS: Final[frozenset[str]] = REF_TARGET_IDENTITY_KEYWORDS | ANNOTATION_ONLY_KEYWORDS
 
@@ -32,7 +35,6 @@ LIST_OF_SCHEMAS_KEYWORDS: Final[frozenset[str]] = frozenset({"anyOf", "oneOf", "
 SINGLE_SCHEMA_KEYWORDS: Final[frozenset[str]] = frozenset(
     {
         "additionalProperties",
-        "additionalItems",
         "contains",
         "propertyNames",
         "contentSchema",
@@ -53,12 +55,28 @@ STRUCTURAL_OR_COMPOSITIONAL_KEYWORDS: Final[frozenset[str]] = (
     DICT_OF_SCHEMAS_KEYWORDS
     | LIST_OF_SCHEMAS_KEYWORDS
     | SINGLE_SCHEMA_KEYWORDS
-    | {"allOf", "dependencies", "dependentRequired", "items", "required", "type"}
+    | {"allOf", "dependentRequired", "items", "required", "type"}
 )
 
 STRUCTURE: Final[frozenset[str]] = (
     (STRUCTURAL_OR_COMPOSITIONAL_KEYWORDS - {"dependentRequired"}) | DECLARATION_ONLY_KEYWORDS | {"$ref"}
 )
+
+
+def extract_local_def_name(ref: object) -> str | None:
+    """Return the flat definition name when ``ref`` is a local ``#/$defs/<name>`` pointer.
+
+    :param ref: Candidate JSON Schema ``$ref`` string or arbitrary value.
+    :type ref: object
+    :return: Non-empty flat definition name without slashes, or ``None`` otherwise.
+    :rtype: str | None
+    """
+    if not isinstance(ref, str) or not ref.startswith(LOCAL_DEFS_PREFIX):
+        return None
+    def_name = ref[len(LOCAL_DEFS_PREFIX) :]
+    if not def_name or "/" in def_name:
+        return None
+    return def_name
 
 
 def strip_ref_target_identity(target: Mapping[str, Any]) -> dict[str, Any]:
@@ -75,8 +93,8 @@ def strip_ref_target_identity(target: Mapping[str, Any]) -> dict[str, Any]:
 def iter_child_subschemas(node: Mapping[str, Any]) -> Iterator[object]:
     """Yield direct schema-valued children of ``node``, skipping literal payloads and ``$defs``.
 
-    Skips ``$defs``, ``definitions``, literal values (``const``, ``enum``, ``default``,
-    ``examples``, ``dependentRequired``, string-array ``dependencies``), and ``x-*`` extensions.
+    Skips ``$defs``, literal values (``const``, ``enum``, ``default``,
+    ``examples``, ``dependentRequired``), and ``x-*`` extensions.
 
     :param node: JSON Schema mapping node to inspect.
     :type node: Mapping[str, Any]
@@ -90,14 +108,5 @@ def iter_child_subschemas(node: Mapping[str, Any]) -> Iterator[object]:
             yield from value.values()
         elif (key in LIST_OF_SCHEMAS_KEYWORDS or key == "allOf") and isinstance(value, list):
             yield from value
-        elif key == "items":
-            if isinstance(value, list):
-                yield from value
-            elif isinstance(value, (Mapping, bool)):
-                yield value
-        elif key == "dependencies" and isinstance(value, Mapping):
-            for dep_val in value.values():
-                if isinstance(dep_val, (Mapping, bool)):
-                    yield dep_val
-        elif key in SINGLE_SCHEMA_KEYWORDS and isinstance(value, (Mapping, bool)):
+        elif (key == "items" or key in SINGLE_SCHEMA_KEYWORDS) and isinstance(value, (Mapping, bool)):
             yield value

@@ -6,6 +6,7 @@ from collections import UserDict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
+from functools import partial
 from typing import Any
 
 import pyarrow as pa
@@ -32,35 +33,36 @@ from pyspark.sql.types import (
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.ir import Field, NodeHints, Provenance, SchemaDocument, TypedNode
-from cdm_data_loaders.converters.emitters._tabular_base import _TabularEmitterBase
+from cdm_data_loaders.converters.emitters._tabular_base import _TabularEmitterBase, infer_enum_type
 from cdm_data_loaders.converters.emitters.pyarrow import (
     DEFAULT_FORMAT_MAP as ARROW_FORMAT_MAP,
 )
 from cdm_data_loaders.converters.emitters.pyarrow import (
-    PyArrowEmitter,
+    ENUM_TYPE_MAP as ARROW_ENUM_TYPE_MAP,
 )
 from cdm_data_loaders.converters.emitters.pyarrow import (
-    infer_type_from_enum as arrow_infer_type_from_enum,
+    PyArrowEmitter,
 )
 from cdm_data_loaders.converters.emitters.pyspark import (
     DEFAULT_FORMAT_MAP as SPARK_FORMAT_MAP,
 )
 from cdm_data_loaders.converters.emitters.pyspark import (
-    PySparkEmitter,
+    ENUM_TYPE_MAP as SPARK_ENUM_TYPE_MAP,
 )
 from cdm_data_loaders.converters.emitters.pyspark import (
-    infer_type_from_enum as spark_infer_type_from_enum,
+    PySparkEmitter,
 )
 from cdm_data_loaders.converters.exceptions.emitters.pyarrow import PyArrowEmitterError
 from cdm_data_loaders.converters.exceptions.emitters.pyspark import PySparkEmitterError
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 
 
 def _document(schema: dict[str, Any] | bool) -> SchemaDocument:
     """Wrap a fragment in an object-compatible JSON document."""
-    return JsonSchemaReader().read({"$schema": DIALECT, "properties": {"value": schema}})
+    return JsonSchemaReader().read(DereferencedSchema(jsonschema={"$schema": DIALECT, "properties": {"value": schema}}))
 
 
 def _arrow_field_metadata(schema: pa.Schema, name: str) -> dict[str, Any]:
@@ -136,7 +138,7 @@ ARROW_SPEC = TabularTargetSpec(
     map_type=lambda value: pa.map_(pa.string(), pa.field("value", value, nullable=True)),
     struct_type=lambda fields: pa.struct([pa.field(name, dt) for name, dt in fields]),
     assert_single_value_schema=_assert_arrow_single_value,
-    infer_enum=arrow_infer_type_from_enum,
+    infer_enum=partial(infer_enum_type, type_map=ARROW_ENUM_TYPE_MAP),
     extract_field_metadata=_arrow_field_metadata,
     field_nullabilities=lambda schema: [(field.name, field.nullable) for field in schema],
     unwrap_single_struct_field=lambda dt: dt.field(0).type if pa.types.is_struct(dt) else None,
@@ -164,7 +166,7 @@ SPARK_SPEC = TabularTargetSpec(
     map_type=lambda value: MapType(StringType(), value),
     struct_type=lambda fields: StructType([StructField(name, dt) for name, dt in fields]),
     assert_single_value_schema=_assert_spark_single_value,
-    infer_enum=spark_infer_type_from_enum,
+    infer_enum=partial(infer_enum_type, type_map=SPARK_ENUM_TYPE_MAP),
     extract_field_metadata=lambda schema, name: schema[name].metadata,
     field_nullabilities=lambda schema: [(field.name, field.nullable) for field in schema.fields],
     unwrap_single_struct_field=lambda dt: dt.fields[0].dataType if isinstance(dt, StructType) else None,
@@ -218,14 +220,10 @@ def test_emit_pass_nesting_limit(spec: TabularTargetSpec, caplog: pytest.LogCapt
         pytest.param(True, "no {target} equivalent", id="true-schema"),
         pytest.param(False, "no {target} equivalent", id="false-schema"),
         pytest.param({}, "Unsupported/unknown schema type", id="empty-schema"),
-        pytest.param({"type": "alien"}, "Unsupported/unknown schema type", id="unknown-type"),
         pytest.param({"description": "anything"}, "Unsupported/unknown schema type", id="annotation-only"),
         pytest.param({"const": 1}, "Unsupported/unknown schema type", id="const-only"),
-        pytest.param({"oneOf": []}, "Unsupported/unknown schema type", id="empty-oneof"),
-        pytest.param({"anyOf": []}, "Unsupported/unknown schema type", id="empty-anyof"),
         pytest.param({"oneOf": [False]}, "no {target} equivalent", id="false-combiner-branch"),
         pytest.param({"type": ["string", "integer"]}, "multi-type union", id="mixed-type-list"),
-        pytest.param({"type": ["string", "string"]}, "multi-type union", id="duplicate-non-null-types"),
         pytest.param({"not": {"type": "string"}}, "Unsupported/unknown schema type", id="not"),
         pytest.param({"if": {"type": "string"}}, "Unsupported/unknown schema type", id="if"),
         pytest.param({"then": {"type": "string"}}, "Unsupported/unknown schema type", id="then"),
@@ -251,12 +249,11 @@ def test_emit_node_pass_unsupported_policy(
     [
         {"type": "array", "items": True},
         {"type": "array", "items": {"description": "unknown"}},
-        {"type": "array", "items": {"oneOf": []}},
         {"type": "array", "prefixItems": [True]},
         {"type": "object", "additionalProperties": {}},
         {"type": "object", "patternProperties": {"a": False}},
     ],
-    ids=["true-items", "nonempty-items", "empty-combiner-items", "true-prefix", "empty-map-value", "false-map-value"],
+    ids=["true-items", "nonempty-items", "true-prefix", "empty-map-value", "false-map-value"],
 )
 def test_emit_fail_strict_nested_unknown(spec: TabularTargetSpec, schema: dict[str, Any]) -> None:
     """Nonempty unknown array schemas and dynamic map schemas use strict dispatch."""
@@ -285,8 +282,7 @@ def test_emit_fail_strict_nested_unknown(spec: TabularTargetSpec, schema: dict[s
             id="patterns",
         ),
         pytest.param({"type": "object"}, "{empty_struct}", id="empty-object"),
-        pytest.param({"type": "array", "prefixItems": []}, "prefixItems", id="prefix"),
-        pytest.param({"type": "array", "items": []}, "tuple-style 'items'", id="tuple"),
+        pytest.param({"type": "array", "prefixItems": [{"type": "string"}]}, "prefixItems", id="prefix"),
     ],
 )
 def test_emit_pass_warnings(
@@ -453,15 +449,17 @@ def test_emitter_pass_metadata_keyword_coercion(spec: TabularTargetSpec, value: 
 
 @pytest.mark.parametrize(
     "items",
-    [False, {}, [], None],
-    ids=["false-schema", "empty-schema", "empty-tuple", "absent-items"],
+    [False, {}, None],
+    ids=["false-schema", "empty-schema", "absent-items"],
 )
 def test_emit_pass_strict_empty_array_items(spec: TabularTargetSpec, items: object) -> None:
     """Empty and false array item schemas produce string elements in strict mode."""
     array: dict[str, Any] = {"type": "array"}
     if items is not None:
         array["items"] = items
-    document = JsonSchemaReader().read({"$schema": DIALECT, "properties": {"value": array}})
+    document = JsonSchemaReader().read(
+        DereferencedSchema(jsonschema={"$schema": DIALECT, "properties": {"value": array}})
+    )
     actual = spec.emitter_cls(treat_unknown_as_string=False).emit(document)
     spec.assert_single_value_schema(actual, spec.list_type(spec.string_type))
 
@@ -469,12 +467,20 @@ def test_emit_pass_strict_empty_array_items(spec: TabularTargetSpec, items: obje
 def test_emit_pass_metadata(spec: TabularTargetSpec) -> None:
     """Titles, descriptions and requested keywords retain their values in field metadata."""
     document = JsonSchemaReader().read(
-        {
-            "$schema": DIALECT,
-            "properties": {
-                "name": {"type": "string", "title": "Name", "description": "A name", "pattern": "^a", "x-pii": True}
-            },
-        }
+        DereferencedSchema(
+            jsonschema={
+                "$schema": DIALECT,
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "title": "Name",
+                        "description": "A name",
+                        "pattern": "^a",
+                        "x-pii": True,
+                    }
+                },
+            }
+        )
     )
     emitter = spec.emitter_cls(extra_metadata_keywords=frozenset({"pattern", "description", "x-pii"}))
     assert spec.extract_field_metadata(emitter.emit(document), "name") == {
@@ -528,8 +534,6 @@ def test_infer_type_from_enum_pass(
         pytest.param({"type": "object"}, lambda s: s.struct_type([]), id="empty-object"),
         pytest.param({"type": ["null", "string"]}, lambda s: s.string_type, id="nullable-string"),
         pytest.param({"type": ["integer"]}, lambda s: s.int64_type, id="single-type-list"),
-        pytest.param({"type": ["null", "null"]}, lambda s: s.null_type, id="null-only-list"),
-        pytest.param({"type": []}, lambda s: s.null_type, id="empty-type-list"),
         pytest.param({"enum": [True, False]}, lambda s: s.bool_type, id="boolean-enum"),
         pytest.param({"enum": [1, 2]}, lambda s: s.int64_type, id="integer-enum"),
         pytest.param({"enum": [1, 2.5]}, lambda s: s.float64_type, id="number-enum"),
@@ -562,16 +566,6 @@ def test_infer_type_from_enum_pass(
             id="oneof-over-anyof",
         ),
         pytest.param(
-            {"oneOf": [], "anyOf": [{"type": "integer"}]},
-            lambda s: s.int64_type,
-            id="empty-oneof-before-anyof",
-        ),
-        pytest.param(
-            {"type": "mystery", "anyOf": [{"type": "boolean"}]},
-            lambda s: s.bool_type,
-            id="unknown-with-combiner",
-        ),
-        pytest.param(
             {"type": "string", "oneOf": [False], "anyOf": [False], "not": False},
             lambda s: s.string_type,
             id="declared-over-combiners",
@@ -588,7 +582,6 @@ def test_infer_type_from_enum_pass(
         pytest.param({"multipleOf": 0.01}, lambda s: s.decimal_type(38, 2), id="decimal-inference"),
         pytest.param({"required": ["missing"]}, lambda s: s.struct_type([]), id="required-implies-object"),
         pytest.param({"uniqueItems": True}, lambda s: s.list_type(s.string_type), id="uniqueness-implies-array"),
-        pytest.param({"type": "array", "prefixItems": []}, lambda s: s.list_type(s.string_type), id="empty-prefix"),
         pytest.param(
             {"type": "array", "prefixItems": [False]},
             lambda s: s.list_type(s.string_type),
@@ -604,12 +597,6 @@ def test_infer_type_from_enum_pass(
             lambda s: s.list_type(s.int64_type),
             id="prefix-before-items",
         ),
-        pytest.param(
-            {"type": "array", "items": [{"type": "boolean"}, False]},
-            lambda s: s.list_type(s.bool_type),
-            id="tuple-items",
-        ),
-        pytest.param({"type": "array", "items": [False]}, lambda s: s.list_type(s.string_type), id="false-tuple"),
         pytest.param(
             {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}},
             lambda s: s.list_type(s.list_type(s.int64_type)),
@@ -668,11 +655,6 @@ def test_infer_type_from_enum_pass(
             lambda s: s.int32_type,
             id="exclusive-bounds",
         ),
-        pytest.param(
-            {"type": "integer", "minimum": None, "exclusiveMinimum": 0, "maximum": 100},
-            lambda s: s.int64_type,
-            id="null-minimum-does-not-use-exclusive",
-        ),
         pytest.param({"type": "number", "multipleOf": 1}, lambda s: s.decimal_type(38, 0), id="integral-multiple"),
         pytest.param(
             {"type": "number", "multipleOf": 1.0},
@@ -685,7 +667,6 @@ def test_infer_type_from_enum_pass(
             id="fractional-multiple",
         ),
         pytest.param({"type": "number", "multipleOf": 1e-9}, lambda s: s.decimal_type(38, 9), id="exponent-multiple"),
-        pytest.param({"type": "number", "multipleOf": "0.01"}, lambda s: s.float64_type, id="nonnumeric-multiple"),
         pytest.param(
             {"type": "number", "multipleOf": Decimal("0.0100")},
             lambda s: s.decimal_type(38, 4),

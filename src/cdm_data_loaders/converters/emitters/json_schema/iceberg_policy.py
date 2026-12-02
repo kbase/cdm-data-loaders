@@ -3,12 +3,12 @@
 from typing import Any, Final
 
 from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.converters.core.inference import decimal_pattern
 from cdm_data_loaders.converters.core.ir import Field, TypedNode
-from cdm_data_loaders.converters.core.ir_values import mutable_value
 from cdm_data_loaders.converters.emitters.json_schema.common import (
     closed_object_schema,
+    emit_common_logical_scalar,
     kv_array_schema,
+    merge_annotations_and_extensions,
     nullable_schema,
 )
 
@@ -34,6 +34,16 @@ ICEBERG_ELEMENT_KEYS: Final[frozenset[str]] = frozenset(
 )
 
 
+def _keep_iceberg_node_extension(key: str, _value: object) -> bool:
+    """Retain node-level ``x-iceberg`` entries other than element IDs."""
+    return key not in ICEBERG_ELEMENT_KEYS
+
+
+def _keep_iceberg_field_extension(key: str, value: object) -> bool:
+    """Retain field-level ``x-iceberg`` entries, omitting ``None`` defaults."""
+    return key not in {"initial_default", "write_default"} or value is not None
+
+
 def emit_iceberg_node(node: TypedNode) -> dict[str, Any]:
     """Wrap nullable Iceberg types and elements before applying field metadata.
 
@@ -43,14 +53,14 @@ def emit_iceberg_node(node: TypedNode) -> dict[str, Any]:
     :rtype: dict[str, Any]
     """
     result = emit_iceberg_type(node)
-    result.update(mutable_value(node.constraints))
-    result.update(mutable_value(node.annotations))
-    extensions = mutable_value(node.extensions)
-    metadata = extensions.pop("x-iceberg", {})
-    metadata = {key: value for key, value in metadata.items() if key not in ICEBERG_ELEMENT_KEYS}
-    if metadata:
-        result.setdefault("x-iceberg", {}).update(metadata)
-    result.update(extensions)
+    merge_annotations_and_extensions(
+        result,
+        constraints=node.constraints,
+        annotations=node.annotations,
+        extensions=node.extensions,
+        extension_namespace="x-iceberg",
+        extension_filter=_keep_iceberg_node_extension,
+    )
     return nullable_schema(result, nullable=node.nullable is True)
 
 
@@ -89,38 +99,20 @@ def emit_iceberg_scalar(node: TypedNode) -> dict[str, Any]:
     """
     hints = node.hints
     logical = hints.logical_type
-    if logical not in ICEBERG_LOGICAL_TYPES:
-        msg = f"No JSON Schema mapping for Iceberg type: {logical or node.type}"
+    if logical == "fixed" and hints.length is None:
+        msg = "Iceberg fixed types require length"
         raise ConversionError(msg)
-    result: dict[str, Any] = {"type": node.type}
-    if node.type == "integer" and hints.bit_width:
-        bound = 2 ** (hints.bit_width - 1)
-        result.update(minimum=-bound, maximum=bound - 1)
-    if logical in {"date", "time", "uuid", "timestamp-with-tz"}:
-        result["format"] = "date-time" if logical == "timestamp-with-tz" else logical
-    elif logical == "timestamp-without-tz":
-        result.update(
-            description="ISO 8601 timestamp with no timezone attached.",
-            **{"x-iceberg": {"logical_type": logical}},
-        )
+    result = emit_common_logical_scalar(
+        node,
+        allowed_logical_types=ICEBERG_LOGICAL_TYPES,
+        source_label="Iceberg",
+    )
+    if logical == "timestamp-without-tz":
+        result["x-iceberg"] = {"logical_type": logical}
     elif logical == "decimal":
-        if hints.precision is None or hints.scale is None:
-            msg = "Iceberg decimals require precision and scale"
-            raise ConversionError(msg)
-        result = {
-            "type": "string",
-            "pattern": decimal_pattern(hints.precision, hints.scale),
-            "x-iceberg": {"logical_type": logical, "precision": hints.precision, "scale": hints.scale},
-        }
+        result["x-iceberg"] = {"logical_type": logical, "precision": hints.precision, "scale": hints.scale}
     elif logical == "fixed":
-        if hints.length is None:
-            msg = "Iceberg fixed types require length"
-            raise ConversionError(msg)
-        result = {
-            "type": "string",
-            "contentEncoding": "base64",
-            "x-iceberg": {"logical_type": logical, "length": hints.length},
-        }
+        result["x-iceberg"] = {"logical_type": logical, "length": hints.length}
     return result
 
 
@@ -133,18 +125,11 @@ def emit_iceberg_field(field: Field) -> dict[str, Any]:
     :rtype: dict[str, Any]
     """
     result = emit_iceberg_node(field.node)
-    annotations = mutable_value(field.annotations)
-    if not annotations.get("description"):
-        annotations.pop("description", None)
-    result.update(annotations)
-    extensions = mutable_value(field.extensions)
-    metadata = extensions.pop("x-iceberg", {})
-    metadata = {
-        key: value
-        for key, value in metadata.items()
-        if key not in {"initial_default", "write_default"} or value is not None
-    }
-    if metadata:
-        result.setdefault("x-iceberg", {}).update(metadata)
-    result.update(extensions)
-    return result
+    return merge_annotations_and_extensions(
+        result,
+        annotations=field.annotations,
+        extensions=field.extensions,
+        drop_empty_description=True,
+        extension_namespace="x-iceberg",
+        extension_filter=_keep_iceberg_field_extension,
+    )

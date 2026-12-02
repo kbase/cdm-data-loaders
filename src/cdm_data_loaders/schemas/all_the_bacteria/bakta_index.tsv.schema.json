@@ -47,5 +47,18 @@
         "tar_xz_size_MB"
     ],
     "title": "All the Bacteria Bakta index file schema",
-    "type": "object"
+    "type": "object",
+    "x-xsv-config": {
+        "x-has-header": true,
+        "x-delimiter": "\t",
+        "x-headers": [
+            "sample",
+            "status",
+            "file_name",
+            "file_md5",
+            "tar_xz",
+            "tar_xz_md5",
+            "tar_xz_size_MB"
+        ]
+    }
 }

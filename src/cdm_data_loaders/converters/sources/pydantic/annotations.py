@@ -43,6 +43,8 @@ from cdm_data_loaders.converters.sources.pydantic.model_synthesis import (
     ensure_model_complete,
     extract_class_docstring,
 )
+from cdm_data_loaders.utils.pydantic_utils import iter_active_computed_fields, iter_active_model_fields
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 VARIADIC_TUPLE_ARGS_LEN: Final[int] = 2
 MAP_TYPE_ARGS_LEN: Final[int] = 2
@@ -181,13 +183,13 @@ def unwrap_type_alias(curr: object, ctx: SchemaBuildContext) -> tuple[object, Sc
     if isinstance(curr, TypeAliasType):
         if curr in ctx.active_aliases:
             msg = f"Cyclic recursive type alias without a BaseModel boundary: {curr.__name__}"
-            ctx.raise_err("E10", msg)
+            raise_spec_error("E10", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
         return curr.__value__, ctx.with_alias(curr)
     origin = get_origin(curr)
     if isinstance(origin, TypeAliasType):
         if origin in ctx.active_aliases:
             msg = f"Cyclic recursive type alias without a BaseModel boundary: {origin.__name__}"
-            ctx.raise_err("E10", msg)
+            raise_spec_error("E10", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
         type_params = getattr(origin, "__type_params__", ())
         tv_map = dict(zip(type_params, get_args(curr), strict=False))
         return substitute_typevars(origin.__value__, tv_map), ctx.with_alias(origin)
@@ -217,7 +219,7 @@ def unwrap_step(
         if ref_name in ctx.module_ns:
             return ctx.module_ns[ref_name], ctx, True
         msg = f"Unresolved forward reference: {ref_name!r}"
-        ctx.raise_err("E9", msg)
+        raise_spec_error("E9", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     if get_origin(curr) is Annotated:
         args = get_args(curr)
         meta_items.extend(collect_meta_items(args[1:]))
@@ -391,13 +393,13 @@ def validate_non_bare_annotation(tp: object, origin: object, ctx: SchemaBuildCon
     """
     if tp is Any or tp is object or isinstance(tp, TypeVar):
         msg = f"Unconstrained field annotation: {tp!r}"
-        ctx.raise_err("E4", msg)
+        raise_spec_error("E4", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     if origin in CALLABLE_ORIGINS or tp in CALLABLE_ORIGINS:
         msg = f"Unsupported runtime type annotation: {tp!r}"
-        ctx.raise_err("E7", msg)
+        raise_spec_error("E7", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     if tp in SEQUENCE_ORIGINS or tp is tuple or tp in MAP_ORIGINS:
         msg = f"Bare untyped container {tp!r} requires type parameters"
-        ctx.raise_err("E4", msg)
+        raise_spec_error("E4", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
 
 def classify_parsed_kind(parsed: ParsedAnnotation, ctx: SchemaBuildContext) -> str:
@@ -428,7 +430,7 @@ def classify_parsed_kind(parsed: ParsedAnnotation, ctx: SchemaBuildContext) -> s
     if isinstance(tp, type) and issubclass(tp, BaseModel):
         if tp in {BaseModel, RootModel}:
             msg = f"Bare {tp.__name__} cannot be used as a field type"
-            ctx.raise_err("E1", msg)
+            raise_spec_error("E1", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
         ensure_concrete_model(tp, ctx)
         return "model"
 
@@ -449,7 +451,7 @@ def is_valid_string_map_key(key_ann: object, ctx: SchemaBuildContext) -> bool:
     tp = parsed.annotation
     if tp is Any or tp is object or isinstance(tp, TypeVar):
         msg = f"Unconstrained map key type: {tp!r}"
-        ctx.raise_err("E4", msg)
+        raise_spec_error("E4", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     origin = get_origin(tp)
     if is_union_origin(origin):
         branches = flatten_union_branches(parsed, next_ctx)
@@ -500,14 +502,11 @@ def extract_model_field_specs(
             f"Model {model.__name__} declares extra='allow' on a fixed-field BaseModel; "
             "open extra fields cannot be represented in a closed PyArrow struct"
         )
-        ctx.raise_err("E6", msg)
+        raise_spec_error("E6", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     model_ctx = ctx.with_model(model)
     specs: list[ModelFieldSpec] = []
 
-    for field_name, finfo in model.model_fields.items():
-        if finfo.exclude is True:
-            continue
-        out_name = (finfo.serialization_alias or finfo.alias or field_name) if ctx.by_alias else field_name
+    for _field_name, out_name, finfo in iter_active_model_fields(model, by_alias=ctx.by_alias):
         ann: object = finfo.annotation if finfo.annotation is not None else Any
         allows_none = allows_null(ann, model_ctx) or (finfo.default is None and not finfo.is_required())
         parsed_ann, _ = unwrap_annotation(ann, model_ctx, field_info=finfo)
@@ -522,10 +521,7 @@ def extract_model_field_specs(
             )
         )
 
-    for comp_name, comp_info in model.model_computed_fields.items():
-        if comp_info.repr is False and getattr(comp_info, "exclude", False):
-            continue
-        out_name = (comp_info.alias or comp_name) if ctx.by_alias else comp_name
+    for _comp_name, out_name, comp_info in iter_active_computed_fields(model, by_alias=ctx.by_alias):
         ret_type: object = comp_info.return_type
         if ret_type is PydanticUndefined or ret_type is None:
             fget = getattr(comp_info.wrapped_property, "fget", None)

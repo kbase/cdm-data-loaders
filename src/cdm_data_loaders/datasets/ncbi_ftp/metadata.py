@@ -1,12 +1,10 @@
-"""Frictionless data package descriptor creation, validation, upload, and archival for NCBI FTP."""
+"""Frictionless data package descriptor creation, upload, and archiving for NCBI FTP."""
 
 import json
 from datetime import UTC, datetime
 from logging import Logger, getLogger
 from pathlib import PurePosixPath
 from typing import Any, Final, TypedDict, Unpack
-
-from frictionless import Package
 
 from cdm_data_loaders.io.s3.object_utils import copy_object, object_exists, put_object_bytes
 
@@ -154,23 +152,6 @@ def create_descriptor(
         },
         "resources": normalised,
     }
-
-
-def validate_descriptor(descriptor: dict[str, Any], accession_full: str) -> None:
-    """Validate a descriptor dictionary with frictionless ``Package.metadata_validate``.
-
-    :param descriptor: descriptor dictionary produced by :func:`create_descriptor`
-    :type descriptor: dict[str, Any]
-    :param accession_full: accession identifier used in error messages
-    :type accession_full: str
-    :raises ValueError: if frictionless reports metadata validation errors
-    """
-    errors = list(Package.metadata_validate(descriptor))
-    if errors:
-        error_details = "; ".join(str(e) for e in errors)
-        msg = f"Frictionless validation failed for {accession_full}: {error_details}"
-        raise ValueError(msg)
-    logger.debug("Frictionless descriptor valid for %s", accession_full)
 
 
 def upload_descriptor(

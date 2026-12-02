@@ -6,7 +6,7 @@
 # Use a Python image with uv pre-installed
 FROM ghcr.io/astral-sh/uv:python3.14-trixie
 
-ARG QSV_VERSION="28.0.0"
+ARG QSV_VERSION="30.0.0"
 ARG XML_FILE_SPLITTER_VERSION="v0.1.4"
 
 # Set environment variable to noninteractive to prevent prompts during apt operations
@@ -70,17 +70,18 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 # Then, add the rest of the project source code and install it
 # Installing separately from its dependencies allows optimal layer caching
-COPY --chown=nonroot:nonroot .dlt /app/.dlt
-COPY --chown=nonroot:nonroot docs /app/docs
-COPY --chown=nonroot:nonroot notebooks /app/notebooks
-COPY --chown=nonroot:nonroot scripts/entrypoint.sh /app/scripts/entrypoint.sh
-COPY --chown=nonroot:nonroot specs /app/specs
-COPY --chown=nonroot:nonroot src /app/src
-COPY --chown=nonroot:nonroot tests /app/tests
-COPY --chown=nonroot:nonroot README.md /app/README.md
-COPY --chown=nonroot:nonroot pyproject.toml /app/pyproject.toml
-COPY --chown=nonroot:nonroot uv.lock /app/uv.lock
-COPY --chown=nonroot:nonroot logger_config.json /app/logger_config.json
+COPY .dlt /app/.dlt
+COPY docs /app/docs
+COPY docs_macros /app/docs_macros
+COPY notebooks /app/notebooks
+COPY specs /app/specs
+COPY src /app/src
+COPY tests /app/tests
+COPY scripts/entrypoint.sh /app/scripts/entrypoint.sh
+COPY README.md /app/README.md
+COPY pyproject.toml /app/pyproject.toml
+COPY uv.lock /app/uv.lock
+COPY logger_config.json /app/logger_config.json
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-editable

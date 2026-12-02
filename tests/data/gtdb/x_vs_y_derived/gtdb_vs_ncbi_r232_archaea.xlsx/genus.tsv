@@ -1,0 +1,2791 @@
+gtdb_taxon	n_genomes	n_ncbi_taxa	ncbi_taxon_list	rank	release	kingdom
+g__Methanocatella	489	2	g__Methanobrevibacter 97.14%, g__(f__) 2.86%	genus	232.0	archaea
+g__Lutacidiplasma	361	2	g__(f__) 99.72%, g__Candidatus Lutacidiplasma(f__) 0.28%	genus	232.0	archaea
+g__Nitrosopumilus	409	3	g__Nitrosopumilus 69.68%, g__(f__) 28.85%, g__Candidatus Nitrosomarinus 1.47%	genus	232.0	archaea
+g__MGIIa-L1	252	1	g__(f__) 100.0%	genus	232.0	archaea
+g__TA-21	227	2	g__(f__) 99.12%, g__Nitrososphaera 0.88%	genus	232.0	archaea
+g__Methanosarcina	259	2	g__Methanosarcina 83.4%, g__(f__) 16.6%	genus	232.0	archaea
+g__Methanoprimaticola	212	3	g__(f__) 98.11%, g__Candidatus Methanoprimaticola 0.94%, g__Methanomethylophilus 0.94%	genus	232.0	archaea
+g__Parvarchaeum	199	2	g__(f__) 94.47%, g__Candidatus Parvarchaeum(f__) 5.53%	genus	232.0	archaea
+g__MGIIb-O2	184	3	g__(f__) 97.83%, g__Candidatus Thalassarchaeum 1.09%, g__Candidatus Nitrosopelagicus(f__) 1.09%	genus	232.0	archaea
+g__Halorubrum	171	3	g__Halorubrum 94.74%, g__Halobellus 2.92%, g__(f__) 2.34%	genus	232.0	archaea
+g__Methanoculleus	211	2	g__Methanoculleus(f__Methanomicrobiaceae) 74.88%, g__(f__) 25.12%	genus	232.0	archaea
+g__MGIIb-O1	159	3	g__(f__) 96.86%, g__Candidatus Thalassarchaeum 2.52%, g__Nitrosopumilus(f__Nitrosopumilaceae) 0.63%	genus	232.0	archaea
+g__Methanoregula	186	2	g__Methanoregula(f__Methanoregulaceae) 77.96%, g__(f__) 22.04%	genus	232.0	archaea
+g__Cuniculiplasma	153	2	g__(f__) 93.46%, g__Cuniculiplasma(f__Cuniculiplasmataceae) 6.54%	genus	232.0	archaea
+g__Methanothrix	181	2	g__Methanothrix 78.45%, g__(f__) 21.55%	genus	232.0	archaea
+g__UBA183	140	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MGIIa-L2	138	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanocorpusculum	157	3	g__Methanocorpusculum 86.62%, g__(f__) 11.46%, g__Methanorbis 1.91%	genus	232.0	archaea
+g__GCA-001856825	129	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Bathycorpusculum	142	3	g__(f__) 88.03%, g__Candidatus Bathycorpusculum 11.27%, g__Methanocella(f__Methanocellaceae) 0.7%	genus	232.0	archaea
+g__DTEX01	118	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA36	119	2	g__(f__) 97.48%, g__Candidatus Thalassarchaeum 2.52%	genus	232.0	archaea
+g__Caldarchaeum	119	2	g__Candidatus Caldarchaeum 96.64%, g__(f__) 3.36%	genus	232.0	archaea
+g__Poseidonia	192	2	g__(f__) 59.9%, g__Candidatus Poseidonia 40.1%	genus	232.0	archaea
+g__ARK-15	114	2	g__(f__) 99.12%, g__Candidatus Aciduliprofundum(f__) 0.88%	genus	232.0	archaea
+g__Saccharolobus	120	3	g__Saccharolobus 91.67%, g__Sulfolobus 7.5%, g__(f__) 0.83%	genus	232.0	archaea
+g__Ignisphaera	113	2	g__Ignisphaera(f__Desulfurococcaceae) 96.46%, g__(f__) 3.54%	genus	232.0	archaea
+g__Nitrososphaera	129	2	g__Nitrososphaera 79.07%, g__(f__) 20.93%	genus	232.0	archaea
+g__UBA285	102	2	g__(f__) 97.06%, g__Thermosphaera 2.94%	genus	232.0	archaea
+g__WYZ-LMO2	99	3	g__(f__) 97.98%, g__Candidatus Methanoglobus 1.01%, g__Archaeoglobus 1.01%	genus	232.0	archaea
+g__MGIIb-O5	97	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Haloarcula	99	2	g__Haloarcula 96.97%, g__(f__) 3.03%	genus	232.0	archaea
+g__Thalassarchaeum	114	2	g__(f__) 82.46%, g__Candidatus Thalassarchaeum 17.54%	genus	232.0	archaea
+g__Thermococcus	102	2	g__Thermococcus 92.16%, g__(f__) 7.84%	genus	232.0	archaea
+g__Methanoflorens	92	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CG-Epi1	90	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MGIIa-K1	90	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Loki-b32	83	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanomethylophilus	125	3	g__Methanomethylophilus 64.0%, g__(f__) 35.2%, g__Methanoculleus(f__Methanomicrobiaceae) 0.8%	genus	232.0	archaea
+g__DRZP01	74	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanobrevibacter	79	2	g__Methanobrevibacter 93.67%, g__(f__) 6.33%	genus	232.0	archaea
+g__Pyrobaculum	75	2	g__Pyrobaculum 97.33%, g__(f__) 2.67%	genus	232.0	archaea
+g__Nitrosocaldus	76	3	g__Candidatus Nitrosocaldus 93.42%, g__(f__) 5.26%, g__Nitrososphaera(f__Nitrososphaeraceae) 1.32%	genus	232.0	archaea
+g__JAGVXH01	70	1	g__(f__) 100.0%	genus	232.0	archaea
+g__HRBIN02	67	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nitrosopelagicus	119	2	g__(f__) 54.62%, g__Candidatus Nitrosopelagicus(f__) 45.38%	genus	232.0	archaea
+g__Methanobacterium	86	2	g__Methanobacterium 74.42%, g__(f__) 25.58%	genus	232.0	archaea
+g__SOKP01	64	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanosphaera	76	2	g__Methanosphaera 81.58%, g__(f__) 18.42%	genus	232.0	archaea
+g__MGIIb-N1	62	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJYEA01	60	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanocrinis	74	3	g__Methanothrix 81.08%, g__(f__) 14.86%, g__Methanocrinis 4.05%	genus	232.0	archaea
+g__ARS1285	59	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MGIIa-L3	60	2	g__(f__) 96.67%, g__Nitrosopumilus(f__Nitrosopumilaceae) 3.33%	genus	232.0	archaea
+g__Ferroplasma	89	2	g__Ferroplasma(f__Ferroplasmaceae) 61.8%, g__(f__) 38.2%	genus	232.0	archaea
+g__VadinCA11	55	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanoperedens	69	2	g__Candidatus Methanoperedens(f__Candidatus Methanoperedentaceae) 79.71%, g__(f__) 20.29%	genus	232.0	archaea
+g__Geocrenenecus	88	2	g__(f__) 60.23%, g__Candidatus Geocrenenecus 39.77%	genus	232.0	archaea
+g__UBA8886	53	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANXEW01	53	2	g__(f__) 98.11%, g__Thermofilum 1.89%	genus	232.0	archaea
+g__JAAOZP01	52	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJZYD01	52	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nitrosotalea	95	3	g__(f__) 54.74%, g__Nitrosotalea(f__Nitrosotaleaceae) 44.21%, g__Nitrososphaera(f__Nitrososphaeraceae) 1.05%	genus	232.0	archaea
+g__ASMP01	52	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Thermofilum	64	3	g__Thermofilum 79.69%, g__Infirmifilum 17.19%, g__(f__) 3.12%	genus	232.0	archaea
+g__JAJZAB01	51	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nitrosotenuis	77	3	g__Candidatus Nitrosotenuis(f__) 66.23%, g__(f__) 32.47%, g__Nitrososphaera(f__Nitrososphaeraceae) 1.3%	genus	232.0	archaea
+g__TH1177	51	1	g__(f__) 100.0%	genus	232.0	archaea
+g__RBG-16-68-12	51	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKAVK01	49	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Zestomicrobium	55	3	g__Zestosphaera(f__Desulfurococcaceae) 87.27%, g__(f__) 10.91%, g__Candidatus Zestomicrobium(f__Desulfurococcaceae) 1.82%	genus	232.0	archaea
+g__Natrinema	50	3	g__Natrinema 96.0%, g__Haloarchaeobius(f__Halorubellaceae) 2.0%, g__Haloterrigena 2.0%	genus	232.0	archaea
+g__UBA9949	55	3	g__(f__) 85.45%, g__Methanolinea(f__Methanoregulaceae) 7.27%, g__Methanoregula(f__Methanoregulaceae) 7.27%	genus	232.0	archaea
+g__Nitrosarchaeum	59	3	g__Nitrosarchaeum 77.97%, g__(f__) 20.34%, g__Nitrosopumilus 1.69%	genus	232.0	archaea
+g__GCA-2688775	46	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanolobus	50	2	g__Methanolobus 90.0%, g__(f__) 10.0%	genus	232.0	archaea
+g__Bilamarchaeum	49	3	g__(f__) 91.84%, g__Candidatus Bilamarchaeum 4.08%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 4.08%	genus	232.0	archaea
+g__Sysuiplasma	53	2	g__(f__) 83.02%, g__Candidatus Sysuiplasma 16.98%	genus	232.0	archaea
+g__MGIIb-O3	44	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DSZV01	43	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA509	44	2	g__(f__) 97.73%, g__Cuniculiplasma(f__Cuniculiplasmataceae) 2.27%	genus	232.0	archaea
+g__Methanofastidiosum	58	2	g__Candidatus Methanofastidiosum 74.14%, g__(f__) 25.86%	genus	232.0	archaea
+g__MGIIb-P	45	2	g__(f__) 95.56%, g__Candidatus Thalassarchaeum 4.44%	genus	232.0	archaea
+g__MGIIb-Q1	43	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SMTZ1-45	43	1	g__(f__) 100.0%	genus	232.0	archaea
+g__ARK-14	44	2	g__(f__) 95.45%, g__Fervidicoccus 4.55%	genus	232.0	archaea
+g__JAJYXL01	42	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKAFX01	42	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA460	42	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Micrarchaeum_A	47	4	g__(f__) 87.23%, g__Candidatus Micrarchaeum 6.38%, g__Methanothrix(f__Methanotrichaceae) 4.26%, g__Candidatus Mancarchaeum(f__) 2.13%	genus	232.0	archaea
+g__MWBV01	42	2	g__(f__) 97.62%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 2.38%	genus	232.0	archaea
+g__Methanothermobacter	43	2	g__Methanothermobacter(f__Methanobacteriaceae) 95.35%, g__(f__) 4.65%	genus	232.0	archaea
+g__Methanospirillum	47	2	g__Methanospirillum 87.23%, g__(f__) 12.77%	genus	232.0	archaea
+g__RBG-16-57-9	41	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFAQB01	40	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanobacterium_A	61	2	g__Methanobacterium 65.57%, g__(f__) 34.43%	genus	232.0	archaea
+g__WYZ-LMO8	40	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MGIIb-N2	40	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZDR01	39	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanolinea_A	51	2	g__Methanolinea(f__Methanoregulaceae) 76.47%, g__(f__) 23.53%	genus	232.0	archaea
+g__Nitrosocosmicus	57	3	g__Candidatus Nitrosocosmicus 68.42%, g__(f__) 28.07%, g__Nitrosopumilus(f__Nitrosopumilaceae) 3.51%	genus	232.0	archaea
+g__RumEn-M2	38	1	g__(f__) 100.0%	genus	232.0	archaea
+g__KM4347-05	38	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DRVP01	38	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Korarchaeum	68	2	g__(f__) 55.88%, g__Candidatus Korarchaeum 44.12%	genus	232.0	archaea
+g__DTCV01	37	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAMCYB01	37	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJZNA01	37	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Terraquivivens	61	2	g__(f__) 59.02%, g__Candidatus Terraquivivens 40.98%	genus	232.0	archaea
+g__Thermoproteus	37	2	g__Thermoproteus 97.3%, g__(f__) 2.7%	genus	232.0	archaea
+g__GW2011-AR1	36	1	g__(f__) 100.0%	genus	232.0	archaea
+g__TH5893	35	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SM1-50	35	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Wolframiiraptor	54	2	g__(f__) 62.96%, g__Candidatus Wolframiiraptor 37.04%	genus	232.0	archaea
+g__Methanarcanum	51	3	g__(f__) 66.67%, g__Candidatus Methanarcanum(f__) 31.37%, g__Methanomethylophilus 1.96%	genus	232.0	archaea
+g__Gagatemarchaeum	35	2	g__(f__) 97.14%, g__Candidatus Gagatemarchaeum 2.86%	genus	232.0	archaea
+g__JAJZOM01	33	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJYVH01	33	1	g__(f__) 100.0%	genus	232.0	archaea
+g__TH5896	33	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Natronomonas	41	2	g__Natronomonas(f__Natronomonadaceae) 80.49%, g__(f__) 19.51%	genus	232.0	archaea
+g__JAKATK01	32	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJZMY01	32	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Oxyplasma	32	2	g__(f__) 96.88%, g__Oxyplasma 3.12%	genus	232.0	archaea
+g__JAAOZO01	32	2	g__(f__) 96.88%, g__Nitrososphaera(f__Nitrososphaeraceae) 3.12%	genus	232.0	archaea
+g__UBA57	31	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanomassiliicoccus_A	30	1	g__Methanomassiliicoccus 100.0%	genus	232.0	archaea
+g__Methanarmilla	32	2	g__Methanobrevibacter 93.75%, g__(f__) 6.25%	genus	232.0	archaea
+g__Calditenuis	33	2	g__(f__) 87.88%, g__Candidatus Calditenuis 12.12%	genus	232.0	archaea
+g__JAAZKV01	37	3	g__(f__) 78.38%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 18.92%, g__Candidatus Forterrea(f__) 2.7%	genus	232.0	archaea
+g__40CM-2-53-6	29	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFJMG01	28	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Acidilobus	33	3	g__Acidilobus 84.85%, g__(f__) 12.12%, g__Acidianus(f__Sulfolobaceae) 3.03%	genus	232.0	archaea
+g__JAJZVQ01	27	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Acd1	28	2	g__(f__) 96.43%, g__Sulfolobus 3.57%	genus	232.0	archaea
+g__JAMCYW01	28	2	g__(f__) 96.43%, g__Candidatus Micrarchaeum 3.57%	genus	232.0	archaea
+g__Methanosuratincola	34	3	g__Candidatus Methanosuratincola (ex Vanwonterghem et al. 2016) 79.41%, g__Methanosuratincola(f__Methanosuratincolaceae) 11.76%, g__(f__) 8.82%	genus	232.0	archaea
+g__DTBI01	29	2	g__(f__) 93.1%, g__Candidatus Jordarchaeum(f__Candidatus Jordarchaeaceae) 6.9%	genus	232.0	archaea
+g__Caldivirga	28	2	g__Caldivirga(f__Thermoproteaceae) 96.43%, g__(f__) 3.57%	genus	232.0	archaea
+g__JAMDBT01	27	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKAUU01	27	1	g__(f__) 100.0%	genus	232.0	archaea
+g__COMBO-56-21	27	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Hodarchaeum	28	2	g__(f__) 96.43%, g__Candidatus Hodarchaeum 3.57%	genus	232.0	archaea
+g__UBA583	27	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Haloquadratum	43	3	g__Halobellus 62.79%, g__Haloquadratum 34.88%, g__(f__) 2.33%	genus	232.0	archaea
+g__Thermosphaera	27	2	g__Thermosphaera 96.3%, g__Thermogladius 3.7%	genus	232.0	archaea
+g__JAJZIZ01	26	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA582	26	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JADGNF01	26	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanobacterium_C	38	2	g__Methanobacterium 65.79%, g__(f__) 34.21%	genus	232.0	archaea
+g__CALIKS01	25	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Panguiarchaeum	25	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAWX01	25	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Acidiplasma	31	2	g__Acidiplasma(f__Ferroplasmaceae) 80.65%, g__(f__) 19.35%	genus	232.0	archaea
+g__JAKATY01	25	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nitrosomaritimum	39	3	g__(f__) 64.1%, g__Candidatus Nitrosomaritimum 25.64%, g__Nitrosopumilus 10.26%	genus	232.0	archaea
+g__UBA472	30	2	g__(f__) 83.33%, g__Methanomassiliicoccus(f__Methanomassiliicoccaceae) 16.67%	genus	232.0	archaea
+g__Methanobacterium_D	35	3	g__Methanobacterium 71.43%, g__(f__) 25.71%, g__Candidatus Hadarchaeum(f__Candidatus Hadarchaeaceae) 2.86%	genus	232.0	archaea
+g__SICU01	25	1	g__(f__) 100.0%	genus	232.0	archaea
+g__FEN-987	25	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halorussus	26	2	g__Halorussus 96.15%, g__(f__) 3.85%	genus	232.0	archaea
+g__DSZD01	24	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACIWG01	24	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WYZ-LMO10	24	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA447	24	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WYEN01	24	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Pyrococcus	27	3	g__Pyrococcus 88.89%, g__Thermococcus 7.41%, g__(f__) 3.7%	genus	232.0	archaea
+g__JAJZOD01	24	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGTQI01	24	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPLR01	25	2	g__(f__) 96.0%, g__Candidatus Aenigmatarchaeum(f__Candidatus Aenigmatarchaeaceae) 4.0%	genus	232.0	archaea
+g__Natronoplasma	27	2	g__(f__) 88.89%, g__Candidatus Natronoplasma 11.11%	genus	232.0	archaea
+g__Bathyarchaeum	31	2	g__(f__) 77.42%, g__Candidatus Bathyarchaeum 22.58%	genus	232.0	archaea
+g__UBA10161	24	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKARM01	23	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANXER01	23	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-000496135	23	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B-DKE	23	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanohalophilus	25	2	g__Methanohalophilus 92.0%, g__(f__) 8.0%	genus	232.0	archaea
+g__CAIKOD01	23	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA9642	23	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanobacterium_B	44	2	g__Methanobacterium 52.27%, g__(f__) 47.73%	genus	232.0	archaea
+g__SMTZ1-83	23	1	g__(f__) 100.0%	genus	232.0	archaea
+g__RBG-13-33-26	23	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWBBY01	22	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANXDZ01	22	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKAWW01	22	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CSP1-1	22	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Haladaptatus	25	2	g__Haladaptatus 88.0%, g__(f__) 12.0%	genus	232.0	archaea
+g__CAYFFZ01	22	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VGKP01	22	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA73	22	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Mancarchaeum	24	2	g__Candidatus Mancarchaeum(f__) 87.5%, g__(f__) 12.5%	genus	232.0	archaea
+g__DTBU01	21	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKATE01	21	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABIKK01	21	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAADEL01	21	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Thermococcus_A	35	2	g__Thermococcus 60.0%, g__(f__) 40.0%	genus	232.0	archaea
+g__SM23-78	21	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Hermodarchaeum	22	2	g__(f__) 95.45%, g__Candidatus Hermodarchaeum 4.55%	genus	232.0	archaea
+g__SD8	24	2	g__(f__) 83.33%, g__Methanolinea(f__Methanoregulaceae) 16.67%	genus	232.0	archaea
+g__JAVYVS01	20	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Hikarchaeum	23	2	g__(f__) 86.96%, g__Candidatus Hikarchaeum 13.04%	genus	232.0	archaea
+g__JAMCYM01	20	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKAAX01	20	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZJR01	20	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOWB01	20	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVRLB01	20	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanomethylovorans	27	3	g__Methanomethylovorans 74.07%, g__(f__) 18.52%, g__Methanococcoides 7.41%	genus	232.0	archaea
+g__MGIIa-I	20	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKIWV01	20	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CG1-02-33-12	20	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DG-33	20	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA8941	20	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DTDX01	19	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WYZ-LMO6	19	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanothermobacter_A	34	2	g__Methanothermobacter(f__Methanobacteriaceae) 55.88%, g__(f__) 44.12%	genus	232.0	archaea
+g__JAGVZZ01	19	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJZYL01	19	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZMU01	19	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanovorans	20	2	g__(f__) 95.0%, g__Candidatus Methanovorans 5.0%	genus	232.0	archaea
+g__Halovenus	36	3	g__Halovenus 52.78%, g__(f__) 44.44%, g__Natronomonas(f__Natronomonadaceae) 2.78%	genus	232.0	archaea
+g__Methanococcoides	20	2	g__Methanococcoides 95.0%, g__(f__) 5.0%	genus	232.0	archaea
+g__DTU008	32	2	g__(f__) 56.25%, g__Methanomassiliicoccus 43.75%	genus	232.0	archaea
+g__Conexivisphaera	34	3	g__(f__) 52.94%, g__Conexivisphaera 41.18%, g__Nitrososphaera(f__Nitrososphaeraceae) 5.88%	genus	232.0	archaea
+g__WAPX01	19	2	g__(f__) 94.74%, g__Archaeoglobus 5.26%	genus	232.0	archaea
+g__JAVZGN01	18	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanocomedens_A	22	2	g__(f__) 81.82%, g__Candidatus Methanocomedens 18.18%	genus	232.0	archaea
+g__MGIIa-K2	18	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZCJ01	18	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJZIU01	18	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACWAH01	18	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGDYD01	18	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPJP01	18	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA168	18	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halococcus	21	2	g__Halococcus 85.71%, g__(f__) 14.29%	genus	232.0	archaea
+g__SKGA01	18	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanocaldococcus	23	2	g__Methanocaldococcus 78.26%, g__(f__) 21.74%	genus	232.0	archaea
+g__CABMGU01	18	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halolamina	21	2	g__Halolamina 85.71%, g__(f__) 14.29%	genus	232.0	archaea
+g__JACPIL01	18	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halobaculum	19	2	g__Halobaculum 94.74%, g__(f__) 5.26%	genus	232.0	archaea
+g__JAWAVV01	17	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHLMP01	17	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Altiarchaeum	19	2	g__Candidatus Altarchaeum(f__Candidatus Altarchaeaceae) 89.47%, g__(f__) 10.53%	genus	232.0	archaea
+g__JAKIVR01	17	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Acidianus	18	2	g__Acidianus 94.44%, g__(f__) 5.56%	genus	232.0	archaea
+g__JAGMCJ01	17	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanothrix_B	19	2	g__Methanothrix 89.47%, g__(f__) 10.53%	genus	232.0	archaea
+g__JACGMN01	17	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOZN01	16	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GW2011-AR15	16	1	g__(f__) 100.0%	genus	232.0	archaea
+g__G60ANME1	16	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHLMO01	16	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PWEA01	16	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanobrevibacter_A	29	2	g__(f__) 51.72%, g__Methanobrevibacter 48.28%	genus	232.0	archaea
+g__Methanophaga	17	2	g__(f__) 88.24%, g__Candidatus Methanophaga(f__Candidatus Methanophagaceae) 11.76%	genus	232.0	archaea
+g__Methanobinarius	16	2	g__Methanobrevibacter 93.75%, g__Candidatus Methanobinarius 6.25%	genus	232.0	archaea
+g__JAOAIV01	15	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SZUA-1514	15	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAADCY01	15	1	g__(f__) 100.0%	genus	232.0	archaea
+g__AG1	16	2	g__(f__) 93.75%, g__Ignisphaera(f__Desulfurococcaceae) 6.25%	genus	232.0	archaea
+g__DTQF01	16	2	g__(f__) 93.75%, g__Candidatus Micrarchaeum(f__Candidatus Micrarchaeaceae) 6.25%	genus	232.0	archaea
+g__JARBAU01	15	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SIG5	15	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2686295	15	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKLIN01	15	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABLTI01	15	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halorientalis	16	2	g__Halorientalis 93.75%, g__(f__) 6.25%	genus	232.0	archaea
+g__JAHFTW01	15	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nitrosothermus	16	2	g__(f__) 87.5%, g__Candidatus Nitrosothermus 12.5%	genus	232.0	archaea
+g__JAJZYH01	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAMCUS01	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nitrosopolaris	25	3	g__Candidatus Nitrosopolaris 56.0%, g__(f__) 40.0%, g__Nitrososphaera 4.0%	genus	232.0	archaea
+g__DRYS01	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGDXZ01	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJZYW01	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIXYX01	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nanobdella	20	4	g__Candidatus Nanopusillus(f__Nanopusillaceae) 70.0%, g__(f__) 15.0%, g__Candidatus Nanobsidianus(f__Nanopusillaceae) 10.0%, g__Nanobdella 5.0%	genus	232.0	archaea
+g__Archaeoglobus	21	2	g__Archaeoglobus 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__JAVZHQ01	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Caldisphaera	25	3	g__Caldisphaera(f__Caldisphaeraceae) 56.0%, g__(f__) 24.0%, g__Candidatus Hestiella 20.0%	genus	232.0	archaea
+g__CAIKOA01	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZGQ01	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Natronococcus	17	3	g__Natronococcus 82.35%, g__Halostagnicola 11.76%, g__(f__) 5.88%	genus	232.0	archaea
+g__Methanocomedens_B	15	2	g__(f__) 93.33%, g__Candidatus Methanocomedens 6.67%	genus	232.0	archaea
+g__Halalkalicoccus	17	2	g__Halalkalicoccus(f__Halococcaceae) 82.35%, g__(f__) 17.65%	genus	232.0	archaea
+g__TA-20	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halosimplex	16	2	g__Halosimplex 87.5%, g__(f__) 12.5%	genus	232.0	archaea
+g__DASPPK01	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SpSt-28	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SICV01	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__S143-63	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA9653	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4572-165	14	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VGJJ01	18	2	g__(f__) 77.78%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 22.22%	genus	232.0	archaea
+g__CAZZLT01	13	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Acidifodinimicrobium	21	2	g__(f__) 61.9%, g__Candidatus Acidifodinimicrobium(f__Candidatus Acidifodinimicrobiaceae) 38.1%	genus	232.0	archaea
+g__JAJZDT01	13	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CG10238-14	13	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CALIRQ01	13	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA92	13	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SKW197	13	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanocalculus	18	2	g__Methanocalculus(f__Methanocalculaceae) 72.22%, g__(f__) 27.78%	genus	232.0	archaea
+g__UBA148	13	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halomicrobium	16	2	g__Halomicrobium 81.25%, g__(f__) 18.75%	genus	232.0	archaea
+g__UBA226	13	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA12276	13	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKQTP01	15	2	g__(f__) 86.67%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 13.33%	genus	232.0	archaea
+g__UBA288	20	2	g__(f__) 65.0%, g__Methanospirillum 35.0%	genus	232.0	archaea
+g__JABMQF01	13	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMZS01	13	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanoplasma	19	2	g__Candidatus Methanoplasma(f__Methanomassiliicoccaceae) 68.42%, g__(f__) 31.58%	genus	232.0	archaea
+g__JAKAUZ01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCJE01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4484-36	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VYCS01	24	2	g__Candidatus Cenarchaeum(f__Candidatus Cenarchaeaceae) 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__JAWAFD01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJZXY01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHLMN01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA349	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WTCK01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA147	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAOL01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halodesulfurarchaeum	16	2	g__Halodesulfurarchaeum 75.0%, g__(f__) 25.0%	genus	232.0	archaea
+g__DRGT01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA8516	14	2	g__(f__) 85.71%, g__Nitrosotalea(f__Nitrosotaleaceae) 14.29%	genus	232.0	archaea
+g__Halomarina	14	2	g__Halomarina(f__Natronomonadaceae) 85.71%, g__(f__) 14.29%	genus	232.0	archaea
+g__QENJ01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAAW01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GW2011-AR5	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanofervidicoccus	17	4	g__Methanothermococcus 70.59%, g__Methanococcus 11.76%, g__Methanofervidicoccus(f__) 11.76%, g__(f__) 5.88%	genus	232.0	archaea
+g__JAADDK01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSZK01	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10834	12	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJYWY01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DTMT01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Micrarchaeum	12	2	g__(f__) 91.67%, g__Candidatus Micrarchaeum 8.33%	genus	232.0	archaea
+g__JAGDXO01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIPOI01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKUTA01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanomicrobium	14	2	g__Methanomicrobium 78.57%, g__(f__) 21.43%	genus	232.0	archaea
+g__QEXZ01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanimicrococcus	13	2	g__Methanimicrococcus 84.62%, g__(f__) 15.38%	genus	232.0	archaea
+g__JAGWGI01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAKM01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUSIK01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanogaster_A	14	2	g__(f__) 78.57%, g__Candidatus Methanogaster 21.43%	genus	232.0	archaea
+g__JACTUA01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAVPLU01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B63	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJLC01	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SG8-32-3	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10216	11	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Kariarchaeum	12	2	g__(f__) 83.33%, g__Candidatus Kariarchaeum 16.67%	genus	232.0	archaea
+g__JAVYWU01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANXDM01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CALHIW01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BS150m-G60	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABIAG01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWBSP01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKBQS01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Aciduliprofundum	12	2	g__Candidatus Aciduliprofundum(f__) 83.33%, g__(f__) 16.67%	genus	232.0	archaea
+g__JAGDXR01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABJPM01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Jordiarchaeum	12	3	g__(f__) 83.33%, g__Candidatus Jordarchaeum(f__Candidatus Jordarchaeaceae) 8.33%, g__Candidatus Freyarchaeum(f__) 8.33%	genus	232.0	archaea
+g__JBBDNF01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halosegnis	18	3	g__Halosegnis(f__Natronomonadaceae) 55.56%, g__(f__) 38.89%, g__Natronomonas(f__Natronomonadaceae) 5.56%	genus	232.0	archaea
+g__GW2011-AR20	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Geoglobus	15	2	g__Geoglobus 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__TEKIR-8	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJYUY01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAKZRD01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGFG01	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__LW40-45	10	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Haiyanarchaeum	16	2	g__(f__) 56.25%, g__Candidatus Haiyanarchaeum 43.75%	genus	232.0	archaea
+g__JABGXB01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOAJF01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKAYB01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGTRB01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Forterrea	18	3	g__(f__) 50.0%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 44.44%, g__Candidatus Forterrea(f__) 5.56%	genus	232.0	archaea
+g__QDMS2	9	1	g__Haladaptatus(f__Haladaptataceae) 100.0%	genus	232.0	archaea
+g__SCGC-AAA471-B05	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halocatena	14	2	g__Halocatena(f__Natronomonadaceae) 64.29%, g__(f__) 35.71%	genus	232.0	archaea
+g__DSLH01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MVRE01	16	2	g__Methanoregula(f__Methanoregulaceae) 56.25%, g__(f__) 43.75%	genus	232.0	archaea
+g__Hadarchaeum	13	2	g__Candidatus Hadarchaeum 69.23%, g__(f__) 30.77%	genus	232.0	archaea
+g__ECH-B-1	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKAPW01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nanoclepta	10	2	g__(f__) 90.0%, g__Candidatus Nanoclepta(f__) 10.0%	genus	232.0	archaea
+g__JAVZLQ01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATEUP01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGTRI01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__A07HB70	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2726865	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MP5-2226	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10107	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PWHV01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA6	15	2	g__(f__) 60.0%, g__Methanomassiliicoccus 40.0%	genus	232.0	archaea
+g__CAZJJJ01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMVO01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Njordarchaeum	10	2	g__(f__) 90.0%, g__Candidatus Njordarchaeum 10.0%	genus	232.0	archaea
+g__DASPTR01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B79-G9	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Thermococcus_B	10	2	g__Thermococcus 90.0%, g__(f__) 10.0%	genus	232.0	archaea
+g__UBA153	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CABMGO01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRGC01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJBR01	10	2	g__(f__) 90.0%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 10.0%	genus	232.0	archaea
+g__21-14-0-10-32-9	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJISK01	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA525	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanogaster_D	9	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Huberarchaeum	11	2	g__Candidatus Huberarchaeum 72.73%, g__(f__) 27.27%	genus	232.0	archaea
+g__JAHRAL01	12	2	g__(f__) 66.67%, g__Candidatus Cenarchaeum(f__Candidatus Cenarchaeaceae) 33.33%	genus	232.0	archaea
+g__Rehaiarchaeum	9	2	g__Candidatus Rehaiarchaeum(f__) 88.89%, g__(f__) 11.11%	genus	232.0	archaea
+g__CAIYHQ01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHLMR01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B1T1B5	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DTGE01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__0-14-0-80-44-23	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GW2011-AR11	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAQK01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABHQR01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nitrososphaera_A	9	2	g__(f__) 88.89%, g__Nitrososphaera 11.11%	genus	232.0	archaea
+g__JAMCSO01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA93	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAFA01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABJOX01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA60	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WALD01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Undinarchaeum	9	2	g__(f__) 88.89%, g__Candidatus Undinarchaeum 11.11%	genus	232.0	archaea
+g__JAKAWJ01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4572-44	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Natronobacterium	9	2	g__Natronobacterium 88.89%, g__Halobiforma 11.11%	genus	232.0	archaea
+g__GCA-2687275	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Archaeoglobus_A	11	2	g__Archaeoglobus 72.73%, g__(f__) 27.27%	genus	232.0	archaea
+g__Pyrohabitans	10	2	g__(f__) 80.0%, g__Candidatus Pyrohabitans(f__) 20.0%	genus	232.0	archaea
+g__JABIDZ01	15	2	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 53.33%, g__(f__) 46.67%	genus	232.0	archaea
+g__S012-22	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJISG01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__6H3-1	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SW-9-67-25	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Natronosalvus	17	3	g__(f__) 47.06%, g__Natronosalvus 35.29%, g__Saliphagus 17.65%	genus	232.0	archaea
+g__Penumbrarchaeum	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABIBT01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACIVX01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQTTT01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DRVV01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WTHC01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DTGL01	9	2	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 88.89%, g__(f__) 11.11%	genus	232.0	archaea
+g__B1-Br10-U2g21	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCEV01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALHTG01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Archaeoglobus_B	9	2	g__(f__) 88.89%, g__Archaeoglobus 11.11%	genus	232.0	archaea
+g__JACRPH01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GLR71	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAZWY01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAADER01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EA-19	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJNBK01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYLJV01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SOJA01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DASXVU01	8	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Jingweiarchaeum	14	2	g__Candidatus Jingweiarchaeum 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__Stygiolobus	13	2	g__(f__) 53.85%, g__Stygiolobus 46.15%	genus	232.0	archaea
+g__JAHJUI01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYGAM01	8	2	g__Candidatus Cenarchaeum(f__Candidatus Cenarchaeaceae) 87.5%, g__(f__) 12.5%	genus	232.0	archaea
+g__WYEQ01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABGUJ01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZDC01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PCYB01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CABMIU01	10	2	g__Candidatus Iainarchaeum 70.0%, g__(f__) 30.0%	genus	232.0	archaea
+g__CALHPJ01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanogranum	12	2	g__(f__) 58.33%, g__Candidatus Methanogranum(f__Methanomassiliicoccaceae) 41.67%	genus	232.0	archaea
+g__JBHLKK01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WYZ-LMO11	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B47-G6	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANXEG01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JARYMC01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__1-14-0-10-32-24	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABHWZ01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABHIB01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Sulfuracidifex	8	2	g__Sulfuracidifex 87.5%, g__Sulfolobus 12.5%	genus	232.0	archaea
+g__PSPT01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABICX01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halarchaeoplasma	8	2	g__(f__) 87.5%, g__Candidatus Halarchaeoplasma 12.5%	genus	232.0	archaea
+g__JdFR-22	8	2	g__(f__) 87.5%, g__Archaeoglobus 12.5%	genus	232.0	archaea
+g__UBA492	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__RBG-13-38-9	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Sulfurisphaera	8	2	g__Sulfurisphaera 87.5%, g__Sulfolobus 12.5%	genus	232.0	archaea
+g__GW2011-AR18	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halopenitus	9	2	g__Halopenitus 77.78%, g__(f__) 22.22%	genus	232.0	archaea
+g__1-14-0-10-31-34	8	2	g__(f__) 87.5%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 12.5%	genus	232.0	archaea
+g__SOJZ01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halostella	8	2	g__Halostella 87.5%, g__(f__) 12.5%	genus	232.0	archaea
+g__TA-13	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B48-G16	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Aeropyrum	10	2	g__Aeropyrum(f__Desulfurococcaceae) 70.0%, g__(f__) 30.0%	genus	232.0	archaea
+g__B25	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLML01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLVB01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halonotius	8	2	g__Halonotius 87.5%, g__(f__) 12.5%	genus	232.0	archaea
+g__UBA11855	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBEKCD01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2688265	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanogenium	11	3	g__Methanogenium 63.64%, g__(f__) 18.18%, g__Methanoculleus 18.18%	genus	232.0	archaea
+g__WJJT01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DSQK01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLSY01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B23	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VHBM01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATLTL01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPZZ01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIXOA01	9	2	g__(f__) 77.78%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 22.22%	genus	232.0	archaea
+g__EX4484-135	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGLL01	7	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanomicula	8	2	g__(f__) 87.5%, g__Candidatus Methanomicula 12.5%	genus	232.0	archaea
+g__ANME1a	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANXEP01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWADY01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCSA01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAISET01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Thermodiscus	12	2	g__Thermodiscus(f__Desulfurococcaceae) 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__UBA95	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanomethylicus	11	2	g__Candidatus Methanomethylicus 54.55%, g__(f__) 45.45%	genus	232.0	archaea
+g__JAWAPU01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIRU01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__HRBIN01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__LFW-46	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABHXF01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAEHKU01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZFM01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAPY01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanobacterium_F	10	2	g__(f__) 60.0%, g__Methanobacterium 40.0%	genus	232.0	archaea
+g__Salinirubellus	11	2	g__Salinirubellus(f__Natronomonadaceae) 54.55%, g__(f__) 45.45%	genus	232.0	archaea
+g__JABHZQ01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKAKT01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABFQN01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAADFH01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANXEB01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__NP1466	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAON01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4484-218	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanodesulfokora	12	2	g__Candidatus Methanodesulfokora(f__) 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__JACIWB01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GW2011-AR13	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFGSX01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAMCYG01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halohasta	10	2	g__Halohasta 60.0%, g__(f__) 40.0%	genus	232.0	archaea
+g__Haladaptatiplasma	7	2	g__(f__) 85.71%, g__Candidatus Haladaptatiplasma 14.29%	genus	232.0	archaea
+g__20-14-0-80-47-9	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWYM01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MTP4	9	2	g__(f__) 66.67%, g__Methanosarcina 33.33%	genus	232.0	archaea
+g__HK02M2	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMZZ01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Pyrofollis	7	2	g__(f__) 85.71%, g__Pyrofollis 14.29%	genus	232.0	archaea
+g__Methanopyrus	10	2	g__(f__) 60.0%, g__Methanopyrus 40.0%	genus	232.0	archaea
+g__JAGVWH01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMVU01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__ARS21	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DRBY01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DASPRZ01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATKKK01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JWKY01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VBQP01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPDJP01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLME01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QNYQ01	10	3	g__(f__) 60.0%, g__Hyperthermus 30.0%, g__Pyrodictium 10.0%	genus	232.0	archaea
+g__Haloglomus	7	2	g__Haloglomus(f__Natronomonadaceae) 85.71%, g__(f__) 14.29%	genus	232.0	archaea
+g__JACXTP01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZFMU01	6	1	g__Salinarchaeum(f__Natronoarchaeaceae) 100.0%	genus	232.0	archaea
+g__SKIA01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanocella_A	9	2	g__Methanocella 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__JAWVZS01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020344715	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SW-4-43-9	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B65-G9	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JdFR-43	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGWAC01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBGPQP01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALWGO01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4484-2	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASEJA01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLWW01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJJV01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRAN01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B75-G9	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DASPPF01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CALIKW01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__AD8-1	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLYB01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGXW01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__FT1-020	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SZUA-1452	9	2	g__(f__) 66.67%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 33.33%	genus	232.0	archaea
+g__Prevotella	7	2	g__(f__) 85.71%, g__Methanobrevibacter(f__Methanobacteriaceae) 14.29%	genus	232.0	archaea
+g__Holdemanella	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA2558	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOPTN01	6	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanomarinus	9	2	g__(f__) 55.56%, g__Candidatus Methanomarinus 44.44%	genus	232.0	archaea
+g__MVQI01	7	2	g__(f__) 71.43%, g__Methanothrix 28.57%	genus	232.0	archaea
+g__Methermicoccus	7	2	g__(f__) 71.43%, g__Methermicoccus 28.57%	genus	232.0	archaea
+g__Methanothermococcus	6	2	g__Methanothermococcus 83.33%, g__(f__) 16.67%	genus	232.0	archaea
+g__UBA12030	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PIYN01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWARQ01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAZI01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2688925	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B17-G15	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA213	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKATZ01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAQN01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PXYB01	6	2	g__(f__) 83.33%, g__Nitrosopumilus 16.67%	genus	232.0	archaea
+g__UBA9989	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Tiamatella	10	2	g__(f__) 50.0%, g__Candidatus Tiamatella 50.0%	genus	232.0	archaea
+g__JAWCQO01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B12-G16	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIMK01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJZND01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBGOYZ01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOUEZ01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIUF01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WANO01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCFN01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZOV01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Salinirussus	9	3	g__(f__) 55.56%, g__Salinirussus 33.33%, g__Natronomonas(f__Natronomonadaceae) 11.11%	genus	232.0	archaea
+g__UBA233	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAINOH01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CS3-C152	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA489	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PFL35	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B1-Br10-U2g19	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALNYB01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Syntropharchaeum	5	1	g__Candidatus Syntropharchaeum(f__) 100.0%	genus	232.0	archaea
+g__JAQVBP01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA543	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020356305	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBIQH01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanocella	8	2	g__Methanocella 62.5%, g__(f__) 37.5%	genus	232.0	archaea
+g__JABJCP01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJIL01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWBMQ01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGTQV01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WANZ01	8	2	g__(f__) 62.5%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 37.5%	genus	232.0	archaea
+g__BMS3B	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SW-7-71-33	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__YT-063	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAQW01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZGEG01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4484-52	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHFKM01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halanaeroarchaeum	6	2	g__Halanaeroarchaeum 83.33%, g__(f__) 16.67%	genus	232.0	archaea
+g__BS750m-G28	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQZDA01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nanosalina	7	2	g__(f__) 71.43%, g__Candidatus Nanosalina(f__) 28.57%	genus	232.0	archaea
+g__Salinibaculum	9	2	g__Salinibaculum 55.56%, g__(f__) 44.44%	genus	232.0	archaea
+g__WAPT01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B29-G15	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVZJ01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLWW01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GLR112	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHFHC01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__ARS1301	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA493	7	2	g__(f__) 71.43%, g__Candidatus Iainarchaeum 28.57%	genus	232.0	archaea
+g__WJKI01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__J096	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanogaster_C	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halorutilus	6	2	g__(f__) 83.33%, g__Halorutilus 16.67%	genus	232.0	archaea
+g__WAKA01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPIM01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__HKST03	9	3	g__Nitrosarchaeum 55.56%, g__Nitrosopumilus 33.33%, g__(f__) 11.11%	genus	232.0	archaea
+g__CAYGVX01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASHOD01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAXVZ01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SZUA-1535	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYZTD01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SKIS01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZKSG01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFNK01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRPI01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLWP01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4484-71	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__1-14-0-10-45-29	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQID01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__A-MIC-10	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B83-G16	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAVXDP01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__A05DMB-2	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOZHU01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10210	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020348445	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZESS01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOVP01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAITNU01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRAG01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Cenarchaeum	5	1	g__Candidatus Cenarchaeum(f__Candidatus Cenarchaeaceae) 100.0%	genus	232.0	archaea
+g__JAHIYG01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQLK01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B18-G2	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA9640	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanovirga	7	2	g__Candidatus Methanovirga 71.43%, g__Methanobrevibacter 28.57%	genus	232.0	archaea
+g__JAOAJC01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10205	7	2	g__(f__) 71.43%, g__Candidatus Iainarchaeum 28.57%	genus	232.0	archaea
+g__JAGVNG01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Fermentimicrarchaeum	6	2	g__(f__) 83.33%, g__Candidatus Fermentimicrarchaeum 16.67%	genus	232.0	archaea
+g__DATKKG01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CS1-C013	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZMLQ01	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA6220	5	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanospirare	7	2	g__(f__) 57.14%, g__Candidatus Methanospirare 42.86%	genus	232.0	archaea
+g__Culexmicrobium_B	6	2	g__(f__) 66.67%, g__Candidatus Culexmicrobium(f__Candidatus Culexmicrobiaceae) 33.33%	genus	232.0	archaea
+g__Fen-7	8	2	g__(f__) 50.0%, g__Methanothrix 50.0%	genus	232.0	archaea
+g__JAOZFT01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGXOR01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJDB01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJGQ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCLH01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKAON01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CG1-02-31-27	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PIYA01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCFP01	5	2	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 80.0%, g__(f__) 20.0%	genus	232.0	archaea
+g__UBA12501	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABHHN01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJAV01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJPJS01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GW2011-AR9	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Sigyniarchaeum	5	2	g__(f__) 80.0%, g__Candidatus Sigynarchaeum(f__Candidatus Sigynarchaeaceae) 20.0%	genus	232.0	archaea
+g__QMZY01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWBOW01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanosalsum	5	2	g__Methanosalsum 80.0%, g__(f__) 20.0%	genus	232.0	archaea
+g__JALGVJ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCQZ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SZUA-236	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZMUQ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZIQ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGTQN01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLZJ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B3-G16	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHLMS01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SOIM01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10191	4	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__Methanogaster_B	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDVT01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJOV01	5	2	g__(f__) 80.0%, g__Candidatus Syntropharchaeum(f__) 20.0%	genus	232.0	archaea
+g__JAVRLS01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA117	5	2	g__(f__) 80.0%, g__Methanobacterium 20.0%	genus	232.0	archaea
+g__B54-G15	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABFQO01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWADS01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B24-2	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKAWC01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGWGW01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA467	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Ferroglobus	5	2	g__Ferroglobus 80.0%, g__(f__) 20.0%	genus	232.0	archaea
+g__Culexarchaeum	6	2	g__Candidatus Culexarchaeum 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__B15-G16	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOZO01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAIPET01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBAZDV01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJISJ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2687795	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Aramenus	6	3	g__Candidatus Aramenus 66.67%, g__(f__) 16.67%, g__Acidianus 16.67%	genus	232.0	archaea
+g__WAOB01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__18H4-34	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B26-1	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMZG01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JARUKX01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATFYP01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WUQU01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCBV01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAILMQ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUSKC01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSXB01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WALL01	5	2	g__(f__) 80.0%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 20.0%	genus	232.0	archaea
+g__Saliniplasma	7	2	g__Candidatus Saliniplasma 57.14%, g__(f__) 42.86%	genus	232.0	archaea
+g__DSFO01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATFJM01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLWF01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nanoanaerosalina	5	2	g__Candidatus Nanoanaerosalina 80.0%, g__(f__) 20.0%	genus	232.0	archaea
+g__JAVZYK01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSWA01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4484-217-1	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATFIX01	5	2	g__(f__) 80.0%, g__Natronomonas(f__Natronomonadaceae) 20.0%	genus	232.0	archaea
+g__JAHFRS01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALOTP01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PL-Br10-E2g29	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020343715	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VHBL01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBNJGT01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Calypsonella	6	2	g__(f__) 66.67%, g__Candidatus Calypsonella 33.33%	genus	232.0	archaea
+g__DTNV01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAEEP01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFMDN01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WALP01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SZ-28-30	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B5-G16	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYX01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAWBKV01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAYEPK01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJSX01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVBJ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PWWA01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZLH01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJKR01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLQM01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Ignicoccus	7	2	g__(f__) 57.14%, g__Ignicoccus(f__Desulfurococcaceae) 42.86%	genus	232.0	archaea
+g__CAILAH01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHILJ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA8480	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQSU01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA119	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASKKU01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BA-19	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVNX01	5	2	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 80.0%, g__(f__) 20.0%	genus	232.0	archaea
+g__JAGLGH01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZAMI01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOWHW01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__FEN-33	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQSR01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DXJG01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJPHT01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CABMGC01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLEG01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SCGC-AAA252-I15	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQUYS01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZBGG01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJEM01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQIA01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halostagnicola	5	2	g__Halostagnicola 80.0%, g__(f__) 20.0%	genus	232.0	archaea
+g__JALIDP01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWXC01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACJVV01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WALJ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGAZ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DRYM01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAADCV01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__OWC5	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYZNE01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-965745	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PXQR01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__S014-41	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Natrarchaeobius	7	2	g__Natrarchaeobius 57.14%, g__Natrialba 42.86%	genus	232.0	archaea
+g__GCA-020348365	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYXZQ01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVRLH01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOZP01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIYYO01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAXGTL01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EA-27	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGOA01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B69-G16	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SG8-52-3	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPIN01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPNA01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWABC01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLYK01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZHDB01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDXT01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA12191	6	2	g__Nitrosopumilus(f__Nitrosopumilaceae) 66.67%, g__Candidatus Nitrosopelagicus(f__) 33.33%	genus	232.0	archaea
+g__JAGOPM01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKPCP01	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Microsyncoccus	4	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Baldrarchaeum	6	2	g__Candidatus Baldrarchaeum 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__JAPYVG01	6	2	g__Sulfolobus 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__UBA204	6	2	g__Methanothrix 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__DAOPNM01	4	2	g__(f__) 75.0%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 25.0%	genus	232.0	archaea
+g__Natranaeroarchaeum	5	2	g__Natranaeroarchaeum 60.0%, g__Natronoarchaeum 40.0%	genus	232.0	archaea
+g__JAJYVZ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBNAVG01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJXUZ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCMQ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B24-G9	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVXD01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBGLND01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Wukongarchaeum	4	2	g__(f__) 75.0%, g__Candidatus Wukongarchaeum 25.0%	genus	232.0	archaea
+g__JACPTA01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBKHIF01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanonatronarchaeum	5	2	g__Methanonatronarchaeum 60.0%, g__(f__) 40.0%	genus	232.0	archaea
+g__JASEFT01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZKTI01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__S141-84	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Palaeococcus	5	2	g__Palaeococcus 60.0%, g__(f__) 40.0%	genus	232.0	archaea
+g__JAVYTR01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Freyrarchaeum	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMZM01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA207	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BE-D	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanoperedens_A	5	2	g__Candidatus Methanoperedens(f__Candidatus Methanoperedentaceae) 60.0%, g__(f__) 40.0%	genus	232.0	archaea
+g__JAFCCC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B9-G17	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SKYB69	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGDYB01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIPHS01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGTRE01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGTQX01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B67-G16	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZNZ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGXX01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBAMLY01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA9915	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CG1-02-47-18	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCFJ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCKG01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B109-G9	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIKBN01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SKYB125	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCEY01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BMS3ABIN17	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBMFVL01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA8471	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B40-G2	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SCGC-AAA011-G17	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIVOO01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WANL01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPUIC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Mnemosynella	5	2	g__Candidatus Mnemosynella 60.0%, g__(f__) 40.0%	genus	232.0	archaea
+g__JAJZZD01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBEQAZ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACTUC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Benthortus	4	2	g__(f__) 75.0%, g__Candidatus Benthortus 25.0%	genus	232.0	archaea
+g__B8-G13	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDSO01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSXG01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZHMB01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLZW01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWBOD01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Tc-Br11-E2g8	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLXL01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIVED01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHKLT01	4	2	g__Methanobrevibacter 75.0%, g__(f__) 25.0%	genus	232.0	archaea
+g__JAFNFQ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIDZ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__AAA261-N23	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHENP01	5	2	g__(f__) 60.0%, g__Halobaculum 40.0%	genus	232.0	archaea
+g__JAFCEW01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOSEK01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGMEO01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__0-14-0-20-34-12	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABHYY01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPKYM01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DTQO01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGMDE01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVWS01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SOJC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B14-G2	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALDAJ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQUUA01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA102	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCYF01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CG07-land	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PIXZ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHPYV01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10214	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAMDBQ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanolacinia	6	2	g__Methanolacinia 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__WJIZ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBIPP01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWHD01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANXEA01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASEFH01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSXW01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAIRED01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCGN01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGXOS01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBGPAV01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRQD01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCPE01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVTJ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSWB01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYF01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHKLV01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWWG01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B15-G2	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVIL01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MGIIa-L4	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMZJ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAOK01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B24	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDYH01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B33-G15	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10117	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDTS01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASMDC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Natronorarus	4	2	g__(f__) 75.0%, g__Natronorarus 25.0%	genus	232.0	archaea
+g__JBAWVI01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYLJD01	4	2	g__(f__) 75.0%, g__Salinirussus 25.0%	genus	232.0	archaea
+g__CALBHZ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJYIA01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASMAB01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QS-5-68-33	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halalkaliarchaeum	4	2	g__Halalkaliarchaeum 75.0%, g__(f__) 25.0%	genus	232.0	archaea
+g__WJMO01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIRCU01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAIEOU01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPNH01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Natrarchaeobaculum	5	2	g__Natrarchaeobaculum 60.0%, g__(f__) 40.0%	genus	232.0	archaea
+g__WANQ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPRH01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQUOT01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASLWR01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Borrarchaeum	7	3	g__(f__) 42.86%, g__Candidatus Borrarchaeum 42.86%, g__Candidatus Sifarchaeum(f__Candidatus Sifarchaeaceae) 14.29%	genus	232.0	archaea
+g__CAIOIN01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGGT01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WANN01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATJAJ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCLZ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJJD01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPVU01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQNJ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAIOTO01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__S013-73	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRCY01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MFWN01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAMAVK01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAIDAN01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBGQMW01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQNX01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABABT01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanolliviera	3	1	g__Candidatus Methanolliviera(f__Candidatus Methanollivieraceae) 100.0%	genus	232.0	archaea
+g__JAUWWH01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PL-Br10-U2g16	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRWK01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWZS01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOYC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOZM01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGQV01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPGT01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGZK01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PWGL01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BS150m-G63	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__TEKIR-12S	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PXRE01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZQBY01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGOM01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPIF01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGSV01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLVS01	4	2	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 75.0%, g__(f__) 25.0%	genus	232.0	archaea
+g__JACPDL01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQTMY01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__ANME-1-THS	4	2	g__(f__) 75.0%, g__Nitrosotalea(f__Nitrosotaleaceae) 25.0%	genus	232.0	archaea
+g__CAZKUB01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__0-14-0-20-30-16	4	2	g__(f__) 75.0%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 25.0%	genus	232.0	archaea
+g__JAGVWJ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJOKI01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVVZ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRWI01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOYC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRCM01	4	2	g__(f__) 75.0%, g__Methanolinea(f__Methanoregulaceae) 25.0%	genus	232.0	archaea
+g__WAMZ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WALA01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALVKT01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQNH01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUYQE01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020345945	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA284	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWHQ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDVL01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFFD01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVFN01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10200	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Odinarchaeum	4	2	g__(f__) 75.0%, g__Candidatus Odinarchaeum 25.0%	genus	232.0	archaea
+g__JAJRAL01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJKV01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSTL01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020343575	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASEGC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVWT01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPCE01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAWBDD01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__AUK039	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGDH01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nanohalobium	4	2	g__Candidatus Nanohalobium(f__Candidatus Nanohalobiaceae) 75.0%, g__(f__) 25.0%	genus	232.0	archaea
+g__JAADEF01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJXC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGCN01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SURF-65	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRAC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGVH01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWIC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFJVP01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCCL01	4	2	g__(f__) 75.0%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 25.0%	genus	232.0	archaea
+g__JACQMS01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPNE01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNTH01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOWHD01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPAH01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAISDH01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA287	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__NM3	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFJV01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MVRC01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCDQ01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSVS01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAVZKK01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOYM01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAADIF01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANQNI01	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA11606	4	2	g__Nitrosopumilus(f__Nitrosopumilaceae) 75.0%, g__Candidatus Poseidonia(f__Candidatus Poseidoniaceae) 25.0%	genus	232.0	archaea
+g__Aquipseudomonas	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Arthrobacter	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Mycobacterium	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Desulfofervidus	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__E44-bin32	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA9214	3	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Natronocalculus	3	2	g__(f__) 66.67%, g__Natronocalculus 33.33%	genus	232.0	archaea
+g__B87-G9	3	2	g__(f__) 66.67%, g__Candidatus Aciduliprofundum(f__) 33.33%	genus	232.0	archaea
+g__GW2011-AR10	3	2	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__DATETG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIHG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAQG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B78-G9	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAIOSL01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCDW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAML01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B47-G15	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanoliparum	4	2	g__Candidatus Methanoliparum 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__JAHIWS01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Hecatella	2	1	g__Candidatus Hecatella 100.0%	genus	232.0	archaea
+g__JAPDIZ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANXDH01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSVN01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Sulfodiicoccus	3	2	g__Sulfodiicoccus 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__G020346825	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCDU01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASEEV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOZGC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIPG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA9212	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Argoarchaeum	5	3	g__Candidatus Ethanoperedens(f__) 40.0%, g__Candidatus Argoarchaeum(f__) 40.0%, g__(f__) 20.0%	genus	232.0	archaea
+g__GCA-2685855	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSWX01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWBL01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JARPAQ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJYJW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGMCT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Tc-Br11-E2g1	3	2	g__(f__) 66.67%, g__Natrarchaeobaculum 33.33%	genus	232.0	archaea
+g__JAYZAG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBGQME01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CG1-02-47-40	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQBR01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Alkanophaga	3	2	g__Candidatus Alkanophaga(f__) 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__JAGTQU01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JARRLT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BA2	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJAQ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPDKA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSVZ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJDQ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B46-G15	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA114	3	2	g__(f__) 66.67%, g__Methanothrix 33.33%	genus	232.0	archaea
+g__UBA11998	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOULW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halomontanus	4	2	g__Natronoglomus 50.0%, g__Halomontanus 50.0%	genus	232.0	archaea
+g__Iainarchaeum	3	2	g__(f__) 66.67%, g__Candidatus Iainarchaeum 33.33%	genus	232.0	archaea
+g__JBBSZC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLZG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZMDB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSWF01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanovulcanius	5	4	g__Methanogenium 40.0%, g__(f__) 20.0%, g__Methanovulcanius 20.0%, g__Methanoculleus 20.0%	genus	232.0	archaea
+g__JAGVXY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__S139-21	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJFH01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WALN01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPDJV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SKSH01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSXA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanofrustulum	3	2	g__(f__) 66.67%, g__Candidatus Methanofrustulum 33.33%	genus	232.0	archaea
+g__CG1-02-57-44	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4484-205	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCFX01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Pyrolobus	4	2	g__Pyrolobus 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__WAQA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B72-G16	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WALT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHKLN01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBNTKA01	2	1	g__Halobaculum 100.0%	genus	232.0	archaea
+g__JASEET01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBKHFJ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CBFDTC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA206	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSXQ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__S146-22	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JARVJX01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA141	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCNH01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGPU01	3	2	g__Halopenitus 66.67%, g__Haloparvum 33.33%	genus	232.0	archaea
+g__JALVPN01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAPV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCDY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLRI01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABHXC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLOT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCDZ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZVD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAYZC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B9-G16	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA97	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B91-G9	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAMX01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWNL01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVZL01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAMV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZHUN01	3	2	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__JBMFNT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PNOQ01	3	2	g__(f__) 66.67%, g__Nanoarchaeum(f__Nanoarchaeaceae) 33.33%	genus	232.0	archaea
+g__JARVJP01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDPJ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIEM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CG08-08-20-14	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZNLG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAKO01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWABU01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQTNH01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWTD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Naiadarchaeum	3	2	g__(f__) 66.67%, g__Candidatus Naiadarchaeum 33.33%	genus	232.0	archaea
+g__PIYF01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10219	2	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__UBA11716	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAEV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BA-13	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSWJ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBMFSF01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halegenticoccus	3	2	g__Halegenticoccus 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__Culexmicrobium	3	2	g__(f__) 66.67%, g__Candidatus Culexmicrobium 33.33%	genus	232.0	archaea
+g__JAPDJF01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JdFR-42	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLOA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAQK01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGXOL01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZQHZ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__S014-50	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOUKM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA11576	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVXV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__RBG-16-48-13	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__HEL-GB-A	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanoxibalbensis	2	1	g__Candidatus Methanoxibalbensis 100.0%	genus	232.0	archaea
+g__JAOZFL01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanosphaerula	3	2	g__Methanosphaerula(f__Methanoregulaceae) 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__PSPM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Picrophilus	3	2	g__Picrophilus(f__Picrophilaceae) 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__Nanohalococcus	3	2	g__Candidatus Nanohalococcus(f__) 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__JAHIVQ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DSCA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMZT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASEJC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGXF01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRDW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDYQ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VGIZ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYTGG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQRY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHPFA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__LKUD01	3	2	g__(f__) 66.67%, g__Methanoculleus 33.33%	genus	232.0	archaea
+g__CAZHUM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPBV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__ARS1178	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__TEKIR-14	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPCA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFMAP01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAADEY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZLQA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAUZSY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOXX01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYXGD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZAGO01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVXL01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZFTJ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAXHTN01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQSS01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQNA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VGLX01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPOPJ01	3	2	g__(f__) 66.67%, g__Nitrosopumilus 33.33%	genus	232.0	archaea
+g__CAYMED01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCKV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BS150m-G64	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYLMJ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CABMGN01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIMOB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYPBR01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZNLD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUXP01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQTTP01	3	2	g__(f__) 66.67%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 33.33%	genus	232.0	archaea
+g__CAYWZQ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__HEL-GB-B	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGDB01	2	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAYZUE01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDYG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SKNY01	4	2	g__(f__) 50.0%, g__Salinarchaeum(f__Natronoarchaeaceae) 50.0%	genus	232.0	archaea
+g__JAGVYE01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGSM01	3	2	g__Candidatus Nanohalobium(f__Candidatus Nanohalobiaceae) 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__BS750m-G81	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDGU01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B20-G17	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCRE01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanoculleus_A	3	2	g__Methanoculleus(f__Methanomicrobiaceae) 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__B1Sed10-29	4	2	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__CAZCGS01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBSYQ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CSSed11-243R1	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWABT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYTWW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGPP01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZSRE01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOUKN01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DSDF01	3	2	g__(f__) 66.67%, g__Methanoculleus 33.33%	genus	232.0	archaea
+g__EX4484-224	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACAEI01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYXFE01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQSP01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVQG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNLP01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLUY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B44-G15	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKALW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYXTQ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQTSF01	3	2	g__(f__) 66.67%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 33.33%	genus	232.0	archaea
+g__JACQIC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYGXM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAANXH01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWIB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYYYJ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJBD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFNKG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZXER01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNOZ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGCE01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATHCB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Pelearchaeum	2	1	g__Candidatus Pelearchaeum(f__Candidatus Calditenuaceae) 100.0%	genus	232.0	archaea
+g__Archaeoglobus_C	3	2	g__(f__) 66.67%, g__Archaeoglobus 33.33%	genus	232.0	archaea
+g__Kmv04	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYREE01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCGM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVZM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2688965	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABIDC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDHV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanorudis	3	2	g__Methanobrevibacter 66.67%, g__Candidatus Methanorudis 33.33%	genus	232.0	archaea
+g__Burarchaeum	2	1	g__Candidatus Burarchaeum 100.0%	genus	232.0	archaea
+g__JABWCK01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATETJ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYZVU01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZYPB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QS-4-69-31	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QCWD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__LC-2	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAADFM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMNU01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAXINT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVLA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWZG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__ARS1403	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVZC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMWW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPNN01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUUD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMWT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZZNM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJXA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWRD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGLI01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQBWB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGHDU01	3	2	g__Staphylothermus 66.67%, g__(f__) 33.33%	genus	232.0	archaea
+g__WAQT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__J07HR59	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SG8-5	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRNB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYXRT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SHMX01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHFOI01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUVHP01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VGJA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRKG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNJW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALTXS01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DYFS01	3	2	g__(f__) 66.67%, g__Candidatus Hadarchaeum 33.33%	genus	232.0	archaea
+g__JAGVYD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Norongarragalina	3	2	g__(f__) 66.67%, g__Candidatus Norongarragalina 33.33%	genus	232.0	archaea
+g__JAIXNB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVXW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nanohalovita	3	2	g__(f__) 66.67%, g__Candidatus Nanohalovita(f__) 33.33%	genus	232.0	archaea
+g__JBFJXH01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CBFCXS01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAYEIH01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOXT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CALCXY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDEL01	2	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__DYJQ01	3	2	g__(f__) 66.67%, g__Candidatus Micrarchaeum(f__Candidatus Micrarchaeaceae) 33.33%	genus	232.0	archaea
+g__JAUWDF01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCNN01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZEAB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPDF01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAUZSM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VGLU01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGTQT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZWNN01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAMD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVXZ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DSBS01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFZR01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVZF01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PCWY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VBQI01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALUTC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAIFVW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYRBK01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJSAI01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCFT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DYTO01	3	2	g__(f__) 66.67%, g__Candidatus Hadarchaeum 33.33%	genus	232.0	archaea
+g__JAUWPB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMPW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQIF01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMDJ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOAKM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SZUA-1508	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZQLW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYU01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PFCY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__AMARA-1	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWABM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPTG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAWJYS01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOZGV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVRB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIBE01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGZI01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAFC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYGAG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGRD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFKXH01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Heimdallarchaeum	2	1	g__Candidatus Heimdallarchaeum 100.0%	genus	232.0	archaea
+g__JAAOXW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQX01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPAO01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQJF01	3	2	g__(f__) 66.67%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 33.33%	genus	232.0	archaea
+g__M55A3	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanobaculum	2	1	g__Methanobrevibacter 100.0%	genus	232.0	archaea
+g__CAYOZM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZFVC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJJM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMZP01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGDG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYZRH01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJKL01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAQV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZFWY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQOD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZMYQ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPJW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAIVGT01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOZGB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAQC01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALWTO01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSJP01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PWVY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPIK01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPBO01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__M9B1D	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZFVW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQPM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__KLAP105	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUSFM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGBZ01	2	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__Harpocratesius	3	2	g__(f__) 66.67%, g__Candidatus Harpocratesius 33.33%	genus	232.0	archaea
+g__SKW190	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDKJ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQNW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAKZTQ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVVV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZMWG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SURF-58	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCCJ01	2	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JAHKLY01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__1-14-0-10-34-76	3	2	g__(f__) 66.67%, g__Candidatus Parvarchaeum(f__) 33.33%	genus	232.0	archaea
+g__JACQIG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGWFU01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJSAE01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__ARS1309	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVFW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQMU01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLZO01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B1-G15	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DASQQB01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRJD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PXDW01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGMR01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAYEJG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B17-G17	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRKF01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHKAF01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVGP01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDXM01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFYKJ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDREA01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020350385	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PZKD01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALTFR01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBEKIG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQNV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWXE01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZVPZ01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZJDG01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JdFR-19	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Hominicoprocola	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Succinivibrio	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Erwinia	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Alloprevotella	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Casp-actino5	3	2	g__Nitrosopumilus(f__Nitrosopumilaceae) 66.67%, g__Candidatus Nitrosopelagicus(f__) 33.33%	genus	232.0	archaea
+g__Luminiphilus	3	2	g__Nitrosopumilus(f__Nitrosopumilaceae) 66.67%, g__Candidatus Poseidonia(f__Candidatus Poseidoniaceae) 33.33%	genus	232.0	archaea
+g__VMDH01	2	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__UBA6398	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAG-791	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA4466	2	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Micromonospora	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Microbacterium	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Rahnella	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Aquirickettsiella	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Hallerella	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__W3P20-009	3	2	g__(f__) 66.67%, g__Methanobrevibacter(f__Methanobacteriaceae) 33.33%	genus	232.0	archaea
+g__Colivicinus	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__W0P28-013	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKAQV01	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Rubripirellula	2	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Phyllobacterium	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA3076	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA2211	2	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Salinirarus	3	3	g__Haloplanus 33.33%, g__Salinirarus 33.33%, g__(f__) 33.33%	genus	232.0	archaea
+g__Halovalidus	2	2	g__Halovalidus 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__IMC4	2	2	g__Candidatus Altarchaeum(f__Candidatus Altarchaeaceae) 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__DATDLD01	2	2	g__(f__) 50.0%, g__Candidatus Nitrosopolaris 50.0%	genus	232.0	archaea
+g__BS750m-G24	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAIOTD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZWBB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUXXK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVZV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAEZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVZL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOWIZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWGG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHIEO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYUHF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__1-14-0-10-37-12	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRIL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYHEV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DYHY01	1	1	g__Candidatus Micrarchaeum(f__Candidatus Micrarchaeaceae) 100.0%	genus	232.0	archaea
+g__B14-G17	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYUWR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Aenigmatarchaeum	1	1	g__Candidatus Aenigmatarchaeum 100.0%	genus	232.0	archaea
+g__JBOFHT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOZNA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYGWL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBMFMY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVZY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGRI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUPKU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BM511	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGST01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPCC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGWAD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAVXDT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBLIRG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMQE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZTPT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALWQH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHENU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGJW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBLKOL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVWC01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAYITA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVZK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHPGL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZRZP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZDJS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATBXD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAEHCK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRHU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJJK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZWGF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYUWT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CADBMS01	1	1	g__Methanobrevibacter 100.0%	genus	232.0	archaea
+g__JBHIFL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZHCT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JdFR-41	1	1	g__Archaeoglobus 100.0%	genus	232.0	archaea
+g__JBHIEI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCCO01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAYHOV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACZVS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFYMG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPTE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZHRF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCDD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGHAM01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JBAYGV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAAV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFVN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQUSD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGSE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGUQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKBR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIYYQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PFDC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPBJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACROM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZLOO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B82-G9	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUTM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYQYU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYHUI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4484-31	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDGJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCMS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVCM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBKHHH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQJG01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JBDGTJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Culexmicrobium_A	1	1	g__Candidatus Culexmicrobium 100.0%	genus	232.0	archaea
+g__JALTZZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVZH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWHG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUHG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-16432305	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QS-1-68-17	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYHUM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWBOZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRAZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBIMI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZQQB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSVT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYUPS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYQOK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGOX01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAZRUG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALTGF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZYXM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYGYC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBAZPA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDGV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CSSED10-269	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JALIDQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAYNL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGSP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRKY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Geothermarchaeum	2	2	g__(f__) 50.0%, g__Candidatus Geothermarchaeum(f__Candidatus Geothermarchaeaceae) 50.0%	genus	232.0	archaea
+g__JAIPIC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOVN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZOXR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZRVI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZPUN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIVW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZTWQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVZE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRKL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVIY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYZRW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVFC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFOH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__G046097085	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nanohalalkaliarchaeum	2	2	g__(f__) 50.0%, g__Candidatus Nanohalalkaliarchaeum 50.0%	genus	232.0	archaea
+g__CAZROC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCCK01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JACPCD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQUQK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGHBM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JADFRY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYZYW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHOSK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZRAV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__ARM-1	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZNUV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPRW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBQTJL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCCD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZSUE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZSVW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYQNF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Gugararchaeum	1	1	g__Candidatus Gugararchaeum 100.0%	genus	232.0	archaea
+g__CAZCWL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJSAH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATEAB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVMN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZRHO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZGAX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-023898365	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBNGCZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZPDB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLQB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANQND01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVWA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYOAS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPTB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZWEB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZLHJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCRX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYXZM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJPHM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWABL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCCW01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAYFGV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZBKL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATEUU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZVNH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZQEG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRCL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYZJM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLVT01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAZKFC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYUTI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDYN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALWQZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYLQB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAVUGW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA587	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZTDJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__S143-98	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNAV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CABMDW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGDXY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANQMZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOWED01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Lokiarchaeum	2	2	g__Candidatus Lokiarchaeum 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__JALUUU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJSR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVVW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDHH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIVP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALGVI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMHC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKBD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYQKJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQMX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2688095	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZTCK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIAU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B3-WOES	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANQSZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDJV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020343615	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAYVHA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJKB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRKK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__IM2453	1	1	g__Salinarchaeum(f__Natronoarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAZUZU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CSSED10-239	2	2	g__(f__) 50.0%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 50.0%	genus	232.0	archaea
+g__CAZUTV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGWAF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYICV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIVG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDMM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRBP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAXHMI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCDX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHKLH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZQA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYOAB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halopiger_B	1	1	g__Halopiger 100.0%	genus	232.0	archaea
+g__ARS50	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CBFDVL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRCV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PCXY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PWVO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKGF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDROI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020341775	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFMM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DASRUO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWWS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZLVM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYHJV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZPMB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYHMF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PEZQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQPN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DASRUK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJSO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOZGX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZSMI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Anstonella	2	2	g__(f__) 50.0%, g__Candidatus Anstonella 50.0%	genus	232.0	archaea
+g__CAZLMI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRFS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZADP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGZC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKPC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBABA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUYKZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUVIW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZJAJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBIVF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGTC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIRC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBGQNO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAYEMU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZDTM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZNVD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanofilum	2	2	g__(f__) 50.0%, g__Candidatus Methanofilum 50.0%	genus	232.0	archaea
+g__JAUVCJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAYEJS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBMFUT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZCV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCGA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNFI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBAZVU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDWB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPJC01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JAHIEH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SBBD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATMKA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__J091	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGWW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFILE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZVYP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYPFQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZYEG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCHG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZZLD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBLKOU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020352645	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYXIF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGPL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCLD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGSJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZZIC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYHBD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZHWZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020355125	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYPCY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZIZY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Atabeyarchaeum	1	1	g__Candidatus Atabeyarchaeum(f__) 100.0%	genus	232.0	archaea
+g__CAYWEY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOXY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHHTN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCEK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZERP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanolinea_B	1	1	g__Methanolinea(f__Methanoregulaceae) 100.0%	genus	232.0	archaea
+g__CAYOFZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZIVN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFMEL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRFR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZEDI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPAS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRQV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRDV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WUQV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJRI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRMZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZXTN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZILS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRCC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halopiger_A	1	1	g__Halopiger 100.0%	genus	232.0	archaea
+g__DSAX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGUC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABHWJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIBV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDFJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZYHQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUSIT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVWP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMSN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B24-G1	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZVKQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOWFF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPKT01	2	2	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__JAUXTS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJWT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLVR01	2	2	g__(f__) 50.0%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 50.0%	genus	232.0	archaea
+g__CAYZDX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZZHT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCEE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQTMQ01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JACPNG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVKX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYUKJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSNV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYQQA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALVSQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHICH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDHK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA202	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Asgardarchaeum	1	1	g__Candidatus Asgardarchaeum (ex Tamarit et al. 2024) 100.0%	genus	232.0	archaea
+g__CAYHPR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBEPXT01	1	1	g__Salinigranum 100.0%	genus	232.0	archaea
+g__JBLKON01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANQNL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUYPT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCSS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVJP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCNG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASFYF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZTOO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZJGC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKFXM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATGWN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJKC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halalkalirubrum	2	2	g__(f__) 50.0%, g__Halalkalirubrum 50.0%	genus	232.0	archaea
+g__CAZDUE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOXV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFZQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPKXP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZRCO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZGZA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SKW153	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JAFCFF01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__GCA-2687185	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOUSM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DRIF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBNGDY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGUE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCLS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYHOW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAXHTJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGSQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2687815	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKLN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYXFQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Asbonarchaeum	2	2	g__Candidatus Asbonarchaeum(f__Candidatus Asbonarchaeaceae) 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__JAPCJH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBILJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZFJX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZHX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYLIY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBMZMP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKZU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIWE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVRY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZPQF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIBB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRXH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRIN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFXU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Australarchaeum	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZQDW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAWGVG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYZEP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRLS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__J072	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDUE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Afararchaeum	2	2	g__Candidatus Afararchaeum 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__JBDGSN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGWHO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALTYD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZWMM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SZUA-1515	1	1	g__Candidatus Caldarchaeum 100.0%	genus	232.0	archaea
+g__GCA-002792115	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVHI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGXE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYRFL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZVSZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIVR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUQL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZIFJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYPRJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYYLB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOZQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Tiddalikarchaeum	1	1	g__Candidatus Tiddalikarchaeum 100.0%	genus	232.0	archaea
+g__JAQUVJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JdFR-37	2	2	g__(f__) 50.0%, g__Archaeoglobus 50.0%	genus	232.0	archaea
+g__JAWBOE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNNH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOZPI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKIC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPBT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZHBK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZVDL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDFA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZPJY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKAC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOXS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DRUK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CADDZS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGPE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VGTL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZXIY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DASYRB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWJO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRGF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDFD01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAYSWQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZYIM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAYONY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOZGF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZEXF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WOR-SM1-SCG	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CABMEP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZSWP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWHO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUOK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHSYX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNKB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VGKX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOYF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4484-58	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOWMC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JARVGK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRGA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGRH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYGBS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPII01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIIQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCLB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYXEO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGRN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZVAW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZFCQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHYJR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUSHJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSVV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYUOG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOUPS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHPFW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGSK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCRN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGDWE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYQLQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUSKK01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JAGVZT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNLR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHIDO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYYPF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFYJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGZX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBEULI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRLT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZQLX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPNC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCFS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGHCH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUKZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nanosalinarum	1	1	g__Candidatus Nanosalinicola(f__) 100.0%	genus	232.0	archaea
+g__JABXJV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZGIL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALIDO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRJY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGTN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZLGO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOUPL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZBGM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanobacterium_E	1	1	g__Methanobacterium 100.0%	genus	232.0	archaea
+g__JAFGHY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGQX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JdFR-07	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVNN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSFG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DSL9	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DRAE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZZAF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALUUW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAXXJW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYXPX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBMCYV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUBH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHFTX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAPJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWHF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMXS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRTJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOYJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZRMN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBNVCE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBAZVA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYUUQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVYLV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZTPV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZSPB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGEM01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAYMMP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQOC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QMWL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRCH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZQAV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020343435	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZPVF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYOFN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFMJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMHS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCEO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUYJU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIXG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CBFCYF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUXAD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFKLD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZVOR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYTHX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZRZZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDSP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__RBG-16-49-10	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPNF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGHAR01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JAUYIO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMES01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGRM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZNIQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZZIA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYOOY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJZEU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASEEW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWBNY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBNJGG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPKXQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASEGQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPNVD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZBDB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZNDX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WALR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIKMX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALURH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUXKD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCEJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJRB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVXK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWSC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAICSL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBEVCE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVXP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZYYH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPNI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGHAA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DRVD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYGVK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJTU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUEL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSTQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACAEJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10536	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRGM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNBR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCDT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYZOK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZVKZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZQBB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCRM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRNN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCDK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACJVW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBNJFV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJXD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYGVT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWOBY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNJB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBAXMY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUXGB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOWOJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBMOLG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGSH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYQXU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZGNE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAQM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZXRI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAPZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCME01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZXIC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2686855	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDQL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZGAD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CR-4	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBAZFG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOYE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020356005	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZSRD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVIA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYYPV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCXJ01	1	1	g__Candidatus Halobonum 100.0%	genus	232.0	archaea
+g__CAZLCE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWPA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAWTZF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVEB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYRAU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWRB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGWHJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPID01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYITH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRLR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-002838935	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYLVV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYRXY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CADDZR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWGL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRCB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYLKE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYYLH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZPOY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDNV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWIS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAHXMR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQPP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGPW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVCF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPGZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAVXDO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRKJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZGBT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWBOR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUFG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZRMY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPLT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAIXRF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZJHM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZVTX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B50-G16	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDJX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZWKG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRGG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGLG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVGY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFVP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYZTF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUNO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZOFF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDVX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPBS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBJKQO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFPK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZOGX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWIL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCES01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFMFP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZMI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJQN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYOLR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHHXX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFMAK01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAZEVB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZPML01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWCLW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BS150m-G67	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDTM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAYEKF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAWIJZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRFU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACAEL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFGGZ01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JAHJSW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVNO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCNK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATLGO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PUNK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJQZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIQA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQST01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZGMV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZGIN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIEG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Chewarchaeum	2	2	g__Candidatus Chewarchaeum(f__Candidatus Chewarchaeaceae) 50.0%, g__(f__) 50.0%	genus	232.0	archaea
+g__1-14-0-10-44-13	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATLFM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZFVX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWIL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDTB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBMYRW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CBDVCJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMBN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZTRI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDQC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZIJH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATEUM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDDZ01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__EX4484-204	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRGE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJQM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDTY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SZUA-1435	1	1	g__Ignisphaera(f__Desulfurococcaceae) 100.0%	genus	232.0	archaea
+g__JAWOCD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSJV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZXCF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVYK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZFNY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZEPC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBKHJI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWAFI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYHUT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUVWO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZGOD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZCO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUYGA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVIH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZUDD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATBWI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPJV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BS150m-G66	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGTS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKVI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCCX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZONC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQNI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2688035	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JAGXON01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZELO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJVY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGZO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VGKQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAVSDP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWIE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSWK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDEO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAANXF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJKO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVZOJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGYQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DYTM01	1	1	g__Methanomassiliicoccus(f__Methanomassiliicoccaceae) 100.0%	genus	232.0	archaea
+g__MFD10007-c6	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAQR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAYEIZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPJR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanohalarchaeum	1	1	g__Candidatus Methanohalarchaeum 100.0%	genus	232.0	archaea
+g__JANQNJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZBFA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Halobonum	1	1	g__Candidatus Halobonum 100.0%	genus	232.0	archaea
+g__CAZKLW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZWIB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYHTT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZAFX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZSGW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJKY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLZQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VGTM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBAZOZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDXC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAXHME01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCBT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__J152	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBKKHI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJUR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABMPP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWZW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVXQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAADFO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SW-10-69-26	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPAG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHFOH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYGAE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZOFG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJJS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Hydrothermarchaeum	1	1	g__Candidatus Hydrothermarchaeum 100.0%	genus	232.0	archaea
+g__CAZEGD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZNLC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WJJB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMIF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRKL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZEZA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MEX13ELK6-19	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOYA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CBDAOC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWNQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVGP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYPBD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGTB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBGFRY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUUYB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHPFU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSHM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBGOZA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALHSR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKAY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVSA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMVK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZAXN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANQNG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYUZQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBLINR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRYS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZGQF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANQNC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBDJQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDZZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__J101	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFNR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJIZT01	2	2	g__(f__) 50.0%, g__Candidatus Cenarchaeum(f__Candidatus Cenarchaeaceae) 50.0%	genus	232.0	archaea
+g__CAYFWY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanacia	1	1	g__Methanobrevibacter 100.0%	genus	232.0	archaea
+g__JBHIDS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZTVD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJTO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNRQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZTFR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGXQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOUSU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQSW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYSOY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLWU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASFEO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZDNV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CABZYC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAOUKW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHJQH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYLXZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPIG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZBZN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPDKD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVZO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAMOTR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZAZN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOWAL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATMZB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGTT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANQNK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJRYR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQMV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWHA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Scotarchaeum	1	1	g__Candidatus Scotarchaeum(f__) 100.0%	genus	232.0	archaea
+g__JBNTJV01	1	1	g__Natronomonas(f__Natronomonadaceae) 100.0%	genus	232.0	archaea
+g__JBEQBK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAISWR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYGAH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDVR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNXO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWBOH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAKEGO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWQG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGTQ01	1	1	g__Halolamina 100.0%	genus	232.0	archaea
+g__JAAEEW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCFI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKUI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANQNE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Sifarchaeum	1	1	g__Candidatus Sifarchaeum 100.0%	genus	232.0	archaea
+g__CAYYWW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SpSt-1190	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNEI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZHTU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYTYH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZEGI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYPCO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKHX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWPD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MFD01721-c6	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZTBK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIFT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020351305	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRNV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYPFW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAJX01	1	1	g__Ferroglobus 100.0%	genus	232.0	archaea
+g__JADHVG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCCZ01	2	2	g__(f__) 50.0%, g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 50.0%	genus	232.0	archaea
+g__CAYJXL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAIUEN01	1	1	g__Candidatus Nanopusillus(f__Nanopusillaceae) 100.0%	genus	232.0	archaea
+g__JAZDNN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CBFDAW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVLZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRMX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOUTL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALVHX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJLN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBBIVD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBGVSY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDNF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA164	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZDGP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PXRN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYFXO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZQAZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZLZF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFJWV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZDZV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGVJ01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__B31-G17	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZYFW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZXZL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOYB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methanoflexus	2	2	g__Candidatus Methanoflexus 50.0%, g__Methanobrevibacter 50.0%	genus	232.0	archaea
+g__CAZHYI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHIRT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWIM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZOEF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZXJU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQJH01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAYOYV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGSV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVGH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYMYT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PXRX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFMDT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYHXI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZITY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYOTW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAULTD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10204	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZHBO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKSL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHENW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYLWD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZNZT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABLXE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAWABG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYYVK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZRJS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SZUA-1443	1	1	g__Pyrodictium 100.0%	genus	232.0	archaea
+g__AUK093	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__EX4484-15	1	1	g__Thermofilum(f__Thermofilaceae) 100.0%	genus	232.0	archaea
+g__J060	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAOVGM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZHYZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVWR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZWFW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYTXD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBLKOQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWPJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__HS-7	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZAXO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLXB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZOCN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACRDJ01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__JBHIFP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__J104	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASEGN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDXB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZWBF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCAU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZDZM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZHRM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQIB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nitrosoabyssus	1	1	g__Candidatus Nitrosoabyssus 100.0%	genus	232.0	archaea
+g__CAZZGN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAADFI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVQS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JASEGJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__S143-140	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUXAV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGHAD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYWII01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDRML01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHFPP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACQQB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVVFN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDXV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUWXZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYTFL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DSAL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCGC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SCSR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B12-G17	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Thermococcus_C	1	1	g__Thermococcus 100.0%	genus	232.0	archaea
+g__CAZTGJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYPDP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYTYC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCFZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIXF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCCY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZXDN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWHN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZRDV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALURD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUSIC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDJR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUXAK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVOV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JARYLJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2688355	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOZS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHFJF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZOLG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVWZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAYEJY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZXUR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDYP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__J110	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZQGH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZFZF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PEVX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CBDUVV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DASQWW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WAJW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCGI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGRB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__B88-G9	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JdFR-45	1	1	g__Candidatus Aciduliprofundum(f__) 100.0%	genus	232.0	archaea
+g__CAYHJT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYQAE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Kmv02	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CABMCB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZPIG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGXK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDKRP01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHPDN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGXH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZOGQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CALBXV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBFHWZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACOVT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYLII01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJSN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGXB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__PIYB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGYF01	1	1	g__Candidatus Iainarchaeum(f__Candidatus Iainarchaeaceae) 100.0%	genus	232.0	archaea
+g__UBA186	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDME01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVYS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__QS-1-68-20	1	1	g__Salinarchaeum(f__Natronoarchaeaceae) 100.0%	genus	232.0	archaea
+g__CAYNQH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZNTD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAZDGT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGGVU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAFCEM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBNJGI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGWHI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZAQQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYYFB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAOXZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVAH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JACPND01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZCGN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJTD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZFGC01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZRVS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZEQQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHWKR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZDJT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALVIT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZKCF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAVYMF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYGVN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYHAM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYJVB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBNJDG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVIO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYUFF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZMIO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYVVU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYNNM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDREV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAYIKL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZJZJ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLYA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGHBH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBHICO01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WIAN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZMUN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATDQZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-020354575	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGVXI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAZVOT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUUZA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JBDGUA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Escherichia	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Gemmiger	2	2	g__(f__) 50.0%, g__Methanobrevibacter(f__Methanobacteriaceae) 50.0%	genus	232.0	archaea
+g__Fusicatenibacter	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Hominimerdicola	1	1	g__Methanobrevibacter(f__Methanobacteriaceae) 100.0%	genus	232.0	archaea
+g__Bacillus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Pantoea	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Acinetobacter	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Hominilimicola	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__LFER01	2	2	g__Nitrosopumilus(f__Nitrosopumilaceae) 50.0%, g__Candidatus Nitrosopelagicus(f__) 50.0%	genus	232.0	archaea
+g__CAG-314	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Microcystis	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__HIMB11	2	2	g__Nitrosopumilus(f__Nitrosopumilaceae) 50.0%, g__Candidatus Nitrosopelagicus(f__) 50.0%	genus	232.0	archaea
+g__UBA7971	2	2	g__Candidatus Nitrosopelagicus(f__) 50.0%, g__Nitrosopumilus(f__Nitrosopumilaceae) 50.0%	genus	232.0	archaea
+g__Lawsonibacter	1	1	g__Methanobrevibacter(f__Methanobacteriaceae) 100.0%	genus	232.0	archaea
+g__UBA8592	1	1	g__Candidatus Nitrosopelagicus(f__) 100.0%	genus	232.0	archaea
+g__Trichococcus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAMEON01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__TMED14	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Polaribacter	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Hyphomonas	1	1	g__Candidatus Nitrosotenuis(f__) 100.0%	genus	232.0	archaea
+g__UBA10364	1	1	g__Halobacterium(f__Halobacteriaceae) 100.0%	genus	232.0	archaea
+g__UBA3478	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Winogradskyella	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Enterobacter	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SCGC-AAA076-P13	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__UBA9926	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Scatosoma	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Sodaliphilus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Serratia	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAKUFA01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Neptunomonas	1	1	g__Nitrosarchaeum(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Colivivens	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA1822	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Seramator	1	1	g__Methermicoccus(f__Methermicoccaceae) 100.0%	genus	232.0	archaea
+g__Paracoccus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAG-273	1	1	g__Methanobrevibacter(f__Methanobacteriaceae) 100.0%	genus	232.0	archaea
+g__Exiguobacterium_A	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Thermoactinomyces	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAVAVT01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Ruminiclostridium_E	1	1	g__Methanobrevibacter(f__Methanobacteriaceae) 100.0%	genus	232.0	archaea
+g__Peribacillus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CSP1-8	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Colicola	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Thermobifida	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WTJD01	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Guptibacillus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__BJGV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Desulfovibrio	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Saccharomonospora	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Metallibacterium	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__RUG420	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Flexilinea	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Butyricicoccus_A	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Sphingorhabdus_B	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Parabacteroides	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Avilachnospira	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SIG603	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__VFLK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__SPBQ01	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Rhodococcus_F	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Microcella	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Bulleidia	1	1	g__Methanobrevibacter(f__Methanobacteriaceae) 100.0%	genus	232.0	archaea
+g__SOIY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Leisingera	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Mobilitalea	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2684655	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Nonomuraea	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Novibacillus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAINCQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Jannaschia	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GCA-2720975	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JALGZG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__WTAW01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAJZAK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methylocystis	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Collinsella	2	2	g__(f__) 50.0%, g__Methanobrevibacter(f__Methanobacteriaceae) 50.0%	genus	232.0	archaea
+g__Duodenibacillus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Parolsenella	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Cryptobacteroides	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CG2-30-36-39	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methylobacter	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Jiangella	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA8752	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Parvibaculum	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Oceanobacillus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAIVZN01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__RBG-13-51-36	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAGLTQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Merdivicinus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Rhodoblastus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Alicyclobacillus_A	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nocardioides	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Sulfomarinibacter	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA1234	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__MWBX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Mesorhizobium	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JADFUQ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Vescimonas	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Enterosoma	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA5738	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Caballeronia	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Streptomyces	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Aquabacterium	1	1	g__Nitrosopumilus(f__Nitrosopumilaceae) 100.0%	genus	232.0	archaea
+g__Crinalium	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Methyloceanibacter	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Flagellimonas	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Psychrobacillus	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Maribacter_A	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Limnovirga	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATIHE01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA1441	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__GRL18	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Susulua	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Microvirga	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Lachnospira	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Chryseobacterium	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Edaphobacter	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Telmatobacter	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Sva-25	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Zag111	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLXD01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DAHUZL01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Senegalimassilia	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATKQJ01	1	1	g__Nitrosotalea(f__Nitrosotaleaceae) 100.0%	genus	232.0	archaea
+g__Brevibacillus_F	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAQTUZ01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATKXY01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Nitrobacter	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATBWR01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATKWX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JABDBI01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Palsa-870	1	1	g__Nitrosotalea(f__Nitrosotaleaceae) 100.0%	genus	232.0	archaea
+g__DATKWK01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAUYPG01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DASVHF01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA12158	1	1	g__Candidatus Methanoperedens(f__Candidatus Methanoperedentaceae) 100.0%	genus	232.0	archaea
+g__3-1-20CM-2-70-9	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Bog-877	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DATLAM01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAPLKX01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DASRWT01	1	1	g__Candidatus Nitrosocosmicus(f__Nitrososphaeraceae) 100.0%	genus	232.0	archaea
+g__DAOVYS01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__DASXZH01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__Palsa-872	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JANJUB01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA1067	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA974	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAHFLV01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__JAAZMU01	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__UBA10449	1	1	g__Candidatus Nitrosopolaris(f__Nitrososphaeraceae) 100.0%	genus	232.0	archaea
+g__UBA791	1	1	g__(f__) 100.0%	genus	232.0	archaea
+g__CAMLFJ01	1	1	g__Nitrosotalea(f__Nitrosotaleaceae) 100.0%	genus	232.0	archaea

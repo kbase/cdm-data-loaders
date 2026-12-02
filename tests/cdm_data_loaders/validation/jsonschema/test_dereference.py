@@ -1,43 +1,41 @@
 """Unit tests for ``cdm_data_loaders.validation.jsonschema.dereference``."""
 
+import json
+from pathlib import Path
 from typing import Any
 
 import pytest
 from frozendict import frozendict
-from referencing import Registry, Resource, Specification
-from referencing.jsonschema import DRAFT7, DRAFT201909, DRAFT202012
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT202012
 
 from cdm_data_loaders.validation.jsonschema.dereference import (
     DereferenceContext,
     DereferencingError,
-    RefSiblingMode,
     _dereference,
     _merge_all_of,
-    _merge_schema_pair,
-    _resolve_ref_and_all_of,
-    _should_apply_ref_siblings,
+    check_refs_resolvable,
     dereference_schema,
+    inline_external_and_non_defs_refs,
+    merge_schema_pair,
 )
+from cdm_data_loaders.validation.jsonschema.keywords import extract_local_def_name
 
 
 def _make_ctx(
     schema: dict[str, Any],
-    spec: Specification = DRAFT202012,
-    ref_sibling_mode: RefSiblingMode = "auto",
     max_ref_depth: int = 50,
     additional_resources: dict[str, dict[str, Any]] | None = None,
 ) -> DereferenceContext:
-    """Build a DereferenceContext wired up with a resolver rooted at `schema`."""
-    root_resource = Resource.from_contents(schema, default_specification=spec)
+    """Build a DereferenceContext wired up with a Draft 2020-12 resolver rooted at `schema`."""
+    root_resource = Resource.from_contents(schema, default_specification=DRAFT202012)
     resources = [
-        (uri, Resource.from_contents(doc, default_specification=spec))
+        (uri, Resource.from_contents(doc, default_specification=DRAFT202012))
         for uri, doc in (additional_resources or {}).items()
     ]
     registry = Registry().with_resources(resources)
     resolver = registry.resolver_with_root(root_resource)
-    return DereferenceContext(
-        resolver=resolver, spec=spec, max_ref_depth=max_ref_depth, ref_sibling_mode=ref_sibling_mode
-    )
+    return DereferenceContext(resolver=resolver, max_ref_depth=max_ref_depth)
 
 
 def test_dereference_schema_pass_resolves_local_ref() -> None:
@@ -116,33 +114,8 @@ def test_dereference_schema_pass_resolves_refs_in_nested_positions(path: list[st
     assert node == expected
 
 
-def test_dereference_schema_pass_resolves_refs_within_tuple_style_items_list() -> None:
-    """dereference_schema() resolves $refs nested inside a Draft-07-style tuple 'items' list."""
-    schema = {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "array",
-        "items": [{"$ref": "#/definitions/S"}, {"type": "integer"}],
-        "definitions": {"S": {"type": "string"}},
-    }
-    result = dereference_schema(schema)
-    assert result["items"] == [{"type": "string"}, {"type": "integer"}]
-
-
-def test_dereference_schema_pass_ref_siblings_ignored_pre_2019_09(caplog: pytest.LogCaptureFixture) -> None:
-    """dereference_schema() ignores keywords declared alongside $ref under Draft-07 semantics by default."""
-    schema = {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {"a": {"$ref": "#/definitions/S", "description": "ignored"}},
-        "definitions": {"S": {"type": "string"}},
-    }
-    result = dereference_schema(schema)
-    assert "description" not in result["properties"]["a"]
-    assert "Ignoring keyword" in caplog.text
-
-
-def test_dereference_schema_pass_ref_siblings_applied_2019_09_plus() -> None:
-    """dereference_schema() applies sibling keywords next to $ref under Draft 2019-09+/'auto' mode."""
+def test_dereference_schema_pass_ref_siblings_applied_2020_12() -> None:
+    """dereference_schema() applies sibling keywords next to $ref under Draft 2020-12."""
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -153,35 +126,10 @@ def test_dereference_schema_pass_ref_siblings_applied_2019_09_plus() -> None:
     assert result["properties"]["a"]["description"] == "kept"
 
 
-def test_dereference_schema_pass_ref_sibling_mode_always_forces_merge() -> None:
-    """dereference_schema(ref_sibling_mode='always') merges siblings even under Draft-07."""
-    schema = {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {"a": {"$ref": "#/definitions/S", "description": "kept"}},
-        "definitions": {"S": {"type": "string"}},
-    }
-    result = dereference_schema(schema, ref_sibling_mode="always")
-    assert result["properties"]["a"]["description"] == "kept"
-
-
-def test_dereference_schema_pass_ref_sibling_mode_never_ignores_regardless_of_draft() -> None:
-    """dereference_schema(ref_sibling_mode='never') ignores siblings even under Draft 2020-12."""
-    schema = {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {"a": {"$ref": "#/$defs/S", "description": "ignored"}},
-        "$defs": {"S": {"type": "string"}},
-    }
-    result = dereference_schema(schema, ref_sibling_mode="never")
-    assert "description" not in result["properties"]["a"]
-
-
 @pytest.mark.parametrize(
     "keyword",
     [
         "additionalProperties",
-        "additionalItems",
         "contains",
         "propertyNames",
         "contentSchema",
@@ -502,79 +450,6 @@ def test_dereference_schema_pass_resolver_dgaf_about_additional_resource_specifi
     assert deref_schema == schema
 
 
-@pytest.mark.parametrize(
-    ("mode", "has_siblings", "spec", "expected"),
-    [
-        pytest.param("never", True, DRAFT202012, False, id="never-with-siblings-draft2020-12"),
-        pytest.param("never", False, DRAFT202012, False, id="never-without-siblings-draft2020-12"),
-        pytest.param("always", True, DRAFT7, True, id="always-with-siblings-draft7"),
-        pytest.param("always", False, DRAFT7, False, id="always-without-siblings-draft7"),
-        pytest.param("auto", True, DRAFT202012, True, id="auto-with-siblings-draft2020-12"),
-        pytest.param("auto", True, DRAFT201909, True, id="auto-with-siblings-draft2019-09"),
-        pytest.param("auto", True, DRAFT7, False, id="auto-with-siblings-draft7"),
-        pytest.param("auto", False, DRAFT202012, False, id="auto-without-siblings-draft2020-12"),
-        pytest.param("auto", False, DRAFT7, False, id="auto-without-siblings-draft7"),
-    ],
-)
-def test_should_apply_ref_siblings_pass_mode_and_spec_combinations(
-    mode: RefSiblingMode, has_siblings: bool, spec: Specification, expected: bool
-) -> None:
-    """_should_apply_ref_siblings() honours ref_sibling_mode and falls back to per-draft rules under 'auto'."""
-    ctx = _make_ctx({}, spec=spec, ref_sibling_mode=mode)
-    assert _should_apply_ref_siblings(ctx, has_siblings=has_siblings) is expected
-
-
-def test_resolve_ref_and_all_of_pass_returns_schema_unchanged_when_no_ref_or_all_of() -> None:
-    """_resolve_ref_and_all_of() is a no-op for a schema without $ref/allOf."""
-    schema = {"type": "string", "minLength": 1}
-    ctx = _make_ctx(schema)
-    assert _resolve_ref_and_all_of(schema, ctx) == schema
-
-
-def test_resolve_ref_and_all_of_fail_circular_ref_detected_directly() -> None:
-    """_resolve_ref_and_all_of() raises DereferencingError as soon as a $ref reappears in active_refs."""
-    root = {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$defs": {"Node": {"$ref": "#/$defs/Node"}},
-    }
-    ctx = _make_ctx(root)
-    with pytest.raises(DereferencingError, match="Circular \\$ref"):
-        _resolve_ref_and_all_of({"$ref": "#/$defs/Node"}, ctx)
-
-
-@pytest.mark.parametrize(
-    ("identity_keyword", "value"),
-    [
-        pytest.param("$schema", "https://json-schema.org/draft/2020-12/schema", id="schema-keyword"),
-        pytest.param("$id", "https://example.com/foo", id="id-keyword"),
-        pytest.param("$anchor", "Foo", id="anchor-keyword"),
-    ],
-)
-def test_resolve_ref_and_all_of_pass_strips_various_identity_keywords_from_resolved_ref_target(
-    identity_keyword: str, value: str
-) -> None:
-    """_resolve_ref_and_all_of() strips resource identity/dialect keywords ($schema/$id/$anchor) from $ref targets."""
-    root = {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$defs": {"S": {identity_keyword: value, "type": "string"}},
-    }
-    ctx = _make_ctx(root)
-    result = _resolve_ref_and_all_of({"$ref": "#/$defs/S"}, ctx)
-    assert identity_keyword not in result
-    assert result["type"] == "string"
-
-
-def test_resolve_ref_and_all_of_fail_ref_resolves_to_boolean_schema() -> None:
-    """_resolve_ref_and_all_of() raises DereferencingError (not a raw TypeError/AttributeError) for a $ref to a boolean schema."""
-    root = {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$defs": {"Anything": True},
-    }
-    ctx = _make_ctx(root)
-    with pytest.raises(DereferencingError, match="boolean schema"):
-        _resolve_ref_and_all_of({"$ref": "#/$defs/Anything"}, ctx)
-
-
 def test_merge_all_of_pass_merges_properties_required_and_pattern_properties() -> None:
     """_merge_all_of() unions 'properties'/'patternProperties' and de-duplicates 'required' across branches."""
     schema = {
@@ -633,22 +508,6 @@ def test_dereference_pass_resolves_ref_within_list_of_schemas_keyword() -> None:
     ctx = _make_ctx(schema)
     result: dict[str, Any] = _dereference(schema, ctx)  # pyright: ignore[reportAssignmentType]
     assert result["anyOf"] == [{"type": "string"}]
-
-
-def test_dereference_pass_dependencies_keyword_handles_mixed_schema_and_list_values() -> None:
-    """_dereference() resolves schema-valued 'dependencies' entries but leaves list-valued entries untouched."""
-    schema = {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "dependencies": {
-            "a": {"$ref": "#/$defs/S"},
-            "b": ["c", "d"],
-        },
-        "$defs": {"S": {"type": "string"}},
-    }
-    ctx = _make_ctx(schema)
-    result: dict[str, Any] = _dereference(schema, ctx)  # pyright: ignore[reportAssignmentType]
-    assert result["dependencies"]["a"] == {"type": "string"}
-    assert result["dependencies"]["b"] == ["c", "d"]
 
 
 @pytest.mark.parametrize(
@@ -902,74 +761,6 @@ def test_dereference_schema_fail_default_max_ref_depth_rejects_fifty_one_hops() 
         dereference_schema(_build_ref_chain_schema(51))
 
 
-@pytest.mark.parametrize(
-    ("schema", "expected"),
-    [
-        pytest.param(
-            {"$ref": "#/$defs/Mid", "title": "Code"},
-            {"type": "string", "minLength": 1, "title": "Code"},
-            id="chained-ref-with-siblings",
-        ),
-        pytest.param(
-            {"allOf": [{"type": "object", "properties": {"a": {"type": "integer"}}}]},
-            {"type": "object", "properties": {"a": {"type": "integer"}}},
-            id="allof-resolution",
-        ),
-    ],
-)
-def test_resolve_ref_and_all_of_pass_siblings_chaining_and_allof(
-    schema: dict[str, Any],
-    expected: dict[str, Any],
-) -> None:
-    """_resolve_ref_and_all_of resolves chained $ref siblings and allOf and cleans up active state."""
-    root = {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$defs": {
-            "Leaf": {"type": "string"},
-            "Mid": {"$ref": "#/$defs/Leaf", "minLength": 1},
-        },
-    }
-    ctx = _make_ctx(root)
-    assert _resolve_ref_and_all_of(schema, ctx) == expected
-    assert ctx.active_refs == set()
-    assert ctx.active_target_ids == set()
-
-
-@pytest.mark.parametrize(
-    ("ref_schema", "expected_warning"),
-    [
-        pytest.param(
-            {"$ref": "#/definitions/Leaf", "title": "T", "description": "D"},
-            "Ignoring keyword(s) ['description', 'title'] declared alongside $ref '#/definitions/Leaf'",
-            id="with-siblings-logs-warning",
-        ),
-        pytest.param(
-            {"$ref": "#/definitions/Leaf"},
-            None,
-            id="without-siblings-no-warning",
-        ),
-    ],
-)
-def test_resolve_ref_and_all_of_pass_draft7_sibling_warning(
-    caplog: pytest.LogCaptureFixture,
-    ref_schema: dict[str, Any],
-    expected_warning: str | None,
-) -> None:
-    """_resolve_ref_and_all_of logs ignored Draft-07 $ref siblings only when siblings are present."""
-    draft7_root = {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "definitions": {"Leaf": {"type": "string"}},
-    }
-    ctx = _make_ctx(draft7_root, spec=DRAFT7)
-    with caplog.at_level("WARNING"):
-        result = _resolve_ref_and_all_of(ref_schema, ctx)
-    assert result == {"type": "string"}
-    if expected_warning is None:
-        assert "Ignoring keyword" not in caplog.text
-    else:
-        assert expected_warning in caplog.text
-
-
 def test_merge_all_of_fail_non_list_all_of() -> None:
     """_merge_all_of raises DereferencingError when allOf is not a list."""
     ctx = _make_ctx({})
@@ -978,28 +769,200 @@ def test_merge_all_of_fail_non_list_all_of() -> None:
 
 
 def test_merge_schema_pair_pass_concatenates_all_of_lists() -> None:
-    """_merge_schema_pair concatenates allOf lists from both schemas."""
-    merged = _merge_schema_pair({"allOf": [{"type": "string"}]}, {"allOf": [{"minLength": 2}]})
+    """merge_schema_pair concatenates allOf lists from both schemas."""
+    merged = merge_schema_pair({"allOf": [{"type": "string"}]}, {"allOf": [{"minLength": 2}]})
     assert merged == {"allOf": [{"type": "string"}, {"minLength": 2}]}
 
 
-def test_dereference_schema_pass_dependencies_and_non_schema_single_keyword() -> None:
-    """dereference_schema resolves dict and bool dependencies and preserves list dependencies and non-schema values."""
+@pytest.mark.parametrize(
+    ("ref", "expected"),
+    [
+        pytest.param("#/$defs/Widget", "Widget", id="valid-local-def"),
+        pytest.param("#/$defs/Nested/Item", None, id="nested-pointer"),
+        pytest.param("#/$defs/", None, id="empty-def-name"),
+        pytest.param("https://example.com/common.json#/$defs/Widget", None, id="external-uri"),
+        pytest.param(123, None, id="non-string"),
+    ],
+)
+def test_extract_local_def_name_cases(ref: object, expected: str | None) -> None:
+    """extract_local_def_name returns flat $defs names and rejects invalid pointers."""
+    assert extract_local_def_name(ref) == expected
+
+
+def test_check_refs_resolvable_pass_handles_recursive_and_external_refs() -> None:
+    """check_refs_resolvable accepts recursive local $defs and external refs backed by additional_resources."""
     schema = {
-        "$schema": "http://json-schema.org/draft-07/schema#",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
-        "dependencies": {
-            "a": ["b"],
-            "c": {"$ref": "#/definitions/Req"},
-            "d": True,
+        "properties": {
+            "node": {"$ref": "#/$defs/Node"},
+            "ext": {"$ref": "https://example.com/common.json#/$defs/Label"},
         },
-        "not": "non-schema-passthrough",
-        "definitions": {"Req": {"required": ["e"]}},
+        "$defs": {
+            "Node": {
+                "type": "object",
+                "properties": {"next": {"$ref": "#/$defs/Node"}},
+            }
+        },
     }
-    result = dereference_schema(schema)
-    assert result["dependencies"] == {
-        "a": ["b"],
-        "c": {"required": ["e"]},
-        "d": True,
+    resources = {
+        "https://example.com/common.json": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$defs": {"Label": {"type": "string"}},
+        }
     }
-    assert result["not"] == "non-schema-passthrough"
+    registry = check_refs_resolvable(schema, additional_resources=resources)
+    assert isinstance(registry, Registry)
+
+
+def test_check_refs_resolvable_fail_unresolvable_remote_ref() -> None:
+    """check_refs_resolvable raises DereferencingError for an unresolvable remote $ref."""
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"ext": {"$ref": "https://example.com/missing.json"}},
+    }
+    with pytest.raises(DereferencingError, match="Unable to resolve"):
+        check_refs_resolvable(schema)
+
+
+def test_inline_external_and_non_defs_refs_pass_preserves_recursive_defs_and_inlines_external() -> None:
+    """inline_external_and_non_defs_refs preserves local #/$defs/<name> and allOf while inlining external refs."""
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+            "tree": {"$ref": "#/$defs/Node"},
+            "ext": {"$ref": "https://example.com/common.json#/$defs/Label", "description": "lbl"},
+            "nested": {"$ref": "#/$defs/Node/properties/value"},
+        },
+        "$defs": {
+            "Node": {
+                "type": "object",
+                "properties": {
+                    "value": {"type": "string"},
+                    "child": {"$ref": "#/$defs/Node"},
+                },
+            }
+        },
+    }
+    resources = {
+        "https://example.com/common.json": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$defs": {"Label": {"type": "string"}},
+        }
+    }
+    result = inline_external_and_non_defs_refs(schema, additional_resources=resources)
+    assert result["properties"]["tree"] == {"$ref": "#/$defs/Node"}
+    assert result["$defs"]["Node"]["properties"]["child"] == {"$ref": "#/$defs/Node"}
+    assert result["properties"]["ext"] == {"type": "string", "description": "lbl"}
+    assert result["properties"]["nested"] == {"type": "string"}
+
+
+def test_dereference_schema_resolves_relative_file_ref_with_base_dir(tmp_path: Path) -> None:
+    """dereference_schema resolves relative local file $refs when base_dir is supplied."""
+    defs_file = tmp_path / "defs.schema.json"
+    defs_file.write_text(
+        json.dumps(
+            {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$defs": {
+                    "rank": {"type": "string", "enum": ["phylum", "species"]},
+                    "count": {"type": "integer", "minimum": 0},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+            "rank": {"$ref": "defs.schema.json#/$defs/rank"},
+            "count": {"$ref": "defs.schema.json#/$defs/count"},
+        },
+    }
+
+    result = dereference_schema(schema, base_dir=tmp_path)
+
+    assert result["properties"]["rank"] == {"type": "string", "enum": ["phylum", "species"]}
+    assert result["properties"]["count"] == {"type": "integer", "minimum": 0}
+
+
+def test_dereference_schema_resolves_nested_relative_file_refs(tmp_path: Path) -> None:
+    """dereference_schema resolves chained relative $refs across subdirectories under base_dir."""
+    sub = tmp_path / "shared"
+    sub.mkdir()
+    (sub / "leaf.json").write_text(
+        json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema", "$defs": {"tag": {"type": "string"}}}),
+        encoding="utf-8",
+    )
+    (sub / "mid.json").write_text(
+        json.dumps(
+            {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$defs": {"label": {"$ref": "leaf.json#/$defs/tag"}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"label": {"$ref": "shared/mid.json#/$defs/label"}},
+    }
+
+    result = dereference_schema(schema, base_dir=tmp_path)
+
+    assert result["properties"]["label"] == {"type": "string"}
+
+
+def test_dereference_schema_additional_resources_override_base_dir_file(tmp_path: Path) -> None:
+    """Explicit additional_resources entries take precedence over files in base_dir."""
+    (tmp_path / "defs.json").write_text(
+        json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema", "$defs": {"val": {"type": "string"}}}),
+        encoding="utf-8",
+    )
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"val": {"$ref": "defs.json#/$defs/val"}},
+    }
+    override = {
+        "defs.json": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$defs": {"val": {"type": "integer"}},
+        }
+    }
+
+    result = dereference_schema(schema, additional_resources=override, base_dir=tmp_path)
+
+    assert result["properties"]["val"] == {"type": "integer"}
+
+
+@pytest.mark.parametrize(
+    "ref",
+    [
+        pytest.param("missing.json#/$defs/x", id="missing-file"),
+        pytest.param("../outside.json#/$defs/x", id="parent-traversal"),
+        pytest.param("https://example.com/remote.json#/$defs/x", id="remote-scheme"),
+        pytest.param("invalid.json#/$defs/x", id="malformed-json"),
+    ],
+)
+def test_dereference_schema_base_dir_rejects_unresolvable_or_unsafe_refs(tmp_path: Path, ref: str) -> None:
+    """dereference_schema raises DereferencingError for missing, malformed, remote, or parent-escaping refs."""
+    base_dir = tmp_path / "schemas"
+    base_dir.mkdir()
+    (tmp_path / "outside.json").write_text(
+        json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema", "$defs": {"x": {"type": "string"}}}),
+        encoding="utf-8",
+    )
+    (base_dir / "invalid.json").write_text("{not valid json", encoding="utf-8")
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"x": {"$ref": ref}},
+    }
+
+    with pytest.raises(DereferencingError, match="Unable to resolve"):
+        dereference_schema(schema, base_dir=base_dir)

@@ -97,6 +97,16 @@ class IRComponentCollector:
         self.components: dict[ComponentKey, StructComponentSpec] = {}
         self.order: list[ComponentKey] = []
         self.el_name_types: dict[str, set[int]] = {}
+        self._non_xsd_struct_keys: dict[int, list[tuple[pa.StructType, ComponentKey]]] = {}
+
+    def _resolve_non_xsd_key(self, pa_struct: pa.StructType, candidate_key: ComponentKey) -> ComponentKey:
+        """Deduplicate structurally identical non-XSD ``pa.StructType`` definitions including field metadata."""
+        bucket = self._non_xsd_struct_keys.setdefault(hash(pa_struct), [])
+        for existing_struct, existing_key in bucket:
+            if existing_struct.equals(pa_struct, check_metadata=True):
+                return existing_key
+        bucket.append((pa_struct, candidate_key))
+        return candidate_key
 
     def _scan_ir_node(self, node: TypedNode, el_name: str | None, visited: set[int]) -> None:
         """Record distinct component IDs associated with each element or field name.
@@ -127,9 +137,10 @@ class IRComponentCollector:
         obj_node = unwrap_object_node(node)
         if obj_node is None or prov_meta.get("scalar_leaf_table") or not obj_node.properties:
             return
+        obj_source = obj_node.provenance.source if obj_node.provenance is not None else None
         obj_meta = obj_node.provenance.metadata if obj_node.provenance is not None else {}
         comp_id = int(obj_meta.get("component_id", id(obj_node)))
-        if el_name:
+        if el_name and (obj_source == "xsd" or "component_id" in obj_meta):
             self.el_name_types.setdefault(el_name, set()).add(comp_id)
         if comp_id in visited:
             return
@@ -206,20 +217,22 @@ class IRComponentCollector:
             f0 = pa_schema.field(0)
             return field_spec_from_pa(f0, render_type_expr(f0.type))
 
+        source = doc.root.provenance.source if doc.root.provenance is not None else None
         key, type_name, _ = extract_component_meta(doc.root)
         pa_struct = pa.struct(list(pa_schema))
-        if key not in self.components:
+        resolved_key = self._resolve_non_xsd_key(pa_struct, key) if source != "xsd" else key
+        if resolved_key not in self.components:
             fields = self._build_struct_fields(doc.root, pa_struct, parent_el_name=tag_name)
-            self.components[key] = StructComponentSpec(
-                key=key,
+            self.components[resolved_key] = StructComponentSpec(
+                key=resolved_key,
                 el_name=tag_name,
                 parent_el_name=None,
                 type_local_name=type_name,
                 fields=tuple(fields),
                 pa_struct=pa_struct,
             )
-            self.order.append(key)
-        return key
+            self.order.append(resolved_key)
+        return resolved_key
 
     def _build_struct_fields(
         self,
@@ -323,27 +336,29 @@ class IRComponentCollector:
             not is_inline
             and source != "xsd"
             and cache_key in self.components
-            and self.components[cache_key].pa_struct != pa_struct
+            and not self.components[cache_key].pa_struct.equals(pa_struct, check_metadata=True)
         ):
             is_inline = True
 
         if not is_inline:
-            if cache_key not in self.components:
+            resolved_key = self._resolve_non_xsd_key(pa_struct, cache_key) if source != "xsd" else cache_key
+            self.el_name_types.setdefault(el_name, set()).add(resolved_key[0])
+            if resolved_key not in self.components:
                 child_fields = self._build_struct_fields(
                     child_obj,
                     pa_struct,
                     parent_el_name=el_name,
                 )
-                self.components[cache_key] = StructComponentSpec(
-                    key=cache_key,
+                self.components[resolved_key] = StructComponentSpec(
+                    key=resolved_key,
                     el_name=el_name,
                     parent_el_name=parent_el_name,
                     type_local_name=type_name,
                     fields=tuple(child_fields),
                     pa_struct=pa_struct,
                 )
-                self.order.append(cache_key)
-            return f"__COMPONENT_{cache_key[0]}_{int(cache_key[1])}__", None
+                self.order.append(resolved_key)
+            return f"__COMPONENT_{resolved_key[0]}_{int(resolved_key[1])}__", None
 
         inline_fields = self._build_struct_fields(
             child_obj,
