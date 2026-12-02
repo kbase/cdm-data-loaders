@@ -5,13 +5,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from io import StringIO
-from typing import Annotated, Any, Final, Self
+from typing import Any, Final, Self
 
 from frozendict import frozendict
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field
 
-NonEmptyStr = Annotated[str, StringConstraints(min_length=1)]
-CharStr = Annotated[str, StringConstraints(min_length=1, max_length=1)]
+from cdm_data_loaders.utils.pydantic_utils import CharStr, NonEmptyStr
 
 STANDARD_DELIMITER: Final[str] = "\t"
 STANDARD_QUOTE: Final[str] = '"'
@@ -73,6 +72,23 @@ class HeaderDialect:
             comment_char=xsv_config.comment_char,
         )
 
+    def csv_kwargs(self, *, no_quoting: bool = False) -> dict[str, Any]:
+        """Return ``csv.reader`` / ``csv.writer`` dialect keyword arguments for this dialect.
+
+        :param no_quoting: When ``True``, disable CSV quote parsing with ``csv.QUOTE_NONE``.
+        :type no_quoting: bool
+        :return: Dialect keyword dictionary for Python's ``csv`` module.
+        :rtype: dict[str, Any]
+        """
+        if no_quoting:
+            return {"delimiter": self.delimiter, "quoting": csv.QUOTE_NONE}
+        return {
+            "delimiter": self.delimiter,
+            "quotechar": self.quote,
+            "escapechar": self.escape,
+            "doublequote": self.escape is None,
+        }
+
 
 def _write_csv_row(
     cells: Sequence[str],
@@ -97,10 +113,7 @@ def _write_csv_row(
     buf = StringIO()
     writer = csv.writer(
         buf,
-        delimiter=dialect.delimiter,
-        quotechar=dialect.quote,
-        escapechar=dialect.escape,
-        doublequote=dialect.escape is None,
+        **dialect.csv_kwargs(),
         quoting=quoting,
         lineterminator=lineterminator,
     )

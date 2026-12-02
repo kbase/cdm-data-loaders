@@ -1,10 +1,15 @@
 """Coerce JSON-decoded record dictionaries to match a target PyArrow schema."""
 
+import functools
 from typing import Any
 
 import pyarrow as pa
 
-from cdm_data_loaders.coercion._arrow_core import JSON_COERCION_POLICY, coerce_value_for_pyarrow
+from cdm_data_loaders.coercion._arrow_core import (
+    JSON_COERCION_POLICY,
+    coerce_value_for_pyarrow,
+    project_coerced_fields,
+)
 
 
 def coerce_json_record_for_pyarrow(
@@ -23,13 +28,5 @@ def coerce_json_record_for_pyarrow(
     :return: Coerced record dictionary ready for ``DictBuffer`` or ``pa.Table.from_pylist``.
     :rtype: dict[str, Any]
     """
-    return {
-        field.name: coerce_value_for_pyarrow(
-            record[field.name],
-            field.type,
-            field.metadata,
-            policy=JSON_COERCION_POLICY,
-        )
-        for field in schema
-        if field.name in record
-    }
+    coerce_child = functools.partial(coerce_value_for_pyarrow, policy=JSON_COERCION_POLICY)
+    return project_coerced_fields(record, schema, coerce_child)

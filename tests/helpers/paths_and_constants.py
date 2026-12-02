@@ -167,7 +167,7 @@ class LoggerState:
 
 @contextmanager
 def preserve_logging_state(exclude_handler: logging.Handler | None = None) -> Generator[None]:
-    """Snapshot all logger states, ``cdm_logging.applied_key``, and ``sys.excepthook``, restoring them on exit.
+    """Snapshot all logger states, ``cdm_logging.logger_state.applied_key``, and ``sys.excepthook``, restoring them on exit.
 
     :param exclude_handler: Optional handler managed per test phase.
     :type exclude_handler: logging.Handler | None
@@ -184,8 +184,8 @@ def preserve_logging_state(exclude_handler: logging.Handler | None = None) -> Ge
         for name, lg in manager.loggerDict.items()
         if isinstance(lg, logging.Logger)
     }
-    saved_applied_key = cdm_logging.applied_key
-    cdm_logging.applied_key = None
+    saved_applied_key = cdm_logging.logger_state.applied_key
+    cdm_logging.logger_state.applied_key = None
 
     try:
         yield
@@ -201,7 +201,7 @@ def preserve_logging_state(exclude_handler: logging.Handler | None = None) -> Ge
         for name, lg in loggers.items():
             saved.get(name, LoggerState()).restore(lg)
         logging.disable(saved_manager_disable)
-        cdm_logging.applied_key = saved_applied_key
+        cdm_logging.logger_state.applied_key = saved_applied_key
         sys.excepthook = saved_excepthook
 
 

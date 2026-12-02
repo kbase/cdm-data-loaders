@@ -5,6 +5,7 @@ from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, InstanceOf
 from pydantic import Field as PydanticField
+from pydantic.json_schema import SkipJsonSchema
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, default_extension_registry
@@ -30,7 +31,7 @@ class JsonSchemaReader(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True)
 
     extension_registry: InstanceOf[ExtensionRegistry] = PydanticField(default_factory=default_extension_registry)
-    error_type: type[ConversionError] = PydanticField(default_factory=lambda: ConversionError)
+    error_type: SkipJsonSchema[type[ConversionError]] = ConversionError
     converter_name: str = "JsonSchemaReader"
     dereference_function: str = "dereference_schema"
 

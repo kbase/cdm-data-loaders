@@ -18,15 +18,6 @@ from cdm_data_loaders.io.core import (
 logger: Logger = getLogger(__name__)
 
 
-def get_httpx_client() -> httpx.Client:
-    """Build a synchronous :class:`httpx.Client` configured with ``HTTP_CLIENT_DEFAULTS``.
-
-    :return: configured HTTP client
-    :rtype: httpx.Client
-    """
-    return httpx.Client(**HTTP_CLIENT_DEFAULTS)
-
-
 def fetch_json(
     url: str,
     *,
@@ -70,7 +61,7 @@ class FileDownloader(BaseFileDownloader[httpx.Client]):
         :type options: Unpack[DownloaderOptions]
         """
         super().__init__(
-            client or get_httpx_client(),
+            client or httpx.Client(**HTTP_CLIENT_DEFAULTS),
             chunk_size=options.get("chunk_size", DEFAULT_CHUNK_SIZE),
         )
         self._retry = retry(**self._build_retry_kwargs(options, logger))

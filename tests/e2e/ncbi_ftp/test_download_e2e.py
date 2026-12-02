@@ -15,7 +15,8 @@ from types_boto3_s3 import S3Client
 from cdm_data_loaders.datasets.ncbi_ftp.download import download_and_stage, download_batch
 from cdm_data_loaders.datasets.ncbi_ftp.manifest import write_transfer_manifest
 from cdm_data_loaders.datasets.ncbi_ftp.summary import compute_diff
-from tests.e2e.ncbi_ftp._helpers import STABLE_PREFIX, download_and_filter_refseq, list_all_keys, s3_backends
+from tests.e2e.ncbi_ftp._helpers import STABLE_PREFIX, download_and_filter_refseq, s3_backends
+from tests.helpers.fixtures_ncbi_ftp import list_all_keys
 
 
 @lru_cache

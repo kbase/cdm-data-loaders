@@ -35,7 +35,15 @@ from pyiceberg.types import (
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, Extensions, default_extension_registry
-from cdm_data_loaders.converters.core.ir import Field, NodeHints, NodeType, Provenance, SchemaDocument, TypedNode
+from cdm_data_loaders.converters.core.ir import (
+    Field,
+    NodeHints,
+    NodeType,
+    Provenance,
+    SchemaDocument,
+    TypedNode,
+    closed_object_node,
+)
 from cdm_data_loaders.converters.core.ir_values import Value, freeze_value
 
 
@@ -191,12 +199,9 @@ class IcebergReader(BaseModel):
                 provenance=provenance,
             )
         if isinstance(source, StructType):
-            return TypedNode(
-                type="object",
-                nullable=False,
+            return closed_object_node(
+                tuple(self._field(child, (*path, child.name)) for child in source.fields),
                 provenance=provenance,
-                properties=tuple(self._field(child, (*path, child.name)) for child in source.fields),
-                additional_properties=TypedNode(type="never", nullable=False),
             )
         if isinstance(source, ListType):
             return TypedNode(

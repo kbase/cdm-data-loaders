@@ -7,7 +7,7 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from cdm_data_loaders.core.buffer import make_rejected_table_result
-from cdm_data_loaders.core.registry import RecordTransformFn, TransformContext
+from cdm_data_loaders.core.registry import TransformContext
 
 DEFAULT_ENTRY_TABLE_NAME: Final[str] = "entry"
 UNIPROT_CURIE_NAMESPACE: Final[str] = "uniprot"
@@ -172,23 +172,3 @@ def run_cdm_entry_parser(
     except Exception as exc:
         logger.exception(error_message)
         return reject_cdm_entry(entry, str(exc), ctx)
-
-
-def make_cdm_entry_transform(
-    entry_fn: Callable[[Mapping[str, Any], TransformContext | None], dict[str, list[dict[str, Any]]]],
-) -> RecordTransformFn:
-    """Wrap ``entry_fn(entry, ctx)`` into a context-aware ``RecordTransformFn``.
-
-    :param entry_fn: callable accepting ``(entry, ctx)`` and returning routed CDM table rows
-    :type entry_fn: Callable[[Mapping[str, Any], TransformContext | None], dict[str, list[dict[str, Any]]]]
-    :return: ``RecordTransformFn`` accepting ``(entry, ctx=None)``
-    :rtype: RecordTransformFn
-    """
-
-    def _transform(
-        entry: dict[str, Any],
-        ctx: TransformContext | None = None,
-    ) -> dict[str, list[dict[str, Any]]]:
-        return entry_fn(entry, ctx)
-
-    return _transform

@@ -1,21 +1,18 @@
 """Specification tests for the XML-to-PyArrow reader, settings, and ingestion pipeline."""
 
-import json
 import re
 import shutil
-import sys
 from operator import itemgetter
 from pathlib import Path
 from typing import Any
 
 import pyarrow as pa
-import pyarrow.parquet as pq
 import pytest
 from _pytest.mark.structures import ParameterSet
 from dlt.sources.filesystem import filesystem
 from pydantic import ValidationError
 
-import cdm_data_loaders.pipelines.xmltopyarrow.pipeline as xml_pipeline_module
+import cdm_data_loaders.pipelines.xml_common as xml_common_module
 from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
 from cdm_data_loaders.core.preprocessors import FilePreprocessError
@@ -37,16 +34,14 @@ from specs._loader.converter_spec import Case, ErrorCase, Run, load_cases, load_
 from tests.helpers.cli_assertions import make_cts_settings
 from tests.helpers.paths_and_constants import PIPELINE_SPECS_DIR
 from tests.helpers.pyarrow_spec import (
+    assert_duckdb_rejected_rows_match,
+    assert_pipeline_spec_batches,
     assert_schema_matches_expected,
-    json_default,
-    load_expected_table,
-    load_fixture_attr,
+    load_expected_module_attr,
     load_json_records,
-    load_module,
 )
 from tests.helpers.table_readers import (
     assert_duckdb_table_counts,
-    fetch_all_duckdb,
     run_with_duckdb_pipeline,
 )
 
@@ -59,21 +54,6 @@ RUN_PARAMS: list[ParameterSet] = [
     pytest.param(case, run, id=f"{case.suite}-{case.name}-{run.id}") for case in CASES for run in case.runs
 ]
 ERROR_PARAMS: list[ParameterSet] = [pytest.param(err, id=f"{err.code}-{err.file.stem}") for err in ERROR_CASES]
-
-
-def _load_module_attr(py_file: Path, attr: str) -> dict[str, Any]:
-    """Import ``py_file`` (rebinding ``expected_schema`` when needed) and return ``attr``."""
-    previous_schema_mod = sys.modules.get("expected_schema")
-    schema_sibling = py_file.parent / "expected_schema.py"
-    if py_file.stem != "expected_schema" and schema_sibling.is_file():
-        sys.modules["expected_schema"] = load_module(schema_sibling)
-    try:
-        return load_fixture_attr(py_file, attr, dict)
-    finally:
-        if previous_schema_mod is None:
-            sys.modules.pop("expected_schema", None)
-        else:
-            sys.modules["expected_schema"] = previous_schema_mod
 
 
 def _stage_run_settings(
@@ -121,7 +101,11 @@ def test_xmltopyarrow_settings_schema_resolution_pass_cases(
     assert settings.schema_map is not None
 
     if run.extra_expected_json:
-        expected_schemas: dict[str, pa.Schema] = _load_module_attr(case.expected_schema, "EXPECTED_SCHEMAS")
+        expected_schemas: dict[str, pa.Schema] = load_expected_module_attr(
+            case.expected_schema,
+            "EXPECTED_SCHEMAS",
+            dict,
+        )
         for table_name, expected_pa_schema in expected_schemas.items():
             actual_pa_schema = settings.schema_map.registry.get(table_name)
             assert actual_pa_schema is not None
@@ -242,50 +226,7 @@ def test_process_xml_file_to_pyarrow_pass_cases(
 
     primary_table_name = settings.table_name or run.xml_tag
     assert primary_table_name is not None
-    expected_table: pa.Table = load_expected_table(run.expected_table, run.table_attr)
-    expected_rows = load_json_records(run.expected_json)
-    target_batches = batches_by_table.get(primary_table_name, [])
-    actual_table = (
-        pa.concat_tables(target_batches) if target_batches else pa.Table.from_pylist([], schema=expected_table.schema)
-    )
-    assert actual_table.schema.equals(expected_table.schema, check_metadata=True)
-    if expected_rows:
-        assert actual_table.equals(expected_table, check_metadata=True)
-    assert json.loads(json.dumps(actual_table.to_pylist(), default=json_default)) == expected_rows
-
-    sink = pa.BufferOutputStream()
-    pq.write_table(actual_table, sink)
-    if expected_rows:
-        assert pq.read_table(pa.BufferReader(sink.getvalue())).equals(expected_table)
-
-    if run.extra_expected_json:
-        expected_pa_tables: dict[str, pa.Table] = _load_module_attr(run.expected_table, "EXPECTED_TABLES")
-        for extra_table_name, extra_json_path in run.extra_expected_json.items():
-            expected_pa = expected_pa_tables[extra_table_name]
-            extra_batches = batches_by_table.get(extra_table_name, [])
-            actual_pa = (
-                pa.concat_tables(extra_batches)
-                if extra_batches
-                else pa.Table.from_pylist([], schema=expected_pa.schema)
-            )
-            assert actual_pa.schema.equals(expected_pa.schema, check_metadata=True)
-            assert actual_pa.equals(expected_pa, check_metadata=True)
-            assert json.loads(json.dumps(actual_pa.to_pylist(), default=json_default)) == load_json_records(
-                extra_json_path
-            )
-
-            extra_sink = pa.BufferOutputStream()
-            pq.write_table(actual_pa, extra_sink)
-            assert pq.read_table(pa.BufferReader(extra_sink.getvalue())).equals(expected_pa)
-
-    rejected_batches = batches_by_table.get(REJECTED_TABLE_NAME, [])
-    if run.expected_rejected is None:
-        assert rejected_batches == []
-    else:
-        assert rejected_batches
-        rejected_table = pa.concat_tables(rejected_batches)
-        assert rejected_table.schema.equals(REJECTED_PYARROW_SCHEMA)
-        assert rejected_table.to_pylist() == load_json_records(run.expected_rejected)
+    assert_pipeline_spec_batches(batches_by_table, primary_table_name, run)
 
 
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
@@ -300,7 +241,7 @@ def test_run_xmltopyarrow_pipeline_end_to_end_pass_cases(
 
     load_info = run_with_duckdb_pipeline(
         tmp_path,
-        xml_pipeline_module,
+        xml_common_module,
         lambda: run_xmltopyarrow_pipeline(settings),
         expected_pipeline_name=PIPELINE_NAME,
         expected_dataset_name=settings.dataset_name,
@@ -319,28 +260,7 @@ def test_run_xmltopyarrow_pipeline_end_to_end_pass_cases(
         expected_extra = load_json_records(extra_json_path)
         assert_duckdb_table_counts(load_info.pipeline, {extra_table_name: len(expected_extra)})
 
-    if run.expected_rejected is None:
-        assert REJECTED_TABLE_NAME not in load_info.pipeline.default_schema.tables
-    else:
-        expected_rejected = load_json_records(run.expected_rejected)
-        rejected_rows = fetch_all_duckdb(
-            load_info.pipeline,
-            "SELECT table_name, source_file, line_no, raw_record, error_detail FROM _rejected ORDER BY source_file, error_detail",
-        )
-        actual_rejected = [
-            {
-                "table_name": r[0],
-                "source_file": r[1],
-                "line_no": r[2],
-                "raw_record": r[3],
-                "error_detail": r[4],
-            }
-            for r in rejected_rows
-        ]
-        assert actual_rejected == sorted(
-            expected_rejected,
-            key=lambda item: (item["source_file"], item["error_detail"]),
-        )
+    assert_duckdb_rejected_rows_match(load_info.pipeline, run.expected_rejected)
 
 
 @pytest.mark.parametrize("err", ERROR_PARAMS)

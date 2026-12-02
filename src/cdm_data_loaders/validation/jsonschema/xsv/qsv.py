@@ -5,17 +5,18 @@ import os
 import re
 import shutil
 import subprocess
+from functools import partial
 from pathlib import Path
+from shutil import copy, move
 from typing import Final
 
 from pydantic import validate_call
 
 from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs
 from cdm_data_loaders.validation.jsonschema.xsv.utils import (
-    copy_safely,
-    move_safely,
     non_header_lines_present,
-    prepend_header_bytes_safely,
+    prepend_header_bytes,
+    transfer_safely,
     try_stage_validated_header,
 )
 from cdm_data_loaders.validation.jsonschema.xsv_config import (
@@ -124,7 +125,7 @@ def _stage_header_file(args: CleanerValidatorArgs, *, no_quoting: bool = False) 
             if no_quoting
             else args.header_bytes
         )
-        staged = prepend_header_bytes_safely(header_bytes, args.xsv_file_path, dest, args)
+        staged = transfer_safely(partial(prepend_header_bytes, header_bytes), args.xsv_file_path, dest, args)
     return file_with_headers if staged else None
 
 
@@ -165,7 +166,8 @@ def clean_validate_file(args: CleanerValidatorArgs, *, no_quoting: bool = False)
         return None
 
     validated_file = run_qsv_validate(args, file_for_validate_cmd, first_pass=False)
-    if validated_file and move_safely(
+    if validated_file and transfer_safely(
+        move,
         args.tmp_dir_path / validated_file,
         args.validated_file_dir_path / validated_file,
         args,
@@ -195,7 +197,7 @@ def _run_qsv_step(
         return subprocess.run(
             cmd, check=False, text=True, stderr=subprocess.PIPE, env=args.qsv_env if env is None else env
         )
-    except Exception as exc:  # noqa: BLE001
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError) as exc:
         args.record_exception(exc)
     return None
 
@@ -247,7 +249,7 @@ def _run_qsv_transform_step(
 
     args.record_qsv_error(result)
     if failed_input_to_copy is not None:
-        copy_safely(failed_input_to_copy, args.qsv_output_dir_path / failed_input_to_copy.name, args)
+        transfer_safely(copy, failed_input_to_copy, args.qsv_output_dir_path / failed_input_to_copy.name, args)
     return None
 
 
@@ -415,11 +417,11 @@ def run_qsv_validate(
 
     for f in [files.errors, files.invalid_lines]:
         if f.is_file():
-            copy_safely(f, args.qsv_output_dir_path / f.name, args)
+            transfer_safely(copy, f, args.qsv_output_dir_path / f.name, args)
 
     if valid_lines_found:
-        copy_safely(files.valid_lines, args.qsv_output_dir_path / files.valid_lines.name, args)
-        if move_safely(files.valid_lines, files.valid_output, args):
+        transfer_safely(copy, files.valid_lines, args.qsv_output_dir_path / files.valid_lines.name, args)
+        if transfer_safely(move, files.valid_lines, files.valid_output, args):
             return files.valid_output.name
 
     return None

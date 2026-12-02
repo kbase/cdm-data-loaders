@@ -6,7 +6,6 @@ from logging import Logger, getLogger
 from typing import Annotated, Final
 
 import pyarrow as pa
-from jsonschema.exceptions import SchemaError
 from pydantic import Field, FilePath, PrivateAttr, ValidationError
 from pydantic_settings import SettingsConfigDict
 
@@ -17,7 +16,6 @@ from cdm_data_loaders.core.fields import (
     FILE_GLOB,
     TABLE_NAME,
     FileGlob,
-    NonEmptyStr,
     TableName,
 )
 from cdm_data_loaders.core.registry import XsvSchemaRegistry, load_xsv_schema_registry
@@ -26,7 +24,11 @@ from cdm_data_loaders.core.settings import (
     FileFormatIngestSettings,
     default_settings_with_shortcuts,
 )
-from cdm_data_loaders.core.transforms.settings_mixin import TransformSettingsMixin
+from cdm_data_loaders.core.transforms.settings_mixin import (
+    TransformSettingsMixin,
+    classify_common_jsonschema_error,
+    format_pyarrow_conversion_errors,
+)
 from cdm_data_loaders.pipelines.xsv.exceptions import (
     InvalidXsvEntitySchemasRegistryError,
     InvalidXsvSchemaDefinitionError,
@@ -36,12 +38,8 @@ from cdm_data_loaders.pipelines.xsv.exceptions import (
     UnsupportedXsvDialectError,
     XsvSchemaError,
 )
-from cdm_data_loaders.validation.jsonschema.dereference import contains_dereferencing_error
-from cdm_data_loaders.validation.jsonschema.metaschema import is_unsupported_dialect_error
-from cdm_data_loaders.validation.jsonschema.models import (
-    ValidatedXsvSchema,
-    validate_xsv_jsonschema,
-)
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 
 PIPELINE_NAME: Final[str] = "xsv"
 ENTITY_SCHEMAS_MODULE: Final[str] = "entity_schemas"
@@ -88,12 +86,17 @@ def _is_missing_x_headers_error(exc: Exception) -> bool:
 
 def _classify_xsv_schema_error(exc: Exception, err_msg: str) -> XsvSchemaError:
     """Classify an underlying schema validation or conversion exception into an `XsvSchemaError` subclass."""
-    if contains_dereferencing_error(exc):
-        return UnresolvableXsvRefError(err_msg)
+    if (
+        common_err := classify_common_jsonschema_error(
+            exc,
+            err_msg,
+            unresolvable_ref_cls=UnresolvableXsvRefError,
+            unsupported_dialect_cls=UnsupportedXsvDialectError,
+        )
+    ) is not None:
+        return common_err
     if isinstance(exc, ConversionError) and not isinstance(exc.__cause__, ExtensionError):
         return UnsupportedXsvArrowConstructError(err_msg)
-    if is_unsupported_dialect_error(exc):
-        return UnsupportedXsvDialectError(err_msg)
     if _is_missing_x_headers_error(exc):
         return MissingRequiredColumnsError(err_msg)
     return InvalidXsvSchemaDefinitionError(err_msg)
@@ -106,20 +109,24 @@ def _is_registry_container_error(exc: ValidationError) -> bool:
 
 def _classify_xsv_registry_error(exc: Exception, err_msg: str) -> XsvSchemaError:
     """Classify an ``ENTITY_SCHEMAS`` loading or schema validation exception into an ``XsvSchemaError`` subclass."""
-    if contains_dereferencing_error(exc):
-        return UnresolvableXsvRefError(err_msg)
-    if is_unsupported_dialect_error(exc):
-        return UnsupportedXsvDialectError(err_msg)
     if _is_missing_x_headers_error(exc):
         return MissingRequiredColumnsError(err_msg)
+    if (
+        common_err := classify_common_jsonschema_error(
+            exc,
+            err_msg,
+            unresolvable_ref_cls=UnresolvableXsvRefError,
+            unsupported_dialect_cls=UnsupportedXsvDialectError,
+            invalid_schema_cls=InvalidXsvSchemaDefinitionError,
+        )
+    ) is not None:
+        return common_err
     if isinstance(exc, ValidationError) and exc.title == XsvSchemaRegistry.__name__:
         return (
             InvalidXsvEntitySchemasRegistryError(err_msg)
             if _is_registry_container_error(exc)
             else InvalidXsvSchemaDefinitionError(err_msg)
         )
-    if isinstance(exc, SchemaError) or isinstance(exc.__cause__, SchemaError):
-        return InvalidXsvSchemaDefinitionError(err_msg)
     return InvalidXsvEntitySchemasRegistryError(err_msg)
 
 
@@ -192,7 +199,7 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
     ) -> None:
         """Load and validate a single XSV schema file and resolve ``_schema_map``."""
         try:
-            validated_schema = validate_xsv_jsonschema(schema_file)
+            validated_schema = ValidatedXsvSchema.from_file(schema_file)
             pyarrow_schema = self._resolve_input_pyarrow_schema(
                 table_name,
                 validated_schema,
@@ -240,8 +247,7 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
                 )
 
         if errors:
-            details = "".join(f"{table_name}: {error}\n" for table_name, error in errors.items())
-            err_msg = f"The following errors were found when converting XSV schemas to PyArrow:\n{details}"
+            err_msg = format_pyarrow_conversion_errors(errors, "XSV schemas")
             first_error = next(iter(errors.values()))
             raise _classify_xsv_schema_error(first_error, err_msg) from first_error
 

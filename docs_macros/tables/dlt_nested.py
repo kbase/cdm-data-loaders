@@ -7,9 +7,9 @@ from typing import Any, Final
 from docs_macros.formatting import FrozenDocModel, escape_table_cell
 from docs_macros.tables.dlt_shared import (
     format_arrow_schema_fields,
-    format_compact_arrow_type,
-    format_compact_iceberg_type,
+    format_arrow_type,
     format_iceberg_schema_fields,
+    format_iceberg_type,
 )
 from specs._loader.dlt_contracts import (
     ALL_NESTING_PLACEMENTS,
@@ -212,8 +212,8 @@ def build_dlt_nested_single_table_column_rows() -> tuple[DltNestedSingleTableCol
         is_meta = col_name not in pyarrow_names
         dict_ice_field = EXPECTED_ICEBERG_SCHEMA_DICT_NESTING_0.find_field(col_name)
         dict_dlt_type = dict_dlt_cols[col_name]
-        dict_arrow_expr = format_compact_arrow_type(dict_field.type)
-        dict_ice_expr = format_compact_iceberg_type(dict_ice_field.field_type)
+        dict_arrow_expr = format_arrow_type(dict_field.type, expand_children=True)
+        dict_ice_expr = format_iceberg_type(dict_ice_field.field_type, expand_children=True)
 
         if col_name in complex_set:
             sample_str = escape_table_cell(repr(sample_json_str_row[col_name]))
@@ -236,8 +236,8 @@ def build_dlt_nested_single_table_column_rows() -> tuple[DltNestedSingleTableCol
             pa_field = NESTED_ARROW_SCHEMA.field(col_name)
             pa_ice_field = EXPECTED_ICEBERG_SCHEMA_PYARROW.find_field(col_name)
             pa_dlt_type = pa_dlt_cols[col_name]
-            pa_arrow_expr = escape_table_cell(format_compact_arrow_type(pa_field.type))
-            pa_ice_expr = escape_table_cell(format_compact_iceberg_type(pa_ice_field.field_type))
+            pa_arrow_expr = escape_table_cell(format_arrow_type(pa_field.type, expand_children=True))
+            pa_ice_expr = escape_table_cell(format_iceberg_type(pa_ice_field.field_type, expand_children=True))
             dlt_label = f"`{pa_dlt_type}` (`x-nested-type`)" if col_name in complex_set else f"`{pa_dlt_type}`"
             pa_pq_ice = f"{dlt_label} / `{pa_arrow_expr}` / `{pa_ice_expr}`"
             pa_jsonl = summarize_json_value_sample(col_name, sample_parsed_row, is_dlt_meta=False)

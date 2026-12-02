@@ -4,15 +4,13 @@ from typing import Final
 
 import pytest
 import xmlschema
-from xmlschema.validators import XsdGroup
+from xmlschema.validators import XsdAnyAttribute, XsdAnyElement, XsdGroup
 
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 from cdm_data_loaders.validation.xsd.particles import (
     group_max_occurs_by_name,
     group_min_occurs_by_name,
-    is_any_attribute,
-    is_any_element,
     particle_max_occurs_by_name,
-    raise_xsd_code,
     resolve_child_cardinality,
     validate_group_particles,
 )
@@ -57,14 +55,14 @@ def _choice_and_sequence_group() -> XsdGroup:
         pytest.param("E9", RuntimeError, "fallback", id="fallback-exception"),
     ],
 )
-def test_raise_xsd_code_uses_mapped_or_fallback_exception(
+def test_raise_spec_error_uses_mapped_or_fallback_exception(
     code: str,
     expected_exc: type[Exception],
     match: str,
 ) -> None:
-    """raise_xsd_code raises the mapped exception class when present and error_type otherwise."""
+    """raise_spec_error raises the mapped exception class when present and error_type otherwise."""
     with pytest.raises(expected_exc, match=match):
-        raise_xsd_code(code, match, error_type=RuntimeError, error_by_code={"E4": CustomE4Error})
+        raise_spec_error(code, match, error_type=RuntimeError, error_by_code={"E4": CustomE4Error})
 
 
 @pytest.mark.parametrize(
@@ -163,11 +161,11 @@ def test_validate_group_particles_rejects_unsupported_constructs(body_xml: str, 
     """
     schema = xmlschema.XMLSchema(xsd_text)
     complex_type = schema.elements["root"].type
-    assert any(is_any_attribute(a) for a in complex_type.attributes.values())  # type: ignore[union-attr]
+    assert any(isinstance(a, XsdAnyAttribute) for a in complex_type.attributes.values())  # type: ignore[union-attr]
     group = complex_type.model_group  # type: ignore[union-attr]
     assert group is not None
     if "xs:any" in body_xml:
-        assert any(is_any_element(item) for item in group.content)
+        assert any(isinstance(item, XsdAnyElement) for item in group.content)
     with pytest.raises(ValueError, match=expected_match):
         validate_group_particles(schema, group)
 

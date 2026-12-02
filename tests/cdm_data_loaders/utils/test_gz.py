@@ -3,12 +3,14 @@
 import gzip
 import logging
 from pathlib import Path
+from typing import Final
 
 import pytest
 
-from cdm_data_loaders.utils.gz import compress_file, compress_files, decompress_file
+from cdm_data_loaders.utils.gz import compress_file, compress_files, decompress_file, decompress_gzip_to
 
 TEMP_FILE_CONTENT = b"Hello, world!\nThis is a test."
+EXPECTED_COMPRESS_LOG_RECORDS: Final[int] = 3
 
 
 @pytest.fixture
@@ -129,7 +131,7 @@ def test_compress_files_accepts_str_path(tmp_path: Path, caplog: pytest.LogCaptu
     assert gz.exists()
     assert read_gz(gz) == b"payload"
     # Logger should still contain the expected messages
-    assert len(caplog.records) == 3
+    assert len(caplog.records) == EXPECTED_COMPRESS_LOG_RECORDS
     msgs = [rec.getMessage() for rec in caplog.records]
     assert msgs[0] == "Found 1 file(s) to compress"
     assert f"Created output file {f!s}.gz" in msgs[1]
@@ -230,3 +232,10 @@ def test_decompress_file_skips_existing_decompressed_file(
     assert len(caplog.records) == 1
     assert caplog.records[0].levelno == logging.INFO
     assert f"Found existing file {file_path!s}: skipping decompression" in caplog.records[0].getMessage()
+
+
+def test_decompress_gzip_to_writes_destination(temporary_gz: Path, tmp_path: Path) -> None:
+    """decompress_gzip_to extracts gzip content directly to an explicit destination path."""
+    target = tmp_path / "custom_output.txt"
+    assert decompress_gzip_to(temporary_gz, target) == target
+    assert target.read_bytes() == TEMP_FILE_CONTENT

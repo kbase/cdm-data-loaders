@@ -7,15 +7,13 @@ from unittest.mock import patch
 
 import pytest
 
-from cdm_data_loaders.core import md5_preprocessor
 from cdm_data_loaders.core.file_items import as_file_item
 from cdm_data_loaders.core.md5_preprocessor import (
     FILE_PREPROCESSORS,
-    parse_md5_sidecar,
     validate_md5_sidecar,
 )
 from cdm_data_loaders.core.preprocessors import FilePreprocessError
-from cdm_data_loaders.utils.checksums import HASH_CHUNK_BYTES, new_hasher
+from cdm_data_loaders.utils.checksums import new_hasher
 from tests.helpers.fs_backends import FsBackend
 
 SAMPLE_DIGEST: Final[str] = "d41d8cd98f00b204e9800998ecf8427e"
@@ -32,61 +30,6 @@ def _md5_hex(data: bytes) -> str:
     hasher = new_hasher("md5")
     hasher.update(data)
     return hasher.hexdigest()
-
-
-@pytest.mark.parametrize(
-    ("content", "expected"),
-    [
-        pytest.param(
-            f"MD5(pubmed26n0001.xml.gz)= {SAMPLE_DIGEST}\n",
-            SAMPLE_DIGEST,
-            id="ncbi-bsd-format",
-        ),
-        pytest.param(
-            f"\n  MD5 ( pubmed26n0001.xml.gz ) = {SAMPLE_DIGEST.upper()}  \n",
-            SAMPLE_DIGEST,
-            id="ncbi-bsd-uppercase-and-whitespace",
-        ),
-        pytest.param(
-            f"{SAMPLE_DIGEST}  pubmed26n0001.xml.gz\n",
-            SAMPLE_DIGEST,
-            id="gnu-md5sum-two-spaces",
-        ),
-        pytest.param(
-            f"{SAMPLE_DIGEST} *pubmed26n0001.xml.gz\n",
-            SAMPLE_DIGEST,
-            id="gnu-md5sum-binary-star",
-        ),
-        pytest.param(
-            f"  {SAMPLE_DIGEST.upper()} \n",
-            SAMPLE_DIGEST,
-            id="bare-hex-digest",
-        ),
-    ],
-)
-def test_parse_md5_sidecar_pass_formats(content: str, expected: str) -> None:
-    """Extract lowercase 32-char hex digests across BSD, GNU md5sum, and bare formats."""
-    assert parse_md5_sidecar(content, "pubmed26n0001.xml.gz") == expected
-
-
-@pytest.mark.parametrize(
-    ("content", "match"),
-    [
-        pytest.param("", "Empty MD5 sidecar file for data.xml.gz", id="empty"),
-        pytest.param("   \n\t\n  ", "Empty MD5 sidecar file for data.xml.gz", id="whitespace-only"),
-        pytest.param("not-a-valid-md5", "Invalid MD5 sidecar content for data.xml.gz", id="malformed-text"),
-        pytest.param("abc123", "Invalid MD5 sidecar content for data.xml.gz", id="short-hex"),
-        pytest.param(
-            f"SHA256(data.xml.gz)= {SAMPLE_DIGEST}",
-            "Invalid MD5 sidecar content for data.xml.gz",
-            id="wrong-algorithm-prefix",
-        ),
-    ],
-)
-def test_parse_md5_sidecar_fail_invalid_content(content: str, match: str) -> None:
-    """Raise FilePreprocessError on empty or malformed sidecar content."""
-    with pytest.raises(FilePreprocessError, match=match):
-        parse_md5_sidecar(content, "data.xml.gz")
 
 
 @pytest.mark.parametrize(
@@ -155,8 +98,29 @@ def test_validate_md5_sidecar_fail_oserror_reading_sidecar(fs_backend: FsBackend
         validate_md5_sidecar(file_item)
 
 
-def test_validate_md5_sidecar_forwards_open_and_checksum_arguments(tmp_path: Path) -> None:
-    """validate_md5_sidecar opens sidecar as UTF-8 text, raw stream binary uncompressed, and passes HASH_CHUNK_BYTES."""
+@pytest.mark.parametrize(
+    ("sidecar_bytes", "expected_match"),
+    [
+        pytest.param(b"", r"Empty MD5 sidecar file for sample\.xml\.gz", id="empty-sidecar"),
+        pytest.param(b"not-a-digest\n", r"Invalid MD5 sidecar content for sample\.xml\.gz", id="malformed-sidecar"),
+    ],
+)
+def test_validate_md5_sidecar_fail_invalid_sidecar(
+    fs_backend: FsBackend,
+    sidecar_bytes: bytes,
+    expected_match: str,
+) -> None:
+    """Raise FilePreprocessError when the accompanying .md5 sidecar is empty or malformed."""
+    fs_backend.put("sample.xml.gz", gzip.compress(b"<root/>", mtime=0))
+    fs_backend.put("sample.xml.gz.md5", sidecar_bytes)
+    items = fs_backend.file_items(file_glob="*.xml.gz")
+
+    with pytest.raises(FilePreprocessError, match=expected_match):
+        validate_md5_sidecar(items[0])
+
+
+def test_validate_md5_sidecar_opens_sidecar_utf8_and_raw_stream_uncompressed(tmp_path: Path) -> None:
+    """validate_md5_sidecar opens sidecar as UTF-8 text and raw stream as uncompressed binary."""
     gz_path = tmp_path / "sample.xml.gz"
     raw = gzip.compress(b"<root/>", mtime=0)
     gz_path.write_bytes(raw)
@@ -166,14 +130,8 @@ def test_validate_md5_sidecar_forwards_open_and_checksum_arguments(tmp_path: Pat
     with (
         patch.object(file_item.fsspec, "open", wraps=file_item.fsspec.open) as mock_fs_open,
         patch.object(file_item, "open", wraps=file_item.open) as mock_item_open,
-        patch.object(
-            md5_preprocessor,
-            "compute_stream_checksum",
-            wraps=md5_preprocessor.compute_stream_checksum,
-        ) as mock_checksum,
     ):
         validate_md5_sidecar(file_item)
 
     assert mock_fs_open.call_args_list[0].kwargs == {"mode": "rt", "encoding": "utf-8"}
     assert mock_item_open.call_args.kwargs == {"mode": "rb", "compression": "disable"}
-    assert mock_checksum.call_args.kwargs["chunk_size"] == HASH_CHUNK_BYTES

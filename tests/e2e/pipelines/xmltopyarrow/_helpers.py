@@ -3,7 +3,7 @@
 from typing import Any
 
 from tests.helpers.cli_assertions import strip_none_values
-from tests.helpers.table_readers import denormalize_identifier, strip_metadata_columns
+from tests.helpers.table_readers import DLT_TO_XML_NAMES, strip_metadata_columns
 
 
 def strip_xsd_arrow_row(row: dict[str, Any]) -> dict[str, Any]:
@@ -14,7 +14,7 @@ def strip_xsd_arrow_row(row: dict[str, Any]) -> dict[str, Any]:
     :return: Cleaned row dictionary.
     :rtype: dict[str, Any]
     """
-    unmangled = {denormalize_identifier(k): v for k, v in strip_metadata_columns(row).items()}
+    unmangled = {DLT_TO_XML_NAMES.get(k, k): v for k, v in strip_metadata_columns(row).items()}
     return strip_none_values(unmangled)
 
 

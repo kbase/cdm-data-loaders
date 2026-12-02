@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlsplit
 
-from pydantic import ValidationError
 from referencing import Registry, Resource
 from referencing._core import Resolved, Resolver
 from referencing.exceptions import CannotDetermineSpecification, NoSuchResource, Unresolvable
@@ -20,27 +19,13 @@ from cdm_data_loaders.validation.jsonschema.keywords import (
     DICT_OF_SCHEMAS_KEYWORDS,
     LIST_OF_SCHEMAS_KEYWORDS,
     SINGLE_SCHEMA_KEYWORDS,
+    extract_local_def_name,
     strip_ref_target_identity,
 )
 
 
 class DereferencingError(ValueError):
     """Raised when a JSON Schema document cannot be dereferenced or has unresolvable references."""
-
-
-def contains_dereferencing_error(exc: Exception) -> bool:
-    """Return ``True`` if ``exc`` is or wraps a :class:`DereferencingError`.
-
-    :param exc: Exception raised while loading or validating a JSON Schema.
-    :type exc: Exception
-    :return: ``True`` if ``exc`` is or wraps a :class:`DereferencingError`, ``False`` otherwise.
-    :rtype: bool
-    """
-    if isinstance(exc, DereferencingError):
-        return True
-    if isinstance(exc, ValidationError):
-        return any(isinstance(err.get("ctx", {}).get("error"), DereferencingError) for err in exc.errors())
-    return False
 
 
 @dataclass
@@ -50,6 +35,8 @@ class DereferenceContext:
     resolver: Resolver[Any]
     max_ref_depth: int
     root_defs: Mapping[str, Any] = dataclass_field(default_factory=dict)
+    preserve_local_defs: bool = False
+    merge_all_of: bool = True
     active_refs: set[str] = dataclass_field(default_factory=set)
     active_target_ids: set[int] = dataclass_field(default_factory=set)
 
@@ -292,17 +279,26 @@ def inline_external_and_non_defs_refs(
         resolver=resolver,
         max_ref_depth=max_ref_depth,
         root_defs=root_defs,
+        preserve_local_defs=True,
+        merge_all_of=False,
     )
-    return cast("dict[str, Any]", _inline_non_defs(schema_dict, ctx, in_root=True))
+    return cast("dict[str, Any]", _dereference(schema_dict, ctx, in_root=True))
 
 
-def _merge_schema_pair(base: Mapping[str, Any], overlay: Mapping[str, Any]) -> dict[str, Any]:
+def merge_schema_pair(
+    base: Mapping[str, Any],
+    overlay: Mapping[str, Any],
+    *,
+    pair_subschema_merger: Callable[[list[dict[str, Any]]], dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Deep-merge ``overlay`` onto ``base`` while preserving nested schema maps and ``required`` sets.
 
     :param base: Base schema dictionary.
     :type base: Mapping[str, Any]
     :param overlay: Overlay schema dictionary taking scalar precedence over ``base``.
     :type overlay: Mapping[str, Any]
+    :param pair_subschema_merger: Optional combiner for colliding sub-mappings under schema map keywords.
+    :type pair_subschema_merger: Callable[[list[dict[str, Any]]], dict[str, Any]] | None
     :return: Merged schema dictionary.
     :rtype: dict[str, Any]
     """
@@ -313,7 +309,10 @@ def _merge_schema_pair(base: Mapping[str, Any], overlay: Mapping[str, Any]) -> d
             for sub_key, sub_val in value.items():
                 existing = sub_map.get(sub_key)
                 if isinstance(existing, Mapping) and isinstance(sub_val, Mapping):
-                    sub_map[sub_key] = _merge_schema_pair(existing, sub_val)
+                    if pair_subschema_merger is not None:
+                        sub_map[sub_key] = pair_subschema_merger([dict(existing), dict(sub_val)])
+                    else:
+                        sub_map[sub_key] = merge_schema_pair(existing, sub_val)
                 else:
                     sub_map[sub_key] = sub_val
             merged[key] = sub_map
@@ -415,38 +414,51 @@ def _merge_all_of(schema: dict[str, Any], ctx: DereferenceContext) -> dict[str, 
             err_msg = f"allOf branch must be a schema object or boolean True, got {sub_schema!r}."
             raise DereferencingError(err_msg)
         deref_sub = cast("dict[str, Any]", _dereference(sub_schema, ctx))
-        merged = _merge_schema_pair(merged, deref_sub)
+        merged = merge_schema_pair(merged, deref_sub)
 
     sibling_schema = {k: v for k, v in schema.items() if k != "allOf"}
     if sibling_schema:
         deref_siblings = cast("dict[str, Any]", _dereference(sibling_schema, ctx))
-        merged = _merge_schema_pair(merged, deref_siblings)
+        merged = merge_schema_pair(merged, deref_siblings)
     return merged
 
 
-def _dereference_ref_node(schema: dict[str, Any], ctx: DereferenceContext) -> dict[str, Any]:
-    """Dereference a ``$ref`` node while keeping ancestor cycle state and target resolver scope active.
+def _dereference_ref_node(schema: dict[str, Any], ctx: DereferenceContext, *, in_root: bool = False) -> dict[str, Any]:
+    """Resolve or preserve a ``$ref`` node while keeping cycle state and target resolver scope active.
 
     :param schema: Schema mapping containing ``$ref``.
     :type schema: dict[str, Any]
     :param ctx: Active dereference context.
     :type ctx: DereferenceContext
-    :return: Dereferenced schema dictionary.
+    :param in_root: Whether traversal is currently in the root document scope.
+    :type in_root: bool
+    :return: Dereferenced or preserved-ref schema dictionary.
     :rtype: dict[str, Any]
     """
-    ref, resolved, target_id = _lookup_ref_target(schema["$ref"], ctx)
+    raw_ref = schema["$ref"]
     sibling_keys = {k: v for k, v in schema.items() if k != "$ref"}
+    if ctx.preserve_local_defs and _is_preserved_local_def_ref(raw_ref, ctx, in_root=in_root):
+        result: dict[str, Any] = {"$ref": raw_ref}
+        if sibling_keys:
+            normalized_siblings = cast("dict[str, Any]", _dereference(sibling_keys, ctx, in_root=in_root))
+            result.update(normalized_siblings)
+        return result
 
+    ref, resolved, target_id = _lookup_ref_target(raw_ref, ctx)
+    target_in_root = in_root and ref.startswith("#")
     caller_resolver = ctx.resolver
     ctx.active_refs.add(ref)
     ctx.active_target_ids.add(target_id)
     try:
         ctx.resolver = resolved.resolver
-        deref_target = cast("dict[str, Any]", _dereference(strip_ref_target_identity(resolved.contents), ctx))
+        deref_target = cast(
+            "dict[str, Any]",
+            _dereference(strip_ref_target_identity(resolved.contents), ctx, in_root=target_in_root),
+        )
         ctx.resolver = caller_resolver
         if sibling_keys:
-            deref_siblings = cast("dict[str, Any]", _dereference(sibling_keys, ctx))
-            return _merge_schema_pair(deref_target, deref_siblings)
+            deref_siblings = cast("dict[str, Any]", _dereference(sibling_keys, ctx, in_root=in_root))
+            return merge_schema_pair(deref_target, deref_siblings)
         return deref_target
     finally:
         ctx.active_refs.discard(ref)
@@ -454,14 +466,16 @@ def _dereference_ref_node(schema: dict[str, Any], ctx: DereferenceContext) -> di
         ctx.resolver = caller_resolver
 
 
-def _dereference(schema: object, ctx: DereferenceContext) -> object:
-    """Resolve ``$ref`` and ``allOf`` across every nested level of ``schema``.
+def _dereference(schema: object, ctx: DereferenceContext, *, in_root: bool = False) -> object:
+    """Resolve ``$ref`` (and optionally ``allOf``) across every nested level of ``schema``.
 
-    :param schema: Schema fragment or boolean schema to dereference.
+    :param schema: Schema fragment or boolean schema to traverse.
     :type schema: object
     :param ctx: Active dereference context.
     :type ctx: DereferenceContext
-    :return: Dereferenced schema fragment.
+    :param in_root: Whether traversal is currently in the root document scope.
+    :type in_root: bool
+    :return: Normalized schema fragment.
     :rtype: object
     :raises DereferencingError: If any nested ``$ref`` is unresolvable, circular, or exceeds ``ctx.max_ref_depth``.
     """
@@ -469,21 +483,23 @@ def _dereference(schema: object, ctx: DereferenceContext) -> object:
         return schema
 
     if "$ref" in schema:
-        return _dereference_ref_node(schema, ctx)
+        return _dereference_ref_node(schema, ctx, in_root=in_root)
 
-    if "allOf" in schema:
+    if ctx.merge_all_of and "allOf" in schema:
         return _merge_all_of(schema, ctx)
 
     result: dict[str, Any] = {}
     for key, value in schema.items():
         if key in DECLARATION_ONLY_KEYWORDS:
+            if ctx.preserve_local_defs and in_root and isinstance(value, dict):
+                result[key] = {k: _dereference(v, ctx, in_root=True) for k, v in value.items()}
             continue
         if key in DICT_OF_SCHEMAS_KEYWORDS and isinstance(value, dict):
-            result[key] = {k: _dereference(v, ctx) for k, v in value.items()}
-        elif key in LIST_OF_SCHEMAS_KEYWORDS and isinstance(value, list):
-            result[key] = [_dereference(v, ctx) for v in value]
+            result[key] = {k: _dereference(v, ctx, in_root=in_root) for k, v in value.items()}
+        elif (key in LIST_OF_SCHEMAS_KEYWORDS or (not ctx.merge_all_of and key == "allOf")) and isinstance(value, list):
+            result[key] = [_dereference(v, ctx, in_root=in_root) for v in value]
         elif (key in SINGLE_SCHEMA_KEYWORDS or key == "items") and isinstance(value, (dict, bool)):
-            result[key] = _dereference(value, ctx)
+            result[key] = _dereference(value, ctx, in_root=in_root)
         else:
             result[key] = value
     return result
@@ -502,91 +518,12 @@ def _is_preserved_local_def_ref(ref: object, ctx: DereferenceContext, *, in_root
     :rtype: bool
     :raises DereferencingError: If ``ref`` is a flat ``#/$defs/<name>`` whose target is missing.
     """
-    prefix = "#/$defs/"
-    if not in_root or not isinstance(ref, str) or not ref.startswith(prefix):
+    if not in_root:
         return False
-    def_name = ref[len(prefix) :]
-    if "/" in def_name or not def_name:
+    def_name = extract_local_def_name(ref)
+    if def_name is None:
         return False
     if def_name not in ctx.root_defs:
         err_msg = f"Unable to resolve $ref {ref!r}: definition {def_name!r} does not exist in $defs"
         raise DereferencingError(err_msg)
     return True
-
-
-def _inline_non_defs_ref_node(schema: dict[str, Any], ctx: DereferenceContext, *, in_root: bool) -> dict[str, Any]:
-    """Inline a non-``#/$defs/<name>`` ``$ref`` node while preserving local ``#/$defs/<name>`` refs.
-
-    :param schema: Schema mapping containing ``$ref``.
-    :type schema: dict[str, Any]
-    :param ctx: Active dereference context.
-    :type ctx: DereferenceContext
-    :param in_root: Whether traversal is currently in the root document scope.
-    :type in_root: bool
-    :return: Normalized schema dictionary.
-    :rtype: dict[str, Any]
-    """
-    raw_ref = schema["$ref"]
-    sibling_keys = {k: v for k, v in schema.items() if k != "$ref"}
-    if _is_preserved_local_def_ref(raw_ref, ctx, in_root=in_root):
-        result: dict[str, Any] = {"$ref": raw_ref}
-        if sibling_keys:
-            normalized_siblings = cast("dict[str, Any]", _inline_non_defs(sibling_keys, ctx, in_root=in_root))
-            result.update(normalized_siblings)
-        return result
-
-    ref, resolved, target_id = _lookup_ref_target(raw_ref, ctx)
-    target_in_root = in_root and ref.startswith("#")
-    caller_resolver = ctx.resolver
-    ctx.active_refs.add(ref)
-    ctx.active_target_ids.add(target_id)
-    try:
-        ctx.resolver = resolved.resolver
-        inlined_target = cast(
-            "dict[str, Any]",
-            _inline_non_defs(strip_ref_target_identity(resolved.contents), ctx, in_root=target_in_root),
-        )
-        ctx.resolver = caller_resolver
-        if sibling_keys:
-            inlined_siblings = cast("dict[str, Any]", _inline_non_defs(sibling_keys, ctx, in_root=in_root))
-            return _merge_schema_pair(inlined_target, inlined_siblings)
-        return inlined_target
-    finally:
-        ctx.active_refs.discard(ref)
-        ctx.active_target_ids.discard(target_id)
-        ctx.resolver = caller_resolver
-
-
-def _inline_non_defs(schema: object, ctx: DereferenceContext, *, in_root: bool) -> object:
-    """Recursively inline external and non-``#/$defs/<name>`` refs while keeping local ``$defs`` and ``allOf``.
-
-    :param schema: Schema fragment or boolean schema to normalize.
-    :type schema: object
-    :param ctx: Active dereference context.
-    :type ctx: DereferenceContext
-    :param in_root: Whether traversal is currently in the root document scope.
-    :type in_root: bool
-    :return: Normalized schema fragment.
-    :rtype: object
-    """
-    if isinstance(schema, bool) or not isinstance(schema, dict):
-        return schema
-
-    if "$ref" in schema:
-        return _inline_non_defs_ref_node(schema, ctx, in_root=in_root)
-
-    result: dict[str, Any] = {}
-    for key, value in schema.items():
-        if key in DECLARATION_ONLY_KEYWORDS:
-            if in_root and isinstance(value, dict):
-                result[key] = {k: _inline_non_defs(v, ctx, in_root=True) for k, v in value.items()}
-            continue
-        if key in DICT_OF_SCHEMAS_KEYWORDS and isinstance(value, dict):
-            result[key] = {k: _inline_non_defs(v, ctx, in_root=in_root) for k, v in value.items()}
-        elif (key in LIST_OF_SCHEMAS_KEYWORDS or key == "allOf") and isinstance(value, list):
-            result[key] = [_inline_non_defs(v, ctx, in_root=in_root) for v in value]
-        elif (key in SINGLE_SCHEMA_KEYWORDS or key == "items") and isinstance(value, (dict, bool)):
-            result[key] = _inline_non_defs(value, ctx, in_root=in_root)
-        else:
-            result[key] = value
-    return result

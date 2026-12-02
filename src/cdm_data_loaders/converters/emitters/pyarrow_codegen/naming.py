@@ -6,6 +6,8 @@ from typing import Any, Final
 
 from pydantic import BaseModel, ConfigDict
 
+from cdm_data_loaders.utils.arrow_schema import decode_field_metadata
+
 MAX_LINE_LENGTH: Final[int] = 120
 TYPE_SUFFIX: Final[str] = "Type"
 
@@ -83,8 +85,4 @@ def decode_sorted_metadata(raw_meta: Mapping[str | bytes, str | bytes] | None) -
     """
     if not raw_meta:
         return None
-    decoded = {
-        (k.decode("utf-8") if isinstance(k, bytes) else k): (v.decode("utf-8") if isinstance(v, bytes) else v)
-        for k, v in raw_meta.items()
-    }
-    return dict(sorted(decoded.items()))
+    return dict(sorted(decode_field_metadata(raw_meta).items()))

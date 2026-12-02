@@ -32,7 +32,6 @@ from cdm_data_loaders.validation.jsonschema.models import (
     ValidatedSubschema,
     ValidatedXsvSchema,
     get_xsv_config_subschema,
-    validate_xsv_jsonschema,
 )
 from cdm_data_loaders.validation.jsonschema.xsv_config import (
     QSV_DEFAULTS,
@@ -128,7 +127,7 @@ def test_validate_jsonschema_pass_valid_schema(make_schema_file: Callable[..., P
     }
     schema_path = make_schema_file(schema)
 
-    result = validate_xsv_jsonschema(schema_path)
+    result = ValidatedXsvSchema.from_file(schema_path)
     assert isinstance(result, ValidatedXsvSchema)
     assert {**result.jsonschema} == schema
 
@@ -136,7 +135,7 @@ def test_validate_jsonschema_pass_valid_schema(make_schema_file: Callable[..., P
 def test_validate_jsonschema_fail_missing_file(tmp_path: Path) -> None:
     """A schema_path that doesn't exist on disk raises FileNotFoundError when read."""
     with pytest.raises(FileNotFoundError, match="No such file or directory"):
-        validate_xsv_jsonschema(tmp_path / "does-not-exist.json")
+        ValidatedXsvSchema.from_file(tmp_path / "does-not-exist.json")
 
 
 def test_validate_jsonschema_fail_invalid_json_content(tmp_path: Path) -> None:
@@ -145,7 +144,7 @@ def test_validate_jsonschema_fail_invalid_json_content(tmp_path: Path) -> None:
     bad_json_path.write_text("{this is not: valid json,,,")
 
     with pytest.raises(json.JSONDecodeError):
-        validate_xsv_jsonschema(bad_json_path)
+        ValidatedXsvSchema.from_file(bad_json_path)
 
 
 @pytest.mark.parametrize("schema", INVALID_TOP_LEVEL_SCHEMA_LIST)
@@ -156,7 +155,7 @@ def test_validate_jsonschema_fail_non_dict_schema_or_invalid_schema_raises_error
     schema_path = make_schema_file(schema)
 
     with pytest.raises(ValidationError, match="Input should be a valid dictionary"):
-        validate_xsv_jsonschema(schema_path)
+        ValidatedXsvSchema.from_file(schema_path)
 
 
 @pytest.mark.parametrize("schema", INVALID_REQUIRED_LIST + MISSING_EMPTY_REQUIRED_LIST)
@@ -167,7 +166,7 @@ def test_validate_jsonschema_fail_no_schema_keyword_missing_or_empty_required_ra
     schema_path = make_schema_file(schema)
 
     with pytest.raises(ValueError, match=r"JSON Schema is missing the \$schema keyword"):
-        validate_xsv_jsonschema(schema_path)
+        ValidatedXsvSchema.from_file(schema_path)
 
 
 @pytest.mark.parametrize("schema", INVALID_REQUIRED_LIST)
@@ -178,7 +177,7 @@ def test_validate_jsonschema_fail_invalid_required_format_error(
     schema_path = make_schema_file({**SCHEMA_KEY_VALUE, **schema})
 
     with pytest.raises(jsonschema.exceptions.SchemaError, match="is not of type 'array'"):
-        validate_xsv_jsonschema(schema_path)
+        ValidatedXsvSchema.from_file(schema_path)
 
 
 @pytest.mark.parametrize(
@@ -195,7 +194,7 @@ def test_validate_jsonschema_fail_missing_or_empty_x_headers(
     """A schema whose x-xsv-config or x-headers is missing or empty raises ValidationError."""
     schema_path = make_schema_file({**SCHEMA_KEY_VALUE, **schema_body})
     with pytest.raises(ValidationError, match=match):
-        validate_xsv_jsonschema(schema_path)
+        ValidatedXsvSchema.from_file(schema_path)
 
 
 @pytest.mark.parametrize(
@@ -213,7 +212,7 @@ def test_validate_jsonschema_fail_unsupported_schema_uri(
     schema = {"$schema": schema_uri, "required": ["a"]}
     schema_path = make_schema_file(schema)
     with pytest.raises(ValidationError, match=f"Unsupported JSON Schema draft: {re.escape(schema_uri)}"):
-        validate_xsv_jsonschema(schema_path)
+        ValidatedXsvSchema.from_file(schema_path)
 
 
 def test_validate_jsonschema_fail_invalid_schema_content_logs_and_raises_schema_error(
@@ -226,7 +225,7 @@ def test_validate_jsonschema_fail_invalid_schema_content_logs_and_raises_schema_
     with pytest.raises(
         jsonschema.exceptions.SchemaError, match="'not-a-real-type' is not valid under any of the given schemas"
     ):
-        validate_xsv_jsonschema(schema_path)
+        ValidatedXsvSchema.from_file(schema_path)
 
     assert len(caplog.records) == 1
     assert caplog.records[0].getMessage().startswith("Error validating JSON Schema")
@@ -238,7 +237,7 @@ def test_validate_jsonschema_fail_invalid_schema_content_logs_and_raises_schema_
 def test_validate_jsonschema_fixtures_are_valid_schemas(fixture_name: str, request: pytest.FixtureRequest) -> None:
     """Ensure that all the JSON Schemas used as fixtures are valid."""
     schema = request.getfixturevalue(fixture_name)
-    validate_xsv_jsonschema(schema)
+    ValidatedXsvSchema.from_file(schema)
 
 
 """XsvConfig and QSV_DEFAULTS"""
@@ -390,7 +389,7 @@ def test_custom_xsv_metaschema_pass_accepts_valid_config(
     }
 
     validator_cls.check_schema(schema)
-    result = validate_xsv_jsonschema(make_schema_file(schema))
+    result = ValidatedXsvSchema.from_file(make_schema_file(schema))
 
     assert isinstance(result, ValidatedXsvSchema)
     assert result.has_xsv_metaschema
@@ -467,7 +466,7 @@ def test_custom_xsv_metaschema_fail_rejects_invalid_config(
 
     if via_file:
         schema_path = make_schema_file(schema)
-        check_fn: Callable[[], object] = partial(validate_xsv_jsonschema, schema_path)
+        check_fn: Callable[[], object] = partial(ValidatedXsvSchema.from_file, schema_path)
     else:
         validator_cls = jsonschema.validators.validator_for({"$schema": CUSTOM_META_SCHEMA_URI})
         check_fn = partial(validator_cls.check_schema, schema)
@@ -1211,7 +1210,7 @@ def test_generate_first_pass_schema_pass_happy_path(
     derived_first_pass_schema_path: Path,
 ) -> None:
     """A first pass schema can be generated from an existing ValidatedXsvSchema."""
-    xsv_schema = validate_xsv_jsonschema(post_norm_schema_path)
+    xsv_schema = ValidatedXsvSchema.from_file(post_norm_schema_path)
     derived_first_pass_schema = json.loads(derived_first_pass_schema_path.read_bytes())
 
     validated_schema = xsv_schema.generate_first_pass_schema()
@@ -1330,3 +1329,31 @@ def test_validated_xsv_schema_first_pass_and_qsv_schema_are_lazily_cached_and_sk
     assert xsv_schema.qsv_schema is qsv_dict
     assert qsv_dict["$schema"] == DRAFT_2020_12_SCHEMA_URI
     assert first_pass.qsv_schema["$schema"] == DRAFT_2020_12_SCHEMA_URI
+
+
+@pytest.mark.parametrize(
+    ("dialect", "no_quoting", "expected"),
+    [
+        pytest.param(
+            HeaderDialect(),
+            False,
+            {"delimiter": "\t", "quotechar": '"', "escapechar": None, "doublequote": True},
+            id="default-quoted",
+        ),
+        pytest.param(
+            HeaderDialect(delimiter=",", quote="'", escape="\\"),
+            False,
+            {"delimiter": ",", "quotechar": "'", "escapechar": "\\", "doublequote": False},
+            id="custom-escape-quoted",
+        ),
+        pytest.param(
+            HeaderDialect(delimiter=","),
+            True,
+            {"delimiter": ",", "quoting": 3},
+            id="no-quoting",
+        ),
+    ],
+)
+def test_header_dialect_csv_kwargs(dialect: HeaderDialect, *, no_quoting: bool, expected: dict[str, Any]) -> None:
+    """HeaderDialect.csv_kwargs emits expected csv dialect options for quoted and unquoted parsing."""
+    assert dialect.csv_kwargs(no_quoting=no_quoting) == expected

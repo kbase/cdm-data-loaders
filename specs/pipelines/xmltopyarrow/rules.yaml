@@ -32,7 +32,7 @@ sections:
       - id: R-XML-SINGLE-TARGET
         statement: |
           Single-tag mode (`xml_level` is `None`) requires both `xml_tag` and `table_name` and forbids `root_tag`
-          (**E1** `InvalidXmlTargetSelectionError`). `XmlToPyArrowSettings` loads `xsd_file` via `load_schema`
+          (**E1** `InvalidXmlTargetSelectionError`). `XmlToPyArrowSettings` loads `xsd_file` via `xmlschema.XMLSchema`
           (**E2** `InvalidXsdDocumentError`) and compiles `make_xml_element_converter(xsd_schema, xml_tag, max_recursion_depth)`
           and `generate_pyarrow_schema(xsd_schema, xml_tag, max_recursion_depth)` (**E3** `XmlTargetNotFoundError`,
           **E4** `UnsupportedXsdTargetError`).

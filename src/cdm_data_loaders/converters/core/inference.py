@@ -6,13 +6,21 @@ from typing import Any, Final, Literal
 
 from cdm_data_loaders.converters.core.constants import DECIMAL128_MAX_PRECISION
 from cdm_data_loaders.converters.core.ir import (
+    SPEC_BINARY,
+    SPEC_BOOL,
     SPEC_FLOAT64,
+    SPEC_INT64,
     SPEC_STRING,
     SPEC_TS_UTC,
+    Field,
     NodeHints,
     NodeType,
+    Provenance,
+    Source,
     TypedNode,
 )
+
+UNSIGNED_INT_LOGICAL_TYPES: Final[frozenset[str]] = frozenset({"uint8", "uint16", "uint32", "uint64"})
 
 IMPLICIT_OBJECT_KEYWORDS: Final[frozenset[str]] = frozenset(
     {
@@ -77,6 +85,76 @@ def infer_implicit_type(schema: dict[str, Any]) -> str | None:
     if schema.keys() & IMPLICIT_NUMBER_KEYWORDS:
         return "number"
     return None
+
+
+def integer_bit_bounds(bit_width: int, *, unsigned: bool = False) -> tuple[int, int]:
+    """Compute inclusive ``(minimum, maximum)`` integer bounds for ``bit_width``.
+
+    :param bit_width: Integer width in bits.
+    :type bit_width: int
+    :param unsigned: Whether the integer range is unsigned.
+    :type unsigned: bool
+    :return: Inclusive ``(minimum, maximum)`` integer bounds.
+    :rtype: tuple[int, int]
+    """
+    if unsigned:
+        return 0, (2**bit_width) - 1
+    bound = 2 ** (bit_width - 1)
+    return -bound, bound - 1
+
+
+def scalar_spec_from_literal(
+    value: object,
+    *,
+    allow_bytes: bool = False,
+) -> tuple[NodeType, NodeHints, str] | None:
+    """Map a runtime scalar literal to ``(NodeType, NodeHints, type_name)``, or ``None`` if unsupported.
+
+    :param value: Runtime literal value.
+    :type value: object
+    :param allow_bytes: Whether ``bytes`` literals map to ``SPEC_BINARY`` / ``"binary"``.
+    :type allow_bytes: bool
+    :return: Tuple of ``(NodeType, NodeHints, type_name)`` or ``None``.
+    :rtype: tuple[NodeType, NodeHints, str] | None
+    """
+    if isinstance(value, bool):
+        return *SPEC_BOOL, "boolean"
+    if isinstance(value, int):
+        return *SPEC_INT64, "integer"
+    if isinstance(value, float):
+        return *SPEC_FLOAT64, "number"
+    if isinstance(value, str):
+        return *SPEC_STRING, "string"
+    if allow_bytes and isinstance(value, bytes):
+        return *SPEC_BINARY, "binary"
+    return None
+
+
+def build_synthesized_value_field(
+    resolved_scalars: Sequence[tuple[NodeType, NodeHints, str]],
+    *,
+    source: Source,
+    parent_path: tuple[str | int, ...],
+    type_metadata_key: str,
+) -> Field:
+    """Build the nullable ``_value`` ``Field`` for a mixed scalar + object union struct.
+
+    :param resolved_scalars: Sequence of scalar ``(NodeType, NodeHints, label)`` tuples.
+    :type resolved_scalars: Sequence[tuple[NodeType, NodeHints, str]]
+    :param source: Source provenance label.
+    :type source: Source
+    :param parent_path: Parent object provenance path.
+    :type parent_path: tuple[str | int, ...]
+    :param type_metadata_key: Provenance metadata key recording unified scalar labels.
+    :type type_metadata_key: str
+    :return: Synthesized nullable ``_value`` ``Field``.
+    :rtype: Field
+    """
+    val_type, val_hints, val_label = unify_scalar_specs(resolved_scalars)
+    val_path = (*parent_path, "_value")
+    val_prov = Provenance(source=source, path=val_path, metadata={type_metadata_key: val_label})
+    val_node = TypedNode(type=val_type, nullable=True, hints=val_hints, provenance=val_prov)
+    return Field(name="_value", node=val_node, required=False, provenance=val_prov)
 
 
 def json_type_from_enum(values: list[Any]) -> Literal["boolean", "integer", "number", "string"]:

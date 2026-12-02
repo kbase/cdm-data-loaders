@@ -3,14 +3,6 @@
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from enum import Enum, IntEnum, StrEnum
-from ipaddress import (
-    IPv4Address,
-    IPv4Interface,
-    IPv4Network,
-    IPv6Address,
-    IPv6Interface,
-    IPv6Network,
-)
 from pathlib import PurePath
 from typing import Any, Final, Literal, TypeVar, get_args, get_origin
 from uuid import UUID
@@ -45,7 +37,7 @@ from pydantic_core import Url
 
 from cdm_data_loaders.converters.core.constants import DECIMAL128_MAX_PRECISION
 from cdm_data_loaders.converters.core.guards import FORBIDDEN_RECURSIVE_LOGICAL_TYPES
-from cdm_data_loaders.converters.core.inference import unify_scalar_specs
+from cdm_data_loaders.converters.core.inference import scalar_spec_from_literal, unify_scalar_specs
 from cdm_data_loaders.converters.core.ir import (
     SPEC_BINARY,
     SPEC_BOOL,
@@ -69,14 +61,11 @@ from cdm_data_loaders.converters.sources.pydantic.annotations import (
     unwrap_annotation,
 )
 from cdm_data_loaders.converters.sources.pydantic.model_synthesis import SchemaBuildContext
+from cdm_data_loaders.utils.pydantic_utils import STDLIB_IP_CLASSES
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 IP_CLASSES: Final[tuple[type[Any], ...]] = (
-    IPv4Address,
-    IPv6Address,
-    IPv4Network,
-    IPv6Network,
-    IPv4Interface,
-    IPv6Interface,
+    *STDLIB_IP_CLASSES,
     IPvAnyAddress,
     IPvAnyInterface,
     IPvAnyNetwork,
@@ -137,17 +126,10 @@ def scalar_spec_for_runtime_value(
     :rtype: tuple[NodeType, NodeHints, str]
     :raises ConversionError: If ``val`` is not ``bool``, ``int``, ``float``, ``str``, or ``bytes``.
     """
-    if isinstance(val, bool):
-        return *SPEC_BOOL, "boolean"
-    if isinstance(val, int):
-        return *SPEC_INT64, "integer"
-    if isinstance(val, float):
-        return *SPEC_FLOAT64, "number"
-    if isinstance(val, str):
-        return *SPEC_STRING, "string"
-    if isinstance(val, bytes):
-        return *SPEC_BINARY, "binary"
-    raise ctx.error_by_code.get("E7", ctx.error_type)(error_msg)
+    spec = scalar_spec_from_literal(val, allow_bytes=True)
+    if spec is None:
+        raise_spec_error("E7", error_msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
+    return spec
 
 
 def resolve_literal_scalar(tp: object, ctx: SchemaBuildContext) -> tuple[NodeType, NodeHints, str]:
@@ -173,7 +155,7 @@ def resolve_literal_scalar(tp: object, ctx: SchemaBuildContext) -> tuple[NodeTyp
     non_null = [v for v in raw_values if v is not None]
     if not non_null:
         msg = "Literal[None] has no non-null values and cannot be converted to a PyArrow column"
-        ctx.raise_err("E7", msg)
+        raise_spec_error("E7", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     resolved = [
         scalar_spec_for_runtime_value(
@@ -206,7 +188,7 @@ def resolve_enum_scalar(enum_cls: type[Enum], ctx: SchemaBuildContext) -> tuple[
     members = list(enum_cls)
     if not members:
         msg = f"Empty Enum {enum_cls.__name__} has no members"
-        ctx.raise_err("E7", msg)
+        raise_spec_error("E7", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     resolved = [
         scalar_spec_for_runtime_value(
@@ -234,7 +216,7 @@ def resolve_decimal_scalar(
     """
     if parsed.max_digits is not None and not (1 <= parsed.max_digits <= DECIMAL128_MAX_PRECISION):
         msg = f"Unsupported Arrow decimal128 precision: max_digits={parsed.max_digits} (must be 1..38)"
-        ctx.raise_err("E11", msg)
+        raise_spec_error("E11", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     if parsed.decimal_places is not None and (
         parsed.decimal_places < 0 or (parsed.max_digits is not None and parsed.decimal_places > parsed.max_digits)
     ):
@@ -242,7 +224,7 @@ def resolve_decimal_scalar(
             f"Unsupported Arrow decimal128 scale: max_digits={parsed.max_digits}, "
             f"decimal_places={parsed.decimal_places}"
         )
-        ctx.raise_err("E11", msg)
+        raise_spec_error("E11", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     if parsed.max_digits is not None and parsed.decimal_places is not None:
         return (
             "number",
@@ -298,10 +280,10 @@ def resolve_parsed_scalar(
     tp = parsed.annotation
     if is_none_type(tp):
         msg = "Standalone NoneType cannot be converted to a PyArrow column"
-        ctx.raise_err("E7", msg)
+        raise_spec_error("E7", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     if tp is Any or tp is object or isinstance(tp, TypeVar):
         msg = f"Unconstrained scalar type: {tp!r}"
-        ctx.raise_err("E4", msg)
+        raise_spec_error("E4", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
     if get_origin(tp) is Literal:
         return resolve_literal_scalar(tp, ctx)
@@ -319,7 +301,7 @@ def resolve_parsed_scalar(
             return resolved
 
     msg = f"Unsupported field type annotation: {tp!r}"
-    raise ctx.error_by_code.get("E7", ctx.error_type)(msg)
+    return raise_spec_error("E7", msg, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
 
 
 def check_no_forbidden_types_in_recursive_model(
@@ -380,4 +362,4 @@ def check_no_forbidden_types_in_annotation(
     _, hints, _ = resolve_parsed_scalar(parsed, next_ctx)
     if hints.logical_type in FORBIDDEN_RECURSIVE_LOGICAL_TYPES:
         msg = f"Non-JSON-serializable scalar type {hints.logical_type} in recursive model cycle"
-        next_ctx.raise_err("E10", msg)
+        raise_spec_error("E10", msg, error_type=next_ctx.error_type, error_by_code=next_ctx.error_by_code)

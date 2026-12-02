@@ -2,7 +2,6 @@
 
 import copy
 from collections.abc import Generator
-from pathlib import Path
 from typing import Any
 
 import dlt
@@ -22,50 +21,6 @@ from cdm_data_loaders.pipelines.all_the_bacteria.settings import AtbSettings
 from cdm_data_loaders.pipelines.runner import run_pipeline
 
 
-def download_atb_index_tsv(settings: AtbSettings) -> Path:
-    """Download the ATB file index TSV from OSF into ``settings.raw_data_dir``.
-
-    :param settings: pipeline configuration
-    :type settings: AtbSettings
-    :return: path to the downloaded TSV file
-    :rtype: Path
-    """
-    return download_osf_index_tsv(settings.raw_data_dir)
-
-
-def get_file_download_links(
-    settings: AtbSettings,
-    atb_files_tsv: Path,
-) -> Generator[list[dict[str, Any]]]:
-    """Yield matching ATB file rows from ``atb_files_tsv`` using ``settings.pattern_matches``.
-
-    :param settings: pipeline configuration
-    :type settings: AtbSettings
-    :param atb_files_tsv: path to the ATB file index TSV file
-    :type atb_files_tsv: Path
-    :yield: list of matching TSV row dictionaries
-    :rtype: Generator[list[dict[str, Any]], None, None]
-    """
-    yield from iter_atb_download_links(atb_files_tsv, settings.pattern_matches)
-
-
-def osf_file_downloader(
-    settings: AtbSettings,
-    atb_file_list: list[dict[str, Any]],
-) -> Generator[DataItemWithMeta]:
-    """Download OSF files into ``settings.raw_data_dir`` and yield ``downloaded_files`` table items.
-
-    :param settings: pipeline configuration
-    :type settings: AtbSettings
-    :param atb_file_list: list of file descriptors to transfer
-    :type atb_file_list: list[dict[str, Any]]
-    :yield: ``DataItemWithMeta`` marked for ``downloaded_files``
-    :rtype: Generator[DataItemWithMeta, None, None]
-    """
-    successful_downloads = download_osf_files(settings.raw_data_dir, atb_file_list)
-    yield dlt.mark.with_table_name(successful_downloads, "downloaded_files")
-
-
 @dlt.resource(name="atb_file_list")
 def atb_file_list(settings: AtbSettings) -> Generator[list[dict[str, Any]]]:
     """Generate 1-item batches of matching ATB files from the OSF index TSV.
@@ -75,8 +30,8 @@ def atb_file_list(settings: AtbSettings) -> Generator[list[dict[str, Any]]]:
     :yield: single-file batches for parallel fan-out
     :rtype: Generator[list[dict[str, Any]], None, None]
     """
-    atb_files_tsv = download_atb_index_tsv(settings)
-    for batch in get_file_download_links(settings, atb_files_tsv):
+    atb_files_tsv = download_osf_index_tsv(settings.raw_data_dir)
+    for batch in iter_atb_download_links(atb_files_tsv, settings.pattern_matches):
         if isinstance(batch, list) and len(batch) > 1:
             for row in batch:
                 yield [row]
@@ -98,7 +53,8 @@ def file_downloader(
     :yield: ``DataItemWithMeta`` marked for ``downloaded_files``
     :rtype: Generator[DataItemWithMeta, None, None]
     """
-    yield from osf_file_downloader(settings, atb_file_list)
+    successful_downloads = download_osf_files(settings.raw_data_dir, atb_file_list)
+    yield dlt.mark.with_table_name(successful_downloads, "downloaded_files")
 
 
 def run_atb_pipeline(settings: AtbSettings) -> LoadInfo | None:

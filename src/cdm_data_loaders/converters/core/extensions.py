@@ -12,8 +12,9 @@ from jsonschema.exceptions import ValidationError
 from pydantic import AfterValidator, ConfigDict, InstanceOf, WithJsonSchema
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 
-from cdm_data_loaders.converters.core.errors import ConversionError, unwrap_conversion_errors
+from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.ir_values import Value, freeze_mapping, mutable_value
+from cdm_data_loaders.utils.spec_errors import unwrap_validation_causes
 from cdm_data_loaders.validation.jsonschema.models import ValidatedSubschema, get_xsv_config_subschema
 
 type ExtensionSchemaLoader = Callable[[], ValidatedSubschema | Mapping[str, object] | bool]
@@ -61,6 +62,9 @@ def _freeze_and_validate_extension_schema(raw_schema: object) -> Mapping[str, Va
     return owned
 
 
+type RawExtensionSchema = ValidatedSubschema | Mapping[str, object] | bool | ExtensionSchemaLoader
+
+
 @dataclass(frozen=True, slots=True, init=False)
 class ExtensionSpec:
     """An exact namespace spelling and its complete validation schema."""
@@ -72,7 +76,7 @@ class ExtensionSpec:
     def __init__(
         self,
         namespace: str,
-        schema: ValidatedSubschema | Mapping[str, object] | bool | ExtensionSchemaLoader,  # noqa: FBT001
+        schema: RawExtensionSchema,
     ) -> None:
         """Validate the namespace and eagerly or lazily own a valid Draft 2020-12 schema.
 
@@ -153,7 +157,7 @@ type ExtensionSpecEntry = Annotated[
 ]
 
 
-@unwrap_conversion_errors
+@unwrap_validation_causes(ConversionError)
 @pydantic_dataclass(frozen=True, slots=True, config=ConfigDict(extra="forbid"))
 class ExtensionRegistry:
     """A closed set of namespace contracts; additions produce a new registry."""

@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable
 
-from cdm_data_loaders.core.registry import PreprocessorRegistry, validate_registry_table_names
+from cdm_data_loaders.core.registry import validate_settings_registry
 
 
 class FilePreprocessError(Exception):
@@ -23,7 +23,4 @@ def validate_file_preprocessors(
     :rtype: None
     :raises ValueError: if ``settings.file_preprocessors`` contains unknown table names
     """
-    file_preprocessors: PreprocessorRegistry | None = getattr(settings, "file_preprocessors", None)
-    if file_preprocessors is None or not file_preprocessors.registry:
-        return
-    validate_registry_table_names(file_preprocessors.registry, valid_tables, "preprocessors_module")
+    validate_settings_registry(settings, "file_preprocessors", valid_tables, "preprocessors_module")

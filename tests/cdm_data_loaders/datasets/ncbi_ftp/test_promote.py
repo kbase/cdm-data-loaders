@@ -22,6 +22,8 @@ from cdm_data_loaders.datasets.ncbi_ftp.promote import (
 from tests.cdm_data_loaders.datasets.ncbi_ftp._helpers import (
     ACC_PATH_215,
     ACC_PATH_845,
+)
+from tests.helpers.fixtures_ncbi_ftp import (
     TEST_BUCKET,
     md5_hex,
     stage_files_with_sidecars,

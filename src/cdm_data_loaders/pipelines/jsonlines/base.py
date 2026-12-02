@@ -7,7 +7,7 @@ with provenance columns (``table_name``, ``source_file``, ``line_no``, ``raw_rec
 each pipeline module supplies only its validator and registry loader.
 """
 
-from collections.abc import Callable, Generator, Iterator
+from collections.abc import Callable, Generator, Iterator, Mapping
 from typing import Any
 
 import dlt
@@ -19,12 +19,14 @@ from dlt.extract.resource import DltResource
 from pydantic import BaseModel
 
 from cdm_data_loaders.coercion.json_to_arrow import coerce_json_record_for_pyarrow
+from cdm_data_loaders.core.buffer import BufferSettings
 from cdm_data_loaders.core.filesystem import build_file_ingest_kwargs, build_filesystem_resource
 from cdm_data_loaders.core.registry import (
     RegistryKey,
 )
 from cdm_data_loaders.core.transforms.routing import RecordCoercerFn
 from cdm_data_loaders.pipelines.jsonlines.routing import make_page_router
+from cdm_data_loaders.pipelines.jsonlines.settings import JsonlIngestSettings
 from cdm_data_loaders.pipelines.runner import (
     DEFAULT_SCHEMA_CONTRACT,
     run_pipeline,
@@ -38,14 +40,14 @@ from cdm_data_loaders.validation.jsonschema.models import ValidatedSchema
 ResourceFactory = Callable[[str, Any, Any], DltResource]
 
 
-def _stream_entity_lines(items: Iterator[FileItemDict], settings: Any) -> Generator[TDataItems, Any, Any]:  # noqa: ANN401
+def _stream_entity_lines(items: Iterator[FileItemDict], settings: BufferSettings) -> Generator[TDataItems, Any, Any]:
     """Stream pages of JSONL line records using ``settings.buffer_size``."""
     yield from stream_jsonl_lines(items, settings.buffer_size)
 
 
 def build_entity_resource(
     table_name: str,
-    settings: Any,  # noqa: ANN401
+    settings: JsonlIngestSettings,
     resolve_error: ParseErrorResolver,
     *,
     transform_valid: Callable[[Any], Any] | None = None,
@@ -59,7 +61,7 @@ def build_entity_resource(
     :param table_name: table name; also the input_dir subdirectory name
     :type  table_name: str
     :param settings: pipeline configuration with input_dir, file_glob, buffer_size
-    :type  settings: Any
+    :type  settings: JsonlIngestSettings
     :param resolve_error: function returning None for valid records or error detail
     :type  resolve_error: ParseErrorResolver
     :param transform_valid: validation function applied to each record before yielding
@@ -97,21 +99,21 @@ def build_entity_resource(
     return validated
 
 
-def run_registry_ingest(
-    settings: Any,  # noqa: ANN401
-    registry: dict[RegistryKey, type[BaseModel] | ValidatedSchema],
-    build_resource: ResourceFactory,
+def run_registry_ingest[S: JsonlIngestSettings, E: (type[BaseModel], ValidatedSchema)](
+    settings: S,
+    registry: Mapping[RegistryKey, E],
+    build_resource: Callable[[str, E, S], DltResource],
     pipeline_name: str,
     pipeline_run_kwargs: dict[str, Any] | None = None,
 ) -> LoadInfo | None:
     """Load tables using the shared pipeline runner.
 
     :param settings: pipeline configuration
-    :type  settings: Any
+    :type  settings: S
     :param registry: registry of table name to its schema/model entry
-    :type  registry: dict[RegistryKey, type[BaseModel] | ValidatedSchema]
+    :type  registry: Mapping[RegistryKey, E]
     :param build_resource: function building one entity's resource
-    :type  build_resource: ResourceFactory
+    :type  build_resource: Callable[[str, E, S], DltResource]
     :param pipeline_name: default pipeline name when ``settings.model_config['cli_prog_name']`` is unset
     :type  pipeline_name: str
     :param pipeline_run_kwargs: extra kwargs for pipeline.run

@@ -7,9 +7,7 @@ from typing import Any
 
 import pytest
 
-from cdm_data_loaders.core.settings import CtsSettings
-from cdm_data_loaders.pipelines.xmltopyarrow.settings import XmlToPyArrowSettings
-from tests.helpers.cli_assertions import make_cts_settings
+from tests.helpers.xml_samples import make_xmltopyarrow_settings_factory
 
 
 @pytest.fixture
@@ -23,32 +21,7 @@ def settings_factory(tmp_path: Path, library_xsd: Path) -> Callable[..., Any]:
     :return: Settings factory callable.
     :rtype: Callable[..., Any]
     """
-
-    def _factory(
-        settings_cls: type[CtsSettings] = XmlToPyArrowSettings,
-        **overrides: object,
-    ) -> CtsSettings:
-        defaults: dict[str, Any] = {
-            "dlt_dev_mode": True,
-        }
-        if settings_cls is XmlToPyArrowSettings:
-            defaults.update(
-                {
-                    "dataset_name": "xml_test_dataset",
-                    "xsd_file": str(library_xsd),
-                }
-            )
-            if overrides.get("xml_level") is None:
-                defaults.update(
-                    {
-                        "table_name": "book",
-                        "xml_tag": "book",
-                    }
-                )
-        defaults.update(overrides)
-        return make_cts_settings(settings_cls, tmp_path, **defaults)
-
-    return _factory
+    return make_xmltopyarrow_settings_factory(tmp_path, library_xsd, {"dlt_dev_mode": True})
 
 
 @pytest.fixture

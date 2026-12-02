@@ -3,23 +3,26 @@
 import functools
 from collections.abc import Callable, Generator, Iterable
 from logging import Logger, getLogger
-from typing import Annotated, Any, Final
+from typing import Annotated, Any, Final, Protocol
 
+from dlt.common.pipeline import LoadInfo
+from dlt.common.storages.fsspec_filesystem import FileItemDict
 from dlt.extract.items import DataItemWithMeta
 from frozendict import frozendict
 from lxml.etree import Element
 from pydantic import Field, FilePath
 from pydantic_settings import SettingsConfigDict
 
-from cdm_data_loaders.core.buffer import DictBuffer, make_dict_buffer
+from cdm_data_loaders.core.buffer import BufferSettings, DictBuffer
 from cdm_data_loaders.core.fields import (
     FILE_GLOB,
     FileGlob,
-    NonEmptyStr,
     TableName,
     file_glob_description,
 )
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.core.file_items import FileSource, source_id, source_url
+from cdm_data_loaders.core.filesystem import build_file_ingest_kwargs, build_per_file_filesystem_resource
 from cdm_data_loaders.core.registry import TableTransformFn, TransformContext
 from cdm_data_loaders.core.settings import (
     FILE_FORMAT_CLI_SHORTCUTS,
@@ -28,7 +31,9 @@ from cdm_data_loaders.core.settings import (
 )
 from cdm_data_loaders.core.transforms.routing import route_and_coerce_record
 from cdm_data_loaders.core.transforms.settings_mixin import TransformSettingsMixin
+from cdm_data_loaders.pipelines.runner import run_pipeline
 from cdm_data_loaders.readers.xml import clear_xml_element, stream_elements
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 
 logger: Logger = getLogger(__name__)
 
@@ -75,6 +80,35 @@ class SingleTableXmlIngestSettings(XmlIngestSettings, TransformSettingsMixin):
 
     table_name: TableName
     xml_tag: XmlTag
+
+
+class SingleTagXmlSettings(BufferSettings, Protocol):
+    """Settings protocol for single-tag XML file processors."""
+
+    @property
+    def table_name(self) -> str | None:
+        """Target output table name."""
+        ...
+
+    @property
+    def xml_tag(self) -> str | None:
+        """XML tag name to stream."""
+        ...
+
+    @property
+    def log_interval(self) -> int:
+        """Entry interval for debug progress logs."""
+        ...
+
+    def get_table_transform(self, table_name: str) -> TableTransformFn | None:
+        """Return configured transform callable for ``table_name``, if any.
+
+        :param table_name: target table name
+        :type table_name: str
+        :return: configured transform callable or ``None``
+        :rtype: TableTransformFn | None
+        """
+        ...
 
 
 def _log_interval_progress(n_entries: int, log_interval: int) -> None:
@@ -176,7 +210,7 @@ def buffer_single_tag_element(
 
 def process_single_tag_xml_file(
     file_path: FileSource,
-    settings: Any,  # noqa: ANN401
+    settings: SingleTagXmlSettings,
     convert_element: Callable[[Element], dict[str, Any] | None],
     *,
     resolve_default_ns: bool = False,
@@ -186,7 +220,7 @@ def process_single_tag_xml_file(
     :param file_path: Local path or ``dlt`` file item.
     :type file_path: FileSource
     :param settings: XML pipeline settings carrying ``table_name``, ``xml_tag``, ``log_interval``, and buffer config.
-    :type settings: Any
+    :type settings: SingleTagXmlSettings
     :param convert_element: Function converting an XML element into a record dict (or ``None`` to skip).
     :type convert_element: Callable[[Element], dict[str, Any] | None]
     :param resolve_default_ns: Whether to resolve an unprefixed tag against the file's default namespace.
@@ -199,7 +233,7 @@ def process_single_tag_xml_file(
         raise RuntimeError(err_msg)
 
     transform = settings.get_table_transform(settings.table_name)
-    buffer = make_dict_buffer(settings, DictBuffer)
+    buffer = DictBuffer.from_settings(settings)
     ctx = TransformContext.for_source(settings.table_name, source_id(file_path))
     yield from stream_and_buffer_element_iter(
         file_path=file_path,
@@ -213,4 +247,37 @@ def process_single_tag_xml_file(
             buffer=buffer,
             ctx=ctx,
         ),
+    )
+
+
+def run_xml_file_pipeline[S: XmlIngestSettings](
+    settings: S,
+    file_processor: Callable[[FileItemDict, S], Iterable[Any]],
+    *,
+    reader_name: str,
+    pipeline_name: str,
+) -> LoadInfo | None:
+    """Build a sequential per-file XML resource and run it through ``run_pipeline``.
+
+    :param settings: XML pipeline settings instance
+    :type settings: S
+    :param file_processor: per-file processor callable accepting ``(file_item, settings)``
+    :type file_processor: Callable[[FileItemDict, S], Iterable[Any]]
+    :param reader_name: name assigned to the dlt transformer resource
+    :type reader_name: str
+    :param pipeline_name: default dlt pipeline name when ``cli_prog_name`` is unset
+    :type pipeline_name: str
+    :return: DLT pipeline ``LoadInfo`` or ``None``
+    :rtype: LoadInfo | None
+    """
+    resource = build_per_file_filesystem_resource(
+        settings,
+        file_processor,
+        name=reader_name,
+        parallelized=False,
+    )
+    return run_pipeline(
+        settings=settings,
+        resource=resource,
+        **build_file_ingest_kwargs(settings, pipeline_name),
     )

@@ -26,10 +26,10 @@ from tests.e2e.ncbi_ftp._helpers import (
     clone_assemblies,
     download_and_filter_refseq,
     get_object_metadata,
-    list_all_keys,
     s3_backends,
     stage_files_to_s3,
 )
+from tests.helpers.fixtures_ncbi_ftp import list_all_keys
 
 STAGING_PREFIX = PurePosixPath("staging") / "run1"
 

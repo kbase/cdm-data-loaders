@@ -5,8 +5,8 @@ from typing import Any, Final
 
 from frozendict import frozendict
 
-from cdm_data_loaders.converters.core.errors import ConversionError, raise_spec_error
-from cdm_data_loaders.converters.core.inference import unify_scalar_specs
+from cdm_data_loaders.converters.core.errors import ConversionError
+from cdm_data_loaders.converters.core.inference import scalar_spec_from_literal, unify_scalar_specs
 from cdm_data_loaders.converters.core.ir import (
     SPEC_BINARY,
     SPEC_BOOL,
@@ -18,6 +18,7 @@ from cdm_data_loaders.converters.core.ir import (
     NodeType,
 )
 from cdm_data_loaders.converters.sources.json_schema.strict_refs import is_null_branch
+from cdm_data_loaders.utils.spec_errors import raise_spec_error
 
 NON_EXTENDABLE_SCALAR_HINTS: Final[frozendict[str, tuple[NodeType, NodeHints, str]]] = frozendict(
     {
@@ -75,28 +76,6 @@ def scalar_for_type_name(
     raise error_type(msg)
 
 
-def infer_literal_type_name(value: object, *, error_type: type[ConversionError]) -> str:
-    """Infer the JSON Schema scalar type name of a Python literal inside ``const`` or ``enum``.
-
-    :param value: Python scalar literal.
-    :type value: object
-    :param error_type: Fallback error class.
-    :type error_type: type[ConversionError]
-    :return: Inferred JSON Schema scalar type name.
-    :rtype: str
-    """
-    if isinstance(value, bool):
-        return "boolean"
-    if isinstance(value, int):
-        return "integer"
-    if isinstance(value, float):
-        return "number"
-    if isinstance(value, str):
-        return "string"
-    msg = f"Unsupported non-scalar literal in const/enum: {value!r}"
-    raise error_type(msg)
-
-
 def resolve_scalar(
     node: Mapping[str, Any],
     *,
@@ -118,18 +97,21 @@ def resolve_scalar(
         msg = "Standalone null-only schema cannot be converted to a PyArrow field"
         raise_spec_error("E11", msg, error_type=error_type, error_by_code=error_by_code)
     if "const" in node and "type" not in node:
-        return scalar_for_type_name(
-            infer_literal_type_name(node["const"], error_type=error_type),
-            {},
-            error_type=error_type,
-        )
+        spec = scalar_spec_from_literal(node["const"])
+        if spec is None:
+            msg = f"Unsupported non-scalar literal in const/enum: {node['const']!r}"
+            raise error_type(msg)
+        return scalar_for_type_name(spec[2], {}, error_type=error_type)
     if "enum" in node and "type" not in node:
         non_null_vals = [v for v in node["enum"] if v is not None]
         types_seen: list[str] = []
         for val in non_null_vals:
-            t_name = infer_literal_type_name(val, error_type=error_type)
-            if t_name not in types_seen:
-                types_seen.append(t_name)
+            spec = scalar_spec_from_literal(val)
+            if spec is None:
+                msg = f"Unsupported non-scalar literal in const/enum: {val!r}"
+                raise error_type(msg)
+            if spec[2] not in types_seen:
+                types_seen.append(spec[2])
         return unify_scalar_specs([scalar_for_type_name(t_name, {}, error_type=error_type) for t_name in types_seen])
 
     node_type = node.get("type")

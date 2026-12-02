@@ -18,7 +18,6 @@ from cdm_data_loaders.utils.arrow_schema import (
     ArrowListType,
     decode_field_metadata,
     is_any_binary_type,
-    is_any_list_type,
     is_any_string_type,
 )
 from cdm_data_loaders.utils.json_utils import json_default_scalar
@@ -280,6 +279,29 @@ def coerce_scalar_for_pyarrow(
     return value
 
 
+def project_coerced_fields(
+    source_map: Mapping[str, Any],
+    fields: Iterable[pa.Field],
+    coerce_child: ValueCoercer,
+) -> dict[str, Any]:
+    """Coerce fields present in ``source_map`` according to ``fields``.
+
+    :param source_map: Input mapping keyed by field name.
+    :type source_map: Mapping[str, Any]
+    :param fields: Target PyArrow field definitions.
+    :type fields: Iterable[pa.Field]
+    :param coerce_child: Child value coercion callback.
+    :type coerce_child: ValueCoercer
+    :return: Dictionary containing coerced values for fields present in ``source_map``.
+    :rtype: dict[str, Any]
+    """
+    return {
+        field.name: coerce_child(source_map[field.name], field.type, field.metadata)
+        for field in fields
+        if field.name in source_map
+    }
+
+
 def coerce_struct_from_mapping_or_tuple(
     value: object,
     data_type: pa.StructType,
@@ -301,11 +323,7 @@ def coerce_struct_from_mapping_or_tuple(
     :rtype: object
     """
     if isinstance(value, Mapping):
-        return {
-            field.name: coerce_child(value[field.name], field.type, field.metadata)
-            for field in data_type
-            if field.name in value
-        }
+        return project_coerced_fields(value, data_type, coerce_child)
     is_tuple_seq = isinstance(value, list | tuple) if allow_tuple else isinstance(value, list)
     if is_tuple_seq and len(data_type) > 0 and data_type[0].name == "item_0":
         return {
@@ -396,7 +414,7 @@ def coerce_value_for_pyarrow(
     if isinstance(data_type, pa.StructType):
         return coerce_struct_from_mapping_or_tuple(value, data_type, child_coercer, allow_tuple=policy.allow_tuple)
     list_input_types = PYTHON_SEQUENCE_OR_SET_TYPES if policy.allow_tuple else list
-    if is_any_list_type(data_type) and isinstance(data_type, ARROW_LIST_TYPES) and isinstance(value, list_input_types):
+    if isinstance(data_type, ARROW_LIST_TYPES) and isinstance(value, list_input_types):
         return coerce_list_items(value, data_type, child_coercer, sort_items=isinstance(value, set | frozenset))
     if isinstance(data_type, pa.MapType) and isinstance(value, Mapping):
         return coerce_map_entries(value, data_type, child_coercer)

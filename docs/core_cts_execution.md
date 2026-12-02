@@ -228,7 +228,7 @@ Pipelines that validate or parse individual files and records route failures to 
 
 - **File pre-processors (`FILE_PREPROCESSORS`)**: Raising `FilePreprocessError` (such as an MD5 sidecar mismatch) writes a diagnostic row to `_rejected` with `source_file` and `error_detail` and skips the file.
 - **JSONLines and XML pipelines (`jsonlines_extract`, `jsonlines_jsonschema`, `jsonlines_pydantic`, `xmltodict`, `xmltopyarrow`)**: Unparseable records or schema/model validation errors are routed to `_rejected` with `table_name`, `source_file`, `line_no`, `raw_record`, and `error_detail`.
-- **XSV pipelines (`xsv` and `uniprot_idmapping`)**: When `qsv` two-pass validation detects structural errors or JSON Schema violations in a file, diagnostic rows are routed to `_rejected` while valid files continue loading into the target table(s).
+- **XSV pipelines (`xsv`, `uniprot_idmapping`, and `gtdb`)**: When `qsv` two-pass validation detects structural errors or JSON Schema violations in a file, diagnostic rows are routed to `_rejected` while valid files continue loading into the target table(s).
 
 ### Structured Logging and Slack Alerts
 

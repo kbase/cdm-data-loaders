@@ -14,7 +14,6 @@ from cdm_data_loaders.datasets.uniprot.common import (
     format_curie,
     format_date,
     iter_mappings,
-    make_cdm_entry_transform,
     reject_cdm_entry,
     resolve_timestamp,
     run_cdm_entry_parser,
@@ -63,19 +62,6 @@ UNIREF_CDM_SCHEMA_MAP: Final[ArrowSchemaRegistry] = ArrowSchemaRegistry(
 )
 
 logger: Logger = getLogger(__name__)
-
-
-def generate_dbxref(db: str, acc: str) -> str:
-    """Format a database cross-reference using BioRegistry CURIE prefixes.
-
-    :param db: UniRef database type string
-    :type db: str
-    :param acc: database identifier
-    :type acc: str
-    :return: CURIE-formatted identifier
-    :rtype: str
-    """
-    return format_curie(db, acc)
 
 
 def extract_cluster(entry: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -131,7 +117,7 @@ def extract_cross_refs(
         logger.warning("Incomplete dbReference in %s", cluster_id)
         return {}
 
-    entity_id = generate_dbxref(entity_db, entity_xref)
+    entity_id = format_curie(entity_db, entity_xref)
     properties = list(iter_mappings(dbref.get("property")))
 
     if entity_db == "UniProtKB ID":
@@ -233,9 +219,9 @@ def make_uniref_cdm_transform(
     resolved_ts = resolve_timestamp(timestamp)
 
     def _parse_entry(
-        entry: Mapping[str, Any],
-        ctx: TransformContext | None,
+        entry: dict[str, Any],
+        ctx: TransformContext | None = None,
     ) -> dict[str, list[dict[str, Any]]]:
         return parse_uniref_entry(entry, resolved_ts, uniref_variant, ctx=ctx)
 
-    return make_cdm_entry_transform(_parse_entry)
+    return _parse_entry

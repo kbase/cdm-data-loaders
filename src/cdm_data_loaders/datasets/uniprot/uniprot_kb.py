@@ -2,6 +2,7 @@
 
 import datetime as dt
 from collections.abc import Mapping
+from functools import partial
 from logging import Logger, getLogger
 from typing import Any, Final
 
@@ -19,7 +20,6 @@ from cdm_data_loaders.datasets.uniprot.common import (
     format_curie,
     format_date,
     iter_mappings,
-    make_cdm_entry_transform,
     reject_cdm_entry,
     resolve_timestamp,
     run_cdm_entry_parser,
@@ -183,7 +183,7 @@ def parse_cross_references(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
     prop_list_dispatch_hash = {
         "Ensembl": parse_ensembl_dbxref,
         "EMBL": parse_embl_dbxref,
-        "RefSeq": parse_refseq_dbxref,
+        "RefSeq": partial(_parse_typed_dbxref, ("refseq", "RefSeq", "protein sequence")),
         "MANE-Select": parse_mane_dbxref,
     }
     for dbxref in iter_mappings(entry.get("dbReference")):
@@ -267,21 +267,6 @@ def parse_ensembl_dbxref(xref: str, prop_list: list[dict[str, str]], description
     :rtype: list[dict[str, str]]
     """
     return _parse_typed_dbxref(("ensembl", "Ensembl", ensembl_type(xref)), xref, prop_list, description_suffix)
-
-
-def parse_refseq_dbxref(xref: str, prop_list: list[dict[str, str]], description_suffix: str) -> list[dict[str, str]]:
-    """Parse a RefSeq dbxref.
-
-    :param xref: primary RefSeq cross-reference
-    :type xref: str
-    :param prop_list: property dicts attached to the dbReference
-    :type prop_list: list[dict[str, str]]
-    :param description_suffix: optional molecule suffix
-    :type description_suffix: str
-    :return: list of parsed RefSeq cross-reference dicts
-    :rtype: list[dict[str, str]]
-    """
-    return _parse_typed_dbxref(("refseq", "RefSeq", "protein sequence"), xref, prop_list, description_suffix)
 
 
 def parse_embl_dbxref(xref: str, prop_list: list[dict[str, str]], description_suffix: str) -> list[dict[str, str]]:
@@ -522,9 +507,9 @@ def make_uniprot_cdm_transform(
     resolved_ts = resolve_timestamp(timestamp)
 
     def _parse_entry(
-        entry: Mapping[str, Any],
-        ctx: TransformContext | None,
+        entry: dict[str, Any],
+        ctx: TransformContext | None = None,
     ) -> dict[str, list[dict[str, Any]]]:
         return parse_uniprot_entry(entry, resolved_ts, ctx=ctx)
 
-    return make_cdm_entry_transform(_parse_entry)
+    return _parse_entry

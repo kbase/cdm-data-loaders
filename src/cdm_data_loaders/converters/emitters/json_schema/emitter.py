@@ -6,8 +6,10 @@ from pydantic import BaseModel, ConfigDict, StrictBool
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.ir import Field, SchemaDocument, TypedNode
-from cdm_data_loaders.converters.core.ir_values import mutable_value
-from cdm_data_loaders.converters.emitters.json_schema.common import JSON_SCHEMA_DIALECT
+from cdm_data_loaders.converters.emitters.json_schema.common import (
+    JSON_SCHEMA_DIALECT,
+    merge_annotations_and_extensions,
+)
 from cdm_data_loaders.converters.emitters.json_schema.dlt_policy import emit_dlt_node
 from cdm_data_loaders.converters.emitters.json_schema.iceberg_policy import emit_iceberg_field, emit_iceberg_node
 from cdm_data_loaders.converters.emitters.json_schema.json_policy import (
@@ -47,11 +49,12 @@ class JsonSchemaEmitter(BaseModel):
             return emit_pyarrow_document(document)
         else:
             return emit_json_document(document)
-        annotations = mutable_value(document.annotations)
-        if source == "iceberg" and not annotations.get("description"):
-            annotations.pop("description", None)
-        result.update(annotations)
-        result.update(mutable_value(document.extensions))
+        merge_annotations_and_extensions(
+            result,
+            annotations=document.annotations,
+            extensions=document.extensions,
+            drop_empty_description=source == "iceberg",
+        )
         result["$schema"] = document.dialect or JSON_SCHEMA_DIALECT
         if document.identifier is not None:
             result["$id"] = document.identifier

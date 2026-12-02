@@ -1,7 +1,6 @@
 """Specification and property-based tests for jsonlines_pydantic reusing pydantic_to_pyarrow converter specs."""
 
 import datetime as dt
-import io
 import json
 import sys
 import tempfile
@@ -18,7 +17,6 @@ from typing import Any, Final
 from uuid import UUID
 
 import pyarrow as pa
-import pyarrow.parquet as pq
 import pytest
 from _pytest.mark.structures import ParameterSet
 from hypothesis import given
@@ -32,9 +30,7 @@ from cdm_data_loaders.pipelines.jsonlines.pydantic import (
 )
 from cdm_data_loaders.pipelines.jsonlines.settings import JsonlPydanticIngestSettings
 from specs._loader.converter_spec import Case, ErrorCase, Run, load_cases, load_error_cases
-from tests.cdm_data_loaders.converters.facades.test_pydantic_to_pyarrow_pbt import (
-    pydantic_raw_inputs_for_model,
-)
+from tests.cdm_data_loaders.converters.facades.test_pydantic_to_pyarrow_pbt import _base_model_dict_strategy
 from tests.helpers.cli_assertions import make_cts_settings, register_temp_module
 from tests.helpers.fixtures_jsonlines import (
     PYDANTIC_SPEC_ENTITY_TABLE_NAME as ENTITY_TABLE_NAME,
@@ -48,6 +44,7 @@ from tests.helpers.fixtures_jsonlines import (
 from tests.helpers.paths_and_constants import LOCAL_FS, SCHEMA_CONVERTER_SPECS_DIR
 from tests.helpers.pyarrow_pbt import assert_coerced_rows_roundtrip
 from tests.helpers.pyarrow_spec import (
+    assert_parquet_roundtrip,
     assert_schema_matches_expected,
     load_expected_table,
     load_fixture_attr,
@@ -70,17 +67,6 @@ ERROR_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 )
 
 TIMEDELTA_JSON_ADAPTER: Final[TypeAdapter[dt.timedelta]] = TypeAdapter(dt.timedelta)
-
-
-def _load_model_class(path: Path) -> object:
-    """Load the ``MODEL`` class attribute from a ``schema.py`` or error fixture.
-
-    :param path: Path to the Python fixture file defining ``MODEL``.
-    :type path: Path
-    :return: Loaded ``MODEL`` object.
-    :rtype: object
-    """
-    return load_fixture_attr(path, "MODEL", object)
 
 
 def _to_jsonl_compatible(value: object) -> object:
@@ -137,7 +123,7 @@ def test_jsonl_pydantic_settings_fail_converter_error_manifest(
     """JsonlPydanticIngestSettings rejects every invalid model fixture in the pydantic_to_pyarrow error manifest."""
     input_dir = tmp_path / "input"
     input_dir.mkdir(parents=True, exist_ok=True)
-    model_obj = _load_model_class(err.file)
+    model_obj = load_fixture_attr(err.file, "MODEL", object)
     mod_name = register_temp_module(
         monkeypatch,
         f"_pydantic_err_{err.code}_{err.file.stem}",
@@ -180,13 +166,7 @@ def test_build_entity_resource_pass_converter_spec_cases(
     assert actual_table.schema.equals(expected_table.schema, check_metadata=True)
     assert actual_table.equals(expected_table, check_metadata=True)
     assert actual_table.to_pylist() == expected_table.to_pylist()
-
-    buf = io.BytesIO()
-    pq.write_table(actual_table, buf)
-    buf.seek(0)
-    roundtrip = pq.read_table(buf)
-    assert roundtrip.num_rows == expected_table.num_rows
-    assert roundtrip.to_pylist() == expected_table.to_pylist()
+    assert_parquet_roundtrip(actual_table, expected_table)
 
 
 def test_build_entity_resource_pass_coerces_pydantic_types_after_table_transform(
@@ -314,7 +294,7 @@ def test_build_entity_resource_pass_pbt_converter_spec_cases(
     depth = int(run.params.get("max_recursion_depth", 2))
     by_alias = bool(run.params.get("by_alias", False))
 
-    raw_drawn = data.draw(pydantic_raw_inputs_for_model(model_cls, max_depth=depth + 1))
+    raw_drawn = data.draw(_base_model_dict_strategy(model_cls, {}, max_depth=depth + 1))
     json_record = _to_jsonl_compatible(raw_drawn)
     encoded_line = json.dumps(json_record)
     parsed_record = json.loads(encoded_line)

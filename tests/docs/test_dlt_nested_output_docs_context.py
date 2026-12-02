@@ -24,9 +24,9 @@ from docs_macros.tables.dlt_nested import (
 )
 from docs_macros.tables.dlt_shared import (
     format_arrow_schema_fields,
-    format_compact_arrow_type,
-    format_compact_iceberg_type,
+    format_arrow_type,
     format_iceberg_schema_fields,
+    format_iceberg_type,
 )
 from docs_macros.tables.registry import TABLE_TEMPLATE_REGISTRY
 from specs._loader.dlt_contracts import (
@@ -57,9 +57,9 @@ pytestmark = pytest.mark.docs
         ),
     ],
 )
-def test_format_compact_arrow_type_formats_scalars_and_containers(dtype: pa.DataType, expected: str) -> None:
-    """format_compact_arrow_type summarizes scalar, struct, list, and map PyArrow types."""
-    assert format_compact_arrow_type(dtype) == expected
+def test_format_arrow_type_expand_children_formats_scalars_and_containers(dtype: pa.DataType, expected: str) -> None:
+    """format_arrow_type(expand_children=True) summarizes scalar, struct, list, and map PyArrow types."""
+    assert format_arrow_type(dtype, expand_children=True) == expected
 
 
 @pytest.mark.parametrize(
@@ -86,12 +86,12 @@ def test_format_compact_arrow_type_formats_scalars_and_containers(dtype: pa.Data
         ),
     ],
 )
-def test_format_compact_iceberg_type_formats_primitives_and_containers(
+def test_format_iceberg_type_expand_children_formats_primitives_and_containers(
     iceberg_type: IcebergType,
     expected: str,
 ) -> None:
-    """format_compact_iceberg_type summarizes primitive, StructType, ListType, and MapType instances."""
-    assert format_compact_iceberg_type(iceberg_type) == expected
+    """format_iceberg_type(expand_children=True) summarizes primitive, StructType, ListType, and MapType instances."""
+    assert format_iceberg_type(iceberg_type, expand_children=True) == expected
 
 
 @pytest.mark.parametrize(

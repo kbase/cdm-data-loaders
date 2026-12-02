@@ -7,18 +7,22 @@ from typing import Any, cast
 import pyarrow as pa
 from pydantic import BaseModel, ConfigDict, Field, InstanceOf
 
-from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.extensions import (
     DEFAULT_EXTENSIONS,
-    ExtensionError,
     ExtensionRegistry,
     default_extension_registry,
 )
+from cdm_data_loaders.converters.core.io import write_output_text
 from cdm_data_loaders.converters.emitters.json_schema.emitter import JsonSchemaEmitter
 from cdm_data_loaders.converters.exceptions.facades.pyarrow_to_jsonschema import (
     ERROR_BY_CODE,
     InvalidPyArrowSchemaError,
     PyArrowToJSONSchemaError,
+)
+from cdm_data_loaders.converters.facades._base import (
+    emit_or_emit_into,
+    reject_container_arrow_type,
+    translate_conversion_error,
 )
 from cdm_data_loaders.converters.sources.pyarrow import PyArrowReader
 
@@ -66,16 +70,12 @@ def convert_type(
     :rtype: dict[str, Any]
     :raises PyArrowToJSONSchemaError: If ``dtype`` is invalid or unsupported.
     """
-    try:
+    with translate_conversion_error(PyArrowToJSONSchemaError):
         node = _reader(
             include_pyarrow_metadata=include_pyarrow_metadata,
             extension_registry=extension_registry,
         ).read_node(dtype, nullable=nullable)
         return cast("dict[str, Any]", JsonSchemaEmitter().emit_node(node))
-    except PyArrowToJSONSchemaError:
-        raise
-    except (ExtensionError, ConversionError) as exc:
-        raise PyArrowToJSONSchemaError(str(exc)) from exc
 
 
 def resolve_scalar_type(
@@ -96,18 +96,7 @@ def resolve_scalar_type(
     :rtype: dict[str, Any]
     :raises PyArrowToJSONSchemaError: If ``dtype`` is not a supported scalar or dictionary type.
     """
-    if isinstance(
-        dtype,
-        pa.StructType
-        | pa.ListType
-        | pa.LargeListType
-        | pa.ListViewType
-        | pa.LargeListViewType
-        | pa.FixedSizeListType
-        | pa.MapType,
-    ):
-        msg = f"Expected a scalar PyArrow DataType in resolve_scalar_type, got container type {dtype}."
-        raise InvalidPyArrowSchemaError(msg)
+    reject_container_arrow_type(dtype, InvalidPyArrowSchemaError)
     return convert_type(
         dtype,
         nullable=False,
@@ -134,16 +123,12 @@ def convert_field(
     :rtype: dict[str, Any]
     :raises PyArrowToJSONSchemaError: If ``pa_field`` is invalid or uses an unsupported type.
     """
-    try:
+    with translate_conversion_error(PyArrowToJSONSchemaError):
         ir_field = _reader(
             include_pyarrow_metadata=include_pyarrow_metadata,
             extension_registry=extension_registry,
         ).read_field(pa_field)
         return cast("dict[str, Any]", JsonSchemaEmitter().emit_field(ir_field))
-    except PyArrowToJSONSchemaError:
-        raise
-    except (ExtensionError, ConversionError) as exc:
-        raise PyArrowToJSONSchemaError(str(exc)) from exc
 
 
 def generate_json_schema(
@@ -204,17 +189,12 @@ class PyArrowToJSONSchema(BaseModel):
         :rtype: dict[str, Any]
         :raises PyArrowToJSONSchemaError: If ``schema`` is invalid or extension validation fails.
         """
-        try:
+        with translate_conversion_error(PyArrowToJSONSchemaError):
             doc = _reader(
                 include_pyarrow_metadata=self.include_pyarrow_metadata,
                 extension_registry=self.extension_registry,
             ).read(schema, schema_name=self.schema_name, schema_id=self.schema_id)
-            emitter = JsonSchemaEmitter()
-            return emitter.emit(doc) if destination is None else emitter.emit_into(doc, destination)
-        except PyArrowToJSONSchemaError:
-            raise
-        except (ExtensionError, ConversionError) as exc:
-            raise PyArrowToJSONSchemaError(str(exc)) from exc
+            return emit_or_emit_into(JsonSchemaEmitter(), doc, destination)
 
     def convert(self, schema: pa.Schema) -> dict[str, Any]:
         """Convert a PyArrow ``pa.Schema`` into a Draft 2020-12 JSON Schema dictionary.
@@ -262,7 +242,4 @@ class PyArrowToJSONSchema(BaseModel):
         :return: Resolved output ``Path``.
         :rtype: Path
         """
-        out_path = Path(output)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(self.convert_to_json(schema, indent=indent), encoding="utf-8")
-        return out_path
+        return write_output_text(output, self.convert_to_json(schema, indent=indent))

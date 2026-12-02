@@ -2,21 +2,18 @@
 
 import csv
 from collections.abc import Callable, Iterator
-from functools import partial
 from pathlib import Path
-from shutil import copy, copyfileobj, move
+from shutil import copyfileobj
 
 from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs
 from cdm_data_loaders.validation.jsonschema.xsv_config import (
-    STANDARD_DELIMITER,
-    STANDARD_QUOTE,
     HeaderDialect,
     XsvConfig,
     serialize_header_line,
 )
 
 
-def _transfer_safely(
+def transfer_safely(
     op: Callable[[Path, Path], object],
     src: Path,
     dst: Path,
@@ -41,36 +38,6 @@ def _transfer_safely(
         args.record_exception(exc)
         return False
     return True
-
-
-def copy_safely(src: Path, dst: Path, args: CleanerValidatorArgs) -> bool:
-    """Copy ``src`` to ``dst``, recording an :class:`ErrorRecord` and returning ``False`` on failure.
-
-    :param src: Source path.
-    :type  src: Path
-    :param dst: Destination path.
-    :type  dst: Path
-    :param args: Arguments for the cleaner/validator.
-    :type  args: CleanerValidatorArgs
-    :return: ``True`` if the copy succeeded, ``False`` otherwise.
-    :rtype: bool
-    """
-    return _transfer_safely(copy, src, dst, args)
-
-
-def move_safely(src: Path, dst: Path, args: CleanerValidatorArgs) -> bool:
-    """Move ``src`` to ``dst``, recording an :class:`ErrorRecord` and returning ``False`` on failure.
-
-    :param src: Source path.
-    :type  src: Path
-    :param dst: Destination path.
-    :type  dst: Path
-    :param args: Arguments for the cleaner/validator.
-    :type  args: CleanerValidatorArgs
-    :return: ``True`` if the move succeeded, ``False`` otherwise.
-    :rtype: bool
-    """
-    return _transfer_safely(move, src, dst, args)
 
 
 def stage_validated_header(
@@ -120,22 +87,12 @@ def stage_validated_header(
             for next_line in iter(raw_in.readline, b""):
                 yield next_line.decode("utf-8")
 
-        if no_quoting:
-            reader = csv.reader(
-                _iter_header_and_tail_lines(),
-                delimiter=xsv_config.delimiter,
-                quoting=csv.QUOTE_NONE,
-                strict=True,
-            )
-        else:
-            reader = csv.reader(
-                _iter_header_and_tail_lines(),
-                delimiter=xsv_config.delimiter,
-                quotechar=xsv_config.quote,
-                escapechar=xsv_config.escape,
-                doublequote=xsv_config.escape is None,
-                strict=True,
-            )
+        dialect = HeaderDialect.from_xsv_config(xsv_config)
+        reader = csv.reader(
+            _iter_header_and_tail_lines(),
+            **dialect.csv_kwargs(no_quoting=no_quoting),
+            strict=True,
+        )
         raw_headers = next(reader)
         parsed_headers = [col.strip() for col in raw_headers]
         if parsed_headers != expected_headers:
@@ -144,7 +101,7 @@ def stage_validated_header(
 
         header_bytes = serialize_header_line(
             expected_headers,
-            HeaderDialect.from_xsv_config(xsv_config),
+            dialect,
             no_quoting=no_quoting,
         )
         with dest.open("wb") as out:
@@ -195,28 +152,6 @@ def prepend_header_bytes(header_bytes: bytes, xsv_file_path: Path, dest: Path) -
         copyfileobj(data_in, out)
 
 
-def prepend_header_bytes_safely(
-    header_bytes: bytes,
-    xsv_file_path: Path,
-    dst: Path,
-    args: CleanerValidatorArgs,
-) -> bool:
-    """Prepend ``header_bytes`` to ``xsv_file_path`` into ``dst``, recording an ``OSError`` on failure.
-
-    :param header_bytes: Pre-serialized UTF-8 header bytes.
-    :type  header_bytes: bytes
-    :param xsv_file_path: Path to the headerless data file.
-    :type  xsv_file_path: Path
-    :param dst: Destination combined file path.
-    :type  dst: Path
-    :param args: Arguments for the cleaner/validator.
-    :type  args: CleanerValidatorArgs
-    :return: ``True`` if prepending succeeded, ``False`` otherwise.
-    :rtype: bool
-    """
-    return _transfer_safely(partial(prepend_header_bytes, header_bytes), xsv_file_path, dst, args)
-
-
 def non_header_lines_present(path: Path) -> bool:
     """Return ``True`` if ``path`` contains at least one non-blank TSV data record beyond the header record.
 
@@ -231,12 +166,7 @@ def non_header_lines_present(path: Path) -> bool:
     """
     seen_header = False
     with path.open(encoding="utf-8", newline="") as f:
-        reader = csv.reader(
-            f,
-            delimiter=STANDARD_DELIMITER,
-            quotechar=STANDARD_QUOTE,
-            doublequote=True,
-        )
+        reader = csv.reader(f, **HeaderDialect().csv_kwargs())
         for row in reader:
             if not row or (len(row) == 1 and not row[0].strip()):
                 continue

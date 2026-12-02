@@ -2,7 +2,6 @@
 
 import json
 from collections.abc import Callable, Sequence
-from functools import partial
 from pathlib import Path
 from typing import Any, Final
 
@@ -79,21 +78,6 @@ def build_xsv_content(
     return "\n".join(lines) + "\n"
 
 
-def rows_to_csv(rows: Sequence[Row], header: Sequence[str] = COLUMNS, delimiter: str = ",") -> str:
-    """Render rows and ``header`` as delimited text content.
-
-    :param rows: Sequence of row cell sequences.
-    :type rows: Sequence[Row]
-    :param header: Header column names.
-    :type header: Sequence[str]
-    :param delimiter: Field delimiter character.
-    :type delimiter: str
-    :return: Newline-terminated delimited text.
-    :rtype: str
-    """
-    return build_xsv_content(rows, delimiter=delimiter, header=header)
-
-
 def write_xsv(directory: Path, content: str | bytes, file_name: str = "data.tsv") -> Path:
     """Write ``content`` to ``directory / file_name`` and return the written ``Path``.
 
@@ -112,17 +96,6 @@ def write_xsv(directory: Path, content: str | bytes, file_name: str = "data.tsv"
     else:
         path.write_text(content, encoding="utf-8")
     return path
-
-
-def make_xsv_writer(directory: Path) -> WriteFile:
-    """Build a helper that writes ``content`` to ``directory / file_name``.
-
-    :param directory: Target directory.
-    :type directory: Path
-    :return: Curried file writer callable.
-    :rtype: WriteFile
-    """
-    return partial(write_xsv, directory)
 
 
 def resolve_qsv_cmd() -> str:

@@ -6,6 +6,7 @@ from collections import UserDict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
+from functools import partial
 from typing import Any
 
 import pyarrow as pa
@@ -32,24 +33,24 @@ from pyspark.sql.types import (
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.ir import Field, NodeHints, Provenance, SchemaDocument, TypedNode
-from cdm_data_loaders.converters.emitters._tabular_base import _TabularEmitterBase
+from cdm_data_loaders.converters.emitters._tabular_base import _TabularEmitterBase, infer_enum_type
 from cdm_data_loaders.converters.emitters.pyarrow import (
     DEFAULT_FORMAT_MAP as ARROW_FORMAT_MAP,
 )
 from cdm_data_loaders.converters.emitters.pyarrow import (
-    PyArrowEmitter,
+    ENUM_TYPE_MAP as ARROW_ENUM_TYPE_MAP,
 )
 from cdm_data_loaders.converters.emitters.pyarrow import (
-    infer_type_from_enum as arrow_infer_type_from_enum,
+    PyArrowEmitter,
 )
 from cdm_data_loaders.converters.emitters.pyspark import (
     DEFAULT_FORMAT_MAP as SPARK_FORMAT_MAP,
 )
 from cdm_data_loaders.converters.emitters.pyspark import (
-    PySparkEmitter,
+    ENUM_TYPE_MAP as SPARK_ENUM_TYPE_MAP,
 )
 from cdm_data_loaders.converters.emitters.pyspark import (
-    infer_type_from_enum as spark_infer_type_from_enum,
+    PySparkEmitter,
 )
 from cdm_data_loaders.converters.exceptions.emitters.pyarrow import PyArrowEmitterError
 from cdm_data_loaders.converters.exceptions.emitters.pyspark import PySparkEmitterError
@@ -137,7 +138,7 @@ ARROW_SPEC = TabularTargetSpec(
     map_type=lambda value: pa.map_(pa.string(), pa.field("value", value, nullable=True)),
     struct_type=lambda fields: pa.struct([pa.field(name, dt) for name, dt in fields]),
     assert_single_value_schema=_assert_arrow_single_value,
-    infer_enum=arrow_infer_type_from_enum,
+    infer_enum=partial(infer_enum_type, type_map=ARROW_ENUM_TYPE_MAP),
     extract_field_metadata=_arrow_field_metadata,
     field_nullabilities=lambda schema: [(field.name, field.nullable) for field in schema],
     unwrap_single_struct_field=lambda dt: dt.field(0).type if pa.types.is_struct(dt) else None,
@@ -165,7 +166,7 @@ SPARK_SPEC = TabularTargetSpec(
     map_type=lambda value: MapType(StringType(), value),
     struct_type=lambda fields: StructType([StructField(name, dt) for name, dt in fields]),
     assert_single_value_schema=_assert_spark_single_value,
-    infer_enum=spark_infer_type_from_enum,
+    infer_enum=partial(infer_enum_type, type_map=SPARK_ENUM_TYPE_MAP),
     extract_field_metadata=lambda schema, name: schema[name].metadata,
     field_nullabilities=lambda schema: [(field.name, field.nullable) for field in schema.fields],
     unwrap_single_struct_field=lambda dt: dt.fields[0].dataType if isinstance(dt, StructType) else None,
