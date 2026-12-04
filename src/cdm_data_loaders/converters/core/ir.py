@@ -1,8 +1,8 @@
 """Immutable, target-independent schema facts and composition contracts."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import field
-from typing import Annotated, Final, Literal, Protocol
+from typing import Annotated, Final, Literal, Protocol, TypedDict, Unpack
 
 from frozendict import frozendict
 from pydantic import (
@@ -18,9 +18,11 @@ from pydantic import Field as PydanticField
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from pydantic_core import core_schema
 
-from cdm_data_loaders.converters.core.errors import ConversionError, unwrap_conversion_errors
+from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.extensions import Extensions, validated_extensions
-from cdm_data_loaders.converters.core.ir_values import Value, freeze_dict, freeze_mapping
+from cdm_data_loaders.converters.core.ir_values import Value, freeze_mapping
+from cdm_data_loaders.utils.mappings import freeze_dict
+from cdm_data_loaders.utils.spec_errors import unwrap_validation_causes
 
 IR_DATACLASS_CONFIG: Final[ConfigDict] = ConfigDict(extra="forbid")
 
@@ -61,19 +63,6 @@ def _schema_metadata(values: Mapping[str, Value]) -> Mapping[str, Value]:
             msg = f"Extension namespace {name} must use extensions"
             raise ConversionError(msg)
     return owned
-
-
-def _validate_schema_metadata(values: Mapping[str, Value]) -> Mapping[str, Value]:
-    """Validate and freeze schema constraints or annotations via ``_schema_metadata``.
-
-    :param values: Candidate schema metadata mapping.
-    :type values: Mapping[str, Value]
-    :return: Deep-frozen schema metadata mapping.
-    :rtype: Mapping[str, Value]
-    :raises ValueError: If ``values`` contains invalid keys or values.
-    :raises ConversionError: If a top-level key starts with ``x-``.
-    """
-    return _schema_metadata(values)
 
 
 def _validate_extensions_map(values: Mapping[str, Value]) -> Extensions:
@@ -128,7 +117,7 @@ def _unique_fields(fields: tuple["Field", ...]) -> tuple["Field", ...]:
 
 
 type FrozenValueMap = Annotated[Mapping[str, Value], _mapping_validator_schema(_validate_frozen_mapping)]
-type SchemaMetadataMap = Annotated[Mapping[str, Value], _mapping_validator_schema(_validate_schema_metadata)]
+type SchemaMetadataMap = Annotated[Mapping[str, Value], _mapping_validator_schema(_schema_metadata)]
 type ExtensionsMap = Annotated[Mapping[str, Value], _mapping_validator_schema(_validate_extensions_map)]
 type NodeMap = Annotated[Mapping[StrictStr, InstanceOf["TypedNode"]], AfterValidator(freeze_dict)]
 type NestedNodeMap = Annotated[Mapping[StrictStr, NodeMap], AfterValidator(freeze_dict)]
@@ -261,4 +250,87 @@ class Emitter[Output](Protocol):
 
 
 for _ir_cls in (TypedNode, Field, SchemaDocument):
-    unwrap_conversion_errors(_ir_cls)
+    unwrap_validation_causes(ConversionError)(_ir_cls)
+
+
+NEVER_NODE: Final[TypedNode] = TypedNode(type="never", nullable=False)
+
+
+class NodeMetadataOptions(TypedDict, total=False):
+    """Optional node hints, metadata maps, and provenance for IR factory helpers."""
+
+    hints: NodeHints
+    annotations: Mapping[str, Value]
+    extensions: Mapping[str, Value]
+    constraints: Mapping[str, Value]
+    provenance: Provenance | None
+
+
+def closed_object_node(
+    properties: Sequence[Field],
+    *,
+    nullable: bool = False,
+    required_names: tuple[str, ...] | None = None,
+    **options: Unpack[NodeMetadataOptions],
+) -> TypedNode:
+    """Create a closed ``object`` ``TypedNode`` with ``additional_properties=NEVER_NODE``.
+
+    :param properties: Ordered object property ``Field`` sequence.
+    :type properties: Sequence[Field]
+    :param nullable: Whether the object node is nullable.
+    :type nullable: bool
+    :param required_names: Explicit required property names, or derived from ``f.required`` when ``None``.
+    :type required_names: tuple[str, ...] | None
+    :param options: Optional hints, annotations, extensions, constraints, and provenance.
+    :type options: Unpack[NodeMetadataOptions]
+    :return: Closed object ``TypedNode``.
+    :rtype: TypedNode
+    """
+    props = tuple(properties)
+    resolved_required = tuple(f.name for f in props if f.required) if required_names is None else required_names
+    return TypedNode(
+        type="object",
+        nullable=nullable,
+        hints=options.get("hints", NodeHints()),
+        properties=props,
+        required_names=resolved_required,
+        additional_properties=NEVER_NODE,
+        annotations=options.get("annotations", frozendict()),
+        extensions=options.get("extensions", frozendict()),
+        constraints=options.get("constraints", frozendict()),
+        provenance=options.get("provenance"),
+    )
+
+
+def string_ir_node(
+    source: Source,
+    path: tuple[str | int, ...] = (),
+    *,
+    nullable: bool = False,
+    metadata: Mapping[str, Value] | None = None,
+    **options: Unpack[NodeMetadataOptions],
+) -> TypedNode:
+    """Create a string IR ``TypedNode`` with ``NodeHints(logical_type="string")``.
+
+    :param source: IR provenance source label.
+    :type source: Source
+    :param path: IR provenance path.
+    :type path: tuple[str | int, ...]
+    :param nullable: Whether the node is nullable.
+    :type nullable: bool
+    :param metadata: Optional provenance metadata mapping.
+    :type metadata: Mapping[str, Value] | None
+    :param options: Optional annotations, extensions, and constraints mappings.
+    :type options: Unpack[NodeMetadataOptions]
+    :return: String IR ``TypedNode``.
+    :rtype: TypedNode
+    """
+    return TypedNode(
+        type="string",
+        nullable=nullable,
+        hints=NodeHints(logical_type="string"),
+        annotations=options.get("annotations", frozendict()),
+        extensions=options.get("extensions", frozendict()),
+        constraints=options.get("constraints", frozendict()),
+        provenance=Provenance(source=source, path=path, metadata=metadata or {}),
+    )

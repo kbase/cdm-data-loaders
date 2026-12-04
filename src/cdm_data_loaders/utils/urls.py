@@ -48,7 +48,7 @@ def is_local_url(url: str) -> bool:
     return url_protocol(url) == FILE_PROTOCOL
 
 
-def split_s3_path(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[str, str | None]:
+def split_s3_path(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[str, str]:
     """Split an S3 path (``s3://bucket/key`` or ``bucket/key``) into ``(bucket, key)``.
 
     :param s3_path: S3 path including the bucket name
@@ -56,7 +56,7 @@ def split_s3_path(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[str
     :param allow_bucket_only: whether to permit a bucket-only path with no object key
     :type allow_bucket_only: bool
     :return: tuple of ``(bucket, key)``
-    :rtype: tuple[str, str | None]
+    :rtype: tuple[str, str]
     :raises ValueError: if ``s3_path`` is empty, starts with ``/``, or lacks a required key
     """
     if "://" in s3_path:

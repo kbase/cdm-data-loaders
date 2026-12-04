@@ -2,7 +2,9 @@
 
 import csv
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
+from shutil import copy, move
 from typing import Any, Final
 
 import pytest
@@ -11,12 +13,10 @@ from _pytest.mark.structures import ParameterSet
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs, ErrorRecord
 from cdm_data_loaders.validation.jsonschema.xsv.utils import (
-    copy_safely,
-    move_safely,
     non_header_lines_present,
     prepend_header_bytes,
-    prepend_header_bytes_safely,
     stage_validated_header,
+    transfer_safely,
     try_stage_validated_header,
 )
 from cdm_data_loaders.validation.jsonschema.xsv_config import XsvConfig
@@ -115,65 +115,65 @@ NON_HEADER_LINES_CASES: list[ParameterSet] = [
 ]
 
 
-@pytest.mark.parametrize("fn", [copy_safely, move_safely], ids=["copy", "move"])
-def test_copy_move_safely_pass_correct_content_at_destination(
+@pytest.mark.parametrize("op", [copy, move], ids=["copy", "move"])
+def test_transfer_safely_pass_correct_content_at_destination(
     tmp_path: Path,
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
-    fn: Callable[[Path, Path, CleanerValidatorArgs], bool],
+    op: Callable[[Path, Path], object],
 ) -> None:
     """On success, the destination file is created with the source's content."""
     args = make_mock_args(write_source_file("a\n", "source.txt"))
     src = _touch(tmp_path / "src.txt", "hello world")
     dst = tmp_path / "dst.txt"
 
-    assert fn(src, dst, args) is True
+    assert transfer_safely(op, src, dst, args) is True
     assert dst.read_text() == "hello world"
     assert args.errors == []
 
 
-@pytest.mark.parametrize("fn", [copy_safely, move_safely], ids=["copy", "move"])
-def test_copy_move_safely_pass_overwrites_existing_destination(
+@pytest.mark.parametrize("op", [copy, move], ids=["copy", "move"])
+def test_transfer_safely_pass_overwrites_existing_destination(
     tmp_path: Path,
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
-    fn: Callable[[Path, Path, CleanerValidatorArgs], bool],
+    op: Callable[[Path, Path], object],
 ) -> None:
     """An existing destination file is overwritten with the source's content."""
     args = make_mock_args(write_source_file("a\n", "source.txt"))
     src = _touch(tmp_path / "src.txt", "new content")
     dst = _touch(tmp_path / "dst.txt", "stale content")
 
-    assert fn(src, dst, args) is True
+    assert transfer_safely(op, src, dst, args) is True
     assert dst.read_text() == "new content"
 
 
-def test_copy_safely_pass_leaves_source_file_intact(
+def test_transfer_safely_copy_pass_leaves_source_file_intact(
     tmp_path: Path,
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
 ) -> None:
-    """Unlike move_safely, copy_safely must not remove the source file."""
+    """Unlike move, transfer_safely with copy must not remove the source file."""
     args = make_mock_args(write_source_file("a\n", "source.txt"))
     src = _touch(tmp_path / "src.txt", "hello")
     dst = tmp_path / "dst.txt"
 
-    assert copy_safely(src, dst, args) is True
+    assert transfer_safely(copy, src, dst, args) is True
     assert src.exists()
     assert src.read_text() == "hello"
 
 
-def test_move_safely_pass_removes_source_file(
+def test_transfer_safely_move_pass_removes_source_file(
     tmp_path: Path,
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
 ) -> None:
-    """Unlike copy_safely, move_safely must remove the source file on success."""
+    """Unlike copy, transfer_safely with move must remove the source file on success."""
     args = make_mock_args(write_source_file("a\n", "source.txt"))
     src = _touch(tmp_path / "src.txt", "hello")
     dst = tmp_path / "dst.txt"
 
-    assert move_safely(src, dst, args) is True
+    assert transfer_safely(move, src, dst, args) is True
     assert not src.exists()
 
 
@@ -192,23 +192,23 @@ def test_move_safely_pass_removes_source_file(
         ),
     ],
 )
-@pytest.mark.parametrize("fn", [copy_safely, move_safely], ids=["copy", "move"])
-def test_copy_safely_fail_records_error_and_returns_false(
+@pytest.mark.parametrize("op", [copy, move], ids=["copy", "move"])
+def test_transfer_safely_fail_records_error_and_returns_false(
     tmp_path: Path,
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     make_src: Callable[[Path], Path],
     make_dst: Callable[[Path], Path],
-    fn: Callable[[Path, Path, CleanerValidatorArgs], bool],
+    op: Callable[[Path, Path], object],
 ) -> None:
-    """On an OSError, copy_safely and move_safely return False and record a matching ErrorRecord."""
+    """On an OSError, transfer_safely returns False and records a matching ErrorRecord."""
     args = make_mock_args(write_source_file("a\n", "source.txt"))
     src = make_src(tmp_path)
     dst = make_dst(tmp_path)
     src_existed = src.exists()
     assert src_existed == (src.name == "src.txt")
 
-    assert fn(src, dst, args) is False
+    assert transfer_safely(op, src, dst, args) is False
     assert not dst.exists()
     # if the source existed before the failed operation, it must not have been consumed
     assert src.exists() == src_existed
@@ -276,31 +276,34 @@ def test_prepend_header_bytes_fail_missing_data_file(tmp_path: Path) -> None:
     assert not dest.exists()
 
 
-def test_prepend_header_bytes_safely_pass_concatenates_header_and_data(
+def test_transfer_safely_prepend_header_bytes_pass_concatenates_header_and_data(
     tmp_path: Path,
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
 ) -> None:
-    """On success, prepend_header_bytes_safely writes header_bytes + data bytes and records no errors."""
+    """On success, transfer_safely with prepend_header_bytes writes header_bytes + data bytes and records no errors."""
     args = make_mock_args(write_source_file("1\t2\n", "source.tsv"))
     data_path = _touch(tmp_path / "data.txt", "1\t2\n")
     dest = tmp_path / "combined.tsv"
 
-    assert prepend_header_bytes_safely(b"col1\tcol2\n", data_path, dest, args) is True
+    assert transfer_safely(partial(prepend_header_bytes, b"col1\tcol2\n"), data_path, dest, args) is True
     assert dest.read_bytes() == b"col1\tcol2\n1\t2\n"
     assert args.errors == []
 
 
-def test_prepend_header_bytes_safely_fail_records_error_and_returns_false(
+def test_transfer_safely_prepend_header_bytes_fail_records_error_and_returns_false(
     tmp_path: Path,
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
 ) -> None:
-    """When xsv_file_path is missing, prepend_header_bytes_safely records an ErrorRecord and returns False."""
+    """When xsv_file_path is missing, transfer_safely with prepend_header_bytes records an ErrorRecord and returns False."""
     args = make_mock_args(write_source_file("1\t2\n", "source.tsv"))
     dest = tmp_path / "combined.tsv"
 
-    assert prepend_header_bytes_safely(b"col1\tcol2\n", tmp_path / "missing-data.txt", dest, args) is False
+    assert (
+        transfer_safely(partial(prepend_header_bytes, b"col1\tcol2\n"), tmp_path / "missing-data.txt", dest, args)
+        is False
+    )
     assert not dest.exists()
     assert len(args.errors) == 1
     error = args.errors[0]

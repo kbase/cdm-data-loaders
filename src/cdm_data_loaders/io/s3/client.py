@@ -1,5 +1,6 @@
 """S3 client creation and reset."""
 
+from dataclasses import dataclass
 from typing import Final
 
 import boto3
@@ -11,16 +12,24 @@ AWS_CLIENT_RETRY_MODE: Final[str] = "adaptive"
 # how many times to retry, including the initial attempt
 AWS_CLIENT_TOTAL_MAX_ATTEMPTS: Final[int] = 5
 
-_s3_client: S3Client | None = None
+
+@dataclass(slots=True)
+class _S3ClientState:
+    """Mutable holder caching the lazily constructed S3 client instance."""
+
+    client: S3Client | None = None
 
 
-def _client_config() -> Config:
-    """Set the configuration for an S3 client."""
-    return Config(
-        retries={"total_max_attempts": AWS_CLIENT_TOTAL_MAX_ATTEMPTS, "mode": AWS_CLIENT_RETRY_MODE},
-        request_checksum_calculation="when_supported",
-        response_checksum_validation="when_supported",
-    )
+_s3_state: _S3ClientState = _S3ClientState()
+
+
+def has_cached_s3_client() -> bool:
+    """Return whether a cached S3 client instance is stored.
+
+    :return: ``True`` if an S3 client has been cached
+    :rtype: bool
+    """
+    return _s3_state.client is not None
 
 
 def get_s3_client(args: dict[str, str | None] | None = None) -> S3Client:
@@ -45,9 +54,8 @@ def get_s3_client(args: dict[str, str | None] | None = None) -> S3Client:
     :return: initialised s3 client
     :rtype: S3Client
     """
-    global _s3_client  # noqa: PLW0603
-    if _s3_client is not None:
-        return _s3_client
+    if _s3_state.client is not None:
+        return _s3_state.client
 
     if not args:
         args = {}
@@ -61,7 +69,12 @@ def get_s3_client(args: dict[str, str | None] | None = None) -> S3Client:
         raise ValueError(msg)
 
     # initialise using boto3's default config behaviour, plus any overrides from args
-    client = boto3.client("s3", config=_client_config(), **kwargs)  # pyright: ignore[reportArgumentType, reportCallIssue]
+    config = Config(
+        retries={"total_max_attempts": AWS_CLIENT_TOTAL_MAX_ATTEMPTS, "mode": AWS_CLIENT_RETRY_MODE},
+        request_checksum_calculation="when_supported",
+        response_checksum_validation="when_supported",
+    )
+    client = boto3.client("s3", config=config, **kwargs)  # pyright: ignore[reportArgumentType, reportCallIssue]
 
     missing = []
     # boto3 will not raise an error on client creation if credentials are missing, so throw an error now
@@ -79,11 +92,10 @@ def get_s3_client(args: dict[str, str | None] | None = None) -> S3Client:
         raise ValueError(msg)
 
     # nothing missing: we are good to go!
-    _s3_client = client
-    return _s3_client
+    _s3_state.client = client
+    return _s3_state.client
 
 
 def reset_s3_client() -> None:
     """Reset the cached S3 client, forcing a new one to be created on the next call to get_s3_client."""
-    global _s3_client  # noqa: PLW0603
-    _s3_client = None
+    _s3_state.client = None

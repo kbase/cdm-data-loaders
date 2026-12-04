@@ -322,6 +322,57 @@ def _resolve_transform_context(
     return TransformContext.for_source(default_table, source_file)
 
 
+def _coerce_routed_entry(
+    out_val: list[dict[str, Any]] | pa.Table,
+    target_schema: pa.Schema | None,
+    *,
+    as_pyarrow_table: bool,
+    record_coercer: RecordCoercerFn = coerce_json_record_for_pyarrow,
+) -> pa.Table | list[dict[str, Any]] | None:
+    """Align or coerce a single routed table entry into ``pa.Table`` or ``list[dict[str, Any]]``."""
+    if isinstance(out_val, pa.Table):
+        cast_tbl = align_and_cast_table(out_val, target_schema) if target_schema is not None else out_val
+        if as_pyarrow_table:
+            return cast_tbl
+        rows = cast_tbl.to_pylist()
+        return rows or None
+    if target_schema is not None:
+        coerced_rows = [record_coercer(row, target_schema) for row in out_val]
+        return pa.Table.from_pylist(coerced_rows, schema=target_schema) if as_pyarrow_table else coerced_rows
+    if as_pyarrow_table:
+        return out_val
+    return out_val or None
+
+
+def _coerce_routed_outputs(
+    routed: Mapping[str, list[dict[str, Any]] | pa.Table],
+    *,
+    schema_map: ArrowSchemaRegistry | None,
+    as_pyarrow_tables: bool,
+    resolve_unmapped_rejected: bool,
+    record_coercer: RecordCoercerFn = coerce_json_record_for_pyarrow,
+) -> dict[str, Any]:
+    """Align and coerce every non-empty table entry in ``routed`` against ``schema_map``."""
+    if not routed:
+        return {}
+    result: dict[str, Any] = {}
+    for out_table, out_val in routed.items():
+        target_schema = (
+            resolve_destination_schema(out_table, schema_map)
+            if (schema_map is not None or resolve_unmapped_rejected)
+            else None
+        )
+        coerced = _coerce_routed_entry(
+            out_val,
+            target_schema,
+            as_pyarrow_table=as_pyarrow_tables,
+            record_coercer=record_coercer,
+        )
+        if coerced is not None:
+            result[out_table] = coerced
+    return result
+
+
 def make_record_router(
     default_table: str | TransformContext,
     *,
@@ -356,22 +407,13 @@ def make_record_router(
         else:
             routed = {ctx.table_name: [record]}  # type: ignore[list-item]
 
-        if not routed:
-            return {}
-
-        result: dict[str, list[dict[str, Any]]] = {}
-        for out_table, out_val in routed.items():
-            target_schema = resolve_destination_schema(out_table, schema_map) if schema_map is not None else None
-            if isinstance(out_val, pa.Table):
-                cast_tbl = align_and_cast_table(out_val, target_schema) if target_schema is not None else out_val
-                rows = cast_tbl.to_pylist()
-                if rows:
-                    result[out_table] = rows
-            elif target_schema is not None:
-                result[out_table] = [record_coercer(row, target_schema) for row in out_val]
-            else:
-                result[out_table] = out_val
-        return result
+        return _coerce_routed_outputs(
+            routed,
+            schema_map=schema_map,
+            as_pyarrow_tables=False,
+            resolve_unmapped_rejected=False,
+            record_coercer=record_coercer,
+        )
 
     return _route_record
 
@@ -437,24 +479,9 @@ def route_and_coerce_table(
         invoke_transform(transform, table, ctx) if transform is not None else {ctx.table_name: table}
     )
 
-    if not routed:
-        return {}
-
-    result: dict[str, pa.Table | list[dict[str, Any]]] = {}
-    for out_table, out_val in routed.items():
-        if not use_pyarrow:
-            rows = out_val.to_pylist() if isinstance(out_val, pa.Table) else out_val
-            if rows:
-                result[out_table] = rows
-            continue
-
-        target_schema = resolve_destination_schema(out_table, schema_map)
-        if isinstance(out_val, pa.Table):
-            result[out_table] = align_and_cast_table(out_val, target_schema) if target_schema is not None else out_val
-        elif target_schema is not None:
-            coerced_rows = [coerce_json_record_for_pyarrow(row, target_schema) for row in out_val]
-            result[out_table] = pa.Table.from_pylist(coerced_rows, schema=target_schema)
-        else:
-            result[out_table] = out_val
-
-    return result
+    return _coerce_routed_outputs(
+        routed,
+        schema_map=schema_map if use_pyarrow else None,
+        as_pyarrow_tables=use_pyarrow,
+        resolve_unmapped_rejected=use_pyarrow,
+    )

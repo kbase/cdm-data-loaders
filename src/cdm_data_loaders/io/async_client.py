@@ -20,15 +20,6 @@ from cdm_data_loaders.io.core import (
 logger: Logger = getLogger(__name__)
 
 
-def get_async_httpx_client() -> httpx.AsyncClient:
-    """Build an asynchronous :class:`httpx.AsyncClient` configured with ``HTTP_CLIENT_DEFAULTS``.
-
-    :return: configured async HTTP client
-    :rtype: httpx.AsyncClient
-    """
-    return httpx.AsyncClient(**HTTP_CLIENT_DEFAULTS)
-
-
 class AsyncFileDownloader(BaseFileDownloader[httpx.AsyncClient]):
     """Asynchronous HTTP downloader with retries, concurrency limits, and checksum verification."""
 
@@ -45,7 +36,7 @@ class AsyncFileDownloader(BaseFileDownloader[httpx.AsyncClient]):
         :type options: Unpack[AsyncDownloaderOptions]
         """
         super().__init__(
-            client or get_async_httpx_client(),
+            client or httpx.AsyncClient(**HTTP_CLIENT_DEFAULTS),
             chunk_size=options.get("chunk_size", DEFAULT_CHUNK_SIZE),
         )
         max_concurrency = options.get("max_concurrency")

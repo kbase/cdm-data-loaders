@@ -4,14 +4,14 @@ import logging
 from collections.abc import Mapping
 from dataclasses import replace
 from decimal import Decimal
-from typing import Any, Final, cast
+from typing import Annotated, Any, Final, cast
 
 import yaml
 from dlt.common.data_types.typing import TDataType
 from dlt.common.schema import Schema
 from dlt.common.schema.typing import TColumnSchema, TStoredSchema, TTableSchema
 from dlt.common.schema.utils import new_column, new_table
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PositiveInt
 
 from cdm_data_loaders.converters.core.dlt_normalization import (
     DltTableNode,
@@ -200,17 +200,11 @@ class DltEmitter(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    schema_name: str
+    schema_name: Annotated[str, AfterValidator(validate_non_empty_schema_name)]
     skip_nested_types: bool = False
     max_nesting: PositiveInt = Field(default=10)
     write_disposition: str | None = None
     flatten_scalars: bool = True
-
-    @field_validator("schema_name")
-    @classmethod
-    def _validate_schema_name(cls, value: str) -> str:
-        """Reject blank schema names."""
-        return validate_non_empty_schema_name(value)
 
     def emit(self, document: SchemaDocument) -> TStoredSchema:
         """Emit one document as a stored schema with one root table."""

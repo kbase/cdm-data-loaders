@@ -17,7 +17,6 @@ from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
     WildcardAttributeError,
 )
 from cdm_data_loaders.schemas.uniprot.schema import SCHEMAS as UNIPROT_SCHEMAS
-from cdm_data_loaders.validation.xsd.traversal import load_schema
 from tests.helpers.paths_and_constants import BASE_DIR
 
 XSD_DATA_DIR: Final[Path] = (BASE_DIR / "specs" / "schema_converters" / "xsd_to_pyarrow").resolve()
@@ -25,7 +24,7 @@ XSD_DATA_DIR: Final[Path] = (BASE_DIR / "specs" / "schema_converters" / "xsd_to_
 
 def test_make_xml_level_converters_pass_struct_and_leaf_elements() -> None:
     """make_xml_level_converters converts both complex struct elements and scalar leaf elements at a level."""
-    uniprot_xsd = load_schema(XSD_DATA_DIR / "examples" / "uniprot" / "uniprot.xsd")
+    uniprot_xsd = xmlschema.XMLSchema(XSD_DATA_DIR / "examples" / "uniprot" / "uniprot.xsd")
     converters = make_xml_level_converters(uniprot_xsd, 1)
     assert set(converters.keys()) == {"entry", "copyright"}
 

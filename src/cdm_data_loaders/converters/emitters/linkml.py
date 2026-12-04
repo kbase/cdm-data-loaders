@@ -13,6 +13,7 @@ from linkml_runtime.linkml_model.meta import (
 )
 from pydantic import BaseModel, ConfigDict, PrivateAttr
 
+from cdm_data_loaders.converters.core.inference import UNSIGNED_INT_LOGICAL_TYPES, integer_bit_bounds
 from cdm_data_loaders.converters.core.ir import Field as SchemaField
 from cdm_data_loaders.converters.core.ir import SchemaDocument, TypedNode
 from cdm_data_loaders.converters.core.ir_values import mutable_value
@@ -38,7 +39,6 @@ LOGICAL_RANGES: Final = {
     "timestamp-without-tz": "datetime",
     "decimal": "decimal",
 }
-UNSIGNED_LOGICAL_INTS: Final[frozenset[str]] = frozenset({"uint8", "uint16", "uint32", "uint64"})
 
 
 class LinkMLEmitter(BaseModel):
@@ -246,13 +246,10 @@ class LinkMLEmitter(BaseModel):
             and node.type == "integer"
             and node.hints.bit_width is not None
         ):
-            if node.hints.logical_type in UNSIGNED_LOGICAL_INTS:
-                result.minimum_value = 0
-                result.maximum_value = (2**node.hints.bit_width) - 1
-            else:
-                bound = 2 ** (node.hints.bit_width - 1)
-                result.minimum_value = -bound
-                result.maximum_value = bound - 1
+            is_unsigned = node.hints.logical_type in UNSIGNED_INT_LOGICAL_TYPES
+            minimum, maximum = integer_bit_bounds(node.hints.bit_width, unsigned=is_unsigned)
+            result.minimum_value = minimum
+            result.maximum_value = maximum
 
     def _emit_enum(self, node: TypedNode, owner_name: str, field_name: str) -> str:
         """Emit a named LinkML enum for string-only JSON enum values."""

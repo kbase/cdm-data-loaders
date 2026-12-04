@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-import cdm_data_loaders.pipelines.xmltodict.pipeline as xmltodict_module
+import cdm_data_loaders.pipelines.xml_common as xml_common_module
 from cdm_data_loaders.core.fields import LoaderFileFormatEnum
 from cdm_data_loaders.pipelines.xmltodict.pipeline import (
     cli,
@@ -33,7 +33,7 @@ def test_run_xmltodict_pipeline_pass_sets_core_run_pipeline_args_correctly(
 ) -> None:
     """run_xmltodict_pipeline builds the reader and delegates to run_pipeline with the correct args."""
     settings = settings_factory(loader_file_format=loader_file_format)
-    assert_core_run_pipeline_args(xmltodict_module, run_xmltodict_pipeline, settings, PIPELINE_NAME)
+    assert_core_run_pipeline_args(xml_common_module, run_xmltodict_pipeline, settings, PIPELINE_NAME)
 
 
 def test_run_xmltodict_pipeline_pass_binds_reader_before_run_pipeline(
@@ -41,7 +41,7 @@ def test_run_xmltodict_pipeline_pass_binds_reader_before_run_pipeline(
 ) -> None:
     """The resource passed to run_pipeline is the bound reader piped into the filesystem source."""
     settings = settings_factory()
-    assert_binds_filesystem_reader(xmltodict_module, run_xmltodict_pipeline, settings, "xmltodict_reader")
+    assert_binds_filesystem_reader(xml_common_module, run_xmltodict_pipeline, settings, "xmltodict_reader")
 
 
 def test_cli_pass_runs_end_to_end_from_command_line_arguments(
@@ -61,7 +61,7 @@ def test_cli_pass_runs_end_to_end_from_command_line_arguments(
 
     load_info = run_with_duckdb_pipeline(
         tmp_path,
-        xmltodict_module,
+        xml_common_module,
         cli.run,
         expected_pipeline_name=PIPELINE_NAME,
         expected_dataset_name="cli_dataset",
@@ -82,7 +82,7 @@ def test_cli_fail_missing_required_args_raise(
     monkeypatch.setattr(sys, "argv", [PIPELINE_NAME, *settings_to_argv(settings, exclude=[missing_field])])
 
     with (
-        patch.object(xmltodict_module, "run_pipeline") as mock_run_pipeline,
+        patch.object(xml_common_module, "run_pipeline") as mock_run_pipeline,
         pytest.raises(Exception, match=missing_field),
     ):
         cli()
@@ -100,8 +100,8 @@ def test_run_xmltodict_pipeline_pass_per_file_reader_reads_file_items_any_backen
     settings = settings_factory()
 
     with (
-        patch.object(xmltodict_module, "build_per_file_filesystem_resource") as mock_build,
-        patch.object(xmltodict_module, "run_pipeline"),
+        patch.object(xml_common_module, "build_per_file_filesystem_resource") as mock_build,
+        patch.object(xml_common_module, "run_pipeline"),
     ):
         run_xmltodict_pipeline(settings)
     file_fn = mock_build.call_args.args[1]
@@ -139,8 +139,8 @@ def test_run_xmltodict_pipeline_pass_filters_and_splits_with_transforms_module(
     settings = settings_factory(transforms_module=transforms_mod)
 
     with (
-        patch.object(xmltodict_module, "build_per_file_filesystem_resource") as mock_build,
-        patch.object(xmltodict_module, "run_pipeline"),
+        patch.object(xml_common_module, "build_per_file_filesystem_resource") as mock_build,
+        patch.object(xml_common_module, "run_pipeline"),
     ):
         run_xmltodict_pipeline(settings)
     file_fn = mock_build.call_args.args[1]
@@ -173,4 +173,4 @@ def test_run_xmltodict_pipeline_resolves_pipeline_name(
     custom_settings = CustomXmlToDictSettings.model_validate(
         base_settings.model_dump(exclude=set(XmlToDictSettings.model_computed_fields))
     )
-    assert_core_run_pipeline_args(xmltodict_module, run_xmltodict_pipeline, custom_settings, expected_pipeline_name)
+    assert_core_run_pipeline_args(xml_common_module, run_xmltodict_pipeline, custom_settings, expected_pipeline_name)

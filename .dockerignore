@@ -1,12 +1,23 @@
+.cache
 .git
 .github
+.hypothesis
 .ipython
 .jupyter
 .pytest_cache
+.ruff_cache
 .venv
 .vscode
+docker
+not_for_github
+# files
+.coverage
+.dockerignore
+AI_CONVENANT.md
+CHANGELOG.md
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
+docker-compose.lakehouse.yml
 Dockerfile
+Dockerfile.lakehouse
 LICENSE
-not_for_github

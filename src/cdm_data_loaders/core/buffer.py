@@ -5,10 +5,11 @@ table and yields full pages when a table's buffer reaches its size limit, conver
 ``pyarrow.Table`` instances for any table with a registered PyArrow schema (including ``_rejected``).
 """
 
+import functools
 import importlib
 import json
 from collections import defaultdict
-from collections.abc import Callable, Generator, Mapping
+from collections.abc import Generator, Mapping
 from typing import Annotated, Any, Final, Protocol, Self
 
 import dlt
@@ -16,8 +17,9 @@ import pyarrow as pa
 from dlt.extract.items import DataItemWithMeta
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, PrivateAttr
 
-from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME, NonEmptyStr
+from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
 from cdm_data_loaders.core.registry import ArrowSchemaRegistry
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 
 # preload pandas on the main thread before dlt worker threads yield arrow tables
 importlib.import_module("pandas")
@@ -139,6 +141,31 @@ def resolve_destination_schema(
     return None
 
 
+def make_marked_page(
+    table_name: str,
+    rows: list[Any],
+    *,
+    schema_map: ArrowSchemaRegistry | None = None,
+    use_pyarrow: bool = True,
+) -> DataItemWithMeta:
+    """Format ``rows`` as a ``pyarrow.Table`` when schematized in PyArrow mode and tag with ``table_name``.
+
+    :param table_name: target destination table name
+    :type table_name: str
+    :param rows: row dictionaries for ``table_name``
+    :type rows: list[Any]
+    :param schema_map: active ``ArrowSchemaRegistry`` for pipeline output tables, if any
+    :type schema_map: ArrowSchemaRegistry | None
+    :param use_pyarrow: when ``True``, convert ``rows`` using the resolved destination ``pyarrow.Schema`` if present
+    :type use_pyarrow: bool
+    :return: ``DataItemWithMeta`` carrying a ``pyarrow.Table`` or ``rows`` for ``table_name``
+    :rtype: DataItemWithMeta
+    """
+    target_schema = resolve_destination_schema(table_name, schema_map) if use_pyarrow else None
+    page: pa.Table | list[Any] = pa.Table.from_pylist(rows, schema=target_schema) if target_schema is not None else rows
+    return dlt.mark.with_table_name(page, table_name)
+
+
 def format_rejected_records(
     rows: list[dict[str, Any]],
     *,
@@ -153,10 +180,7 @@ def format_rejected_records(
     :return: ``DataItemWithMeta`` carrying a ``pyarrow.Table`` or ``rows`` for ``_rejected``
     :rtype: DataItemWithMeta
     """
-    page: pa.Table | list[dict[str, Any]] = (
-        pa.Table.from_pylist(rows, schema=REJECTED_PYARROW_SCHEMA) if use_pyarrow else rows
-    )
-    return dlt.mark.with_table_name(page, REJECTED_TABLE_NAME)
+    return make_marked_page(REJECTED_TABLE_NAME, rows, use_pyarrow=use_pyarrow)
 
 
 class DictBuffer(BaseModel):
@@ -169,7 +193,7 @@ class DictBuffer(BaseModel):
 
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
 
-    _buffers: Buffers = PrivateAttr(default_factory=lambda: defaultdict(list))
+    _buffers: Buffers = PrivateAttr(default_factory=functools.partial(defaultdict, list))
 
     max_items: MaxItems = Field(default=DEFAULT_BUFFER_MAX_ITEMS)
     schema_map: ArrowSchemaRegistry | None = Field(default=None)
@@ -184,24 +208,11 @@ class DictBuffer(BaseModel):
         :return: configured ``DictBuffer`` instance
         :rtype: Self
         """
-        return make_dict_buffer(settings, cls)  # type: ignore[return-value]
-
-    def _make_page(self, table_name: str, rows: list[Any]) -> pa.Table | list[Any]:
-        """Construct the page payload for ``table_name`` from buffered ``rows``.
-
-        :param table_name: target destination table name
-        :type table_name: str
-        :param rows: buffered row dictionaries
-        :type rows: list[Any]
-        :return: ``pyarrow.Table`` when schematized in PyArrow mode, else ``rows``
-        :rtype: pa.Table | list[Any]
-        """
-        if not self.use_pyarrow:
-            return rows
-        target_schema = resolve_destination_schema(table_name, self.schema_map)
-        if target_schema is not None:
-            return pa.Table.from_pylist(rows, schema=target_schema)
-        return rows
+        return cls(
+            max_items=settings.buffer_size,
+            schema_map=getattr(settings, "schema_map", None),
+            use_pyarrow=getattr(settings, "use_pyarrow", True),
+        )
 
     def _flush_if_full(self, table_name: str) -> Generator[DataItemWithMeta, Any]:
         """Yield and clear the buffer for ``table_name`` if it has reached ``max_items``.
@@ -212,7 +223,12 @@ class DictBuffer(BaseModel):
         :rtype: Generator[DataItemWithMeta, Any]
         """
         if len(self._buffers[table_name]) >= self.max_items:
-            yield dlt.mark.with_table_name(self._make_page(table_name, self._buffers[table_name]), table_name)
+            yield make_marked_page(
+                table_name,
+                self._buffers[table_name],
+                schema_map=self.schema_map,
+                use_pyarrow=self.use_pyarrow,
+            )
             self._buffers[table_name] = []
 
     def flush(self) -> Generator[DataItemWithMeta, Any]:
@@ -223,7 +239,12 @@ class DictBuffer(BaseModel):
         """
         for table_name, rows in self._buffers.items():
             if rows:
-                yield dlt.mark.with_table_name(self._make_page(table_name, rows), table_name)
+                yield make_marked_page(
+                    table_name,
+                    rows,
+                    schema_map=self.schema_map,
+                    use_pyarrow=self.use_pyarrow,
+                )
                 self._buffers[table_name] = []
 
     def add_item(self, table_name: str, item_to_add: object) -> Generator[DataItemWithMeta, Any]:
@@ -252,23 +273,3 @@ class DictBuffer(BaseModel):
                 continue
             self._buffers[table_name].extend(contents)
             yield from self._flush_if_full(table_name)
-
-
-def make_dict_buffer(
-    settings: BufferSettings,
-    buffer_cls: Callable[..., DictBuffer] = DictBuffer,
-) -> DictBuffer:
-    """Construct a ``DictBuffer`` from pipeline settings using ``buffer_cls``.
-
-    :param settings: pipeline settings with ``buffer_size`` and optional ``schema_map`` and ``use_pyarrow``
-    :type settings: BufferSettings
-    :param buffer_cls: ``DictBuffer`` constructor or compatible factory
-    :type buffer_cls: Callable[..., DictBuffer]
-    :return: configured ``DictBuffer`` instance
-    :rtype: DictBuffer
-    """
-    return buffer_cls(
-        max_items=settings.buffer_size,
-        schema_map=getattr(settings, "schema_map", None),
-        use_pyarrow=getattr(settings, "use_pyarrow", True),
-    )

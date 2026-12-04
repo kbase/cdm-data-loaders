@@ -25,6 +25,7 @@ from specs._loader.pipeline_spec import (
     load_pipeline_cases,
     load_settings_file,
 )
+from specs._loader.yaml_io import iter_spec_dirs
 from tests.e2e import framework
 from tests.e2e.framework import (
     ExecutionMode,
@@ -51,9 +52,7 @@ from tests.helpers.pipeline_env import (
 )
 from tests.helpers.table_readers import assert_smoke_run_output
 
-PIPELINE_FAMILY_DIRS: dict[str, Path] = {
-    p.name: p for p in sorted(PIPELINE_SPECS_DIR.iterdir()) if p.is_dir() and (p / "rules.yaml").is_file()
-}
+PIPELINE_FAMILY_DIRS: dict[str, Path] = {p.name: p for p in iter_spec_dirs(PIPELINE_SPECS_DIR)}
 CASES_BY_FAMILY: dict[str, list[PipelineCase]] = {
     name: load_pipeline_cases(family_dir) for name, family_dir in PIPELINE_FAMILY_DIRS.items()
 }

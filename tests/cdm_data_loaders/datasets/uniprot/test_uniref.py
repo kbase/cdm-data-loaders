@@ -6,6 +6,7 @@ import logging
 from typing import Any
 
 import pytest
+import xmlschema
 from lxml.etree import XMLParser, fromstring
 
 from cdm_data_loaders.coercion.xml import make_xml_element_converter
@@ -19,20 +20,18 @@ from cdm_data_loaders.datasets.uniprot.uniref import (
     UNIREF_URL,
     extract_cluster,
     extract_cross_refs,
-    generate_dbxref,
     make_uniref_cdm_transform,
     parse_uniref_entry,
 )
 from cdm_data_loaders.pipelines.presets.uniprot_xml import UNIREF_XSD_FILE
 from cdm_data_loaders.readers.xml import stream_xml_file
-from cdm_data_loaders.validation.xsd.traversal import load_schema
-from tests.cdm_data_loaders.datasets.uniprot._helpers import wrap_entry_xml
+from tests.helpers.fixtures_uniprot import wrap_entry_xml
 from tests.helpers.paths_and_constants import TEST_DATA_DIR
 
 NOW = dt.datetime.now(tz=dt.UTC)
 PROTOCOL = "uniref_9000"
 
-UNIREF_XSD = load_schema(UNIREF_XSD_FILE)
+UNIREF_XSD = xmlschema.XMLSchema(UNIREF_XSD_FILE)
 CONVERT_ENTRY = make_xml_element_converter(UNIREF_XSD, "entry")
 CONVERT_DBREF = make_xml_element_converter(UNIREF_XSD, "dbReference")
 
@@ -639,26 +638,6 @@ def test_parse_whole_uniref_entry(entry: dict[str, Any]) -> None:
     assert parsed["entity"] == entry["exp"]["entity"]
     assert parsed["cluster"] == entry["exp"]["cluster"]
     assert parsed["clustermember"] == entry["exp"]["clustermember"]
-
-
-@pytest.mark.parametrize(
-    ("db", "acc", "expected"),
-    [
-        # known prefixes are translated
-        ("UniProtKB ID", "TITIN_MOUSE", "uniprot_name:TITIN_MOUSE"),
-        ("UniProtKB accession", "A2ASS6", "uniprot:A2ASS6"),
-        ("UniParc ID", "UPI0000D77B45", "uniparc:UPI0000D77B45"),
-        ("UniRef90 ID", "UniRef90_A2ASS6", "uniref:UniRef90_A2ASS6"),
-        ("UniRef50 ID", "UniRef50_A2ASS6", "uniref:UniRef50_A2ASS6"),
-        ("UniRef100 ID", "UniRef100_A2ASS6", "uniref:UniRef100_A2ASS6"),
-        ("NCBI taxonomy", "10090", "NCBITaxon:10090"),
-        # unknown prefixes fall through unchanged
-        ("SomeUnknownDB", "XYZ123", "SomeUnknownDB:XYZ123"),
-    ],
-)
-def test_generate_dbxref(db: str, acc: str, expected: str) -> None:
-    """Test that dbxrefs use the BioRegistry-style prefixes, falling back to the raw db name."""
-    assert generate_dbxref(db, acc) == expected
 
 
 def test_extract_cluster_no_id() -> None:

@@ -8,8 +8,8 @@ import pyarrow as pa
 from pyiceberg.schema import Schema as IcebergSchema
 from pyiceberg.types import DecimalType, IcebergType, ListType, MapType, StructType
 
+from cdm_data_loaders.utils.arrow_schema import decode_field_metadata
 from docs_macros.formatting import escape_table_cell, pa_ctor_expr
-from specs._loader.dlt_contracts import decode_arrow_metadata
 
 DLT_COLUMN_KEY_ORDER: Final[tuple[str, ...]] = ("data_type", "precision", "scale", "nullable")
 
@@ -24,7 +24,7 @@ class SlotKind(StrEnum):
     MAP_VALUE = "map value"
 
 
-def _format_arrow_type(dtype: pa.DataType, *, expand_children: bool) -> str:
+def format_arrow_type(dtype: pa.DataType, *, expand_children: bool) -> str:
     """Format a scalar or nested PyArrow ``DataType`` with concise or child-expanded containers.
 
     :param dtype: PyArrow data type to format.
@@ -38,15 +38,15 @@ def _format_arrow_type(dtype: pa.DataType, *, expand_children: bool) -> str:
         inner = ", ".join(child.name for child in dtype) if expand_children else "..."
         return f"pa.struct([{inner}])"
     if pa.types.is_list(dtype):
-        inner = _format_arrow_type(dtype.value_type, expand_children=True) if expand_children else "..."
+        inner = format_arrow_type(dtype.value_type, expand_children=True) if expand_children else "..."
         return f"pa.list_({inner})"
     if pa.types.is_large_list(dtype):
-        inner = _format_arrow_type(dtype.value_type, expand_children=True) if expand_children else "..."
+        inner = format_arrow_type(dtype.value_type, expand_children=True) if expand_children else "..."
         return f"pa.large_list({inner})"
     if pa.types.is_map(dtype):
         inner = (
-            f"{_format_arrow_type(dtype.key_type, expand_children=True)}, "
-            f"{_format_arrow_type(dtype.item_type, expand_children=True)}"
+            f"{format_arrow_type(dtype.key_type, expand_children=True)}, "
+            f"{format_arrow_type(dtype.item_type, expand_children=True)}"
             if expand_children
             else "..."
         )
@@ -54,29 +54,7 @@ def _format_arrow_type(dtype: pa.DataType, *, expand_children: bool) -> str:
     return pa_ctor_expr(dtype)
 
 
-def format_arrow_type_label(dtype: pa.DataType) -> str:
-    """Format a scalar or nested PyArrow ``DataType`` as a concise ``pa.*`` expression.
-
-    :param dtype: PyArrow data type to format.
-    :type dtype: pa.DataType
-    :return: Concise ``pa.*`` constructor label.
-    :rtype: str
-    """
-    return _format_arrow_type(dtype, expand_children=False)
-
-
-def format_compact_arrow_type(dtype: pa.DataType) -> str:
-    """Format a scalar or nested PyArrow ``DataType`` with concise child field summaries.
-
-    :param dtype: PyArrow data type to summarize.
-    :type dtype: pa.DataType
-    :return: Concise ``pa.*`` expression string.
-    :rtype: str
-    """
-    return _format_arrow_type(dtype, expand_children=True)
-
-
-def _format_iceberg_type(iceberg_type: IcebergType, *, expand_children: bool) -> str:
+def format_iceberg_type(iceberg_type: IcebergType, *, expand_children: bool) -> str:
     """Format an Iceberg ``IcebergType`` with concise or child-expanded containers.
 
     :param iceberg_type: PyIceberg field, element, key, or value type.
@@ -90,12 +68,12 @@ def _format_iceberg_type(iceberg_type: IcebergType, *, expand_children: bool) ->
         inner = ", ".join(field.name for field in iceberg_type.fields) if expand_children else "..."
         return f"StructType({inner})"
     if isinstance(iceberg_type, ListType):
-        inner = _format_iceberg_type(iceberg_type.element_type, expand_children=True) if expand_children else "..."
+        inner = format_iceberg_type(iceberg_type.element_type, expand_children=True) if expand_children else "..."
         return f"ListType({inner})"
     if isinstance(iceberg_type, MapType):
         inner = (
-            f"{_format_iceberg_type(iceberg_type.key_type, expand_children=True)}, "
-            f"{_format_iceberg_type(iceberg_type.value_type, expand_children=True)}"
+            f"{format_iceberg_type(iceberg_type.key_type, expand_children=True)}, "
+            f"{format_iceberg_type(iceberg_type.value_type, expand_children=True)}"
             if expand_children
             else "..."
         )
@@ -103,28 +81,6 @@ def _format_iceberg_type(iceberg_type: IcebergType, *, expand_children: bool) ->
     if isinstance(iceberg_type, DecimalType):
         return f"DecimalType({iceberg_type.precision}, {iceberg_type.scale})"
     return f"{type(iceberg_type).__name__}()"
-
-
-def format_iceberg_type_label(iceberg_type: IcebergType) -> str:
-    """Format an Iceberg ``IcebergType`` as a concise constructor expression.
-
-    :param iceberg_type: PyIceberg field, element, key, or value type.
-    :type iceberg_type: IcebergType
-    :return: Concise Iceberg type constructor string.
-    :rtype: str
-    """
-    return _format_iceberg_type(iceberg_type, expand_children=False)
-
-
-def format_compact_iceberg_type(iceberg_type: IcebergType) -> str:
-    """Format a scalar or nested PyIceberg ``IcebergType`` with concise child summaries.
-
-    :param iceberg_type: Iceberg type to summarize.
-    :type iceberg_type: IcebergType
-    :return: Concise Iceberg type label.
-    :rtype: str
-    """
-    return _format_iceberg_type(iceberg_type, expand_children=True)
 
 
 def format_metadata_keys(metadata: Mapping[str, str]) -> str:
@@ -170,11 +126,11 @@ def format_arrow_field_summary(field: pa.Field, *, include_metadata: bool = True
     :return: Markdown summary string for ``field``.
     :rtype: str
     """
-    type_label = escape_table_cell(format_arrow_type_label(field.type))
+    type_label = escape_table_cell(format_arrow_type(field.type, expand_children=False))
     base = f"`{type_label}`, `nullable={field.nullable}`"
     if not include_metadata:
         return base
-    meta_keys = format_metadata_keys(decode_arrow_metadata(field.metadata))
+    meta_keys = format_metadata_keys(decode_field_metadata(field.metadata))
     return f"{base} ({meta_keys})"
 
 
@@ -198,7 +154,7 @@ def format_iceberg_slot_summary(
     :return: Markdown summary string for the Iceberg slot.
     :rtype: str
     """
-    type_cell = f"`{escape_table_cell(format_iceberg_type_label(iceberg_type))}`"
+    type_cell = f"`{escape_table_cell(format_iceberg_type(iceberg_type, expand_children=False))}`"
     if slot_kind in {SlotKind.ROOT_COLUMN, SlotKind.STRUCT_FIELD}:
         doc_repr = escape_table_cell(repr(doc))
         return f"{type_cell}, `required={required}`, `doc={doc_repr}`"
@@ -219,7 +175,7 @@ def format_arrow_schema_fields(schema: pa.Schema) -> str:
     """
     parts: list[str] = []
     for field in schema:
-        type_str = format_compact_arrow_type(field.type)
+        type_str = format_arrow_type(field.type, expand_children=True)
         suffix = " (not null)" if not field.nullable else ""
         parts.append(f"`{escape_table_cell(f'{field.name}: {type_str}')}`{suffix}")
     return ", ".join(parts)
@@ -235,7 +191,7 @@ def format_iceberg_schema_fields(schema: IcebergSchema) -> str:
     """
     parts: list[str] = []
     for field in schema.fields:
-        type_str = format_compact_iceberg_type(field.field_type)
+        type_str = format_iceberg_type(field.field_type, expand_children=True)
         suffix = " (required)" if field.required else ""
         parts.append(f"`{escape_table_cell(f'{field.name}: {type_str}')}`{suffix}")
     return ", ".join(parts)

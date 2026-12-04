@@ -1,4 +1,4 @@
-"""Shared variant constants and fixtures for preset E2E tests."""
+"""Shared UniRef/UniProt preset variant constants and XML sample helpers for tests."""
 
 from typing import Final
 
@@ -27,7 +27,24 @@ UNIREF_CDM_VARIANTS: Final[tuple[tuple[type[UniRefCdmSettings], UniRefCliRunner,
     (UniRef100CdmSettings, uniref100_cdm_cli, UNIREF100_CDM, "UniRef 100"),
 )
 
+UNIREF_CDM_SETTINGS_CLASSES: Final[tuple[type[UniRefCdmSettings], ...]] = tuple(
+    cls for cls, _, _, _ in UNIREF_CDM_VARIANTS
+)
+
 SAMPLE_RAW_ROWS: Final[tuple[frozendict[str, str], ...]] = (
     frozendict({"uniprot_id": "P12345", "db_reference_type": "NCBI_TaxID", "db_reference_id": "9606"}),
     frozendict({"uniprot_id": "Q8N158", "db_reference_type": "GeneID", "db_reference_id": "284697"}),
 )
+
+
+def wrap_entry_xml(xml: str, namespace: str) -> str:
+    """Wrap XML text in an ``<entry xmlns='...'>`` element.
+
+    :param xml: Inner XML payload.
+    :type xml: str
+    :param namespace: Target XML namespace URI.
+    :type namespace: str
+    :return: Wrapped ``<entry>`` XML document fragment.
+    :rtype: str
+    """
+    return f"<entry xmlns='{namespace}'>{xml}</entry>"

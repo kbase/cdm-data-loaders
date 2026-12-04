@@ -7,9 +7,7 @@ then loads valid rows cast to the types declared in each schema into the corresp
 Files that fail cleaning or validation are routed to ``_rejected``, one row per recorded error.
 """
 
-import gzip
 import json
-import shutil
 from collections.abc import Generator
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
@@ -24,7 +22,7 @@ from dlt.extract.resource import DltResource
 from dlt.sources.filesystem import filesystem
 from pydantic import BaseModel, ConfigDict
 
-from cdm_data_loaders.core.buffer import DictBuffer
+from cdm_data_loaders.core.buffer import DictBuffer, make_rejected_row
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME, LoaderFileFormatEnum
 from cdm_data_loaders.core.file_items import local_copy, source_id
@@ -38,6 +36,7 @@ from cdm_data_loaders.pipelines.runner import (
 )
 from cdm_data_loaders.pipelines.xsv.settings import PIPELINE_NAME, XsvIngestSettings, XsvTableConfig
 from cdm_data_loaders.readers.xsv.duckdb_reader import read_validated_rows
+from cdm_data_loaders.utils.gz import decompress_gzip_to
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs, ErrorRecord, build_qsv_env
 from cdm_data_loaders.validation.jsonschema.xsv.qsv import clean_validate_file, qsv_check
@@ -265,11 +264,12 @@ def _process_local_xsv_file(
         if file_path.suffix.lower() == ".gz":
             decompressed_path = tmp_dir_path / (file_path.stem or "decompressed.xsv")
             try:
-                with gzip.open(file_path, "rb") as gz_in, decompressed_path.open("wb") as raw_out:
-                    shutil.copyfileobj(gz_in, raw_out)
+                decompress_gzip_to(file_path, decompressed_path)
             except (OSError, EOFError) as exc:
-                err_rec = ErrorRecord.from_exception(file_source_id, exc)
-                yield from buffer.add_item(REJECTED_TABLE_NAME, err_rec.to_rejected_row(table_name))
+                yield from buffer.add_item(
+                    REJECTED_TABLE_NAME,
+                    make_rejected_row(table_name, str(exc), source_file=file_source_id),
+                )
                 yield from buffer.flush()
                 return
             local_xsv_path = decompressed_path
@@ -307,7 +307,10 @@ def _process_local_xsv_file(
         )
 
     for error in args.errors:
-        yield from buffer.add_item(REJECTED_TABLE_NAME, error.to_rejected_row(table_name))
+        yield from buffer.add_item(
+            REJECTED_TABLE_NAME,
+            make_rejected_row(table_name, error.message, source_file=error.file),
+        )
 
     yield from buffer.flush()
 

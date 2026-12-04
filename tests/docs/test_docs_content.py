@@ -26,6 +26,7 @@ from docs_macros.constants import (
     SITE_URL_BASE,
     SRC_ROOT,
 )
+from docs_macros.formatting import slugify_anchor
 from docs_macros.sync import build_generated_docs_plan
 from tests.docs.helpers import (
     INDEX_PATH,
@@ -147,17 +148,6 @@ def _collect_nav_md_entries(nav_node: object) -> set[str]:
     return found
 
 
-def _heading_slug(heading_text: str) -> str:
-    """Convert a Markdown heading string into its lowercase hyphenated URL anchor slug.
-
-    :param heading_text: Raw Markdown heading text without leading ``#`` markers.
-    :type heading_text: str
-    :return: Lowercase hyphen-delimited anchor slug.
-    :rtype: str
-    """
-    return re.sub(r"[^a-z0-9]+", "-", heading_text.lower()).strip("-")
-
-
 def check_zensical_nav_and_index(
     docs_dir: Path = DOCS_DIR,
     zensical_path: Path = ZENSICAL_PATH,
@@ -183,8 +173,7 @@ def check_zensical_nav_and_index(
     """
     zensical_data = tomllib.loads(zensical_path.read_text(encoding="utf-8"))
     project_data = zensical_data.get("project", {})
-    raw_exclude = project_data.get("exclude_docs", "") or ""
-    excluded_names = {line.strip().lstrip("/").rstrip("/") for line in str(raw_exclude).splitlines() if line.strip()}
+    excluded_names = excluded_doc_names(zensical_path)
 
     docs_files = {p.name for p in docs_dir.glob("*.md") if p.name not in excluded_names}
     use_generated = (docs_dir == DOCS_DIR) if include_generated is None else include_generated
@@ -201,7 +190,7 @@ def check_zensical_nav_and_index(
     readme_stripped = FENCED_BLOCK_RE.sub("", readme_path.read_text(encoding="utf-8"))
 
     index_links = set(INDEX_MD_LINK_RE.findall(index_stripped))
-    index_h2_slugs = {_heading_slug(heading) for heading in INDEX_H2_HEADING_RE.findall(index_stripped)}
+    index_h2_slugs = {slugify_anchor("", heading) for heading in INDEX_H2_HEADING_RE.findall(index_stripped)}
     readme_rel_doc_links = sorted(set(README_DOCS_LINK_RE.findall(readme_stripped)))
     readme_site_urls = set(README_SITE_URL_RE.findall(readme_stripped))
     readme_unknown_anchors = sorted(

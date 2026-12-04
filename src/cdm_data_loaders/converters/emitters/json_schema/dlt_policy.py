@@ -7,8 +7,11 @@ from frozendict import frozendict
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.ir import TypedNode
-from cdm_data_loaders.converters.core.ir_values import mutable_value
-from cdm_data_loaders.converters.emitters.json_schema.common import closed_object_schema, nullable_schema
+from cdm_data_loaders.converters.emitters.json_schema.common import (
+    closed_object_schema,
+    merge_annotations_and_extensions,
+    nullable_schema,
+)
 
 DLT_TYPES: Final[frozendict[str, dict[str, Any]]] = frozendict(
     {
@@ -26,6 +29,11 @@ DLT_TYPES: Final[frozendict[str, dict[str, Any]]] = frozendict(
     }
 )
 DLT_KNOWN: Final[frozenset[str]] = frozenset({"name", "data_type", "nullable", "description", "precision", "scale"})
+
+
+def _keep_dlt_extension(key: str, value: object) -> bool:
+    """Retain unknown ``x-dlt`` hints with non-None values."""
+    return key not in DLT_KNOWN and value is not None
 
 
 def emit_dlt_node(node: TypedNode, *, preserve_unknown_hints: bool = True) -> dict[str, Any]:
@@ -53,9 +61,11 @@ def emit_dlt_node(node: TypedNode, *, preserve_unknown_hints: bool = True) -> di
         }
     else:
         return emit_dlt_scalar(node, preserve_unknown_hints=preserve_unknown_hints)
-    result.update(mutable_value(node.annotations))
-    result.update(mutable_value(node.extensions))
-    return result
+    return merge_annotations_and_extensions(
+        result,
+        annotations=node.annotations,
+        extensions=node.extensions,
+    )
 
 
 def emit_dlt_scalar(node: TypedNode, *, preserve_unknown_hints: bool = True) -> dict[str, Any]:
@@ -81,13 +91,13 @@ def emit_dlt_scalar(node: TypedNode, *, preserve_unknown_hints: bool = True) -> 
         hints["precision"] = node.hints.precision
         if node.hints.scale is not None:
             hints["scale"] = node.hints.scale
-    result.update(mutable_value(node.constraints))
-    result.update(mutable_value(node.annotations))
-    metadata = mutable_value(node.extensions)
-    source_hints = metadata.pop("x-dlt", {})
-    if preserve_unknown_hints:
-        hints = {key: value for key, value in source_hints.items() if key not in DLT_KNOWN and value is not None}
-        if hints:
-            result.setdefault("x-dlt", {}).update(hints)
-    result.update(metadata)
+    merge_annotations_and_extensions(
+        result,
+        constraints=node.constraints,
+        annotations=node.annotations,
+        extensions=node.extensions,
+        extension_namespace="x-dlt",
+        extension_filter=_keep_dlt_extension,
+        preserve_extension_namespace=preserve_unknown_hints,
+    )
     return nullable_schema(result, nullable=bool(node.nullable and result))

@@ -34,7 +34,7 @@ errors:
     params:
       xml_tag: item
       table_name: items
-    description: Malformed XML in `xsd_file` fails `load_schema`.
+    description: Malformed XML in `xsd_file` fails `xmlschema.XMLSchema`.
 
   - file: 05_non_xsd_root_element.xsd
     code: E2
@@ -43,7 +43,7 @@ errors:
     params:
       xml_tag: item
       table_name: items
-    description: XML file whose root element is not `<xs:schema>` fails `load_schema`.
+    description: XML file whose root element is not `<xs:schema>` fails `xmlschema.XMLSchema`.
 
   - file: 06_unknown_xml_tag.xsd
     code: E3

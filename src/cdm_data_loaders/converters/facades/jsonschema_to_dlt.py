@@ -1,10 +1,10 @@
 """Convert dereferenced JSON Schema through the shared reader and dlt emitter."""
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar
 
 from dlt.common.schema.typing import TStoredSchema
-from pydantic import Field, PositiveInt, field_validator
+from pydantic import AfterValidator, Field, PositiveInt
 
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.emitters.dlt import DltEmitter, validate_non_empty_schema_name
@@ -27,17 +27,11 @@ class JSONSchemaToDlt(JsonSchemaConverterBase[TStoredSchema]):
     _converter_name: ClassVar[str] = "JSONSchemaToDlt"
     _root_target_label: ClassVar[str] = "a dlt table"
 
-    schema_name: str
+    schema_name: Annotated[str, AfterValidator(validate_non_empty_schema_name)]
     skip_nested_types: bool = False
     max_nesting: PositiveInt = Field(default=10)
     write_disposition: str | None = None
     flatten_scalars: bool = True
-
-    @field_validator("schema_name")
-    @classmethod
-    def _validate_schema_name(cls, value: str) -> str:
-        """Reject empty schema names."""
-        return validate_non_empty_schema_name(value)
 
     def _emitter(self) -> DltEmitter:
         """Pass target policy to the emitter."""

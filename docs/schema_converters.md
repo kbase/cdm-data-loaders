@@ -36,6 +36,20 @@ uv run xsd_to_pyarrow \
   --output ./generated/uniref_schema.py
 ```
 
+### Generating Static PyArrow Modules from JSON Schema (`jsonschema_to_pyarrow`)
+
+[`jsonschema_to_pyarrow`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/jsonschema_to_pyarrow.py) reads Draft 2020-12 `.schema.json` files and writes a formatted Python module containing deduplicated `pa.struct` components and `pa.Schema` definitions:
+
+```sh
+# generate a PyArrow schema module from a standalone JSON Schema file
+uv run python -m cdm_data_loaders.cli.jsonschema_to_pyarrow \
+  --schema-file src/cdm_data_loaders/schemas/ncbi_datasets/datasetReport.schema.json \
+  --output ./generated/dataset_report_schema.py
+
+# verify the committed NCBI Datasets schema module matches its bundled JSON Schemas
+uv run python -m cdm_data_loaders.cli.jsonschema_to_pyarrow --bundled --check
+```
+
 ### Exporting Iceberg Catalog Schemas (`pyiceberg_to_jsonschema` and `pyiceberg_to_linkml`)
 
 [`pyiceberg_to_jsonschema`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/pyiceberg_to_jsonschema.py) ([CLI options](cli_reference.md#pyiceberg_to_jsonschema)) and [`pyiceberg_to_linkml`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/pyiceberg_to_linkml.py) ([CLI options](cli_reference.md#pyiceberg_to_linkml)) connect to a named PyIceberg catalog and export table schemas as Draft 2020-12 `.schema.json` or LinkML `.schema.yaml` files.

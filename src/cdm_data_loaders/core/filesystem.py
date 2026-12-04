@@ -3,7 +3,7 @@
 from collections.abc import Callable, Generator, Iterable, Mapping
 from dataclasses import dataclass
 from logging import Logger, getLogger
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypedDict, Unpack
 
 import dlt
 from dlt.common.schema.typing import TSchemaContractDict
@@ -151,15 +151,22 @@ def collect_file_listing(
     return input_dir_files, matched_files
 
 
-def build_filesystem_resource(  # noqa: PLR0913
+class FilesystemResourceOptions(TypedDict, total=False):
+    """Keyword options controlling filesystem globbing, target table, and dlt transformer hints."""
+
+    file_glob: str | None
+    table_name: str | None
+    schema_contract: TSchemaContractDict | None
+    parallelized: bool
+    max_table_nesting: int
+
+
+def build_filesystem_resource(
     settings: InputLocalOutputSettings,
     reader_fn: Callable[..., Any] | DltResource,
     *reader_args: object,
     name: str,
-    file_glob: str | None = None,
-    table_name: str | None = None,
-    schema_contract: TSchemaContractDict | None = None,
-    **transformer_kwargs: object,
+    **options: Unpack[FilesystemResourceOptions],
 ) -> DltResource:
     """Build a dlt resource that pipes ``filesystem(settings.input_dir, file_glob)`` into a parallelized transformer.
 
@@ -171,17 +178,16 @@ def build_filesystem_resource(  # noqa: PLR0913
     :type reader_args: object
     :param name: name of the resulting dlt transformer resource
     :type name: str
-    :param file_glob: glob pattern for files; defaults to ``settings.file_glob`` if present
-    :type file_glob: str | None
-    :param table_name: target table name for per-table file pre-processors and ``_rejected`` provenance
-    :type table_name: str | None
-    :param schema_contract: optional dlt schema contract hint applied to the resource
-    :type schema_contract: TSchemaContractDict | None
-    :param transformer_kwargs: additional keyword arguments passed to ``dlt.transformer``
-    :type transformer_kwargs: object
+    :param options: keyword options configuring ``file_glob``, ``table_name``, ``schema_contract``,
+        ``parallelized``, and ``max_table_nesting``
+    :type options: Unpack[FilesystemResourceOptions]
     :return: configured ``DltResource``
     :rtype: DltResource
     """
+    file_glob = options.get("file_glob")
+    table_name = options.get("table_name")
+    schema_contract = options.get("schema_contract")
+    parallelized = options.get("parallelized", True)
     fs_args: dict[str, Any] = {"bucket_url": str(settings.input_dir)}
     if file_glob is not None:
         fs_args["file_glob"] = file_glob
@@ -221,10 +227,10 @@ def build_filesystem_resource(  # noqa: PLR0913
                     break
                 try:
                     curr_item = preprocess_fn(curr_item)
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     src_id = source_id(curr_item)
                     err_msg = f"File pre-processing failed for {src_id}: {exc}"
-                    logger.error(err_msg)  # noqa: TRY400
+                    logger.exception(err_msg)
                     tracker.preprocess_errors.append(err_msg)
                     rejected_row = make_rejected_row(
                         resolved_table_name,
@@ -246,8 +252,9 @@ def build_filesystem_resource(  # noqa: PLR0913
             if result is not None:
                 yield from result
 
-    extra_transformer_kwargs: dict[str, Any] = dict(transformer_kwargs)
-    parallelized = bool(extra_transformer_kwargs.pop("parallelized", True))
+    extra_transformer_kwargs: dict[str, Any] = {}
+    if "max_table_nesting" in options:
+        extra_transformer_kwargs["max_table_nesting"] = options["max_table_nesting"]
     reader = dlt.transformer(_preprocess_and_read, name=name, parallelized=parallelized, **extra_transformer_kwargs)
     resource: DltResource = files | reader(settings, *reader_args)
     if schema_contract is not None:
@@ -280,9 +287,7 @@ def build_per_file_filesystem_resource(
     file_fn: Callable[..., Iterable[Any]],
     *reader_args: object,
     name: str,
-    file_glob: str | None = None,
-    schema_contract: TSchemaContractDict | None = None,
-    **transformer_kwargs: object,
+    **options: Unpack[FilesystemResourceOptions],
 ) -> DltResource:
     """Build a dlt resource that runs a single-file reader ``file_fn(file_item, settings, *reader_args)`` over ``filesystem`` items.
 
@@ -294,12 +299,8 @@ def build_per_file_filesystem_resource(
     :type reader_args: object
     :param name: name of the resulting dlt transformer resource
     :type name: str
-    :param file_glob: glob pattern for files; defaults to ``settings.file_glob`` if present
-    :type file_glob: str | None
-    :param schema_contract: optional dlt schema contract hint applied to the resource
-    :type schema_contract: TSchemaContractDict | None
-    :param transformer_kwargs: additional keyword arguments passed to ``build_filesystem_resource``
-    :type transformer_kwargs: object
+    :param options: keyword options forwarded to ``build_filesystem_resource``
+    :type options: Unpack[FilesystemResourceOptions]
     :return: configured ``DltResource``
     :rtype: DltResource
     """
@@ -308,9 +309,7 @@ def build_per_file_filesystem_resource(
         make_per_file_reader(file_fn),
         *reader_args,
         name=name,
-        file_glob=file_glob,
-        schema_contract=schema_contract,
-        **transformer_kwargs,
+        **options,
     )
 
 

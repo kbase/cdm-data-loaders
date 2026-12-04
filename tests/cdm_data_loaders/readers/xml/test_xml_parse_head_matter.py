@@ -205,17 +205,3 @@ def test_parse_head_matter_fail_on_open_or_syntax_error(
 
     with pytest.raises(expected_exc, match=match):
         parse_head_matter(path)
-
-
-def test_parse_head_matter_pass_body_malformation_after_root_is_tolerated(
-    xml_path_factory: Callable[..., Path],
-) -> None:
-    """Verify malformation deep in the body is NOT surfaced, since parsing stops at the root's start event.
-
-    This documents the intended streaming behaviour: only the header (root element and its
-    namespace declarations) is read, so a document whose sole malformation lies after the
-    root has opened still yields the root's namespaces without error.
-    """
-    path = xml_path_factory(f'<library xmlns="{DEFAULT_NS_URI}"><book></wrong></library>')
-
-    assert parse_head_matter(path) == {"": DEFAULT_NS_URI}

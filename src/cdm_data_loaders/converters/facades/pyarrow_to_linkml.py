@@ -8,10 +8,10 @@ from linkml_runtime.linkml_model.meta import SchemaDefinition, SlotDefinition
 from pydantic import BaseModel, ConfigDict
 
 from cdm_data_loaders.converters.core.errors import ConversionError
+from cdm_data_loaders.converters.core.io import write_output_text
 from cdm_data_loaders.converters.emitters.linkml import LinkMLEmitter
 from cdm_data_loaders.converters.exceptions.emitters.linkml import (
     EmptyLinkMLSlotNameError,
-    LinkMLEmitterError,
     NestedLinkMLMultivaluedError,
 )
 from cdm_data_loaders.converters.exceptions.facades.pyarrow_to_linkml import (
@@ -20,6 +20,11 @@ from cdm_data_loaders.converters.exceptions.facades.pyarrow_to_linkml import (
     InvalidPyArrowSchemaError,
     NestedMultivaluedSlotError,
     PyArrowToLinkMLError,
+)
+from cdm_data_loaders.converters.facades._base import (
+    emit_or_emit_into,
+    reject_container_arrow_type,
+    translate_conversion_error,
 )
 from cdm_data_loaders.converters.sources.pyarrow import PyArrowReader
 
@@ -63,13 +68,9 @@ def convert_type(dtype: pa.DataType) -> SlotDefinition:
     :rtype: SlotDefinition
     :raises PyArrowToLinkMLError: If ``dtype`` is invalid or has no faithful LinkML representation.
     """
-    try:
+    with translate_conversion_error(PyArrowToLinkMLError, _translate_linkml_error):
         node = _reader().read_node(dtype)
         return LinkMLEmitter().emit_node(node)
-    except PyArrowToLinkMLError:
-        raise
-    except (LinkMLEmitterError, ConversionError) as exc:
-        raise _translate_linkml_error(exc) from exc
 
 
 def resolve_scalar_type(dtype: pa.DataType) -> SlotDefinition:
@@ -81,18 +82,7 @@ def resolve_scalar_type(dtype: pa.DataType) -> SlotDefinition:
     :rtype: SlotDefinition
     :raises PyArrowToLinkMLError: If ``dtype`` is not a supported scalar or dictionary type.
     """
-    if isinstance(
-        dtype,
-        pa.StructType
-        | pa.ListType
-        | pa.LargeListType
-        | pa.ListViewType
-        | pa.LargeListViewType
-        | pa.FixedSizeListType
-        | pa.MapType,
-    ):
-        msg = f"Expected a scalar PyArrow DataType in resolve_scalar_type, got container type {dtype}."
-        raise InvalidPyArrowSchemaError(msg)
+    reject_container_arrow_type(dtype, InvalidPyArrowSchemaError)
     return convert_type(dtype)
 
 
@@ -105,13 +95,9 @@ def convert_field(pa_field: pa.Field) -> SlotDefinition:
     :rtype: SlotDefinition
     :raises PyArrowToLinkMLError: If ``pa_field`` is invalid or has no faithful LinkML representation.
     """
-    try:
+    with translate_conversion_error(PyArrowToLinkMLError, _translate_linkml_error):
         ir_field = _reader().read_field(pa_field)
         return LinkMLEmitter().emit_field(ir_field)
-    except PyArrowToLinkMLError:
-        raise
-    except (LinkMLEmitterError, ConversionError) as exc:
-        raise _translate_linkml_error(exc) from exc
 
 
 def generate_linkml_schema(
@@ -135,14 +121,10 @@ def generate_linkml_schema(
     :rtype: SchemaDefinition
     :raises PyArrowToLinkMLError: If ``schema`` is invalid or uses constructs unsupported by LinkML.
     """
-    try:
+    with translate_conversion_error(PyArrowToLinkMLError, _translate_linkml_error):
         doc = _reader().read(schema, schema_name=schema_name, schema_id=schema_id)
         emitter = LinkMLEmitter(schema_name=schema_name)
-        return emitter.emit(doc) if destination is None else emitter.emit_into(doc, destination)
-    except PyArrowToLinkMLError:
-        raise
-    except (LinkMLEmitterError, ConversionError) as exc:
-        raise _translate_linkml_error(exc) from exc
+        return emit_or_emit_into(emitter, doc, destination)
 
 
 def generate_linkml_yaml(
@@ -208,7 +190,4 @@ class PyArrowToLinkML(BaseModel):
         :return: Resolved output ``Path``.
         :rtype: Path
         """
-        out_path = Path(output)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(self.convert_to_yaml(schema), encoding="utf-8")
-        return out_path
+        return write_output_text(output, self.convert_to_yaml(schema))

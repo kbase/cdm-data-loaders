@@ -4,6 +4,7 @@ import pyarrow as pa
 from pydantic import ConfigDict
 from pyiceberg.types import IcebergType, ListType, MapType, StructType
 
+from cdm_data_loaders.utils.arrow_schema import decode_field_metadata
 from docs_macros.formatting import FrozenDocModel, escape_table_cell
 from docs_macros.tables.dlt_shared import (
     SlotKind,
@@ -21,7 +22,6 @@ from specs._loader.dlt_contracts import (
     SHAPE_EXPECTATIONS,
     ShapeExpectation,
     TableShape,
-    decode_arrow_metadata,
     with_parquet_compliant_list_elements,
 )
 
@@ -192,7 +192,7 @@ def build_dlt_pyarrow_flat_column_rows(
             DltPyArrowFlatColumnRow(
                 column_name=col_name,
                 input_field_summary=format_arrow_field_summary(in_field, include_metadata=False),
-                input_metadata_keys=format_metadata_keys(decode_arrow_metadata(in_field.metadata)),
+                input_metadata_keys=format_metadata_keys(decode_field_metadata(in_field.metadata)),
                 dlt_column_summary=format_dlt_column_def(dlt_col, is_nested=pa.types.is_nested(in_field.type)),
                 parquet_field_summary=format_arrow_field_summary(pq_field),
                 iceberg_field_summary=format_iceberg_slot_summary(
@@ -366,7 +366,7 @@ def collect_identifier_slot_rows(cursor: IdentifierSlotCursor, rows: list[DltPyA
     """
     escaped_pq = escape_table_cell(cursor.parquet_path)
     if cursor.slot_kind in {SlotKind.ROOT_COLUMN, SlotKind.STRUCT_FIELD}:
-        doc_val = decode_arrow_metadata(cursor.input_field.metadata).get("doc")
+        doc_val = decode_field_metadata(cursor.input_field.metadata).get("doc")
         doc_repr = escape_table_cell(repr(doc_val))
         iceberg_cell = f"`{escaped_pq}` (`doc={doc_repr}`)"
     else:

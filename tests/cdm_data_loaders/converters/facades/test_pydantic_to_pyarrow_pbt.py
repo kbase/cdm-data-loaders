@@ -78,17 +78,6 @@ RUN_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 )
 
 
-def _load_model_class(path: Path) -> type[BaseModel]:
-    """Load the ``MODEL`` class attribute from a ``schema.py`` fixture.
-
-    :param path: Path to ``schema.py``.
-    :type path: Path
-    :return: Pydantic ``BaseModel`` subclass.
-    :rtype: type[BaseModel]
-    """
-    return load_fixture_attr(path, "MODEL", type)
-
-
 def _encode_utf8_base64(text: str) -> str:
     """Encode a UTF-8 string into an ASCII Base64 string for ``Base64Str`` validation.
 
@@ -466,30 +455,17 @@ def _annotation_strategy(
     return _scalar_strategy(base_tp, constraints)
 
 
-def pydantic_raw_inputs_for_model(model_cls: type[BaseModel], *, max_depth: int = 3) -> SearchStrategy[dict[str, Any]]:
-    """Build a Hypothesis strategy yielding raw dicts valid for ``model_cls.model_validate``.
-
-    :param model_cls: Target Pydantic ``BaseModel`` subclass.
-    :type model_cls: type[BaseModel]
-    :param max_depth: Maximum recursion depth for self/mutually recursive models.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding raw record dictionaries.
-    :rtype: SearchStrategy[dict[str, Any]]
-    """
-    return _base_model_dict_strategy(model_cls, {}, max_depth)
-
-
 @pytest.mark.pbt
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 @given(data=st.data())
 def test_coerce_pydantic_record_for_pyarrow_pbt_spec_cases(case: Case, run: Run, data: st.DataObject) -> None:
     """Generated inputs for every Pydantic spec/example model validate, coerce, and round-trip through Parquet."""
-    model_cls = _load_model_class(case.schema)
+    model_cls = load_fixture_attr(case.schema, "MODEL", type)
     depth = int(run.params.get("max_recursion_depth", 2))
     by_alias = bool(run.params.get("by_alias", False))
     pa_schema = generate_pyarrow_schema(model_cls, max_recursion_depth=depth, by_alias=by_alias)
 
-    raw_input = data.draw(pydantic_raw_inputs_for_model(model_cls, max_depth=depth + 1))
+    raw_input = data.draw(_base_model_dict_strategy(model_cls, {}, max_depth=depth + 1))
     validated_instance = model_cls.model_validate(raw_input)
 
     row_from_dict = coerce_pydantic_record_for_pyarrow(raw_input, pa_schema, model=model_cls, by_alias=by_alias)
@@ -523,8 +499,8 @@ def test_set_coercion_sort_key_pbt_deterministic(items: list[int | str | None]) 
 def test_to_jsonable_recursive_pbt_always_serializable(data: st.DataObject, depth: int) -> None:
     """to_jsonable_recursive converts arbitrary RecursiveCladeRecord instances into valid JSON structures."""
     schema_path = PYDANTIC_DATA_DIR / "spec" / "10_bounded_recursion" / "schema.py"
-    model_cls = _load_model_class(schema_path)
-    raw_input = data.draw(pydantic_raw_inputs_for_model(model_cls, max_depth=depth + 2))
+    model_cls = load_fixture_attr(schema_path, "MODEL", type)
+    raw_input = data.draw(_base_model_dict_strategy(model_cls, {}, max_depth=depth + 2))
     instance = model_cls.model_validate(raw_input)
 
     jsonable = to_jsonable_recursive(instance)
@@ -561,7 +537,7 @@ def test_recursive_non_json_pydantic_type_pbt_rejected(
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS[:10])
 def test_pydantic_converter_determinism_and_codegen_pbt(case: Case, run: Run) -> None:
     """PydanticToPyArrow.convert and convert_to_python produce identical schemas across all spec cases."""
-    model_cls = _load_model_class(case.schema)
+    model_cls = load_fixture_attr(case.schema, "MODEL", type)
     depth = int(run.params.get("max_recursion_depth", 2))
     by_alias = bool(run.params.get("by_alias", False))
     converter = PydanticToPyArrow(max_recursion_depth=depth, by_alias=by_alias)
