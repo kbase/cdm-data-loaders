@@ -37,11 +37,7 @@
   ],
   "additionalProperties": false,
   "x-xsv-config": {
-    "x-has-header-line": true,
-    "x-delimiter": "\t",
-    "x-quote": "\"",
-    "x-escape": "\\",
-    "x-quote-style": "necessary",
+    "$ref": "gtdb_vs_defs.schema.json#/$defs/x-xsv-config",
     "x-headers": [
       "ncbi_taxon",
       "n_genomes",

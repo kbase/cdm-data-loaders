@@ -440,8 +440,7 @@ def test_extensions_pass_exact_xsv_schema_and_mapping_api() -> None:
     extensions = Extensions(payload={"x-pii": True})
     assert list(extensions.values()) == [True]
     assert list(extensions.items()) == [("x-pii", True)]
-    assert spec.schema["additionalProperties"] == xsv_config_schema["additionalProperties"]
-    assert tuple(spec.schema["properties"]) == tuple(xsv_config_schema["properties"])
+    assert spec.schema == freeze_value(xsv_config_schema)
     with pytest.raises(KeyError):
         extensions["x-missing"]
     with pytest.raises(TypeError):

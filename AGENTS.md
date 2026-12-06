@@ -29,3 +29,11 @@ Every code change that alters CLI flags, settings classes, public APIs, schemas,
 - dlt 1.30: `AnyDestination` is a quoted TypeAlias (a str at runtime), so `AnyDestination | None` in an evaluated annotation raises TypeError on import. Use `TDestinationReferenceArg` from `dlt.common.destination.reference`.
 - pyiceberg SqlCatalog engines leak sqlite connections; use the context-manager protocol (`with load_catalog(...) as catalog`) so `close()` disposes the engine.
 - pipelines are run on the KBase CTS (CDM Task Service), which only saves the contents of the output directory (or dlt destination) if the container exits with exit code 0. For any other error code, the container STDERR and STDOUT are saved, but nothing else. As a result, even if pipelines experience failure (e.g. `load_info.has_failed_packages` is true), the container must exit 0 to ensure that logs, parsed data, and other artefacts are not deleted. Errors that occur before a pipeline is run (e.g. argument parsing errors) are not caught, so they should be picked up by the container STDERR/STDOUT.
+
+## Tool Call Loop Guardrail
+
+- Before a tool call, identify the purpose of the call and the decision its result will inform.
+- After the probe returns, record the result in one sentence and act on it.
+- Never run an identical call twice unless its inputs or relevant state changed.
+- If repetition seems necessary, stop and state what new information the repeat would provide. If there is none, proceed with implementation or ask the user.
+- Use tests for verification, not repeated exploratory tool calls.

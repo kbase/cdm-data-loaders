@@ -46,13 +46,15 @@ sections:
           Schemas declaring `"https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json"` lazily
           load the custom metaschema (from bundled `schemas/xsv_config/0.1.0/schema.json` or its published URL),
           validate it against Draft 2020-12, and validate the pipeline schema against it (`get_xsv_meta_schema`).
-          All XSV schemas must provide a valid `x-xsv-config` block (`XsvConfig`). Invalid JSON Schema keywords or
-          malformed `x-xsv-config` properties raise **E3** (`InvalidXsvSchemaDefinitionError`).
+          All XSV schemas must provide a valid `x-xsv-config` block (`XsvConfig`). The block may be a direct
+          configuration object or a `$ref` to a shared configuration object; references are resolved before parsing.
+          Invalid JSON Schema keywords or malformed `x-xsv-config` properties raise **E3**
+          (`InvalidXsvSchemaDefinitionError`).
       - id: R-XSV-CONFIG
         statement: |
-          `ValidatedXsvSchema.xsv_config` parses `x-xsv-config` into `XsvConfig` fields with `QSV_DEFAULTS`
-          defaults per the table below, and `CleanerValidatorArgs` reads parser options directly from
-          `xsv_schema.xsv_config`. `x-quote-style` is validated as output metadata.
+          `ValidatedXsvSchema.xsv_config` resolves any `x-xsv-config.$ref` and parses the resulting object into
+          `XsvConfig` fields with `QSV_DEFAULTS` defaults per the table below. `CleanerValidatorArgs` reads parser
+          options directly from `xsv_schema.xsv_config`. `x-quote-style` is validated as output metadata.
       - id: R-XSV-ENTITY-REGISTRY
         statement: |
           In multi-schema mode (`entity_schemas` set, mutually exclusive with `schema_file` and `table_name`),

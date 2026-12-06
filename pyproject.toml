@@ -40,6 +40,7 @@ generate_xsv_config_schema = "cdm_data_loaders.cli.generate_xsv_config_schema:cl
 gtdb = "cdm_data_loaders.pipelines.presets.gtdb:cli"
 gtdb_ncbi_xls = "cdm_data_loaders.datasets.gtdb.gtdb_ncbi_xls:cli"
 gz = "cdm_data_loaders.cli.gz:cli"
+jsonschema_to_pyarrow = "cdm_data_loaders.cli.jsonschema_to_pyarrow:cli"
 jsonlines_extract = "cdm_data_loaders.pipelines.jsonlines.extract:cli"
 jsonlines_jsonschema = "cdm_data_loaders.pipelines.jsonlines.jsonschema:cli"
 jsonlines_pydantic = "cdm_data_loaders.pipelines.jsonlines.pydantic:cli"
@@ -227,7 +228,7 @@ ignore = [
 "tests/**/*.py" = ["D401", "S101", "T201", "FBT001", "FBT002", "ARG002", "PLR0913", "PLR0917"]
 "tests/data/ncbi_datasets/openapi_pydantic.py" = ["D100", "D101"]
 # specs fixture directories (excluding specs/_loader package)
-"specs/{pipelines,schema_converters}/**/*.py" = ["INP001", "D101", "D102", "PYI061"]
+"specs/{pipelines,schema_converters,transforms}/**/*.py" = ["INP001", "D101", "D102", "PYI061"]
 
 [tool.ruff.lint.mccabe]
 # Flag errors (`C901`) whenever the complexity level exceeds 15.

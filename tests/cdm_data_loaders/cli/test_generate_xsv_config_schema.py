@@ -26,7 +26,7 @@ from cdm_data_loaders.core.pipeline_catalog import resolve_pipeline
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     CUSTOM_META_SCHEMA_URI,
     DRAFT_2020_12_SCHEMA_URI,
-    X_XSV_CONFIG_KEY,
+    XSV_CONFIG_KEYWORD,
     get_xsv_config_schema,
 )
 from cdm_data_loaders.validation.jsonschema.xsv_config import QuoteStyle, XsvConfig
@@ -41,13 +41,11 @@ def test_xsv_config_schema_in_sync_with_xsv_config_class() -> None:
     assert xsv_config_schema == build_xsv_config_json_schema(XsvConfig)
 
     expected_keys = tuple(field_info.alias or name for name, field_info in XsvConfig.model_fields.items())
-    expected_required = {
-        field_info.alias or name for name, field_info in XsvConfig.model_fields.items() if field_info.is_required()
-    }
-    assert tuple(xsv_config_schema["properties"]) == expected_keys
-    assert set(xsv_config_schema["required"]) == expected_required
+    assert tuple(key for key in xsv_config_schema["properties"] if key != "$ref") == expected_keys
+    assert xsv_config_schema["anyOf"] == [{"required": ["x-headers", "x-has-header-line"]}, {"required": ["$ref"]}]
     assert xsv_config_schema["additionalProperties"] is False
     assert xsv_config_schema["description"] == XsvConfig.__doc__
+    assert xsv_config_schema["properties"]["$ref"] == {"type": "string", "minLength": 1}
 
     for name, field_info in XsvConfig.model_fields.items():
         prop_key = field_info.alias or name
@@ -58,6 +56,8 @@ def test_xsv_config_schema_in_sync_with_xsv_config_class() -> None:
             assert prop_schema["default"] == expected_default
 
     validator = Draft202012Validator(xsv_config_schema)
+    validator.validate({"$ref": "shared.schema.json#/$defs/x-xsv-config"})
+    validator.validate({"$ref": "shared.schema.json#/$defs/x-xsv-config", "x-headers": ["col_a"]})
     minimal_payload = XsvConfig(headers=["col_a"], has_header_line=True).model_dump(by_alias=True)
     full_payload = XsvConfig(
         headers=["col_a"],
@@ -106,6 +106,7 @@ def test_build_xsv_config_json_schema_model_variants(
     schema = build_xsv_config_json_schema(model_cls)
     assert "$defs" not in schema
     assert schema.get("title") == expected_title
+    assert schema["properties"]["$ref"] == {"type": "string", "minLength": 1}
     if check_nullable_enum:
         style_schema = schema["properties"]["style"]
         assert "anyOf" in style_schema
@@ -136,7 +137,7 @@ def test_build_xsv_meta_schema_envelope_variants(
     """build_xsv_meta_schema builds a fresh envelope or updates an existing metaschema mapping."""
     result = build_xsv_meta_schema(base_meta_schema)
     assert result["$id"] == CUSTOM_META_SCHEMA_URI
-    assert X_XSV_CONFIG_KEY in result["properties"]
+    assert XSV_CONFIG_KEYWORD in result["properties"]
     if expected_extra_prop is not None:
         assert result["properties"][expected_extra_prop] == {"type": "string"}
 
@@ -192,7 +193,7 @@ def test_render_xsv_meta_schema_missing_and_existing_paths(tmp_path: Path, exist
     rendered = render_xsv_meta_schema(target)
     assert rendered.endswith("\n")
     parsed = json.loads(rendered)
-    assert parsed["properties"][X_XSV_CONFIG_KEY] == build_xsv_config_json_schema(XsvConfig)
+    assert parsed["properties"][XSV_CONFIG_KEYWORD] == build_xsv_config_json_schema(XsvConfig)
 
 
 def test_render_xsv_meta_schema_fail_non_object_file(tmp_path: Path) -> None:

@@ -100,13 +100,26 @@
                         "array",
                         "null"
                     ]
+                },
+                "$ref": {
+                    "type": "string",
+                    "minLength": 1
                 }
             },
-            "required": [
-                "x-headers",
-                "x-has-header-line"
-            ],
-            "type": "object"
+            "type": "object",
+            "anyOf": [
+                {
+                    "required": [
+                        "x-headers",
+                        "x-has-header-line"
+                    ]
+                },
+                {
+                    "required": [
+                        "$ref"
+                    ]
+                }
+            ]
         }
     }
 }

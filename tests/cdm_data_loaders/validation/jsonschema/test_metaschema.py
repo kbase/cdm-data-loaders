@@ -66,6 +66,9 @@ def test_load_xsv_meta_schema_pass_remote_fallback(tmp_path: Path) -> None:
         *XSV_CONFIG_SCHEMA_REL_PATH.split("/")
     )
     expected = json.loads(bundled_path.read_text(encoding="utf-8"))
+    expected["properties"]["x-xsv-config"]["properties"].pop("$ref", None)
+    expected["properties"]["x-xsv-config"].pop("anyOf", None)
+    expected["properties"]["x-xsv-config"]["required"] = ["x-headers", "x-has-header-line"]
 
     loaded = load_xsv_meta_schema(local_schema_path=tmp_path / "missing_schema.json")
 
@@ -382,6 +385,7 @@ def test_preserve_xsv_metaschema_state_pass_restores_bundled_schema_while_monkey
 
     assert meta_schema["$id"] == CUSTOM_META_SCHEMA_URI
     assert config_schema["type"] == "object"
+    assert config_schema["properties"]["$ref"] == {"type": "string", "minLength": 1}
     assert meta_schema == validator_cls.META_SCHEMA
     with pytest.raises(jsonschema.exceptions.SchemaError, match="is too long"):
         validator_cls.check_schema(
@@ -430,7 +434,7 @@ def test_validated_schema_pass_bundled_schemas(schema_path: Path) -> None:
         assert validated_xsv.jsonschema == expected_xsv_schema
         assert ValidatedXsvSchema.from_validated(validated) == validated_xsv
         assert validated_xsv.has_xsv_metaschema is True
-        assert validated_xsv.headers == schema["x-xsv-config"]["x-headers"]
+        assert validated_xsv.headers == expected_xsv_schema["x-xsv-config"]["x-headers"]
 
 
 @pytest.mark.parametrize(

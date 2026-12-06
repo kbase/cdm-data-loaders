@@ -18,7 +18,7 @@ STANDARD_EXT: Final[str] = ".tsv"
 
 
 class QuoteStyle(StrEnum):
-    """Quoting style to use when writing xsv files."""
+    """Quoting style for qsv to use when writing xsv files."""
 
     all = "all"
     """Quote all fields."""
@@ -236,7 +236,7 @@ class XsvConfig(BaseModel):
     null_regex: NonEmptyStr | None = Field(
         default=None,
         alias="x-null-regex",
-        description="Regular expression capturing the strings that are used to represent NULL values.",
+        description="Regular expression capturing the strings that are used to represent NULL values. If this value is configured, null values will be replaced with an empty value during the qsv cleaning and validation steps prior to xsv file ingestion.",
     )
     null_cols: list[NonEmptyStr] | None = Field(
         default=None,

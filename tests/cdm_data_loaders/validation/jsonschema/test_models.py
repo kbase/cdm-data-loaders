@@ -712,7 +712,7 @@ def test_validated_schema_fail_invalid_schema_uri(schema: dict[str, Any], match:
         ),
         pytest.param(
             {"$schema": CUSTOM_META_SCHEMA_URI, "x-xsv-config": {}},
-            "'x-headers' is a required property",
+            "is not valid under any of the given schemas",
             id="empty-custom-xsv-config",
         ),
     ],
@@ -1188,7 +1188,7 @@ def test_validated_subschema_pass_and_from_validated_parent() -> None:
                 "properties": {"a": {"type": "string"}},
                 "x-xsv-config": {},
             },
-            "'x-headers' is a required property",
+            "is not valid under any of the given schemas",
             id="empty-xsv-config-under-custom-metaschema",
         ),
     ],

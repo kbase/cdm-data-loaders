@@ -13,14 +13,14 @@ from cdm_data_loaders.validation.jsonschema.dereference import (
     dereference_schema,
     inline_external_and_non_defs_refs,
 )
-from cdm_data_loaders.validation.jsonschema.metaschema import DRAFT_2020_12_SCHEMA_URI, X_XSV_CONFIG_KEY
+from cdm_data_loaders.validation.jsonschema.metaschema import DRAFT_2020_12_SCHEMA_URI, XSV_CONFIG_KEYWORD
 from cdm_data_loaders.validation.jsonschema.xsv_config import XsvConfig
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 FIRST_PASS_SCHEMA_KEYS: Final[frozenset[str]] = frozenset(
-    {"$schema", "$id", "title", "required", "additionalProperties", X_XSV_CONFIG_KEY}
+    {"$schema", "$id", "title", "required", "additionalProperties", XSV_CONFIG_KEYWORD}
 )
 
 
@@ -128,6 +128,9 @@ class XsvStructureMixin(BaseModel):
 
     if TYPE_CHECKING:
         jsonschema: dict[str, Any]
+        additional_resources: dict[str, dict[str, Any]]
+        base_dir: Path | None
+        max_ref_depth: PositiveInt
         has_xsv_metaschema: bool
         validator_cls: type
 
@@ -146,18 +149,28 @@ class XsvStructureMixin(BaseModel):
         :raises ValueError: If ``x-xsv-config`` is missing.
         :raises TypeError: If ``x-xsv-config`` is not a mapping.
         :raises pydantic.ValidationError: If ``x-xsv-config`` fails :class:`XsvConfig` validation.
+        :raises DereferencingError: If an ``x-xsv-config`` reference cannot be resolved.
         """
         if info.context and info.context.get("validated_xsv_config") is not None:
             self._xsv_config = info.context["validated_xsv_config"]
             return self
-        raw_config = self.jsonschema.get(X_XSV_CONFIG_KEY)
+        raw_config = self.jsonschema.get(XSV_CONFIG_KEYWORD)
         if raw_config is None:
-            err_msg = f"Schema is missing required '{X_XSV_CONFIG_KEY}' section"
+            err_msg = f"Schema is missing required '{XSV_CONFIG_KEYWORD}' section"
             raise ValueError(err_msg)
         if not isinstance(raw_config, Mapping):
-            err_msg = f"'{X_XSV_CONFIG_KEY}' must be a mapping, got {type(raw_config).__name__}"
+            err_msg = f"'{XSV_CONFIG_KEYWORD}' must be a mapping, got {type(raw_config).__name__}"
             raise TypeError(err_msg)
-        self._xsv_config = XsvConfig.model_validate(raw_config)
+        if "$ref" in raw_config:
+            resolved_config = dereference_schema(
+                {XSV_CONFIG_KEYWORD: dict(raw_config)},
+                self.additional_resources,
+                max_ref_depth=self.max_ref_depth,
+                base_dir=self.base_dir,
+            )[XSV_CONFIG_KEYWORD]
+        else:
+            resolved_config = raw_config
+        self._xsv_config = XsvConfig.model_validate(resolved_config)
         return self
 
     @property
