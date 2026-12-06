@@ -17,7 +17,7 @@
   },
   "x-xsv-config": {
     "x-delimiter": ",",
-    "x-has-header": true,
+    "x-has-header-line": true,
     "x-headers": [
       "batch_id",
       "created_date"

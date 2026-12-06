@@ -44,7 +44,7 @@ SIMPLE_SCHEMA: dict[str, Any] = {
     "$schema": VALID_SCHEMA_URI,
     "required": ["number", "name"],
     "properties": {"number": {"type": "integer"}, "name": {"type": "string"}},
-    "x-xsv-config": {"x-headers": ["number", "name"], "x-delimiter": ",", "x-has-header": True},
+    "x-xsv-config": {"x-headers": ["number", "name"], "x-delimiter": ",", "x-has-header-line": True},
 }
 
 
@@ -608,22 +608,22 @@ def test_process_xsv_file_pass_pyarrow_table_transform_routes_table_and_dict_out
 
 
 @pytest.mark.parametrize(
-    ("has_headers", "content"),
+    ("has_header_line", "content"),
     [
-        pytest.param(True, "number,name\n", id="header-only-with-has-headers-true"),
-        pytest.param(False, "", id="empty-file-with-has-headers-false"),
+        pytest.param(True, "number,name\n", id="header-only-with-has-header-line-true"),
+        pytest.param(False, "", id="empty-file-with-has-header-line-false"),
     ],
 )
 def test_process_xsv_file_pass_empty_csv_produces_no_rows(
     settings_factory: Callable[..., XsvIngestSettings],
     work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
-    has_headers: bool,
+    has_header_line: bool,
     content: str,
 ) -> None:
-    """A header-only CSV (has_headers=True) or empty CSV (has_headers=False) yields no rows and no errors."""
+    """A header-only CSV (has_header_line=True) or empty CSV (has_header_line=False) yields no rows and no errors."""
     schema = {
         **SIMPLE_SCHEMA,
-        "x-xsv-config": {**SIMPLE_SCHEMA["x-xsv-config"], "x-has-header": has_headers},
+        "x-xsv-config": {**SIMPLE_SCHEMA["x-xsv-config"], "x-has-header-line": has_header_line},
     }
     settings = settings_factory(schema, {"empty.csv": content})
     work_paths = work_paths_factory(settings)
@@ -678,7 +678,7 @@ def test_process_xsv_file_pass_empty_or_mismatched_header_routes_to_rejected(
     content: str,
     expected_detail: str,
 ) -> None:
-    """Empty, comment-only, or mismatched-header files when x-has-header is True route to _rejected."""
+    """Empty, comment-only, or mismatched-header files when x-has-header-line is True route to _rejected."""
     xsv_config = {**SIMPLE_SCHEMA["x-xsv-config"]}
     if comment_char is not None:
         xsv_config["x-comment-char"] = comment_char
@@ -772,7 +772,7 @@ def test_run_xsv_pipeline_pass_multi_schema_ingests_subdirectories_dialects_and_
         "properties": {"id": {"type": "string"}, "note": {"type": ["string", "null"]}},
         "x-xsv-config": {
             "x-delimiter": ",",
-            "x-has-header": True,
+            "x-has-header-line": True,
             "x-null-regex": "^NA$",
             "x-headers": ["id", "note"],
         },
@@ -783,7 +783,7 @@ def test_run_xsv_pipeline_pass_multi_schema_ingests_subdirectories_dialects_and_
         "properties": {"code": {"type": "integer"}, "label": {"type": "string"}},
         "x-xsv-config": {
             "x-delimiter": "\t",
-            "x-has-header": False,
+            "x-has-header-line": False,
             "x-comment-char": ";",
             "x-headers": ["code", "label"],
         },
@@ -881,7 +881,7 @@ def test_run_xsv_pipeline_pass_multi_schema_preprocessors_and_transforms(
         "$schema": VALID_SCHEMA_URI,
         "type": "object",
         "properties": {"id": {"type": "string"}, "val": {"type": "integer"}},
-        "x-xsv-config": {"x-delimiter": "\t", "x-has-header": True, "x-headers": ["id", "val"]},
+        "x-xsv-config": {"x-delimiter": "\t", "x-has-header-line": True, "x-headers": ["id", "val"]},
     }
     schemas_mod = register_temp_module(
         monkeypatch,
@@ -956,7 +956,7 @@ def test_process_xsv_file_pass_custom_quote_and_escape_with_embedded_delimiter_a
             "x-delimiter": ";",
             "x-quote": "'",
             "x-escape": "\\",
-            "x-has-header": True,
+            "x-has-header-line": True,
         },
     }
     content = "number;name\n1;'alice; \"quoted\" \\'here\\''\n99\n2;'bob'\n"
@@ -994,7 +994,7 @@ def test_process_xsv_file_pass_pipe_psv_with_comments_quoted_comment_cell_and_sp
             "x-comment-char": "#",
             "x-quote": "'",
             "x-escape": "\\",
-            "x-has-header": True,
+            "x-has-header-line": True,
         },
     }
     content = "# file comment\n'#id|col'|count\n'#row1'|10\n'a\\'b\tc'|20\n"

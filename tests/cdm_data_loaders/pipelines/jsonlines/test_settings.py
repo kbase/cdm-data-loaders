@@ -906,7 +906,7 @@ def test_jsonl_jsonschema_settings_pass_lazy_loads_and_validates_custom_metasche
             "gadget": {
                 **GADGET_SCHEMA,
                 "$schema": CUSTOM_META_SCHEMA_URI,
-                "x-xsv-config": {"x-headers": ["id"], "x-has-header": True, "x-delimiter": "\t"},
+                "x-xsv-config": {"x-headers": ["id"], "x-has-header-line": True, "x-delimiter": "\t"},
             }
         }
         if use_custom_metaschema

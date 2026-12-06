@@ -103,7 +103,7 @@ def test_render_pipeline_spec_pass_custom_config() -> None:
     [
         pytest.param(
             "xsv_config_table",
-            ("| `x-delimiter` |", "| `x-has-header` |"),
+            ("| `x-delimiter` |", "| `x-has-header-line` |"),
             id="xsv_config_table",
         ),
         pytest.param(

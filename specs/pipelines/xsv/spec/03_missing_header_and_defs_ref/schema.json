@@ -56,7 +56,7 @@
   },
   "x-xsv-config": {
     "x-delimiter": ",",
-    "x-has-header": false,
+    "x-has-header-line": false,
     "x-headers": [
       "gene_id",
       "reads",

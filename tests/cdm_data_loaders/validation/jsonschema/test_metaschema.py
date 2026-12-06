@@ -266,7 +266,7 @@ def test_get_xsv_config_schema_fail_missing_or_non_mapping_xsv_config_property(
                 "type": "object",
                 "required": ["id"],
                 "properties": {"id": {"type": "string"}},
-                "x-xsv-config": {"x-delimiter": "\t", "x-has-header": True, "x-headers": ["id"]},
+                "x-xsv-config": {"x-delimiter": "\t", "x-has-header-line": True, "x-headers": ["id"]},
             },
             1,
             True,
@@ -312,7 +312,7 @@ def test_validated_schema_pass_lazy_remote_fallback_when_local_schema_absent(
         "type": "object",
         "required": ["gene_id"],
         "properties": {"gene_id": {"type": "string"}},
-        "x-xsv-config": {"x-delimiter": ",", "x-has-header": True, "x-headers": ["gene_id"]},
+        "x-xsv-config": {"x-delimiter": ",", "x-has-header-line": True, "x-headers": ["gene_id"]},
     }
     validated = ValidatedSchema(jsonschema=pipeline_schema)
     assert validated.jsonschema == pipeline_schema
@@ -325,7 +325,7 @@ def test_json_schema_reader_pass_lazy_registers_xsv_validator() -> None:
         "$schema": CUSTOM_META_SCHEMA_URI,
         "type": "object",
         "properties": {"id": {"type": "string"}},
-        "x-xsv-config": {"x-delimiter": ",", "x-has-header": True, "x-headers": ["gene_id"]},
+        "x-xsv-config": {"x-delimiter": ",", "x-has-header-line": True, "x-headers": ["gene_id"]},
     }
     doc = JsonSchemaReader().read(DereferencedSchema(jsonschema=schema))
     assert doc.dialect == CUSTOM_META_SCHEMA_URI

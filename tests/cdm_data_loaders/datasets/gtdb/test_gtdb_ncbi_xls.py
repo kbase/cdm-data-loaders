@@ -459,7 +459,7 @@ def test_bundled_gtdb_vs_schemas_validate_dereference_and_match_tsv_output(
     validated = ValidatedXsvSchema.from_file(schema_path)
 
     assert validated.headers == list(expected_fields)
-    assert validated.xsv_config.has_headers is True
+    assert validated.xsv_config.has_header_line is True
     assert validated.xsv_config.delimiter == "\t"
     assert validated.xsv_config.quote == '"'
     assert validated.xsv_config.escape == "\\"

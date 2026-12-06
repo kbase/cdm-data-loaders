@@ -45,7 +45,7 @@
     "title": "All the Bacteria assembly index file schema",
     "type": "object",
     "x-xsv-config": {
-        "x-has-header": true,
+        "x-has-header-line": true,
         "x-delimiter": "\t",
         "x-headers": [
             "sample",

@@ -617,7 +617,7 @@ def test_xsv_schema_registry_pass_coerces_dict_validated_schema_and_path(tmp_pat
                 "$schema": CUSTOM_META_SCHEMA_URI,
                 "type": "object",
                 "properties": {"id": {"$ref": "defs.schema.json#/$defs/id_col"}},
-                "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+                "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id"]},
             }
         ),
         encoding="utf-8",
@@ -626,7 +626,7 @@ def test_xsv_schema_registry_pass_coerces_dict_validated_schema_and_path(tmp_pat
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {"name": {"type": "string"}},
-        "x-xsv-config": {"x-has-header": True, "x-headers": ["name"]},
+        "x-xsv-config": {"x-has-header-line": True, "x-headers": ["name"]},
     }
     validated_base = ValidatedSchema(jsonschema=raw_dict)
     validated_xsv = ValidatedXsvSchema(jsonschema=raw_dict)
@@ -658,7 +658,7 @@ def test_xsv_schema_registry_pass_coerces_dict_validated_schema_and_path(tmp_pat
                     "$schema": "https://json-schema.org/draft/2020-12/schema",
                     "type": "object",
                     "properties": {"id": {"type": "string"}},
-                    "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+                    "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id"]},
                 }
             },
             "cannot use reserved table name '_rejected'",
@@ -683,7 +683,7 @@ def test_load_xsv_schema_registry_pass_and_fail(tmp_path: Path, monkeypatch: pyt
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {"id": {"type": "integer"}},
-        "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+        "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id"]},
     }
     mod_file = tmp_path / "xsv_reg.py"
     mod_file.write_text(

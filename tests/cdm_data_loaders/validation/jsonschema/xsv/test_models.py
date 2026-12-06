@@ -203,7 +203,7 @@ def test_cleaner_validator_args_defaults_are_applied_when_omitted(
             "$schema": DRAFT_2020_12_SCHEMA_URI,
             "required": COLUMNS,
             "properties": {col: {"type": "string"} for col in COLUMNS},
-            "x-xsv-config": {"x-headers": COLUMNS, "x-has-header": True},
+            "x-xsv-config": {"x-headers": COLUMNS, "x-has-header-line": True},
         }
     )
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.csv")
@@ -217,7 +217,7 @@ def test_cleaner_validator_args_defaults_are_applied_when_omitted(
     assert cfg.quote_policy == QSV_DEFAULTS["quote_style"] == QuoteStyle.necessary
     assert cfg.null_regex is None
     assert cfg.null_cols is None
-    assert cfg.has_headers is True
+    assert cfg.has_header_line is True
     assert args.source_id is None
     assert args.errors == []
 

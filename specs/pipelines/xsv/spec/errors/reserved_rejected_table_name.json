@@ -7,7 +7,9 @@
     }
   },
   "x-xsv-config": {
-    "x-has-header": true,
-    "x-headers": ["id"]
+    "x-has-header-line": true,
+    "x-headers": [
+      "id"
+    ]
   }
 }

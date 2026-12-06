@@ -1035,7 +1035,7 @@
   ],
   "additionalProperties": false,
   "x-xsv-config": {
-    "x-has-header": false,
+    "x-has-header-line": false,
     "x-delimiter": "\t",
     "x-headers": [
       "accession",

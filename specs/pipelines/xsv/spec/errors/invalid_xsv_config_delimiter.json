@@ -1,14 +1,19 @@
 {
   "$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json",
   "type": "object",
-  "required": ["id"],
+  "required": [
+    "id"
+  ],
   "properties": {
-    "id": {"type": "string"}
+    "id": {
+      "type": "string"
+    }
   },
   "x-xsv-config": {
-    "x-has-header": true,
-    "x-headers": ["id"],
+    "x-has-header-line": true,
+    "x-headers": [
+      "id"
+    ],
     "x-delimiter": "::"
   }
 }
-

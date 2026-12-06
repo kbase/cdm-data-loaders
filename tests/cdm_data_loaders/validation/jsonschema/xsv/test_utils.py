@@ -26,7 +26,7 @@ from tests.helpers.fixtures_xsv import VALID_SCHEMA_URI, WriteFile
 DEFAULT_XSV_HEADERS: Final[list[str]] = ["col1", "col2"]
 BASE_STAGE_CONFIG: Final[dict[str, Any]] = {
     "x-headers": DEFAULT_XSV_HEADERS,
-    "x-has-header": True,
+    "x-has-header-line": True,
     "x-delimiter": "\t",
 }
 

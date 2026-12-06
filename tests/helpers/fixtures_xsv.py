@@ -34,7 +34,7 @@ DEFAULT_XSV_SCHEMA: Final[dict[str, Any]] = {
         "boolean": {"type": "boolean"},
         "string": {"type": "string"},
     },
-    "x-xsv-config": {"x-delimiter": ",", "x-has-header": True, "x-headers": COLUMNS},
+    "x-xsv-config": {"x-delimiter": ",", "x-has-header-line": True, "x-headers": COLUMNS},
 }
 
 VALID_ROWS: Final[list[list[str]]] = [

@@ -1,4 +1,4 @@
-title: Repeated Header Lines Ingested as Data Rows When `x-has-header` Is `true` and Columns Accept Strings
+title: Repeated Header Lines Ingested as Data Rows When `x-has-header-line` Is `true` and Columns Accept Strings
 schema: schema.json
 rules:
   - R-XSV-HEADER
@@ -8,7 +8,7 @@ rules:
   - R-XSV-DUCKDB-TYPES
   - R-XSV-ARROW-CAST
 notes: |
-  - `x-has-header` is `true` and `x-headers` declares `["locus", "product"]`, where both columns accept unconstrained strings.
+  - `x-has-header-line` is `true` and `x-headers` declares `["locus", "product"]`, where both columns accept unconstrained strings.
   - `duplicate_headers.csv` contains two identical `locus,product` lines and zero other rows; line 1 passes pre-`qsv` header staging and line 2 passes both `qsv validate` passes and loads as a data record.
 runs:
   - id: duplicate_header_line_ingested_as_row

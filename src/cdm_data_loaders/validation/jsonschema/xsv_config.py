@@ -203,9 +203,9 @@ class XsvConfig(BaseModel):
         description="Ordered array of column headers for xsv files that lack a header line.",
         min_length=1,
     )
-    has_headers: bool = Field(
+    has_header_line: bool = Field(
         ...,
-        alias="x-has-header",
+        alias="x-has-header-line",
         description="Whether or not the file has a header line.",
     )
     delimiter: CharStr = Field(

@@ -57,7 +57,7 @@
     "title": "JSON Schema for the All The Bacteria index file.",
     "type": "object",
     "x-xsv-config": {
-        "x-has-header": true,
+        "x-has-header-line": true,
         "x-delimiter": "\t",
         "x-headers": [
             "project",

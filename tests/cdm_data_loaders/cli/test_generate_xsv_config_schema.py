@@ -58,10 +58,10 @@ def test_xsv_config_schema_in_sync_with_xsv_config_class() -> None:
             assert prop_schema["default"] == expected_default
 
     validator = Draft202012Validator(xsv_config_schema)
-    minimal_payload = XsvConfig(headers=["col_a"], has_headers=True).model_dump(by_alias=True)
+    minimal_payload = XsvConfig(headers=["col_a"], has_header_line=True).model_dump(by_alias=True)
     full_payload = XsvConfig(
         headers=["col_a"],
-        has_headers=False,
+        has_header_line=False,
         delimiter="\t",
         comment_char="#",
         quote="'",

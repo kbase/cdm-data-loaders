@@ -1,12 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": ["id"],
+  "required": [
+    "id"
+  ],
   "properties": {
-    "id": {"$dynamicRef": "#Node"}
+    "id": {
+      "$dynamicRef": "#Node"
+    }
   },
   "x-xsv-config": {
-    "x-has-header": true,
-    "x-headers": ["id"]
+    "x-has-header-line": true,
+    "x-headers": [
+      "id"
+    ]
   }
 }
