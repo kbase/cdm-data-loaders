@@ -121,7 +121,7 @@ def test_xsv_settings_fail_unset_schema_properties_raise(property_name: str) -> 
                     "extra_col": {"type": "boolean"},
                 },
                 "x-xsv-config": {
-                    "x-has-header": True,
+                    "x-has-header-line": True,
                     "x-headers": ["unlisted_col", "non_null_int", "nullable_str"],
                 },
             },
@@ -161,7 +161,7 @@ def test_xsv_settings_fail_unset_schema_properties_raise(property_name: str) -> 
                     "enum_with_null": {"enum": ["a", "b", None]},
                 },
                 "x-xsv-config": {
-                    "x-has-header": True,
+                    "x-has-header-line": True,
                     "x-headers": [
                         "str_not_null",
                         "list_not_null",
@@ -195,7 +195,7 @@ def test_xsv_settings_fail_unset_schema_properties_raise(property_name: str) -> 
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "$ref": "#/$defs/RowDef",
                 "required": ["id", "label"],
-                "x-xsv-config": {"x-has-header": True, "x-headers": ["id", "label"]},
+                "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id", "label"]},
                 "$defs": {
                     "RowDef": {
                         "type": "object",
@@ -243,7 +243,7 @@ def test_convert_xsv_schema_to_pyarrow_pass(
                 "type": "array",
                 "required": ["id"],
                 "properties": {"id": {"type": "integer"}},
-                "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+                "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id"]},
             },
             JSONSchemaToPyArrowError,
             id="non_object_root_type",
@@ -458,7 +458,7 @@ def test_xsv_settings_pass_multi_schema_loads_configs_and_disables_single_proper
         "$schema": VALID_SCHEMA_URI,
         "type": "object",
         "properties": {"id": {"type": "string"}, "count": {"type": "integer"}},
-        "x-xsv-config": {"x-delimiter": "\t", "x-has-header": False, "x-headers": ["id", "count"]},
+        "x-xsv-config": {"x-delimiter": "\t", "x-has-header-line": False, "x-headers": ["id", "count"]},
     }
     mod_name = register_temp_module(
         monkeypatch,
@@ -473,7 +473,7 @@ def test_xsv_settings_pass_multi_schema_loads_configs_and_disables_single_proper
     assert settings.table_configs["alpha"].pyarrow_schema == convert_xsv_schema_to_pyarrow(
         ValidatedXsvSchema(jsonschema=DEFAULT_XSV_SCHEMA)
     )
-    assert settings.table_configs["beta"].validated_schema.xsv_config.has_headers is False
+    assert settings.table_configs["beta"].validated_schema.xsv_config.has_header_line is False
     assert settings.schema_map is not None
     assert set(settings.schema_map.registry) == {"alpha", "beta"}
 
@@ -502,7 +502,7 @@ def test_xsv_settings_pass_multi_schema_loads_configs_and_disables_single_proper
             {"_rejected": DEFAULT_XSV_SCHEMA}, InvalidXsvEntitySchemasRegistryError, "_rejected", id="E6-reserved-key"
         ),
         pytest.param(
-            {"t1": {"type": "object", "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]}}},
+            {"t1": {"type": "object", "x-xsv-config": {"x-has-header-line": True, "x-headers": ["a"]}}},
             UnsupportedXsvDialectError,
             "\\$schema",
             id="E1-missing-dialect",
@@ -512,7 +512,7 @@ def test_xsv_settings_pass_multi_schema_loads_configs_and_disables_single_proper
                 "t1": {
                     "$schema": VALID_SCHEMA_URI,
                     "type": "object",
-                    "x-xsv-config": {"x-has-header": True, "x-headers": []},
+                    "x-xsv-config": {"x-has-header-line": True, "x-headers": []},
                 }
             },
             MissingRequiredColumnsError,
@@ -531,7 +531,7 @@ def test_xsv_settings_pass_multi_schema_loads_configs_and_disables_single_proper
                     "$schema": VALID_SCHEMA_URI,
                     "type": "object",
                     "properties": {"id": {"$ref": "#/$defs/Missing"}},
-                    "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+                    "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id"]},
                 }
             },
             UnresolvableXsvRefError,
@@ -544,13 +544,13 @@ def test_xsv_settings_pass_multi_schema_loads_configs_and_disables_single_proper
                     "$schema": VALID_SCHEMA_URI,
                     "type": "array",
                     "properties": {"id": {"type": "string"}},
-                    "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+                    "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id"]},
                 },
                 "t2": {
                     "$schema": VALID_SCHEMA_URI,
                     "type": "array",
                     "properties": {"name": {"type": "string"}},
-                    "x-xsv-config": {"x-has-header": True, "x-headers": ["name"]},
+                    "x-xsv-config": {"x-has-header-line": True, "x-headers": ["name"]},
                 },
             },
             UnsupportedXsvArrowConstructError,
@@ -590,7 +590,7 @@ def test_xsv_settings_pass_multi_schema_transforms_preprocessors_and_output_sche
         "$schema": VALID_SCHEMA_URI,
         "type": "object",
         "properties": {"id": {"type": "string"}},
-        "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+        "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id"]},
     }
     schemas_mod = register_temp_module(
         monkeypatch,

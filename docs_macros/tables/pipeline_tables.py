@@ -160,7 +160,7 @@ def build_xsv_column_type_rows() -> tuple[XsvColumnTypeRow, ...]:
             "type": "object",
             "required": ["col"],
             "properties": {"col": dict(probe)},
-            "x-xsv-config": {"x-has-header": True, "x-headers": ["col"]},
+            "x-xsv-config": {"x-has-header-line": True, "x-headers": ["col"]},
         }
         pa_schema = convert_xsv_schema_to_pyarrow(ValidatedXsvSchema(jsonschema=raw_schema))
         pa_field = pa_schema.field("col")

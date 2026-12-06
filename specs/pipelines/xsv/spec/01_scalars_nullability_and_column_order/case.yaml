@@ -15,7 +15,7 @@ rules:
   - R-XSV-ARROW-CAST
   - R-XSV-GLOB
 notes: |
-  - The schema specifies `x-delimiter: "\t"`, `x-comment-char: "#"`, and `x-has-header: true` in `x-xsv-config`, with `XsvConfig` (`QSV_DEFAULTS`) defaults for other options.
+  - The schema specifies `x-delimiter: "\t"`, `x-comment-char: "#"`, and `x-has-header-line: true` in `x-xsv-config`, with `XsvConfig` (`QSV_DEFAULTS`) defaults for other options.
   - `properties` declares `score` before `id`, but `x-xsv-config.x-headers` orders the output columns starting with `id`, `count`, `rank32`, `score`, ...
   - `status` (`{"type": "string"}`) is non-nullable (`nullable=False`, `force_not_null`), while `opt_note` (`{"type": ["string", "null"]}`) allows `null` and becomes `None` when empty.
 runs:

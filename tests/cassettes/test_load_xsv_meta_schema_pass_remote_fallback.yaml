@@ -36,7 +36,7 @@ interactions:
         \                      \"minLength\": 1,\n                        \"type\"\
         : \"string\"\n                    },\n                    \"minItems\": 1,\n\
         \                    \"type\": \"array\"\n                },\n           \
-        \     \"x-has-header\": {\n                    \"description\": \"Whether\
+        \     \"x-has-header-line\": {\n                    \"description\": \"Whether\
         \ or not the file has a header line.\",\n                    \"type\": \"\
         boolean\"\n                },\n                \"x-delimiter\": {\n      \
         \              \"default\": \",\",\n                    \"description\": \"\
@@ -86,7 +86,7 @@ interactions:
         \                   \"type\": [\n                        \"array\",\n    \
         \                    \"null\"\n                    ]\n                }\n\
         \            },\n            \"required\": [\n                \"x-headers\"\
-        ,\n                \"x-has-header\"\n            ],\n            \"type\"\
+        ,\n                \"x-has-header-line\"\n            ],\n            \"type\"\
         : \"object\"\n        }\n    }\n}\n"
     headers:
       Content-Type:

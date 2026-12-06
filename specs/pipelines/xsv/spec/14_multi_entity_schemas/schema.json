@@ -2,15 +2,25 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Projects CSV Schema",
   "type": "object",
-  "required": ["project_id", "name"],
+  "required": [
+    "project_id",
+    "name"
+  ],
   "properties": {
-    "project_id": {"type": "string"},
-    "name": {"type": "string"}
+    "project_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    }
   },
   "additionalProperties": false,
   "x-xsv-config": {
-    "x-has-header": true,
+    "x-has-header-line": true,
     "x-delimiter": ",",
-    "x-headers": ["project_id", "name"]
+    "x-headers": [
+      "project_id",
+      "name"
+    ]
   }
 }

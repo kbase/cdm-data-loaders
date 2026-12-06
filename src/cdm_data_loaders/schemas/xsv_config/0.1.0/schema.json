@@ -30,7 +30,7 @@
                     "minItems": 1,
                     "type": "array"
                 },
-                "x-has-header": {
+                "x-has-header-line": {
                     "description": "Whether or not the file has a header line.",
                     "type": "boolean"
                 },
@@ -104,7 +104,7 @@
             },
             "required": [
                 "x-headers",
-                "x-has-header"
+                "x-has-header-line"
             ],
             "type": "object"
         }

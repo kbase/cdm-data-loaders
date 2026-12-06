@@ -30,20 +30,20 @@ from tests.helpers.table_readers import fetch_all_duckdb, run_with_duckdb_pipeli
 GTDB_TEST_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
 
 
-def _copy_first_data_row(src: Path, *, has_header: bool) -> str:
-    """Read the header (when ``has_header`` is True) plus first data row from ``src``.
+def _copy_first_data_row(src: Path, *, has_header_line: bool) -> str:
+    """Read the header (when ``has_header_line`` is True) plus first data row from ``src``.
 
     :param src: source TSV fixture path
     :type src: Path
-    :param has_header: whether line 1 of ``src`` is a header row to preserve
-    :type has_header: bool
+    :param has_header_line: whether line 1 of ``src`` is a header row to preserve
+    :type has_header_line: bool
     :return: extracted TSV text containing the first data row (and header if enabled)
     :rtype: str
     """
     with src.open("r", encoding="utf-8") as fh:
         first = fh.readline()
         second = fh.readline()
-    return f"{first}{second}" if has_header else second
+    return f"{first}{second}" if has_header_line else second
 
 
 def _stage_gtdb_sample_tree(input_dir: Path) -> None:
@@ -59,16 +59,16 @@ def _stage_gtdb_sample_tree(input_dir: Path) -> None:
     (input_dir / GTDB_VS_NCBI_TABLE / "gtdb_vs_ncbi_r232_archaea.xlsx").mkdir(parents=True, exist_ok=True)
     (input_dir / NCBI_VS_GTDB_TABLE / "ncbi_vs_gtdb_r232_archaea.xlsx").mkdir(parents=True, exist_ok=True)
 
-    meta_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "metadata" / "ar53_metadata.tsv", has_header=False)
+    meta_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "metadata" / "ar53_metadata.tsv", has_header_line=False)
     (input_dir / GTDB_METADATA_TABLE / "ar53_metadata.tsv").write_text(meta_row, encoding="utf-8")
 
-    tax_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "taxonomy" / "ar53_taxonomy.tsv", has_header=False)
+    tax_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "taxonomy" / "ar53_taxonomy.tsv", has_header_line=False)
     with gzip.open(input_dir / GTDB_TAXONOMY_TABLE / "ar53_taxonomy.tsv.gz", "wt", encoding="utf-8") as gz_fh:
         gz_fh.write(tax_row)
 
     gvn_rows = _copy_first_data_row(
         GTDB_TEST_DATA_DIR / "x_vs_y_derived" / "gtdb_vs_ncbi_r232_archaea.xlsx" / "order.tsv",
-        has_header=True,
+        has_header_line=True,
     )
     (input_dir / GTDB_VS_NCBI_TABLE / "gtdb_vs_ncbi_r232_archaea.xlsx" / "order.tsv").write_text(
         gvn_rows,
@@ -77,7 +77,7 @@ def _stage_gtdb_sample_tree(input_dir: Path) -> None:
 
     nvg_rows = _copy_first_data_row(
         GTDB_TEST_DATA_DIR / "x_vs_y_derived" / "ncbi_vs_gtdb_r232_archaea.xlsx" / "order.tsv",
-        has_header=True,
+        has_header_line=True,
     )
     (input_dir / NCBI_VS_GTDB_TABLE / "ncbi_vs_gtdb_r232_archaea.xlsx" / "order.tsv").write_text(
         nvg_rows,
@@ -180,7 +180,7 @@ def test_run_xsv_pipeline_generic_settings_with_gtdb_hooks_module(tmp_path: Path
     input_dir = tmp_path / "generic_gtdb_in"
     tax_dir = input_dir / GTDB_TAXONOMY_TABLE
     tax_dir.mkdir(parents=True)
-    tax_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "taxonomy" / "ar53_taxonomy.tsv", has_header=False)
+    tax_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "taxonomy" / "ar53_taxonomy.tsv", has_header_line=False)
     (tax_dir / "ar53_taxonomy.tsv").write_text(tax_row, encoding="utf-8")
 
     settings = make_cts_settings(

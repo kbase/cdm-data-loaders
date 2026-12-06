@@ -23,7 +23,7 @@
     "x-comment-char": "%",
     "x-quote": "'",
     "x-escape": "\\",
-    "x-has-header": true,
+    "x-has-header-line": true,
     "x-quote-style": "necessary",
     "x-headers": [
       "sample_id",

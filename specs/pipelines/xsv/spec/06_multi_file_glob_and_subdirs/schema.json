@@ -16,7 +16,7 @@
   },
   "x-xsv-config": {
     "x-delimiter": ",",
-    "x-has-header": true,
+    "x-has-header-line": true,
     "x-headers": [
       "sample_num",
       "sample_name"

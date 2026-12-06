@@ -58,7 +58,7 @@
     }
   },
   "x-xsv-config": {
-    "x-has-header": true,
+    "x-has-header-line": true,
     "x-delimiter": "\t",
     "x-comment-char": "#",
     "x-headers": [

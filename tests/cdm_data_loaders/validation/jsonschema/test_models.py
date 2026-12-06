@@ -108,7 +108,7 @@ def valid_schema() -> ValidatedXsvSchema:
             "$schema": VALID_SCHEMA_URI,
             "required": COLUMNS,
             "properties": {col: {"type": "string"} for col in COLUMNS},
-            "x-xsv-config": {"x-has-header": True, "x-headers": COLUMNS},
+            "x-xsv-config": {"x-has-header-line": True, "x-headers": COLUMNS},
         },
     )
 
@@ -123,7 +123,7 @@ def test_validate_jsonschema_pass_valid_schema(make_schema_file: Callable[..., P
         "type": "object",
         "required": ["a"],
         "properties": {"a": {"type": "string"}},
-        "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+        "x-xsv-config": {"x-has-header-line": True, "x-headers": ["a"]},
     }
     schema_path = make_schema_file(schema)
 
@@ -184,8 +184,8 @@ def test_validate_jsonschema_fail_invalid_required_format_error(
     ("schema_body", "match"),
     [
         pytest.param({}, r"Schema is missing required 'x-xsv-config' section", id="missing-xsv-config"),
-        pytest.param({"x-xsv-config": {"x-has-header": True}}, "x-headers", id="missing-x-headers"),
-        pytest.param({"x-xsv-config": {"x-has-header": True, "x-headers": []}}, "x-headers", id="empty-x-headers"),
+        pytest.param({"x-xsv-config": {"x-has-header-line": True}}, "x-headers", id="missing-x-headers"),
+        pytest.param({"x-xsv-config": {"x-has-header-line": True, "x-headers": []}}, "x-headers", id="empty-x-headers"),
     ],
 )
 def test_validate_jsonschema_fail_missing_or_empty_x_headers(
@@ -245,10 +245,10 @@ def test_validate_jsonschema_fixtures_are_valid_schemas(fixture_name: str, reque
 
 def test_xsv_config_pass_defaults_and_frozen() -> None:
     """XsvConfig populates omitted parser options from QSV_DEFAULTS and is frozen."""
-    cfg = XsvConfig.model_validate({"x-headers": ["a", "b"], "x-has-header": True})
+    cfg = XsvConfig.model_validate({"x-headers": ["a", "b"], "x-has-header-line": True})
 
     assert cfg.headers == ["a", "b"]
-    assert cfg.has_headers is True
+    assert cfg.has_header_line is True
     assert cfg.delimiter == QSV_DEFAULTS["delimiter"] == ","
     assert cfg.comment_char == QSV_DEFAULTS["comment"] is None
     assert cfg.quote == QSV_DEFAULTS["quote"] == '"'
@@ -265,7 +265,7 @@ def test_xsv_config_pass_populates_by_field_name_and_alias() -> None:
     """XsvConfig accepts both field names and x-* aliases."""
     cfg = XsvConfig(
         headers=["a"],
-        has_headers=False,
+        has_header_line=False,
         delimiter="\t",
         comment_char="#",
         quote="'",
@@ -276,7 +276,7 @@ def test_xsv_config_pass_populates_by_field_name_and_alias() -> None:
     )
 
     assert cfg.headers == ["a"]
-    assert cfg.has_headers is False
+    assert cfg.has_header_line is False
     assert cfg.delimiter == "\t"
     assert cfg.comment_char == "#"
     assert cfg.quote == "'"
@@ -289,16 +289,16 @@ def test_xsv_config_pass_populates_by_field_name_and_alias() -> None:
 @pytest.mark.parametrize(
     ("payload", "match"),
     [
-        pytest.param({"x-has-header": True}, "x-headers", id="missing-headers"),
-        pytest.param({"x-headers": [], "x-has-header": True}, "x-headers", id="empty-headers"),
-        pytest.param({"x-headers": ["a"]}, "x-has-header", id="missing-has-header"),
+        pytest.param({"x-has-header-line": True}, "x-headers", id="missing-headers"),
+        pytest.param({"x-headers": [], "x-has-header-line": True}, "x-headers", id="empty-headers"),
+        pytest.param({"x-headers": ["a"]}, "x-has-header-line", id="missing-has-header-line"),
         pytest.param(
-            {"x-headers": ["a"], "x-has-header": True, "x-delimiter": "::"},
+            {"x-headers": ["a"], "x-has-header-line": True, "x-delimiter": "::"},
             "x-delimiter",
             id="invalid-delimiter-length",
         ),
         pytest.param(
-            {"x-headers": ["a"], "x-has-header": True, "x-extra": "bad"},
+            {"x-headers": ["a"], "x-has-header-line": True, "x-extra": "bad"},
             "Extra inputs are not permitted",
             id="extra-field-forbidden",
         ),
@@ -362,7 +362,7 @@ def test_register_xsv_validator_pass_idempotent() -> None:
         pytest.param(
             {
                 "x-headers": ["a", "b"],
-                "x-has-header": True,
+                "x-has-header-line": True,
                 "x-delimiter": ",",
                 "x-quote": '"',
                 "x-escape": "\\",
@@ -370,8 +370,10 @@ def test_register_xsv_validator_pass_idempotent() -> None:
             },
             id="full-parser-config",
         ),
-        pytest.param({"x-headers": ["a", "b"], "x-has-header": True, "x-null-cols": ["a", "b"]}, id="null-cols-multi"),
-        pytest.param({"x-headers": ["a", "b"], "x-has-header": True, "x-null-cols": ["a"]}, id="null-cols-single"),
+        pytest.param(
+            {"x-headers": ["a", "b"], "x-has-header-line": True, "x-null-cols": ["a", "b"]}, id="null-cols-multi"
+        ),
+        pytest.param({"x-headers": ["a", "b"], "x-has-header-line": True, "x-null-cols": ["a"]}, id="null-cols-single"),
     ],
 )
 def test_custom_xsv_metaschema_pass_accepts_valid_config(
@@ -409,42 +411,42 @@ def test_custom_xsv_metaschema_pass_accepts_valid_config(
     ("x_xsv_config", "error_match"),
     [
         pytest.param(
-            {"x-headers": ["a"], "x-has-header": True, "x-not-a-real-option": True},
+            {"x-headers": ["a"], "x-has-header-line": True, "x-not-a-real-option": True},
             "Additional properties are not allowed",
             id="additional-property-not-allowed",
         ),
         pytest.param(
-            {"x-headers": ["a"], "x-has-header": True, "x-delimiter": ",;"},
+            {"x-headers": ["a"], "x-has-header-line": True, "x-delimiter": ",;"},
             "is too long",
             id="field-exceeds-max-length",
         ),
         pytest.param(
-            {"x-headers": ["a"], "x-has-header": True, "x-null-cols": "col_a"},
+            {"x-headers": ["a"], "x-has-header-line": True, "x-null-cols": "col_a"},
             "is not of type 'array'",
             id="null-cols-wrong-type",
         ),
         pytest.param(
-            {"x-headers": ["a"], "x-has-header": True, "x-null-cols": ["col_a", 42]},
+            {"x-headers": ["a"], "x-has-header-line": True, "x-null-cols": ["col_a", 42]},
             "is not of type 'string'",
             id="null-cols-non-string-items",
         ),
         pytest.param(
-            {"x-headers": ["a"], "x-has-header": True, "x-null-cols": []},
+            {"x-headers": ["a"], "x-has-header-line": True, "x-null-cols": []},
             "should be non-empty",
             id="null-cols-empty-array",
         ),
         pytest.param(
-            {"x-headers": ["a"], "x-has-header": "yes"},
+            {"x-headers": ["a"], "x-has-header-line": "yes"},
             "is not of type 'boolean'",
-            id="has-header-wrong-type",
+            id="has-header-line-wrong-type",
         ),
         pytest.param(
-            {"x-headers": ["a"], "x-has-header": True, "x-quote-style": "sometimes"},
+            {"x-headers": ["a"], "x-has-header-line": True, "x-quote-style": "sometimes"},
             "is not one of",
             id="quote-style-bad-enum",
         ),
         pytest.param(
-            {"x-headers": [], "x-has-header": True},
+            {"x-headers": [], "x-has-header-line": True},
             "should be non-empty",
             id="headers-empty-array",
         ),
@@ -485,7 +487,7 @@ def test_header_dialect_from_xsv_config_pass_default_and_override_delimiter() ->
             "$schema": VALID_SCHEMA_URI,
             "type": "object",
             "x-xsv-config": {
-                "x-has-header": False,
+                "x-has-header-line": False,
                 "x-headers": ["#col;1", 'col"2', "col\n3"],
                 "x-delimiter": ";",
                 "x-quote": "'",
@@ -614,7 +616,7 @@ def test_validated_schema_pass_supported_drafts(draft_uri: str) -> None:
             {
                 "$schema": CUSTOM_META_SCHEMA_URI,
                 "type": "object",
-                "x-xsv-config": {"x-delimiter": "\t", "x-has-header": False, "x-headers": ["id"]},
+                "x-xsv-config": {"x-delimiter": "\t", "x-has-header-line": False, "x-headers": ["id"]},
             },
             True,
             id="custom-metaschema-with-valid-xsv-config-without-required",
@@ -739,7 +741,7 @@ def test_validated_xsv_schema_pass_supported_drafts(draft_uri: str) -> None:
         "$schema": draft_uri,
         "required": ["id"],
         "properties": {"id": {"type": "string"}},
-        "x-xsv-config": {"x-has-header": True, "x-headers": ["id"]},
+        "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id"]},
     }
     expected_is_xsv = draft_uri == CUSTOM_META_SCHEMA_URI
 
@@ -750,7 +752,7 @@ def test_validated_xsv_schema_pass_supported_drafts(draft_uri: str) -> None:
     assert result.has_xsv_metaschema is expected_is_xsv
     assert result.headers == ["id"]
     assert result.xsv_config.headers == ["id"]
-    assert result.xsv_config.has_headers is True
+    assert result.xsv_config.has_header_line is True
     assert result.model_dump() == {
         "jsonschema": schema,
         "has_xsv_metaschema": expected_is_xsv,
@@ -766,7 +768,7 @@ def test_validated_xsv_schema_pass_supported_drafts(draft_uri: str) -> None:
                 "$schema": DRAFT_2020_12_SCHEMA_URI,
                 "required": ["a"],
                 "properties": {"a": {}},
-                "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+                "x-xsv-config": {"x-has-header-line": True, "x-headers": ["a"]},
             },
             False,
             ["a"],
@@ -781,7 +783,7 @@ def test_validated_xsv_schema_pass_supported_drafts(draft_uri: str) -> None:
                     "col_b": {"type": "integer"},
                     "col_c": {"type": "boolean"},
                 },
-                "x-xsv-config": {"x-has-header": True, "x-headers": ["col_c", "col_a", "col_b"]},
+                "x-xsv-config": {"x-has-header-line": True, "x-headers": ["col_c", "col_a", "col_b"]},
             },
             False,
             ["col_c", "col_a", "col_b"],
@@ -792,7 +794,7 @@ def test_validated_xsv_schema_pass_supported_drafts(draft_uri: str) -> None:
                 "$schema": DRAFT_2020_12_SCHEMA_URI,
                 "required": ["a"],
                 "properties": {"a": {"type": "string"}},
-                "x-xsv-config": {"x-delimiter": ",", "x-has-header": True, "x-headers": ["a"]},
+                "x-xsv-config": {"x-delimiter": ",", "x-has-header-line": True, "x-headers": ["a"]},
             },
             False,
             ["a"],
@@ -803,7 +805,7 @@ def test_validated_xsv_schema_pass_supported_drafts(draft_uri: str) -> None:
                 "$schema": CUSTOM_META_SCHEMA_URI,
                 "required": ["a", "b"],
                 "properties": {"a": {"type": "string"}, "b": {"type": "integer"}},
-                "x-xsv-config": {"x-delimiter": "\t", "x-has-header": True, "x-headers": ["a", "b"]},
+                "x-xsv-config": {"x-delimiter": "\t", "x-has-header-line": True, "x-headers": ["a", "b"]},
             },
             True,
             ["a", "b"],
@@ -895,13 +897,13 @@ def test_validated_xsv_schema_fail_invalid_schema_uri(schema: dict[str, Any], ma
             id="non-mapping-xsv-config",
         ),
         pytest.param(
-            {"$schema": DRAFT_2020_12_SCHEMA_URI, "x-xsv-config": {"x-has-header": True}},
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "x-xsv-config": {"x-has-header-line": True}},
             ValidationError,
             "x-headers",
             id="missing-x-headers",
         ),
         pytest.param(
-            {"$schema": DRAFT_2020_12_SCHEMA_URI, "x-xsv-config": {"x-has-header": True, "x-headers": []}},
+            {"$schema": DRAFT_2020_12_SCHEMA_URI, "x-xsv-config": {"x-has-header-line": True, "x-headers": []}},
             ValidationError,
             "x-headers",
             id="empty-x-headers",
@@ -909,13 +911,13 @@ def test_validated_xsv_schema_fail_invalid_schema_uri(schema: dict[str, Any], ma
         pytest.param(
             {"$schema": DRAFT_2020_12_SCHEMA_URI, "x-xsv-config": {"x-headers": ["a"]}},
             ValidationError,
-            "x-has-header",
-            id="missing-x-has-header",
+            "x-has-header-line",
+            id="missing-x-has-header-line",
         ),
         pytest.param(
             {
                 "$schema": DRAFT_2020_12_SCHEMA_URI,
-                "x-xsv-config": {"x-headers": ["a"], "x-has-header": True, "x-unknown": 1},
+                "x-xsv-config": {"x-headers": ["a"], "x-has-header-line": True, "x-unknown": 1},
             },
             ValidationError,
             "Extra inputs are not permitted",
@@ -945,7 +947,7 @@ def test_validated_xsv_schema_fail_invalid_or_missing_xsv_config(
         pytest.param(
             {
                 "$schema": DRAFT_2020_12_SCHEMA_URI,
-                "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+                "x-xsv-config": {"x-has-header-line": True, "x-headers": ["a"]},
             },
             ["a"],
             id="missing-properties",
@@ -954,7 +956,7 @@ def test_validated_xsv_schema_fail_invalid_or_missing_xsv_config(
             {
                 "$schema": DRAFT_2020_12_SCHEMA_URI,
                 "properties": {},
-                "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+                "x-xsv-config": {"x-has-header-line": True, "x-headers": ["a"]},
             },
             ["a"],
             id="empty-properties",
@@ -962,7 +964,7 @@ def test_validated_xsv_schema_fail_invalid_or_missing_xsv_config(
         pytest.param(
             {
                 "$schema": CUSTOM_META_SCHEMA_URI,
-                "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+                "x-xsv-config": {"x-has-header-line": True, "x-headers": ["a"]},
             },
             ["a"],
             id="custom-metaschema-missing-properties",
@@ -971,7 +973,7 @@ def test_validated_xsv_schema_fail_invalid_or_missing_xsv_config(
             {
                 "$schema": DRAFT_2020_12_SCHEMA_URI,
                 "properties": {"a": {"type": "string"}},
-                "x-xsv-config": {"x-has-header": True, "x-headers": ["a", "b"]},
+                "x-xsv-config": {"x-has-header-line": True, "x-headers": ["a", "b"]},
             },
             ["a", "b"],
             id="headers-has-extra-column",
@@ -980,7 +982,7 @@ def test_validated_xsv_schema_fail_invalid_or_missing_xsv_config(
             {
                 "$schema": DRAFT_2020_12_SCHEMA_URI,
                 "properties": {"a": {"type": "string"}, "b": {"type": "string"}},
-                "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+                "x-xsv-config": {"x-has-header-line": True, "x-headers": ["a"]},
             },
             ["a"],
             id="properties-has-extra-column",
@@ -1219,7 +1221,7 @@ def test_generate_first_pass_schema_pass_happy_path(
 
 def test_generate_first_pass_schema_pass_bare_minimum() -> None:
     """Generate a first-pass schema from a minimal Draft 2020-12 XSV JSON Schema."""
-    xsv_cfg = {"x-has-header": True, "x-headers": ["this", "that"]}
+    xsv_cfg = {"x-has-header-line": True, "x-headers": ["this", "that"]}
     bare_minimum = {
         "$schema": DRAFT_2020_12_SCHEMA_URI,
         "required": ["this", "that"],
@@ -1241,7 +1243,7 @@ def test_generate_first_pass_schema_pass_bare_minimum() -> None:
 
 def test_generate_first_pass_schema_pass_custom_xsv_metaschema_uri() -> None:
     """A schema using the custom XSV metaschema URI preserves `$schema` in the first-pass schema."""
-    xsv_cfg = {"x-delimiter": ",", "x-has-header": True, "x-headers": ["a"]}
+    xsv_cfg = {"x-delimiter": ",", "x-has-header-line": True, "x-headers": ["a"]}
     schema = {
         "$schema": CUSTOM_META_SCHEMA_URI,
         "required": ["a"],
@@ -1264,7 +1266,7 @@ def test_generate_first_pass_schema_pass_custom_xsv_metaschema_uri() -> None:
 
 def test_generate_first_pass_schema_pass_retains_only_allowed_top_level_keys() -> None:
     """Copy $schema, $id, title, required, additionalProperties, and x-xsv-config into the first-pass schema."""
-    xsv_cfg = {"x-has-header": True, "x-headers": ["a", "b"]}
+    xsv_cfg = {"x-has-header-line": True, "x-headers": ["a", "b"]}
     schema = {
         "$schema": DRAFT_2020_12_SCHEMA_URI,
         "$id": "https://example.com/schemas/my-schema.json",
@@ -1307,7 +1309,7 @@ def test_validated_xsv_schema_first_pass_and_qsv_schema_are_lazily_cached_and_sk
             "type": "object",
             "required": ["a"],
             "properties": {"a": {"type": "integer"}},
-            "x-xsv-config": {"x-has-header": True, "x-headers": ["a"]},
+            "x-xsv-config": {"x-has-header-line": True, "x-headers": ["a"]},
         }
     )
 

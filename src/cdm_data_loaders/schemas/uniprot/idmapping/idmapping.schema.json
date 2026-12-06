@@ -32,7 +32,7 @@
     "title": "JSON Schema for UniProt ID mapping files",
     "type": "object",
     "x-xsv-config": {
-        "x-has-header": false,
+        "x-has-header-line": false,
         "x-delimiter": "\t",
         "x-headers": [
             "uniprot_id",

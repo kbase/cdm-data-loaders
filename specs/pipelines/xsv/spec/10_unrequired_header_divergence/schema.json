@@ -19,7 +19,7 @@
   "x-xsv-config": {
     "x-delimiter": ",",
     "x-comment-char": "#",
-    "x-has-header": true,
+    "x-has-header-line": true,
     "x-headers": [
       "col_a",
       "col_b"

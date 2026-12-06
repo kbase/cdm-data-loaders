@@ -113,7 +113,7 @@ def _stage_header_file(args: CleanerValidatorArgs, *, no_quoting: bool = False) 
     file_with_headers = args.staged_header_file_name
     dest = args.tmp_dir_path / file_with_headers
     xsv_config = args.xsv_schema.xsv_config
-    if xsv_config.has_headers:
+    if xsv_config.has_header_line:
         staged = try_stage_validated_header(args.xsv_file_path, dest, args, no_quoting=no_quoting)
     else:
         header_bytes = (
@@ -133,7 +133,7 @@ def _stage_header_file(args: CleanerValidatorArgs, *, no_quoting: bool = False) 
 def clean_validate_file(args: CleanerValidatorArgs, *, no_quoting: bool = False) -> str | None:
     """Clean and validate an XSV file in two ``qsv`` passes.
 
-    Verifies file headers against ``xsv_schema.headers`` when ``xsv_schema.xsv_config.has_headers`` is ``True`` (or
+    Verifies file headers against ``xsv_schema.headers`` when ``xsv_schema.xsv_config.has_header_line`` is ``True`` (or
     prepends ``args.header_bytes`` when ``False``), removes ragged rows and normalizes quoting in a first-pass
     validation, normalizes whitespace and UTF-8 with ``qsv input``, applies ``qsv replace`` when
     ``xsv_schema.xsv_config.null_regex`` is configured, and runs a second-pass post-normalization ``qsv validate`` pass.

@@ -1693,17 +1693,17 @@ def test_run_qsv_validate_pass_first_pass_quoting_options(
         assert invalid_rows == [COLUMNS, *expected_invalid_rows]
 
 
-@pytest.mark.parametrize("has_headers", [True, False], ids=["has-headers-true", "has-headers-false"])
+@pytest.mark.parametrize("has_header_line", [True, False], ids=["has-header-line-true", "has-header-line-false"])
 def test_clean_validate_file_pass_end_to_end_no_quoting_with_unclosed_quote(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
-    has_headers: bool,
+    has_header_line: bool,
 ) -> None:
     """clean_validate_file with no_quoting=True handles unclosed quotes end-to-end across both passes."""
-    header_line = "number\tdate\tfloat\tboolean\tstring\n" if has_headers else ""
+    header_line = "number\tdate\tfloat\tboolean\tstring\n" if has_header_line else ""
     raw_content = f'{header_line}2\t2023-01-15\t3.14\ttrue\tkey:"unclosed\n3\t2023-02-20\t1.11\tfalse\tkey:a"b\n'
     source = write_source_file(raw_content, "data.tsv")
-    args = make_args(source, has_headers=has_headers)
+    args = make_args(source, has_header_line=has_header_line)
 
     result = clean_validate_file(args, no_quoting=True)
 
@@ -1732,14 +1732,14 @@ def test_clean_validate_file_raises_validation_error_for_invalid_args_type() -> 
         clean_validate_file(SimpleNamespace(errors=[]))  # type: ignore[arg-type]
 
 
-def test_clean_validate_file_has_headers_false_prepends_header_and_calls_first_pass_validate_with_expected_arguments(
+def test_clean_validate_file_has_header_line_false_prepends_header_and_calls_first_pass_validate_with_expected_arguments(
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """has_headers=False prepends the header file to the source data before the first validation pass."""
+    """has_header_line=False prepends the header file to the source data before the first validation pass."""
     source = write_source_file(build_xsv_content(VALID_ROWS), "data.tsv")
-    args = make_mock_args(source, has_headers=False)
+    args = make_mock_args(source, has_header_line=False)
     mock_validate = MagicMock(return_value=None)
     monkeypatch.setattr(qsv, "run_qsv_validate", mock_validate)
 
@@ -1756,12 +1756,12 @@ def test_clean_validate_file_has_headers_false_prepends_header_and_calls_first_p
     assert call.kwargs == {"first_pass": True, "no_quoting": False}
 
 
-def test_clean_validate_file_has_headers_true_validates_and_stages_file_for_first_pass(
+def test_clean_validate_file_has_header_line_true_validates_and_stages_file_for_first_pass(
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """has_headers=True validates headers against x-headers and stages the file under the -header name."""
+    """has_header_line=True validates headers against x-headers and stages the file under the -header name."""
     content = build_xsv_content(VALID_ROWS, header=COLUMNS)
     source = write_source_file(content, "data.tsv")
     args = make_mock_args(source)
@@ -1807,14 +1807,14 @@ def test_clean_validate_file_forwards_no_quoting_to_stage_and_first_pass_only(
     assert mock_validate.call_args_list[1].kwargs == {"first_pass": False}
 
 
-def test_clean_validate_file_fail_has_headers_false_prepend_oserror_records_error_and_returns_none(
+def test_clean_validate_file_fail_has_header_line_false_prepend_oserror_records_error_and_returns_none(
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """An OSError while prepending the header (e.g. the source file vanishing) is recorded and short-circuits."""
     source = write_source_file(build_xsv_content(VALID_ROWS), "data.tsv")
-    args = make_mock_args(source, has_headers=False)
+    args = make_mock_args(source, has_header_line=False)
     mock_validate = MagicMock()
     monkeypatch.setattr(qsv, "run_qsv_validate", mock_validate)
     source.unlink()
@@ -1829,12 +1829,12 @@ def test_clean_validate_file_fail_has_headers_false_prepend_oserror_records_erro
     mock_validate.assert_not_called()
 
 
-def test_clean_validate_file_fail_missing_source_when_has_headers_true_records_error_and_returns_none(
+def test_clean_validate_file_fail_missing_source_when_has_header_line_true_records_error_and_returns_none(
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """When has_headers=True, a missing source file short-circuits before any validation runs."""
+    """When has_header_line=True, a missing source file short-circuits before any validation runs."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
     mock_validate = MagicMock()
@@ -1857,7 +1857,7 @@ def test_clean_validate_file_fail_header_mismatch_short_circuits_before_first_pa
     write_source_file: WriteFile,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """When has_headers=True, mismatched headers record an error and short-circuit before qsv runs."""
+    """When has_header_line=True, mismatched headers record an error and short-circuit before qsv runs."""
     bad_headers = list(reversed(COLUMNS))
     source = write_source_file(build_xsv_content(VALID_ROWS, header=bad_headers), "data.tsv")
     args = make_mock_args(source)
@@ -2046,16 +2046,16 @@ def test_clean_validate_file_fail_transfer_safely_move_failure_returns_none_desp
 
 
 # clean_validate_file, real qsv end-to-end
-@pytest.mark.parametrize("has_headers", [True, False], ids=["header-present", "missing-header"])
+@pytest.mark.parametrize("has_header_line", [True, False], ids=["header-present", "missing-header"])
 def test_clean_validate_file_pass_end_to_end(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
-    has_headers: bool,
+    has_header_line: bool,
 ) -> None:
     """A well-formed file (with or without a header) passes through the whole pipeline cleanly."""
-    header = COLUMNS if has_headers else None
+    header = COLUMNS if has_header_line else None
     source = write_source_file(build_xsv_content(VALID_ROWS, header=header), "data.tsv")
-    args = make_args(source, has_headers=has_headers)
+    args = make_args(source, has_header_line=has_header_line)
 
     result = clean_validate_file(args)
 
@@ -2113,7 +2113,7 @@ def test_clean_validate_file_pass_end_to_end_dereferences_ref_and_allof_integer_
             "$schema": CUSTOM_META_SCHEMA_URI,
             "type": "object",
             "required": ["gene_id", "reads"],
-            "x-xsv-config": {"x-has-header": True, "x-delimiter": "\t", "x-headers": ["gene_id", "reads"]},
+            "x-xsv-config": {"x-has-header-line": True, "x-delimiter": "\t", "x-headers": ["gene_id", "reads"]},
             "$defs": {
                 "GeneId": {"type": "string", "pattern": "^G[0-9]{4}$"},
                 "Count": {"type": ["integer", "null"], "minimum": 0},
@@ -2149,15 +2149,15 @@ HEADER_DIVERGENCE_X_HEADERS: Final[list[str]] = ["col_a", "col_b"]
 
 def _make_header_divergence_schema(
     *,
-    has_headers: bool = True,
+    has_header_line: bool = True,
     required: list[str] | None = None,
     additional_properties: bool | None = None,
     comment_char: str | None = None,
 ) -> ValidatedXsvSchema:
     """Build a TSV ``ValidatedXsvSchema`` for header-divergence tests.
 
-    :param has_headers: Value for ``x-xsv-config.x-has-header``.
-    :type has_headers: bool
+    :param has_header_line: Value for ``x-xsv-config.x-has-header-line``.
+    :type has_header_line: bool
     :param required: Optional list of required column names.
     :type required: list[str] | None
     :param additional_properties: Optional ``additionalProperties`` setting.
@@ -2168,7 +2168,7 @@ def _make_header_divergence_schema(
     :rtype: ValidatedXsvSchema
     """
     xsv_config: dict[str, Any] = {
-        "x-has-header": has_headers,
+        "x-has-header-line": has_header_line,
         "x-delimiter": "\t",
         "x-headers": HEADER_DIVERGENCE_X_HEADERS,
     }
@@ -2235,7 +2235,7 @@ def test_clean_validate_file_pass_end_to_end_whitespace_padded_and_comment_prefi
 ) -> None:
     """Whitespace-padded matching headers (after blank/comment lines) and header-only files pass validation."""
     schema = _make_header_divergence_schema(
-        has_headers=True,
+        has_header_line=True,
         required=required,
         additional_properties=additional_properties,
         comment_char=comment_char,
@@ -2258,14 +2258,14 @@ def test_clean_validate_file_pass_end_to_end_whitespace_padded_and_comment_prefi
         pytest.param("# comment one\n# comment two\n", "#", id="comment-lines-only"),
     ],
 )
-def test_clean_validate_file_fail_end_to_end_missing_header_row_when_has_headers_true(
+def test_clean_validate_file_fail_end_to_end_missing_header_row_when_has_header_line_true(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     raw_content: str,
     comment_char: str | None,
 ) -> None:
-    """Files with no non-blank, non-comment header row fail before qsv when has_headers is True."""
-    schema = _make_header_divergence_schema(has_headers=True, comment_char=comment_char)
+    """Files with no non-blank, non-comment header row fail before qsv when has_header_line is True."""
+    schema = _make_header_divergence_schema(has_header_line=True, comment_char=comment_char)
     source = write_source_file(raw_content, "empty.tsv")
     args = make_args(source, xsv_schema_override=schema)
 
@@ -2304,21 +2304,21 @@ def test_clean_validate_file_fail_end_to_end_missing_header_row_when_has_headers
             None,
             ["col_a"],
             [["1"], ["2"]],
-            id="missing-unrequired-x-header-column",
+            id="missing-unrequired-x-headers-column",
         ),
         pytest.param(
             ["col_a", "col_b"],
             None,
             ["col_a"],
             [["1"], ["2"]],
-            id="missing-required-x-header-column",
+            id="missing-required-x-headers-column",
         ),
         pytest.param(
             ["col_a"],
             None,
             ["col_a", "other_col"],
             [["1", "alpha"], ["2", "beta"]],
-            id="renamed-x-header-column",
+            id="renamed-x-headers-column",
         ),
         pytest.param(
             None,
@@ -2367,7 +2367,7 @@ def test_clean_validate_file_fail_end_to_end_mismatched_headers_rejected_before_
 ) -> None:
     """Any file header diverging from x-headers (after cell trimming) fails before qsv runs."""
     schema = _make_header_divergence_schema(
-        has_headers=True,
+        has_header_line=True,
         required=required,
         additional_properties=additional_properties,
     )
@@ -2387,12 +2387,12 @@ def test_clean_validate_file_fail_end_to_end_mismatched_headers_rejected_before_
     assert error.message == f"Header mismatch: expected {HEADER_DIVERGENCE_X_HEADERS!r}, got {file_header!r}"
 
 
-def test_clean_validate_file_fail_end_to_end_has_headers_false_column_count_mismatch(
+def test_clean_validate_file_fail_end_to_end_has_header_line_false_column_count_mismatch(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
 ) -> None:
-    """When x-has-header is False, rows with wrong column counts fail first-pass ragged-row validation."""
-    schema = _make_header_divergence_schema(has_headers=False, required=["col_a", "col_b"])
+    """When x-has-header-line is False, rows with wrong column counts fail first-pass ragged-row validation."""
+    schema = _make_header_divergence_schema(has_header_line=False, required=["col_a", "col_b"])
     rows = [["1", "alpha", "extra"], ["2", "beta", "more"]]
     source = write_source_file(build_xsv_content(rows, header=None), "data.tsv")
     args = make_args(source, xsv_schema_override=schema)
@@ -2413,12 +2413,12 @@ def test_clean_validate_file_fail_end_to_end_has_headers_false_column_count_mism
     assert (args.qsv_output_dir_path / files.invalid_lines.name).is_file()
 
 
-def test_clean_validate_file_pass_end_to_end_has_headers_false_with_embedded_header_row(
+def test_clean_validate_file_pass_end_to_end_has_header_line_false_with_embedded_header_row(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
 ) -> None:
-    """When x-has-header is False but the file includes a header row, prepending x-headers rejects the embedded header row in pass two and retains valid data rows."""
-    schema = _make_header_divergence_schema(has_headers=False, required=["col_a", "col_b"])
+    """When x-has-header-line is False but the file includes a header row, prepending x-headers rejects the embedded header row in pass two and retains valid data rows."""
+    schema = _make_header_divergence_schema(has_header_line=False, required=["col_a", "col_b"])
     rows = [HEADER_DIVERGENCE_X_HEADERS, ["1", "alpha"], ["2", "beta"]]
     source = write_source_file(build_xsv_content(rows, header=None), "data.tsv")
     args = make_args(source, xsv_schema_override=schema)
@@ -2655,7 +2655,7 @@ def test_run_qsv_validate_pass_preserves_non_xsv_schema_dialect(
             "type": "object",
             "required": ["gene_id"],
             "properties": {"gene_id": {"type": "string"}},
-            "x-xsv-config": {"x-has-header": True, "x-delimiter": "\t", "x-headers": ["gene_id"]},
+            "x-xsv-config": {"x-has-header-line": True, "x-delimiter": "\t", "x-headers": ["gene_id"]},
         }
     )  # pyright: ignore[reportCallIssue]
     source = write_source_file("gene_id\nG0001\n", "genes.tsv")
@@ -2756,7 +2756,7 @@ def test_clean_validate_file_pass_end_to_end_preserves_quoted_comment_prefixed_c
                 "x-delimiter": ",",
                 "x-comment-char": "#",
                 "x-quote": "'",
-                "x-has-header": True,
+                "x-has-header-line": True,
                 "x-headers": ["#id", "val"],
             },
         }
@@ -2788,7 +2788,7 @@ def test_clean_validate_file_pass_end_to_end_headerless_special_headers_and_comm
                 "x-delimiter": ";",
                 "x-comment-char": "#",
                 "x-quote": "'",
-                "x-has-header": False,
+                "x-has-header-line": False,
                 "x-headers": ["#col;1", 'col"2'],
             },
         }
@@ -2819,7 +2819,7 @@ def test_clean_validate_file_pass_end_to_end_headerless_no_quoting_with_quoted_h
             "properties": {'col"1': {"type": "string"}, "col2": {"type": "string"}},
             "x-xsv-config": {
                 "x-delimiter": "\t",
-                "x-has-header": False,
+                "x-has-header-line": False,
                 "x-headers": ['col"1', "col2"],
             },
         }

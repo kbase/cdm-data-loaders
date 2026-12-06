@@ -60,7 +60,7 @@ def make_args_factory(
         quote_policy: str | None = None,
         null_regex: str | None = None,
         null_cols: list[str] | None = None,
-        has_headers: bool | None = None,
+        has_header_line: bool | None = None,
         source_id: str | None = None,
         xsv_schema_override: ValidatedXsvSchema | None = None,
     ) -> CleanerValidatorArgs:
@@ -75,7 +75,7 @@ def make_args_factory(
                 ("x-quote-style", quote_policy),
                 ("x-null-regex", null_regex),
                 ("x-null-cols", null_cols),
-                ("x-has-header", has_headers),
+                ("x-has-header-line", has_header_line),
             )
             if value is not None
         }

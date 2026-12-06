@@ -90,12 +90,12 @@ sections:
     rules:
       - id: R-XSV-HEADER
         statement: |
-          When `x-has-header` is `false` (`xsv_schema.xsv_config.has_headers=False`), `clean_validate_file` prepends
+          When `x-has-header-line` is `false` (`xsv_schema.xsv_config.has_header_line=False`), `clean_validate_file` prepends
           pre-serialized header bytes (`args.header_bytes`, or unquoted `serialize_header_line` bytes when
           `no_quoting=True`) built from `schema.headers` using the source dialect (`delimiter`, `quote`, `escape`,
           `necessary` quote style, and cell-0 quoting when a leading byte matches `comment_char`) into
           `<stem>-header.tsv` before running `qsv` (so an empty file receives the synthetic header line and yields
-          zero output rows and zero rejections). When `x-has-header` is `true`, `_stage_header_file` skips leading
+          zero output rows and zero rejections). When `x-has-header-line` is `true`, `_stage_header_file` skips leading
           blank and `comment_char` lines, parses the first single-line or multiline quoted header record with
           `csv.reader(..., strict=True)` using `delimiter`, `quote`, and `escape`, strips surrounding whitespace per
           header cell, verifies an exact ordered match against `schema.headers` (`x-headers`), and writes the
@@ -103,7 +103,7 @@ sections:
           before first-pass `qsv validate`.
       - id: R-XSV-HEADER-DIVERGENCE
         statement: |
-          When `x-has-header` is `true`, files without any non-blank, non-comment header row fail header staging
+          When `x-has-header-line` is `true`, files without any non-blank, non-comment header row fail header staging
           before `qsv` runs with `"Missing header row: expected <x-headers>"` and route to `_rejected`. Files whose
           header bytes are not valid UTF-8 (`UnicodeDecodeError`) or whose header quoting fails `csv.reader` strict
           parsing (`csv.Error`) also fail header staging before `qsv` runs and route to `_rejected`. Files whose
@@ -114,7 +114,7 @@ sections:
           whose surrounding whitespace trims to an exact ordered match against `x-headers` pass header staging even
           when columns appear in `required` or `additionalProperties` is `false`; any repeated header lines after
           line 1 are validated as data rows in the second pass (rejected when a column constraint fails, or ingested
-          as data rows when all columns accept unconstrained strings). When `x-has-header` is `false`, rows whose
+          as data rows when all columns accept unconstrained strings). When `x-has-header-line` is `false`, rows whose
           column count differs from `x-headers` fail first-pass ragged-row checks, and an unexpected embedded header
           row is validated as data row 1 in the second pass (rejected when a column constraint fails, or ingested as
           data row 1 when all columns accept unconstrained strings).
