@@ -62,6 +62,13 @@
         "bacteria"
       ],
       "description": "Taxonomic kingdom (domain) from the source workbook."
+    },
+    "x-xsv-config": {
+      "x-has-header-line": true,
+      "x-delimiter": "\t",
+      "x-quote": "\"",
+      "x-escape": "\\",
+      "x-quote-style": "necessary"
     }
   }
 }

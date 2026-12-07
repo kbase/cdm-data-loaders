@@ -19,7 +19,7 @@ from cdm_data_loaders.validation.jsonschema.dereference import dereference_schem
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     CUSTOM_META_SCHEMA_URI,
     DRAFT_2020_12_SCHEMA_URI,
-    X_XSV_CONFIG_KEY,
+    XSV_CONFIG_KEYWORD,
     check_jsonschema_document,
 )
 from cdm_data_loaders.validation.jsonschema.xsv_config import XsvConfig
@@ -122,6 +122,13 @@ def build_xsv_config_json_schema(model_cls: type[BaseModel] = XsvConfig) -> dict
         schema_generator=XsvConfigJsonSchemaGenerator,
         mode="validation",
     )
+    # allow $ref to be used
+    config_schema["properties"] = {
+        **config_schema["properties"],
+        "$ref": {"type": "string", "minLength": 1},
+    }
+    config_schema["anyOf"] = [{"required": ["x-headers", "x-has-header-line"]}, {"required": ["$ref"]}]
+    config_schema.pop("required", None)
     Draft202012Validator.check_schema(config_schema)
     return config_schema
 
@@ -161,7 +168,7 @@ def build_xsv_meta_schema(
 
     meta_schema["properties"] = {
         **existing_props,
-        X_XSV_CONFIG_KEY: build_xsv_config_json_schema(model_cls),
+        XSV_CONFIG_KEYWORD: build_xsv_config_json_schema(model_cls),
     }
     check_jsonschema_document(meta_schema, allow_custom_xsv=False)
     return meta_schema

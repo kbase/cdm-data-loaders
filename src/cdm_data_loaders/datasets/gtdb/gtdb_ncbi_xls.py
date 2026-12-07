@@ -36,10 +36,11 @@ Run via the ``gtdb_ncbi_xls`` console script::
         --output-dir s3://cdm-lake/tenant-general-warehouse/refdata/datasets/gtdb/derived/232.0/auxillary_files
 """
 
-import csv
+import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from importlib.resources import files
 from pathlib import Path, PurePosixPath
 from typing import Annotated, Any, Final
 
@@ -60,6 +61,7 @@ from cdm_data_loaders.core.fields import (
 from cdm_data_loaders.core.path_fields import InputDir, OutputDir
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
 from cdm_data_loaders.utils.urls import format_protocol_url, is_local_url
+from cdm_data_loaders.validation.jsonschema.xsv_config import QUOTE_STYLE_TO_CSV, XsvConfig
 
 BACTERIA: Final[str] = "bacteria"
 ARCHAEA: Final[str] = "archaea"
@@ -101,15 +103,21 @@ COLUMN_NAMES: Final[frozendict[str, tuple[str, ...]]] = frozendict(
     }
 )
 
+GTDB_VS_DEFS: Final[dict[str, Any]] = json.loads(
+    files("cdm_data_loaders.schemas.gtdb").joinpath("gtdb_vs_defs.schema.json").read_text(encoding="utf-8")
+)
+XSV_CONFIG: Final[XsvConfig] = XsvConfig.model_validate(
+    {**GTDB_VS_DEFS["$defs"]["x-xsv-config"], "x-headers": list(COLUMN_NAMES[GTDB_VS])}
+)
 XSV_FILE_SETTINGS: Final[frozendict[str, Any]] = frozendict(
     {
-        "sep": "\t",
-        "header": True,
+        "sep": XSV_CONFIG.delimiter,
+        "header": XSV_CONFIG.has_header_line,
         "index": False,
-        "quoting": csv.QUOTE_MINIMAL,
-        "quotechar": '"',
-        "escapechar": "\\",
-        "doublequote": False,
+        "quoting": QUOTE_STYLE_TO_CSV[XSV_CONFIG.quote_policy],
+        "quotechar": XSV_CONFIG.quote,
+        "escapechar": XSV_CONFIG.escape,
+        "doublequote": XSV_CONFIG.escape is None,
     }
 )
 

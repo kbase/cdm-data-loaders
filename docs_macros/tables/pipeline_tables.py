@@ -74,7 +74,8 @@ def build_xsv_config_rows() -> tuple[XsvConfigRow, ...]:
     :return: Tuple of ``XsvConfigRow`` records.
     :rtype: tuple[XsvConfigRow, ...]
     """
-    props: dict[str, Any] = get_xsv_config_schema()["properties"]
+    config_schema = get_xsv_config_schema()
+    props: dict[str, Any] = {key: value for key, value in config_schema["properties"].items() if key != "$ref"}
     fields_by_alias = {
         field_info.alias or name: (name, field_info) for name, field_info in XsvConfig.model_fields.items()
     }

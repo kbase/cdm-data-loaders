@@ -19,6 +19,7 @@ from cdm_data_loaders.validation.jsonschema.keywords import (
     DICT_OF_SCHEMAS_KEYWORDS,
     LIST_OF_SCHEMAS_KEYWORDS,
     SINGLE_SCHEMA_KEYWORDS,
+    XSV_CONFIG_KEYWORD,
     extract_local_def_name,
     strip_ref_target_identity,
 )
@@ -179,7 +180,9 @@ def _walk_and_check_refs(
         elif (key in LIST_OF_SCHEMAS_KEYWORDS or key == "allOf") and isinstance(value, list):
             for child in value:
                 _walk_and_check_refs(child, resolver, visited)
-        elif (key in SINGLE_SCHEMA_KEYWORDS or key == "items") and isinstance(value, (Mapping, bool)):
+        elif (key in SINGLE_SCHEMA_KEYWORDS or key in {"items", XSV_CONFIG_KEYWORD}) and isinstance(
+            value, (Mapping, bool)
+        ):
             _walk_and_check_refs(value, resolver, visited)
 
 
@@ -498,7 +501,9 @@ def _dereference(schema: object, ctx: DereferenceContext, *, in_root: bool = Fal
             result[key] = {k: _dereference(v, ctx, in_root=in_root) for k, v in value.items()}
         elif (key in LIST_OF_SCHEMAS_KEYWORDS or (not ctx.merge_all_of and key == "allOf")) and isinstance(value, list):
             result[key] = [_dereference(v, ctx, in_root=in_root) for v in value]
-        elif (key in SINGLE_SCHEMA_KEYWORDS or key == "items") and isinstance(value, (dict, bool)):
+        elif (key in SINGLE_SCHEMA_KEYWORDS or key in {"items", XSV_CONFIG_KEYWORD}) and isinstance(
+            value, (dict, bool)
+        ):
             result[key] = _dereference(value, ctx, in_root=in_root)
         else:
             result[key] = value

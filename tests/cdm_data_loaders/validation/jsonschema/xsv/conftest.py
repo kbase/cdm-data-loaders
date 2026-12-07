@@ -11,7 +11,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from cdm_data_loaders.validation.jsonschema.metaschema import X_XSV_CONFIG_KEY
+from cdm_data_loaders.validation.jsonschema.metaschema import XSV_CONFIG_KEYWORD
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 from cdm_data_loaders.validation.jsonschema.xsv import qsv
 from cdm_data_loaders.validation.jsonschema.xsv.models import (
@@ -81,7 +81,7 @@ def make_args_factory(
         }
         if config_updates:
             raw_schema = deepcopy(base_schema.jsonschema)
-            raw_schema[X_XSV_CONFIG_KEY] = {**raw_schema[X_XSV_CONFIG_KEY], **config_updates}
+            raw_schema[XSV_CONFIG_KEYWORD] = {**raw_schema[XSV_CONFIG_KEYWORD], **config_updates}
             schema = ValidatedXsvSchema(jsonschema=raw_schema, additional_resources=base_schema.additional_resources)  # pyright: ignore[reportCallIssue]
         else:
             schema = base_schema

@@ -81,7 +81,7 @@
                 },
                 "x-null-regex": {
                     "default": null,
-                    "description": "Regular expression capturing the strings that are used to represent NULL values.",
+                    "description": "Regular expression capturing the strings that are used to represent NULL values. If this value is configured, null values will be replaced with an empty value during the qsv cleaning and validation steps prior to xsv file ingestion.",
                     "minLength": 1,
                     "type": [
                         "string",
@@ -100,13 +100,26 @@
                         "array",
                         "null"
                     ]
+                },
+                "$ref": {
+                    "type": "string",
+                    "minLength": 1
                 }
             },
-            "required": [
-                "x-headers",
-                "x-has-header-line"
-            ],
-            "type": "object"
+            "type": "object",
+            "anyOf": [
+                {
+                    "required": [
+                        "x-headers",
+                        "x-has-header-line"
+                    ]
+                },
+                {
+                    "required": [
+                        "$ref"
+                    ]
+                }
+            ]
         }
     }
 }

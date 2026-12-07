@@ -13,6 +13,7 @@ from frozendict import frozendict
 from jsonschema import validators
 
 from cdm_data_loaders.io.sync_client import fetch_json
+from cdm_data_loaders.validation.jsonschema.keywords import XSV_CONFIG_KEYWORD
 
 XSV_CONFIG_SCHEMA_REL_PATH: Final[str] = "xsv_config/0.1.0/schema.json"
 CUSTOM_META_SCHEMA_URI: Final[str] = f"https://kbase.github.io/cdm-data-loaders/schemas/{XSV_CONFIG_SCHEMA_REL_PATH}"
@@ -21,7 +22,6 @@ SUPPORTED_JSONSCHEMA_DRAFT_URIS: Final[tuple[str, ...]] = (
     DRAFT_2020_12_SCHEMA_URI,
     CUSTOM_META_SCHEMA_URI,
 )
-X_XSV_CONFIG_KEY: Final[str] = "x-xsv-config"
 REMOTE_METASCHEMA_TIMEOUT_SECONDS: Final[float] = 30.0
 MISSING_SCHEMA_KEYWORD_MSG: Final[str] = "JSON Schema is missing the $schema keyword"
 UNSUPPORTED_DRAFT_MSG_PREFIX: Final[str] = "Unsupported JSON Schema draft:"
@@ -207,11 +207,11 @@ def get_xsv_config_schema() -> frozendict[str, Any]:
     """
     meta_schema = get_xsv_meta_schema()
     properties = meta_schema.get("properties")
-    xsv_config_schema = properties.get(X_XSV_CONFIG_KEY) if isinstance(properties, Mapping) else None
+    xsv_config_schema = properties.get(XSV_CONFIG_KEYWORD) if isinstance(properties, Mapping) else None
     if xsv_config_schema is None:
-        err_msg = f"Custom metaschema is missing '{X_XSV_CONFIG_KEY}' object schema under 'properties'"
+        err_msg = f"Custom metaschema is missing '{XSV_CONFIG_KEYWORD}' object schema under 'properties'"
         raise ValueError(err_msg)
     if not isinstance(xsv_config_schema, Mapping):
-        err_msg = f"Custom metaschema '{X_XSV_CONFIG_KEY}' schema must be a mapping"
+        err_msg = f"Custom metaschema '{XSV_CONFIG_KEYWORD}' schema must be a mapping"
         raise TypeError(err_msg)
     return frozendict(xsv_config_schema)

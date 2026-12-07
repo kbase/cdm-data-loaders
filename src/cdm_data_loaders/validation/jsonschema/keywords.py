@@ -47,6 +47,8 @@ SINGLE_SCHEMA_KEYWORDS: Final[frozenset[str]] = frozenset(
     }
 )
 
+XSV_CONFIG_KEYWORD: Final[str] = "x-xsv-config"
+
 SCHEMA_KEYS: Final[frozenset[str]] = SINGLE_SCHEMA_KEYWORDS - {"additionalProperties"}
 
 SCHEMA_MAPS: Final[frozenset[str]] = DECLARATION_ONLY_KEYWORDS | {"dependentSchemas"}
@@ -108,5 +110,7 @@ def iter_child_subschemas(node: Mapping[str, Any]) -> Iterator[object]:
             yield from value.values()
         elif (key in LIST_OF_SCHEMAS_KEYWORDS or key == "allOf") and isinstance(value, list):
             yield from value
-        elif (key == "items" or key in SINGLE_SCHEMA_KEYWORDS) and isinstance(value, (Mapping, bool)):
+        elif (key in {"items", XSV_CONFIG_KEYWORD} or key in SINGLE_SCHEMA_KEYWORDS) and isinstance(
+            value, (Mapping, bool)
+        ):
             yield value
