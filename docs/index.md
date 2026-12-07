@@ -31,6 +31,10 @@ Data loaders, schema converters, and ingestion wranglers for the KBase Common Da
 - **[PyArrow to JSON Schema Specification](pyarrow_to_jsonschema_specification.md)**: Auto-generated conversion rules, `x-pyarrow` extension contract, test cases, and error catalog.
 - **[PyArrow to LinkML Specification](pyarrow_to_linkml_specification.md)**: Auto-generated conversion rules, LinkML slot/class mapping, test cases, and error catalog.
 
+### Table Transform Specifications
+
+- **[PyArrow Table Transform Specification](pyarrow_transforms_specification.md)**: Executable input-type matrix, nested-path behavior, schema and metadata contracts, failures, and GTDB-style transform chaining.
+
 ### Pipeline Specifications
 
 - **[XSV (CSV/TSV) Schema and Pipeline Specification](xsv_specification.md)**: Auto-generated XSV schema validation, `x-xsv-config` parsing, PyArrow conversion, two-pass `qsv` cleaning/validation, DuckDB coercion, `uniprot_idmapping` and `gtdb` presets, and pipeline execution specification.
@@ -46,6 +50,7 @@ Data loaders, schema converters, and ingestion wranglers for the KBase Common Da
 - **[Pipeline E2E and Smoke Testing Across Environments Guide](pipeline_e2e_testing_guide.md)**: Running specification-driven smoke tests across `core`, `cli`, and `docker` modes and `local_fs`, `s3_moto`, `s3_ceph`, and custom `--dlt-config-dir` / Iceberg environments.
 - **[Pipeline Specifications Developer Guide](pipeline_specs_guide.md)**: Authoring and maintaining pipeline specification rules, `spec/` and `presets/` fixture manifests, and rendered specification pages.
 - **[Schema Converter Specifications Developer Guide](schema_converter_specs_guide.md)**: Authoring and maintaining schema converter rules, error codes (`E1..En`), fixture manifests, and rendered specification pages.
+- **[PyArrow Transform Specifications Developer Guide](pyarrow_transform_specs_guide.md)**: Authoring executable transform runs, shared Arrow fixtures, input-type matrices, and rendered specification pages.
 - **[dlt PyArrow Table and Column Definitions](dlt_pyarrow_definitions.md)**: Characterisation of table metadata, field descriptions, scalar and nested types, nullability, and identifier normalization across `dlt` schemas, Parquet files, and Iceberg tables.
 - **[dlt Nested Output Behaviour](dlt_nested_output_behaviour.md)**: Characterisation of Python `dict` vs `pyarrow.Table` nested output, `max_table_nesting` propagation across `@dlt.resource` and `@dlt.transformer`, and Parquet, Iceberg, and JSONL representations.
 

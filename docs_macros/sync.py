@@ -12,6 +12,7 @@ from docs_macros.constants import (
     SCHEMAS_SUBDIR,
     SRC_ROOT,
     TEMPLATES_DIR,
+    TRANSFORM_SPECS_ROOT,
 )
 from docs_macros.formatting import FrozenDocModel
 from docs_macros.render import render_macro_stub
@@ -19,7 +20,7 @@ from docs_macros.schemas_context import discover_schema_assets
 from specs._loader.yaml_io import iter_spec_dirs
 
 GENERATED_MACRO_STUB_RE: Final[re.Pattern[str]] = re.compile(
-    r"\{\{\s*render_(?:cli_reference|bundled_schemas|converter_spec|pipeline_spec)\("
+    r"\{\{\s*render_(?:cli_reference|bundled_schemas|converter_spec|pipeline_spec|transform_spec)\("
 )
 
 
@@ -29,6 +30,7 @@ class DocsGenerationPaths(FrozenDocModel):
     docs_dir: Path = DOCS_DIR
     converter_specs_root: Path = CONVERTER_SPECS_ROOT
     pipeline_specs_root: Path = PIPELINE_SPECS_ROOT
+    transform_specs_root: Path = TRANSFORM_SPECS_ROOT
     src_root: Path = SRC_ROOT
     repo_root: Path = REPO_ROOT
     templates_dir: Path = TEMPLATES_DIR
@@ -88,6 +90,11 @@ def build_generated_docs_plan(
                 f'{macro_name}("{spec_name}")',
                 templates_dir=paths.templates_dir,
             )
+    for spec_name in discover_spec_names(paths.transform_specs_root):
+        plan[Path(f"{spec_name}_transforms_specification.md")] = render_macro_stub(
+            f'render_transform_spec("{spec_name}")',
+            templates_dir=paths.templates_dir,
+        )
 
     if (paths.src_root / SCHEMAS_SUBDIR).is_dir():
         for asset in discover_schema_assets(src_root=paths.src_root, repo_root=paths.repo_root):

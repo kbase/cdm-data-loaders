@@ -3,7 +3,6 @@
 import functools
 import gzip
 import json
-from decimal import Decimal
 from pathlib import Path
 from typing import Final
 
@@ -137,22 +136,22 @@ def test_run_xsv_pipeline_gtdb_duckdb_multi_table_and_rejections(
         ("Halobacteriales", "order", "232.0", "archaea"),
     ]
     expected_gvn_items = [
-        ("Halobacteriales", Decimal("97.12")),
-        ("(c__)", Decimal("2.52")),
-        ("Candidatus Hikarchaeales(c__Candidatus Hikarchaeia)", Decimal("0.22")),
-        ("Halorutilales", Decimal("0.14")),
+        ("Halobacteriales", 97.12),
+        ("(c__)", 2.52),
+        ("Candidatus Hikarchaeales(c__Candidatus Hikarchaeia)", 0.22),
+        ("Halorutilales", 0.14),
     ]
     expected_nvg_items = [
-        ("gtdb:o__Halobacteriales", Decimal("99.34")),
-        ("gtdb:o__JACPAO01(c__E2)", Decimal("0.59")),
-        ("gtdb:o__JACQPN01(c__SW-10-69-26)", Decimal("0.07")),
+        ("gtdb:o__Halobacteriales", 99.34),
+        ("gtdb:o__JACPAO01(c__E2)", 0.59),
+        ("gtdb:o__JACQPN01(c__SW-10-69-26)", 0.07),
     ]
     if loader_file_format == "parquet":
         gvn_raw = fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_taxon_list FROM gtdb_vs_ncbi")[0][0]
-        gvn_items = json.loads(gvn_raw, parse_float=Decimal) if isinstance(gvn_raw, str) else gvn_raw
+        gvn_items = json.loads(gvn_raw) if isinstance(gvn_raw, str) else gvn_raw
         assert [(item["name"], round(item["percent"], 2)) for item in gvn_items] == expected_gvn_items
         nvg_raw = fetch_all_duckdb(load_info.pipeline, "SELECT gtdb_taxon_list FROM ncbi_vs_gtdb")[0][0]
-        nvg_items = json.loads(nvg_raw, parse_float=Decimal) if isinstance(nvg_raw, str) else nvg_raw
+        nvg_items = json.loads(nvg_raw) if isinstance(nvg_raw, str) else nvg_raw
         assert [(item["name"], round(item["percent"], 2)) for item in nvg_items] == expected_nvg_items
     else:
         gvn_child = fetch_all_duckdb(

@@ -131,19 +131,19 @@
       "ncbi_taxon_list": [
         {
           "name": "Halobacteriales",
-          "percent": "97.12"
+          "percent": 97.12000274658203
         },
         {
           "name": "(c__)",
-          "percent": "2.52"
+          "percent": 2.5199999809265137
         },
         {
           "name": "Candidatus Hikarchaeales(c__Candidatus Hikarchaeia)",
-          "percent": "0.22"
+          "percent": 0.2199999988079071
         },
         {
           "name": "Halorutilales",
-          "percent": "0.14"
+          "percent": 0.14000000059604645
         }
       ],
       "rank": "order",
@@ -155,15 +155,15 @@
       "gtdb_taxon_list": [
         {
           "name": "gtdb:o__Halobacteriales",
-          "percent": "99.34"
+          "percent": 99.33999633789062
         },
         {
           "name": "gtdb:o__JACPAO01(c__E2)",
-          "percent": "0.59"
+          "percent": 0.5899999737739563
         },
         {
           "name": "gtdb:o__JACQPN01(c__SW-10-69-26)",
-          "percent": "0.07"
+          "percent": 0.07000000029802322
         }
       ],
       "kingdom": "archaea",

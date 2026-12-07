@@ -400,7 +400,7 @@ def test_process_xsv_file_pass_filters_and_splits_rows_with_transforms_module(
     )
     transforms_mod = register_temp_module(
         monkeypatch,
-        "_test_xsv_transforms",
+        "_test_pyarrow_transforms",
         TABLE_TRANSFORMS={"my_table": transform},
     )
     settings = settings_factory(

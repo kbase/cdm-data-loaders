@@ -1,6 +1,5 @@
 """Expected PyArrow tables for gtdb 01_multi_xsv_ingest."""
 
-from decimal import Decimal
 from typing import Final
 
 import pyarrow as pa
@@ -156,10 +155,10 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
                 "n_genomes": 1388,
                 "n_ncbi_taxa": 4,
                 "ncbi_taxon_list": [
-                    {"name": "Halobacteriales", "percent": Decimal("97.12")},
-                    {"name": "(c__)", "percent": Decimal("2.52")},
-                    {"name": "Candidatus Hikarchaeales(c__Candidatus Hikarchaeia)", "percent": Decimal("0.22")},
-                    {"name": "Halorutilales", "percent": Decimal("0.14")},
+                    {"name": "Halobacteriales", "percent": 97.12},
+                    {"name": "(c__)", "percent": 2.52},
+                    {"name": "Candidatus Hikarchaeales(c__Candidatus Hikarchaeia)", "percent": 0.22},
+                    {"name": "Halorutilales", "percent": 0.14},
                 ],
                 "rank": "order",
                 "release": "232.0",
@@ -171,9 +170,9 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
         [
             {
                 "gtdb_taxon_list": [
-                    {"name": "gtdb:o__Halobacteriales", "percent": Decimal("99.34")},
-                    {"name": "gtdb:o__JACPAO01(c__E2)", "percent": Decimal("0.59")},
-                    {"name": "gtdb:o__JACQPN01(c__SW-10-69-26)", "percent": Decimal("0.07")},
+                    {"name": "gtdb:o__Halobacteriales", "percent": 99.34},
+                    {"name": "gtdb:o__JACPAO01(c__E2)", "percent": 0.59},
+                    {"name": "gtdb:o__JACQPN01(c__SW-10-69-26)", "percent": 0.07},
                 ],
                 "kingdom": "archaea",
                 "n_genomes": 1357,

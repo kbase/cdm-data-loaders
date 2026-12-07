@@ -1,0 +1,41 @@
+title: Preferred prefix across scalar and container input types
+transform: preferred_prefix
+rules: [R-PREFIX-TYPES, R-PREFIX-VALUES, R-COMMON-LEAF-LISTS, R-COMMON-OUTPUT, R-COMMON-METADATA, R-COMMON-ERRORS]
+notes: Prefix `PMID` resolves to the Bioregistry preferred prefix `pubmed`.
+runs:
+  - {id: string, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: PMID}, expected: prefix_string, example: true}
+  - {id: large-string, input: large_string, input_type: large_string, output_type: large_string, params: {column_name: col, prefix: PMID}, expected: prefix_large_string}
+  - {id: string-view, input: string_view, input_type: string_view, output_type: string_view, params: {column_name: col, prefix: PMID}, expected: prefix_string_view}
+  - {id: int8, input: int8, input_type: int8, output_type: string, params: {column_name: col, prefix: PMID}, expected: prefix_int8, example: true}
+  - {id: uint32, input: uint32, input_type: uint32, output_type: string, params: {column_name: col, prefix: PMID}, expected: prefix_uint32}
+  - {id: list-string, input: list_string, input_type: 'list<string>', output_type: 'list<string>', params: {column_name: col, prefix: PMID}, expected: prefix_list, example: true}
+  - {id: large-list-string, input: large_list_string, input_type: 'large_list<string>', output_type: 'large_list<string>', params: {column_name: col, prefix: PMID}, expected: prefix_large_list}
+  - {id: fixed-size-list-string, input: fixed_size_list_string, input_type: 'fixed_size_list<string>[2]', output_type: 'fixed_size_list<string>[2]', params: {column_name: col, prefix: PMID}, expected: prefix_fixed_list}
+  - {id: list-view-string, input: list_view_string, input_type: 'list_view<string>', output_type: 'list_view<string>', params: {column_name: col, prefix: PMID}, expected: prefix_list_view}
+  - {id: large-list-view-string, input: large_list_view_string, input_type: 'large_list_view<string>', output_type: 'large_list_view<string>', params: {column_name: col, prefix: PMID}, expected: prefix_large_list_view}
+  - {id: nested-list-string, input: nested_list_string, input_type: 'list<list<string>>', output_type: 'list<list<string>>', params: {column_name: col, prefix: PMID}, expected: prefix_nested_list}
+  - {id: list-int64, input: list_int64, input_type: 'list<int64>', output_type: 'list<string>', params: {column_name: col, prefix: PMID}, expected: prefix_list_int}
+  - {id: struct-string, input: struct_string, input_type: 'struct.value: string', output_type: 'struct.value: string', params: {column_name: [payload, value], prefix: PMID}, expected: nested_prefix}
+  - {id: struct-int64, input: struct_int64, input_type: 'struct.value: int64', output_type: 'struct.value: string', params: {column_name: [payload, value], prefix: PMID}, expected: nested_prefix_int}
+  - {id: struct-list-string, input: struct_list_string, input_type: 'struct.value: list<string>', output_type: 'struct.value: list<string>', params: {column_name: [payload, value], prefix: PMID}, expected: nested_prefix_list}
+  - {id: append-struct-field, input: struct_string, input_type: 'struct.value: string', output_type: 'struct.curie: string', params: {column_name: [payload, value], prefix: PMID, output_column: curie}, expected: nested_prefix_append, example: true}
+  - {id: options-none-string, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: PMID, options: null}, expected: prefix_string}
+  - {id: options-default-string, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: PMID, options: prefix_options_default}, expected: prefix_string_include_empty}
+  - {id: options-false-false-string, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: PMID, options: prefix_options_false_false}, expected: prefix_string_include_empty}
+  - {id: options-false-true-string, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: PMID, options: prefix_options_false_true}, expected: prefix_string_include_empty}
+  - {id: options-true-false-string, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: PMID, options: prefix_options_true_false}, expected: prefix_string}
+  - {id: options-true-true-string, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: PMID, options: prefix_options_true_true}, expected: prefix_string}
+  - {id: options-none-integer, input: int8, input_type: int8, output_type: string, params: {column_name: col, prefix: PMID, options: null}, expected: prefix_int8}
+  - {id: options-false-true-integer, input: int8, input_type: int8, output_type: string, params: {column_name: col, prefix: PMID, options: prefix_options_false_true}, expected: prefix_int8}
+  - {id: options-true-true-integer, input: int8, input_type: int8, output_type: string, params: {column_name: col, prefix: PMID, options: prefix_options_true_true}, expected: prefix_int8}
+  - {id: reject-integer-options-default, input: int8, input_type: int8, params: {column_name: col, prefix: PMID, options: prefix_options_default}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-integer-options-false-false, input: int8, input_type: int8, params: {column_name: col, prefix: PMID, options: prefix_options_false_false}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-integer-options-true-false, input: int8, input_type: int8, params: {column_name: col, prefix: PMID, options: prefix_options_true_false}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-float, input: float64, input_type: double, params: {column_name: col, prefix: PMID}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-boolean, input: boolean, input_type: bool, params: {column_name: col, prefix: PMID}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-binary, input: binary, input_type: binary, params: {column_name: col, prefix: PMID}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-date, input: date32, input_type: date32, params: {column_name: col, prefix: PMID}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-null, input: 'null', input_type: 'null', params: {column_name: col, prefix: PMID}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-dictionary, input: dictionary, input_type: 'dictionary<string>', params: {column_name: col, prefix: PMID}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-missing-column, input: string, input_type: string, params: {column_name: missing, prefix: PMID}, error: {type: KeyError, match: Column 'missing' not found}}
+  - {id: reject-duplicate-output, input: string, input_type: string, params: {column_name: col, prefix: PMID, output_column: col}, error: {type: ValueError, match: Output column 'col' already exists}}

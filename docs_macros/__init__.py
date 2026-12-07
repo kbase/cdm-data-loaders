@@ -51,6 +51,7 @@ def define_env(env: MacroPluginEnv) -> None:
     env.macro(render_mod.render_bundled_schemas, "render_bundled_schemas")
     env.macro(render_mod.render_converter_spec, "render_converter_spec")
     env.macro(render_mod.render_pipeline_spec, "render_pipeline_spec")
+    env.macro(render_mod.render_transform_spec, "render_transform_spec")
     env.macro(render_mod.render_reference_table, "render_reference_table")
     env.filter(fmt_mod.escape_table_cell, "escape_cell")
     env.filter(fmt_mod.code_fence_for_text, "code_fence")

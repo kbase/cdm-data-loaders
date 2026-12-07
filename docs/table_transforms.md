@@ -2,14 +2,14 @@
 
 All six file-format ingestion pipelines support pluggable file pre-processing, record-level filtering, single-table row transformation, multi-table splitting, and `pyarrow.Schema` overrides through `--preprocessors-module` (`CDL_PREPROCESSORS_MODULE`), `--transforms-module` (`CDL_TRANSFORMS_MODULE`), and `--output-schemas-module` (`CDL_OUTPUT_SCHEMAS_MODULE`) defined in [`src/cdm_data_loaders/core/transforms/settings_mixin.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/settings_mixin.py) and [`src/cdm_data_loaders/core/registry.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/registry.py):
 
-| Pipeline                                                                                                                                                                             | CLI Entry Point        | Default Output Format                            | Source of Input `table_name`                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| [`jsonlines/extract.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/jsonlines/extract.py)         | `jsonlines_extract`    | `list[dict]` (`pyarrow.Table` if schema map set) | `--table-name` (`settings.table_name`)                                                          |
-| [`jsonlines/jsonschema.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/jsonlines/jsonschema.py)   | `jsonlines_jsonschema` | `pyarrow.Table`                                  | Keys of `ENTITY_SCHEMAS` (or preset entrypoint `ncbi_datasets`)                                 |
-| [`jsonlines/pydantic.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/jsonlines/pydantic.py)       | `jsonlines_pydantic`   | `pyarrow.Table`                                  | Keys of `ENTITY_MODELS`                                                                         |
-| [`xsv/pipeline.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/xsv/pipeline.py)                                                           | `xsv`                  | `pyarrow.Table`                                  | `--table-name` or keys of `ENTITY_SCHEMAS` (or preset entrypoints `uniprot_idmapping`, `gtdb`)  |
-| [`xmltodict/pipeline.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/xmltodict/pipeline.py)                                               | `xmltodict`            | `list[dict]` (`pyarrow.Table` if schema map set) | `--table-name` (`settings.table_name`)                                                          |
-| [`xmltopyarrow/pipeline.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/xmltopyarrow/pipeline.py)                                         | `xmltopyarrow`         | `pyarrow.Table`                                  | `--table-name` (or preset entrypoints `pubmed`, `uniprot`, `uniref50`, `uniref90`, `uniref100`, `uniprot_cdm`, `uniref50_cdm`, `uniref90_cdm`, `uniref100_cdm`) |
+| Pipeline                                                                                                                                     | CLI Entry Point        | Default Output Format                            | Source of Input `table_name`                                                                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`jsonlines/extract.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/jsonlines/extract.py)         | `jsonlines_extract`    | `list[dict]` (`pyarrow.Table` if schema map set) | `--table-name` (`settings.table_name`)                                                                                                                          |
+| [`jsonlines/jsonschema.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/jsonlines/jsonschema.py)   | `jsonlines_jsonschema` | `pyarrow.Table`                                  | Keys of `ENTITY_SCHEMAS` (or preset entrypoint `ncbi_datasets`)                                                                                                 |
+| [`jsonlines/pydantic.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/jsonlines/pydantic.py)       | `jsonlines_pydantic`   | `pyarrow.Table`                                  | Keys of `ENTITY_MODELS`                                                                                                                                         |
+| [`xsv/pipeline.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/xsv/pipeline.py)                   | `xsv`                  | `pyarrow.Table`                                  | `--table-name` or keys of `ENTITY_SCHEMAS` (or preset entrypoints `uniprot_idmapping`, `gtdb`)                                                                  |
+| [`xmltodict/pipeline.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/xmltodict/pipeline.py)       | `xmltodict`            | `list[dict]` (`pyarrow.Table` if schema map set) | `--table-name` (`settings.table_name`)                                                                                                                          |
+| [`xmltopyarrow/pipeline.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/xmltopyarrow/pipeline.py) | `xmltopyarrow`         | `pyarrow.Table`                                  | `--table-name` (or preset entrypoints `pubmed`, `uniprot`, `uniref50`, `uniref90`, `uniref100`, `uniprot_cdm`, `uniref50_cdm`, `uniref90_cdm`, `uniref100_cdm`) |
 
 ---
 
@@ -558,27 +558,32 @@ OUTPUT_SCHEMAS: dict[str, pa.Schema] = {
 }
 ```
 
+### PyArrow Transform Behavior Specification
+
+The [PyArrow Table Transform Specification](pyarrow_transforms_specification.md) is the executable reference for supported input types, nested paths, output schemas, metadata, chunking, and failure behavior. The sections below focus on usage examples.
+
 ### Targeting Nested Struct, List, and Map Fields (`FieldPath`)
 
-All four helpers in [`src/cdm_data_loaders/core/transforms/xsv_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/xsv_transforms.py) accept `column_name` as a `FieldPath` (`str | Sequence[str]`):
+All helpers in [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) accept `column_name` as a `FieldPath` (`str | Sequence[str]`):
 
 - A single string (such as `"col.with.dots"`) or a 1-element sequence (`("col.with.dots",)`) selects a top-level column literally without splitting on dots.
 - A multi-element sequence starts at root column `column_name[0]` and walks nested Arrow containers:
   - List containers (`list`, `large_list`, `fixed_size_list`, `list_view`, `large_list_view`) unwrap automatically at intermediate steps without consuming a path segment.
   - Struct containers (`pa.struct`) select the named child field.
   - Map containers (`pa.map_`) select the map key or item field by name (`"key"` and `"value"` by default; transforming map keys sets `keys_sorted=False`).
-- `preferred_prefix` and `regex_replace` also unwrap list layers at the target leaf, whereas `split_column_to_list` and `split_regex_parse` require a scalar UTF-8 string leaf.
-- Leaving `output_column=None` on `preferred_prefix`, `regex_replace`, or `split_regex_parse` overwrites the target column or nested struct or map field in place. Passing `output_column` on a multi-step path (or calling `split_column_to_list` on a multi-step path) requires the immediate parent of the final segment to be a `pa.StructType` and appends the output field as a sibling inside that struct.
+- `prefix_column`, `preferred_prefix`, `regex_replace`, `regex_parse`, `iso_date`, `to_boolean`, and `null_sentinel` also unwrap list layers at the target leaf, whereas `split_column_to_list` requires a scalar UTF-8 string leaf.
+- Leaving `output_column=None` on `prefix_column`, `preferred_prefix`, `regex_replace`, `regex_parse`, `iso_date`, `to_boolean`, `null_sentinel`, or `split_column_to_list` overwrites the target column or nested struct or map field in place. Passing `output_column` on a multi-step path requires the immediate parent of the final segment to be a `pa.StructType` and appends the output field as a sibling inside that struct.
 
 You can chain nested helpers across parsed `list<struct>` columns, as used in [`src/cdm_data_loaders/datasets/gtdb/hooks.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/datasets/gtdb/hooks.py):
 
 ```python
 import pyarrow as pa
 
-from cdm_data_loaders.core.transforms.xsv_transforms import (
+from cdm_data_loaders.core.transforms.pyarrow_transforms import (
     preferred_prefix,
+    regex_parse,
     regex_replace,
-    split_regex_parse,
+    split_column_to_list,
 )
 
 TAXON_ITEM_SCHEMA = pa.schema(
@@ -597,26 +602,38 @@ table = pa.table(
     }
 )
 
-table = split_regex_parse(
+table = split_column_to_list(table, ("hits", "raw_taxa"), ", ", output_column="parsed_taxa")
+table = regex_parse(
     table,
-    ("hits", "raw_taxa"),
-    ", ",
+    ("hits", "parsed_taxa"),
     r"^([a-z]__.+) (\d+\.\d+)%$",
     TAXON_ITEM_SCHEMA,
-    output_column="parsed_taxa",
 )
 table = regex_replace(table, ("hits", "parsed_taxa", "name"), r"^[a-z]__", "")
 table = preferred_prefix(table, ("hits", "parsed_taxa", "name"), "gtdb")
 ```
 
+### Prefixing PyArrow Columns with a String (`prefix_column`)
+
+Use `prefix_column` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) to prepend a string to non-null values in string (`string`, `large_string`, `string_view`) or nested list columns. Nulls remain null and empty strings become the prefix. Pass a nested field path to target fields inside `struct`, `map`, or `list<struct>` columns. Pass `output_column` to append a new top-level column or sibling struct field instead of overwriting the source:
+
+```python
+from cdm_data_loaders.core.transforms.pyarrow_transforms import prefix_column
+
+table = prefix_column(table, "name", "taxon:")
+table = prefix_column(table, "aliases", "taxon:", output_column="qualified_aliases")
+table = prefix_column(table, ("hits", "name"), "taxon:")
+table = prefix_column(table, ("xrefs", "value"), "taxon:")
+```
+
 ### Applying Bioregistry Preferred Prefixes to PyArrow Columns (`preferred_prefix`)
 
-Use `preferred_prefix` from [`src/cdm_data_loaders/core/transforms/xsv_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/xsv_transforms.py) inside vectorized PyArrow table transforms to prepend a Bioregistry preferred prefix (`<preferred_prefix>:`) to string, integer, or nested list columns and return the updated `pyarrow.Table`. Integer values are cast to strings, nulls and empty strings (`""`) remain unchanged, and unregistered prefixes fall back to the input prefix while logging an error. Pass a sequence of nested field names as `column_name` to target fields inside `struct`, `map` (`"key"` / `"value"` or custom field names), `struct<list<...>>`, or `list<struct>` columns, and pass `output_column` to append a new top-level column or sibling struct field instead of overwriting the source:
+Use `preferred_prefix` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to prepend a Bioregistry preferred prefix (`<preferred_prefix>:`) to string, integer, or nested list columns and return the updated `pyarrow.Table`. Integer values are cast to strings, nulls and empty strings (`""`) remain unchanged, and unregistered prefixes fall back to the input prefix while logging an error. Pass a sequence of nested field names as `column_name` to target fields inside `struct`, `map` (`"key"` / `"value"` or custom field names), `struct<list<...>>`, or `list<struct>` columns, and pass `output_column` to append a new top-level column or sibling struct field instead of overwriting the source:
 
 ```python
 import pyarrow as pa
 
-from cdm_data_loaders.core.transforms.xsv_transforms import preferred_prefix
+from cdm_data_loaders.core.transforms.pyarrow_transforms import preferred_prefix
 
 table = pa.table(
     {
@@ -640,12 +657,12 @@ table = preferred_prefix(table, ("xrefs", "value"), "ncbitaxon")
 
 ### Replacing Substrings with Regular Expressions (`regex_replace`)
 
-Use `regex_replace` from [`src/cdm_data_loaders/core/transforms/xsv_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/xsv_transforms.py) inside vectorized PyArrow table transforms to rewrite matches of an RE2 pattern in string (`string`, `large_string`, `string_view`) or nested list columns and return the updated `pyarrow.Table`. Null values remain null, capture-group backreferences in `replacement` use RE2 `\1`, `\2`, ... syntax, `max_replacements` caps replacements per element from the left, `column_name` accepts nested field paths into `struct`, `map`, or `list<struct>` columns (such as `split_regex_parse` output), and `output_column` appends a new top-level column or sibling struct field instead of overwriting the source:
+Use `regex_replace` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to rewrite matches of an RE2 pattern in string (`string`, `large_string`, `string_view`) or nested list columns and return the updated `pyarrow.Table`. Null values remain null, capture-group backreferences in `replacement` use RE2 `\1`, `\2`, ... syntax, `max_replacements` caps replacements per element from the left, `column_name` accepts nested field paths into `struct`, `map`, or `list<struct>` columns (such as `regex_parse` output), and `output_column` appends a new top-level column or sibling struct field instead of overwriting the source:
 
 ```python
 import pyarrow as pa
 
-from cdm_data_loaders.core.transforms.xsv_transforms import regex_replace
+from cdm_data_loaders.core.transforms.pyarrow_transforms import regex_replace
 
 table = pa.table(
     {
@@ -661,13 +678,96 @@ table = pa.table(
 
 table = regex_replace(table, "accession", r"^(GB|RS)_(GC[AF]_)", r"ncbi.assembly:\2")
 table = regex_replace(table, "ncbi_taxonomy", r"^[a-z]__", "")
-table = regex_replace(table, ("parsed_taxa", "taxon"), r"^[a-z]__", "", output_column="clean_taxon")
+table = regex_replace(
+    table,
+    ("parsed_taxa", "taxon"),
+    r"^[a-z]__",
+    "",
+    options={"max_replacements": 1, "output_column": "clean_taxon"},
+)
 table = regex_replace(table, ("xrefs", "value"), r"^(GB|RS)_", "")
+```
+
+### Converting ISO Date Strings to PyArrow Dates (`iso_date`)
+
+Use `iso_date` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to convert strings in strict `YYYY-MM-DD` form to `pyarrow.date32()` values. Nulls remain null, malformed strings and invalid calendar dates raise `pyarrow.ArrowInvalid`, and `column_name` accepts nested field paths into `struct`, `map`, or `list<struct>` columns. Pass `output_column` to append a new top-level column or sibling struct field instead of overwriting the source:
+
+```python
+from datetime import date
+
+import pyarrow as pa
+
+from cdm_data_loaders.core.transforms.pyarrow_transforms import iso_date
+
+table = pa.table(
+    {
+        "release_date": pa.array(["2026-11-30", None], type=pa.string()),
+        "submission_dates": pa.array([["2024-02-29", "2026-12-01"], None], type=pa.list_(pa.string())),
+    }
+)
+
+table = iso_date(table, "release_date")
+table = iso_date(table, "submission_dates", output_column="parsed_submission_dates")
+assert table.to_pydict() == {
+    "release_date": [date(2026, 11, 30), None],
+    "submission_dates": [["2024-02-29", "2026-12-01"], None],
+    "parsed_submission_dates": [[date(2024, 2, 29), date(2026, 12, 1)], None],
+}
+```
+
+### Converting String Columns to PyArrow Booleans (`to_boolean`)
+
+Use `to_boolean` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to convert string tokens to `pyarrow.bool_()` values. Matching is case-insensitive and trims surrounding whitespace. Nulls and empty-after-trim strings remain null, and any other unrecognized value raises `pyarrow.ArrowInvalid`. By default the tokens `true`, `t`, `yes`, `y`, and `1` map to `True` and `false`, `f`, `no`, `n`, and `0` map to `False`; pass the `true` and `false` keyword arguments to override these token sets with the representations used in the source file. `column_name` accepts nested field paths into `struct`, `map`, or `list<struct>` columns, and `output_column` appends a new top-level column or sibling struct field instead of overwriting the source:
+
+```python
+import pyarrow as pa
+
+from cdm_data_loaders.core.transforms.pyarrow_transforms import to_boolean
+
+table = pa.table(
+    {
+        "is_complete": pa.array(["Yes", "no", None], type=pa.string()),
+        "is_ref": pa.array(["reference", "other", None], type=pa.string()),
+    }
+)
+
+table = to_boolean(table, "is_complete")
+table = to_boolean(table, "is_ref", true=["reference"], false=["other"], output_column="is_reference")
+assert table.to_pydict() == {
+    "is_complete": [True, False, None],
+    "is_ref": ["reference", "other", None],
+    "is_reference": [True, False, None],
+}
+```
+
+### Replacing NULL Sentinel Strings with PyArrow Nulls (`null_sentinel`)
+
+Use `null_sentinel` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to replace NULL sentinel strings with `pyarrow` nulls. By default the case-insensitive tokens `null`, `none`, `n/a`, `na`, `nan`, `nil`, `-`, and the empty string map to null after trimming surrounding whitespace; pass the `sentinels` keyword argument to override this token set with the representations used in the source file, `case_sensitive=True` for exact-case matching, or `strip=False` to disable whitespace trimming. Existing nulls remain null and all other values pass through unchanged. The target column or nested field must be marked nullable in the table schema, otherwise `ValueError` is raised before any data is transformed. `column_name` accepts nested field paths into `struct`, `map`, or `list<struct>` columns, and `output_column` appends a new top-level column or sibling struct field instead of overwriting the source:
+
+```python
+import pyarrow as pa
+
+from cdm_data_loaders.core.transforms.pyarrow_transforms import null_sentinel
+
+table = pa.table(
+    {
+        "strain": pa.array(["ABC", "N/A", None, "none"], type=pa.string()),
+        "score": pa.array(["1.5", "missing", "Missing"], type=pa.string()),
+    }
+)
+
+table = null_sentinel(table, "strain")
+table = null_sentinel(table, "score", sentinels=["missing"], case_sensitive=True, output_column="clean_score")
+assert table.to_pydict() == {
+    "strain": ["ABC", None, None, None],
+    "score": ["1.5", "missing", "Missing"],
+    "clean_score": ["1.5", None, "Missing"],
+}
 ```
 
 ### Splitting Delimited String Columns into List Columns (`split_column_to_list`)
 
-For Arrow-based table transforms in `xsv` pipelines, `split_column_to_list` in [`src/cdm_data_loaders/core/transforms/xsv_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/xsv_transforms.py) splits a UTF-8 string column on a literal delimiter and appends a `<column>_list` (or `output_column`) field. Pass a sequence of path segments to `column_name` to split a string field inside a nested `struct`, `list<struct>`, or `map` value struct and append the list as a sibling field inside that struct:
+For Arrow-based table transforms in `xsv` pipelines, `split_column_to_list` in [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) splits a UTF-8 string column on a literal delimiter and replaces it with a list column. Supply `output_column` to append a new column instead. Empty and whitespace-only split items are removed from the output lists. Pass a sequence of path segments to `column_name` to split a string field inside a nested `struct`, `list<struct>`, or `map` value struct; `output_column` appends the list as a sibling field inside that struct:
 
 ```python
 from typing import Final
@@ -675,19 +775,19 @@ from typing import Final
 import pyarrow as pa
 
 from cdm_data_loaders.core.registry import ArrowTableTransformFn, TransformContext
-from cdm_data_loaders.core.transforms.xsv_transforms import split_column_to_list
+from cdm_data_loaders.core.transforms.pyarrow_transforms import split_column_to_list
 
 GTDB_METADATA_OUTPUT_SCHEMA: Final[pa.Schema] = pa.schema(
     [
         pa.field("accession", pa.string(), nullable=False),
         pa.field("gtdb_taxonomy", pa.string(), nullable=False),
-        pa.field("gtdb_taxonomy_list", pa.list_(pa.string()), nullable=False),
+        pa.field("gtdb_taxonomy", pa.list_(pa.string()), nullable=False),
     ]
 )
 
 
 def transform_gtdb_metadata(table: pa.Table, ctx: TransformContext) -> dict[str, pa.Table]:
-    """Append ``gtdb_taxonomy_list`` by splitting ``gtdb_taxonomy`` on ``";"``."""
+    """Convert ``gtdb_taxonomy`` to a list by splitting on ``";"``."""
     del ctx
     if table.num_rows == 0:
         return {}
@@ -718,55 +818,27 @@ nested_with_lists = split_column_to_list(nested_table, ("hits", "lineage"), ";",
 nested_with_lists = split_column_to_list(nested_with_lists, ("by_id", "value", "lineage"), ";")
 ```
 
-### Splitting and Parsing Delimited Columns into Typed Struct Lists (`split_regex_parse`)
+### Parsing Capture Groups into Typed Structs (`regex_parse`)
 
-Use `split_regex_parse` from [`src/cdm_data_loaders/core/transforms/xsv_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/xsv_transforms.py) inside vectorized PyArrow table transforms to split a UTF-8 string column or nested struct or map field on a literal delimiter, match each item against an RE2 regular expression, extract fields using `output_mapping` (or `\1`, `\2`, ... in schema field order when omitted), cast each field to the target `pyarrow.Schema` or `pyarrow.StructType`, and return the updated `pyarrow.Table`. Null cells remain null, empty strings (`""`) produce empty lists (`[]`), items that fail regex matching or type casting log an error and emit `None` at that list slot, and `output_column` appends a new top-level column or sibling struct field instead of overwriting the source:
+Use `regex_parse` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) to parse scalar strings or every item in string lists into `struct` values. `output_mapping` routes RE2 capture groups to schema fields with replacement strings such as `\1` and `\2`; when omitted, groups map to fields in schema order. Values are cast to the schema field types. Null inputs remain null, while regex mismatches and cast failures log errors and emit null structs. List container types, nulls, and empty lists are preserved:
 
 ```python
 import pyarrow as pa
 
-from cdm_data_loaders.core.transforms.xsv_transforms import split_regex_parse
+from cdm_data_loaders.core.transforms.pyarrow_transforms import regex_parse, split_column_to_list
 
-PARSED_TAXON_SCHEMA = pa.schema(
-    [
-        pa.field("ncbi_rank_list", pa.string()),
-        pa.field("percent", pa.float64()),
-    ]
-)
-
-table = pa.table(
-    {
-        "ncbi_taxon_list": pa.array(
-            ["o__Archaeoglobales 82.95%, o__(c__) 17.05%", "", None],
-            type=pa.string(),
-        ),
-    }
-)
-
-parsed_table = split_regex_parse(
+schema = pa.schema([pa.field("taxon", pa.string()), pa.field("percent", pa.float64())])
+table = pa.table({"taxa": pa.array(["g__Nitrososphaera 91.07%, g__TA-21 1.79%", None])})
+table = split_column_to_list(table, "taxa", ", ")
+table = regex_parse(
     table,
-    "ncbi_taxon_list",
-    ", ",
-    r"^([a-z]__.+) (\d+\.\d+)%$",
-    PARSED_TAXON_SCHEMA,
-    output_mapping={"ncbi_rank_list": r"\1", "percent": r"\2"},
+    "taxa",
+    r"^[a-z]__(.+) (\d+\.\d+)%$",
+    schema,
+    options={"output_mapping": {"taxon": r"\1", "percent": r"\2"}},
 )
-
-nested_table = pa.table(
-    {
-        "hits": pa.array(
-            [[{"ncbi_taxon_list": "o__Archaeoglobales 82.95%, o__(c__) 17.05%", "score": 1.0}], None],
-            type=pa.list_(pa.struct([pa.field("ncbi_taxon_list", pa.string()), pa.field("score", pa.float64())])),
-        ),
-    }
-)
-
-parsed_nested = split_regex_parse(
-    nested_table,
-    ("hits", "ncbi_taxon_list"),
-    ", ",
-    r"^([a-z]__.+) (\d+\.\d+)%$",
-    PARSED_TAXON_SCHEMA,
-    output_column="parsed_taxa",
-)
+assert table.column("taxa").to_pylist() == [
+    [{"taxon": "Nitrososphaera", "percent": 91.07}, {"taxon": "TA-21", "percent": 1.79}],
+    None,
+]
 ```

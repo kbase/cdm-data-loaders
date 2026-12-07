@@ -14,6 +14,7 @@ SCHEMAS_SUBDIR: Final[str] = "schemas"
 PUBLISHED_JSONSCHEMA_SUBDIRS: Final[tuple[str, ...]] = ("xsv_config",)
 CONVERTER_SPECS_ROOT: Final[Path] = REPO_ROOT / "specs" / "schema_converters"
 PIPELINE_SPECS_ROOT: Final[Path] = REPO_ROOT / "specs" / "pipelines"
+TRANSFORM_SPECS_ROOT: Final[Path] = REPO_ROOT / "specs" / "transforms"
 SITE_URL_BASE: Final[str] = "https://kbase.github.io/cdm-data-loaders"
 GITHUB_BLOB_BASE: Final[str] = "https://github.com/kbase/cdm-data-loaders/blob/develop"
 
