@@ -5,9 +5,10 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Final
 
 from pydantic import Field
-from pydantic_settings import CliImplicitFlag, SettingsConfigDict
+from pydantic_settings import SettingsConfigDict
 
 from cdm_data_loaders.core.cli import CliRunner
+from cdm_data_loaders.core.fields import DryRun
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
 from cdm_data_loaders.datasets.ncbi_ftp.constants import (
     DEFAULT_DESTINATION_BUCKET,
@@ -77,10 +78,7 @@ class PromoteSettings(LoggerSettings):
         default_factory=_default_transfer_manifest_path,
         description="S3 object key of the transfer manifest to trim after promotion, or None to skip pruning",
     )
-    dry_run: CliImplicitFlag[bool] = Field(
-        default=False,
-        description="Log actions without making changes",
-    )
+    dry_run: DryRun
 
 
 def run_promote(config: PromoteSettings) -> None:

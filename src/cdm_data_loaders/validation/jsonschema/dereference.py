@@ -1,17 +1,21 @@
 """Draft 2020-12 JSON Schema offline reference registry, checking, and dereferencing utilities."""
 
+from __future__ import annotations
+
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urlsplit
 
 from referencing import Registry, Resource
-from referencing._core import Resolved, Resolver
-from referencing.exceptions import CannotDetermineSpecification, NoSuchResource, Unresolvable
+from referencing.exceptions import NoSuchResource, Unresolvable
 from referencing.jsonschema import DRAFT202012
+
+if TYPE_CHECKING:
+    from referencing._core import Resolved, Resolver
 
 from cdm_data_loaders.utils.recursion import validate_positive_int_param
 from cdm_data_loaders.validation.jsonschema.keywords import (
@@ -65,10 +69,7 @@ def _make_local_file_retriever(base_dir: Path) -> Callable[[str], Resource[Any]]
             raise NoSuchResource(ref=uri) from exc
         if not isinstance(doc, Mapping):
             raise NoSuchResource(ref=uri)
-        try:
-            return Resource.from_contents(dict(doc), default_specification=DRAFT202012)
-        except CannotDetermineSpecification as exc:
-            raise NoSuchResource(ref=uri) from exc
+        return DRAFT202012.create_resource(dict(doc))
 
     return _retrieve
 
@@ -89,25 +90,12 @@ def build_ref_registry(
     :type base_dir: Path | None
     :return: Tuple of ``(registry, root_resolver)``.
     :rtype: tuple[Registry[Any], Resolver[Any]]
-    :raises DereferencingError: If a dialect cannot be determined for the root schema or an external resource.
     """
     additional_resources = additional_resources or {}
     root_dict = dict(schema)
 
-    try:
-        root_resource = Resource.from_contents(root_dict, default_specification=DRAFT202012)
-    except CannotDetermineSpecification as exc:
-        err_msg = f"Could not determine a JSON Schema dialect for the root schema: {exc}"
-        raise DereferencingError(err_msg) from exc
-
-    try:
-        resources = [
-            (uri, Resource.from_contents(dict(doc), default_specification=DRAFT202012))
-            for uri, doc in additional_resources.items()
-        ]
-    except CannotDetermineSpecification as exc:
-        err_msg = f"Could not determine a JSON Schema dialect for an external resource in `additional_resources`: {exc}"
-        raise DereferencingError(err_msg) from exc
+    root_resource = DRAFT202012.create_resource(root_dict)
+    resources = [(uri, DRAFT202012.create_resource(dict(doc))) for uri, doc in additional_resources.items()]
 
     base_registry: Registry[Any] = (
         Registry(retrieve=_make_local_file_retriever(base_dir)) if base_dir is not None else Registry()
@@ -232,8 +220,7 @@ def dereference_schema(
     :rtype: dict[str, Any]
     :raises TypeError: If ``max_ref_depth`` is a boolean or not an integer.
     :raises ValueError: If ``max_ref_depth`` is less than ``1``.
-    :raises DereferencingError: If a ``$ref`` is unresolvable, circular, or exceeds ``max_ref_depth``,
-        or if a dialect cannot be determined for the root schema or an external resource.
+    :raises DereferencingError: If a ``$ref`` is unresolvable, circular, or exceeds ``max_ref_depth``.
     """
     validate_positive_int_param(max_ref_depth, "max_ref_depth")
     _, resolver = build_ref_registry(schema, additional_resources, base_dir=base_dir)

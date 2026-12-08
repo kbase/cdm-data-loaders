@@ -20,6 +20,7 @@ from cdm_data_loaders.converters.facades.xsd_to_pyarrow import (
     generate_pyarrow_schema,
     generate_pyarrow_schemas_at_level,
 )
+from cdm_data_loaders.core.fields import MaxRecursionDepth
 from cdm_data_loaders.core.registry import (
     ArrowSchemaRegistry,
     RecordTransformFn,
@@ -39,7 +40,6 @@ from cdm_data_loaders.pipelines.xmltopyarrow.exceptions import (
     XmlToPyArrowConfigError,
 )
 from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
-from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
 
 PIPELINE_NAME: Final[str] = "xmltopyarrow"
 ENTRY_XML_TAG: Final[str] = "entry"
@@ -94,13 +94,7 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
         ),
     ]
     xsd_file: XsdFile
-    max_recursion_depth: Annotated[
-        PositiveInt,
-        Field(
-            default=DEFAULT_MAX_RECURSION_DEPTH,
-            description="Maximum recursion depth for self-referential XSD types before serializing deeper content as JSON.",
-        ),
-    ]
+    max_recursion_depth: MaxRecursionDepth
 
     def _validate_target_selection(self) -> None:
         """Validate mutually exclusive single-tag and level-based target selection fields."""

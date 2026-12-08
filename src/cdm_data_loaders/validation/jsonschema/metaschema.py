@@ -15,7 +15,11 @@ from jsonschema import validators
 from cdm_data_loaders.io.sync_client import fetch_json
 from cdm_data_loaders.validation.jsonschema.keywords import XSV_CONFIG_KEYWORD
 
-XSV_CONFIG_SCHEMA_REL_PATH: Final[str] = "xsv_config/0.1.0/schema.json"
+XSV_SCHEMA_VERSION: Final[str] = "0.1.0"
+"""Current XSV metaschema version."""
+
+XSV_CONFIG_SCHEMA_REL_PATH: Final[str] = f"xsv_config/{XSV_SCHEMA_VERSION}/schema.json"
+
 CUSTOM_META_SCHEMA_URI: Final[str] = f"https://kbase.github.io/cdm-data-loaders/schemas/{XSV_CONFIG_SCHEMA_REL_PATH}"
 DRAFT_2020_12_SCHEMA_URI: Final[str] = "https://json-schema.org/draft/2020-12/schema"
 SUPPORTED_JSONSCHEMA_DRAFT_URIS: Final[tuple[str, ...]] = (
@@ -62,7 +66,7 @@ def _read_raw_xsv_meta_schema(
 ) -> object:
     """Read the raw XSV custom metaschema JSON from the bundled package file or remote URL.
 
-    Loads from ``schemas/xsv_config/0.1.0/schema.json`` when present locally, falling back
+    Loads from the xsv_config schema dir when present locally, falling back
     to fetching ``remote_url`` over HTTP when unavailable locally.
 
     :param local_schema_path: optional local schema path or ``Traversable`` override

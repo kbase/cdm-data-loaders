@@ -3,12 +3,15 @@
 import re
 from enum import StrEnum
 from functools import partial
+from pathlib import Path
 from typing import Annotated, Final
 
 from frozendict import frozendict
 from pydantic import AfterValidator, Field, PositiveInt
+from pydantic_settings import CliImplicitFlag
 
 from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
 
 INPUT_MOUNT: Final[str] = "/input_dir"
 OUTPUT_MOUNT: Final[str] = "/output_dir"
@@ -78,12 +81,18 @@ CTS: Final[str] = "cts"
 
 # field names
 BUFFER_SIZE: Final[str] = "buffer_size"
+CATALOG: Final[str] = "catalog"
+CHECK: Final[str] = "check"
 DLT_DEV_MODE: Final[str] = "dlt_dev_mode"
+DRY_RUN: Final[str] = "dry_run"
 FILE_GLOB: Final[str] = "file_glob"
+GROUP_BY_NAMESPACE: Final[str] = "group_by_namespace"
 INPUT_DIR: Final[str] = "input_dir"
 LOADER_FILE_FORMAT: Final[str] = "loader_file_format"
 LOG_CONFIG_FILE: Final[str] = "log_config_file"
 LOG_INTERVAL: Final[str] = "log_interval"
+MAX_RECURSION_DEPTH: Final[str] = "max_recursion_depth"
+OUTPUT: Final[str] = "output"
 OUTPUT_DIR: Final[str] = "output_dir"
 OUTPUT_SCHEMAS_MODULE: Final[str] = "output_schemas_module"
 PREPROCESSORS_MODULE: Final[str] = "preprocessors_module"
@@ -104,11 +113,16 @@ FILE_LISTING_FILE_NAME: Final[str] = "file_listing.txt"
 DEFAULTS = frozendict(
     {
         BUFFER_SIZE: 1000,
+        CHECK: False,
         DLT_DEV_MODE: False,
+        DRY_RUN: False,
         FILE_GLOB: "*",
+        GROUP_BY_NAMESPACE: False,
         LOADER_FILE_FORMAT: LoaderFileFormatEnum.PARQUET,
         LOG_CONFIG_FILE: None,
         LOG_INTERVAL: 1000,
+        MAX_RECURSION_DEPTH: DEFAULT_MAX_RECURSION_DEPTH,
+        OUTPUT: None,
         OUTPUT_SCHEMAS_MODULE: None,
         PREPROCESSORS_MODULE: None,
         TRANSFORMS_MODULE: None,
@@ -125,7 +139,19 @@ BufferSize = Annotated[
         description="Number of rows to buffer per table before yielding a batch to the destination. Must be a positive integer.",
     ),
 ]
+CatalogName = Annotated[NonEmptyStr, Field(description="Name of the catalog to retrieve schemas from")]
+CheckGeneratedFiles = Annotated[
+    CliImplicitFlag[bool],
+    Field(
+        default=DEFAULTS[CHECK],
+        description="Exit with code 1 without writing when generated output differs from disk",
+    ),
+]
 DatasetName = Annotated[NonEmptyStr, Field(description="The name of the dataset being produced")]
+DryRun = Annotated[
+    CliImplicitFlag[bool],
+    Field(default=DEFAULTS[DRY_RUN], description="Log actions without making changes"),
+]
 DltDevMode = Annotated[
     bool,
     Field(
@@ -166,6 +192,14 @@ FileGlob = Annotated[
         description=file_glob_description("File glob for input files"),
     ),
 ]
+GeneratedOutputPath = Annotated[
+    Path | None,
+    Field(default=DEFAULTS[OUTPUT], description="Destination path for generated output"),
+]
+GroupByNamespace = Annotated[
+    bool,
+    Field(default=DEFAULTS[GROUP_BY_NAMESPACE], description="Export one schema per namespace"),
+]
 LoaderFileFormat = Annotated[
     LoaderFileFormatEnum,
     Field(
@@ -192,6 +226,13 @@ LogInterval = Annotated[
     Field(
         default=DEFAULTS[LOG_INTERVAL],
         description="How often (in number of processed entries) to emit a progress log message.",
+    ),
+]
+MaxRecursionDepth = Annotated[
+    PositiveInt,
+    Field(
+        default=DEFAULTS[MAX_RECURSION_DEPTH],
+        description="Maximum expansion depth for recursive schema references before serializing deeper content as JSON",
     ),
 ]
 OutputSchemasModuleSpec = Annotated[

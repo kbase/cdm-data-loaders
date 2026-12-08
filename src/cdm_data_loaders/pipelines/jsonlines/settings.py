@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 import pyarrow as pa
 from frozendict import frozendict
-from pydantic import Field, PositiveInt, PrivateAttr
+from pydantic import Field, PrivateAttr
 from pydantic_settings import SettingsConfigDict
 
 from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import (
@@ -27,10 +27,10 @@ from cdm_data_loaders.core.fields import (
     FILE_GLOB,
     TABLE_NAME,
     FileGlob,
+    MaxRecursionDepth,
     TableName,
     file_glob_description,
 )
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.core.registry import (
     ArrowSchemaRegistry,
     ModelRegistry,
@@ -239,16 +239,7 @@ class JsonlPydanticIngestSettings(JsonlIngestSettings):
             ),
         ),
     ]
-    max_recursion_depth: Annotated[
-        PositiveInt,
-        Field(
-            default=DEFAULT_MAX_RECURSION_DEPTH,
-            description=(
-                "Maximum recursion depth for self-referential Pydantic models before serializing "
-                "deeper content as JSON."
-            ),
-        ),
-    ]
+    max_recursion_depth: MaxRecursionDepth
     by_alias: Annotated[
         bool,
         Field(

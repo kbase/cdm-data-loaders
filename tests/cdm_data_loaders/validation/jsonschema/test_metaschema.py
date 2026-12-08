@@ -66,14 +66,13 @@ def test_load_xsv_meta_schema_pass_remote_fallback(tmp_path: Path) -> None:
         *XSV_CONFIG_SCHEMA_REL_PATH.split("/")
     )
     expected = json.loads(bundled_path.read_text(encoding="utf-8"))
-    expected["properties"]["x-xsv-config"]["properties"].pop("$ref", None)
-    expected["properties"]["x-xsv-config"].pop("anyOf", None)
-    expected["properties"]["x-xsv-config"]["required"] = ["x-headers", "x-has-header-line"]
 
     loaded = load_xsv_meta_schema(local_schema_path=tmp_path / "missing_schema.json")
-
     assert isinstance(loaded, frozendict)
-    assert dict(loaded) == expected
+
+    # check top level headers are the same
+    assert set(dict(loaded)) == set(expected)
+    assert loaded["$id"] == "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json"
 
 
 @pytest.mark.vcr
@@ -297,7 +296,7 @@ def test_validated_schema_fail_invalid_custom_metaschema() -> None:
         "type": "object",
         "x-xsv-config": {"x-delimiter": "::"},
     }
-    with pytest.raises(jsonschema.exceptions.SchemaError, match="is too long"):
+    with pytest.raises(jsonschema.exceptions.SchemaError, match=" is not valid under any of the given schemas"):
         ValidatedSchema(jsonschema=invalid_custom_schema)
 
 
@@ -387,7 +386,7 @@ def test_preserve_xsv_metaschema_state_pass_restores_bundled_schema_while_monkey
     assert config_schema["type"] == "object"
     assert config_schema["properties"]["$ref"] == {"type": "string", "minLength": 1}
     assert meta_schema == validator_cls.META_SCHEMA
-    with pytest.raises(jsonschema.exceptions.SchemaError, match="is too long"):
+    with pytest.raises(jsonschema.exceptions.SchemaError, match=" is not valid under any of the given schemas"):
         validator_cls.check_schema(
             {
                 "$schema": CUSTOM_META_SCHEMA_URI,

@@ -246,6 +246,7 @@ do_not_mutate = [ "src/cdm_data_loaders/schemas/**/schema.py"]
 
 
 [tool.pytest]
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["src"]
 log_cli = true

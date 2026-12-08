@@ -226,6 +226,7 @@ class XsdToPyArrow(BaseModel):
         xml_tag: str | None = None,
         *,
         docstring: str | None = None,
+        generation_command: str | None = None,
     ) -> str:
         """Convert an XSD schema element into a static Python schema module.
 
@@ -235,6 +236,8 @@ class XsdToPyArrow(BaseModel):
         :type xml_tag: str | None
         :param docstring: optional module docstring header
         :type docstring: str | None
+        :param generation_command: optional command that regenerates the module from its source schema
+        :type generation_command: str | None
         :return: formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``
         :rtype: str
         """
@@ -242,6 +245,7 @@ class XsdToPyArrow(BaseModel):
             DEFAULT_EMITTER,
             self._read(schema, xml_tag),
             docstring=docstring,
+            generation_command=generation_command,
         )
 
     def convert_to_python_file(
@@ -251,6 +255,7 @@ class XsdToPyArrow(BaseModel):
         xml_tag: str | None = None,
         *,
         docstring: str | None = None,
+        generation_command: str | None = None,
     ) -> Path:
         """Convert an XSD schema element and write a static Python schema module to ``output``.
 
@@ -262,6 +267,8 @@ class XsdToPyArrow(BaseModel):
         :type xml_tag: str | None
         :param docstring: optional module docstring header
         :type docstring: str | None
+        :param generation_command: optional command that regenerates the module from its source schema
+        :type generation_command: str | None
         :return: resolved output ``Path``
         :rtype: Path
         """
@@ -270,6 +277,7 @@ class XsdToPyArrow(BaseModel):
             self._read(schema, xml_tag),
             output,
             docstring=docstring,
+            generation_command=generation_command,
         )
 
     def convert_level_to_python(
@@ -279,6 +287,7 @@ class XsdToPyArrow(BaseModel):
         *,
         root_tag: str | None = None,
         docstring: str | None = None,
+        generation_command: str | None = None,
     ) -> str:
         """Convert all XML element types at depth ``level`` in an XSD schema into a static Python schema module.
 
@@ -290,6 +299,8 @@ class XsdToPyArrow(BaseModel):
         :type root_tag: str | None
         :param docstring: optional module docstring header
         :type docstring: str | None
+        :param generation_command: optional command that regenerates the module from its source schema
+        :type generation_command: str | None
         :return: formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``
         :rtype: str
         """
@@ -297,6 +308,7 @@ class XsdToPyArrow(BaseModel):
             DEFAULT_EMITTER,
             self._read_level(schema, level, root_tag=root_tag),
             docstring=docstring,
+            generation_command=generation_command,
         )
 
     def convert_level_to_python_file(

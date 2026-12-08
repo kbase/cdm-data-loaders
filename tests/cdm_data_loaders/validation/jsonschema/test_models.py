@@ -707,7 +707,7 @@ def test_validated_schema_fail_invalid_schema_uri(schema: dict[str, Any], match:
         ),
         pytest.param(
             {"$schema": CUSTOM_META_SCHEMA_URI, "x-xsv-config": {"x-delimiter": "::"}},
-            "is too long",
+            " is not valid under any of the given schemas",
             id="invalid-custom-xsv-config",
         ),
         pytest.param(
@@ -1178,7 +1178,7 @@ def test_validated_subschema_pass_and_from_validated_parent() -> None:
                 "properties": {"a": {"type": "string"}},
                 "x-xsv-config": {"x-delimiter": "::"},
             },
-            "is too long",
+            " is not valid under any of the given schemas",
             id="invalid-xsv-config-under-custom-metaschema",
         ),
         pytest.param(
