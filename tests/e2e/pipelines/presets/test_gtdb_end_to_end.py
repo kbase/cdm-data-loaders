@@ -59,7 +59,7 @@ def _stage_gtdb_sample_tree(input_dir: Path) -> None:
     (input_dir / GTDB_VS_NCBI_TABLE / "gtdb_vs_ncbi_r232_archaea.xlsx").mkdir(parents=True, exist_ok=True)
     (input_dir / NCBI_VS_GTDB_TABLE / "ncbi_vs_gtdb_r232_archaea.xlsx").mkdir(parents=True, exist_ok=True)
 
-    meta_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "metadata" / "ar53_metadata.tsv", has_header_line=False)
+    meta_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "metadata" / "ar53_metadata.tsv", has_header_line=True)
     (input_dir / GTDB_METADATA_TABLE / "ar53_metadata.tsv").write_text(meta_row, encoding="utf-8")
 
     tax_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "taxonomy" / "ar53_taxonomy.tsv", has_header_line=False)

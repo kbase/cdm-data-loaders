@@ -9,8 +9,8 @@ rules:
   - R-GTDB-PRESET
   - R-GTDB-TABLES
 notes: |
-  Multi-schema GTDB ingest across all four bundled XSV schemas under `schemas/gtdb/`: headerless
-  files `gtdb_metadata/ar53_metadata.tsv` and  `gtdb_taxonomy/ar53_taxonomy.tsv.gz`, and nested
+  Multi-schema GTDB ingest across all four bundled XSV schemas under `schemas/gtdb/`: headered
+  `gtdb_metadata/ar53_metadata.tsv`, headerless `gtdb_taxonomy/ar53_taxonomy.tsv.gz`, and nested
   headered comparison TSVs under `gtdb_vs_ncbi/` and `ncbi_vs_gtdb/`. Validates each table with
   `qsv`, runs the per-table PyArrow table transforms in `cdm_data_loaders.datasets.gtdb.hooks`,
   and coerces against `OUTPUT_SCHEMAS`.
