@@ -10,8 +10,9 @@ from docs_macros.constants import REPO_ROOT, SRC_ROOT, TEMPLATES_DIR
 from docs_macros.formatting import code_fence_for_text, escape_table_cell
 from docs_macros.schemas_context import SchemaAssetDoc, build_bundled_schemas_context
 from docs_macros.specs.converters import build_converter_spec_context
-from docs_macros.specs.models import ConverterSpecConfig, PipelineSpecConfig
+from docs_macros.specs.models import ConverterSpecConfig, PipelineSpecConfig, TransformSpecConfig
 from docs_macros.specs.pipelines import build_pipeline_spec_context
+from docs_macros.specs.transforms import build_transform_spec_context
 from docs_macros.tables.registry import build_table_context
 
 
@@ -145,6 +146,27 @@ def render_pipeline_spec(
         "pages/pipeline_spec.md.j2",
         templates_dir=templates_dir,
         spec=build_pipeline_spec_context(name_or_config),
+    )
+
+
+def render_transform_spec(
+    name_or_config: str | TransformSpecConfig,
+    *,
+    templates_dir: Path = TEMPLATES_DIR,
+) -> str:
+    """Render a table transform specification from its executable manifests.
+
+    :param name_or_config: Transform specification name or configuration.
+    :type name_or_config: str | TransformSpecConfig
+    :param templates_dir: Root directory containing Jinja2 templates.
+    :type templates_dir: Path
+    :return: Rendered Markdown document ending with one newline.
+    :rtype: str
+    """
+    return _render_page_template(
+        "pages/transform_spec.md.j2",
+        templates_dir=templates_dir,
+        spec=build_transform_spec_context(name_or_config),
     )
 
 

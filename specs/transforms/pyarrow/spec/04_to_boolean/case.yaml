@@ -1,0 +1,13 @@
+title: Boolean token conversion and validation
+transform: to_boolean
+rules: [R-BOOL-TYPES, R-BOOL-VALUES, R-COMMON-LEAF-LISTS, R-COMMON-METADATA, R-COMMON-ERRORS]
+runs:
+  - {id: default-tokens, input: boolean_tokens, input_type: string, output_type: bool, params: {column_name: col}, expected: boolean, example: true}
+  - {id: boolean-identity, input: boolean, input_type: bool, output_type: bool, params: {column_name: col}, expected: boolean_identity, example: true}
+  - {id: custom-tokens, input: custom_boolean_tokens, input_type: string, output_type: bool, params: {column_name: col, 'true': [reference], 'false': [other]}, expected: custom_boolean, example: true}
+  - {id: list-string, input: list_boolean, input_type: 'list<string>', output_type: 'list<bool>', params: {column_name: col}, expected: boolean_list}
+  - {id: struct-string, input: struct_boolean, input_type: 'struct.value: string', output_type: 'struct.value: bool', params: {column_name: [payload, value]}, expected: nested_boolean}
+  - {id: reject-unknown-token, input: invalid_boolean, input_type: string, params: {column_name: col}, error: {type: pyarrow.ArrowInvalid, match: Unrecognized boolean value}}
+  - {id: reject-overlapping-tokens, input: overlapping_boolean, input_type: string, params: {column_name: col, 'true': ['yes'], 'false': ['YES']}, error: {type: ValueError, match: token sets overlap}}
+  - {id: reject-integer, input: int8, input_type: int8, params: {column_name: col}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-binary, input: binary, input_type: binary, params: {column_name: col}, error: {type: TypeError, match: Unsupported column data type}}

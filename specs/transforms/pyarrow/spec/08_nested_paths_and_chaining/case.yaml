@@ -1,0 +1,12 @@
+title: GTDB-style nested parse and prefix chaining
+transform: chained_parse_prefix
+rules: [R-CHAIN-LIST-STRUCT, R-COMMON-FIELD-PATH, R-COMMON-OUTPUT, R-COMMON-METADATA]
+notes: This integration case mirrors the nested transform sequence used by the GTDB dataset hooks.
+runs:
+  - id: list-struct-parse-then-prefix
+    input: list_struct
+    input_type: 'list<struct<raw_taxa: string>>'
+    output_type: 'list<struct<parsed_taxa: list<struct<name: string, percent: double>>>>'
+    params: {}
+    expected: chained
+    example: true

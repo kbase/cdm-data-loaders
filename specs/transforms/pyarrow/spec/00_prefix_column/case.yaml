@@ -1,0 +1,25 @@
+title: String prefix across scalar and container input types
+transform: prefix_column
+rules: [R-STRING-PREFIX-TYPES, R-STRING-PREFIX-VALUES, R-COMMON-LEAF-LISTS, R-COMMON-OUTPUT, R-COMMON-METADATA, R-COMMON-ERRORS]
+runs:
+  - {id: string, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: 'taxon:'}, expected: string_prefix, example: true}
+  - {id: large-string, input: large_string, input_type: large_string, output_type: large_string, params: {column_name: col, prefix: 'taxon:'}, expected: string_prefix_large}
+  - {id: string-view, input: string_view, input_type: string_view, output_type: string_view, params: {column_name: col, prefix: 'taxon:'}, expected: string_prefix_view}
+  - {id: list-string, input: list_string, input_type: 'list<string>', output_type: 'list<string>', params: {column_name: col, prefix: 'taxon:'}, expected: string_prefix_list, example: true}
+  - {id: struct-string, input: struct_string, input_type: 'struct.value: string', output_type: 'struct.value: string', params: {column_name: [payload, value], prefix: 'taxon:'}, expected: nested_string_prefix, example: true}
+  - {id: empty-prefix, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: ''}, expected: string_identity, example: true}
+  - {id: options-none, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: 'taxon:', options: null}, expected: string_prefix}
+  - {id: options-default, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: 'taxon:', options: prefix_options_default}, expected: string_prefix}
+  - {id: options-false-false, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: 'taxon:', options: prefix_options_false_false}, expected: string_prefix}
+  - {id: options-false-true-string, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: 'taxon:', options: prefix_options_false_true}, expected: string_prefix}
+  - {id: options-true-false-string, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: 'taxon:', options: prefix_options_true_false}, expected: string_prefix_preserve_empty}
+  - {id: options-true-true-string, input: string, input_type: string, output_type: string, params: {column_name: col, prefix: 'taxon:', options: prefix_options_true_true}, expected: string_prefix_preserve_empty}
+  - {id: options-false-true-integer, input: int8, input_type: int8, output_type: string, params: {column_name: col, prefix: 'taxon:', options: prefix_options_false_true}, expected: string_prefix_int8}
+  - {id: options-true-true-integer, input: int8, input_type: int8, output_type: string, params: {column_name: col, prefix: 'taxon:', options: prefix_options_true_true}, expected: string_prefix_int8}
+  - {id: reject-integer, input: int8, input_type: int8, params: {column_name: col, prefix: 'taxon:'}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-integer-options-none, input: int8, input_type: int8, params: {column_name: col, prefix: 'taxon:', options: null}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-integer-options-default, input: int8, input_type: int8, params: {column_name: col, prefix: 'taxon:', options: prefix_options_default}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-integer-options-false-false, input: int8, input_type: int8, params: {column_name: col, prefix: 'taxon:', options: prefix_options_false_false}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-integer-options-true-false, input: int8, input_type: int8, params: {column_name: col, prefix: 'taxon:', options: prefix_options_true_false}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-missing-column, input: string, input_type: string, params: {column_name: missing, prefix: 'taxon:'}, error: {type: KeyError, match: Column 'missing' not found}}
+  - {id: reject-duplicate-output, input: string, input_type: string, params: {column_name: col, prefix: 'taxon:', output_column: col}, error: {type: ValueError, match: Output column 'col' already exists}}

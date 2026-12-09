@@ -118,14 +118,13 @@
   ],
   "gtdb_taxonomy": [
     {
-      "gtdb_id": "gtdb:d__Archaea;p__Methanobacteriota;c__Methanobacteria;o__Methanobacteriales;f__Methanobacteriaceae;g__Methanocatella;s__Methanocatella smithii",
-      "ncbi_id": "ncbi.assembly:GCF_964307495.1"
+      "ncbi_id": "ncbi.assembly:GCF_964307495.1",
+      "gtdb_id": "gtdb:d__Archaea;p__Methanobacteriota;c__Methanobacteria;o__Methanobacteriales;f__Methanobacteriaceae;g__Methanocatella;s__Methanocatella smithii"
     }
   ],
   "gtdb_vs_ncbi": [
     {
       "gtdb_taxon": "gtdb:o__Halobacteriales",
-      "kingdom": "archaea",
       "n_genomes": 1388,
       "n_ncbi_taxa": 4,
       "ncbi_taxon_list": [
@@ -147,11 +146,15 @@
         }
       ],
       "rank": "order",
-      "release": "232.0"
+      "release": "232.0",
+      "kingdom": "archaea"
     }
   ],
   "ncbi_vs_gtdb": [
     {
+      "ncbi_taxon": "Halobacteriales",
+      "n_genomes": 1357,
+      "n_gtdb_taxa": 3,
       "gtdb_taxon_list": [
         {
           "name": "gtdb:o__Halobacteriales",
@@ -166,12 +169,9 @@
           "percent": "0.07"
         }
       ],
-      "kingdom": "archaea",
-      "n_genomes": 1357,
-      "n_gtdb_taxa": 3,
-      "ncbi_taxon": "Halobacteriales",
       "rank": "order",
-      "release": "232.0"
+      "release": "232.0",
+      "kingdom": "archaea"
     }
   ]
 }

@@ -1,0 +1,143 @@
+title: PyArrow Table Transform Specification
+intro: |
+  This document specifies the behavior of the public table transforms in
+  `cdm_data_loaders.core.transforms.pyarrow_transforms`. Executable manifests define the input Arrow type,
+  transform arguments, expected schema and values, and expected failures. The same manifests drive the tests,
+  support matrix, and examples in this document.
+sections:
+  - id: common
+    title: Common Targeting and Table Contracts
+    rules:
+      - id: R-COMMON-FIELD-PATH
+        statement: |
+          A string or one-element path selects a top-level column literally, including names containing dots.
+          Longer paths traverse struct fields and map key or item fields. List containers at intermediate
+          positions unwrap without consuming a path segment.
+      - id: R-COMMON-LEAF-LISTS
+        statement: |
+          `prefix_column`, `preferred_prefix`, `regex_replace`, `regex_parse`, `iso_date`, `to_boolean`, and
+          `null_sentinel` transform values through every list layer at the target leaf. `split_column_to_list`
+          requires a scalar string leaf and rejects list leaves.
+      - id: R-COMMON-OUTPUT
+        statement: |
+          `output_column=None` replaces the selected column or nested field. An output name appends a top-level
+          column or a sibling struct field. Existing output names and nested append targets outside structs
+          are rejected.
+      - id: R-COMMON-METADATA
+        statement: |
+          Transforms preserve table metadata, unchanged fields, field order, field metadata, and source-field
+          nullability. Container variants and map `keys_sorted` remain unchanged except when transforming a
+          map key, which clears `keys_sorted`.
+      - id: R-COMMON-LAYOUT
+        statement: |
+          Transforms preserve chunk boundaries, support zero-chunk and empty inputs, and honor sliced array
+          offsets. Null container slots and null scalar values remain null unless a rule states otherwise.
+      - id: R-COMMON-ERRORS
+        statement: |
+          Invalid public arguments raise Pydantic `ValidationError`. Missing columns or fields raise `KeyError`.
+          Unsupported Arrow types and invalid traversal raise `TypeError`. Duplicate output names and invalid
+          nullability or option combinations raise `ValueError` unless a transform specifies `ArrowInvalid`.
+  - id: string-prefix
+    title: String Prefix
+    rules:
+      - id: R-STRING-PREFIX-TYPES
+        statement: |
+          `prefix_column` accepts `string`, `large_string`, and `string_view` leaves and preserves the input
+          string variant. Other leaf types raise `TypeError`. `PrefixOptions(allow_integer=True)` also accepts
+          signed and unsigned integer leaves and emits `string` values.
+      - id: R-STRING-PREFIX-VALUES
+        statement: |
+          Non-null values become `<prefix><value>`. Nulls remain null and empty strings become `prefix`.
+          An empty prefix leaves values unchanged. `PrefixOptions(preserve_empty=True)` preserves empty strings.
+          Omitted or null options default to `preserve_empty=False` and `allow_integer=False`.
+  - id: preferred-prefix
+    title: Preferred Prefix
+    rules:
+      - id: R-PREFIX-TYPES
+        statement: |
+          `preferred_prefix` accepts UTF-8 string variants and signed or unsigned integer leaves. String output
+          preserves the input string variant; integer output uses `string`. Other leaf types raise `TypeError`.
+          `PrefixOptions(allow_integer=False)` rejects integer leaves.
+      - id: R-PREFIX-VALUES
+        statement: |
+          Non-empty values become `<preferred_prefix>:<value>`. Nulls and empty strings remain unchanged.
+          Prefix aliases resolve through Bioregistry; unknown prefixes log an error and remain as supplied.
+          `PrefixOptions(preserve_empty=False)` prefixes empty strings. Omitted or null options default to
+          `preserve_empty=True` and `allow_integer=True`.
+  - id: regex-replace
+    title: Regular Expression Replacement
+    rules:
+      - id: R-REGEX-TYPES
+        statement: |
+          `regex_replace` accepts `string`, `large_string`, and `string_view` leaves and preserves the input
+          string variant. Other leaf types raise `TypeError`.
+      - id: R-REGEX-VALUES
+        statement: |
+          RE2 matches are replaced from left to right. Replacement backreferences use `\\1`, `\\2`, and so on.
+          Nulls and non-matching values remain unchanged. `max_replacements` limits replacements per value.
+  - id: iso-date
+    title: ISO Date Conversion
+    rules:
+      - id: R-ISO-TYPES
+        statement: |
+          `iso_date` accepts UTF-8 string variants and emits `date32` leaves. Other input types raise `TypeError`.
+      - id: R-ISO-VALUES
+        statement: |
+          Strict `YYYY-MM-DD` strings convert to dates, including leap days and year one. Nulls remain null.
+          Malformed strings and invalid calendar dates raise `pyarrow.ArrowInvalid`.
+  - id: boolean
+    title: Boolean Conversion
+    rules:
+      - id: R-BOOL-TYPES
+        statement: |
+          `to_boolean` accepts UTF-8 string variants and `bool`, emitting `bool`. Boolean input passes through
+          unchanged. Other input types raise `TypeError`.
+      - id: R-BOOL-VALUES
+        statement: |
+          Default true tokens are `true`, `t`, `yes`, `y`, and `1`; false tokens are `false`, `f`, `no`, `n`,
+          and `0`. Matching ignores case and surrounding whitespace. Nulls and empty-after-trim strings remain
+          null. Custom token sets replace the defaults. Unknown values and overlapping token sets are rejected.
+  - id: null-sentinel
+    title: Null Sentinel Replacement
+    rules:
+      - id: R-NULL-TYPES
+        statement: |
+          `null_sentinel` accepts UTF-8 string variants and preserves the input type. The target must be nullable.
+          Other input types and non-nullable targets are rejected before data transformation.
+      - id: R-NULL-VALUES
+        statement: |
+          Default sentinels are `null`, `none`, `n/a`, `na`, `nan`, `nil`, `-`, and the empty string. Matching
+          ignores case and trims whitespace by default. Custom sentinels, case sensitivity, and disabled trimming
+          change matching. Existing nulls and non-matching values remain unchanged.
+  - id: split-list
+    title: Delimited String Splitting
+    rules:
+      - id: R-SPLIT-TYPES
+        statement: |
+          `split_column_to_list` accepts scalar UTF-8 string variants and emits `list<same string variant>`.
+          Non-string and list leaves raise `TypeError`.
+      - id: R-SPLIT-VALUES
+        statement: |
+          Non-null strings split on a literal delimiter. Null inputs remain null and empty strings produce empty
+          lists. Empty and whitespace-only split items are removed from the output lists. The target is replaced
+          when `output_column` is omitted; otherwise a top-level column or sibling struct field is appended.
+  - id: regex-parse-values
+    title: Regular Expression Struct Parsing
+    rules:
+      - id: R-REGEX-PARSE-TYPES
+        statement: |
+          `regex_parse` accepts scalar and list UTF-8 string variants and emits structs with the target schema's
+          field order, types, nullability, and metadata. List container variants and nulls are preserved.
+      - id: R-REGEX-PARSE-VALUES
+        statement: |
+          Fields use explicit `output_mapping` or `\\1`, `\\2`, and so on in schema order. Null inputs remain
+          null. Regex mismatches and cast failures log errors and emit null structs at the value positions.
+  - id: integration
+    title: Nested Transform Chaining
+    rules:
+      - id: R-CHAIN-LIST-STRUCT
+        statement: |
+          A transform can consume the nested output of an earlier transform. In the GTDB-style example,
+          `split_column_to_list` appends `parsed_taxa` inside each `hits` struct, `regex_parse` converts its
+          items to structs, and `preferred_prefix` transforms `("hits", "parsed_taxa", "name")` without
+          changing sibling fields or outer nulls.

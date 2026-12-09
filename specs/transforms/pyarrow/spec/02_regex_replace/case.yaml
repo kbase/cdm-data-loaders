@@ -1,0 +1,18 @@
+title: RE2 replacement across string and nested input types
+transform: regex_replace
+rules: [R-REGEX-TYPES, R-REGEX-VALUES, R-COMMON-FIELD-PATH, R-COMMON-LEAF-LISTS, R-COMMON-METADATA, R-COMMON-ERRORS]
+runs:
+  - {id: string, input: string, input_type: string, output_type: string, params: {column_name: col, pattern: '^x', replacement: a}, expected: regex_string, example: true}
+  - {id: large-string, input: large_string, input_type: large_string, output_type: large_string, params: {column_name: col, pattern: '^x', replacement: a}, expected: regex_large_string}
+  - {id: string-view, input: string_view, input_type: string_view, output_type: string_view, params: {column_name: col, pattern: '^x', replacement: a}, expected: regex_string_view}
+  - {id: max-replacements, input: string, input_type: string, output_type: string, params: {column_name: col, pattern: '[xy]', replacement: a, options: {max_replacements: 1}}, expected: regex_limited, example: true}
+  - {id: append-output, input: string, input_type: string, output_type: string, params: {column_name: col, pattern: '^x', replacement: a, options: {output_column: clean}}, expected: regex_output, example: true}
+  - {id: list-string, input: list_string, input_type: 'list<string>', output_type: 'list<string>', params: {column_name: col, pattern: '^x', replacement: a}, expected: regex_list}
+  - {id: struct-string, input: struct_string, input_type: 'struct.value: string', output_type: 'struct.value: string', params: {column_name: [payload, value], pattern: '^x', replacement: a}, expected: nested_regex}
+  - {id: map-value, input: map, input_type: 'map<string, string>.value', output_type: 'map<string, string>.value', params: {column_name: [col, value], pattern: '^x', replacement: a}, expected: regex_map}
+  - {id: map-key-clears-sorted, input: map_key, input_type: 'map<string, string>.key', output_type: 'map<string, string>.key', params: {column_name: [col, key], pattern: '^[xy]', replacement: a}, expected: regex_map_key, example: true}
+  - {id: dotted-column, input: dotted, input_type: string, output_type: string, params: {column_name: col.with.dots, pattern: '^x', replacement: a}, expected: dotted_regex}
+  - {id: reject-integer, input: int8, input_type: int8, params: {column_name: col, pattern: x, replacement: a}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-binary, input: binary, input_type: binary, params: {column_name: col, pattern: x, replacement: a}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-dictionary, input: dictionary, input_type: 'dictionary<string>', params: {column_name: col, pattern: x, replacement: a}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-invalid-regex, input: string, input_type: string, params: {column_name: col, pattern: '[', replacement: a}, error: {type: pyarrow.ArrowInvalid, match: 'Invalid regular expression'}}

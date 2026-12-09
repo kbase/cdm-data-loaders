@@ -17,6 +17,7 @@ from docs_macros.render import (
     render_macro_stub,
     render_pipeline_spec,
     render_reference_table,
+    render_transform_spec,
 )
 from docs_macros.sync import (
     GENERATED_MACRO_STUB_RE,
@@ -37,8 +38,8 @@ from tests.docs.helpers import (
 
 pytestmark = pytest.mark.docs
 
-EXPECTED_TEMPLATE_COUNT: Final[int] = 15
-EXPECTED_MACRO_STUB_COUNT: Final[int] = 13
+EXPECTED_TEMPLATE_COUNT: Final[int] = 17
+EXPECTED_MACRO_STUB_COUNT: Final[int] = 14
 TEMPLATE_FILES: Final[tuple[str, ...]] = tuple(
     sorted(p.relative_to(TEMPLATES_DIR).as_posix() for p in TEMPLATES_DIR.rglob("*.md.j2"))
 )
@@ -77,7 +78,7 @@ def test_jinja_template_compiles_pass(rel_template: str) -> None:
 def test_jinja_templates_inventory_and_strict_macro_registration_pass(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Verify all 15 .md.j2 templates exist and register macros without mutating docs/."""
+    """Verify all 17 .md.j2 templates exist and register macros without mutating docs/."""
     assert len(TEMPLATE_FILES) == EXPECTED_TEMPLATE_COUNT
 
     before_docs_entries = sorted(p.relative_to(DOCS_DIR).as_posix() for p in DOCS_DIR.rglob("*"))
@@ -91,6 +92,7 @@ def test_jinja_templates_inventory_and_strict_macro_registration_pass(
         "render_bundled_schemas",
         "render_converter_spec",
         "render_pipeline_spec",
+        "render_transform_spec",
         "render_reference_table",
     }
     assert set(macro_env.filters) == {"escape_cell", "code_fence"}
@@ -137,6 +139,12 @@ def test_macro_stub_page_renders_via_zensical_loader_pass(
             "nonexistent_pipeline",
             "Unknown pipeline specification",
             id="pipeline-spec",
+        ),
+        pytest.param(
+            render_transform_spec,
+            "nonexistent_transform",
+            "Unknown transform specification",
+            id="transform-spec",
         ),
         pytest.param(
             render_reference_table,
@@ -209,6 +217,7 @@ def _stage_synthetic_docs_tree(tmp_path: Path) -> DocsGenerationPaths:
         docs_dir=tmp_path / "docs",
         converter_specs_root=tmp_path / "specs" / "schema_converters",
         pipeline_specs_root=tmp_path / "specs" / "pipelines",
+        transform_specs_root=tmp_path / "specs" / "transforms",
         src_root=tmp_path / "src" / "cdm_data_loaders",
         repo_root=tmp_path,
     )
@@ -242,6 +251,7 @@ def test_sync_and_clean_generated_docs_pass_missing_directories(tmp_path: Path) 
         docs_dir=tmp_path / "empty_docs",
         converter_specs_root=tmp_path / "missing_conv",
         pipeline_specs_root=tmp_path / "missing_pipe",
+        transform_specs_root=tmp_path / "missing_transform",
         src_root=tmp_path / "missing_src",
         repo_root=tmp_path,
     )

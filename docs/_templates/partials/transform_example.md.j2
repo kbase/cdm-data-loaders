@@ -1,0 +1,19 @@
+{% from "macros/common.md.j2" import fenced_block %}
+<a id="{{ run.anchor }}"></a>
+
+#### Example: `{{ run.id }}`
+
+**Arguments:** {{ run.params_repr }}
+
+{% if run.before_schema is not none %}
+{{ fenced_block(run.before_schema) }}
+{% endif %}
+{% if run.before_rows is not none %}
+{{ fenced_block(run.before_rows) }}
+{% endif %}
+{% if run.after_schema is not none %}
+{{ fenced_block(run.after_schema) }}
+{% endif %}
+{% if run.after_rows is not none %}
+{{ fenced_block(run.after_rows) }}
+{% endif %}

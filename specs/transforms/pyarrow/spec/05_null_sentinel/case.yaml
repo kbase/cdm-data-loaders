@@ -1,0 +1,11 @@
+title: Null sentinel matching and nullability enforcement
+transform: null_sentinel
+rules: [R-NULL-TYPES, R-NULL-VALUES, R-COMMON-LEAF-LISTS, R-COMMON-METADATA, R-COMMON-ERRORS]
+runs:
+  - {id: default-sentinels, input: sentinel_tokens, input_type: string, output_type: string, params: {column_name: col}, expected: sentinel, example: true}
+  - {id: custom-case-sensitive-no-strip, input: custom_sentinels, input_type: string, output_type: string, params: {column_name: col, sentinels: [missing], case_sensitive: true, strip: false}, expected: custom_sentinel, example: true}
+  - {id: list-string, input: list_sentinel, input_type: 'list<string>', output_type: 'list<string>', params: {column_name: col}, expected: sentinel_list}
+  - {id: struct-string, input: struct_sentinel, input_type: 'struct.value: string', output_type: 'struct.value: string', params: {column_name: [payload, value]}, expected: nested_sentinel}
+  - {id: reject-non-nullable, input: non_nullable, input_type: 'string non-nullable', params: {column_name: col}, error: {type: ValueError, match: nullable}}
+  - {id: reject-integer, input: int8, input_type: int8, params: {column_name: col}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-binary, input: binary, input_type: binary, params: {column_name: col}, error: {type: TypeError, match: Unsupported column data type}}
