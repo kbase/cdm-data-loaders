@@ -1,5 +1,6 @@
 """Expected PyArrow tables for gtdb 01_multi_xsv_ingest."""
 
+from datetime import date
 from decimal import Decimal
 from typing import Final
 
@@ -78,7 +79,7 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
                 "ncbi_contig_count": "263",
                 "ncbi_contig_n50": "5664",
                 "ncbi_country": "none",
-                "ncbi_date": "2024-08-29",
+                "ncbi_date": date(2024, 8, 29),
                 "ncbi_genbank_assembly_accession": "GCA_041569275.1",
                 "ncbi_genome_category": "derived from metagenome",
                 "ncbi_genome_representation": "full",
@@ -96,7 +97,7 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
                 "ncbi_scaffold_n50": "none",
                 "ncbi_scaffold_n75": "none",
                 "ncbi_scaffold_n90": "none",
-                "ncbi_seq_rel_date": "2024-08-29",
+                "ncbi_seq_rel_date": date(2024, 8, 29),
                 "ncbi_spanned_gaps": 0,
                 "ncbi_species_taxid": 2202732,
                 "ncbi_ssu_count": "none",

@@ -27,6 +27,7 @@ from cdm_data_loaders.core.registry import (
 )
 from cdm_data_loaders.core.transforms.introspection import accepts_pyarrow_table
 from cdm_data_loaders.core.transforms.routing import align_and_cast_table
+from cdm_data_loaders.core.xsv_staging import XsvWorkPaths, stage_and_validate_local_xsv
 from cdm_data_loaders.datasets.gtdb.hooks import (
     ENTITY_SCHEMAS,
     GTDB_VS_NCBI_OUTPUT_SCHEMA,
@@ -805,3 +806,63 @@ def test_transform_ncbi_vs_gtdb_all_derived_rank_files(rank_tsv: Path) -> None:
         items = row["gtdb_taxon_list"]
         assert len(items) == row["n_gtdb_taxa"]
         assert all(item is not None and item["name"].startswith("gtdb:") for item in items)
+
+
+@pytest.mark.parametrize(
+    ("table_name", "fixture_rel", "has_header_line", "row_limit"),
+    [
+        pytest.param(GTDB_METADATA_TABLE, "metadata/ar53_metadata.tsv", True, 5, id="gtdb-metadata-ar53-slice"),
+        pytest.param(GTDB_METADATA_TABLE, "metadata/bac120_metadata_r232.tsv", True, None, id="gtdb-metadata-bac120"),
+        pytest.param(GTDB_TAXONOMY_TABLE, "taxonomy/ar53_taxonomy.tsv", False, None, id="gtdb-taxonomy-ar53"),
+        pytest.param(
+            GTDB_VS_NCBI_TABLE,
+            "x_vs_y_derived/gtdb_vs_ncbi_r232_archaea.xlsx/order.tsv",
+            True,
+            None,
+            id="gtdb-vs-ncbi-order",
+        ),
+        pytest.param(
+            NCBI_VS_GTDB_TABLE,
+            "x_vs_y_derived/ncbi_vs_gtdb_r232_archaea.xlsx/order.tsv",
+            True,
+            None,
+            id="ncbi-vs-gtdb-order",
+        ),
+    ],
+)
+def test_gtdb_bundled_schemas_validate_fixtures(
+    table_name: str,
+    fixture_rel: str,
+    has_header_line: bool,
+    row_limit: int | None,
+    qsv_cmd: str,
+    tmp_path: Path,
+) -> None:
+    """Each bundled GTDB JSON Schema validates representative TSV fixture rows via qsv without rejections."""
+    src_path = GTDB_DATA_DIR / fixture_rel
+    staged_path = tmp_path / src_path.name
+    with src_path.open("r", encoding="utf-8") as fh:
+        if row_limit is None:
+            lines = fh.readlines()
+        else:
+            stop = (1 if has_header_line else 0) + row_limit
+            lines = list(itertools.islice(fh, stop))
+    if not has_header_line:
+        lines = lines[1:]
+    staged_path.write_text("".join(lines), encoding="utf-8")
+
+    validated_schema = ValidatedXsvSchema.from_file(ENTITY_SCHEMAS[table_name])
+    work_paths = XsvWorkPaths.create(
+        qsv_cmd=qsv_cmd,
+        validated_schema=validated_schema,
+        work_dir=tmp_path / "work",
+    )
+    outcome = stage_and_validate_local_xsv(
+        staged_path,
+        f"{table_name}/{src_path.name}",
+        work_paths,
+        prefix=table_name,
+    )
+
+    assert outcome.errors == []
+    assert outcome.validated_file_path is not None
