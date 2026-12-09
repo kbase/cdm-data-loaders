@@ -1,6 +1,6 @@
 """Recursive PyArrow-to-Iceberg table comment and field ``doc`` synchronization."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from logging import Logger, getLogger
@@ -10,10 +10,13 @@ import pyarrow as pa
 from dlt.common.normalizers.naming.snake_case import NamingConvention as SnakeCaseNamingConvention
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pyiceberg.catalog import Catalog
+from pyiceberg.catalog.memory import InMemoryCatalog
+from pyiceberg.exceptions import NoSuchNamespaceError, NoSuchTableError
 from pyiceberg.schema import Schema
 from pyiceberg.table import Table
 from pyiceberg.types import IcebergType, ListType, MapType, NestedField, StructType
 
+from cdm_data_loaders.core.registry import ArrowSchemaRegistry
 from cdm_data_loaders.utils.arrow_schema import unwrap_dictionary_type
 
 logger: Logger = getLogger(__name__)
@@ -28,7 +31,14 @@ DEFAULT_DEFINITION_METADATA_KEYS: Final[tuple[bytes, ...]] = tuple(
     key.encode("utf-8") for key in DEFAULT_DEFINITION_METADATA_KEY_NAMES
 )
 SNAKE_CASE_NAMING: Final[SnakeCaseNamingConvention] = SnakeCaseNamingConvention()
+CREATE_IF_MISSING_DESCRIPTION: Final[str] = (
+    "Create missing namespaces and empty Iceberg tables from the PyArrow schema before syncing definitions"
+)
 DRY_RUN_DESCRIPTION: Final[str] = "Compute table and field definition updates without committing to Polaris"
+DRY_RUN_CATALOG_NAME: Final[str] = "dryrun"
+DRY_RUN_WAREHOUSE_URI: Final[str] = "file:///tmp/dryrun"
+DRY_RUN_TABLE_LOCATION: Final[str] = "file:///tmp/dryrun/dryrun/table"
+MIN_QUALIFIED_IDENTIFIER_PARTS: Final[int] = 2
 
 
 def _normalize_metadata_key(key: bytes | str) -> bytes:
@@ -68,6 +78,13 @@ class DefinitionSyncFieldsMixin(BaseModel):
         Field(
             default=False,
             description="Raise an error if any PyArrow field has no match in the target Polaris table",
+        ),
+    ]
+    create_if_missing: Annotated[
+        bool,
+        Field(
+            default=False,
+            description=CREATE_IF_MISSING_DESCRIPTION,
         ),
     ]
     dry_run: Annotated[
@@ -122,12 +139,24 @@ class SchemaDefinitionsReport(BaseModel):
 
     table_identifier: tuple[str, ...]
     dry_run: bool = False
+    table_created: bool = False
     table_comment_applied: str | None = None
     table_comment_unchanged: bool = False
     updated_fields: dict[str, str] = Field(default_factory=dict)
     unchanged_fields: tuple[str, ...] = ()
     unmatched_arrow_fields: tuple[str, ...] = ()
     skipped_non_struct_fields: dict[str, str] = Field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class _TableTarget:
+    """Resolved Iceberg table target state passed to definition planning and commit."""
+
+    table_id: tuple[str, ...]
+    iceberg_schema: Schema
+    existing_comment: str | None
+    table: Table | None = None
+    table_created: bool = False
 
 
 @dataclass(slots=True)
@@ -469,40 +498,142 @@ def _commit_table_definitions(
                     update.update_column(field_path, doc=doc)
 
 
-def apply_schema_definitions_to_table(
-    table: Table,
-    schema: pa.Schema,
-    options: DefinitionSyncOptions | None = None,
-) -> SchemaDefinitionsReport:
-    """Apply table and recursive field definitions from ``schema`` to a loaded Iceberg ``table``.
+def _to_iceberg_compatible_type(pa_type: pa.DataType) -> pa.DataType:
+    """Convert Arrow types unsupported by Iceberg table creation to Iceberg-compatible Arrow types.
 
-    :param table: target PyIceberg table handle
-    :type table: Table
-    :param schema: input PyArrow schema with table and field definitions in metadata
+    :param pa_type: input PyArrow data type
+    :type pa_type: pa.DataType
+    :return: Iceberg-compatible PyArrow data type
+    :rtype: pa.DataType
+    """
+    resolved = pa_type
+    while isinstance(resolved, pa.DictionaryType):
+        resolved = resolved.value_type
+
+    result: pa.DataType
+    if pa.types.is_time32(resolved):
+        result = pa.time64("us")
+    elif pa.types.is_decimal256(resolved):
+        result = pa.string()
+    elif pa.types.is_struct(resolved):
+        result = pa.struct([_to_iceberg_compatible_field(resolved.field(idx)) for idx in range(resolved.num_fields)])
+    elif pa.types.is_map(resolved):
+        result = pa.map_(
+            _to_iceberg_compatible_field(resolved.key_field),
+            _to_iceberg_compatible_field(resolved.item_field),
+            keys_sorted=resolved.keys_sorted,
+        )
+    elif _is_arrow_list_type(resolved):
+        result = pa.list_(_to_iceberg_compatible_field(resolved.value_field))
+    else:
+        result = resolved
+    return result
+
+
+def _to_iceberg_compatible_field(pa_field: pa.Field) -> pa.Field:
+    """Return ``pa_field`` with an Iceberg-compatible data type while preserving name, nullability, and metadata.
+
+    :param pa_field: input PyArrow field
+    :type pa_field: pa.Field
+    :return: compatible PyArrow field
+    :rtype: pa.Field
+    """
+    converted_type = _to_iceberg_compatible_type(pa_field.type)
+    if converted_type.equals(pa_field.type, check_metadata=True):
+        return pa_field
+    return pa_field.with_type(converted_type)
+
+
+def prepare_arrow_schema_for_iceberg(
+    schema: pa.Schema,
+    *,
+    normalize_root_names: bool = True,
+) -> pa.Schema:
+    """Prepare a PyArrow schema for Iceberg table creation with ``dlt``-compatible names and types.
+
+    :param schema: input PyArrow schema
     :type schema: pa.Schema
-    :param options: optional matching, strictness, and dry-run settings
-    :type options: DefinitionSyncOptions | None
+    :param normalize_root_names: normalize root column names with ``dlt`` ``snake_case`` naming
+    :type normalize_root_names: bool
+    :return: PyArrow schema normalized and cast for Iceberg table creation
+    :rtype: pa.Schema
+    :raises ValueError: if ``schema`` has no fields or produces colliding root column names
+    """
+    if len(schema) == 0:
+        msg = "Cannot create an Iceberg table from an empty PyArrow schema"
+        raise ValueError(msg)
+
+    originals_by_target: dict[str, list[str]] = defaultdict(list)
+    target_names: list[str] = []
+    for field in schema:
+        target_name = SNAKE_CASE_NAMING.normalize_identifier(field.name) if normalize_root_names else field.name
+        originals_by_target[target_name].append(field.name)
+        target_names.append(target_name)
+
+    collisions = {target: origs for target, origs in originals_by_target.items() if len(origs) > 1}
+    if collisions:
+        details = "; ".join(f"{target!r} <- {', '.join(origs)}" for target, origs in sorted(collisions.items()))
+        msg = f"Colliding root column names after normalization: {details}"
+        raise ValueError(msg)
+
+    prepared_fields: list[pa.Field] = []
+    for field, target_name in zip(schema, target_names, strict=True):
+        renamed = field if target_name == field.name else field.with_name(target_name)
+        prepared_fields.append(_to_iceberg_compatible_field(renamed))
+    return pa.schema(prepared_fields, metadata=schema.metadata)
+
+
+def _build_dry_run_iceberg_schema(iceberg_arrow_schema: pa.Schema) -> Schema:
+    """Build the Iceberg ``Schema`` that PyIceberg produces for ``iceberg_arrow_schema`` without catalog IO.
+
+    :param iceberg_arrow_schema: prepared PyArrow schema ready for Iceberg table creation
+    :type iceberg_arrow_schema: pa.Schema
+    :return: simulated Iceberg ``Schema`` with assigned field IDs
+    :rtype: Schema
+    """
+    with InMemoryCatalog(DRY_RUN_CATALOG_NAME, warehouse=DRY_RUN_WAREHOUSE_URI) as scratch_catalog:
+        txn = scratch_catalog.create_table_transaction(
+            (DRY_RUN_CATALOG_NAME, "table"),
+            schema=iceberg_arrow_schema,
+            location=DRY_RUN_TABLE_LOCATION,
+        )
+        return txn.table_metadata.schema()
+
+
+def _evaluate_definitions(
+    target: _TableTarget,
+    schema: pa.Schema,
+    options: DefinitionSyncOptions,
+) -> SchemaDefinitionsReport:
+    """Plan, commit when not a dry run, log skipped items, and build a ``SchemaDefinitionsReport``.
+
+    :param target: target table identifier, Iceberg schema, comment state, and optional open table
+    :type target: _TableTarget
+    :param schema: input PyArrow schema carrying table and field definitions
+    :type schema: pa.Schema
+    :param options: matching, strictness, and dry-run options
+    :type options: DefinitionSyncOptions
     :return: report summarizing applied, unchanged, unmatched, and skipped definitions
     :rtype: SchemaDefinitionsReport
     :raises ValueError: if ``options.strict`` is ``True`` and ``schema`` has unmatched Arrow fields
     """
-    resolved_options = options or DefinitionSyncOptions()
-    iceberg_schema = table.schema()
-    plan = plan_schema_definitions(schema, iceberg_schema, resolved_options)
-    table_id = table.name()
+    plan = plan_schema_definitions(schema, target.iceberg_schema, options)
+    table_id = target.table_id
 
-    if resolved_options.strict and plan.unmatched_arrow_fields:
+    if options.strict and plan.unmatched_arrow_fields:
         joined_unmatched = ", ".join(plan.unmatched_arrow_fields)
         msg = f"Unmatched PyArrow field(s) for table {'.'.join(table_id)}: {joined_unmatched}"
         raise ValueError(msg)
 
-    existing_comment = table.properties.get(TABLE_COMMENT_PROPERTY)
-    table_comment_unchanged = plan.table_comment is not None and existing_comment == plan.table_comment
+    table_comment_unchanged = plan.table_comment is not None and target.existing_comment == plan.table_comment
     table_comment_applied = None if table_comment_unchanged else plan.table_comment
 
-    fields_to_update, updated_fields, unchanged_fields = _partition_field_updates(iceberg_schema, plan.field_docs)
-    if not resolved_options.dry_run:
-        _commit_table_definitions(table, table_comment_applied, fields_to_update)
+    fields_to_update, updated_fields, unchanged_fields = _partition_field_updates(
+        target.iceberg_schema,
+        plan.field_docs,
+    )
+    if not options.dry_run and target.table is not None:
+        _commit_table_definitions(target.table, table_comment_applied, fields_to_update)
 
     if plan.unmatched_arrow_fields:
         logger.warning(
@@ -521,7 +652,8 @@ def apply_schema_definitions_to_table(
 
     return SchemaDefinitionsReport(
         table_identifier=table_id,
-        dry_run=resolved_options.dry_run,
+        dry_run=options.dry_run,
+        table_created=target.table_created,
         table_comment_applied=table_comment_applied,
         table_comment_unchanged=table_comment_unchanged,
         updated_fields=updated_fields,
@@ -531,13 +663,90 @@ def apply_schema_definitions_to_table(
     )
 
 
+def apply_schema_definitions_to_table(
+    table: Table,
+    schema: pa.Schema,
+    options: DefinitionSyncOptions | None = None,
+) -> SchemaDefinitionsReport:
+    """Apply table and recursive field definitions from ``schema`` to a loaded Iceberg ``table``.
+
+    :param table: target PyIceberg table handle
+    :type table: Table
+    :param schema: input PyArrow schema with table and field definitions in metadata
+    :type schema: pa.Schema
+    :param options: optional matching, strictness, and dry-run settings
+    :type options: DefinitionSyncOptions | None
+    :return: report summarizing applied, unchanged, unmatched, and skipped definitions
+    :rtype: SchemaDefinitionsReport
+    :raises ValueError: if ``options.strict`` is ``True`` and ``schema`` has unmatched Arrow fields
+    """
+    resolved_options = options or DefinitionSyncOptions()
+    target = _TableTarget(
+        table_id=table.name(),
+        iceberg_schema=table.schema(),
+        existing_comment=table.properties.get(TABLE_COMMENT_PROPERTY),
+        table=table,
+        table_created=False,
+    )
+    return _evaluate_definitions(target, schema, resolved_options)
+
+
+def _create_and_apply_schema_definitions(
+    catalog: Catalog,
+    identifier_tuple: tuple[str, ...],
+    schema: pa.Schema,
+    options: DefinitionSyncOptions,
+) -> SchemaDefinitionsReport:
+    """Create missing namespaces and table from ``schema`` (or simulate on dry run) and apply definitions.
+
+    :param catalog: open PyIceberg catalog connection
+    :type catalog: Catalog
+    :param identifier_tuple: validated ``(namespace, ..., table)`` tuple
+    :type identifier_tuple: tuple[str, ...]
+    :param schema: input PyArrow schema with table and field definitions in metadata
+    :type schema: pa.Schema
+    :param options: resolved definition sync options
+    :type options: DefinitionSyncOptions
+    :return: report summarizing created table, planned or applied table comment, and field docs
+    :rtype: SchemaDefinitionsReport
+    """
+    namespace = identifier_tuple[:-1]
+
+    iceberg_arrow_schema = prepare_arrow_schema_for_iceberg(
+        schema,
+        normalize_root_names=options.normalize_root_names,
+    )
+    if options.dry_run:
+        simulated_schema = _build_dry_run_iceberg_schema(iceberg_arrow_schema)
+        target = _TableTarget(
+            table_id=identifier_tuple,
+            iceberg_schema=simulated_schema,
+            existing_comment=None,
+            table=None,
+            table_created=True,
+        )
+        return _evaluate_definitions(target, schema, options)
+
+    for depth in range(1, len(namespace) + 1):
+        catalog.create_namespace_if_not_exists(namespace[:depth])
+    created_table = catalog.create_table(identifier_tuple, schema=iceberg_arrow_schema)
+    target = _TableTarget(
+        table_id=created_table.name(),
+        iceberg_schema=created_table.schema(),
+        existing_comment=created_table.properties.get(TABLE_COMMENT_PROPERTY),
+        table=created_table,
+        table_created=True,
+    )
+    return _evaluate_definitions(target, schema, options)
+
+
 def apply_schema_definitions(
     catalog: Catalog,
     table_identifier: str | tuple[str, ...],
     schema: pa.Schema,
     options: DefinitionSyncOptions | None = None,
 ) -> SchemaDefinitionsReport:
-    """Load ``table_identifier`` from ``catalog`` and apply definitions from ``schema``.
+    """Load ``table_identifier`` from ``catalog`` (creating it when configured) and apply definitions from ``schema``.
 
     :param catalog: open PyIceberg catalog connection
     :type catalog: Catalog
@@ -545,10 +754,83 @@ def apply_schema_definitions(
     :type table_identifier: str | tuple[str, ...]
     :param schema: input PyArrow schema with table and field definitions in metadata
     :type schema: pa.Schema
-    :param options: optional matching, strictness, and dry-run settings
+    :param options: optional matching, creation, strictness, and dry-run settings
     :type options: DefinitionSyncOptions | None
     :return: report summarizing applied, unchanged, unmatched, and skipped definitions
     :rtype: SchemaDefinitionsReport
     """
-    table = catalog.load_table(table_identifier)
-    return apply_schema_definitions_to_table(table, schema, options=options)
+    resolved_options = options or DefinitionSyncOptions()
+    raw_parts = Catalog.identifier_to_tuple(table_identifier)
+    if len(raw_parts) < MIN_QUALIFIED_IDENTIFIER_PARTS or any(not part.strip() for part in raw_parts):
+        msg = f"Table identifier {table_identifier!r} must include a non-empty namespace and table name"
+        raise ValueError(msg)
+    identifier_tuple = tuple(part.strip() for part in raw_parts)
+
+    try:
+        table = catalog.load_table(identifier_tuple)
+    except (NoSuchTableError, NoSuchNamespaceError):
+        if not resolved_options.create_if_missing:
+            raise
+        return _create_and_apply_schema_definitions(catalog, identifier_tuple, schema, resolved_options)
+
+    target = _TableTarget(
+        table_id=table.name(),
+        iceberg_schema=table.schema(),
+        existing_comment=table.properties.get(TABLE_COMMENT_PROPERTY),
+        table=table,
+        table_created=False,
+    )
+    return _evaluate_definitions(target, schema, resolved_options)
+
+
+def apply_namespace_schema_definitions(
+    catalog: Catalog,
+    namespace: str | tuple[str, ...],
+    schemas: Mapping[str, pa.Schema] | ArrowSchemaRegistry,
+    options: DefinitionSyncOptions | None = None,
+) -> tuple[SchemaDefinitionsReport, ...]:
+    """Create or sync every table schema in ``schemas`` under ``namespace``.
+
+    :param catalog: open PyIceberg catalog connection
+    :type catalog: Catalog
+    :param namespace: dot-separated namespace or namespace path tuple
+    :type namespace: str | tuple[str, ...]
+    :param schemas: mapping of unqualified table names to PyArrow schemas, or ``ArrowSchemaRegistry``
+    :type schemas: Mapping[str, pa.Schema] | ArrowSchemaRegistry
+    :param options: optional matching, creation, strictness, and dry-run settings
+    :type options: DefinitionSyncOptions | None
+    :return: tuple of per-table reports in input mapping order
+    :rtype: tuple[SchemaDefinitionsReport, ...]
+    :raises ValueError: if ``namespace``, ``schemas``, table names, or ``table_description`` are invalid
+    :raises TypeError: if any value in ``schemas`` is not a ``pyarrow.Schema``
+    """
+    raw_ns = Catalog.identifier_to_tuple(namespace)
+    if not raw_ns or any(not part.strip() for part in raw_ns):
+        msg = f"Invalid namespace identifier: {namespace!r}"
+        raise ValueError(msg)
+    ns_tuple = tuple(part.strip() for part in raw_ns)
+
+    mapping = schemas.registry if isinstance(schemas, ArrowSchemaRegistry) else schemas
+    if not mapping:
+        msg = "schemas must contain at least one table schema"
+        raise ValueError(msg)
+
+    resolved_options = options or DefinitionSyncOptions()
+    if resolved_options.table_description is not None and len(mapping) > 1:
+        msg = "table_description override cannot be used when syncing multiple tables"
+        raise ValueError(msg)
+
+    validated_entries: list[tuple[str, pa.Schema]] = []
+    for raw_table_name, pa_schema in mapping.items():
+        if not isinstance(raw_table_name, str) or not raw_table_name.strip() or "." in raw_table_name.strip():
+            msg = f"Table name {raw_table_name!r} must be a non-empty unqualified name without '.'"
+            raise ValueError(msg)
+        if not isinstance(pa_schema, pa.Schema):
+            msg = f"schemas[{raw_table_name!r}] must be a pyarrow.Schema, got {type(pa_schema).__name__}"
+            raise TypeError(msg)
+        validated_entries.append((raw_table_name.strip(), pa_schema))
+
+    return tuple(
+        apply_schema_definitions(catalog, (*ns_tuple, table_name), pa_schema, options=resolved_options)
+        for table_name, pa_schema in validated_entries
+    )

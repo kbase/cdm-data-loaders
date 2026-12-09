@@ -1,4 +1,4 @@
-r"""CLI interface for applying PyArrow table and field definitions to an Iceberg table in Polaris.
+r"""CLI interface for creating Iceberg tables or applying PyArrow table and field definitions in Polaris.
 
 Usage::
 
@@ -7,17 +7,25 @@ Usage::
         --table my_namespace.id_mapping \
         --schema-source cdm_data_loaders.datasets.uniprot.idmapping:UNIPROT_IDMAPPING_OUTPUT_SCHEMAS \
         --schema-key id_mapping
+
+Pre-create all tables in a schema registry under a namespace::
+
+    uv run apply_polaris_schema_definitions \
+        --catalog polaris \
+        --namespace gtdb \
+        --schema-source cdm_data_loaders.datasets.gtdb.hooks:OUTPUT_SCHEMAS \
+        --create-if-missing
 """
 
 import sys
 from collections.abc import Mapping, Sequence
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Annotated, Any, Final
+from typing import Annotated, Any, Final, Self
 
 import pyarrow as pa
-from pydantic import Field
-from pydantic_settings import SettingsConfigDict
+from pydantic import Field, TypeAdapter, model_validator
+from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
@@ -35,11 +43,13 @@ from cdm_data_loaders.utils.iceberg.catalog import (
     connect_polaris_catalog,
 )
 from cdm_data_loaders.utils.iceberg.schema_sync import (
+    CREATE_IF_MISSING_DESCRIPTION,
     DEFAULT_DEFINITION_METADATA_KEY_NAMES,
     DRY_RUN_DESCRIPTION,
     DefinitionSyncFieldsMixin,
     DefinitionSyncOptions,
     SchemaDefinitionsReport,
+    apply_namespace_schema_definitions,
     apply_schema_definitions,
     extract_metadata_definition,
 )
@@ -53,13 +63,17 @@ PIPELINE_NAME: Final[str] = "apply_polaris_schema_definitions"
 CLI_SHORTCUTS: Final[dict[str, str]] = {
     "catalog": "c",
     "table": "t",
+    "namespace": "n",
     "schema_source": "s",
     "schema_key": "k",
 }
+REPORT_LIST_ADAPTER: Final[TypeAdapter[tuple[SchemaDefinitionsReport, ...]]] = TypeAdapter(
+    tuple[SchemaDefinitionsReport, ...]
+)
 
 
 class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin, DefinitionSyncFieldsMixin):
-    """CLI settings for applying PyArrow table and field definitions to a Polaris table."""
+    """CLI settings for creating or syncing PyArrow table and field definitions in Polaris."""
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(
         cli_prog_name=PIPELINE_NAME,
@@ -67,8 +81,24 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin
     )
 
     table: Annotated[
-        NonEmptyStr,
-        Field(description="Dot-separated table identifier in Polaris (for example, 'my_namespace.my_table')"),
+        NonEmptyStr | None,
+        Field(
+            default=None,
+            description=(
+                "Dot-separated table identifier in Polaris (for example, 'my_namespace.my_table'); "
+                "cannot be combined with --namespace"
+            ),
+        ),
+    ]
+    namespace: Annotated[
+        NonEmptyStr | None,
+        Field(
+            default=None,
+            description=(
+                "Target Polaris namespace when syncing a schema mapping or ArrowSchemaRegistry "
+                "(for example, 'gtdb' or 'main.gtdb'); cannot be combined with --table"
+            ),
+        ),
     ]
     schema_source: Annotated[
         NonEmptyStr,
@@ -82,7 +112,7 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin
         NonEmptyStr | None,
         Field(
             default=None,
-            description="Key in a schema mapping or ArrowSchemaRegistry when schema_source exports multiple schemas",
+            description="Key in a schema mapping or ArrowSchemaRegistry; omit with --namespace to sync all schemas",
         ),
     ]
     metadata_keys: Annotated[
@@ -92,10 +122,22 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin
             description="Ordered Arrow metadata keys inspected for table and field definitions",
         ),
     ]
+    create_if_missing: Annotated[
+        CliImplicitFlag[bool],
+        Field(default=False, description=CREATE_IF_MISSING_DESCRIPTION),
+    ]
     dry_run: Annotated[
         DryRun,
         Field(description=DRY_RUN_DESCRIPTION),
     ]
+
+    @model_validator(mode="after")
+    def _validate_target(self) -> Self:
+        """Require either ``table`` or ``namespace`` without both."""
+        if (self.table is None) == (self.namespace is None):
+            msg = "Specify either 'table' (--table) or 'namespace' (--namespace), not both"
+            raise ValueError(msg)
+        return self
 
 
 def _select_schema_from_object(
@@ -219,43 +261,162 @@ def load_pyarrow_schema(schema_source: str, *, schema_key: str | None = None) ->
     raise ValueError(msg)
 
 
-def run_from_settings(settings: PolarisSchemaDefinitionsSettings) -> SchemaDefinitionsReport:
-    """Connect to the configured Polaris catalog, load the PyArrow schema, and apply definitions.
+def _select_schemas_from_object(
+    obj: object,
+    source_label: str,
+    *,
+    schema_key: str | None = None,
+) -> dict[str, pa.Schema]:
+    """Extract a ``dict[str, pa.Schema]`` from a schema mapping or ``ArrowSchemaRegistry``.
 
-    :param settings: parsed CLI or programmatic settings
-    :type settings: PolarisSchemaDefinitionsSettings
-    :return: report summarizing applied and skipped definitions
-    :rtype: SchemaDefinitionsReport
+    :param obj: candidate object exported by a schema module
+    :type obj: object
+    :param source_label: human-readable label for error messages
+    :type source_label: str
+    :param schema_key: optional single key filter within ``obj``
+    :type schema_key: str | None
+    :return: mapping of unqualified table names to PyArrow schemas
+    :rtype: dict[str, pa.Schema]
+    :raises TypeError: if ``obj`` is not a mapping or contains a non-schema value
+    :raises ValueError: if ``obj`` is a single ``pa.Schema``, empty, has invalid keys, or misses ``schema_key``
     """
-    schema = load_pyarrow_schema(settings.schema_source, schema_key=settings.schema_key)
-    catalog_cfg = PolarisCatalogConfig.model_validate(settings, from_attributes=True)
-    options = DefinitionSyncOptions.model_validate(settings, from_attributes=True)
-    with connect_polaris_catalog(catalog_cfg) as catalog:
-        report = apply_schema_definitions(catalog, settings.table, schema, options=options)
+    if isinstance(obj, pa.Schema):
+        msg = f"{source_label} is a single pyarrow.Schema without table keys; pass --table '<namespace>.<table>' instead of --namespace"
+        raise TypeError(msg)
 
+    mapping: Mapping[str, Any] | None = None
+    if isinstance(obj, ArrowSchemaRegistry):
+        mapping = obj.registry
+    elif isinstance(obj, Mapping):
+        mapping = obj
+
+    if mapping is None:
+        msg = f"{source_label} must be an ArrowSchemaRegistry or Mapping[str, pyarrow.Schema], got {type(obj).__name__}"
+        raise TypeError(msg)
+
+    if not mapping:
+        msg = f"{source_label} contains no schemas"
+        raise ValueError(msg)
+
+    if schema_key is not None:
+        return {schema_key: _select_schema_from_object(obj, source_label, schema_key=schema_key)}
+
+    validated: dict[str, pa.Schema] = {}
+    for key, val in mapping.items():
+        if not isinstance(key, str) or not key.strip() or "." in key.strip():
+            msg = f"Table key {key!r} in {source_label} must be a non-empty unqualified name without '.'"
+            raise ValueError(msg)
+        if not isinstance(val, pa.Schema):
+            msg = f"{source_label}[{key!r}] must be a pyarrow.Schema, got {type(val).__name__}"
+            raise TypeError(msg)
+        validated[key.strip()] = val
+    return validated
+
+
+def load_pyarrow_schemas(schema_source: str, *, schema_key: str | None = None) -> dict[str, pa.Schema]:
+    """Load one or more keyed ``pa.Schema`` definitions from a Python module or file spec.
+
+    :param schema_source: module path or Python file path (with ``:ATTR`` suffix if needed)
+    :type schema_source: str
+    :param schema_key: optional single key filter within the loaded schema mapping
+    :type schema_key: str | None
+    :return: mapping of unqualified table names to PyArrow schemas
+    :rtype: dict[str, pa.Schema]
+    :raises ValueError: if ``schema_source`` defines a single schema or no schema mapping
+    """
+    target, attr_name = split_module_attr_spec(schema_source)
+    target_path = Path(target)
+    if attr_name is None and target_path.suffix.lower() == ".json":
+        msg = f"JSON Schema file {target} defines a single schema without table keys; pass --table '<namespace>.<table>' instead of --namespace"
+        raise ValueError(msg)
+
+    if attr_name is not None:
+        resolved_target, resolved_attr, attr_val = load_module_attr(schema_source, attr_name, require_present=True)
+        return _select_schemas_from_object(attr_val, f"{resolved_target}:{resolved_attr}", schema_key=schema_key)
+
+    module = load_python_module(target)
+    for candidate in ("OUTPUT_SCHEMAS", "SCHEMAS"):
+        if hasattr(module, candidate):
+            return _select_schemas_from_object(
+                getattr(module, candidate),
+                f"{target}:{candidate}",
+                schema_key=schema_key,
+            )
+
+    if hasattr(module, "SCHEMA"):
+        msg = f"Module {target!r} defines single 'SCHEMA' without table keys; pass --table '<namespace>.<table>' instead of --namespace"
+        raise ValueError(msg)
+
+    msg = f"Module {target!r} defines neither 'OUTPUT_SCHEMAS' nor 'SCHEMAS'"
+    raise ValueError(msg)
+
+
+def _log_report(report: SchemaDefinitionsReport) -> None:
+    """Emit a summary log line for a planned or committed table report.
+
+    :param report: table definition sync report
+    :type report: SchemaDefinitionsReport
+    """
     action = "Planned" if report.dry_run else "Applied"
     logger.info(
-        "%s definitions on %s: table_comment=%r, updated_fields=%d, unchanged_fields=%d",
+        "%s definitions on %s (table_created=%s): table_comment=%r, updated_fields=%d, unchanged_fields=%d",
         action,
         ".".join(report.table_identifier),
+        report.table_created,
         report.table_comment_applied,
         len(report.updated_fields),
         len(report.unchanged_fields),
     )
-    return report
 
 
-def apply_polaris_definitions(settings: PolarisSchemaDefinitionsSettings) -> SchemaDefinitionsReport:
-    """Apply PyArrow definitions to Polaris and emit the JSON report to standard output.
+def run_from_settings(
+    settings: PolarisSchemaDefinitionsSettings,
+) -> SchemaDefinitionsReport | tuple[SchemaDefinitionsReport, ...]:
+    """Connect to the configured Polaris catalog, load PyArrow schema(s), and create or sync tables.
+
+    :param settings: parsed CLI or programmatic settings
+    :type settings: PolarisSchemaDefinitionsSettings
+    :return: single table report for ``--table`` or tuple of reports for ``--namespace``
+    :rtype: SchemaDefinitionsReport | tuple[SchemaDefinitionsReport, ...]
+    """
+    catalog_cfg = PolarisCatalogConfig.model_validate(settings, from_attributes=True)
+    options = DefinitionSyncOptions.model_validate(settings, from_attributes=True)
+
+    if settings.table is not None:
+        schema = load_pyarrow_schema(settings.schema_source, schema_key=settings.schema_key)
+        with connect_polaris_catalog(catalog_cfg) as catalog:
+            report = apply_schema_definitions(catalog, settings.table, schema, options=options)
+        _log_report(report)
+        return report
+
+    if settings.namespace is None:  # pragma: no cover - guarded by _validate_target
+        msg = "Specify either 'table' (--table) or 'namespace' (--namespace)"
+        raise ValueError(msg)
+    schemas = load_pyarrow_schemas(settings.schema_source, schema_key=settings.schema_key)
+    with connect_polaris_catalog(catalog_cfg) as catalog:
+        reports = apply_namespace_schema_definitions(catalog, settings.namespace, schemas, options=options)
+    for item in reports:
+        _log_report(item)
+    return reports
+
+
+def apply_polaris_definitions(
+    settings: PolarisSchemaDefinitionsSettings,
+) -> SchemaDefinitionsReport | tuple[SchemaDefinitionsReport, ...]:
+    """Create or sync Polaris definitions and emit the JSON report to standard output.
 
     :param settings: parsed CLI settings
     :type settings: PolarisSchemaDefinitionsSettings
-    :return: report summarizing applied and skipped definitions
-    :rtype: SchemaDefinitionsReport
+    :return: single table report or tuple of table reports
+    :rtype: SchemaDefinitionsReport | tuple[SchemaDefinitionsReport, ...]
     """
-    report = run_from_settings(settings)
-    sys.stdout.write(f"{report.model_dump_json(indent=2)}\n")
-    return report
+    result = run_from_settings(settings)
+    if isinstance(result, SchemaDefinitionsReport):
+        payload = result.model_dump_json(indent=2)
+    else:
+        payload = REPORT_LIST_ADAPTER.dump_json(result, indent=2).decode("utf-8")
+    sys.stdout.write(f"{payload}\n")
+    return result
 
 
 cli = CliRunner(PolarisSchemaDefinitionsSettings, apply_polaris_definitions)
