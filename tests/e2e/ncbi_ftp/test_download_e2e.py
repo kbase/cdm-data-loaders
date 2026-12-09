@@ -6,7 +6,6 @@ Marked ``requires_ceph`` (if a running CEPH test store is required) and
 """
 
 import json
-from functools import lru_cache
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -15,18 +14,17 @@ from types_boto3_s3 import S3Client
 from cdm_data_loaders.datasets.ncbi_ftp.download import download_and_stage, download_batch
 from cdm_data_loaders.datasets.ncbi_ftp.manifest import write_transfer_manifest
 from cdm_data_loaders.datasets.ncbi_ftp.summary import compute_diff
-from tests.e2e.ncbi_ftp._helpers import STABLE_PREFIX, download_and_filter_refseq, s3_backends
+from tests.e2e.ncbi_ftp._helpers import STABLE_PREFIX, load_and_filter_refseq, s3_backends
 from tests.helpers.fixtures_ncbi_ftp import list_all_keys
 
 
-@lru_cache
 def _manifest_for_one_assembly(tmp_path: Path) -> tuple[Path, str]:
     """Create a transfer manifest containing exactly one FTP path.
 
     Returns ``(manifest_path, accession)`` for the first latest assembly
     in the stable prefix range.
     """
-    _full, filtered = download_and_filter_refseq()
+    _full, filtered = load_and_filter_refseq()
     diff = compute_diff(filtered, previous_assemblies=None)
 
     assert len(diff.new) > 0, f"No new assemblies in prefix {STABLE_PREFIX}"

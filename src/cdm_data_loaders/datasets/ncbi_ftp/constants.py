@@ -1,4 +1,4 @@
-"""Constants, source enums, and compiled regular expressions for NCBI FTP assembly paths and S3 prefixes."""
+"""Constants, source enums, and compiled regular expressions for NCBI assembly paths, HTTP URLs, and S3 prefixes."""
 
 import re
 from enum import StrEnum
@@ -22,6 +22,7 @@ DATABASE_ACC_PREFIX: Final[MappingProxyType[str, str]] = MappingProxyType(
 )
 
 FTP_HOST: Final[str] = "ftp.ncbi.nlm.nih.gov"
+NCBI_HTTPS_BASE_URL: Final[str] = f"https://{FTP_HOST}"
 
 # Matches a bare accession (GCF_000001215.4) or an assembly directory name (GCF_000001215.4_Release_6...)
 ACCESSION_PARTS_REGEX: Final[re.Pattern[str]] = re.compile(

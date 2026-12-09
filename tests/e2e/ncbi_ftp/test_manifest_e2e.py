@@ -1,8 +1,8 @@
 """End-to-end tests for Phase 1 — manifest generation and diffing.
 
-These tests hit the real NCBI FTP server (with tight prefix filters) and
-optionally use CEPH for checksum verification.  Marked ``requires_ceph``
-(if a running CEPH test store is required) and ``slow_test``.
+Uses a small real RefSeq summary fragment and VCR cassettes for manifest
+generation and diffing, and hits the real NCBI FTP server for checksum
+verification in ``test_prunes_existing_matching_md5``.
 """
 
 from itertools import islice
@@ -24,10 +24,13 @@ from cdm_data_loaders.datasets.ncbi_ftp.manifest import (
 from cdm_data_loaders.datasets.ncbi_ftp.summary import (
     AssemblyRecord,
     compute_diff,
+    download_assembly_summary,
+    filter_by_prefix_range,
+    parse_assembly_summary,
 )
 from cdm_data_loaders.io.ftp_client import connect_ftp, ftp_retrieve_text
 from cdm_data_loaders.utils.checksums import parse_md5_checksums_file
-from tests.e2e.ncbi_ftp._helpers import STABLE_PREFIX, clone_assemblies, download_and_filter_refseq, s3_backends
+from tests.e2e.ncbi_ftp._helpers import STABLE_PREFIX, clone_assemblies, load_and_filter_refseq, s3_backends
 
 # Max number of files to transfer for partial upload
 MAX_PARTIAL_FILES = 2
@@ -36,15 +39,17 @@ MAX_PARTIAL_FILES = 2
 # Tests
 
 
-@pytest.mark.slow_test
-@pytest.mark.external_request
+EXPECTED_FULL_FRAGMENT_RECORDS = 5
+EXPECTED_FILTERED_FRAGMENT_RECORDS = 3
+
+
 def test_fresh_sync_no_previous(tmp_path: Path) -> None:
     """Phase 1 with no previous snapshot — everything is 'new'.
 
     All assemblies in range appear as new when there is no previous snapshot.
     """
-    _full, filtered = download_and_filter_refseq()
-    assert len(filtered) > 0, f"Expected assemblies in prefix {STABLE_PREFIX}"
+    full, filtered = load_and_filter_refseq()
+    assert len(full) > len(filtered) > 0, f"Expected filtered assemblies in prefix {STABLE_PREFIX}"
 
     diff = compute_diff(filtered, previous_assemblies=None)
 
@@ -73,14 +78,43 @@ def test_fresh_sync_no_previous(tmp_path: Path) -> None:
     assert summary_path.exists()
 
 
-@pytest.mark.slow_test
-@pytest.mark.external_request
+@pytest.mark.vcr
+@pytest.mark.default_cassette("test_download_assembly_summary_vcr.yaml")
+def test_download_summary_and_generate_manifests_vcr(tmp_path: Path) -> None:
+    """Download RefSeq summary via FileDownloader (VCR) and generate Phase 1 manifests."""
+    summary_file = download_assembly_summary(tmp_path / "assembly_summary_refseq.txt", database="refseq")
+    full = parse_assembly_summary(summary_file)
+    filtered = filter_by_prefix_range(full, prefix_from=STABLE_PREFIX, prefix_to=STABLE_PREFIX)
+    diff = compute_diff(filtered, previous_assemblies=None)
+
+    transfer_path = tmp_path / "transfer_manifest.txt"
+    removed_path = tmp_path / "removed_manifest.txt"
+    updated_path = tmp_path / "updated_manifest.txt"
+    summary_path = tmp_path / "diff_summary.json"
+
+    paths = write_transfer_manifest(diff, filtered, transfer_path)
+    removed = write_removed_manifest(diff, removed_path)
+    updated = write_updated_manifest(diff, updated_path)
+    write_diff_summary(diff, summary_path, "refseq", STABLE_PREFIX, STABLE_PREFIX)
+
+    assert len(full) == EXPECTED_FULL_FRAGMENT_RECORDS
+    assert len(filtered) == EXPECTED_FILTERED_FRAGMENT_RECORDS
+    assert len(diff.new) == EXPECTED_FILTERED_FRAGMENT_RECORDS
+    assert len(paths) == EXPECTED_FILTERED_FRAGMENT_RECORDS
+    assert len(removed) == 0
+    assert len(updated) == 0
+    assert transfer_path.is_file()
+    assert removed_path.is_file()
+    assert updated_path.is_file()
+    assert summary_path.is_file()
+
+
 def test_incremental_diff(tmp_path: Path) -> None:
     """Detects new, updated, replaced, and suppressed assemblies correctly.
 
     Phase 1 incremental diff with a manufactured 'previous' snapshot.
     """
-    _full, filtered = download_and_filter_refseq()
+    _full, filtered = load_and_filter_refseq()
     latest = {a: r for a, r in filtered.items() if r.status == "latest"}
     assert len(latest) >= 2, f"Need >=2 latest assemblies in prefix {STABLE_PREFIX}"  # noqa: PLR2004
 
@@ -139,7 +173,7 @@ def test_prunes_existing_matching_md5(
 
     verify_transfer_candidates should prune assemblies already in the store.
     """
-    _full, filtered = download_and_filter_refseq()
+    _full, filtered = load_and_filter_refseq()
     # keep just the first 100 items for testing
     latest = dict(islice(((a, r) for a, r in filtered.items() if r.status == "latest"), 100))
     if not latest:

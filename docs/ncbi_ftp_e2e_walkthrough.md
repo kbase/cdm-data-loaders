@@ -13,7 +13,7 @@ Step-by-step instructions for running a full production transfer in the Lakehous
  Manifest (notebook)          Download (container CLI)      Promote (local CLI)
 ┌────────────────────┐     ┌───────────────────────┐     ┌──────────────────────┐
 │ Manifest notebook  │     │ ncbi_ftp_sync CLI     │     │ ncbi_ftp_promote CLI │
-│ ─ download FTP     │────▶│ ─ read manifest       │────▶│ ─ promote staged     │
+│ ─ download HTTPS   │────▶│ ─ read manifest       │────▶│ ─ promote staged     │
 │   assembly summary │     │ ─ parallel FTP DL     │     │   files to Lakehouse │
 │ ─ diff against     │     │ ─ MD5 verify          │     │ ─ archive old ver.   │
 │   previous         │     │ ─ write .md5 sidecars │     │ ─ trim manifest      │
@@ -178,10 +178,11 @@ Execute all cells in order. After Cell 7 finishes, `output/` contains:
 
 ```
 output/
-  transfer_manifest.txt   # up to 10 FTP directory paths
-  removed_manifest.txt    # empty on first run
-  updated_manifest.txt    # empty on first run
-  diff_summary.json       # counts of new, updated, replaced, and suppressed entries
+  assembly_summary_refseq.txt  # downloaded RefSeq assembly summary snapshot
+  transfer_manifest.txt        # up to 10 FTP directory paths
+  removed_manifest.txt         # empty on first run
+  updated_manifest.txt         # empty on first run
+  diff_summary.json            # counts of new, updated, replaced, and suppressed entries
 ```
 
 Each line in `transfer_manifest.txt` is an FTP directory path:
@@ -351,7 +352,7 @@ aws s3 cp \
 
 To exercise incremental diff, update, and archive behavior against a prior snapshot:
 
-- **Phase 1 (Step 2)**: Set `PREVIOUS_SUMMARY_URI` to the S3 URI of the raw summary from the first run (or pass a local snapshot path to `parse_assembly_summary(Path("prev.txt"))`). The diff reports `updated`, `replaced`, and `suppressed` entries that changed since the baseline.
+- **Phase 1 (Step 2)**: Set `PREVIOUS_SUMMARY_URI` to the S3 URI of the summary snapshot from the first run (or pass `output/assembly_summary_refseq.txt` to `parse_assembly_summary`). The diff reports `updated`, `replaced`, and `suppressed` entries that changed since the baseline.
 - **Phase 2 (Step 3)**: Download the updated `transfer_manifest.txt` via `ncbi_ftp_sync`.
 - **Phase 3 (Step 4)**: Pass `--removed-manifest-path` and `--updated-manifest-path` from Phase 1 to `ncbi_ftp_promote`. Updated assemblies are archived before overwrite, and removed assemblies are archived and deleted from live `raw_data/`.
 

@@ -10,29 +10,32 @@ from types_boto3_s3.client import S3Client
 from cdm_data_loaders.datasets.ncbi_ftp.assembly import build_accession_path
 from cdm_data_loaders.datasets.ncbi_ftp.summary import (
     AssemblyRecord,
-    download_assembly_summary,
     filter_by_prefix_range,
     parse_assembly_summary,
 )
 from tests.helpers.fixtures_ncbi_ftp import md5_hex
+from tests.helpers.paths_and_constants import TEST_DATA_DIR
 
 STABLE_PREFIX: Final[str] = "900"
+REFSEQ_SUMMARY_FRAGMENT_PATH: Final[Path] = TEST_DATA_DIR / "ncbi" / "ncbi_ftp" / "assembly_summary_refseq_fragment.txt"
 
 s3_backends: Final[pytest.MarkDecorator] = pytest.mark.parametrize("s3_client", ["ceph", "mock"], indirect=True)
 
 
-def download_and_filter_refseq(
+def load_and_filter_refseq(
     prefix: str = STABLE_PREFIX,
+    summary_path: Path = REFSEQ_SUMMARY_FRAGMENT_PATH,
 ) -> tuple[dict[str, AssemblyRecord], dict[str, AssemblyRecord]]:
-    """Download the RefSeq assembly summary from NCBI FTP and filter to ``prefix``.
+    """Parse the RefSeq assembly summary fragment from disk and filter to ``prefix``.
 
     :param prefix: Three-digit accession prefix range bound.
     :type prefix: str
+    :param summary_path: Path to the RefSeq assembly summary TSV fixture.
+    :type summary_path: Path
     :return: Pair ``(full_parsed, filtered)`` of accession-to-record dicts.
     :rtype: tuple[dict[str, AssemblyRecord], dict[str, AssemblyRecord]]
     """
-    raw = download_assembly_summary(database="refseq")
-    full = parse_assembly_summary(raw)
+    full = parse_assembly_summary(summary_path)
     filtered = filter_by_prefix_range(full, prefix_from=prefix, prefix_to=prefix)
     return full, filtered
 

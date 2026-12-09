@@ -1,0 +1,28 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      Host:
+      - ftp.ncbi.nlm.nih.gov
+      User-Agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://ftp.ncbi.nlm.nih.gov/genomes/ASSEMBLY_REPORTS/assembly_summary_refseq.txt
+  response:
+    body:
+      string: 404 Not Found
+    headers:
+      Content-Type:
+      - text/plain; charset=utf-8
+      Content-Length:
+      - '13'
+    status:
+      code: 404
+      message: Not Found
+version: 1

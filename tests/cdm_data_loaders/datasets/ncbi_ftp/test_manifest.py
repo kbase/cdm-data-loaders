@@ -9,7 +9,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cdm_data_loaders.datasets.ncbi_ftp.constants import DEFAULT_DESTINATION_PREFIX, Source
+from cdm_data_loaders.datasets.ncbi_ftp.constants import (
+    DEFAULT_DESTINATION_PREFIX,
+    NCBI_HTTPS_BASE_URL,
+    Source,
+)
 from cdm_data_loaders.datasets.ncbi_ftp.manifest import (
     _extract_accession_dir_and_id_from_s3_key,
     filter_unpromoted_manifest_lines,
@@ -22,7 +26,7 @@ from cdm_data_loaders.datasets.ncbi_ftp.manifest import (
     write_updated_manifest,
 )
 from cdm_data_loaders.datasets.ncbi_ftp.summary import (
-    SUMMARY_FTP_PATHS,
+    SUMMARY_PATHS,
     AssemblyRecord,
     DiffResult,
     accession_prefix,
@@ -32,6 +36,7 @@ from cdm_data_loaders.datasets.ncbi_ftp.summary import (
     ftp_dir_from_url,
     parse_assembly_summary,
 )
+from cdm_data_loaders.io.core import NonRetryableDownloadError
 from tests.cdm_data_loaders.datasets.ncbi_ftp._helpers import ACC_PATH_215, SAMPLE_SUMMARY
 
 EXPECTED_TWO = 2
@@ -702,33 +707,44 @@ def test_scan_store_rejects_unknown_database() -> None:
         )
 
 
+@pytest.mark.vcr
+@pytest.mark.default_cassette("test_download_assembly_summary_vcr.yaml")
 @pytest.mark.parametrize(
-    "database",
+    ("database", "as_str", "base_url"),
     [
-        pytest.param(Source.REFSEQ, id="refseq"),
-        pytest.param(Source.GENBANK, id="genbank"),
+        pytest.param(Source.REFSEQ, False, NCBI_HTTPS_BASE_URL, id="refseq-path-dest"),
+        pytest.param(Source.GENBANK, True, f"{NCBI_HTTPS_BASE_URL}/", id="genbank-str-dest-trailing-slash"),
     ],
 )
-@patch("cdm_data_loaders.datasets.ncbi_ftp.summary.ftp_retrieve_text", return_value="# summary\n")
-@patch("cdm_data_loaders.datasets.ncbi_ftp.summary.ftp_session")
 def test_download_assembly_summary_supported_databases(
-    mock_session: MagicMock,
-    mock_retrieve: MagicMock,
+    tmp_path: Path,
     database: Source,
+    as_str: bool,
+    base_url: str,
 ) -> None:
-    """Fetch the expected FTP summary file path for refseq and genbank."""
-    mock_ftp = MagicMock()
-    mock_session.return_value.__enter__.return_value = mock_ftp
-    content = download_assembly_summary(database=database, ftp_host="ftp.example.com")
-    assert content == "# summary\n"
-    mock_session.assert_called_once_with("ftp.example.com")
-    mock_retrieve.assert_called_once_with(mock_ftp, SUMMARY_FTP_PATHS[database])
+    """Download the expected HTTP summary file to disk for refseq and genbank."""
+    assert database in SUMMARY_PATHS
+    expected_path = tmp_path / f"assembly_summary_{database}.txt"
+    destination: str | Path = str(expected_path) if as_str else expected_path
+    saved = download_assembly_summary(destination, database=database, base_url=base_url)
+    assert isinstance(saved, Path)
+    assert saved == expected_path
+    assert saved.is_file()
+    assert saved.read_text(encoding="utf-8").startswith("##  See")
+    assert len(parse_assembly_summary(saved)) > 0
 
 
-def test_download_assembly_summary_unknown_database() -> None:
+@pytest.mark.vcr
+def test_download_assembly_summary_http_404_raises(tmp_path: Path) -> None:
+    """Raise NonRetryableDownloadError when NCBI returns HTTP 404 for the summary URL."""
+    with pytest.raises(NonRetryableDownloadError, match="Client error: 404 Not Found"):
+        download_assembly_summary(tmp_path / "summary.txt", database=Source.REFSEQ)
+
+
+def test_download_assembly_summary_unknown_database(tmp_path: Path) -> None:
     """Raise ValueError when database is neither refseq nor genbank."""
     with pytest.raises(ValueError, match="Unknown database: bogus"):
-        download_assembly_summary(database="bogus")
+        download_assembly_summary(tmp_path / "summary.txt", database="bogus")
 
 
 @patch("cdm_data_loaders.datasets.ncbi_ftp.manifest.list_objects")
