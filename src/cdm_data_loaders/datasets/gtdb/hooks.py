@@ -6,11 +6,11 @@ from typing import Final
 import pyarrow as pa
 
 from cdm_data_loaders.core.registry import ArrowTableTransformFn, TransformContext
-from cdm_data_loaders.core.transforms.xsv_transforms import (
+from cdm_data_loaders.core.transforms.pyarrow_transforms import (
     preferred_prefix,
+    regex_parse,
     regex_replace,
     split_column_to_list,
-    split_regex_parse,
 )
 from cdm_data_loaders.schemas.gtdb.schema import (
     GTDB_METADATA_SCHEMA,
@@ -43,26 +43,12 @@ GTDB_TAXON_PERCENT_PATTERN: Final[str] = r"^([a-z]__.*) (\d+\.\d+)%$"
 
 RANK_PERCENT_SCHEMA: Final[pa.Schema] = pa.schema(
     [
-        # pa.field(
-        #     "raw_value",
-        #     pa.string(),
-        #     nullable=False,
-        #     metadata={
-        #         "comment": "Unparsed value from original spreadsheet with name of taxonomic group and optional parent group."
-        #     },
-        # ),
         pa.field(
             "name",
             pa.string(),
             nullable=True,
             metadata={"comment": "Name of the taxonomic group (e.g. species, genus, family, phylum, class, etc.)"},
         ),
-        # pa.field(
-        #     "taxonomic_parent",
-        #     pa.string(),
-        #     nullable=True,
-        #     metadata={"comment": "Taxonomic parent group (if available)"},
-        # ),
         pa.field("percent", pa.decimal128(5, 2), nullable=False, metadata={"comment": "Percentage match"}),
     ]
 )
@@ -78,10 +64,6 @@ NCBI_VS_GTDB_OUTPUT_SCHEMA: Final[pa.Schema] = NCBI_VS_GTDB_SCHEMA.set(
     NCBI_VS_GTDB_SCHEMA.get_field_index("gtdb_taxon_list"),
     NCBI_VS_GTDB_SCHEMA.field("gtdb_taxon_list").with_type(RANK_PERCENT_LIST_TYPE),
 )
-
-
-NCBI_REGEX = r"[a-z]__(.*?)(\([a-z]__(.*?)\))? (\d+\.\d+)%$"
-GTDB_REGEX = r"([a-z]__)(.*?)(\(([a-z]__)(.*?)\))? (\d+\.\d+)%$"
 
 
 def transform_gtdb_metadata(
@@ -100,29 +82,6 @@ def transform_gtdb_metadata(
     del ctx
     if table.num_rows == 0:
         return {}
-    transforms = [
-        ["accession", regex_replace, NCBI_ID_SOURCE_PREFIX_PATTERN, "ncbi.assembly"],
-        ["gtdb_genome_representative", regex_replace, NCBI_ID_SOURCE_PREFIX_PATTERN, "ncbi.assembly"],
-        ["ncbi_genbank_assembly_accession", preferred_prefix, "ncbi.assembly"],
-        # ["ncbi_wgs_master", "TODO"],
-        ["ncbi_bioproject", preferred_prefix, "bioproject"],
-        ["ncbi_biosample", preferred_prefix, "biosample"],
-        ["ncbi_species_taxid", preferred_prefix, "ncbitaxon"],
-        ["ncbi_taxid", preferred_prefix, "ncbitaxon"],
-        ["ncbi_taxonomy", split_regex_parse, ";", "^[a-z]__", ""],
-        ["ncbi_taxonomy_unfiltered", split_regex_parse, ";", "^[a-z]__", ""],
-        ["gtdb_taxonomy", split_regex_parse, ";", "^[a-z]__", ""],
-        ["lsu_silva_23s_taxonomy", split_column_to_list, ";"],
-        ["ssu_silva_taxonomy", split_column_to_list, ";"],
-        # "lsu_23s_query_id",
-        # "lsu_5s_query_id",
-        # "lsu_silva_23s_blast_subject_id",
-        # "ssu_gg_blast_subject_id",
-        # "ssu_query_id",
-        # "ssu_silva_blast_subject_id",
-    ]
-    # for t in transforms:
-    #     table = t[1](table, t[0], *t[2:])
 
     return {GTDB_METADATA_TABLE: table}
 
@@ -166,23 +125,9 @@ def transform_gtdb_vs_ncbi(
     del ctx
     if table.num_rows == 0:
         return {}
-    # table = preferred_prefix(table, "gtdb_taxon", "gtdb")
-    # table = split_regex_parse(
-    #     table,
-    #     "ncbi_taxon_list",
-    #     TAXON_LIST_DELIMITER,
-    #     NCBI_TAXON_PERCENT_PATTERN,
-    #     RANK_PERCENT_SCHEMA,
-    # )
-
-    transforms = [
-        ["gtdb_taxon", preferred_prefix, "gtdb"],
-        ["ncbi_taxon_list", split_regex_parse, TAXON_LIST_DELIMITER, NCBI_TAXON_PERCENT_PATTERN, RANK_PERCENT_SCHEMA],
-    ]
-    for t in transforms:
-        col = t[0]
-        fn = t[1]
-        table = fn(table, col, *t[2:])
+    table = preferred_prefix(table, "gtdb_taxon", "gtdb")
+    table = split_column_to_list(table, "ncbi_taxon_list", TAXON_LIST_DELIMITER)
+    table = regex_parse(table, "ncbi_taxon_list", NCBI_TAXON_PERCENT_PATTERN, RANK_PERCENT_SCHEMA)
 
     return {GTDB_VS_NCBI_TABLE: table}
 
@@ -203,15 +148,10 @@ def transform_ncbi_vs_gtdb(
     del ctx
     if table.num_rows == 0:
         return {}
-    transforms = [
-        ["ncbi_taxon", regex_replace, RANK_PREFIX_PATTERN, ""],
-        ["gtdb_taxon_list", split_regex_parse, TAXON_LIST_DELIMITER, GTDB_TAXON_PERCENT_PATTERN, RANK_PERCENT_SCHEMA],
-        [("gtdb_taxon_list", "name"), preferred_prefix, "gtdb"],
-    ]
-    for t in transforms:
-        col = t[0]
-        fn = t[1]
-        table = fn(table, col, *t[2:])
+    table = regex_replace(table, "ncbi_taxon", RANK_PREFIX_PATTERN, "")
+    table = split_column_to_list(table, "gtdb_taxon_list", TAXON_LIST_DELIMITER)
+    table = regex_parse(table, "gtdb_taxon_list", GTDB_TAXON_PERCENT_PATTERN, RANK_PERCENT_SCHEMA)
+    table = preferred_prefix(table, ("gtdb_taxon_list", "name"), "gtdb")
 
     return {NCBI_VS_GTDB_TABLE: table}
 

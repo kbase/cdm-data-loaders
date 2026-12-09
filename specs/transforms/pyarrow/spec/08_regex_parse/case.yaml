@@ -1,0 +1,34 @@
+title: RE2 capture-group parsing into typed structs
+transform: regex_parse
+rules: [R-REGEX-PARSE-TYPES, R-REGEX-PARSE-VALUES, R-COMMON-LEAF-LISTS, R-COMMON-OUTPUT, R-COMMON-METADATA, R-COMMON-ERRORS]
+notes: List items parse independently; null items, mismatches, and empty lists retain their positions.
+runs:
+  - id: list-items
+    input: regex_parse_list
+    input_type: list<string>
+    output_type: list<struct<2 fields>>
+    params:
+      column_name: col
+      pattern: '^([a-z]):(\d+)$'
+      schema: nested_parse_schema
+      options:
+        output_mapping: {name: '\1', percent: '\2'}
+    expected: regex_parse_list
+    example: true
+  - id: default-mapping-and-output-column
+    input: regex_parse_list
+    input_type: list<string>
+    output_type: list<struct<2 fields>>
+    params:
+      column_name: col
+      pattern: '^([a-z]):(\d+)$'
+      schema: nested_parse_schema
+      options:
+        output_column: parsed
+    expected: regex_parse_output
+    example: true
+  - id: reject-integer
+    input: int8
+    input_type: int8
+    params: {column_name: col, pattern: '(.*)', schema: nested_parse_schema}
+    error: {type: TypeError, match: Unsupported column data type}

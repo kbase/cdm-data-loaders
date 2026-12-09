@@ -37,11 +37,11 @@ uv run xsv \
 
 Inside the Docker container (or when running [`./scripts/entrypoint.sh`](https://github.com/kbase/cdm-data-loaders/blob/develop/scripts/entrypoint.sh)), the first positional argument selects the execution mode:
 
-| Mode | Invocation | Description |
-| :--- | :--- | :--- |
-| `pipeline` | `./scripts/entrypoint.sh pipeline <cli_command> [args...]` | Copies `/input_dir/dlt_conf/{config.toml,secrets.toml,.pyiceberg.yaml}` into `$HOME/.dlt` / `$HOME/.pyiceberg.yaml` (if present) and runs `uv run <cli_command> [args...]`. |
-| `xml_split` | `./scripts/entrypoint.sh xml_split [args...]` | Splits XML files into chunks via `xml_file_splitter`. |
-| `bash` | `./scripts/entrypoint.sh bash` | Launches an interactive shell inside the container. |
+| Mode        | Invocation                                                 | Description                                                                                                                                                                 |
+| :---------- | :--------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pipeline`  | `./scripts/entrypoint.sh pipeline <cli_command> [args...]` | Copies `/input_dir/dlt_conf/{config.toml,secrets.toml,.pyiceberg.yaml}` into `$HOME/.dlt` / `$HOME/.pyiceberg.yaml` (if present) and runs `uv run <cli_command> [args...]`. |
+| `xml_split` | `./scripts/entrypoint.sh xml_split [args...]`              | Splits XML files into chunks via `xml_file_splitter`.                                                                                                                       |
+| `bash`      | `./scripts/entrypoint.sh bash`                             | Launches an interactive shell inside the container.                                                                                                                         |
 
 Container test modes (`test` and `ceph_integration_test`) are covered in the [Development and Testing Guide](development_and_testing.md).
 
@@ -107,14 +107,14 @@ Pipeline settings models are defined in [`src/cdm_data_loaders/core/settings.py`
 - **Custom Pre-processors, Transforms, and Output Schemas**: File-format ingestion pipelines accept `--preprocessors-module`, `--transforms-module`, and `--output-schemas-module`; see [Table and Column Transformations](table_transforms.md) for runnable examples.
 - **CTS-Safe Wildcard Tokens (`FileGlob`)**: The CTS `POST /jobs` API restricts `args` and `environment` values to `^[\w\./][\w\.\,+/-]*$` and rejects raw glob metacharacters (`*`, `?`, `[`, `]`, `!`). `FileGlob` (`--file-glob`, `-g`, `CDL_FILE_GLOB`) expands readable wildcard tokens while keeping raw globs intact for local runs, requires a relative file pattern without `..` segments, and normalizes separators to POSIX form:
 
-| Token | Glob Character | Example CTS Value | Expanded Glob |
-| :--- | :--- | :--- | :--- |
-| `__STAR__` | `*` | `__STAR__.ext.__STAR__` | `*.ext.*` |
-| `__GLOBSTAR__` | `**` | `__GLOBSTAR__/__STAR__.xml.gz` | `**/*.xml.gz` |
-| `__QMARK__` | `?` | `batch___QMARK__.csv` | `batch_?.csv` |
-| `__LBRACK__` | `[` | `part___LBRACK__0-9__RBRACK__.tsv` | `part_[0-9].tsv` |
-| `__RBRACK__` | `]` | `part___LBRACK__0-9__RBRACK__.tsv` | `part_[0-9].tsv` |
-| `__BANG__` | `!` | `data___LBRACK____BANG__a__RBRACK__.xml` | `data_[!a].xml` |
+| Token          | Glob Character | Example CTS Value                        | Expanded Glob    |
+| :------------- | :------------- | :--------------------------------------- | :--------------- |
+| `__STAR__`     | `*`            | `__STAR__.ext.__STAR__`                  | `*.ext.*`        |
+| `__GLOBSTAR__` | `**`           | `__GLOBSTAR__/__STAR__.xml.gz`           | `**/*.xml.gz`    |
+| `__QMARK__`    | `?`            | `batch___QMARK__.csv`                    | `batch_?.csv`    |
+| `__LBRACK__`   | `[`            | `part___LBRACK__0-9__RBRACK__.tsv`       | `part_[0-9].tsv` |
+| `__RBRACK__`   | `]`            | `part___LBRACK__0-9__RBRACK__.tsv`       | `part_[0-9].tsv` |
+| `__BANG__`     | `!`            | `data___LBRACK____BANG__a__RBRACK__.xml` | `data_[!a].xml`  |
 
 Example CTS `POST /jobs` `params.args` payload:
 

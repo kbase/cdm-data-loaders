@@ -37,6 +37,15 @@ class ConverterSpecConfig(FrozenDocModel):
     facade_module: str = ""
 
 
+class TransformSpecConfig(FrozenDocModel):
+    """Configuration describing a table transform specification page."""
+
+    name: str
+    data_dir: Path
+    output: Path
+    transform_module: str
+
+
 class PipelineSpecConfig(FrozenDocModel):
     """Configuration describing a pipeline family specification page."""
 
@@ -427,6 +436,74 @@ class PipelineSpecPageContext(FrozenDocModel):
             table_id="fixture_index",
             headers=("Case", "Target CLI", "Manifest", "Runs"),
             rows=rows,
+        )
+
+
+class TransformRunContext(FrozenDocModel):
+    """One executable transform run rendered in a case table."""
+
+    id: str
+    input_type: str
+    output_type: str
+    params_repr: str
+    outcome: str
+    notes: str
+    example: bool = False
+    anchor: str = ""
+    before_schema: CodeBlockContext | None = None
+    before_rows: CodeBlockContext | None = None
+    after_schema: CodeBlockContext | None = None
+    after_rows: CodeBlockContext | None = None
+
+
+class TransformCaseContext(FrozenDocModel):
+    """Transform case metadata, rule links, manifest link, and runs."""
+
+    name: str
+    title: str
+    anchor: str
+    transform: str
+    rules: tuple[RuleRefContext, ...]
+    notes: NonNullStr
+    manifest_url: str
+    runs: tuple[TransformRunContext, ...]
+
+
+class TransformSpecPageContext(FrozenDocModel):
+    """Top-level view model for a transform specification page."""
+
+    title: str
+    intro: NonNullStr
+    spec_dir_rel: str
+    spec_dir_url: str
+    transform_module: str
+    transform_url: ModuleBlobUrl = None
+    sections: tuple[RuleSectionContext, ...]
+    cases: tuple[TransformCaseContext, ...]
+    matrix_headers: tuple[str, ...]
+    matrix_rows: tuple[SimpleTableRow, ...]
+
+    @property
+    def fixture_index_table(self) -> TableRenderContext:
+        """Build the transform fixture index.
+
+        :return: Fixture index table context.
+        :rtype: TableRenderContext
+        """
+        return TableRenderContext(
+            table_id="fixture_index",
+            headers=("Case", "Transform", "Manifest", "Runs"),
+            rows=tuple(
+                SimpleTableRow(
+                    cells=(
+                        f"[`{case.name}`](#{case.anchor})",
+                        f"`{case.transform}`",
+                        f"[`case.yaml`]({case.manifest_url})",
+                        ", ".join(run.id for run in case.runs),
+                    ),
+                )
+                for case in self.cases
+            ),
         )
 
 

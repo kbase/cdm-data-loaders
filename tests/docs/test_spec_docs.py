@@ -1,5 +1,6 @@
 """Tests for converter and pipeline specification documentation rendering and live reference tables."""
 
+import textwrap
 from pathlib import Path
 
 import pyarrow as pa
@@ -11,13 +12,16 @@ from docs_macros.render import (
     render_converter_spec,
     render_pipeline_spec,
     render_reference_table,
+    render_transform_spec,
 )
 from docs_macros.specs.discovery import discover_converter_specs, discover_pipeline_specs
 from docs_macros.specs.hierarchy import introspect_preset_overrides
-from docs_macros.specs.models import PipelineSpecConfig
+from docs_macros.specs.models import PipelineSpecConfig, TransformSpecConfig
+from docs_macros.specs.transforms import build_transform_spec_context, discover_transform_specs
 from docs_macros.sync import build_generated_docs_plan
 from specs._loader.converter_spec import load_cases, load_rules
 from specs._loader.pipeline_spec import load_pipeline_cases
+from specs._loader.transform_spec import load_transform_cases
 
 pytestmark = pytest.mark.docs
 
@@ -85,6 +89,58 @@ def test_pipeline_specification_document_pass_up_to_date(family_name: str) -> No
         assert f"`{err_cls.__name__}`" in rendered
 
 
+def test_pyarrow_transform_specification_document_pass_up_to_date() -> None:
+    """Render every transform rule, matrix run, case, and expected failure from the manifests."""
+    spec_dir = Path("specs/transforms/pyarrow").resolve()
+    stub_text = build_generated_docs_plan()[Path("pyarrow_transforms_specification.md")]
+    assert 'render_transform_spec("pyarrow")' in stub_text
+
+    catalogue = load_rules(spec_dir / "rules.yaml")
+    cases = load_transform_cases(spec_dir)
+    rendered = render_transform_spec("pyarrow")
+    assert f"# {catalogue.title}" in rendered
+    assert "## Input Type Matrix" in rendered
+    for rule_id in catalogue.rules:
+        assert f"**{rule_id}**" in rendered
+    context = build_transform_spec_context("pyarrow")
+    for case in cases:
+        assert f'<a id="{case.anchor}"></a>' in rendered
+        case_context = next(item for item in context.cases if item.name == case.name)
+        assert any(run.example for run in case_context.runs)
+        for run, run_context in zip(case.runs, case_context.runs, strict=True):
+            assert f"`{run.id}`" in rendered
+            if run.error is not None:
+                assert run.error.type in rendered
+            if not run.example:
+                assert run_context.before_rows is None
+                assert run_context.after_rows is None
+                continue
+            assert f'<a id="{run_context.anchor}"></a>' in rendered
+            assert f"[`{run.id}`](#{run_context.anchor})" in rendered
+            assert run_context.before_schema is not None
+            assert run_context.before_rows is not None
+            assert run_context.after_schema is not None
+            assert run_context.after_rows is not None
+            before_block = f'{run_context.before_rows.fence}json title="Before rows"\n{run_context.before_rows.content}'
+            after_block = f'{run_context.after_rows.fence}json title="After rows"\n{run_context.after_rows.content}'
+            assert textwrap.indent(before_block, "    ") in rendered
+            assert textwrap.indent(after_block, "    ") in rendered
+
+
+def test_transform_spec_discovery_and_custom_config_pass(tmp_path: Path) -> None:
+    """Discover transform suites and render a supplied configuration without registry lookup."""
+    assert set(discover_transform_specs()) == {"pyarrow"}
+    assert discover_transform_specs(specs_root=tmp_path / "missing") == {}
+    repo_config = discover_transform_specs()["pyarrow"]
+    custom_config = TransformSpecConfig(
+        name="custom",
+        data_dir=repo_config.data_dir,
+        output=tmp_path / "custom.md",
+        transform_module=repo_config.transform_module,
+    )
+    assert "# PyArrow Table Transform Specification" in render_transform_spec(custom_config)
+
+
 def test_render_pipeline_spec_pass_custom_config() -> None:
     """render_pipeline_spec renders a custom PipelineSpecConfig instance."""
     xml_spec = discover_pipeline_specs()["xmltopyarrow"]
@@ -103,7 +159,7 @@ def test_render_pipeline_spec_pass_custom_config() -> None:
     [
         pytest.param(
             "xsv_config_table",
-            ("| `x-delimiter` |", "| `x-has-header-line` |"),
+            ("| `x-delimiter` |", "| `x-has-header-line` |", "| `x-no-quoting` |"),
             id="xsv_config_table",
         ),
         pytest.param(

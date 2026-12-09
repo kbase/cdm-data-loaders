@@ -24,6 +24,9 @@ nav = [
       { "PyArrow to JSON Schema Spec" = "pyarrow_to_jsonschema_specification.md" },
       { "PyArrow to LinkML Spec" = "pyarrow_to_linkml_specification.md" },
     ] },
+    { "Table Transforms" = [
+      { "PyArrow Table Transforms Spec" = "pyarrow_transforms_specification.md" },
+    ] },
     {"Pipelines" = [
       { "XSV Schema and Pipeline Spec" = "xsv_specification.md" },
       { "XML to PyArrow Pipeline Spec" = "xmltopyarrow_specification.md" },
@@ -38,6 +41,7 @@ nav = [
     { "Pipeline E2E and Smoke Testing" = "pipeline_e2e_testing_guide.md" },
     { "Pipeline Specifications Guide" = "pipeline_specs_guide.md" },
     { "Schema Converter Specifications Guide" = "schema_converter_specs_guide.md" },
+    { "PyArrow Transform Specifications Guide" = "pyarrow_transform_specs_guide.md" },
     { "dlt PyArrow Table and Column Definitions" = "dlt_pyarrow_definitions.md" },
     { "dlt Nested Output Behaviour" = "dlt_nested_output_behaviour.md" },
   ] },
