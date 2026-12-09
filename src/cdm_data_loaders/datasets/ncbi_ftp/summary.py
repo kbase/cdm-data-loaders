@@ -1,4 +1,4 @@
-"""NCBI FTP assembly summary download, parsing, prefix filtering, and diffing."""
+"""NCBI assembly summary download, parsing, prefix filtering, and diffing."""
 
 import csv
 from collections.abc import Iterable
@@ -9,17 +9,24 @@ from types import MappingProxyType
 from typing import Final
 from urllib.parse import urlsplit
 
+import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
-from cdm_data_loaders.datasets.ncbi_ftp.constants import ACCESSION_PARTS_REGEX, FTP_HOST, Source
-from cdm_data_loaders.io.ftp_client import ftp_retrieve_text, ftp_session
+from cdm_data_loaders.datasets.ncbi_ftp.constants import (
+    ACCESSION_PARTS_REGEX,
+    FTP_HOST,
+    NCBI_HTTPS_BASE_URL,
+    Source,
+)
+from cdm_data_loaders.io.core import HTTP_CLIENT_DEFAULTS
+from cdm_data_loaders.io.sync_client import FileDownloader
 
 logger: Logger = getLogger(__name__)
 
-SUMMARY_FTP_PATHS: Final[MappingProxyType[str, PurePosixPath]] = MappingProxyType(
+SUMMARY_PATHS: Final[MappingProxyType[str, PurePosixPath]] = MappingProxyType(
     {
-        Source.REFSEQ: PurePosixPath("/") / "genomes" / "ASSEMBLY_REPORTS" / "assembly_summary_refseq.txt",
-        Source.GENBANK: PurePosixPath("/") / "genomes" / "ASSEMBLY_REPORTS" / "assembly_summary_genbank.txt",
+        Source.REFSEQ: PurePosixPath("/genomes/ASSEMBLY_REPORTS/assembly_summary_refseq.txt"),
+        Source.GENBANK: PurePosixPath("/genomes/ASSEMBLY_REPORTS/assembly_summary_genbank.txt"),
     }
 )
 
@@ -74,28 +81,36 @@ def ftp_dir_from_url(ftp_url: str, ftp_host: str = FTP_HOST) -> PurePosixPath:
     raise ValueError(msg)
 
 
-def download_assembly_summary(database: str = Source.REFSEQ, ftp_host: str = FTP_HOST) -> str:
-    """Download the assembly summary TSV from NCBI FTP.
+def download_assembly_summary(
+    destination: str | Path,
+    database: str = Source.REFSEQ,
+    base_url: str = NCBI_HTTPS_BASE_URL,
+) -> Path:
+    """Download the NCBI assembly summary TSV to ``destination`` over HTTP(S).
 
+    :param destination: local file path where the downloaded summary TSV is saved
+    :type destination: str | Path
     :param database: ``"refseq"`` or ``"genbank"``
     :type database: str
-    :param ftp_host: FTP hostname
-    :type ftp_host: str
-    :return: raw text content of the summary file
-    :rtype: str
+    :param base_url: base HTTP(S) URL hosting ``/genomes/ASSEMBLY_REPORTS/``
+    :type base_url: str
+    :return: path to the saved summary file
+    :rtype: Path
     :raises ValueError: if ``database`` is not ``"refseq"`` or ``"genbank"``
     """
-    ftp_path = SUMMARY_FTP_PATHS.get(database)
-    if not ftp_path:
+    summary_path = SUMMARY_PATHS.get(database)
+    if not summary_path:
         msg = f"Unknown database: {database}"
         raise ValueError(msg)
 
-    logger.info("Downloading assembly_summary_%s.txt from NCBI FTP ...", database)
-    with ftp_session(ftp_host) as ftp:
-        content = ftp_retrieve_text(ftp, ftp_path)
+    dest_path = Path(destination)
+    url = f"{base_url.rstrip('/')}{summary_path}"
+    logger.info("Downloading assembly_summary_%s.txt from %s ...", database, url)
+    with httpx.Client(**HTTP_CLIENT_DEFAULTS) as http_client:
+        FileDownloader(client=http_client).download(url=url, destination=dest_path)
 
-    logger.info("Downloaded assembly summary (%d bytes)", len(content))
-    return content
+    logger.info("Downloaded assembly summary to %s (%d bytes)", dest_path, dest_path.stat().st_size)
+    return dest_path
 
 
 def parse_assembly_summary(source: str | Path | list[str]) -> dict[str, AssemblyRecord]:

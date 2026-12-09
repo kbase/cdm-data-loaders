@@ -1,9 +1,9 @@
-"""End-to-end tests for the full NCBI assembly pipeline (Phase 1 → 2 → 3).
+"""End-to-end tests for the full NCBI assembly pipeline (Phase 1 -> 2 -> 3).
 
-Exercises the entire flow: download summary from real NCBI FTP, compute diff,
+Exercises the entire flow: parse summary fragment, compute diff,
 download a single assembly, stage in CEPH, promote to final Lakehouse path.
 
-Marked ``requires_ceph`` (when a runnning CEPH test store is required) and
+Marked ``requires_ceph`` (when a running CEPH test store is required) and
 ``slow_test``.
 """
 
@@ -24,8 +24,8 @@ from cdm_data_loaders.datasets.ncbi_ftp.summary import compute_diff
 from tests.e2e.ncbi_ftp._helpers import (
     STABLE_PREFIX,
     clone_assemblies,
-    download_and_filter_refseq,
     get_object_metadata,
+    load_and_filter_refseq,
     s3_backends,
     stage_files_to_s3,
 )
@@ -51,7 +51,7 @@ def test_full_pipeline_small_batch(
     s3 = s3_client
 
     # Step 1: Manifest generation
-    _full, filtered = download_and_filter_refseq()
+    _full, filtered = load_and_filter_refseq()
 
     diff = compute_diff(filtered, previous_assemblies=None)
     assert len(diff.new) > 0, f"No new assemblies in prefix {STABLE_PREFIX}"
@@ -117,7 +117,7 @@ def test_full_pipeline_incremental(
     s3 = s3_client
 
     # First sync: Steps 1 -> 2 -> 3
-    _full, filtered = download_and_filter_refseq()
+    _full, filtered = load_and_filter_refseq()
 
     diff1 = compute_diff(filtered, previous_assemblies=None)
     assert len(diff1.new) > 0, f"No new assemblies in prefix {STABLE_PREFIX}"

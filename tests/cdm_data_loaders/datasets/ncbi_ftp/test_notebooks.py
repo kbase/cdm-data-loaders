@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from cdm_data_loaders.datasets.ncbi_ftp.constants import FTP_HOST
+from cdm_data_loaders.datasets.ncbi_ftp.constants import FTP_HOST, NCBI_HTTPS_BASE_URL
 from cdm_data_loaders.datasets.ncbi_ftp.download import download_and_stage
 from cdm_data_loaders.datasets.ncbi_ftp.manifest import write_updated_manifest
 from cdm_data_loaders.datasets.ncbi_ftp.summary import (
@@ -54,6 +54,8 @@ def test_manifest_notebook_imports() -> None:
     """All manifest notebook imports are verified at module load time above."""
     assert isinstance(FTP_HOST, str)
     assert FTP_HOST
+    assert isinstance(NCBI_HTTPS_BASE_URL, str)
+    assert NCBI_HTTPS_BASE_URL.startswith("https://")
     assert AssemblyRecord is not None
     assert callable(download_assembly_summary)
     assert callable(compute_diff)
