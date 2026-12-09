@@ -1,5 +1,6 @@
 {
     "$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json",
+    "$id": "https://kbase.github.io/cdm-data-loaders/schemas/gene_association_file/gene_association_file.schema.json",
     "title": "JSON Schema for Gene Association Format files.",
     "type": "object",
     "properties": {

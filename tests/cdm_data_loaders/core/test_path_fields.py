@@ -14,6 +14,7 @@ from cdm_data_loaders.core.path_fields import (
     PATH_NOT_LOCAL,
     VALID_PATH_ONE_CHAR,
     InputDir,
+    LocalFilePath,
     LocalInputDir,
     LocalOutputDir,
     check_input_dir,
@@ -40,6 +41,12 @@ class OutputDirModel(BaseModel):
     """Model with one LocalOutputDir field."""
 
     path: LocalOutputDir
+
+
+class LocalFilePathModel(BaseModel):
+    """Model with one LocalFilePath field."""
+
+    path: LocalFilePath
 
 
 BOTH_MODELS = [
@@ -551,3 +558,38 @@ def test_input_dir_fail_invalid_type(value: Any) -> None:  # noqa: ANN401
         FsspecInputDirModel.model_validate({"path": value})
 
     assert get_single_error(exc_info.value)["type"] == "string_type"
+
+
+@pytest.mark.parametrize("make_value", PATH_FORMS)
+def test_local_file_path_pass_existing_file(tmp_path: Path, make_value: Callable[[Path], Any]) -> None:
+    """LocalFilePath accepts existing local files in string, Path, or file:// URL form and resolves them."""
+    target = tmp_path / "data.tsv"
+    target.write_text("col\n1\n", encoding="utf-8")
+    model = LocalFilePathModel.model_validate({"path": make_value(target)})
+    assert model.path == target.resolve()
+    assert model.path.is_absolute()
+
+
+@pytest.mark.parametrize(
+    ("value_kind", "expected_msg_fragment"),
+    [
+        pytest.param("missing_file", "Path does not point to a file", id="missing_file"),
+        pytest.param("directory", "Path does not point to a file", id="directory"),
+        pytest.param("remote_url", PATH_NOT_LOCAL, id="remote_url"),
+        pytest.param("empty", PATH_EMPTY, id="empty_string"),
+    ],
+)
+def test_local_file_path_fail_invalid_targets(
+    tmp_path: Path,
+    value_kind: str,
+    expected_msg_fragment: str,
+) -> None:
+    """LocalFilePath rejects missing files, directories, remote URLs, and empty strings."""
+    target_map: dict[str, str] = {
+        "missing_file": str(tmp_path / "missing.tsv"),
+        "directory": str(tmp_path),
+        "remote_url": "s3://bucket/schema.json",
+        "empty": "",
+    }
+    with pytest.raises(ValidationError, match=expected_msg_fragment):
+        LocalFilePathModel.model_validate({"path": target_map[value_kind]})

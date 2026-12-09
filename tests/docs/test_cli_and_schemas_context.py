@@ -29,6 +29,7 @@ from docs_macros.render import render_bundled_schemas, render_cli_reference
 from docs_macros.schemas_context import (
     discover_schema_assets,
     is_published_jsonschema,
+    resolve_published_schema_aliases,
     resolve_schema_file_metadata,
 )
 from docs_macros.sync import build_generated_docs_plan
@@ -84,7 +85,9 @@ def test_discover_and_render_bundled_schemas_and_published_jsonschemas_pass() ->
     assert "## Schema Source Files" in rendered
     assert '??? note "Source (`src/cdm_data_loaders/schemas/uniprot/uniprot.xsd`)"' in rendered
     assert "[Site JSON](schemas/xsv_config/0.1.0/schema.json)" in rendered
+    assert "[Site Alias (`schemas/xsv_config/latest/schema.json`)](schemas/xsv_config/latest/schema.json)" in rendered
     assert f"{SITE_URL_BASE}/schemas/xsv_config/0.1.0/schema.json" in rendered
+    assert f"{SITE_URL_BASE}/schemas/xsv_config/latest/schema.json" in rendered
     assert f"{GITHUB_BLOB_BASE}/src/cdm_data_loaders/schemas/uniprot/uniprot.xsd" in rendered
 
     plan = build_generated_docs_plan()
@@ -95,10 +98,14 @@ def test_discover_and_render_bundled_schemas_and_published_jsonschemas_pass() ->
     expected_published: dict[Path, str] = {}
     for asset in assets:
         if asset.published_rel_path is not None:
-            src_file = SRC_ROOT / asset.rel_path
-            expected_published[asset.published_rel_path] = src_file.read_text(encoding="utf-8")
-            assert plan[asset.published_rel_path] == expected_published[asset.published_rel_path]
+            src_text = (SRC_ROOT / asset.rel_path).read_text(encoding="utf-8")
+            expected_published[asset.published_rel_path] = src_text
+            assert plan[asset.published_rel_path] == src_text
+            for alias_rel_path in asset.published_alias_rel_paths:
+                expected_published[alias_rel_path] = src_text
+                assert plan[alias_rel_path] == src_text
 
+    assert plan[Path("schemas/xsv_config/latest/schema.json")] == plan[Path("schemas/xsv_config/0.1.0/schema.json")]
     planned_schemas = {rel_path for rel_path in plan if rel_path.parts[0] == SCHEMAS_SUBDIR}
     assert planned_schemas == set(expected_published)
 
@@ -115,6 +122,49 @@ def test_discover_and_render_bundled_schemas_and_published_jsonschemas_pass() ->
 def test_is_published_jsonschema_cases(rel_to_schemas: str, expected: bool) -> None:
     """Verify is_published_jsonschema matches .json files under configured published subdirectories."""
     assert is_published_jsonschema(Path(rel_to_schemas)) is expected
+
+
+@pytest.mark.parametrize(
+    ("rel_to_schemas", "published_aliases", "expected"),
+    [
+        pytest.param(
+            "xsv_config/0.1.0/schema.json",
+            None,
+            (Path("schemas/xsv_config/latest/schema.json"),),
+            id="aliased_xsv_config_schema",
+        ),
+        pytest.param(
+            "xsv_config/0.2.0/schema.json",
+            None,
+            (),
+            id="unaliased_xsv_config_schema",
+        ),
+        pytest.param(
+            "xsv_config/README.md",
+            None,
+            (),
+            id="non_json_under_xsv_config_has_no_aliases",
+        ),
+        pytest.param(
+            "gtdb/gtdb_metadata.schema.json",
+            {"gtdb/gtdb_metadata.schema.json": ("gtdb/latest/schema.json",)},
+            (),
+            id="unpublished_subdir_ignores_alias_mapping",
+        ),
+    ],
+)
+def test_resolve_published_schema_aliases_cases(
+    rel_to_schemas: str,
+    published_aliases: dict[str, tuple[str, ...]] | None,
+    expected: tuple[Path, ...],
+) -> None:
+    """Verify resolve_published_schema_aliases resolves aliases for published JSON Schemas."""
+    result = (
+        resolve_published_schema_aliases(Path(rel_to_schemas))
+        if published_aliases is None
+        else resolve_published_schema_aliases(Path(rel_to_schemas), published_aliases=published_aliases)
+    )
+    assert result == expected
 
 
 @pytest.mark.parametrize(
@@ -215,6 +265,7 @@ def test_discover_schema_assets_edge_cases(
     if populate_schemas:
         assert discovered[1].code_block.fence == "`````"
         assert discovered[2].published_rel_path == Path("schemas/xsv_config/0.1.0/schema.json")
+        assert discovered[2].published_alias_rel_paths == (Path("schemas/xsv_config/latest/schema.json"),)
 
 
 def test_render_bundled_schemas_expands_code_fence_and_published_url(tmp_path: Path) -> None:
@@ -224,6 +275,7 @@ def test_render_bundled_schemas_expands_code_fence_and_published_url(tmp_path: P
     rendered = render_bundled_schemas(discovered, src_root=pkg_root, repo_root=tmp_path)
     assert '`````text linenums="1"' in rendered
     assert f"{SITE_URL_BASE}/schemas/xsv_config/0.1.0/schema.json" in rendered
+    assert f"{SITE_URL_BASE}/schemas/xsv_config/latest/schema.json" in rendered
 
 
 def test_check_or_write_files_stale_write_and_clean_sequence(

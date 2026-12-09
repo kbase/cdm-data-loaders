@@ -175,7 +175,7 @@ class FileGlobModel(BaseModel):
     file_glob: FileGlob
 
 
-def test_file_glob_pass_default_value() -> None:
+def test_relative_file_glob_pass_default_value() -> None:
     """FileGlob defaults to '*' when omitted."""
     assert FileGlobModel.model_validate({}).file_glob == "*"
 
@@ -211,7 +211,17 @@ def test_cts_glob_wildcards_pass_match_cts_openapi_regex(wildcard: str) -> None:
         pytest.param("batch_?.csv", "batch_?.csv", False, id="raw_qmark_unchanged"),
         pytest.param("part_[0-9].tsv", "part_[0-9].tsv", False, id="raw_brackets_unchanged"),
         pytest.param("data_[!a].jsonl", "data_[!a].jsonl", False, id="raw_negated_brackets_unchanged"),
+        pytest.param("./*.tsv", "*.tsv", False, id="leading_dot_slash_normalized"),
+        pytest.param("./sub/*.tsv", "sub/*.tsv", False, id="leading_dot_slash_with_subdir_normalized"),
+        pytest.param("sub/./*.tsv", "sub/*.tsv", False, id="interior_dot_segment_normalized"),
+        pytest.param("sub//*.tsv", "sub/*.tsv", False, id="double_slash_normalized"),
+        pytest.param(r"sub\*.tsv", "sub/*.tsv", False, id="backslash_normalized_to_posix"),
+        pytest.param(".hidden", ".hidden", True, id="dotfile_preserved"),
+        pytest.param("..hidden.tsv", "..hidden.tsv", True, id="leading_double_dot_filename_preserved"),
+        pytest.param("foo..bar.tsv", "foo..bar.tsv", True, id="embedded_double_dot_filename_preserved"),
+        pytest.param("key:value.tsv", "key:value.tsv", False, id="colon_in_filename_not_treated_as_drive"),
         pytest.param("__STAR__.ext.__STAR__", "*.ext.*", True, id="cts_star_tokens"),
+        pytest.param("./__STAR__.tsv", "*.tsv", True, id="cts_star_with_leading_dot_slash"),
         pytest.param("__GLOBSTAR__/__STAR__.ext.__STAR__", "**/*.ext.*", True, id="cts_globstar_and_star"),
         pytest.param("__STAR____STAR__/__STAR__.xml.gz", "**/*.xml.gz", True, id="cts_adjacent_star_tokens"),
         pytest.param("batch___QMARK__.csv", "batch_?.csv", True, id="cts_qmark_token"),
@@ -227,24 +237,47 @@ def test_cts_glob_wildcards_pass_match_cts_openapi_regex(wildcard: str) -> None:
         pytest.param("__QMARK__STAR__", "?STAR__", True, id="left_to_right_shared_underscores"),
     ],
 )
-def test_file_glob_pass_expands_cts_wildcards(
+def test_relative_file_glob_pass_expands_and_normalizes(
     raw: str,
     expected: str,
     is_cts_safe: bool,
 ) -> None:
-    """FileGlob expands CTS wildcard tokens while preserving raw globs."""
+    """FileGlob expands CTS wildcard tokens and normalizes valid relative POSIX globs."""
     if is_cts_safe:
         assert CTS_PARAM_VALUE_PATTERN.fullmatch(raw) is not None
     assert FileGlobModel.model_validate({"file_glob": raw}).file_glob == expected
 
 
-def test_file_glob_fail_empty_string() -> None:
-    """FileGlob rejects an empty string."""
-    with pytest.raises(ValidationError) as exc_info:
-        FileGlobModel.model_validate({"file_glob": ""})
-    assert [(err["loc"], err["msg"]) for err in exc_info.value.errors()] == [
-        (("file_glob",), "String should have at least 1 character")
-    ]
+@pytest.mark.parametrize(
+    "raw",
+    [
+        pytest.param("", id="empty_string"),
+        pytest.param("   ", id="whitespace_only"),
+        pytest.param(".", id="current_dir_dot"),
+        pytest.param("./", id="current_dir_dot_slash"),
+        pytest.param("./.", id="nested_current_dir_dot"),
+        pytest.param("sub/", id="trailing_slash_dir"),
+        pytest.param("*.tsv/", id="trailing_slash_glob"),
+        pytest.param("..", id="bare_parent_segment"),
+        pytest.param("../*.tsv", id="leading_parent_traversal"),
+        pytest.param("sub/../a.tsv", id="nested_parent_traversal"),
+        pytest.param("sub/..", id="trailing_parent_traversal"),
+        pytest.param(r"..\a.tsv", id="backslash_leading_parent_traversal"),
+        pytest.param(r"sub\..\a.tsv", id="backslash_nested_parent_traversal"),
+        pytest.param("/abs/*.tsv", id="absolute_posix"),
+        pytest.param("//net/share/*.tsv", id="unc_posix"),
+        pytest.param(r"\abs\*.tsv", id="leading_backslash_root"),
+        pytest.param("C:/abs/*.tsv", id="windows_drive_forward_slash"),
+        pytest.param(r"C:\abs\*.tsv", id="windows_drive_backslash"),
+        pytest.param("s3://bucket/*.tsv", id="s3_url"),
+        pytest.param("file:///abs/*.tsv", id="file_url"),
+        pytest.param("__GLOBSTAR__/../__STAR__.tsv", id="cts_parent_traversal"),
+    ],
+)
+def test_relative_file_glob_fail_invalid_patterns(raw: str) -> None:
+    """FileGlob rejects empty, URL, absolute, trailing-slash, dot-only, and parent-traversal patterns."""
+    with pytest.raises(ValidationError):
+        FileGlobModel.model_validate({"file_glob": raw})
 
 
 @pytest.mark.parametrize(

@@ -18,9 +18,10 @@ from cdm_data_loaders.validation.jsonschema.keywords import XSV_CONFIG_KEYWORD
 XSV_SCHEMA_VERSION: Final[str] = "0.1.0"
 """Current XSV metaschema version."""
 
+SCHEMAS_BASE_URI: Final[str] = "https://kbase.github.io/cdm-data-loaders/schemas"
 XSV_CONFIG_SCHEMA_REL_PATH: Final[str] = f"xsv_config/{XSV_SCHEMA_VERSION}/schema.json"
 
-CUSTOM_META_SCHEMA_URI: Final[str] = f"https://kbase.github.io/cdm-data-loaders/schemas/{XSV_CONFIG_SCHEMA_REL_PATH}"
+CUSTOM_META_SCHEMA_URI: Final[str] = f"{SCHEMAS_BASE_URI}/{XSV_CONFIG_SCHEMA_REL_PATH}"
 DRAFT_2020_12_SCHEMA_URI: Final[str] = "https://json-schema.org/draft/2020-12/schema"
 SUPPORTED_JSONSCHEMA_DRAFT_URIS: Final[tuple[str, ...]] = (
     DRAFT_2020_12_SCHEMA_URI,

@@ -14,6 +14,7 @@ from dlt.sources.filesystem import filesystem
 from pydantic_settings import CliApp
 
 from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
+from cdm_data_loaders.core.fields import FileGlob
 from cdm_data_loaders.core.filesystem import (
     FilesystemTracker,
     _collect_relative_paths,
@@ -883,3 +884,82 @@ def test_build_file_ingest_kwargs_defaults_fallback_dataset_name_to_false(tmp_pa
 def test_collect_relative_paths_flattens_batched_lists() -> None:
     """_collect_relative_paths extracts relative_path values from list-batched file items."""
     assert _collect_relative_paths([[{"relative_path": "a.txt"}, {"relative_path": "b.txt"}]]) == ["a.txt", "b.txt"]
+
+
+class GlobInputSettings(InputLocalOutputSettings):
+    """Settings model carrying FileGlob alongside input_dir and output_dir."""
+
+    file_glob: FileGlob
+
+
+@pytest.mark.parametrize(
+    ("raw_glob", "expected_files"),
+    [
+        pytest.param("./*.txt", ["a.txt"], id="leading_dot_slash"),
+        pytest.param("sub/./*.txt", ["sub/b.txt"], id="interior_dot_segment"),
+        pytest.param("sub//*.txt", ["sub/b.txt"], id="double_slash"),
+        pytest.param("__GLOBSTAR__/__STAR__.txt", ["a.txt", "sub/b.txt"], id="cts_globstar"),
+    ],
+)
+def test_relative_file_glob_works_across_dlt_filesystem_backends(
+    fs_backend: FsBackend,
+    output_dir: Path,
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    raw_glob: str,
+    expected_files: list[str],
+) -> None:
+    """FileGlob normalization produces identical dlt filesystem matches across local and remote backends."""
+    fs_backend.put("a.txt", b"alpha")
+    fs_backend.put("sub/b.txt", b"beta")
+    settings = GlobInputSettings(
+        input_dir=fs_backend.bucket_url,
+        output_dir=output_dir,
+        file_glob=raw_glob,
+    )
+
+    def read_single_file(
+        file_item: FileItemDict,
+        cfg: GlobInputSettings,
+    ) -> Iterator[dict[str, str]]:
+        assert cfg is settings
+        yield {"file": file_item["relative_path"]}
+
+    dlt_secrets = _fs_backend_dlt_secrets(fs_backend, request, monkeypatch)
+
+    with isolated_dlt_config(secrets=dlt_secrets):
+        resource = build_per_file_filesystem_resource(
+            settings,
+            read_single_file,
+            name="glob_backend_reader",
+            parallelized=False,
+        )
+        matched = sorted(row["file"] for row in resource)
+
+    assert matched == expected_files
+
+
+@pytest.mark.parametrize(
+    "bad_glob",
+    [
+        pytest.param("../*.txt", id="parent_traversal"),
+        pytest.param("/abs/*.txt", id="absolute_path"),
+        pytest.param(".", id="bare_dot"),
+        pytest.param("*.txt/", id="trailing_slash"),
+    ],
+)
+def test_build_filesystem_resource_rejects_invalid_explicit_file_glob(
+    input_dir: Path,
+    output_dir: Path,
+    bad_glob: str,
+) -> None:
+    """build_filesystem_resource rejects unsafe or non-relative explicit file_glob overrides."""
+    settings = InputLocalOutputSettings(input_dir=input_dir, output_dir=output_dir)
+
+    with pytest.raises(ValueError, match="file_glob must be a relative file pattern"):
+        build_filesystem_resource(
+            settings,
+            lambda items, _cfg: items,
+            name="bad_glob_reader",
+            file_glob=bad_glob,
+        )

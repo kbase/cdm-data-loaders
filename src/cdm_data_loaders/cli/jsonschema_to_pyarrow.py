@@ -151,7 +151,6 @@ def render_schema_module(config: JsonSchemaCodegenConfig) -> str:
     :rtype: str
     """
     converter = JSONSchemaToPyArrow(max_recursion_depth=config.max_recursion_depth)
-    generation_command = f"uv run {PIPELINE_NAME} --bundled"
     if isinstance(config.schemas, Path):
         schema = LocalDefsSchema.from_file(config.schemas)
         return converter.convert_to_python(schema, docstring=config.docstring)

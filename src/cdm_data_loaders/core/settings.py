@@ -30,7 +30,7 @@ from cdm_data_loaders.core.fields import (
 from cdm_data_loaders.core.path_fields import InputDir, LocalOutputDir
 from cdm_data_loaders.core.transforms.settings_mixin import uses_pyarrow_format
 
-# cli_parse_args stays disabled so instantiating settings in Python never reads sys.argv
+# cli_parse_args is disabled so instantiating settings does not read from sys.argv
 DEFAULT_SETTINGS_CONFIG_DICT: Final[frozendict[str, Any]] = frozendict(
     {
         "cli_exit_on_error": False,

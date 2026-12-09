@@ -22,9 +22,9 @@ Output files
 ------------
 Each worksheet is written to ``<output_dir>/<input_file_name>/<rank>.tsv`` with
 normalized column names plus ``rank``, ``release``, and ``kingdom`` columns.
-TSV files are written with tab delimiters, a header row, ``"`` quotes, ``\``
-escapes (``doublequote=False``), and minimal quoting, matching the bundled
-schemas ``schemas/gtdb/gtdb_vs_ncbi.schema.json`` and
+TSV files are written with tab delimiters, a header row, and ``qsv`` default quoting
+(``"`` quotes, doubled ``""`` escapes (``doublequote=True``), and minimal quoting),
+matching the bundled schemas ``schemas/gtdb/gtdb_vs_ncbi.schema.json`` and
 ``schemas/gtdb/ncbi_vs_gtdb.schema.json``.
 
 CLI usage
@@ -61,7 +61,7 @@ from cdm_data_loaders.core.fields import (
 from cdm_data_loaders.core.path_fields import InputDir, OutputDir
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
 from cdm_data_loaders.utils.urls import format_protocol_url, is_local_url
-from cdm_data_loaders.validation.jsonschema.xsv_config import QUOTE_STYLE_TO_CSV, XsvConfig
+from cdm_data_loaders.validation.jsonschema.xsv_config import QSV_DEFAULTS, QUOTE_STYLE_TO_CSV, XsvConfig
 
 BACTERIA: Final[str] = "bacteria"
 ARCHAEA: Final[str] = "archaea"
@@ -114,10 +114,10 @@ XSV_FILE_SETTINGS: Final[frozendict[str, Any]] = frozendict(
         "sep": XSV_CONFIG.delimiter,
         "header": XSV_CONFIG.has_header_line,
         "index": False,
-        "quoting": QUOTE_STYLE_TO_CSV[XSV_CONFIG.quote_policy],
-        "quotechar": XSV_CONFIG.quote,
-        "escapechar": XSV_CONFIG.escape,
-        "doublequote": XSV_CONFIG.escape is None,
+        "quoting": QUOTE_STYLE_TO_CSV[QSV_DEFAULTS["quote_style"]],
+        "quotechar": QSV_DEFAULTS["quote"],
+        "escapechar": QSV_DEFAULTS["escape"],
+        "doublequote": QSV_DEFAULTS["escape"] is None,
     }
 )
 

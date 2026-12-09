@@ -1,4 +1,4 @@
-"""Tests for the XSV DuckDB TSV reader."""
+"""Tests for the XSV DuckDB CSV reader."""
 
 from pathlib import Path
 
@@ -96,7 +96,7 @@ def test_resolve_duckdb_column_config_fail_invalid_headers(headers: list[str], m
 
 
 def test_read_validated_rows_pass_casts_rows_by_schema_type(tmp_path: Path) -> None:
-    """Rows are cast according to the declared PyArrow schema types from standardized TSV."""
+    """Rows are cast according to the declared PyArrow schema types from standardized CSV."""
     pa_schema = pa.schema(
         [
             pa.field("number", pa.int64(), nullable=True),
@@ -106,8 +106,8 @@ def test_read_validated_rows_pass_casts_rows_by_schema_type(tmp_path: Path) -> N
             pa.field("string", pa.string(), nullable=False),
         ]
     )
-    content = "number\tdate\tfloat\tboolean\tstring\n2\t2023-01-15\t3.14\ttrue\tkey:value1\n\t2023-02-20\t\tfalse\t\n"
-    xsv_path = write_xsv(tmp_path, content, file_name="data.tsv")
+    content = "number,date,float,boolean,string\n2,2023-01-15,3.14,true,key:value1\n,2023-02-20,,false,\n"
+    xsv_path = write_xsv(tmp_path, content, file_name="data.csv")
 
     rows = list(read_validated_rows(xsv_path, pa_schema.names, pa_schema))
 
@@ -118,7 +118,7 @@ def test_read_validated_rows_pass_casts_rows_by_schema_type(tmp_path: Path) -> N
 
 
 def test_read_validated_rows_pass_standard_quoting_and_doubled_quote_escapes(tmp_path: Path) -> None:
-    """Standard double-quoted fields with embedded tabs and doubled-quote escapes are decoded cleanly."""
+    """Standard double-quoted fields with embedded commas and doubled-quote escapes are decoded cleanly."""
     pa_schema = pa.schema(
         [
             pa.field("a", pa.string(), nullable=False),
@@ -127,19 +127,19 @@ def test_read_validated_rows_pass_standard_quoting_and_doubled_quote_escapes(tmp
     )
     xsv_path = write_xsv(
         tmp_path,
-        'a\tb\n"contains\ta tab and ""quotes"""\t#starts_with_hash\n',
-        file_name="data.tsv",
+        'a,b\n"contains, a comma and ""quotes""",#starts_with_hash\n',
+        file_name="data.csv",
     )
 
     rows = list(read_validated_rows(xsv_path, ["a", "b"], pa_schema))
 
-    assert rows == [{"a": 'contains\ta tab and "quotes"', "b": "#starts_with_hash"}]
+    assert rows == [{"a": 'contains, a comma and "quotes"', "b": "#starts_with_hash"}]
 
 
 @pytest.mark.parametrize("use_pyarrow", [False, True], ids=["dicts", "pyarrow"])
 def test_read_validated_rows_pass_header_only_file_yields_no_rows(tmp_path: Path, use_pyarrow: bool) -> None:
-    """A TSV file with only a header row yields no rows in either dict or PyArrow mode."""
-    xsv_path = write_xsv(tmp_path, "number\tdate\tfloat\tboolean\tstring\n", file_name="data.tsv")
+    """A CSV file with only a header row yields no rows in either dict or PyArrow mode."""
+    xsv_path = write_xsv(tmp_path, "number,date,float,boolean,string\n", file_name="data.csv")
 
     assert (
         list(
@@ -156,8 +156,8 @@ def test_read_validated_rows_pass_header_only_file_yields_no_rows(tmp_path: Path
 @pytest.mark.parametrize(
     ("content", "expected"),
     [
-        pytest.param('"col\n1"\tcol2\n', [], id="multiline-header-only"),
-        pytest.param('"col\n1"\tcol2\nval1\t42\n', [{"col\n1": "val1", "col2": 42}], id="multiline-header-with-data"),
+        pytest.param('"col\n1",col2\n', [], id="multiline-header-only"),
+        pytest.param('"col\n1",col2\nval1,42\n', [{"col\n1": "val1", "col2": 42}], id="multiline-header-with-data"),
     ],
 )
 def test_read_validated_rows_pass_multiline_quoted_header(
@@ -165,21 +165,21 @@ def test_read_validated_rows_pass_multiline_quoted_header(
     content: str,
     expected: list[dict[str, object]],
 ) -> None:
-    """Multiline quoted headers in standardized TSV files are handled directly via known headers."""
+    """Multiline quoted headers in standardized CSV files are handled directly via known headers."""
     pa_schema = pa.schema(
         [
             pa.field("col\n1", pa.string(), nullable=False),
             pa.field("col2", pa.int64(), nullable=False),
         ]
     )
-    xsv_path = write_xsv(tmp_path, content, file_name="multiline.tsv")
+    xsv_path = write_xsv(tmp_path, content, file_name="multiline.csv")
 
     assert list(read_validated_rows(xsv_path, ["col\n1", "col2"], pa_schema)) == expected
 
 
 def test_read_validated_rows_pass_unknown_column_defaults_to_nullable_string(tmp_path: Path) -> None:
     """A column absent from pa_schema defaults to nullable VARCHAR (empty becomes None, non-empty stays str)."""
-    xsv_path = write_xsv(tmp_path, "unknown\tother\n\ttext\n3.14\tmore\n", file_name="data.tsv")
+    xsv_path = write_xsv(tmp_path, "unknown,other\n,text\n3.14,more\n", file_name="data.csv")
 
     rows = list(read_validated_rows(xsv_path, ["unknown", "other"]))
 
@@ -200,8 +200,8 @@ def test_read_validated_rows_pass_emits_pyarrow_tables_when_use_pyarrow_true(tmp
             pa.field("missing_optional", pa.string(), nullable=True),
         ]
     )
-    content = "number\tscore\tactive\tlabel\n1\t2.5\ttrue\ta\n2\t\tfalse\t\n3\t4.0\t1\tc\n"
-    xsv_path = write_xsv(tmp_path, content, file_name="data.tsv")
+    content = "number,score,active,label\n1,2.5,true,a\n2,,false,\n3,4.0,1,c\n"
+    xsv_path = write_xsv(tmp_path, content, file_name="data.csv")
 
     tables = list(
         read_validated_rows(
@@ -225,7 +225,7 @@ def test_read_validated_rows_pass_emits_pyarrow_tables_when_use_pyarrow_true(tmp
 
 def test_read_validated_rows_pass_emits_pyarrow_tables_without_pa_schema(tmp_path: Path) -> None:
     """When use_pyarrow=True and pa_schema is None, read_validated_rows yields DuckDB's native VARCHAR pa.Table."""
-    xsv_path = write_xsv(tmp_path, "a\tb\n1\tfoo\n2\tbar\n", file_name="data.tsv")
+    xsv_path = write_xsv(tmp_path, "a,b\n1,foo\n2,bar\n", file_name="data.csv")
 
     tables = list(read_validated_rows(xsv_path, ["a", "b"], use_pyarrow=True))
 
@@ -242,7 +242,7 @@ def test_read_validated_rows_pass_aligns_subset_and_reordered_pa_schema(tmp_path
             pa.field("a", pa.string(), nullable=False),
         ]
     )
-    xsv_path = write_xsv(tmp_path, "a\tb\tc\nalpha\textra\t10\nbeta\tmore\t20\n", file_name="data.tsv")
+    xsv_path = write_xsv(tmp_path, "a,b,c\nalpha,extra,10\nbeta,more,20\n", file_name="data.csv")
 
     tables = list(read_validated_rows(xsv_path, ["a", "b", "c"], pa_schema, use_pyarrow=True))
 
@@ -263,7 +263,7 @@ def test_read_validated_rows_pass_does_not_open_file_in_python(
             pa.field("b", pa.string(), nullable=False),
         ]
     )
-    xsv_path = write_xsv(tmp_path, "a\tb\n1\tfoo\n2\tbar\n", file_name="data.tsv")
+    xsv_path = write_xsv(tmp_path, "a,b\n1,foo\n2,bar\n", file_name="data.csv")
     open_calls = 0
     orig_open = Path.open
 
@@ -289,6 +289,6 @@ def test_read_validated_rows_pass_does_not_open_file_in_python(
 )
 def test_read_validated_rows_fail_invalid_headers(tmp_path: Path, headers: list[str], match: str) -> None:
     """Empty or duplicate headers raise ValueError before opening DuckDB."""
-    xsv_path = write_xsv(tmp_path, "a\tb\n1\tfoo\n", file_name="data.tsv")
+    xsv_path = write_xsv(tmp_path, "a,b\n1,foo\n", file_name="data.csv")
     with pytest.raises(ValueError, match=match):
         list(read_validated_rows(xsv_path, headers))

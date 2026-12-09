@@ -1,5 +1,6 @@
 """Unit tests for ``cdm_data_loaders.validation.jsonschema.models``."""
 
+import csv
 import json
 import logging
 import re
@@ -36,7 +37,6 @@ from cdm_data_loaders.validation.jsonschema.models import (
 from cdm_data_loaders.validation.jsonschema.xsv_config import (
     QSV_DEFAULTS,
     HeaderDialect,
-    QuoteStyle,
     XsvConfig,
     serialize_header_line,
 )
@@ -253,7 +253,7 @@ def test_xsv_config_pass_defaults_and_frozen() -> None:
     assert cfg.comment_char == QSV_DEFAULTS["comment"] is None
     assert cfg.quote == QSV_DEFAULTS["quote"] == '"'
     assert cfg.escape is QSV_DEFAULTS["escape"] is None
-    assert cfg.quote_policy == QSV_DEFAULTS["quote_style"] == QuoteStyle.necessary
+    assert cfg.no_quoting is QSV_DEFAULTS["no_quoting"] is False
     assert cfg.null_regex is None
     assert cfg.null_cols is None
 
@@ -270,7 +270,7 @@ def test_xsv_config_pass_populates_by_field_name_and_alias() -> None:
         comment_char="#",
         quote="'",
         escape="\\",
-        quote_policy=QuoteStyle.all,
+        no_quoting=True,
         null_regex="^NA$",
         null_cols=["a"],
     )
@@ -281,9 +281,13 @@ def test_xsv_config_pass_populates_by_field_name_and_alias() -> None:
     assert cfg.comment_char == "#"
     assert cfg.quote == "'"
     assert cfg.escape == "\\"
-    assert cfg.quote_policy == QuoteStyle.all
+    assert cfg.no_quoting is True
     assert cfg.null_regex == "^NA$"
     assert cfg.null_cols == ["a"]
+    assert (
+        XsvConfig.model_validate({"x-headers": ["a"], "x-has-header-line": True, "x-no-quoting": True}).no_quoting
+        is True
+    )
 
 
 @pytest.mark.parametrize(
@@ -296,6 +300,11 @@ def test_xsv_config_pass_populates_by_field_name_and_alias() -> None:
             {"x-headers": ["a"], "x-has-header-line": True, "x-delimiter": "::"},
             "x-delimiter",
             id="invalid-delimiter-length",
+        ),
+        pytest.param(
+            {"x-headers": ["a"], "x-has-header-line": True, "x-no-quoting": "not-a-bool"},
+            "x-no-quoting",
+            id="invalid-no-quoting-type",
         ),
         pytest.param(
             {"x-headers": ["a"], "x-has-header-line": True, "x-extra": "bad"},
@@ -366,7 +375,7 @@ def test_register_xsv_validator_pass_idempotent() -> None:
                 "x-delimiter": ",",
                 "x-quote": '"',
                 "x-escape": "\\",
-                "x-quote-style": "necessary",
+                "x-no-quoting": True,
             },
             id="full-parser-config",
         ),
@@ -441,9 +450,9 @@ def test_custom_xsv_metaschema_pass_accepts_valid_config(
             id="has-header-line-wrong-type",
         ),
         pytest.param(
-            {"x-headers": ["a"], "x-has-header-line": True, "x-quote-style": "sometimes"},
-            "is not one of",
-            id="quote-style-bad-enum",
+            {"x-headers": ["a"], "x-has-header-line": True, "x-no-quoting": "yes"},
+            "is not of type 'boolean'",
+            id="no-quoting-wrong-type",
         ),
         pytest.param(
             {"x-headers": [], "x-has-header-line": True},
@@ -497,62 +506,111 @@ def test_header_dialect_from_xsv_config_pass_default_and_override_delimiter() ->
         }
     )
     default_dialect = HeaderDialect.from_xsv_config(schema.xsv_config)
+    assert default_dialect.no_quoting is False
     assert serialize_header_line(schema.headers, default_dialect) == b"'#col;1';col\"2;'col\n3'\n"
 
     tab_dialect = HeaderDialect.from_xsv_config(schema.xsv_config, delimiter="\t")
     assert tab_dialect.delimiter == "\t"
     assert serialize_header_line(schema.headers, tab_dialect) == b"'#col;1'\tcol\"2\t'col\n3'\n"
 
+    no_quote_schema = ValidatedXsvSchema(
+        jsonschema={
+            "$schema": VALID_SCHEMA_URI,
+            "type": "object",
+            "x-xsv-config": {
+                "x-has-header-line": False,
+                "x-headers": ["#col1", 'col"2'],
+                "x-delimiter": "\t",
+                "x-quote": "'",
+                "x-escape": "\\",
+                "x-comment-char": "#",
+                "x-no-quoting": True,
+            },
+        }
+    )
+    no_quote_dialect = HeaderDialect.from_xsv_config(no_quote_schema.xsv_config)
+    assert no_quote_dialect.no_quoting is True
+    assert serialize_header_line(no_quote_schema.headers, no_quote_dialect) == b'#col1\tcol"2\n'
+
 
 @pytest.mark.parametrize(
-    ("headers", "dialect", "no_quoting", "expected"),
+    ("headers", "dialect", "expected"),
     [
-        pytest.param(["a", "b"], None, False, b"a\tb\n", id="default-tsv"),
+        pytest.param(["a", "b"], None, b"a,b\n", id="default-csv"),
         pytest.param(
             ["a;1", 'b"2'],
             HeaderDialect(delimiter=";", quote="'", escape="\\"),
-            False,
             b"'a;1';b\"2\n",
             id="semicolon-with-single-quote",
         ),
         pytest.param(
             ["#id", "val"],
             HeaderDialect(delimiter="\t", comment_char="#"),
-            False,
             b'"#id"\tval\n',
             id="comment-prefix-forces-quote-on-first-cell",
         ),
         pytest.param(
             ["#id"],
             HeaderDialect(delimiter="\t", comment_char="#"),
-            False,
             b'"#id"\n',
             id="single-column-comment-prefix-quoted",
         ),
         pytest.param(
             ['"a"', "b"],
-            HeaderDialect(delimiter="\t"),
-            True,
+            HeaderDialect(delimiter="\t", no_quoting=True),
             b'"a"\tb\n',
             id="no-quoting-verbatim",
         ),
         pytest.param(
-            ["a", "b"],
-            HeaderDialect(delimiter=",", quote_style=QuoteStyle.all),
-            False,
-            b'"a","b"\n',
-            id="quote-style-all",
+            ["#id", "val"],
+            HeaderDialect(delimiter="\t", comment_char="#", no_quoting=True),
+            b"#id\tval\n",
+            id="no-quoting-skips-comment-prefix-quote",
+        ),
+        pytest.param(
+            ["'x'", 'y"z'],
+            HeaderDialect(delimiter=",", quote="'", escape="\\", no_quoting=True),
+            b"'x',y\"z\n",
+            id="no-quoting-ignores-custom-quote-and-escape",
         ),
     ],
 )
 def test_serialize_header_line_pass_variants(
     headers: list[str],
     dialect: HeaderDialect | None,
-    no_quoting: bool,
     expected: bytes,
 ) -> None:
-    """serialize_header_line formats headers per dialect, comment_char, quote_style, and no_quoting."""
-    assert serialize_header_line(headers, dialect, no_quoting=no_quoting) == expected
+    """serialize_header_line formats headers per dialect, comment_char, and no_quoting."""
+    assert serialize_header_line(headers, dialect) == expected
+
+
+@pytest.mark.parametrize(
+    ("headers", "dialect"),
+    [
+        pytest.param(
+            ["a\tb", "c"],
+            HeaderDialect(delimiter="\t", no_quoting=True),
+            id="embedded-delimiter",
+        ),
+        pytest.param(
+            ["a\nb", "c"],
+            HeaderDialect(delimiter="\t", no_quoting=True),
+            id="embedded-newline",
+        ),
+        pytest.param(
+            ["a\rb", "c"],
+            HeaderDialect(delimiter="\t", no_quoting=True),
+            id="embedded-carriage-return",
+        ),
+    ],
+)
+def test_serialize_header_line_fail_no_quoting_unrepresentable_headers(
+    headers: list[str],
+    dialect: HeaderDialect,
+) -> None:
+    """serialize_header_line raises csv.Error when no_quoting=True encounters delimiters or line breaks."""
+    with pytest.raises(csv.Error, match="need to escape, but no escapechar set"):
+        serialize_header_line(headers, dialect)
 
 
 def test_serialize_header_line_fail_empty_headers() -> None:
@@ -1334,28 +1392,74 @@ def test_validated_xsv_schema_first_pass_and_qsv_schema_are_lazily_cached_and_sk
 
 
 @pytest.mark.parametrize(
-    ("dialect", "no_quoting", "expected"),
+    ("dialect", "expected"),
     [
         pytest.param(
             HeaderDialect(),
-            False,
-            {"delimiter": "\t", "quotechar": '"', "escapechar": None, "doublequote": True},
+            {
+                "delimiter": QSV_DEFAULTS["delimiter"],
+                "quotechar": '"',
+                "escapechar": None,
+                "doublequote": True,
+                "quoting": csv.QUOTE_MINIMAL,
+            },
             id="default-quoted",
         ),
         pytest.param(
             HeaderDialect(delimiter=",", quote="'", escape="\\"),
-            False,
-            {"delimiter": ",", "quotechar": "'", "escapechar": "\\", "doublequote": False},
+            {
+                "delimiter": ",",
+                "quotechar": "'",
+                "escapechar": "\\",
+                "doublequote": False,
+                "quoting": csv.QUOTE_MINIMAL,
+            },
             id="custom-escape-quoted",
         ),
         pytest.param(
-            HeaderDialect(delimiter=","),
-            True,
-            {"delimiter": ",", "quoting": 3},
+            HeaderDialect(delimiter=",", quote="'", escape="\\", no_quoting=True),
+            {"delimiter": ",", "quotechar": None, "quoting": csv.QUOTE_NONE},
             id="no-quoting",
         ),
     ],
 )
-def test_header_dialect_csv_kwargs(dialect: HeaderDialect, *, no_quoting: bool, expected: dict[str, Any]) -> None:
+def test_header_dialect_csv_kwargs(dialect: HeaderDialect, expected: dict[str, Any]) -> None:
     """HeaderDialect.csv_kwargs emits expected csv dialect options for quoted and unquoted parsing."""
-    assert dialect.csv_kwargs(no_quoting=no_quoting) == expected
+    assert dialect.csv_kwargs() == expected
+
+
+class _XsvStructureOnlySchema(jsonschema_mixins.XsvStructureMixin, ValidatedSchema):
+    """Concrete XsvStructureMixin subclass without full-document dereferencing."""
+
+    max_ref_depth: int = 50
+
+
+def test_xsv_structure_mixin_pass_resolves_xsv_config_ref_with_root_id(tmp_path: Path) -> None:
+    """XsvStructureMixin resolves a relative x-xsv-config $ref when the root schema declares an https $id."""
+    defs_path = tmp_path / "defs.schema.json"
+    defs_path.write_text(
+        json.dumps(
+            {
+                "$schema": DRAFT_2020_12_SCHEMA_URI,
+                "$id": "https://kbase.github.io/cdm-data-loaders/schemas/pkg/defs.schema.json",
+                "$defs": {"x-xsv-config": {"x-has-header-line": True, "x-delimiter": "\t"}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    schema = {
+        "$schema": CUSTOM_META_SCHEMA_URI,
+        "$id": "https://kbase.github.io/cdm-data-loaders/schemas/pkg/table.schema.json",
+        "type": "object",
+        "properties": {"id": {"type": "string"}},
+        "x-xsv-config": {
+            "$ref": "defs.schema.json#/$defs/x-xsv-config",
+            "x-headers": ["id"],
+        },
+    }
+
+    validated = _XsvStructureOnlySchema(jsonschema=schema, base_dir=tmp_path)
+
+    assert validated.headers == ["id"]
+    assert validated.xsv_config.delimiter == "\t"
+    assert validated.xsv_config.has_header_line is True

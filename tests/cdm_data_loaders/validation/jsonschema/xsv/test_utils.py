@@ -109,9 +109,9 @@ NON_HEADER_LINES_CASES: list[ParameterSet] = [
     pytest.param("header\ndata1\ndata2\n", True, id="header-plus-multiple-data-lines"),
     pytest.param("header\n\ndata\n", True, id="blank-line-between-header-and-data-is-ignored"),
     pytest.param("header\n \ndata\n", True, id="whitespace-only-line-is-ignored"),
-    pytest.param('"h1\nmore"\th2\n', False, id="multiline-quoted-header-only"),
-    pytest.param('"h1\nmore"\th2\nv1\tv2\n', True, id="multiline-quoted-header-with-data"),
-    pytest.param("h1\th2\n\t\n", True, id="multi-column-empty-row-counts-as-data"),
+    pytest.param('"h1\nmore",h2\n', False, id="multiline-quoted-header-only"),
+    pytest.param('"h1\nmore",h2\nv1,v2\n', True, id="multiline-quoted-header-with-data"),
+    pytest.param("h1,h2\n,\n", True, id="multi-column-empty-row-counts-as-data"),
 ]
 
 
@@ -284,7 +284,7 @@ def test_transfer_safely_prepend_header_bytes_pass_concatenates_header_and_data(
     """On success, transfer_safely with prepend_header_bytes writes header_bytes + data bytes and records no errors."""
     args = make_mock_args(write_source_file("1\t2\n", "source.tsv"))
     data_path = _touch(tmp_path / "data.txt", "1\t2\n")
-    dest = tmp_path / "combined.tsv"
+    dest = tmp_path / "combined.csv"
 
     assert transfer_safely(partial(prepend_header_bytes, b"col1\tcol2\n"), data_path, dest, args) is True
     assert dest.read_bytes() == b"col1\tcol2\n1\t2\n"
@@ -298,7 +298,7 @@ def test_transfer_safely_prepend_header_bytes_fail_records_error_and_returns_fal
 ) -> None:
     """When xsv_file_path is missing, transfer_safely with prepend_header_bytes records an ErrorRecord and returns False."""
     args = make_mock_args(write_source_file("1\t2\n", "source.tsv"))
-    dest = tmp_path / "combined.tsv"
+    dest = tmp_path / "combined.csv"
 
     assert (
         transfer_safely(partial(prepend_header_bytes, b"col1\tcol2\n"), tmp_path / "missing-data.txt", dest, args)
@@ -334,7 +334,7 @@ def test_stage_validated_header_pass_overwrites_existing_destination(tmp_path: P
     """A pre-existing destination file is overwritten rather than appended."""
     src = tmp_path / "src.tsv"
     src.write_bytes(b"col1\tcol2\n1\t2\n")
-    dest = _touch(tmp_path / "staged.tsv", "stale content\n")
+    dest = _touch(tmp_path / "staged.csv", "stale content\n")
     xsv_config = XsvConfig.model_validate(BASE_STAGE_CONFIG)
 
     stage_validated_header(src, dest, xsv_config)
@@ -365,36 +365,44 @@ def test_stage_validated_header_pass_no_quoting_treats_quotes_as_literal(
     headers: list[str],
     expected_bytes: bytes,
 ) -> None:
-    """stage_validated_header with no_quoting=True treats quote characters as ordinary data in headers."""
+    """stage_validated_header with x-no-quoting=True treats quote and escape characters as ordinary data in headers."""
     src = tmp_path / "src.tsv"
     src.write_bytes(payload)
-    dest = tmp_path / "staged.tsv"
-    xsv_config = XsvConfig.model_validate({**BASE_STAGE_CONFIG, "x-headers": headers})
+    dest = tmp_path / "staged.csv"
+    xsv_config = XsvConfig.model_validate(
+        {
+            **BASE_STAGE_CONFIG,
+            "x-headers": headers,
+            "x-quote": "'",
+            "x-escape": "\\",
+            "x-no-quoting": True,
+        }
+    )
 
-    stage_validated_header(src, dest, xsv_config, no_quoting=True)
+    stage_validated_header(src, dest, xsv_config)
 
     assert dest.read_bytes() == expected_bytes
 
 
-def test_try_stage_validated_header_pass_forwards_no_quoting(
+def test_try_stage_validated_header_pass_no_quoting_config(
     tmp_path: Path,
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
 ) -> None:
-    """try_stage_validated_header forwards no_quoting=True so literal-quote headers succeed."""
+    """try_stage_validated_header reads x-no-quoting=True so literal-quote headers succeed."""
     schema = ValidatedXsvSchema(
         jsonschema={
             "$schema": VALID_SCHEMA_URI,
             "type": "object",
-            "x-xsv-config": {**BASE_STAGE_CONFIG, "x-headers": ['"col1"', "col2"]},
+            "x-xsv-config": {**BASE_STAGE_CONFIG, "x-headers": ['"col1"', "col2"], "x-no-quoting": True},
         }
     )
     args = make_mock_args(write_source_file('"col1"\tcol2\n', "base.tsv"), xsv_schema_override=schema)
     src = tmp_path / "input.tsv"
     src.write_bytes(b'"col1"\tcol2\n1\t2\n')
-    dest = tmp_path / "staged.tsv"
+    dest = tmp_path / "staged.csv"
 
-    assert try_stage_validated_header(src, dest, args, no_quoting=True) is True
+    assert try_stage_validated_header(src, dest, args) is True
     assert dest.read_bytes() == b'"col1"\tcol2\n1\t2\n'
     assert args.errors == []
 
@@ -408,7 +416,7 @@ def test_stage_validated_header_fail_missing_header_row(
     """Files with no non-blank, non-comment row raise ValueError and leave no destination file."""
     src = tmp_path / "empty.tsv"
     src.write_bytes(payload)
-    dest = tmp_path / "staged.tsv"
+    dest = tmp_path / "staged.csv"
     xsv_config = XsvConfig.model_validate({**BASE_STAGE_CONFIG, **config_overrides})
 
     with pytest.raises(ValueError, match=r"Missing header row: expected \['col1', 'col2'\]"):
@@ -422,7 +430,7 @@ def test_stage_validated_header_fail_mismatched_headers(tmp_path: Path, payload:
     """Mismatched file headers raise ValueError with expected vs actual lists and leave no destination."""
     src = tmp_path / "bad.tsv"
     src.write_bytes(payload)
-    dest = tmp_path / "staged.tsv"
+    dest = tmp_path / "staged.csv"
     xsv_config = XsvConfig.model_validate(BASE_STAGE_CONFIG)
 
     with pytest.raises(ValueError, match="Header mismatch:") as exc_info:
@@ -436,7 +444,7 @@ def test_stage_validated_header_fail_invalid_utf8_in_header(tmp_path: Path) -> N
     """Non-UTF-8 bytes inside the header row raise UnicodeDecodeError and leave no destination file."""
     src = tmp_path / "bad_header.tsv"
     src.write_bytes(b"col1\t\xff\n1\t2\n")
-    dest = tmp_path / "staged.tsv"
+    dest = tmp_path / "staged.csv"
     xsv_config = XsvConfig.model_validate(BASE_STAGE_CONFIG)
 
     with pytest.raises(UnicodeDecodeError):
@@ -463,12 +471,12 @@ def test_stage_validated_header_fail_malformed_csv_quote_raises_csv_error(tmp_pa
     [
         pytest.param(
             lambda tmp_path: tmp_path / "missing-src.tsv",
-            lambda tmp_path: tmp_path / "staged.tsv",
+            lambda tmp_path: tmp_path / "staged.csv",
             id="missing-source-file",
         ),
         pytest.param(
             lambda tmp_path: _touch(tmp_path / "src.tsv", "col1\tcol2\n1\t2\n"),
-            lambda tmp_path: tmp_path / "no-such-dir" / "staged.tsv",
+            lambda tmp_path: tmp_path / "no-such-dir" / "staged.csv",
             id="missing-destination-directory",
         ),
     ],

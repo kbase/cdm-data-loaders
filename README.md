@@ -131,6 +131,13 @@ uv run xsv \
   --entity-schemas my_package.xsv_schemas \
   --use-destination local_fs
 
+# clean and validate XSV files with qsv without loading into a dlt destination
+uv run xsv_clean_validate \
+  --input-dir ./input_data \
+  --file-glob "*.tsv" \
+  --output-dir ./validated_output \
+  --schema-file ./sample_metadata.schema.json
+
 # generate a static PyArrow schema module from an XSD schema
 uv run xsd_to_pyarrow \
   --xsd-file src/cdm_data_loaders/schemas/uniprot/uniprot.xsd \

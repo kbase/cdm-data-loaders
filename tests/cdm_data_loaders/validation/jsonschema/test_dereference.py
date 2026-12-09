@@ -13,6 +13,7 @@ from cdm_data_loaders.validation.jsonschema.dereference import (
     DereferenceContext,
     DereferencingError,
     _dereference,
+    _extract_base_uri_dir,
     _merge_all_of,
     check_refs_resolvable,
     dereference_schema,
@@ -960,6 +961,140 @@ def test_dereference_schema_base_dir_rejects_unresolvable_or_unsafe_refs(tmp_pat
     (base_dir / "invalid.json").write_text("{not valid json", encoding="utf-8")
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"x": {"$ref": ref}},
+    }
+
+    with pytest.raises(DereferencingError, match="Unable to resolve"):
+        dereference_schema(schema, base_dir=base_dir)
+
+
+@pytest.mark.parametrize(
+    ("schema_id", "expected"),
+    [
+        pytest.param(
+            "https://kbase.github.io/cdm-data-loaders/schemas/gtdb/gtdb_vs_ncbi.schema.json",
+            "https://kbase.github.io/cdm-data-loaders/schemas/gtdb/",
+            id="https-nested-path",
+        ),
+        pytest.param("https://example.com", "https://example.com/", id="https-host-only"),
+        pytest.param("file:///tmp/schemas/root.json", "file:///tmp/schemas/", id="file-uri"),
+        pytest.param("a/b/c.json", "a/b/", id="schemeless-relative-dir"),
+        pytest.param("urn:jsonschema:foo", None, id="opaque-urn"),
+        pytest.param("root.json", None, id="bare-filename"),
+        pytest.param("", None, id="empty-string"),
+        pytest.param(123, None, id="non-string"),
+    ],
+)
+def test_extract_base_uri_dir_cases(schema_id: object, expected: str | None) -> None:
+    """_extract_base_uri_dir returns directory-terminated prefixes and None for opaque or bare identifiers."""
+    assert _extract_base_uri_dir(schema_id) == expected
+
+
+def test_dereference_schema_pass_relative_file_refs_with_root_and_nested_ids(tmp_path: Path) -> None:
+    """dereference_schema resolves sibling, subdirectory, and parent refs when schemas declare https $id URIs."""
+    base_url = "https://kbase.github.io/cdm-data-loaders/schemas/pkg"
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    (tmp_path / "shared.json").write_text(
+        json.dumps(
+            {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$id": f"{base_url}/shared.json",
+                "$defs": {"flag": {"type": "boolean"}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (sub / "leaf.json").write_text(
+        json.dumps(
+            {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$id": f"{base_url}/sub/leaf.json",
+                "$defs": {"tag": {"type": "string"}, "flag": {"$ref": "../shared.json#/$defs/flag"}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (sub / "mid.json").write_text(
+        json.dumps(
+            {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$id": f"{base_url}/sub/mid.json",
+                "$defs": {
+                    "label": {"$ref": "leaf.json#/$defs/tag"},
+                    "flag": {"$ref": "leaf.json#/$defs/flag"},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": f"{base_url}/root.json",
+        "type": "object",
+        "properties": {
+            "direct": {"$ref": "shared.json#/$defs/flag"},
+            "label": {"$ref": "sub/mid.json#/$defs/label"},
+            "nested_flag": {"$ref": "sub/mid.json#/$defs/flag"},
+        },
+    }
+
+    result = dereference_schema(schema, base_dir=tmp_path)
+
+    assert result["properties"]["direct"] == {"type": "boolean"}
+    assert result["properties"]["label"] == {"type": "string"}
+    assert result["properties"]["nested_flag"] == {"type": "boolean"}
+
+
+def test_dereference_schema_pass_relative_additional_resources_override_with_root_id(tmp_path: Path) -> None:
+    """Relative keys in additional_resources override base_dir files even when the root schema declares $id."""
+    (tmp_path / "defs.json").write_text(
+        json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema", "$defs": {"val": {"type": "string"}}}),
+        encoding="utf-8",
+    )
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://kbase.github.io/cdm-data-loaders/schemas/pkg/root.json",
+        "type": "object",
+        "properties": {"val": {"$ref": "defs.json#/$defs/val"}},
+    }
+    override = {
+        "defs.json": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$defs": {"val": {"type": "integer"}},
+        }
+    }
+
+    result = dereference_schema(schema, additional_resources=override, base_dir=tmp_path)
+
+    assert result["properties"]["val"] == {"type": "integer"}
+
+
+@pytest.mark.parametrize(
+    "ref",
+    [
+        pytest.param("../outside.json#/$defs/x", id="parent-traversal-with-id"),
+        pytest.param("https://other.example.com/remote.json#/$defs/x", id="different-remote-origin"),
+        pytest.param("defs.json?v=1#/$defs/x", id="query-in-resource-uri"),
+        pytest.param("/etc/passwd#/$defs/x", id="absolute-path"),
+    ],
+)
+def test_dereference_schema_fail_root_id_rejects_unsafe_or_remote_refs(tmp_path: Path, ref: str) -> None:
+    """dereference_schema rejects parent escapes, foreign origins, queries, and absolute paths when root has $id."""
+    base_dir = tmp_path / "schemas"
+    base_dir.mkdir()
+    (tmp_path / "outside.json").write_text(
+        json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema", "$defs": {"x": {"type": "string"}}}),
+        encoding="utf-8",
+    )
+    (base_dir / "defs.json").write_text(
+        json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema", "$defs": {"x": {"type": "string"}}}),
+        encoding="utf-8",
+    )
+    schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://kbase.github.io/cdm-data-loaders/schemas/pkg/root.json",
         "type": "object",
         "properties": {"x": {"$ref": ref}},
     }

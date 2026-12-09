@@ -180,7 +180,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "gtdb_type_designation_ncbi_taxa_sources",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={
                 "comment": "Authoritative sources supporting type designation in gtdb_type_designation_ncbi_taxa. Data from GTDB.",
                 "jsonschema_type": "string",
@@ -249,7 +249,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "lsu_23s_query_id",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={
                 "comment": "Identifier of contig containing selected 23S rRNA gene. Data from GTDB.",
                 "jsonschema_type": "string",
@@ -285,7 +285,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "lsu_5s_query_id",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={
                 "comment": "Identifier of contig containing selected 5S rRNA gene. Data from GTDB.",
                 "jsonschema_type": "string",
@@ -330,7 +330,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "lsu_silva_23s_blast_subject_id",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={
                 "comment": "Identifier of top BLAST hit in SILVA LSU database. Data from GTDB.",
                 "jsonschema_type": "string",
@@ -339,7 +339,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "lsu_silva_23s_taxonomy",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={
                 "comment": "SILVA taxonomy of top BLAST hit for selected 23S rRNA gene. Data from SILVA.",
                 "jsonschema_type": "string",
@@ -423,7 +423,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "ncbi_biosample",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={"comment": "NCBI BioSample for genome. Data from NCBI.", "jsonschema_type": "string"},
         ),
         pa.field(
@@ -441,14 +441,14 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "ncbi_country",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={"comment": "Country. Data from NCBI.", "jsonschema_type": "string"},
         ),
         pa.field(
             "ncbi_date",
-            pa.string(),
+            pa.date32(),
             nullable=False,
-            metadata={"comment": "Data submitted to NCBI. Data from NCBI.", "jsonschema_type": "string"},
+            metadata={"comment": "Date submitted to NCBI. Data from NCBI.", "jsonschema_type": "string (date)"},
         ),
         pa.field(
             "ncbi_genbank_assembly_accession",
@@ -459,7 +459,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "ncbi_genome_category",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={
                 "comment": "Genome is assembled from a single cell, metagenome, or environmental sample. Data from NCBI/GTDB.",
                 "jsonschema_type": "string",
@@ -483,13 +483,13 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "ncbi_isolation_source",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={"comment": "Isolation source. Data from NCBI.", "jsonschema_type": "string"},
         ),
         pa.field(
             "ncbi_lat_lon",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={"comment": "Latitude and longitude. Data from NCBI.", "jsonschema_type": "string"},
         ),
         pa.field(
@@ -560,9 +560,9 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "ncbi_seq_rel_date",
-            pa.string(),
+            pa.date32(),
             nullable=False,
-            metadata={"comment": "NCBI sequence release date. Data from NCBI.", "jsonschema_type": "string"},
+            metadata={"comment": "NCBI sequence release date. Data from NCBI.", "jsonschema_type": "string (date)"},
         ),
         pa.field(
             "ncbi_spanned_gaps",
@@ -585,7 +585,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "ncbi_strain_identifiers",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={
                 "comment": "NCBI strain information from the assembly report. Data from NCBI.",
                 "jsonschema_type": "string",
@@ -594,7 +594,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "ncbi_submitter",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={"comment": "Submitter at NCBI. Data from NCBI.", "jsonschema_type": "string"},
         ),
         pa.field(
@@ -738,7 +738,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "ssu_gg_blast_subject_id",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={
                 "comment": "Identifier of top BLAST hit in Greengenes. Data from GTDB.",
                 "jsonschema_type": "string",
@@ -747,7 +747,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "ssu_gg_taxonomy",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={"comment": "Greengenes taxonomy. Data from Greengenes.", "jsonschema_type": "string"},
         ),
         pa.field(
@@ -762,7 +762,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "ssu_query_id",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={
                 "comment": "Identifier of contig containing selected 16S rRNA gene. Data from GTDB.",
                 "jsonschema_type": "string",
@@ -807,7 +807,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "ssu_silva_blast_subject_id",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={
                 "comment": "Identifier of top BLAST hit in SILVA SSU database. Data from GTDB.",
                 "jsonschema_type": "string",
@@ -816,7 +816,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field(
             "ssu_silva_taxonomy",
             pa.string(),
-            nullable=False,
+            nullable=True,
             metadata={
                 "comment": "SILVA taxonomy of top BLAST hit for selected 16S rRNA gene. Data from SILVA.",
                 "jsonschema_type": "string",
@@ -864,13 +864,13 @@ GTDB_TAXONOMY_STRUCT: Final[pa.StructType] = pa.struct(
             "ncbi_id",
             pa.string(),
             nullable=False,
-            metadata={"comment": "ncbi_id column from ar53_taxonomy.tsv", "jsonschema_type": "string"},
+            metadata={"comment": "NCBI assembly ID", "jsonschema_type": "string"},
         ),
         pa.field(
             "gtdb_id",
             pa.string(),
             nullable=False,
-            metadata={"comment": "gtdb_id column from ar53_taxonomy.tsv", "jsonschema_type": "string"},
+            metadata={"comment": "Corresponding GTDB taxon", "jsonschema_type": "string"},
         ),
     ]
 )

@@ -21,6 +21,7 @@ from cdm_data_loaders.datasets.gtdb.gtdb_ncbi_xls import (
     HEADER_PATTERNS,
     NCBI_VS,
     RANK_PLURALS,
+    XSV_FILE_SETTINGS,
     GtdbNcbiXlsSettings,
     WorkbookMetadata,
     _validate_sheet_columns,
@@ -294,14 +295,23 @@ def test_load_workbook_local_extracts_all_sheets(
         tsv_path = Path(path_str)
         assert tsv_path.parent == output_dir / file_name
         with tsv_path.open("r", encoding="utf-8", newline="") as fh:
-            rows = list(csv.reader(fh, delimiter="\t", quotechar='"', escapechar="\\", doublequote=False))
+            rows = list(csv.reader(fh, delimiter="\t", quotechar='"', doublequote=True))
         assert rows[0] == expected_cols
         assert len(rows) == EXPECTED_TSV_ROW_COUNT
         assert rows[1][4:] == [rank, "232.0", kingdom]
 
 
 def test_load_workbook_escapes_embedded_quotes_and_preserves_na_strings(tmp_path: Path) -> None:
-    """Preserve literal NA strings on Excel import and escape embedded quotes with backslash on TSV export."""
+    """Preserve literal NA strings on Excel import and double embedded quotes on TSV export."""
+    assert dict(XSV_FILE_SETTINGS) == {
+        "sep": "\t",
+        "header": True,
+        "index": False,
+        "quoting": csv.QUOTE_MINIMAL,
+        "quotechar": '"',
+        "escapechar": None,
+        "doublequote": True,
+    }
     file_name = "gtdb_vs_ncbi_r232_archaea.xlsx"
     headers = expected_sheet_headers(GTDB_VS, "232", "species")
     input_file = _write_sample_workbook(
@@ -314,9 +324,9 @@ def test_load_workbook_escapes_embedded_quotes_and_preserves_na_strings(tmp_path
     written = load_workbook(input_file, output_dir)
 
     raw_text = Path(written[0]).read_text(encoding="utf-8")
-    assert '\\"Candidatus\\"' in raw_text
+    assert '"s__""Candidatus"" example 100.0%"' in raw_text
     with Path(written[0]).open("r", encoding="utf-8", newline="") as fh:
-        rows = list(csv.reader(fh, delimiter="\t", quotechar='"', escapechar="\\", doublequote=False))
+        rows = list(csv.reader(fh, delimiter="\t", quotechar='"', doublequote=True))
     assert rows[1][0] == "NA"
     assert rows[1][3] == 's__"Candidatus" example 100.0%'
 
@@ -462,8 +472,8 @@ def test_bundled_gtdb_vs_schemas_validate_dereference_and_match_tsv_output(
     assert validated.xsv_config.has_header_line is True
     assert validated.xsv_config.delimiter == "\t"
     assert validated.xsv_config.quote == '"'
-    assert validated.xsv_config.escape == "\\"
-    assert validated.xsv_config.quote_policy == "necessary"
+    assert validated.xsv_config.escape is None
+    assert validated.xsv_config.no_quoting is False
 
     arrow_schema = convert_xsv_schema_to_pyarrow(validated)
     assert {field.name: field.type for field in arrow_schema} == expected_fields
@@ -474,7 +484,7 @@ def test_bundled_gtdb_vs_schemas_validate_dereference_and_match_tsv_output(
 
     validator = Draft202012Validator(validated.qsv_schema)
     with Path(written[0]).open("r", encoding="utf-8", newline="") as fh:
-        reader = csv.DictReader(fh, delimiter="\t", quotechar='"', escapechar="\\", doublequote=False)
+        reader = csv.DictReader(fh, delimiter="\t", quotechar='"', doublequote=True)
         for row in reader:
             typed_row = {
                 **row,

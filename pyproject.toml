@@ -64,6 +64,7 @@ xmltodict = "cdm_data_loaders.pipelines.xmltodict.pipeline:cli"
 xmltopyarrow = "cdm_data_loaders.pipelines.xmltopyarrow.pipeline:cli"
 xsd_to_pyarrow = "cdm_data_loaders.cli.xsd_to_pyarrow:cli"
 xsv = "cdm_data_loaders.pipelines.xsv.pipeline:cli"
+xsv_clean_validate = "cdm_data_loaders.cli.xsv_clean_validate:cli"
 
 [dependency-groups]
 dev = [

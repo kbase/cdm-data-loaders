@@ -1,7 +1,7 @@
 """Bundled schema asset discovery and context builders for ``docs/bundled_schemas.md``."""
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from pydantic import computed_field
@@ -9,6 +9,7 @@ from pydantic import computed_field
 from docs_macros.constants import (
     EXCLUDED_SCHEMA_DIR_NAMES,
     PUBLISHED_JSONSCHEMA_SUBDIRS,
+    PUBLISHED_SCHEMA_ALIASES,
     PYTHON_ARTIFACT_SUFFIXES,
     REPO_ROOT,
     SCHEMA_EXTENSION_METADATA,
@@ -37,6 +38,7 @@ class SchemaAssetDoc(FrozenDocModel):
     package_area: str
     code_block: CodeBlockContext
     published_rel_path: Path | None = None
+    published_alias_rel_paths: tuple[Path, ...] = ()
 
     @computed_field
     @property
@@ -51,7 +53,7 @@ class SchemaAssetDoc(FrozenDocModel):
     @computed_field
     @property
     def published_site_url(self) -> str | None:
-        """Published documentation site URL when the asset is served statically under ``/schemas/``.
+        """Published documentation site URL when the asset is served under ``/schemas/``.
 
         :return: Full documentation site URL or ``None``.
         :rtype: str | None
@@ -59,6 +61,18 @@ class SchemaAssetDoc(FrozenDocModel):
         if self.published_rel_path is None:
             return None
         return f"{SITE_URL_BASE}/{self.published_rel_path.as_posix()}"
+
+    @computed_field
+    @property
+    def published_alias_urls(self) -> tuple[tuple[Path, str], ...]:
+        """Published documentation site alias paths and full URLs served under ``/schemas/``.
+
+        :return: Tuple of ``(alias_rel_path, full_site_url)`` pairs.
+        :rtype: tuple[tuple[Path, str], ...]
+        """
+        return tuple(
+            (alias_path, f"{SITE_URL_BASE}/{alias_path.as_posix()}") for alias_path in self.published_alias_rel_paths
+        )
 
 
 class SchemaGroupContext(FrozenDocModel):
@@ -105,13 +119,13 @@ def is_published_jsonschema(
     rel_to_schemas: Path,
     published_subdirs: Sequence[str] = PUBLISHED_JSONSCHEMA_SUBDIRS,
 ) -> bool:
-    """Return whether ``rel_to_schemas`` is a JSON Schema served directly under ``/schemas/`` on the docs site.
+    """Return whether ``rel_to_schemas`` is a JSON Schema served under ``/schemas/`` on the docs site.
 
     :param rel_to_schemas: Path relative to ``src/cdm_data_loaders/schemas/``.
     :type rel_to_schemas: Path
     :param published_subdirs: Top-level schema subdirectories published as static JSON Schemas.
     :type published_subdirs: Sequence[str]
-    :return: ``True`` if the file is served statically under ``docs/schemas/``.
+    :return: ``True`` if the file is served under ``docs/schemas/``.
     :rtype: bool
     """
     return (
@@ -121,10 +135,32 @@ def is_published_jsonschema(
     )
 
 
+def resolve_published_schema_aliases(
+    rel_to_schemas: Path,
+    published_subdirs: Sequence[str] = PUBLISHED_JSONSCHEMA_SUBDIRS,
+    published_aliases: Mapping[str, Sequence[str]] = PUBLISHED_SCHEMA_ALIASES,
+) -> tuple[Path, ...]:
+    """Return ``docs/``-relative alias paths for a published JSON Schema asset.
+
+    :param rel_to_schemas: Path relative to ``src/cdm_data_loaders/schemas/``.
+    :type rel_to_schemas: Path
+    :param published_subdirs: Top-level schema subdirectories published as static JSON Schemas.
+    :type published_subdirs: Sequence[str]
+    :param published_aliases: Mapping from source schema paths to published alias paths under ``schemas/``.
+    :type published_aliases: Mapping[str, Sequence[str]]
+    :return: Tuple of ``docs/``-relative alias paths under ``schemas/``.
+    :rtype: tuple[Path, ...]
+    """
+    if not is_published_jsonschema(rel_to_schemas, published_subdirs):
+        return ()
+    return tuple(Path(SCHEMAS_SUBDIR) / alias_rel for alias_rel in published_aliases.get(rel_to_schemas.as_posix(), ()))
+
+
 def discover_schema_assets(
     src_root: Path = SRC_ROOT,
     repo_root: Path = REPO_ROOT,
     published_subdirs: Sequence[str] = PUBLISHED_JSONSCHEMA_SUBDIRS,
+    published_aliases: Mapping[str, Sequence[str]] = PUBLISHED_SCHEMA_ALIASES,
 ) -> list[SchemaAssetDoc]:
     """Discover all bundled non-Python files under ``src_root / "schemas"`` with source blocks.
 
@@ -134,6 +170,8 @@ def discover_schema_assets(
     :type repo_root: Path
     :param published_subdirs: Top-level schema subdirectories published as static JSON Schemas.
     :type published_subdirs: Sequence[str]
+    :param published_aliases: Mapping from source schema paths to published alias paths under ``schemas/``.
+    :type published_aliases: Mapping[str, Sequence[str]]
     :return: Sorted list of discovered non-Python schema asset descriptors.
     :rtype: list[SchemaAssetDoc]
     """
@@ -142,9 +180,7 @@ def discover_schema_assets(
         return []
 
     assets: list[SchemaAssetDoc] = []
-    paths = list(schemas_dir.rglob("*"))
-    paths.extend(child for path in paths if path.is_dir() and path.is_symlink() for child in path.rglob("*"))
-    for path in sorted(paths):
+    for path in sorted(schemas_dir.rglob("*")):
         if not path.is_file():
             continue
         rel_to_schemas = path.relative_to(schemas_dir)
@@ -162,6 +198,11 @@ def discover_schema_assets(
             Path(SCHEMAS_SUBDIR) / rel_to_schemas
             if is_published_jsonschema(rel_to_schemas, published_subdirs)
             else None
+        )
+        published_alias_rel_paths = resolve_published_schema_aliases(
+            rel_to_schemas,
+            published_subdirs,
+            published_aliases,
         )
         source_text = path.read_text(encoding="utf-8").rstrip()
         code_block = CodeBlockContext(
@@ -181,6 +222,7 @@ def discover_schema_assets(
                 package_area=package_area,
                 code_block=code_block,
                 published_rel_path=published_rel_path,
+                published_alias_rel_paths=published_alias_rel_paths,
             )
         )
     return assets

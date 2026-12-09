@@ -7,6 +7,9 @@
 {% if asset.published_rel_path is not none %}
 - **Published URL**: [`{{ asset.published_site_url }}`]({{ asset.published_rel_path.as_posix() }})
 {% endif %}
+{% for alias_path, alias_url in asset.published_alias_urls %}
+- **Published alias URL**: [`{{ alias_url }}`]({{ alias_path.as_posix() }})
+{% endfor %}
 - **Format**: {{ asset.kind }}
 - **Schema group**: `{{ asset.package_area }}`
 

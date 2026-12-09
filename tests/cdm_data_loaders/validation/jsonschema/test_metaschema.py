@@ -20,6 +20,7 @@ from cdm_data_loaders.validation.jsonschema.metaschema import (
     CUSTOM_META_SCHEMA_URI,
     DRAFT_2020_12_SCHEMA_URI,
     MISSING_SCHEMA_KEYWORD_MSG,
+    SCHEMAS_BASE_URI,
     SUPPORTED_JSONSCHEMA_DRAFT_URIS,
     UNSUPPORTED_DRAFT_MSG_PREFIX,
     XSV_CONFIG_SCHEMA_REL_PATH,
@@ -423,6 +424,9 @@ def test_validated_schema_pass_bundled_schemas_discovered() -> None:
 def test_validated_schema_pass_bundled_schemas(schema_path: Path) -> None:
     """Validate each bundled JSON Schema under ``cdm_data_loaders.schemas`` against its declared metaschema."""
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    rel_posix = schema_path.relative_to(SCHEMAS_PACKAGE_DIR).as_posix()
+    if schema_id := schema.get("$id"):
+        assert schema_id == f"{SCHEMAS_BASE_URI}/{rel_posix}"
     validated = ValidatedSchema.from_file(schema_path)
     assert validated.jsonschema == schema
     assert validated.base_dir == schema_path.resolve().parent

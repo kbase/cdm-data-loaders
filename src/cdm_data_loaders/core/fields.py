@@ -2,8 +2,7 @@
 
 import re
 from enum import StrEnum
-from functools import partial
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Annotated, Final
 
 from frozendict import frozendict
@@ -96,6 +95,7 @@ OUTPUT: Final[str] = "output"
 OUTPUT_DIR: Final[str] = "output_dir"
 OUTPUT_SCHEMAS_MODULE: Final[str] = "output_schemas_module"
 PREPROCESSORS_MODULE: Final[str] = "preprocessors_module"
+SCHEMA_FILE: Final[str] = "schema_file"
 TABLE_NAME: Final[str] = "table_name"
 TRANSFORMS_MODULE: Final[str] = "transforms_module"
 USE_DESTINATION: Final[str] = "use_destination"
@@ -184,9 +184,45 @@ def file_glob_description(summary: str) -> str:
     return f"{base}. {CTS_GLOB_WILDCARDS_DESCRIPTION}"
 
 
+def validate_relative_glob(value: str) -> str:
+    """Validate and normalize ``value`` as a POSIX relative file glob without ``..`` traversal.
+
+    :param value: Candidate glob pattern.
+    :type value: str
+    :return: Normalized POSIX relative glob pattern compatible with ``Path.glob`` and ``dlt`` ``filesystem``.
+    :rtype: str
+    :raises ValueError: If ``value`` is empty, a URL, absolute, ends with ``/``, resolves to ``.``, or contains ``..`` segments.
+    """
+    stripped = value.strip()
+    if not stripped or "://" in stripped or PureWindowsPath(stripped).is_absolute():
+        msg = f"file_glob must be a relative file pattern without '..' segments, got {value!r}"
+        raise ValueError(msg)
+    posix_str = stripped.replace("\\", "/")
+    if posix_str.endswith("/"):
+        msg = f"file_glob must be a relative file pattern without a trailing slash, got {value!r}"
+        raise ValueError(msg)
+    posix_path = PurePosixPath(posix_str)
+    if posix_path.is_absolute() or not posix_path.parts or ".." in posix_path.parts:
+        msg = f"file_glob must be a relative file pattern without '..' segments, got {value!r}"
+        raise ValueError(msg)
+    return posix_path.as_posix()
+
+
+def normalize_relative_file_glob(value: str) -> str:
+    """Expand CTS wildcard tokens in ``value`` and validate as a relative POSIX file glob.
+
+    :param value: Raw glob pattern or CTS wildcard-encoded glob string.
+    :type value: str
+    :return: Expanded and normalized POSIX relative glob pattern.
+    :rtype: str
+    """
+    expanded = CTS_GLOB_WILDCARD_PATTERN.sub(_replace_cts_glob_wildcard, value)
+    return validate_relative_glob(expanded)
+
+
 FileGlob = Annotated[
     NonEmptyStr,
-    AfterValidator(partial(CTS_GLOB_WILDCARD_PATTERN.sub, _replace_cts_glob_wildcard)),
+    AfterValidator(normalize_relative_file_glob),
     Field(
         default=DEFAULTS[FILE_GLOB],
         description=file_glob_description("File glob for input files"),

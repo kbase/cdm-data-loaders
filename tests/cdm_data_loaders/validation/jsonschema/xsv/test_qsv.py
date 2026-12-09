@@ -23,15 +23,20 @@ from cdm_data_loaders.validation.jsonschema.xsv import qsv
 from cdm_data_loaders.validation.jsonschema.xsv.models import (
     CLEANED_SUFFIX,
     HEADER_SUFFIX,
+    NO_SURVIVING_ROWS_MESSAGE,
     NORM_SUFFIX,
+    NORMALISED_VALIDATED_SUFFIX,
     VALID_SUFFIX,
     CleanerValidatorArgs,
+    XsvBatchDirs,
+    XsvBatchResources,
 )
 from cdm_data_loaders.validation.jsonschema.xsv.qsv import (
     MIN_QSV_VERSION,
     QSV_BIN_ENV_VAR,
     QsvNotFoundError,
     clean_validate_file,
+    clean_validate_local_file,
     parse_qsv_version,
     qsv_check,
     run_qsv_input,
@@ -39,7 +44,7 @@ from cdm_data_loaders.validation.jsonschema.xsv.qsv import (
     run_qsv_validate,
 )
 from cdm_data_loaders.validation.jsonschema.xsv.utils import non_header_lines_present
-from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_DELIMITER, QuoteStyle
+from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_DELIMITER, STANDARD_EXT, QuoteStyle
 from tests.cdm_data_loaders.validation.jsonschema.xsv._helpers import (
     DELIMITERS,
     FAKE_QSV_CMD,
@@ -76,8 +81,8 @@ ROWS_PADDED_WHITESPACE: Final[list[list[str]]] = [
     [" 2", " 2023-01-15    ", "   ", "   true", " key:value2                            \r"],
 ]
 
-INVALID_UTF8_WITH_NULLS: Final[bytes] = b"col1\tcol2\tNA\tNA\t\xff\n\xff\xfe\tcol2\t\xff\xfe\tNA\t\xee\n"
-INVALID_UTF8_NO_NULLS: Final[bytes] = b"col1\tcol2\t\xfe\t \t\xff\n\xff\xfe\tcol2\t\xff\xfe\t1234\t\xee\n"
+INVALID_UTF8_WITH_NULLS: Final[bytes] = b"col1,col2,NA,NA,\xff\n\xff\xfe,col2,\xff\xfe,NA,\xee\n"
+INVALID_UTF8_NO_NULLS: Final[bytes] = b"col1,col2,\xfe, ,\xff\n\xff\xfe,col2,\xff\xfe,1234,\xee\n"
 INVALID_UTF8_MIXED: Final[bytes] = INVALID_UTF8_NO_NULLS + INVALID_UTF8_WITH_NULLS
 
 
@@ -379,13 +384,13 @@ def test_run_qsv_input_mocked_qsv_fail_records_error_without_invoking_qsv_when_i
     args = make_mock_args(source)
     mock = mock_qsv_run(returncode=0, output_content="content\n")
 
-    result = run_qsv_input(args, "does-not-exist.tsv")
+    result = run_qsv_input(args, "does-not-exist.csv")
 
     assert result is None
     assert len(args.errors) == 1
     error = args.errors[0]
     assert error.file == args.file_name
-    assert error.message.startswith(f"Input file not found at {args.tmp_dir_path / 'does-not-exist.tsv'!s}")
+    assert error.message.startswith(f"Input file not found at {args.tmp_dir_path / 'does-not-exist.csv'!s}")
 
     mock.assert_not_called()
 
@@ -427,7 +432,9 @@ def test_run_qsv_input_pass_returns_cleaned_file_name(
     """On success, the -cleaned file is written to tmp_dir_path and its name is returned."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_args(source)
-    input_file_name = write_validator_input_file(args, write_working_file, suffix=HEADER_SUFFIX)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, suffix=HEADER_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
 
     result = run_qsv_input(args, input_file_name)
 
@@ -445,7 +452,10 @@ def test_run_qsv_input_pass_trims_header_and_field_whitespace(
     args = make_args(source)
     input_file_name = f"{args.xsv_file_base_name}{HEADER_SUFFIX}{args.ext}"
     padded_header = [f" {c} " for c in COLUMNS]
-    write_working_file(build_xsv_content(ROWS_PADDED_WHITESPACE, header=padded_header), input_file_name)
+    write_working_file(
+        build_xsv_content(ROWS_PADDED_WHITESPACE, header=padded_header, delimiter=STANDARD_DELIMITER),
+        input_file_name,
+    )
 
     result = run_qsv_input(args, input_file_name)
 
@@ -458,13 +468,13 @@ def test_run_qsv_input_pass_trims_header_and_field_whitespace(
 
 
 @pytest.mark.parametrize("delimiter", DELIMITERS)
-def test_run_qsv_input_pass_outputs_standardized_tsv_across_source_delimiters(
+def test_run_qsv_input_pass_outputs_standardized_csv_across_source_delimiters(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     write_working_file: WriteFile,
     delimiter: str,
 ) -> None:
-    """run_qsv_input reads and writes standardized TSV regardless of the source schema delimiter."""
+    """run_qsv_input reads and writes standardized CSV regardless of the source schema delimiter."""
     content = build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter)
     source = write_source_file(content, f"data{SOURCE_EXTENSIONS[delimiter]}")
     args = make_args(source, delimiter=delimiter)
@@ -488,7 +498,9 @@ def test_run_qsv_input_pass_header_only_file(
     """A file containing only a header row (no data rows) is valid input to `qsv input`."""
     source = write_source_file(build_xsv_content([], header=COLUMNS), "data.tsv")
     args = make_args(source)
-    input_file_name = write_validator_input_file(args, write_working_file, rows=[], suffix=HEADER_SUFFIX)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, rows=[], suffix=HEADER_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
 
     result: str | None = run_qsv_input(args, input_file_name)
     assert result
@@ -534,9 +546,9 @@ def test_run_qsv_input_pass_reads_standard_double_quoted_output_from_validate(
     write_working_file: WriteFile,
 ) -> None:
     """run_qsv_input preserves embedded delimiters and unescapes doubled quotes from standard double-quoted files."""
-    raw_content = 'number\tdate\tfloat\tboolean\tstring\n2\t2023-01-15\t3.14\ttrue\t"key:value1\t""quoted"""\n'
-    source = write_source_file(raw_content, "data.tsv")
-    args = make_args(source, quote="'", escape="\\")
+    raw_content = 'number,date,float,boolean,string\n2,2023-01-15,3.14,true,"key:value1, ""quoted"""\n'
+    source = write_source_file(raw_content, "data.csv")
+    args = make_args(source, delimiter=",", quote="'", escape="\\")
     input_file_name = f"{args.xsv_file_base_name}{HEADER_SUFFIX}{args.ext}"
     write_working_file(raw_content, input_file_name)
 
@@ -544,8 +556,8 @@ def test_run_qsv_input_pass_reads_standard_double_quoted_output_from_validate(
 
     assert result is not None
     assert args.errors == []
-    output_rows = list(csv.reader((args.tmp_dir_path / result).read_text().splitlines(), delimiter="\t"))
-    assert output_rows == [COLUMNS, ["2", "2023-01-15", "3.14", "true", 'key:value1\t"quoted"']]
+    output_rows = list(csv.reader((args.tmp_dir_path / result).read_text().splitlines(), delimiter=STANDARD_DELIMITER))
+    assert output_rows == [COLUMNS, ["2", "2023-01-15", "3.14", "true", 'key:value1, "quoted"']]
 
 
 # Failure states
@@ -558,13 +570,13 @@ def test_run_qsv_input_fail_records_error_when_input_file_missing(
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_args(source)
 
-    result = run_qsv_input(args, "does-not-exist.tsv")
+    result = run_qsv_input(args, "does-not-exist.csv")
 
     assert result is None
     assert len(args.errors) == 1
     error = args.errors[0]
     assert error.file == args.file_name
-    assert error.message.startswith(f"Input file not found at {args.tmp_dir_path / 'does-not-exist.tsv'!s}")
+    assert error.message.startswith(f"Input file not found at {args.tmp_dir_path / 'does-not-exist.csv'!s}")
 
 
 @pytest.mark.parametrize("ragged_row_fixture", [PARTIAL_RAGGED_ROWS, ALL_RAGGED_ROWS])
@@ -581,7 +593,7 @@ def test_run_qsv_input_fail_ragged_records_error_and_returns_none(
     source = write_source_file(build_xsv_content(ragged_row_fixture, header=COLUMNS), "data.tsv")
     args = make_args(source)
     input_file_name = write_validator_input_file(
-        args, write_working_file, rows=ragged_row_fixture, suffix=HEADER_SUFFIX
+        args, write_working_file, rows=ragged_row_fixture, suffix=HEADER_SUFFIX, delimiter=STANDARD_DELIMITER
     )
 
     result = run_qsv_input(args, input_file_name)
@@ -634,7 +646,9 @@ def test_run_qsv_input_fail_records_error_on_bad_cli_flag(
     """A malformed CLI invocation (bad flag) is recorded as an ErrorRecord, and returns None."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_args(source)
-    input_file_name = write_validator_input_file(args, write_working_file, suffix=HEADER_SUFFIX)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, suffix=HEADER_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
 
     result = run_qsv_input(args, input_file_name)
 
@@ -842,13 +856,13 @@ def test_run_qsv_null_replacement_mocked_qsv_fail_records_error_without_invoking
     args = make_mock_args(source, null_regex=NULL_REGEX)
     mock = mock_qsv_run(returncode=0, output_content="content\n")
 
-    result = run_qsv_null_replacement(args, "does-not-exist.tsv")
+    result = run_qsv_null_replacement(args, "does-not-exist.csv")
 
     assert result is None
     assert len(args.errors) == 1
     error = args.errors[0]
     assert error.file == args.file_name
-    assert error.message.startswith(f"Input file not found at {args.tmp_dir_path / 'does-not-exist.tsv'!s}")
+    assert error.message.startswith(f"Input file not found at {args.tmp_dir_path / 'does-not-exist.csv'!s}")
 
     mock.assert_not_called()
     assert list(args.qsv_output_dir_path.iterdir()) == []
@@ -876,7 +890,9 @@ def test_run_qsv_null_replacement_pass_matches_various_placeholder_regex_pairs(
     """Each documented (placeholder, regex) pair -- including case-insensitive and alternation regexes -- replaces matching cells with empty strings."""
     source = write_source_file(build_xsv_content(rows, header=COLUMNS), "data.tsv")
     args = make_args(source, null_regex=regex)
-    input_file_name = write_validator_input_file(args, write_working_file, rows, CLEANED_SUFFIX)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, rows, CLEANED_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
 
     result = run_qsv_null_replacement(args, input_file_name)
 
@@ -905,7 +921,9 @@ def test_run_qsv_null_replacement_pass_restricts_replacement_to_selected_columns
     ]
     source = write_source_file(build_xsv_content(rows, header=COLUMNS), "data.tsv")
     args = make_args(source, null_regex=NULL_REGEX, null_cols=cols)
-    input_file_name = write_validator_input_file(args, write_working_file, rows, CLEANED_SUFFIX)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, rows, CLEANED_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
 
     result = run_qsv_null_replacement(args, input_file_name)
 
@@ -922,13 +940,13 @@ def test_run_qsv_null_replacement_pass_restricts_replacement_to_selected_columns
 
 
 @pytest.mark.parametrize("delimiter", DELIMITERS)
-def test_run_qsv_null_replacement_pass_outputs_standardized_tsv_across_source_delimiters(
+def test_run_qsv_null_replacement_pass_outputs_standardized_csv_across_source_delimiters(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     write_working_file: WriteFile,
     delimiter: str,
 ) -> None:
-    """run_qsv_null_replacement processes standardized TSV files regardless of source schema delimiter."""
+    """run_qsv_null_replacement processes standardized CSV files regardless of source schema delimiter."""
     source = write_source_file(
         build_xsv_content(ROWS_WITH_NULLS, header=COLUMNS, delimiter=delimiter), f"data{SOURCE_EXTENSIONS[delimiter]}"
     )
@@ -950,7 +968,9 @@ def test_run_qsv_null_replacement_pass_returns_output_unchanged_when_no_matches_
     """`--not-one` means qsv still exits 0 (success) even when the regex matches nothing at all."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_args(source, null_regex=r"^this-will-never-match$")
-    input_file_name = write_validator_input_file(args, write_working_file, VALID_ROWS, CLEANED_SUFFIX)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, VALID_ROWS, CLEANED_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
 
     result = run_qsv_null_replacement(args, input_file_name)
 
@@ -997,13 +1017,13 @@ def test_run_qsv_null_replacement_fail_records_error_when_input_file_missing(
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_args(source, null_regex=NULL_REGEX)
 
-    result = run_qsv_null_replacement(args, "does-not-exist.tsv")
+    result = run_qsv_null_replacement(args, "does-not-exist.csv")
     assert result is None
 
     assert len(args.errors) == 1
     error = args.errors[0]
     assert error.file == args.file_name
-    assert error.message.startswith(f"Input file not found at {args.tmp_dir_path / 'does-not-exist.tsv'!s}")
+    assert error.message.startswith(f"Input file not found at {args.tmp_dir_path / 'does-not-exist.csv'!s}")
 
 
 @pytest.mark.parametrize("ragged_row_fixture", [PARTIAL_RAGGED_ROWS, ALL_RAGGED_ROWS])
@@ -1016,7 +1036,9 @@ def test_run_qsv_null_replacement_fail_ragged_rows_records_error_and_returns_non
     """When rows are ragged, qsv's CSV reader fails."""
     source = write_source_file(build_xsv_content(ragged_row_fixture, header=COLUMNS), "data.tsv")
     args = make_args(source, null_regex=NULL_REGEX)
-    input_file_name = write_validator_input_file(args, write_working_file, ragged_row_fixture, CLEANED_SUFFIX)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, ragged_row_fixture, CLEANED_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
 
     result = run_qsv_null_replacement(args, input_file_name)
 
@@ -1123,7 +1145,7 @@ def test_run_qsv_validate_mocked_qsv_pass_quoting_flags(
 ) -> None:
     """First-pass invocations forward --quote/--escape or --no-quoting and comment env; second-pass omits them."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=","), "data.csv")
-    args = make_mock_args(source, delimiter=",", quote=quote, escape=escape, comment_char="#")
+    args = make_mock_args(source, delimiter=",", quote=quote, escape=escape, no_quoting=no_quoting, comment_char="#")
     input_file_name = write_validator_input_file(
         args,
         write_working_file,
@@ -1133,7 +1155,7 @@ def test_run_qsv_validate_mocked_qsv_pass_quoting_flags(
     files = args.generate_qsv_validate_file_names(input_file_name, first_pass=first_pass)
     mock = mock_qsv_run(returncode=1, output_content="content\n", output_flag="--valid-output")
 
-    run_qsv_validate(args, input_file_name, first_pass=first_pass, no_quoting=no_quoting)
+    run_qsv_validate(args, input_file_name, first_pass=first_pass)
 
     (cmd,), kwargs = mock.call_args
     assert cmd == [
@@ -1184,7 +1206,7 @@ def test_run_qsv_validate_mocked_qsv_pass_invokes_expected_command_second_pass_o
         "--invalid",
         args.invalid_file_suffix,
         "--valid-output",
-        str(args.tmp_dir_path / f"data-normalised-validated{VALID_SUFFIX}.tsv"),
+        str(args.tmp_dir_path / f"data-normalised-validated{VALID_SUFFIX}{STANDARD_EXT}"),
         str(args.tmp_dir_path / input_file_name),
         str(args.tmp_dir_path / "data-normalised-validated.jsonschema.json"),
     ]
@@ -1381,13 +1403,13 @@ def test_run_qsv_validate_mocked_qsv_fail_records_error_without_invoking_qsv_whe
     args = make_mock_args(source)
     mock = mock_qsv_run(returncode=0, output_content="content\n", output_flag="--valid-output")
 
-    result = run_qsv_validate(args, "does-not-exist.tsv", first_pass=True)
+    result = run_qsv_validate(args, "does-not-exist.csv", first_pass=True)
 
     assert result is None
     assert len(args.errors) == 1
     error = args.errors[0]
     assert error.file == args.file_name
-    assert error.message.startswith(f"Input file not found at {args.tmp_dir_path / 'does-not-exist.tsv'!s}")
+    assert error.message.startswith(f"Input file not found at {args.tmp_dir_path / 'does-not-exist.csv'!s}")
 
     mock.assert_not_called()
 
@@ -1424,7 +1446,9 @@ def test_run_qsv_validate_pass_all_valid_second_pass_returns_valid_output_direct
     """Same all-valid behaviour holds for the stricter, format-checking second pass."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_args(source)
-    input_file_name = write_validator_input_file(args, write_working_file, VALID_ROWS, NORM_SUFFIX)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, VALID_ROWS, NORM_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
     files = args.generate_qsv_validate_file_names(input_file_name, first_pass=False)
     output = files.valid_output
 
@@ -1532,7 +1556,9 @@ def test_run_qsv_validate_fail_second_pass_catches_field_format_errors(
     """
     source = write_source_file(build_xsv_content(invalid_rows, header=COLUMNS), "data.tsv")
     args = make_args(source)
-    input_file_name = write_validator_input_file(args, write_working_file, invalid_rows, NORM_SUFFIX)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, invalid_rows, NORM_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
     files = args.generate_qsv_validate_file_names(input_file_name, first_pass=False)
     output = files.valid_output
     errors_file = files.errors
@@ -1550,7 +1576,7 @@ def test_run_qsv_validate_fail_second_pass_catches_field_format_errors(
 
     # errors and invalid output files produced
     # no valid lines file as all lines were invalid
-    assert set(args.qsv_output_dir_path.glob("*.tsv")) == {
+    assert set(args.qsv_output_dir_path.iterdir()) == {
         args.qsv_output_dir_path / f.name for f in [errors_file, invalid_lines_file]
     }
     assert valid_lines_file.exists()
@@ -1569,7 +1595,9 @@ def test_run_qsv_validate_pass_second_pass_recovers_valid_rows_mixed_with_invali
     mixed_rows = [*VALID_ROWS, *ROWS_INVALID_DATE]
     source = write_source_file(build_xsv_content(mixed_rows, header=COLUMNS), "data.tsv")
     args = make_args(source)
-    input_file_name = write_validator_input_file(args, write_working_file, mixed_rows, NORM_SUFFIX)
+    input_file_name = write_validator_input_file(
+        args, write_working_file, mixed_rows, NORM_SUFFIX, delimiter=STANDARD_DELIMITER
+    )
     files = args.generate_qsv_validate_file_names(input_file_name, first_pass=False)
     output = files.valid_output
     errors_file = files.errors
@@ -1588,7 +1616,7 @@ def test_run_qsv_validate_pass_second_pass_recovers_valid_rows_mixed_with_invali
     assert error.message == "2 out of 4 records invalid."
 
     # valid, errors, and invalid output files produced
-    assert set(args.qsv_output_dir_path.glob("*.tsv")) == {
+    assert set(args.qsv_output_dir_path.iterdir()) == {
         args.qsv_output_dir_path / f.name for f in [errors_file, valid_lines_file, invalid_lines_file]
     }
 
@@ -1670,14 +1698,19 @@ def test_run_qsv_validate_pass_first_pass_quoting_options(
 ) -> None:
     """First-pass run_qsv_validate applies quote, escape, and no_quoting and emits standard double-quoted rows."""
     source = write_source_file(raw_content, "data.tsv")
-    args = make_args(source, quote=quote, escape=escape)
+    args = make_args(source, quote=quote, escape=escape, no_quoting=no_quoting)
     input_file_name = f"{args.xsv_file_base_name}{HEADER_SUFFIX}{args.ext}"
     write_working_file(raw_content, input_file_name)
 
-    result = run_qsv_validate(args, input_file_name, first_pass=True, no_quoting=no_quoting)
+    result = run_qsv_validate(args, input_file_name, first_pass=True)
 
     assert result is not None
-    rows = list(csv.reader((args.tmp_dir_path / result).read_text(encoding="utf-8").splitlines(), delimiter="\t"))
+    rows = list(
+        csv.reader(
+            (args.tmp_dir_path / result).read_text(encoding="utf-8").splitlines(),
+            delimiter=STANDARD_DELIMITER,
+        )
+    )
     assert rows == [COLUMNS, ["2", "2023-01-15", "3.14", "true", expected_valid_cell]]
     if expected_invalid_rows is None:
         assert args.errors == []
@@ -1687,7 +1720,7 @@ def test_run_qsv_validate_pass_first_pass_quoting_options(
         invalid_rows = list(
             csv.reader(
                 (args.qsv_output_dir_path / files.invalid_lines.name).read_text(encoding="utf-8").splitlines(),
-                delimiter="\t",
+                delimiter=STANDARD_DELIMITER,
             )
         )
         assert invalid_rows == [COLUMNS, *expected_invalid_rows]
@@ -1699,20 +1732,20 @@ def test_clean_validate_file_pass_end_to_end_no_quoting_with_unclosed_quote(
     write_source_file: WriteFile,
     has_header_line: bool,
 ) -> None:
-    """clean_validate_file with no_quoting=True handles unclosed quotes end-to-end across both passes."""
+    """clean_validate_file with x-no-quoting=True handles unclosed quotes end-to-end across both passes."""
     header_line = "number\tdate\tfloat\tboolean\tstring\n" if has_header_line else ""
     raw_content = f'{header_line}2\t2023-01-15\t3.14\ttrue\tkey:"unclosed\n3\t2023-02-20\t1.11\tfalse\tkey:a"b\n'
     source = write_source_file(raw_content, "data.tsv")
-    args = make_args(source, has_header_line=has_header_line)
+    args = make_args(source, has_header_line=has_header_line, no_quoting=True)
 
-    result = clean_validate_file(args, no_quoting=True)
+    result = clean_validate_file(args)
 
     assert result == args.valid_output_path(first_pass=False).name
     assert args.errors == []
     rows = list(
         csv.reader(
             (args.validated_file_dir_path / result).read_text(encoding="utf-8").splitlines(),
-            delimiter="\t",
+            delimiter=STANDARD_DELIMITER,
         )
     )
     assert rows == [
@@ -1753,7 +1786,7 @@ def test_clean_validate_file_has_header_line_false_prepends_header_and_calls_fir
     mock_validate.assert_called_once()
     call = mock_validate.call_args
     assert call.args == (args, file_with_headers)
-    assert call.kwargs == {"first_pass": True, "no_quoting": False}
+    assert call.kwargs == {"first_pass": True}
 
 
 def test_clean_validate_file_has_header_line_true_validates_and_stages_file_for_first_pass(
@@ -1777,34 +1810,43 @@ def test_clean_validate_file_has_header_line_true_validates_and_stages_file_for_
     mock_validate.assert_called_once()
     call = mock_validate.call_args
     assert call.args == (args, file_with_headers)
-    assert call.kwargs == {"first_pass": True, "no_quoting": False}
+    assert call.kwargs == {"first_pass": True}
 
 
-def test_clean_validate_file_forwards_no_quoting_to_stage_and_first_pass_only(
+def test_clean_validate_file_no_quoting_applies_to_first_pass_only(
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
-    monkeypatch: pytest.MonkeyPatch,
+    mock_qsv_run: Callable[..., MagicMock],
 ) -> None:
-    """no_quoting=True is forwarded to header staging and first-pass validate, but omitted on the second pass."""
+    """x-no-quoting=True emits --no-quoting on first-pass validate and omits it on qsv input and second-pass validate."""
     content = build_xsv_content(VALID_ROWS, header=COLUMNS)
     source = write_source_file(content, "data.tsv")
-    args = make_mock_args(source)
-    mock_stage = MagicMock(return_value="staged.tsv")
-    mock_validate = MagicMock(side_effect=["first-pass-output.tsv", "final-output.tsv"])
-    monkeypatch.setattr(qsv, "_stage_header_file", mock_stage)
-    monkeypatch.setattr(qsv, "run_qsv_validate", mock_validate)
-    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
-    monkeypatch.setattr(qsv, "transfer_safely", MagicMock(return_value=True))
+    args = make_mock_args(source, quote="'", escape="\\", no_quoting=True)
+    mock = mock_qsv_run(
+        returncode=0,
+        output_content="content\n",
+        output_flag="--valid-output",
+        extra_files={args.tmp_dir_path / args.cleaned_file_name: content},
+    )
 
-    result = clean_validate_file(args, no_quoting=True)
+    result = clean_validate_file(args)
 
-    assert result == "final-output.tsv"
-    mock_stage.assert_called_once_with(args, no_quoting=True)
-    assert mock_validate.call_count == 2  # noqa: PLR2004
-    assert mock_validate.call_args_list[0].args == (args, "staged.tsv")
-    assert mock_validate.call_args_list[0].kwargs == {"first_pass": True, "no_quoting": True}
-    assert mock_validate.call_args_list[1].args == (args, "cleaned.tsv")
-    assert mock_validate.call_args_list[1].kwargs == {"first_pass": False}
+    assert result == args.valid_output_path(first_pass=False).name
+    expected_calls = 3
+    assert mock.call_count == expected_calls
+    first_pass_cmd = mock.call_args_list[0].args[0]
+    input_cmd = mock.call_args_list[1].args[0]
+    second_pass_cmd = mock.call_args_list[2].args[0]
+    assert first_pass_cmd[1] == "validate"
+    assert "--no-quoting" in first_pass_cmd
+    assert "--quote" not in first_pass_cmd
+    assert "--escape" not in first_pass_cmd
+    assert input_cmd[1] == "input"
+    assert "--no-quoting" not in input_cmd
+    assert second_pass_cmd[1] == "validate"
+    assert "--no-quoting" not in second_pass_cmd
+    assert "--quote" not in second_pass_cmd
+    assert "--escape" not in second_pass_cmd
 
 
 def test_clean_validate_file_fail_has_header_line_false_prepend_oserror_records_error_and_returns_none(
@@ -1902,7 +1944,7 @@ def test_clean_validate_file_fail_run_qsv_input_returns_none_short_circuits(
     """If run_qsv_input fails, neither null replacement nor the second validation pass runs."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source, null_regex=NULL_REGEX)
-    monkeypatch.setattr(qsv, "run_qsv_validate", MagicMock(return_value="first-pass-output.tsv"))
+    monkeypatch.setattr(qsv, "run_qsv_validate", MagicMock(return_value="first-pass-output.csv"))
     monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value=None))
     mock_null_replace = MagicMock()
     monkeypatch.setattr(qsv, "run_qsv_null_replacement", mock_null_replace)
@@ -1924,20 +1966,20 @@ def test_clean_validate_file_pass_skips_null_replacement_when_null_regex_unset(
     """
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
-    mock_validate = MagicMock(side_effect=["first-pass-output.tsv", "second-pass-output.tsv"])
+    mock_validate = MagicMock(side_effect=["first-pass-output.csv", "second-pass-output.csv"])
     monkeypatch.setattr(qsv, "run_qsv_validate", mock_validate)
-    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
+    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.csv"))
     mock_null_replace = MagicMock()
     monkeypatch.setattr(qsv, "run_qsv_null_replacement", mock_null_replace)
     monkeypatch.setattr(qsv, "transfer_safely", MagicMock(return_value=True))
 
     result = clean_validate_file(args)
 
-    assert result == "second-pass-output.tsv"
+    assert result == "second-pass-output.csv"
     mock_null_replace.assert_not_called()
     assert mock_validate.call_count == 2  # noqa: PLR2004
     second_call = mock_validate.call_args_list[1]
-    assert second_call.args == (args, "cleaned.tsv")
+    assert second_call.args == (args, "cleaned.csv")
     assert second_call.kwargs == {"first_pass": False}
 
 
@@ -1949,19 +1991,19 @@ def test_clean_validate_file_pass_runs_null_replacement_when_null_regex_set_and_
     """When null_regex is set, run_qsv_null_replacement runs and its output feeds the second validate pass."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source, null_regex=NULL_REGEX)
-    mock_validate = MagicMock(side_effect=["first-pass-output.tsv", "final-output.tsv"])
+    mock_validate = MagicMock(side_effect=["first-pass-output.csv", "final-output.csv"])
     monkeypatch.setattr(qsv, "run_qsv_validate", mock_validate)
-    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
-    mock_null_replace = MagicMock(return_value="normalised.tsv")
+    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.csv"))
+    mock_null_replace = MagicMock(return_value="normalised.csv")
     monkeypatch.setattr(qsv, "run_qsv_null_replacement", mock_null_replace)
     monkeypatch.setattr(qsv, "transfer_safely", MagicMock(return_value=True))
 
     result = clean_validate_file(args)
 
-    assert result == "final-output.tsv"
-    mock_null_replace.assert_called_once_with(args, "cleaned.tsv")
+    assert result == "final-output.csv"
+    mock_null_replace.assert_called_once_with(args, "cleaned.csv")
     second_call = mock_validate.call_args_list[1]
-    assert second_call.args == (args, "normalised.tsv")
+    assert second_call.args == (args, "normalised.csv")
     assert second_call.kwargs == {"first_pass": False}
 
 
@@ -1973,9 +2015,9 @@ def test_clean_validate_file_fail_null_replacement_returns_none_short_circuits(
     """If null replacement fails, the second (post-normalisation) validation pass never runs."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source, null_regex=NULL_REGEX)
-    mock_validate = MagicMock(return_value="first-pass-output.tsv")
+    mock_validate = MagicMock(return_value="first-pass-output.csv")
     monkeypatch.setattr(qsv, "run_qsv_validate", mock_validate)
-    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
+    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.csv"))
     monkeypatch.setattr(qsv, "run_qsv_null_replacement", MagicMock(return_value=None))
 
     result = clean_validate_file(args)
@@ -1992,8 +2034,8 @@ def test_clean_validate_file_fail_second_pass_validate_returns_none_skips_move_a
     """If the second (post-normalisation) validation pass fails outright, nothing is moved and None is returned."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
-    monkeypatch.setattr(qsv, "run_qsv_validate", MagicMock(side_effect=["first-pass-output.tsv", None]))
-    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
+    monkeypatch.setattr(qsv, "run_qsv_validate", MagicMock(side_effect=["first-pass-output.csv", None]))
+    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.csv"))
     mock_move = MagicMock()
     monkeypatch.setattr(qsv, "transfer_safely", mock_move)
 
@@ -2011,16 +2053,16 @@ def test_clean_validate_file_pass_moves_validated_output_to_validated_file_dir_p
     """On overall success, the validated file is moved from tmp_dir_path to validated_file_dir_path."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
-    monkeypatch.setattr(qsv, "run_qsv_validate", MagicMock(side_effect=["first-pass-output.tsv", "final-output.tsv"]))
-    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
+    monkeypatch.setattr(qsv, "run_qsv_validate", MagicMock(side_effect=["first-pass-output.csv", "final-output.csv"]))
+    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.csv"))
     mock_move = MagicMock(return_value=True)
     monkeypatch.setattr(qsv, "transfer_safely", mock_move)
 
     result = clean_validate_file(args)
 
-    assert result == "final-output.tsv"
+    assert result == "final-output.csv"
     mock_move.assert_called_once_with(
-        qsv.move, args.tmp_dir_path / "final-output.tsv", args.validated_file_dir_path / "final-output.tsv", args
+        qsv.move, args.tmp_dir_path / "final-output.csv", args.validated_file_dir_path / "final-output.csv", args
     )
 
 
@@ -2032,8 +2074,8 @@ def test_clean_validate_file_fail_transfer_safely_move_failure_returns_none_desp
     """Even when both validation passes succeed, a failed transfer_safely move means None is returned, not the file name."""
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
     args = make_mock_args(source)
-    monkeypatch.setattr(qsv, "run_qsv_validate", MagicMock(side_effect=["first-pass-output.tsv", "final-output.tsv"]))
-    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.tsv"))
+    monkeypatch.setattr(qsv, "run_qsv_validate", MagicMock(side_effect=["first-pass-output.csv", "final-output.csv"]))
+    monkeypatch.setattr(qsv, "run_qsv_input", MagicMock(return_value="cleaned.csv"))
     mock_move = MagicMock(return_value=False)
     monkeypatch.setattr(qsv, "transfer_safely", mock_move)
 
@@ -2041,7 +2083,7 @@ def test_clean_validate_file_fail_transfer_safely_move_failure_returns_none_desp
 
     assert result is None
     mock_move.assert_called_once_with(
-        qsv.move, args.tmp_dir_path / "final-output.tsv", args.validated_file_dir_path / "final-output.tsv", args
+        qsv.move, args.tmp_dir_path / "final-output.csv", args.validated_file_dir_path / "final-output.csv", args
     )
 
 
@@ -2082,7 +2124,7 @@ def test_clean_validate_file_fail_end_to_end_move_failure_returns_none(
 
     def selective_move(op: Callable[[Path, Path], object], src: Path, dst: Path, args: CleanerValidatorArgs) -> bool:
         """Throw an error if the move is to the validated_file_dir_path."""
-        if op is qsv.move and src.name == "data-normalised-validated-valid.tsv":
+        if op is qsv.move and src.name == f"data-normalised-validated-valid{STANDARD_EXT}":
             return original_transfer_safely(op, src, Path("/some/random/place"), args)
         return original_transfer_safely(op, src, dst, args)
 
@@ -2707,7 +2749,7 @@ def test_run_qsv_validate_pass_first_pass_strips_comment_lines(
     write_working_file: WriteFile,
     comment_char: str,
 ) -> None:
-    """First-pass run_qsv_validate strips comment lines via first_pass_qsv_env and writes standardized TSV."""
+    """First-pass run_qsv_validate strips comment lines via first_pass_qsv_env and writes standardized CSV."""
     commented_content = interleave_comments(build_xsv_content(VALID_ROWS, header=COLUMNS), comment_char=comment_char)
     source = write_source_file(commented_content, "data.tsv")
     args = make_args(source, comment_char=comment_char)
@@ -2723,22 +2765,22 @@ def test_run_qsv_validate_pass_first_pass_strips_comment_lines(
 
 
 @pytest.mark.parametrize("suffix", [".psv", ".txt", ".csv"])
-def test_clean_validate_file_pass_end_to_end_pipe_delimiter_outputs_standard_tsv(
+def test_clean_validate_file_pass_end_to_end_pipe_delimiter_outputs_standard_csv(
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     suffix: str,
 ) -> None:
-    """Pipe-delimited files with .psv, .txt, or .csv suffixes normalize to standard TSV."""
-    raw_content = "number|date|float|boolean|string\n2|2023-01-15|3.14|true|'key:val\t|x'\n"
+    """Pipe-delimited files with .psv, .txt, or .csv suffixes normalize to standard CSV."""
+    raw_content = "number|date|float|boolean|string\n2|2023-01-15|3.14|true|'key:val,|x'\n"
     source = write_source_file(raw_content, f"data{suffix}")
     args = make_args(source, delimiter="|", quote="'", escape="\\")
 
     result = clean_validate_file(args)
 
-    assert result == f"data-normalised-validated{VALID_SUFFIX}.tsv"
+    assert result == f"data-normalised-validated{VALID_SUFFIX}{STANDARD_EXT}"
     assert args.errors == []
     validated_text = (args.validated_file_dir_path / result).read_text(encoding="utf-8")
-    assert validated_text == 'number\tdate\tfloat\tboolean\tstring\n2\t2023-01-15\t3.14\ttrue\t"key:val\t|x"\n'
+    assert validated_text == 'number,date,float,boolean,string\n2,2023-01-15,3.14,true,"key:val,|x"\n'
 
 
 def test_clean_validate_file_pass_end_to_end_preserves_quoted_comment_prefixed_cell_and_header(
@@ -2766,10 +2808,10 @@ def test_clean_validate_file_pass_end_to_end_preserves_quoted_comment_prefixed_c
 
     result = clean_validate_file(args)
 
-    assert result == f"data-normalised-validated{VALID_SUFFIX}.tsv"
+    assert result == f"data-normalised-validated{VALID_SUFFIX}{STANDARD_EXT}"
     assert args.errors == []
     assert (args.validated_file_dir_path / result).read_text(encoding="utf-8") == (
-        "#id\tval\n#row1\t10\n# comment inside\t20\n"
+        "#id,val\n#row1,10\n# comment inside,20\n"
     )
 
 
@@ -2798,10 +2840,13 @@ def test_clean_validate_file_pass_end_to_end_headerless_special_headers_and_comm
 
     result = clean_validate_file(args)
 
-    assert result == f"headerless-normalised-validated{VALID_SUFFIX}.tsv"
+    assert result == f"headerless-normalised-validated{VALID_SUFFIX}{STANDARD_EXT}"
     assert args.errors == []
     rows = list(
-        csv.reader((args.validated_file_dir_path / result).read_text(encoding="utf-8").splitlines(), delimiter="\t")
+        csv.reader(
+            (args.validated_file_dir_path / result).read_text(encoding="utf-8").splitlines(),
+            delimiter=STANDARD_DELIMITER,
+        )
     )
     assert rows == [["#col;1", 'col"2'], ["a;b", "42"]]
 
@@ -2810,7 +2855,7 @@ def test_clean_validate_file_pass_end_to_end_headerless_no_quoting_with_quoted_h
     make_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
 ) -> None:
-    """Headerless files with no_quoting=True stage unquoted headers even when header names contain quotes."""
+    """Headerless files with x-no-quoting=True stage unquoted headers even when header names contain quotes."""
     schema = ValidatedXsvSchema(
         jsonschema={
             "$schema": CUSTOM_META_SCHEMA_URI,
@@ -2820,6 +2865,7 @@ def test_clean_validate_file_pass_end_to_end_headerless_no_quoting_with_quoted_h
             "x-xsv-config": {
                 "x-delimiter": "\t",
                 "x-has-header-line": False,
+                "x-no-quoting": True,
                 "x-headers": ['col"1', "col2"],
             },
         }
@@ -2827,11 +2873,108 @@ def test_clean_validate_file_pass_end_to_end_headerless_no_quoting_with_quoted_h
     source = write_source_file('val"1\t"unclosed\n', "headerless_raw.tsv")
     args = make_args(source, xsv_schema_override=schema)
 
-    result = clean_validate_file(args, no_quoting=True)
+    result = clean_validate_file(args)
 
-    assert result == f"headerless_raw-normalised-validated{VALID_SUFFIX}.tsv"
+    assert result == f"headerless_raw-normalised-validated{VALID_SUFFIX}{STANDARD_EXT}"
     assert args.errors == []
     rows = list(
-        csv.reader((args.validated_file_dir_path / result).read_text(encoding="utf-8").splitlines(), delimiter="\t")
+        csv.reader(
+            (args.validated_file_dir_path / result).read_text(encoding="utf-8").splitlines(),
+            delimiter=STANDARD_DELIMITER,
+        )
     )
     assert rows == [['col"1', "col2"], ['val"1', '"unclosed']]
+
+
+@pytest.mark.parametrize("compressed", [False, True], ids=["plain-tsv", "gzip-tsv"])
+def test_clean_validate_local_file_pass_plain_and_gzip(
+    tmp_path: Path,
+    qsv_cmd: str,
+    post_norm_validated_schema: ValidatedXsvSchema,
+    write_gzip_file: Callable[[Path, str, str], Path],
+    compressed: bool,
+) -> None:
+    """clean_validate_local_file validates plain and .gz XSV files using shared XsvBatchResources."""
+    batch_resources = XsvBatchResources.from_dirs(
+        qsv_cmd,
+        post_norm_validated_schema,
+        XsvBatchDirs.under_work_dir(tmp_path / "batch"),
+    )
+    raw = build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter="\t")
+    src_dir = tmp_path / "src"
+    src_dir.mkdir()
+    if compressed:
+        source_path = write_gzip_file(src_dir, "data.tsv.gz", raw)
+        expected_name = f"data{NORMALISED_VALIDATED_SUFFIX}{VALID_SUFFIX}{STANDARD_EXT}"
+    else:
+        source_path = src_dir / "data.tsv"
+        source_path.write_text(raw, encoding="utf-8")
+        expected_name = f"data{NORMALISED_VALIDATED_SUFFIX}{VALID_SUFFIX}{STANDARD_EXT}"
+
+    file_dirs = XsvBatchDirs.under_work_dir(tmp_path / "file")
+    outcome = clean_validate_local_file(
+        source_path,
+        batch_resources,
+        file_dirs,
+        source_id=f"sub/{source_path.name}",
+    )
+
+    assert outcome.errors == []
+    assert outcome.args is not None
+    assert outcome.validated_file_path == file_dirs.validated_dir / expected_name
+    assert outcome.validated_file_path.is_file()
+
+
+def test_clean_validate_local_file_fail_corrupt_gzip(
+    tmp_path: Path,
+    qsv_cmd: str,
+    post_norm_validated_schema: ValidatedXsvSchema,
+) -> None:
+    """clean_validate_local_file records an ErrorRecord when gzip decompression fails."""
+    batch_resources = XsvBatchResources.from_dirs(
+        qsv_cmd,
+        post_norm_validated_schema,
+        XsvBatchDirs.under_work_dir(tmp_path / "batch"),
+    )
+    corrupt_path = tmp_path / "bad.tsv.gz"
+    corrupt_path.write_bytes(b"not gzipped")
+
+    outcome = clean_validate_local_file(
+        corrupt_path,
+        batch_resources,
+        XsvBatchDirs.under_work_dir(tmp_path / "file"),
+        source_id="sub/bad.tsv.gz",
+    )
+
+    assert outcome.validated_file_path is None
+    assert outcome.args is None
+    assert len(outcome.errors) == 1
+    assert outcome.errors[0].file == "sub/bad.tsv.gz"
+
+
+def test_clean_validate_local_file_fail_no_surviving_rows_fallback_error(
+    tmp_path: Path,
+    post_norm_validated_schema: ValidatedXsvSchema,
+) -> None:
+    """clean_validate_local_file appends NO_SURVIVING_ROWS_MESSAGE when validator returns None without errors."""
+    batch_resources = XsvBatchResources.from_dirs(
+        FAKE_QSV_CMD,
+        post_norm_validated_schema,
+        XsvBatchDirs.under_work_dir(tmp_path / "batch"),
+    )
+    source_path = tmp_path / "data.tsv"
+    source_path.write_text(build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter="\t"), encoding="utf-8")
+
+    outcome = clean_validate_local_file(
+        source_path,
+        batch_resources,
+        XsvBatchDirs.under_work_dir(tmp_path / "file"),
+        source_id="nested/data.tsv",
+        validator_fn=lambda _args: None,
+    )
+
+    assert outcome.validated_file_path is None
+    assert outcome.args is not None
+    assert [(err.file, err.message) for err in outcome.errors] == [
+        ("nested/data.tsv", NO_SURVIVING_ROWS_MESSAGE),
+    ]

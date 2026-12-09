@@ -95,7 +95,7 @@ def snapshot_dir(dir_path: Path) -> set[str]:
     return {p.name for p in dir_path.iterdir()}
 
 
-def parse_xsv(content: str, delimiter: str = "\t") -> list[list[str]]:
+def parse_xsv(content: str, delimiter: str = ",") -> list[list[str]]:
     """Split simple XSV content into rows of fields.
 
     :param content: Raw XSV text.

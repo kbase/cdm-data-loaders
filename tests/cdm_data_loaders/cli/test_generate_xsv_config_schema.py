@@ -5,7 +5,6 @@ import runpy
 import sys
 from enum import Enum
 from pathlib import Path
-from typing import Any
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -60,26 +59,20 @@ def test_xsv_config_schema_in_sync_with_xsv_config_class() -> None:
     validator = Draft202012Validator(xsv_config_schema)
     validator.validate({"$ref": "shared.schema.json#/$defs/x-xsv-config"})
     validator.validate({"$ref": "shared.schema.json#/$defs/x-xsv-config", "x-headers": ["col_a"]})
-    minimal_payload = XsvConfig(headers=["col_a"], has_header_line=True).model_dump(by_alias=True)
+    minimal_payload = XsvConfig(headers=["col_a"], has_header_line=True).model_dump(by_alias=True)  # pyright: ignore[reportCallIssue]
     full_payload = XsvConfig(
         headers=["col_a"],
-        has_header_line=False,
-        delimiter="\t",
         comment_char="#",
-        quote="'",
+        delimiter="\t",
         escape="\\",
-        quote_policy=QuoteStyle.all,
-        null_regex="^NA$",
+        has_header_line=False,
+        no_quoting=True,
         null_cols=["col_a"],
-    ).model_dump(by_alias=True)
+        null_regex="^NA$",
+        quote="'",
+    ).model_dump(by_alias=True)  # pyright: ignore[reportCallIssue]
     validator.validate(minimal_payload)
     validator.validate(full_payload)
-
-
-def test_xsv_config_latest_schema_matches_versioned_schema() -> None:
-    """The latest xsv_config schema resolves to the same content as the 0.1.0 schema."""
-    latest_schema_path = SCHEMA_PATH.parent.parent / "latest" / "schema.json"
-    assert latest_schema_path.read_bytes() == SCHEMA_PATH.read_bytes()
 
 
 class _ExplicitTitleConfig(BaseModel):

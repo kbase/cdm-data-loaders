@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from logging import Logger, getLogger
+from pathlib import Path
 from typing import Annotated, Final
 
 import pyarrow as pa
@@ -14,6 +15,7 @@ from cdm_data_loaders.converters.core.extensions import ExtensionError
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import convert_xsv_schema_to_pyarrow
 from cdm_data_loaders.core.fields import (
     FILE_GLOB,
+    SCHEMA_FILE,
     TABLE_NAME,
     FileGlob,
     TableName,
@@ -43,7 +45,6 @@ from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 
 PIPELINE_NAME: Final[str] = "xsv"
 ENTITY_SCHEMAS_MODULE: Final[str] = "entity_schemas"
-SCHEMA_FILE: Final[str] = "schema_file"
 
 logger: Logger = getLogger(__name__)
 
@@ -84,8 +85,14 @@ def _is_missing_x_headers_error(exc: Exception) -> bool:
     return "'x-headers' is a required property" in str(exc)
 
 
-def _classify_xsv_schema_error(exc: Exception, err_msg: str) -> XsvSchemaError:
-    """Classify an underlying schema validation or conversion exception into an `XsvSchemaError` subclass."""
+def classify_xsv_schema_error(exc: Exception, err_msg: str) -> XsvSchemaError:
+    """Classify an underlying schema validation or conversion exception into an `XsvSchemaError` subclass.
+
+    :param Exception exc: Original exception raised while loading or converting the schema.
+    :param str err_msg: Formatted error message passed to the classified exception.
+    :return: Classified :class:`XsvSchemaError` instance.
+    :rtype: XsvSchemaError
+    """
     if (
         common_err := classify_common_jsonschema_error(
             exc,
@@ -100,6 +107,22 @@ def _classify_xsv_schema_error(exc: Exception, err_msg: str) -> XsvSchemaError:
     if _is_missing_x_headers_error(exc):
         return MissingRequiredColumnsError(err_msg)
     return InvalidXsvSchemaDefinitionError(err_msg)
+
+
+def load_validated_xsv_schema(schema_file: Path) -> ValidatedXsvSchema:
+    """Load and validate an XSV JSON Schema file, raising a classified :class:`XsvSchemaError` on failure.
+
+    :param Path schema_file: Path to the XSV JSON Schema file.
+    :return: Validated XSV JSON Schema instance.
+    :rtype: ValidatedXsvSchema
+    :raises XsvSchemaError: If ``schema_file`` cannot be read, parsed, dereferenced, or validated as XSV.
+    """
+    try:
+        return ValidatedXsvSchema.from_file(schema_file)
+    except Exception as exc:
+        err_msg = f"Could not load JSON Schema for XSV data: {exc!s}"
+        logger.exception(err_msg)
+        raise classify_xsv_schema_error(exc, err_msg) from exc
 
 
 def _is_registry_container_error(exc: ValidationError) -> bool:
@@ -198,8 +221,8 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
         default_pyarrow_schema: pa.Schema | None = None,
     ) -> None:
         """Load and validate a single XSV schema file and resolve ``_schema_map``."""
+        validated_schema = load_validated_xsv_schema(schema_file)
         try:
-            validated_schema = ValidatedXsvSchema.from_file(schema_file)
             pyarrow_schema = self._resolve_input_pyarrow_schema(
                 table_name,
                 validated_schema,
@@ -208,7 +231,7 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
         except Exception as e:
             err_msg = f"Could not load JSON Schema for XSV data: {e!s}"
             logger.exception(err_msg)
-            raise _classify_xsv_schema_error(e, err_msg) from e
+            raise classify_xsv_schema_error(e, err_msg) from e
 
         self._table_configs = {
             table_name: XsvTableConfig(
@@ -249,7 +272,7 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
         if errors:
             err_msg = format_pyarrow_conversion_errors(errors, "XSV schemas")
             first_error = next(iter(errors.values()))
-            raise _classify_xsv_schema_error(first_error, err_msg) from first_error
+            raise classify_xsv_schema_error(first_error, err_msg) from first_error
 
         self._table_configs = table_configs
         super()._resolve_multi_table_schema_map(
