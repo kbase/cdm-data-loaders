@@ -20,7 +20,6 @@ from cdm_data_loaders.core.fields import (
     TableName,
     file_glob_description,
 )
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.core.file_items import FileSource, source_id, source_url
 from cdm_data_loaders.core.filesystem import build_file_ingest_kwargs, build_per_file_filesystem_resource
 from cdm_data_loaders.core.registry import TableTransformFn, TransformContext

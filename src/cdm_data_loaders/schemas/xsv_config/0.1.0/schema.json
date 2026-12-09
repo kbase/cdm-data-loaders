@@ -78,6 +78,11 @@
                     "minItems": 1,
                     "type": "array"
                 },
+                "x-no-quoting": {
+                    "default": false,
+                    "description": "Disable quoting when reading the xsv file, treating quote and escape characters as ordinary data. Overrides x-quote and x-escape when true.",
+                    "type": "boolean"
+                },
                 "x-null-cols": {
                     "default": null,
                     "description": "List of columns in which the null regex is applicable; if not supplied, it is assumed that all columns may contain the NULL value.",
@@ -105,17 +110,6 @@
                     "description": "The quote character to use. qsv defaults to using '\"'.",
                     "maxLength": 1,
                     "minLength": 1,
-                    "type": "string"
-                },
-                "x-quote-style": {
-                    "default": "necessary",
-                    "description": "Quoting style to use when writing XSV using qsv. Possible values: all, necessary, nonnumeric and never.\n\nAll: Quotes all fields. \nNecessary: Quotes fields only when necessary - when fields contain a quote, delimiter or record terminator. Quotes are also necessary when writing an empty record (which is indistinguishable from a record with one empty field).\nNonNumeric: Quotes all fields that are non-numeric.\nNever: Never write quotes, even if the resulting XSV file is invalid.",
-                    "enum": [
-                        "all",
-                        "necessary",
-                        "nonnumeric",
-                        "never"
-                    ],
                     "type": "string"
                 }
             },

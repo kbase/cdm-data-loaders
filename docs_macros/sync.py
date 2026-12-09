@@ -92,7 +92,10 @@ def build_generated_docs_plan(
     if (paths.src_root / SCHEMAS_SUBDIR).is_dir():
         for asset in discover_schema_assets(src_root=paths.src_root, repo_root=paths.repo_root):
             if asset.published_rel_path is not None:
-                plan[asset.published_rel_path] = (paths.src_root / asset.rel_path).read_text(encoding="utf-8")
+                source_text = (paths.src_root / asset.rel_path).read_text(encoding="utf-8")
+                plan[asset.published_rel_path] = source_text
+                for alias_rel_path in asset.published_alias_rel_paths:
+                    plan[alias_rel_path] = source_text
 
     return plan
 

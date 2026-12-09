@@ -1,7 +1,9 @@
 """Models and stage path derivation for the qsv XSV cleaner and validator."""
 
+import json
 import os
 import subprocess
+from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
 from typing import Annotated, Final, Self
@@ -17,7 +19,7 @@ from pydantic import (
 
 from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
-from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_EXT
+from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_EXT, HeaderDialect, serialize_header_line
 
 
 def build_qsv_env(comment_char: str | None) -> dict[str, str]:
@@ -41,6 +43,11 @@ NORM_SUFFIX: Final[str] = "-norm"
 VALID_SUFFIX: Final[str] = "-valid"
 FIRST_STAGE_SUFFIX: Final[str] = "-first-pass"
 NORMALISED_VALIDATED_SUFFIX: Final[str] = "-normalised-validated"
+FIRST_STAGE_SCHEMA_FILE_NAME: Final[str] = "first-pass.jsonschema.json"
+VALIDATED_SCHEMA_FILE_NAME: Final[str] = "normalised-validated.jsonschema.json"
+NO_SURVIVING_ROWS_MESSAGE: Final[str] = (
+    "File failed cleaning/validation with no rows surviving; see qsv output directory for details."
+)
 
 
 class ErrorRecord(BaseModel):
@@ -205,9 +212,9 @@ class CleanerValidatorArgs(BaseModel):
 
     @property
     def ext(self) -> str:
-        """Return the standardized TSV file extension for all XSV intermediate and validated files.
+        """Return the standardized CSV file extension for all XSV intermediate and validated files.
 
-        :return: File extension ``'.tsv'``.
+        :return: File extension ``'.csv'``.
         :rtype: str
         """
         return STANDARD_EXT
@@ -349,3 +356,128 @@ class CleanerValidatorArgs(BaseModel):
         :type  result: subprocess.CompletedProcess[str]
         """
         self.errors.append(ErrorRecord.from_qsv_result(self.file_name, result))
+
+
+@dataclass(frozen=True, slots=True)
+class XsvBatchDirs:
+    """Directory layout for batch or per-file ``qsv`` cleaning and validation."""
+
+    tmp_dir: Path
+    qsv_output_dir: Path
+    validated_dir: Path
+    qsv_cache_dir: Path | None = None
+
+    @classmethod
+    def under_work_dir(cls, work_dir: Path) -> Self:
+        """Construct standard ``tmp``, ``qsv_output``, ``validated``, and cache directories under ``work_dir``.
+
+        :param work_dir: Parent working directory.
+        :type work_dir: Path
+        :return: Populated :class:`XsvBatchDirs` instance.
+        :rtype: Self
+        """
+        tmp_dir = work_dir / "tmp"
+        return cls(
+            tmp_dir=tmp_dir,
+            qsv_output_dir=work_dir / "qsv_output",
+            validated_dir=work_dir / "validated",
+            qsv_cache_dir=tmp_dir / "qsv_cache",
+        )
+
+
+class XsvBatchResources(BaseModel):
+    """Materialized scratch resources, schemas, headers, and environment shared across XSV files."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    qsv_cmd: str
+    validated_schema: ValidatedXsvSchema
+    header_bytes: bytes
+    first_pass_schema_path: Path
+    validated_schema_path: Path
+    qsv_env: dict[str, str]
+    tmp_dir: Path
+    qsv_output_dir: Path
+    validated_dir: Path
+
+    @classmethod
+    def from_dirs(
+        cls,
+        qsv_cmd: str,
+        validated_schema: ValidatedXsvSchema,
+        dirs: XsvBatchDirs,
+    ) -> Self:
+        """Create batch directories and materialize shared schema files, header bytes, and ``qsv_env``.
+
+        :param qsv_cmd: Resolved ``qsv`` executable path.
+        :type qsv_cmd: str
+        :param validated_schema: Validated XSV JSON Schema for the run.
+        :type validated_schema: ValidatedXsvSchema
+        :param dirs: Target directory layout for scratch, diagnostic, and validated outputs.
+        :type dirs: XsvBatchDirs
+        :return: Populated :class:`XsvBatchResources` instance.
+        :rtype: Self
+        """
+        cache_dir = dirs.qsv_cache_dir or (dirs.tmp_dir / "qsv_cache")
+        for directory in (dirs.tmp_dir, dirs.qsv_output_dir, dirs.validated_dir, cache_dir):
+            directory.mkdir(exist_ok=True, parents=True)
+
+        first_pass_schema_path = dirs.tmp_dir / FIRST_STAGE_SCHEMA_FILE_NAME
+        first_pass_schema_path.write_text(
+            json.dumps(validated_schema.first_pass_schema.qsv_schema),
+            encoding="utf-8",
+        )
+        validated_schema_path = dirs.tmp_dir / VALIDATED_SCHEMA_FILE_NAME
+        validated_schema_path.write_text(
+            json.dumps(validated_schema.qsv_schema),
+            encoding="utf-8",
+        )
+        qsv_env = build_qsv_env(None)
+        qsv_env.setdefault("QSV_CACHE_DIR", str(cache_dir))
+        header_bytes = serialize_header_line(
+            validated_schema.headers,
+            HeaderDialect.from_xsv_config(validated_schema.xsv_config),
+        )
+        return cls(
+            qsv_cmd=qsv_cmd,
+            validated_schema=validated_schema,
+            header_bytes=header_bytes,
+            first_pass_schema_path=first_pass_schema_path,
+            validated_schema_path=validated_schema_path,
+            qsv_env=qsv_env,
+            tmp_dir=dirs.tmp_dir,
+            qsv_output_dir=dirs.qsv_output_dir,
+            validated_dir=dirs.validated_dir,
+        )
+
+    def build_cleaner_args(
+        self,
+        xsv_file_path: Path,
+        file_dirs: XsvBatchDirs,
+        *,
+        source_id: str | None = None,
+    ) -> CleanerValidatorArgs:
+        """Build per-file :class:`CleanerValidatorArgs` sharing this batch's schemas and ``qsv_env``.
+
+        :param xsv_file_path: Local path to the uncompressed XSV input file.
+        :type xsv_file_path: Path
+        :param file_dirs: Per-file ``tmp``, ``qsv_output``, and ``validated`` directories.
+        :type file_dirs: XsvBatchDirs
+        :param source_id: Optional identifier recorded for the input file in error records.
+        :type source_id: str | None
+        :return: Configured :class:`CleanerValidatorArgs` instance.
+        :rtype: CleanerValidatorArgs
+        """
+        return CleanerValidatorArgs(
+            source_id=source_id,
+            qsv_cmd=self.qsv_cmd,
+            xsv_file_path=xsv_file_path,
+            header_bytes=self.header_bytes,
+            xsv_schema=self.validated_schema,
+            tmp_dir_path=file_dirs.tmp_dir,
+            qsv_output_dir_path=file_dirs.qsv_output_dir,
+            validated_file_dir_path=file_dirs.validated_dir,
+            first_pass_schema_path=self.first_pass_schema_path,
+            validated_schema_path=self.validated_schema_path,
+            qsv_env_override=self.qsv_env,
+        )

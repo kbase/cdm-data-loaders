@@ -7,7 +7,6 @@
     "accession": {
       "description": "Unique genome identifier. Data from NCBI or GTDB.",
       "minLength": 18,
-      "maxLength": 18,
       "type": [
         "string"
       ],
@@ -141,7 +140,6 @@
     "gtdb_genome_representative": {
       "description": "Indicates the representative genome of the GTDB species cluster to which this genome is assigned. Data from GTDB.",
       "minLength": 18,
-      "maxLength": 18,
       "type": [
         "string"
       ],
@@ -186,13 +184,14 @@
       "minLength": 4,
       "maxLength": 12,
       "type": [
-        "string"
+        "string",
+        "null"
       ],
       "enum": [
         "LPSN",
         "Seqcode",
         "Seqcode;LPSN",
-        "none"
+        null
       ]
     },
     "gtdb_type_species_of_genus": {
@@ -261,7 +260,8 @@
       "description": "Identifier of contig containing selected 23S rRNA gene. Data from GTDB.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "lsu_5s_contig_len": {
@@ -291,7 +291,8 @@
       "description": "Identifier of contig containing selected 5S rRNA gene. Data from GTDB.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "lsu_silva_23s_blast_align_len": {
@@ -329,14 +330,16 @@
       "description": "Identifier of top BLAST hit in SILVA LSU database. Data from GTDB.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "lsu_silva_23s_taxonomy": {
       "description": "SILVA taxonomy of top BLAST hit for selected 23S rRNA gene. Data from SILVA.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "mean_contig_length": {
@@ -444,7 +447,8 @@
       "description": "NCBI BioSample for genome. Data from NCBI.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ],
       "pattern": "^(none|SAM[NED][A-Za-z0-9_]?[0-9]+)$"
     },
@@ -467,22 +471,23 @@
       "description": "Country. Data from NCBI.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "ncbi_date": {
-      "description": "Data submitted to NCBI. Data from NCBI.",
+      "description": "Date submitted to NCBI. Data from NCBI.",
       "minLength": 10,
       "maxLength": 10,
       "type": [
         "string"
       ],
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "format": "date"
     },
     "ncbi_genbank_assembly_accession": {
       "description": "GenBank assembly accession.. Data from NCBI.",
       "minLength": 15,
-      "maxLength": 15,
       "type": [
         "string"
       ],
@@ -490,10 +495,9 @@
     },
     "ncbi_genome_category": {
       "description": "Genome is assembled from a single cell, metagenome, or environmental sample. Data from NCBI/GTDB.",
-      "minLength": 4,
-      "maxLength": 33,
       "type": [
-        "string"
+        "string",
+        "null"
       ],
       "enum": [
         "derived from environmental sample",
@@ -504,8 +508,6 @@
     },
     "ncbi_genome_representation": {
       "description": "Indicates if genome is full or partial. Data from NCBI.",
-      "minLength": 4,
-      "maxLength": 7,
       "type": [
         "string"
       ],
@@ -525,15 +527,16 @@
       "description": "Isolation source. Data from NCBI.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "ncbi_lat_lon": {
       "description": "Latitude and longitude. Data from NCBI.",
-      "minLength": 4,
-      "maxLength": 39,
+      "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "ncbi_molecule_count": {
@@ -630,7 +633,8 @@
       "type": [
         "string"
       ],
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "format": "date"
     },
     "ncbi_spanned_gaps": {
       "description": "Number of spanned gaps. Data from NCBI.",
@@ -658,14 +662,16 @@
       "description": "NCBI strain information from the assembly report. Data from NCBI.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "ncbi_submitter": {
       "description": "Submitter at NCBI. Data from NCBI.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "ncbi_taxid": {
@@ -821,14 +827,16 @@
       "description": "Identifier of top BLAST hit in Greengenes. Data from GTDB.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "ssu_gg_taxonomy": {
       "description": "Greengenes taxonomy. Data from Greengenes.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "ssu_length": {
@@ -843,7 +851,8 @@
       "description": "Identifier of contig containing selected 16S rRNA gene. Data from GTDB.",
       "minLength": 1,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "ssu_silva_blast_align_len": {
@@ -879,14 +888,16 @@
       "description": "Identifier of top BLAST hit in SILVA SSU database. Data from GTDB.",
       "minLength": 4,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "ssu_silva_taxonomy": {
       "description": "SILVA taxonomy of top BLAST hit for selected 16S rRNA gene. Data from SILVA.",
       "minLength": 4,
       "type": [
-        "string"
+        "string",
+        "null"
       ]
     },
     "total_gap_length": {
@@ -1035,7 +1046,7 @@
   ],
   "additionalProperties": false,
   "x-xsv-config": {
-    "x-has-header-line": false,
+    "x-has-header-line": true,
     "x-delimiter": "\t",
     "x-headers": [
       "accession",

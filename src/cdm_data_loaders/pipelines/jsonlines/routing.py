@@ -32,7 +32,7 @@ class PageRouterOptions(TypedDict, total=False):
 
 
 @dataclass(frozen=True, slots=True)
-class _LineRouter:
+class LineRouter:
     """Per-table JSONL line validator and record router."""
 
     table_name: str
@@ -97,7 +97,7 @@ def make_page_router(
     use_pyarrow = options.get("use_pyarrow", True)
     record_coercer = options.get("record_coercer", coerce_json_record_for_pyarrow)
 
-    line_router = _LineRouter(
+    line_router = LineRouter(
         table_name=table_name,
         route_record=make_record_router(
             table_name,
@@ -143,7 +143,7 @@ def route_jsonl_lines(
     :yield: Table-tagged rows or PyArrow tables.
     :rtype: Generator[TDataItems, Any, Any]
     """
-    line_router = _LineRouter(
+    line_router = LineRouter(
         table_name=settings.table_name,
         route_record=make_record_router(
             settings.table_name,

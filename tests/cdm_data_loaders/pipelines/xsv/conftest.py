@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from cdm_data_loaders.pipelines.xsv.pipeline import XsvWorkPaths
+from cdm_data_loaders.core.xsv_staging import XsvWorkPaths
 from cdm_data_loaders.pipelines.xsv.settings import XsvIngestSettings
 from tests.helpers.fixtures_xsv import make_xsv_settings_factory
 

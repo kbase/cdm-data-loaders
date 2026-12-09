@@ -5,6 +5,8 @@ import os
 import re
 import shutil
 import subprocess
+from collections.abc import Callable
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from shutil import copy, move
@@ -12,7 +14,14 @@ from typing import Final
 
 from pydantic import validate_call
 
-from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs
+from cdm_data_loaders.utils.gz import GZIP_SUFFIX, decompress_gzip_to
+from cdm_data_loaders.validation.jsonschema.xsv.models import (
+    NO_SURVIVING_ROWS_MESSAGE,
+    CleanerValidatorArgs,
+    ErrorRecord,
+    XsvBatchDirs,
+    XsvBatchResources,
+)
 from cdm_data_loaders.validation.jsonschema.xsv.utils import (
     non_header_lines_present,
     prepend_header_bytes,
@@ -21,10 +30,8 @@ from cdm_data_loaders.validation.jsonschema.xsv.utils import (
 )
 from cdm_data_loaders.validation.jsonschema.xsv_config import (
     STANDARD_DELIMITER,
-    HeaderDialect,
     QuoteStyle,
     XsvConfig,
-    serialize_header_line,
 )
 
 QSV_BIN_ENV_VAR: Final[str] = "QSV_BIN"
@@ -100,37 +107,25 @@ def qsv_check() -> str:
     return qsv_cmd
 
 
-def _stage_header_file(args: CleanerValidatorArgs, *, no_quoting: bool = False) -> str | None:
+def _stage_header_file(args: CleanerValidatorArgs) -> str | None:
     """Validate or prepend headers and write the staged input file into ``args.tmp_dir_path``.
 
     :param args: Cleaner/validator arguments.
     :type args: CleanerValidatorArgs
-    :param no_quoting: When ``True``, treat quote characters as ordinary data while staging headers.
-    :type no_quoting: bool
     :return: Staged filename inside ``args.tmp_dir_path``, or ``None`` on header mismatch or ``OSError``.
     :rtype: str | None
     """
     file_with_headers = args.staged_header_file_name
     dest = args.tmp_dir_path / file_with_headers
-    xsv_config = args.xsv_schema.xsv_config
-    if xsv_config.has_header_line:
-        staged = try_stage_validated_header(args.xsv_file_path, dest, args, no_quoting=no_quoting)
+    if args.xsv_schema.xsv_config.has_header_line:
+        staged = try_stage_validated_header(args.xsv_file_path, dest, args)
     else:
-        header_bytes = (
-            serialize_header_line(
-                args.xsv_schema.headers,
-                HeaderDialect.from_xsv_config(xsv_config),
-                no_quoting=True,
-            )
-            if no_quoting
-            else args.header_bytes
-        )
-        staged = transfer_safely(partial(prepend_header_bytes, header_bytes), args.xsv_file_path, dest, args)
+        staged = transfer_safely(partial(prepend_header_bytes, args.header_bytes), args.xsv_file_path, dest, args)
     return file_with_headers if staged else None
 
 
 @validate_call
-def clean_validate_file(args: CleanerValidatorArgs, *, no_quoting: bool = False) -> str | None:
+def clean_validate_file(args: CleanerValidatorArgs) -> str | None:
     """Clean and validate an XSV file in two ``qsv`` passes.
 
     Verifies file headers against ``xsv_schema.headers`` when ``xsv_schema.xsv_config.has_header_line`` is ``True`` (or
@@ -140,16 +135,14 @@ def clean_validate_file(args: CleanerValidatorArgs, *, no_quoting: bool = False)
 
     :param args: Parameters for running the clean and validate workflow.
     :type args: CleanerValidatorArgs
-    :param no_quoting: When ``True``, pass ``--no-quoting`` during first-pass validation and header staging.
-    :type no_quoting: bool
     :return: Validated filename inside ``args.validated_file_dir_path``, or ``None`` if no valid rows survive.
     :rtype: str | None
     """
-    file_with_headers = _stage_header_file(args, no_quoting=no_quoting)
+    file_with_headers = _stage_header_file(args)
     if not file_with_headers:
         return None
 
-    file_for_input_cmd = run_qsv_validate(args, file_with_headers, first_pass=True, no_quoting=no_quoting)
+    file_for_input_cmd = run_qsv_validate(args, file_with_headers, first_pass=True)
     if not file_for_input_cmd:
         return None
 
@@ -174,6 +167,69 @@ def clean_validate_file(args: CleanerValidatorArgs, *, no_quoting: bool = False)
     ):
         return validated_file
     return None
+
+
+@dataclass(frozen=True, slots=True)
+class LocalCleanValidateOutcome:
+    """Result of decompressing, cleaning, and validating a local XSV or ``.gz`` XSV file."""
+
+    validated_file_path: Path | None
+    args: CleanerValidatorArgs | None
+    errors: list[ErrorRecord]
+    qsv_output_dir: Path | None = None
+    tmp_dir: Path | None = None
+
+
+def clean_validate_local_file(
+    file_path: Path,
+    batch_resources: XsvBatchResources,
+    file_dirs: XsvBatchDirs,
+    *,
+    source_id: str | None = None,
+    validator_fn: Callable[[CleanerValidatorArgs], str | None] = clean_validate_file,
+) -> LocalCleanValidateOutcome:
+    """Decompress if ``.gz``, clean, and validate a local XSV file using shared ``batch_resources``.
+
+    :param file_path: Local path to the XSV or ``.gz``-compressed XSV file.
+    :type file_path: Path
+    :param batch_resources: Shared schemas, header bytes, and ``qsv`` environment.
+    :type batch_resources: XsvBatchResources
+    :param file_dirs: Per-file ``tmp``, ``qsv_output``, and ``validated`` directories.
+    :type file_dirs: XsvBatchDirs
+    :param source_id: Optional identifier recorded for the file in error records.
+    :type source_id: str | None
+    :param validator_fn: Cleaning/validation callable accepting :class:`CleanerValidatorArgs`.
+    :type validator_fn: Callable[[CleanerValidatorArgs], str | None]
+    :return: Outcome holding the validated output path (if any), ``CleanerValidatorArgs``, and recorded errors.
+    :rtype: LocalCleanValidateOutcome
+    """
+    for directory in (file_dirs.tmp_dir, file_dirs.qsv_output_dir, file_dirs.validated_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    local_xsv_path = file_path
+    if file_path.suffix.lower() == GZIP_SUFFIX:
+        decompressed_path = file_dirs.tmp_dir / (file_path.stem or "decompressed.xsv")
+        try:
+            decompress_gzip_to(file_path, decompressed_path)
+        except (OSError, EOFError) as exc:
+            return LocalCleanValidateOutcome(
+                validated_file_path=None,
+                args=None,
+                errors=[ErrorRecord.from_exception(source_id or file_path.name, exc)],
+            )
+        local_xsv_path = decompressed_path
+
+    args = batch_resources.build_cleaner_args(local_xsv_path, file_dirs, source_id=source_id)
+    validated_file_name = validator_fn(args)
+    validated_file_path = file_dirs.validated_dir / validated_file_name if validated_file_name else None
+    if validated_file_path is None and not args.errors:
+        args.errors.append(ErrorRecord(file=args.file_name, message=NO_SURVIVING_ROWS_MESSAGE))
+
+    return LocalCleanValidateOutcome(
+        validated_file_path=validated_file_path,
+        args=args,
+        errors=list(args.errors),
+    )
 
 
 def _run_qsv_step(
@@ -330,17 +386,15 @@ def run_qsv_null_replacement(args: CleanerValidatorArgs, input_file_name: str) -
     return _run_qsv_transform_step(cmd, output_file_name, args, failed_input_to_copy=input_path)
 
 
-def _first_pass_quoting_flags(xsv_config: XsvConfig, *, no_quoting: bool) -> list[str]:
+def _first_pass_quoting_flags(xsv_config: XsvConfig) -> list[str]:
     """Build ``qsv validate`` quoting CLI flags for first-pass parsing.
 
     :param xsv_config: XSV parser configuration.
     :type xsv_config: XsvConfig
-    :param no_quoting: When ``True``, emit ``--no-quoting`` instead of ``--quote`` and ``--escape``.
-    :type no_quoting: bool
     :return: CLI flags passed to first-pass ``qsv validate``.
     :rtype: list[str]
     """
-    if no_quoting:
+    if xsv_config.no_quoting:
         return ["--no-quoting"]
     flags = ["--quote", xsv_config.quote]
     if xsv_config.escape is not None:
@@ -353,7 +407,6 @@ def run_qsv_validate(
     input_file_name: str,
     *,
     first_pass: bool = True,
-    no_quoting: bool = False,
 ) -> str | None:
     """Run ``qsv validate`` over ``input_file_name``.
 
@@ -365,8 +418,6 @@ def run_qsv_validate(
         and apply configured ``--quote``/``--escape``/``--no-quoting`` flags; otherwise validate against
         ``args.xsv_schema`` using standard ``"`` quoting.
     :type first_pass: bool
-    :param no_quoting: When ``True`` on ``first_pass``, pass ``--no-quoting`` instead of ``--quote`` and ``--escape``.
-    :type no_quoting: bool
     :return: Validated output file name when valid rows exist, else ``None``.
     :rtype: str | None
     """
@@ -381,9 +432,9 @@ def run_qsv_validate(
         files.schema.write_text(json.dumps(schema.qsv_schema), encoding="utf-8")
 
     xsv_config = args.xsv_schema.xsv_config
-    # qsv validate writes output with standard '"' quoting and TSV delimiter, so second pass reads TSV with '"' quoting
+    # qsv validate writes output with standard '"' quoting and CSV delimiter, so second pass reads CSV with '"' quoting
     delimiter = xsv_config.delimiter if first_pass else STANDARD_DELIMITER
-    quoting_flags = _first_pass_quoting_flags(xsv_config, no_quoting=no_quoting) if first_pass else []
+    quoting_flags = _first_pass_quoting_flags(xsv_config) if first_pass else []
     qsv_env = args.first_pass_qsv_env if first_pass else args.qsv_env
     cmd = [
         args.qsv_cmd,

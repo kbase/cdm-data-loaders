@@ -11,6 +11,7 @@ from pydantic import BaseModel, ValidationError
 from pydantic_settings import CliApp, SettingsError
 
 from cdm_data_loaders.core.registry import ArrowSchemaRegistry, RecordTransformFn, TransformRegistry
+from cdm_data_loaders.core.settings import default_settings_with_shortcuts
 from cdm_data_loaders.core.transforms.settings_mixin import (
     LockedTransformHooksMixin,
     TransformSettingsMixin,
@@ -20,6 +21,7 @@ from cdm_data_loaders.core.transforms.settings_mixin import (
     validate_table_transforms,
 )
 from cdm_data_loaders.pipelines.jsonlines.settings import JsonlExtractSettings
+from cdm_data_loaders.pipelines.xml_common import XML_CLI_SHORTCUTS, XmlIngestSettings
 from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     MISSING_SCHEMA_KEYWORD_MSG,
@@ -507,3 +509,32 @@ def test_classify_common_jsonschema_error_cases(
     else:
         assert isinstance(result, expected_cls)
         assert str(result) == "formatted"
+
+
+@pytest.mark.parametrize(
+    "mixin_first",
+    [
+        pytest.param(False, id="settings-first"),
+        pytest.param(True, id="mixin-first"),
+    ],
+)
+def test_transform_settings_mixin_pass_preserves_parent_settings_model_config(
+    test_defaults: dict[str, Any],
+    mixin_first: bool,
+) -> None:
+    """TransformSettingsMixin preserves parent settings model_config regardless of inheritance order."""
+    bases = (TransformSettingsMixin, XmlIngestSettings) if mixin_first else (XmlIngestSettings, TransformSettingsMixin)
+    sub_cls = type("DynamicXmlTransformSettings", bases, {}, cli_prog_name="test_xml_prog")
+
+    assert sub_cls.model_config.get("cli_kebab_case") is True
+    assert sub_cls.model_config.get("cli_exit_on_error") is False
+    assert sub_cls.model_config.get("env_prefix") == "CDL_"
+    assert sub_cls.model_config.get("cli_prog_name") == "test_xml_prog"
+    assert (
+        sub_cls.model_config.get("cli_shortcuts")
+        == default_settings_with_shortcuts(cli_shortcuts=XML_CLI_SHORTCUTS)["cli_shortcuts"]
+    )
+
+    base = sub_cls(**test_defaults, dataset_name="xml_ds")
+    parsed = CliApp.run(sub_cls, cli_args=[*settings_to_argv(base, exclude=["file_glob"]), "-g", "*.xml.gz"])
+    assert parsed.file_glob == "*.xml.gz"

@@ -12,13 +12,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from cdm_data_loaders.utils.pydantic_utils import CharStr, NonEmptyStr
 
-STANDARD_DELIMITER: Final[str] = "\t"
-STANDARD_QUOTE: Final[str] = '"'
-STANDARD_EXT: Final[str] = ".tsv"
-
 
 class QuoteStyle(StrEnum):
-    """Quoting style for qsv to use when writing xsv files."""
+    """Quoting style for qsv to use when writing xsv files.
+
+    qsv defaults to using the `necessary` style.
+    """
 
     all = "all"
     """Quote all fields."""
@@ -42,16 +41,32 @@ QUOTE_STYLE_TO_CSV: Final[frozendict[QuoteStyle, int]] = frozendict(
     }
 )
 
+QSV_DEFAULTS: Final[frozendict[str, Any]] = frozendict(
+    {
+        "delimiter": ",",
+        "comment": None,
+        "quote": '"',
+        "escape": None,
+        "no_quoting": False,
+        "quote_style": QuoteStyle.necessary,
+    }
+)
+"""Default values set by qsv."""
+
+STANDARD_DELIMITER: Final[str] = QSV_DEFAULTS["delimiter"]
+STANDARD_QUOTE: Final[str] = QSV_DEFAULTS["quote"]
+STANDARD_EXT: Final[str] = ".csv"
+
 
 @dataclass(frozen=True, slots=True)
 class HeaderDialect:
-    """Dialect options for serializing an XSV header record."""
+    """Dialect options for reading and serializing an XSV header record."""
 
     delimiter: str = STANDARD_DELIMITER
     quote: str = STANDARD_QUOTE
-    escape: str | None = None
-    quote_style: QuoteStyle = QuoteStyle.necessary
-    comment_char: str | None = None
+    escape: str | None = QSV_DEFAULTS["escape"]
+    no_quoting: bool = QSV_DEFAULTS["no_quoting"]
+    comment_char: str | None = QSV_DEFAULTS["comment"]
 
     @classmethod
     def from_xsv_config(cls, xsv_config: "XsvConfig", *, delimiter: str | None = None) -> Self:
@@ -68,25 +83,28 @@ class HeaderDialect:
             delimiter=xsv_config.delimiter if delimiter is None else delimiter,
             quote=xsv_config.quote,
             escape=xsv_config.escape,
-            quote_style=QuoteStyle.necessary,
+            no_quoting=xsv_config.no_quoting,
             comment_char=xsv_config.comment_char,
         )
 
-    def csv_kwargs(self, *, no_quoting: bool = False) -> dict[str, Any]:
+    def csv_kwargs(self) -> dict[str, Any]:
         """Return ``csv.reader`` / ``csv.writer`` dialect keyword arguments for this dialect.
 
-        :param no_quoting: When ``True``, disable CSV quote parsing with ``csv.QUOTE_NONE``.
-        :type no_quoting: bool
         :return: Dialect keyword dictionary for Python's ``csv`` module.
         :rtype: dict[str, Any]
         """
-        if no_quoting:
-            return {"delimiter": self.delimiter, "quoting": csv.QUOTE_NONE}
+        if self.no_quoting:
+            return {
+                "delimiter": self.delimiter,
+                "quotechar": None,
+                "quoting": csv.QUOTE_NONE,
+            }
         return {
             "delimiter": self.delimiter,
             "quotechar": self.quote,
             "escapechar": self.escape,
             "doublequote": self.escape is None,
+            "quoting": QUOTE_STYLE_TO_CSV[QSV_DEFAULTS["quote_style"]],
         }
 
 
@@ -94,8 +112,8 @@ def _write_csv_row(
     cells: Sequence[str],
     dialect: HeaderDialect,
     *,
-    quoting: int,
-    lineterminator: str,
+    quoting: int | None = None,
+    lineterminator: str = "\n",
 ) -> str:
     """Format ``cells`` as a single CSV record string.
 
@@ -103,18 +121,20 @@ def _write_csv_row(
     :type cells: Sequence[str]
     :param dialect: Header serialization dialect.
     :type dialect: HeaderDialect
-    :param quoting: ``csv`` module quoting constant.
-    :type quoting: int
+    :param quoting: Optional ``csv`` module quoting constant overriding ``dialect.csv_kwargs()``.
+    :type quoting: int | None
     :param lineterminator: Trailing line terminator string.
     :type lineterminator: str
     :return: Serialized record string.
     :rtype: str
     """
+    kwargs = dialect.csv_kwargs()
+    if quoting is not None:
+        kwargs["quoting"] = quoting
     buf = StringIO()
     writer = csv.writer(
         buf,
-        **dialect.csv_kwargs(),
-        quoting=quoting,
+        **kwargs,
         lineterminator=lineterminator,
     )
     writer.writerow(cells)
@@ -124,38 +144,28 @@ def _write_csv_row(
 def serialize_header_line(
     headers: Sequence[str],
     dialect: HeaderDialect | None = None,
-    *,
-    no_quoting: bool = False,
 ) -> bytes:
     """Serialize ``headers`` into a newline-terminated UTF-8 header record.
 
+    When ``dialect.no_quoting`` is ``True``, writes ``headers`` with ``csv.QUOTE_NONE`` and ``quotechar=None``.
+
     :param headers: Ordered column header names.
     :type headers: Sequence[str]
-    :param dialect: Dialect options controlling delimiter, quote, escape, quote style, and comment prefix.
+    :param dialect: Dialect options controlling delimiter, quote, escape, no-quoting, and comment prefix.
     :type dialect: HeaderDialect | None
-    :param no_quoting: When ``True``, join ``headers`` verbatim without quote characters.
-    :type no_quoting: bool
     :return: UTF-8 encoded header line.
     :rtype: bytes
     :raises ValueError: If ``headers`` is empty.
+    :raises csv.Error: If ``headers`` cannot be serialized under ``dialect`` (such as an embedded delimiter or newline when ``dialect.no_quoting`` is ``True``).
     """
     if not headers:
         err_msg = "headers must not be empty"
         raise ValueError(err_msg)
 
     resolved = HeaderDialect() if dialect is None else dialect
-    if no_quoting:
-        return (resolved.delimiter.join(headers) + "\n").encode()
-
-    quoting = QUOTE_STYLE_TO_CSV[resolved.quote_style]
-    line = _write_csv_row(
-        headers,
-        resolved,
-        quoting=quoting,
-        lineterminator="\n",
-    )
+    line = _write_csv_row(headers, resolved)
     encoded = line.encode()
-    if resolved.comment_char is not None and resolved.quote_style != QuoteStyle.never:
+    if resolved.comment_char is not None and not resolved.no_quoting:
         comment_prefix = resolved.comment_char.encode()[:1]
         if encoded.startswith(comment_prefix):
             first_cell = _write_csv_row(
@@ -166,26 +176,9 @@ def serialize_header_line(
             )
             if len(headers) == 1:
                 return (first_cell + "\n").encode()
-            tail = _write_csv_row(
-                headers[1:],
-                resolved,
-                quoting=quoting,
-                lineterminator="\n",
-            )
+            tail = _write_csv_row(headers[1:], resolved)
             return f"{first_cell}{resolved.delimiter}{tail}".encode()
     return encoded
-
-
-QSV_DEFAULTS: Final[frozendict[str, Any]] = frozendict(
-    {
-        "delimiter": ",",
-        "comment": None,
-        "quote": '"',
-        "escape": None,
-        "quote_style": QuoteStyle.necessary,
-    }
-)
-"""Default xsv parsing and writer values set by qsv."""
 
 
 class XsvConfig(BaseModel):
@@ -228,10 +221,10 @@ class XsvConfig(BaseModel):
         alias="x-escape",
         description="The escape character to use. If not specified, quotes are escaped by doubling them.",
     )
-    quote_policy: QuoteStyle = Field(
-        default=QSV_DEFAULTS["quote_style"],
-        alias="x-quote-style",
-        description="Quoting style to use when writing XSV using qsv. Possible values: all, necessary, nonnumeric and never.\n\nAll: Quotes all fields. \nNecessary: Quotes fields only when necessary - when fields contain a quote, delimiter or record terminator. Quotes are also necessary when writing an empty record (which is indistinguishable from a record with one empty field).\nNonNumeric: Quotes all fields that are non-numeric.\nNever: Never write quotes, even if the resulting XSV file is invalid.",
+    no_quoting: bool = Field(
+        default=QSV_DEFAULTS["no_quoting"],
+        alias="x-no-quoting",
+        description="Disable quoting when reading the xsv file, treating quote and escape characters as ordinary data. Overrides x-quote and x-escape when true.",
     )
     null_regex: NonEmptyStr | None = Field(
         default=None,

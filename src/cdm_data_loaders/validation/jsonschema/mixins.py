@@ -162,8 +162,11 @@ class XsvStructureMixin(BaseModel):
             err_msg = f"'{XSV_CONFIG_KEYWORD}' must be a mapping, got {type(raw_config).__name__}"
             raise TypeError(err_msg)
         if "$ref" in raw_config:
+            wrapper: dict[str, Any] = {XSV_CONFIG_KEYWORD: dict(raw_config)}
+            if isinstance(self.jsonschema.get("$id"), str):
+                wrapper["$id"] = self.jsonschema["$id"]
             resolved_config = dereference_schema(
-                {XSV_CONFIG_KEYWORD: dict(raw_config)},
+                wrapper,
                 self.additional_resources,
                 max_ref_depth=self.max_ref_depth,
                 base_dir=self.base_dir,

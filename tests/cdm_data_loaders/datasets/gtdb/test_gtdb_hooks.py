@@ -1,7 +1,6 @@
 """Unit tests for GTDB schemas, hooks registries, import-time isolation, and PyArrow table transforms."""
 
 import csv
-from decimal import Decimal
 import gzip
 import importlib
 import itertools
@@ -9,6 +8,7 @@ import logging
 import re
 import sys
 from collections.abc import Sequence
+from decimal import Decimal
 from pathlib import Path
 from typing import Final
 
@@ -26,6 +26,7 @@ from cdm_data_loaders.core.registry import (
     load_xsv_schema_registry,
 )
 from cdm_data_loaders.core.transforms.introspection import accepts_pyarrow_table
+from cdm_data_loaders.core.transforms.routing import align_and_cast_table
 from cdm_data_loaders.datasets.gtdb.hooks import (
     ENTITY_SCHEMAS,
     GTDB_VS_NCBI_OUTPUT_SCHEMA,
@@ -91,28 +92,6 @@ NULLABLE_TAXONOMY_SCHEMA: Final[pa.Schema] = pa.schema(
 )
 
 
-def _coerce_tsv_row(raw_row: dict[str, str], schema: pa.Schema) -> dict[str, object]:
-    """Coerce string TSV fields from ``raw_row`` into Python values matching ``schema``.
-
-    :param raw_row: raw row mapping read from TSV
-    :type raw_row: dict[str, str]
-    :param schema: target PyArrow schema defining field names and types
-    :type schema: pa.Schema
-    :return: typed row dictionary matching ``schema``
-    :rtype: dict[str, object]
-    """
-    typed: dict[str, object] = {}
-    for field in schema:
-        raw_val = raw_row[field.name]
-        if pa.types.is_integer(field.type):
-            typed[field.name] = int(raw_val)
-        elif pa.types.is_floating(field.type):
-            typed[field.name] = float(raw_val)
-        else:
-            typed[field.name] = raw_val
-    return typed
-
-
 def _read_tsv_slice_table(
     tsv_path: Path,
     schema: pa.Schema,
@@ -130,6 +109,8 @@ def _read_tsv_slice_table(
     :return: PyArrow table populated with selected fixture rows
     :rtype: pa.Table
     """
+    if indices is not None and not indices:
+        return schema.empty_table()
     opener = gzip.open if tsv_path.suffix == ".gz" else Path.open
     with opener(tsv_path, "rt", encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(
@@ -140,12 +121,17 @@ def _read_tsv_slice_table(
             doublequote=False,
         )
         if indices is None:
-            rows = [_coerce_tsv_row(raw_row, schema) for raw_row in reader]
+            raw_rows = list(reader)
         else:
             stop = max(indices) + 1
             buffered = list(itertools.islice(reader, stop))
-            rows = [_coerce_tsv_row(buffered[idx], schema) for idx in indices]
-    return pa.Table.from_pylist(rows, schema=schema)
+            raw_rows = [buffered[idx] for idx in indices]
+    raw_schema = pa.schema([pa.field(field.name, pa.string(), nullable=field.nullable) for field in schema])
+    normalized_rows: list[dict[str, str | None]] = [
+        {field.name: None if field.nullable and raw_row[field.name] == "" else raw_row[field.name] for field in schema}
+        for raw_row in raw_rows
+    ]
+    return align_and_cast_table(pa.Table.from_pylist(normalized_rows, schema=raw_schema), schema)
 
 
 @pytest.mark.parametrize("table_name", GTDB_TABLES, ids=GTDB_TABLES)
@@ -238,6 +224,7 @@ def test_transform_gtdb_metadata_cases(
         assert routed == {}
         return
     assert list(routed) == [GTDB_METADATA_TABLE]
+    routed[GTDB_METADATA_TABLE].validate(full=True)
     assert routed[GTDB_METADATA_TABLE].schema.equals(OUTPUT_SCHEMAS[GTDB_METADATA_TABLE], check_metadata=True)
     assert routed[GTDB_METADATA_TABLE].equals(table, check_metadata=True)
 

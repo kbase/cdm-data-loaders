@@ -1,5 +1,6 @@
 """Tests for XSV cleaner/validator models and stage path derivation."""
 
+import json
 import os
 import subprocess
 from collections.abc import Callable
@@ -12,17 +13,21 @@ from cdm_data_loaders.validation.jsonschema.metaschema import DRAFT_2020_12_SCHE
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 from cdm_data_loaders.validation.jsonschema.xsv.models import (
     CLEANED_SUFFIX,
+    FIRST_STAGE_SCHEMA_FILE_NAME,
     FIRST_STAGE_SUFFIX,
     HEADER_SUFFIX,
     NORM_SUFFIX,
     NORMALISED_VALIDATED_SUFFIX,
     VALID_SUFFIX,
+    VALIDATED_SCHEMA_FILE_NAME,
     VALIDATION_ERRORS,
     CleanerValidatorArgs,
     ErrorRecord,
+    XsvBatchDirs,
+    XsvBatchResources,
     build_qsv_env,
 )
-from cdm_data_loaders.validation.jsonschema.xsv_config import QSV_DEFAULTS, STANDARD_EXT, QuoteStyle
+from cdm_data_loaders.validation.jsonschema.xsv_config import QSV_DEFAULTS, STANDARD_EXT
 from tests.cdm_data_loaders.validation.jsonschema.xsv._helpers import DELIMITERS
 from tests.helpers.fixtures_xsv import (
     COLUMNS,
@@ -36,23 +41,23 @@ from tests.helpers.fixtures_xsv import (
 @pytest.mark.parametrize(
     "input_file_name",
     [
-        pytest.param("some_file_name.tsv", id="standard-tsv"),
+        pytest.param("some_file_name.csv", id="standard-csv"),
         pytest.param("a_random_sequence_of_chars", id="no-extension"),
-        pytest.param("data-header.tsv", id="simple-name"),
-        pytest.param("data.with.dots-header.tsv", id="name-with-embedded-dots"),
-        pytest.param("data-normalised.norm.tsv", id="name-resembling-a-previous-suffix"),
+        pytest.param("data-header.csv", id="simple-name"),
+        pytest.param("data.with.dots-header.csv", id="name-with-embedded-dots"),
+        pytest.param("data-normalised.norm.csv", id="name-resembling-a-previous-suffix"),
     ],
 )
 @pytest.mark.parametrize(
     ("source_name", "delimiter", "expected_base", "expected_ext"),
     [
-        pytest.param("some_name.weird", "\t", "some_name", STANDARD_EXT, id="tab-standardized-tsv"),
-        pytest.param("some_name.weird", ",", "some_name", STANDARD_EXT, id="comma-standardized-tsv"),
-        pytest.param("some_name.weird", ";", "some_name", STANDARD_EXT, id="semicolon-standardized-tsv"),
+        pytest.param("some_name.weird", "\t", "some_name", STANDARD_EXT, id="tab-standardized-csv"),
+        pytest.param("some_name.weird", ",", "some_name", STANDARD_EXT, id="comma-standardized-csv"),
+        pytest.param("some_name.weird", ";", "some_name", STANDARD_EXT, id="semicolon-standardized-csv"),
         pytest.param(
-            "some_name.tar.gz", "|", "some_name.tar", STANDARD_EXT, id="pipe-compound-suffix-standardized-tsv"
+            "some_name.tar.gz", "|", "some_name.tar", STANDARD_EXT, id="pipe-compound-suffix-standardized-csv"
         ),
-        pytest.param("some_name.exe", "|", "some_name", STANDARD_EXT, id="pipe-exe-suffix-standardized-tsv"),
+        pytest.param("some_name.exe", "|", "some_name", STANDARD_EXT, id="pipe-exe-suffix-standardized-csv"),
     ],
 )
 def test_generate_qsv_validate_file_names(
@@ -103,19 +108,19 @@ def test_cleaner_validator_args_stage_file_names_and_pass_paths(
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "my-data.weird")
     args = make_mock_args(source, delimiter="\t")
 
-    assert args.stage_file_name("-custom") == "my-data-custom.tsv"
-    assert args.staged_header_file_name == f"my-data{HEADER_SUFFIX}.tsv"
-    assert args.cleaned_file_name == f"my-data{CLEANED_SUFFIX}.tsv"
-    assert args.norm_file_name == f"my-data{NORM_SUFFIX}.tsv"
+    assert args.stage_file_name("-custom") == "my-data-custom.csv"
+    assert args.staged_header_file_name == f"my-data{HEADER_SUFFIX}.csv"
+    assert args.cleaned_file_name == f"my-data{CLEANED_SUFFIX}.csv"
+    assert args.norm_file_name == f"my-data{NORM_SUFFIX}.csv"
 
     assert args.validate_output_stem(first_pass=True) == f"my-data{FIRST_STAGE_SUFFIX}"
     assert args.validate_output_stem(first_pass=False) == f"my-data{NORMALISED_VALIDATED_SUFFIX}"
     assert (
-        args.valid_output_path(first_pass=True) == args.tmp_dir_path / f"my-data{FIRST_STAGE_SUFFIX}{VALID_SUFFIX}.tsv"
+        args.valid_output_path(first_pass=True) == args.tmp_dir_path / f"my-data{FIRST_STAGE_SUFFIX}{VALID_SUFFIX}.csv"
     )
     assert (
         args.valid_output_path(first_pass=False)
-        == args.tmp_dir_path / f"my-data{NORMALISED_VALIDATED_SUFFIX}{VALID_SUFFIX}.tsv"
+        == args.tmp_dir_path / f"my-data{NORMALISED_VALIDATED_SUFFIX}{VALID_SUFFIX}.csv"
     )
     assert args.schema_file_path(first_pass=True) == args.tmp_dir_path / f"my-data{FIRST_STAGE_SUFFIX}.jsonschema.json"
     assert (
@@ -214,7 +219,7 @@ def test_cleaner_validator_args_defaults_are_applied_when_omitted(
     assert cfg.comment_char == QSV_DEFAULTS["comment"] is None
     assert cfg.quote == QSV_DEFAULTS["quote"] == '"'
     assert cfg.escape == QSV_DEFAULTS["escape"] is None
-    assert cfg.quote_policy == QSV_DEFAULTS["quote_style"] == QuoteStyle.necessary
+    assert cfg.no_quoting is QSV_DEFAULTS["no_quoting"] is False
     assert cfg.null_regex is None
     assert cfg.null_cols is None
     assert cfg.has_header_line is True
@@ -325,8 +330,8 @@ def test_cleaner_validator_args_prewritten_schema_paths_override_per_pass_paths(
     assert args.prewritten_schema_path(first_pass=False) == shared_second
     assert args.schema_file_path(first_pass=True) == shared_first
     assert args.schema_file_path(first_pass=False) == shared_second
-    assert args.generate_qsv_validate_file_names("data-header.tsv", first_pass=True).schema == shared_first
-    assert args.generate_qsv_validate_file_names("data-cleaned.tsv", first_pass=False).schema == shared_second
+    assert args.generate_qsv_validate_file_names("data-header.csv", first_pass=True).schema == shared_first
+    assert args.generate_qsv_validate_file_names("data-cleaned.csv", first_pass=False).schema == shared_second
 
 
 @pytest.mark.parametrize(
@@ -405,7 +410,7 @@ def test_cleaner_validator_args_xsv_file_base_name_and_file_name(
 
 @pytest.mark.parametrize("delimiter", [*DELIMITERS, "|"], ids=repr)
 @pytest.mark.parametrize("suffix", [".tsv", ".csv", ".psv", ".txt", ".weird"])
-def test_cleaner_validator_args_ext_is_always_standardized_tsv(
+def test_cleaner_validator_args_ext_is_always_standardized_csv(
     make_mock_args: Callable[..., CleanerValidatorArgs],
     write_source_file: WriteFile,
     delimiter: str,
@@ -415,7 +420,7 @@ def test_cleaner_validator_args_ext_is_always_standardized_tsv(
     source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS, delimiter=delimiter), f"data{suffix}")
     args = make_mock_args(source, delimiter=delimiter)
 
-    assert args.ext == STANDARD_EXT == ".tsv"
+    assert args.ext == STANDARD_EXT == ".csv"
 
 
 def test_cleaner_validator_args_fail_empty_header_bytes(
@@ -439,3 +444,50 @@ def test_cleaner_validator_args_valid_and_invalid_file_suffixes_are_derived_from
 
     assert args.valid_file_suffix == f"valid{args.ext}"
     assert args.invalid_file_suffix == f"invalid{args.ext}"
+
+
+def test_xsv_batch_dirs_under_work_dir(tmp_path: Path) -> None:
+    """XsvBatchDirs.under_work_dir derives standard scratch subdirectories under work_dir."""
+    dirs = XsvBatchDirs.under_work_dir(tmp_path)
+    assert dirs == XsvBatchDirs(
+        tmp_dir=tmp_path / "tmp",
+        qsv_output_dir=tmp_path / "qsv_output",
+        validated_dir=tmp_path / "validated",
+        qsv_cache_dir=tmp_path / "tmp" / "qsv_cache",
+    )
+
+
+def test_xsv_batch_resources_from_dirs_and_build_cleaner_args(
+    tmp_path: Path,
+    post_norm_validated_schema: ValidatedXsvSchema,
+    write_source_file: WriteFile,
+) -> None:
+    """XsvBatchResources.from_dirs materializes schemas, header bytes, and qsv_env, and builds CleanerValidatorArgs."""
+    work_dirs = XsvBatchDirs.under_work_dir(tmp_path / "work")
+    resources = XsvBatchResources.from_dirs("mock-qsv", post_norm_validated_schema, work_dirs)
+
+    assert resources.first_pass_schema_path == work_dirs.tmp_dir / FIRST_STAGE_SCHEMA_FILE_NAME
+    assert resources.validated_schema_path == work_dirs.tmp_dir / VALIDATED_SCHEMA_FILE_NAME
+    assert json.loads(resources.first_pass_schema_path.read_text(encoding="utf-8")) == (
+        post_norm_validated_schema.first_pass_schema.qsv_schema
+    )
+    assert json.loads(resources.validated_schema_path.read_text(encoding="utf-8")) == (
+        post_norm_validated_schema.qsv_schema
+    )
+    assert resources.qsv_env["QSV_CACHE_DIR"] == str(work_dirs.qsv_cache_dir)
+    assert resources.header_bytes == b"number\tdate\tfloat\tboolean\tstring\n"
+
+    source = write_source_file(build_xsv_content(VALID_ROWS, header=COLUMNS), "data.tsv")
+    file_dirs = XsvBatchDirs.under_work_dir(tmp_path / "file_work")
+    for directory in (file_dirs.tmp_dir, file_dirs.qsv_output_dir, file_dirs.validated_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+    args = resources.build_cleaner_args(source, file_dirs, source_id="nested/data.tsv")
+
+    assert args.source_id == "nested/data.tsv"
+    assert args.xsv_file_path == source
+    assert args.tmp_dir_path == file_dirs.tmp_dir
+    assert args.qsv_output_dir_path == file_dirs.qsv_output_dir
+    assert args.validated_file_dir_path == file_dirs.validated_dir
+    assert args.first_pass_schema_path == resources.first_pass_schema_path
+    assert args.validated_schema_path == resources.validated_schema_path
+    assert args.qsv_env == resources.qsv_env

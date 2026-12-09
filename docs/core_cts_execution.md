@@ -105,7 +105,7 @@ Pipeline settings models are defined in [`src/cdm_data_loaders/core/settings.py`
 - **Kebab-Case CLI Flags**: Field names use `snake_case` in Python and `--kebab-case` on the CLI (for example, `dataset_name` maps to `--dataset-name`).
 - **Pipeline Metadata Location (`-p` / `--use-output-dir-for-pipeline-metadata`)**: Passing `-p` stores `dlt` internal state and schema metadata under `<output_dir>/pipeline_metadata/<pipeline_name>/` and writes `report.txt` (or `file_listing.txt`) under `<output_dir>/pipeline_metadata/`, keeping stateless CTS runs self-contained inside `/output_dir`.
 - **Custom Pre-processors, Transforms, and Output Schemas**: File-format ingestion pipelines accept `--preprocessors-module`, `--transforms-module`, and `--output-schemas-module`; see [Table and Column Transformations](table_transforms.md) for runnable examples.
-- **CTS-Safe Wildcard Tokens (`FileGlob`)**: The CTS `POST /jobs` API restricts `args` and `environment` values to `^[\w\./][\w\.\,+/-]*$` and rejects raw glob metacharacters (`*`, `?`, `[`, `]`, `!`). `FileGlob` (`--file-glob`, `-g`, `CDL_FILE_GLOB`) expands readable wildcard tokens while keeping raw globs intact for local runs:
+- **CTS-Safe Wildcard Tokens (`FileGlob`)**: The CTS `POST /jobs` API restricts `args` and `environment` values to `^[\w\./][\w\.\,+/-]*$` and rejects raw glob metacharacters (`*`, `?`, `[`, `]`, `!`). `FileGlob` (`--file-glob`, `-g`, `CDL_FILE_GLOB`) expands readable wildcard tokens while keeping raw globs intact for local runs, requires a relative file pattern without `..` segments, and normalizes separators to POSIX form:
 
 | Token | Glob Character | Example CTS Value | Expanded Glob |
 | :--- | :--- | :--- | :--- |

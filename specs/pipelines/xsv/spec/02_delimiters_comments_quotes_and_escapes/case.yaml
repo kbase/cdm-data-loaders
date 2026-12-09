@@ -11,9 +11,9 @@ rules:
   - R-XSV-DUCKDB-TYPES
   - R-XSV-ARROW-CAST
 notes: |
-  - Declares `"$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json"` with `x-delimiter: ";"`, `x-comment-char: "%"`, `x-quote: "'"`, `x-escape: "\\"`, and `x-quote-style: "necessary"`.
+  - Declares `"$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json"` with `x-delimiter: ";"`, `x-comment-char: "%"`, `x-quote: "'"`, and `x-escape: "\\"`.
   - Lines starting with `%` are stripped as comments, while `#` inside `sample_id` (`"S#2"`) is preserved as data.
-  - First-pass `qsv validate` reads `--delimiter ";"` with `--quote "'"` and `--escape "\\"`, strips `%` comment lines, unescapes `\'` sequences, and rewrites surviving rows as standardized TSV (`\t` delimiter, `"` quote, `""` escape, `necessary` quote style) before `qsv input`.
+  - First-pass `qsv validate` reads `--delimiter ";"` with `--quote "'"` and `--escape "\\"`, strips `%` comment lines, unescapes `\'` sequences, and rewrites surviving rows as standardized CSV (`,` delimiter, `"` quote, `""` escape, `necessary` quote style) before `qsv input`.
 runs:
   - id: default
     data: data.csv

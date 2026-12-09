@@ -18,18 +18,24 @@ import pytest
 import yaml
 from dlt.sources.filesystem import filesystem
 
+import cdm_data_loaders.core.xsv_staging as xsv_staging_module
 import cdm_data_loaders.pipelines.xsv.pipeline as xsv_pipeline_module
 from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
 from cdm_data_loaders.core.file_items import as_file_item
-from cdm_data_loaders.pipelines.xsv.pipeline import (
+from cdm_data_loaders.core.xsv_staging import (
     XsvWorkPaths,
+    stage_and_validate_local_xsv,
+    stage_and_validate_xsv_item,
+)
+from cdm_data_loaders.pipelines.xsv.pipeline import (
     _process_xsv_file,
     cli,
     run_xsv_pipeline,
 )
 from cdm_data_loaders.pipelines.xsv.settings import PIPELINE_NAME, XsvIngestSettings
+from cdm_data_loaders.validation.jsonschema.metaschema import CUSTOM_META_SCHEMA_URI
 from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs
 from cdm_data_loaders.validation.jsonschema.xsv.qsv import clean_validate_file
 from tests.helpers.cli_assertions import register_temp_module, settings_to_argv
@@ -235,7 +241,7 @@ def test_process_xsv_file_pass_concurrent_same_stem_files_do_not_overwrite_valid
         barrier.wait()
         return validated_name
 
-    monkeypatch.setattr(xsv_pipeline_module, "clean_validate_file", _synced_clean_validate_file)
+    monkeypatch.setattr(xsv_staging_module, "clean_validate_file", _synced_clean_validate_file)
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         fut_1 = pool.submit(lambda: list(_process_xsv_file(item_1, settings, work_paths)))
@@ -400,7 +406,7 @@ def test_process_xsv_file_pass_filters_and_splits_rows_with_transforms_module(
     )
     transforms_mod = register_temp_module(
         monkeypatch,
-        "_test_xsv_transforms",
+        "_test_pyarrow_transforms",
         TABLE_TRANSFORMS={"my_table": transform},
     )
     settings = settings_factory(
@@ -742,7 +748,7 @@ def test_xsv_work_paths_create_shares_schema_files_header_and_qsv_env_across_fil
         assert list(args.tmp_dir_path.glob("*.jsonschema.json")) == []
         return result
 
-    monkeypatch.setattr(xsv_pipeline_module, "clean_validate_file", _recording_clean_validate)
+    monkeypatch.setattr(xsv_staging_module, "clean_validate_file", _recording_clean_validate)
 
     results_a = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "a.csv"), settings, work_paths))
     results_b = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "b.csv"), settings, work_paths))
@@ -1010,3 +1016,98 @@ def test_process_xsv_file_pass_pipe_psv_with_comments_quoted_comment_cell_and_sp
         {"#id|col": "#row1", "count": 10},
         {"#id|col": "a'b\tc", "count": 20},
     ]
+
+
+@pytest.mark.parametrize("has_header_line", [True, False], ids=["has-header-line-true", "has-header-line-false"])
+def test_process_xsv_file_pass_no_quoting_preserves_unclosed_and_stray_quotes(
+    settings_factory: Callable[..., XsvIngestSettings],
+    work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+    has_header_line: bool,
+) -> None:
+    """x-no-quoting=True overrides x-quote and x-escape and preserves literal quotes and backslashes."""
+    schema = {
+        "$schema": CUSTOM_META_SCHEMA_URI,
+        "type": "object",
+        "required": ["id", "val"],
+        "properties": {"id": {"type": "integer"}, "val": {"type": "string"}},
+        "x-xsv-config": {
+            "x-headers": ["id", "val"],
+            "x-delimiter": "\t",
+            "x-quote": "'",
+            "x-escape": "\\",
+            "x-no-quoting": True,
+            "x-has-header-line": has_header_line,
+        },
+    }
+    header_line = "id\tval\n" if has_header_line else ""
+    content = f"{header_line}1\t'unclosed\n2\ta\\'b\\\\c\n3\t\"stray\"\n"
+    settings = settings_factory(schema, {"data.tsv": content}, file_glob="*.tsv")
+    work_paths = work_paths_factory(settings)
+
+    results = list(_process_xsv_file(as_file_item(Path(settings.input_dir) / "data.tsv"), settings, work_paths))
+
+    assert len(results) == 1
+    assert results[0].meta.table_name == "my_table"
+    assert isinstance(results[0].data, pa.Table)
+    assert results[0].data.to_pylist() == [
+        {"id": 1, "val": "'unclosed"},
+        {"id": 2, "val": "a\\'b\\\\c"},
+        {"id": 3, "val": '"stray"'},
+    ]
+
+
+@pytest.mark.parametrize("keep_intermediate_files", [False, True], ids=["discard-tmp", "keep-tmp"])
+def test_stage_and_validate_local_xsv_intermediate_and_empty_dir_handling(
+    settings_factory: Callable[..., XsvIngestSettings],
+    work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+    keep_intermediate_files: bool,
+) -> None:
+    """stage_and_validate_local_xsv retains or deletes tmp files and prunes empty output dirs."""
+    settings = settings_factory(SIMPLE_SCHEMA, {"data.csv": "number,name\n1,alice\n"})
+    work_paths = work_paths_factory(settings)
+
+    outcome = stage_and_validate_local_xsv(
+        Path(settings.input_dir) / "data.csv",
+        "data.csv",
+        work_paths,
+        prefix="custom",
+        keep_intermediate_files=keep_intermediate_files,
+    )
+
+    assert outcome.errors == []
+    assert outcome.validated_file_path is not None
+    assert outcome.validated_file_path.is_file()
+    assert outcome.validated_file_path.parent.name.startswith("custom_data_")
+    assert outcome.qsv_output_dir is None
+    assert list(work_paths.qsv_output_dir.iterdir()) == []
+    if keep_intermediate_files:
+        assert outcome.tmp_dir is not None
+        assert outcome.tmp_dir.is_dir()
+        assert any(outcome.tmp_dir.iterdir())
+    else:
+        assert outcome.tmp_dir is None
+        assert [p for p in work_paths.tmp_dir.iterdir() if p.is_dir() and p.name.startswith("custom_")] == []
+
+
+def test_stage_and_validate_xsv_item_remote_and_local_backends(
+    fs_backend: FsBackend,
+    settings_factory: Callable[..., XsvIngestSettings],
+    work_paths_factory: Callable[[XsvIngestSettings], XsvWorkPaths],
+) -> None:
+    """stage_and_validate_xsv_item handles local and remote backends and prunes empty validated dirs on failure."""
+    settings = settings_factory(SIMPLE_SCHEMA)
+    work_paths = work_paths_factory(settings)
+    fs_backend.put("sub/good.csv", b"number,name\n1,alice\n")
+    fs_backend.put("sub/bad.csv", b"wrong,cols\n1,alice\n")
+
+    good_outcome = stage_and_validate_xsv_item(fs_backend.file_item("sub/good.csv"), work_paths, prefix="sub")
+    bad_outcome = stage_and_validate_xsv_item(fs_backend.file_item("sub/bad.csv"), work_paths, prefix="sub")
+
+    assert good_outcome.errors == []
+    assert good_outcome.validated_file_path is not None
+    assert good_outcome.validated_file_path.is_file()
+    assert bad_outcome.validated_file_path is None
+    assert len(bad_outcome.errors) == 1
+    assert bad_outcome.errors[0].file == "sub/bad.csv"
+    assert [p for p in work_paths.validated_dir.iterdir() if not any(p.iterdir())] == []
+    assert [path for path in work_paths.download_dir.rglob("*") if path.is_file()] == []

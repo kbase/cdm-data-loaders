@@ -14,7 +14,7 @@ from dlt.sources.filesystem import filesystem
 from dlt.sources.filesystem.helpers import fsspec_from_resource
 
 from cdm_data_loaders.core.buffer import format_rejected_records, make_rejected_row
-from cdm_data_loaders.core.fields import ICEBERG, PARQUET, LoaderFileFormatEnum
+from cdm_data_loaders.core.fields import ICEBERG, PARQUET, LoaderFileFormatEnum, normalize_relative_file_glob
 from cdm_data_loaders.core.file_items import source_id
 from cdm_data_loaders.core.settings import (
     FileFormatIngestSettings,
@@ -190,9 +190,9 @@ def build_filesystem_resource(
     parallelized = options.get("parallelized", True)
     fs_args: dict[str, Any] = {"bucket_url": str(settings.input_dir)}
     if file_glob is not None:
-        fs_args["file_glob"] = file_glob
+        fs_args["file_glob"] = normalize_relative_file_glob(file_glob)
     elif glob := getattr(settings, "file_glob", None):
-        fs_args["file_glob"] = glob
+        fs_args["file_glob"] = normalize_relative_file_glob(glob)
 
     files = filesystem(**fs_args)
     tracker = FilesystemTracker(ingested_files=[], preprocess_errors=[])

@@ -42,13 +42,30 @@ uv run xsd_to_pyarrow \
 
 ```sh
 # generate a PyArrow schema module from a standalone JSON Schema file
-uv run python -m cdm_data_loaders.cli.jsonschema_to_pyarrow \
+uv run jsonschema_to_pyarrow \
   --schema-file src/cdm_data_loaders/schemas/ncbi_datasets/datasetReport.schema.json \
   --output ./generated/dataset_report_schema.py
 
-# verify the committed NCBI Datasets schema module matches its bundled JSON Schemas
-uv run python -m cdm_data_loaders.cli.jsonschema_to_pyarrow --bundled --check
+# limit recursive $defs expansion for deeply nested schemas
+uv run jsonschema_to_pyarrow \
+  --schema-file src/cdm_data_loaders/schemas/ncbi_datasets/datasetReport.schema.json \
+  --max-recursion-depth 3 \
+  --output ./generated/dataset_report_schema.py
+
+# check a generated module without writing it; exits 1 if the output differs
+uv run jsonschema_to_pyarrow \
+  --schema-file src/cdm_data_loaders/schemas/ncbi_datasets/datasetReport.schema.json \
+  --output ./generated/dataset_report_schema.py \
+  --check
+
+# verify all committed bundled schema modules match their JSON Schemas
+uv run jsonschema_to_pyarrow --bundled --check
+
+# regenerate all committed bundled schema modules after updating their JSON Schemas
+uv run jsonschema_to_pyarrow --bundled
 ```
+
+`--bundled` regenerates or checks the NCBI Datasets and GTDB `schema.py` modules. It cannot be combined with `--schema-file` or `--output`.
 
 ### Exporting Iceberg Catalog Schemas (`pyiceberg_to_jsonschema` and `pyiceberg_to_linkml`)
 

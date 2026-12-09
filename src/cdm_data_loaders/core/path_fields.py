@@ -6,7 +6,7 @@ from typing import Annotated, Final
 
 from fsspec import get_filesystem_class
 from fsspec.core import split_protocol
-from pydantic import AfterValidator, BeforeValidator, DirectoryPath, Field, StringConstraints
+from pydantic import AfterValidator, BeforeValidator, DirectoryPath, Field, FilePath, StringConstraints
 from pydantic_core import PydanticCustomError
 
 from cdm_data_loaders.utils.urls import format_protocol_url, is_local_url, url_protocol
@@ -230,4 +230,13 @@ LocalOutputDir = Annotated[
     BeforeValidator(check_local_path),
     AfterValidator(Path.resolve),
     AfterValidator(ensure_dir),
+]
+
+LocalFilePath = Annotated[
+    FilePath,
+    Field(
+        description="Local file path",
+    ),
+    BeforeValidator(check_local_path),
+    AfterValidator(Path.resolve),
 ]

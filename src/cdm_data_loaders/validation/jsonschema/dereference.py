@@ -1,21 +1,17 @@
 """Draft 2020-12 JSON Schema offline reference registry, checking, and dereferencing utilities."""
 
-from __future__ import annotations
-
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
-from urllib.parse import urlsplit
+from typing import Any, cast
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from referencing import Registry, Resource
+from referencing._core import Resolved, Resolver
 from referencing.exceptions import NoSuchResource, Unresolvable
 from referencing.jsonschema import DRAFT202012
-
-if TYPE_CHECKING:
-    from referencing._core import Resolved, Resolver
 
 from cdm_data_loaders.utils.recursion import validate_positive_int_param
 from cdm_data_loaders.validation.jsonschema.keywords import (
@@ -46,22 +42,78 @@ class DereferenceContext:
     active_target_ids: set[int] = dataclass_field(default_factory=set)
 
 
-def _make_local_file_retriever(base_dir: Path) -> Callable[[str], Resource[Any]]:
+def _extract_base_uri_dir(schema_id: object) -> str | None:
+    """Return the base directory URI prefix for a schema ``$id``, or ``None`` when unsuited for prefix mapping.
+
+    :param schema_id: Candidate ``$id`` keyword value from a JSON Schema mapping.
+    :type schema_id: object
+    :return: Directory-terminated URI prefix string, or ``None`` for non-strings, empty strings, opaque URNs,
+        and bare filenames without directory segments.
+    :rtype: str | None
+    """
+    if not isinstance(schema_id, str) or not schema_id:
+        return None
+    parsed = urlsplit(schema_id)
+    if not parsed.netloc and "/" not in parsed.path:
+        return None
+    dir_path = f"{parsed.path.rsplit('/', 1)[0]}/" if "/" in parsed.path else "/"
+    return urlunsplit((parsed.scheme, parsed.netloc, dir_path, "", ""))
+
+
+def _resolve_uri_to_local_target(
+    uri: str,
+    resolved_base: Path,
+    uri_dir_map: Mapping[str, Path],
+) -> Path | None:
+    """Resolve a relative or ``$id``-prefixed URI to an existing file inside ``resolved_base``.
+
+    :param uri: Target resource URI passed to the ``referencing`` retriever.
+    :type uri: str
+    :param resolved_base: Resolved root directory restricting local file access.
+    :type resolved_base: Path
+    :param uri_dir_map: Mapping of known base URI directory prefixes to resolved local directories.
+    :type uri_dir_map: Mapping[str, Path]
+    :return: Resolved local file path inside ``resolved_base``, or ``None`` when invalid or outside ``resolved_base``.
+    :rtype: Path | None
+    """
+    parsed = urlsplit(uri)
+    if parsed.query or parsed.fragment:
+        return None
+    matched_prefix = max((prefix for prefix in uri_dir_map if uri.startswith(prefix)), key=len, default=None)
+    if matched_prefix is not None:
+        target_dir = uri_dir_map[matched_prefix]
+        rel_path = unquote(uri[len(matched_prefix) :])
+    elif not parsed.scheme and not parsed.netloc:
+        target_dir = resolved_base
+        rel_path = unquote(parsed.path)
+    else:
+        return None
+    if not rel_path or Path(rel_path).is_absolute():
+        return None
+    candidate = (target_dir / rel_path).resolve()
+    if not candidate.is_relative_to(resolved_base) or not candidate.is_file():
+        return None
+    return candidate
+
+
+def _make_local_file_retriever(base_dir: Path, *, root_id: object = None) -> Callable[[str], Resource[Any]]:
     """Build a ``referencing`` retrieve callback that loads relative JSON Schema files under ``base_dir``.
 
     :param base_dir: Base directory used to resolve relative ``$ref`` file paths.
     :type base_dir: Path
-    :return: Retrieve callback returning a ``referencing.Resource`` for a relative URI.
+    :param root_id: Optional root schema ``$id`` used to map base-URI-resolved references back to ``base_dir``.
+    :type root_id: object
+    :return: Retrieve callback returning a ``referencing.Resource`` for a relative or ``$id``-prefixed URI.
     :rtype: Callable[[str], Resource[Any]]
     """
     resolved_base = base_dir.resolve()
+    uri_dir_map: dict[str, Path] = {}
+    if (root_prefix := _extract_base_uri_dir(root_id)) is not None:
+        uri_dir_map[root_prefix] = resolved_base
 
     def _retrieve(uri: str) -> Resource[Any]:
-        parsed = urlsplit(uri)
-        if parsed.scheme or parsed.netloc or not parsed.path or Path(parsed.path).is_absolute():
-            raise NoSuchResource(ref=uri)
-        candidate = (resolved_base / parsed.path).resolve()
-        if not candidate.is_relative_to(resolved_base) or not candidate.is_file():
+        candidate = _resolve_uri_to_local_target(uri, resolved_base, uri_dir_map)
+        if candidate is None:
             raise NoSuchResource(ref=uri)
         try:
             doc = json.loads(candidate.read_bytes())
@@ -97,8 +149,19 @@ def build_ref_registry(
     root_resource = DRAFT202012.create_resource(root_dict)
     resources = [(uri, DRAFT202012.create_resource(dict(doc))) for uri, doc in additional_resources.items()]
 
+    root_id = root_dict.get("$id")
+    if (root_prefix := _extract_base_uri_dir(root_id)) is not None:
+        extra_resources: list[tuple[str, Resource[Any]]] = []
+        for uri, res in resources:
+            parsed = urlsplit(uri)
+            if not parsed.scheme and not parsed.netloc and not Path(uri).is_absolute():
+                resolved_uri = f"{root_prefix}{uri}"
+                if resolved_uri not in additional_resources:
+                    extra_resources.append((resolved_uri, res))
+        resources.extend(extra_resources)
+
     base_registry: Registry[Any] = (
-        Registry(retrieve=_make_local_file_retriever(base_dir)) if base_dir is not None else Registry()
+        Registry(retrieve=_make_local_file_retriever(base_dir, root_id=root_id)) if base_dir is not None else Registry()
     )
     registry: Registry[Any] = base_registry.with_resources(resources)
     resolver: Resolver[Any] = registry.resolver_with_root(root_resource)

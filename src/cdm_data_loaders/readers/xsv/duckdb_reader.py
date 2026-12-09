@@ -1,4 +1,4 @@
-"""DuckDB TSV reader for XSV files cleaned and validated by :mod:`cdm_data_loaders.validation.jsonschema.xsv.qsv`."""
+"""DuckDB CSV reader for XSV files cleaned and validated by :mod:`cdm_data_loaders.validation.jsonschema.xsv.qsv`."""
 
 from collections.abc import Generator, Sequence
 from pathlib import Path
@@ -23,7 +23,7 @@ def resolve_duckdb_column_config(
     columns present in ``headers`` are listed in ``force_not_null`` so empty cells remain ``""`` rather than
     ``None``.
 
-    :param headers: Ordered column header names matching the standardized TSV file.
+    :param headers: Ordered column header names matching the standardized CSV file.
     :type headers: Sequence[str]
     :param pa_schema: Target PyArrow schema for the XSV table, or ``None``.
     :type pa_schema: pa.Schema | None
@@ -92,14 +92,14 @@ def read_validated_rows(
     chunk_size: int = DEFAULT_BUFFER_MAX_ITEMS,
     use_pyarrow: bool = False,
 ) -> Generator[dict[str, Any] | pa.Table, Any, Any]:
-    """Read a standardized TSV file via ``duckdb.connect().read_csv``, coercing columns to schema types on read.
+    """Read a standardized CSV file via ``duckdb.connect().read_csv``, coercing columns to schema types on read.
 
-    Expects a headered TSV file using tab delimiters, ``"`` quoting, and doubled ``""`` escapes as written by
+    Expects a headered CSV file using comma delimiters, ``"`` quoting, and doubled ``""`` escapes as written by
     :func:`clean_validate_file`. Passes ``headers`` and resolved DuckDB column types directly to ``read_csv`` with
     ``auto_detect=False`` so file headers do not need to be re-parsed in Python. When ``use_pyarrow`` is ``True``,
     yields ``pa.Table`` chunks (aligned to ``pa_schema`` when provided); when ``False``, yields row dicts.
 
-    :param xsv_path: Path to the cleaned, validated TSV file.
+    :param xsv_path: Path to the cleaned, validated CSV file.
     :type xsv_path: Path
     :param headers: Ordered column header names expected in ``xsv_path``.
     :type headers: Sequence[str]
