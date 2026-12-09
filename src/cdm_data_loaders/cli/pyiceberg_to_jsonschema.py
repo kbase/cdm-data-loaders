@@ -4,7 +4,7 @@ import json
 import operator
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Any, Final
+from typing import Annotated, Any, Final
 
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
@@ -19,6 +19,7 @@ from cdm_data_loaders.converters.core.io import write_schema_text
 from cdm_data_loaders.converters.emitters.json_schema.common import JSON_SCHEMA_DIALECT
 from cdm_data_loaders.converters.facades.pyiceberg_to_jsonschema import table_to_json_schema
 from cdm_data_loaders.core.cli import CliRunner
+from cdm_data_loaders.core.fields import GroupByNamespace
 from cdm_data_loaders.core.settings import default_settings_with_shortcuts
 
 logger: Logger = getLogger(__name__)
@@ -33,7 +34,7 @@ class IcebergToJsonSchemaSettings(IcebergCatalogDumpSettings):
         cli_prog_name=PIPELINE_NAME, cli_shortcuts=CATALOG_CLI_SHORTCUTS
     )
 
-    group_by_namespace: bool = Field(default=False, description="Export one JSON Schema per namespace")
+    group_by_namespace: Annotated[GroupByNamespace, Field(description="Export one JSON Schema per namespace")]
 
 
 def _make_namespace_schema(namespace_name: str) -> dict[str, Any]:

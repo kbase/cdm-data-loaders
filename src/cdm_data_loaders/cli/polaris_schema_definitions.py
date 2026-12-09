@@ -21,6 +21,7 @@ from pydantic_settings import SettingsConfigDict
 
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
+from cdm_data_loaders.core.fields import DryRun
 from cdm_data_loaders.core.registry import (
     ArrowSchemaRegistry,
     load_module_attr,
@@ -35,6 +36,7 @@ from cdm_data_loaders.utils.iceberg.catalog import (
 )
 from cdm_data_loaders.utils.iceberg.schema_sync import (
     DEFAULT_DEFINITION_METADATA_KEY_NAMES,
+    DRY_RUN_DESCRIPTION,
     DefinitionSyncFieldsMixin,
     DefinitionSyncOptions,
     SchemaDefinitionsReport,
@@ -89,6 +91,10 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin
             default=DEFAULT_DEFINITION_METADATA_KEY_NAMES,
             description="Ordered Arrow metadata keys inspected for table and field definitions",
         ),
+    ]
+    dry_run: Annotated[
+        DryRun,
+        Field(description=DRY_RUN_DESCRIPTION),
     ]
 
 

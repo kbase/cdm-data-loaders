@@ -686,11 +686,20 @@ def test_load_pyarrow_schema_fail_invalid_sources(
         load_pyarrow_schema(schema_source, schema_key=schema_key)
 
 
+@pytest.mark.parametrize(
+    "dry_run",
+    [
+        pytest.param(False, id="apply"),
+        pytest.param(True, id="dry-run"),
+    ],
+)
 def test_cli_main_applies_definitions_and_prints_json_report(
     polaris_like_catalog: Catalog,
     capsys: pytest.CaptureFixture[str],
+    *,
+    dry_run: bool,
 ) -> None:
-    """CLI main() connects via connect_polaris_catalog, applies definitions, and prints the JSON report."""
+    """CLI main() connects via connect_polaris_catalog, applies or plans definitions, and prints the JSON report."""
     polaris_like_catalog.create_table(
         (NAMESPACE, "id_mapping"),
         schema=Schema(
@@ -700,22 +709,25 @@ def test_cli_main_applies_definitions_and_prints_json_report(
         ),
     )
 
-    exit_code = cli_main(
-        [
-            "--catalog",
-            CATALOG_NAME,
-            "--table",
-            f"{NAMESPACE}.id_mapping",
-            "--schema-source",
-            "cdm_data_loaders.datasets.uniprot.idmapping:UNIPROT_IDMAPPING_OUTPUT_SCHEMAS",
-            "--schema-key",
-            "id_mapping",
-        ]
-    )
+    argv = [
+        "--catalog",
+        CATALOG_NAME,
+        "--table",
+        f"{NAMESPACE}.id_mapping",
+        "--schema-source",
+        "cdm_data_loaders.datasets.uniprot.idmapping:UNIPROT_IDMAPPING_OUTPUT_SCHEMAS",
+        "--schema-key",
+        "id_mapping",
+    ]
+    if dry_run:
+        argv.append("--dry-run")
+
+    exit_code = cli_main(argv)
     assert exit_code == 0
 
     captured = capsys.readouterr()
     parsed_stdout = json.loads(captured.out[captured.out.index("{\n") :])
+    assert parsed_stdout["dry_run"] is dry_run
     assert parsed_stdout["table_comment_applied"] == "Standardised mapping data from UniProt"
     assert parsed_stdout["updated_fields"] == {
         "uniprot_id": "Standardised identifier for the protein in the UniProt database",
@@ -725,8 +737,12 @@ def test_cli_main_applies_definitions_and_prints_json_report(
 
     with connect_polaris_catalog(PolarisCatalogConfig(catalog=CATALOG_NAME)) as verify_cat:
         updated_tbl = verify_cat.load_table((NAMESPACE, "id_mapping"))
-        assert updated_tbl.properties["comment"] == "Standardised mapping data from UniProt"
-        assert collect_iceberg_docs(updated_tbl.schema()) == parsed_stdout["updated_fields"]
+        if dry_run:
+            assert "comment" not in updated_tbl.properties
+            assert collect_iceberg_docs(updated_tbl.schema()) == {}
+        else:
+            assert updated_tbl.properties["comment"] == "Standardised mapping data from UniProt"
+            assert collect_iceberg_docs(updated_tbl.schema()) == parsed_stdout["updated_fields"]
 
 
 def test_load_pyarrow_schema_blank_description_returns_none(tmp_path: Path) -> None:

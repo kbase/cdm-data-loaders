@@ -10,6 +10,7 @@ from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 from cdm_data_loaders.converters.core.io import write_schema_text
 from cdm_data_loaders.converters.facades.xsd_to_pyarrow import XsdToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
+from cdm_data_loaders.core.fields import CheckGeneratedFiles, GeneratedOutputPath, MaxRecursionDepth
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
 from cdm_data_loaders.utils.paths import REPO_ROOT, SCHEMAS_DIR, check_or_write_files
 from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
@@ -87,10 +88,9 @@ class XsdToPyArrowCliSettings(LoggerSettings):
         ),
     ]
     output: Annotated[
-        Path | None,
+        GeneratedOutputPath,
         Field(
-            default=None,
-            description="Destination Python file path for the generated schema module (required unless --bundled is set)",
+            description="Destination Python file path for the generated schema module (required unless --bundled is set)"
         ),
     ]
     xml_level: Annotated[
@@ -114,21 +114,12 @@ class XsdToPyArrowCliSettings(LoggerSettings):
             description="Root XML tag for level discovery",
         ),
     ]
-    max_recursion_depth: Annotated[
-        PositiveInt,
-        Field(
-            default=DEFAULT_MAX_RECURSION_DEPTH,
-            description="Maximum recursion depth before JSON string truncation",
-        ),
-    ]
+    max_recursion_depth: MaxRecursionDepth
     bundled: CliImplicitFlag[bool] = Field(
         default=False,
         description="Regenerate or check all committed bundled PyArrow schema modules",
     )
-    check: CliImplicitFlag[bool] = Field(
-        default=False,
-        description="Exit with code 1 without writing when generated output differs from disk",
-    )
+    check: CheckGeneratedFiles
 
     @model_validator(mode="after")
     def _validate_target_mode(self) -> Self:
@@ -156,14 +147,20 @@ def render_schema_module(config: SchemaCodegenConfig) -> str:
         xml_tag=config.xml_tag,
         max_recursion_depth=config.max_recursion_depth,
     )
+    generation_command = f"uv run {PIPELINE_NAME} --bundled"
     if config.xml_tag is not None:
-        return converter.convert_to_python(config.xsd_file, docstring=config.docstring)
+        return converter.convert_to_python(
+            config.xsd_file,
+            docstring=config.docstring,
+            generation_command=generation_command,
+        )
     level = config.xml_level if config.xml_level is not None else 1
     return converter.convert_level_to_python(
         config.xsd_file,
         level,
         root_tag=config.root_tag,
         docstring=config.docstring,
+        generation_command=generation_command,
     )
 
 

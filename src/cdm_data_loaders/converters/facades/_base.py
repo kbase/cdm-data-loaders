@@ -176,17 +176,30 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
         """
         return self.convert(source).empty_table()
 
-    def convert_to_python(self, source: SourceT, *, docstring: str | None = None) -> str:
+    def convert_to_python(
+        self,
+        source: SourceT,
+        *,
+        docstring: str | None = None,
+        generation_command: str | None = None,
+    ) -> str:
         """Convert ``source`` to a static Python schema module.
 
         :param source: Source schema input.
         :type source: SourceT
         :param docstring: Optional module docstring header.
         :type docstring: str | None
+        :param generation_command: Optional command that regenerates the module from its source schemas.
+        :type generation_command: str | None
         :return: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
         :rtype: str
         """
-        return render_python_schema_module(self._emitter(), self._read(source), docstring=docstring)
+        return render_python_schema_module(
+            self._emitter(),
+            self._read(source),
+            docstring=docstring,
+            generation_command=generation_command,
+        )
 
     def convert_to_python_file(
         self,
@@ -194,6 +207,7 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
         output: str | Path,
         *,
         docstring: str | None = None,
+        generation_command: str | None = None,
     ) -> Path:
         """Convert ``source`` and write a static Python schema module to ``output``.
 
@@ -203,23 +217,44 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
         :type output: str | Path
         :param docstring: Optional module docstring header.
         :type docstring: str | None
+        :param generation_command: Optional command that regenerates the module from its source schemas.
+        :type generation_command: str | None
         :return: Resolved output ``Path``.
         :rtype: Path
         """
-        return write_python_schema_file(self._emitter(), self._read(source), output, docstring=docstring)
+        return write_python_schema_file(
+            self._emitter(),
+            self._read(source),
+            output,
+            docstring=docstring,
+            generation_command=generation_command,
+        )
 
-    def convert_mapping_to_python(self, sources: Mapping[str, SourceT], *, docstring: str | None = None) -> str:
+    def convert_mapping_to_python(
+        self,
+        sources: Mapping[str, SourceT],
+        *,
+        docstring: str | None = None,
+        generation_command: str | None = None,
+    ) -> str:
         """Convert a mapping of named schemas to a combined static Python schema module.
 
         :param sources: Mapping of table name to source schema input.
         :type sources: Mapping[str, SourceT]
         :param docstring: Optional module docstring header.
         :type docstring: str | None
+        :param generation_command: Optional command that regenerates the module from its source schemas.
+        :type generation_command: str | None
         :return: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, and ``SCHEMAS``.
         :rtype: str
         """
         documents = {name: self._read(source) for name, source in sources.items()}
-        return render_python_schema_module(self._emitter(), documents, docstring=docstring)
+        return render_python_schema_module(
+            self._emitter(),
+            documents,
+            docstring=docstring,
+            generation_command=generation_command,
+        )
 
     def convert_mapping_to_python_file(
         self,
@@ -227,6 +262,7 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
         output: str | Path,
         *,
         docstring: str | None = None,
+        generation_command: str | None = None,
     ) -> Path:
         """Convert a mapping of named schemas and write a combined Python schema module to ``output``.
 
@@ -236,11 +272,19 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
         :type output: str | Path
         :param docstring: Optional module docstring header.
         :type docstring: str | None
+        :param generation_command: Optional command that regenerates the module from its source schemas.
+        :type generation_command: str | None
         :return: Resolved output ``Path``.
         :rtype: Path
         """
         documents = {name: self._read(source) for name, source in sources.items()}
-        return write_python_schema_file(self._emitter(), documents, output, docstring=docstring)
+        return write_python_schema_file(
+            self._emitter(),
+            documents,
+            output,
+            docstring=docstring,
+            generation_command=generation_command,
+        )
 
 
 class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSchema](SchemaTextConverterBase[OutputT]):

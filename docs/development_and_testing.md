@@ -30,14 +30,21 @@ uv run ruff check
 # verify committed UniProt, UniRef, and PubMed PyArrow schema.py modules match their bundled XSDs
 uv run xsd_to_pyarrow --bundled --check
 
-# verify committed NCBI Datasets PyArrow schema.py module matches its bundled JSON Schemas
-uv run python -m cdm_data_loaders.cli.jsonschema_to_pyarrow --bundled --check
+# update UniProt, UniRef, and PubMed PyArrow schema.py modules after an XSD change
+uv run xsd_to_pyarrow --bundled
 
-# verify bundled xsv_config/0.1.0/schema.json matches XsvConfig
+# verify committed NCBI Datasets and GTDB PyArrow schema.py modules match bundled JSON Schemas
+uv run jsonschema_to_pyarrow --bundled --check
+
+# regenerate NCBI Datasets and GTDB PyArrow schema.py modules after schema changes
+uv run jsonschema_to_pyarrow --bundled
+
+# verify bundled xsv_config/latest/schema.json matches XsvConfig
 uv run generate_xsv_config_schema --check
-```
 
-To regenerate the committed `schema.py` modules after updating a bundled XSD file, run `uv run xsd_to_pyarrow --bundled` without `--check`. To regenerate `src/cdm_data_loaders/schemas/ncbi_datasets/schema.py` after updating its bundled JSON Schemas, run `uv run python -m cdm_data_loaders.cli.jsonschema_to_pyarrow --bundled` without `--check`. To regenerate `src/cdm_data_loaders/schemas/xsv_config/0.1.0/schema.json` after modifying `XsvConfig`, run `uv run generate_xsv_config_schema` without `--check`.
+# update the schema.json file after making changes to XsvConfig
+uv run generate_xsv_config_schema
+```
 
 ---
 

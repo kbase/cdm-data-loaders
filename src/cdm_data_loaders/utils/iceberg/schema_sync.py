@@ -28,6 +28,7 @@ DEFAULT_DEFINITION_METADATA_KEYS: Final[tuple[bytes, ...]] = tuple(
     key.encode("utf-8") for key in DEFAULT_DEFINITION_METADATA_KEY_NAMES
 )
 SNAKE_CASE_NAMING: Final[SnakeCaseNamingConvention] = SnakeCaseNamingConvention()
+DRY_RUN_DESCRIPTION: Final[str] = "Compute table and field definition updates without committing to Polaris"
 
 
 def _normalize_metadata_key(key: bytes | str) -> bytes:
@@ -73,7 +74,7 @@ class DefinitionSyncFieldsMixin(BaseModel):
         bool,
         Field(
             default=False,
-            description="Compute table and field definition updates without committing to Polaris",
+            description=DRY_RUN_DESCRIPTION,
         ),
     ]
 

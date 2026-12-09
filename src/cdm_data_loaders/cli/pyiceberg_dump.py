@@ -5,17 +5,15 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from logging import Logger
 from pathlib import Path
-from typing import Annotated, Final, Protocol
+from typing import Final, Protocol
 
-from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 from pyiceberg.table import Table
 
-from cdm_data_loaders.core.fields import OUTPUT_DIR
+from cdm_data_loaders.core.fields import OUTPUT_DIR, CatalogName, GroupByNamespace
 from cdm_data_loaders.core.path_fields import LocalOutputDir
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
 from cdm_data_loaders.utils.iceberg.catalog import connect_catalog
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 
 CATALOG_CLI_SHORTCUTS: Final[dict[str, str]] = {
     OUTPUT_DIR: "o",
@@ -29,9 +27,9 @@ class IcebergCatalogDumpSettings(LoggerSettings):
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(cli_shortcuts=CATALOG_CLI_SHORTCUTS)
 
-    catalog: Annotated[NonEmptyStr, Field(description="Name of the catalog to retrieve schemas from")]
+    catalog: CatalogName
     output_dir: LocalOutputDir
-    group_by_namespace: bool = Field(default=False, description="Export one schema per namespace")
+    group_by_namespace: GroupByNamespace
 
 
 class TableConverter[SchemaT](Protocol):

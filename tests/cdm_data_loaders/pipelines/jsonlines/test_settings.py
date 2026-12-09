@@ -943,7 +943,7 @@ def test_jsonl_jsonschema_settings_fail_invalid_custom_metaschema(
             }
         },
     )
-    with pytest.raises(InvalidJsonlEntitySchemaError, match="is too long"):
+    with pytest.raises(InvalidJsonlEntitySchemaError, match="is not valid under any of the given schemas"):
         JsonlJsonschemaIngestSettings(
             **test_defaults,
             dataset_name="test_ds",

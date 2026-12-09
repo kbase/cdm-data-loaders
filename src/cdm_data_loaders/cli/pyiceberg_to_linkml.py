@@ -3,7 +3,7 @@
 import operator
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Final, cast
+from typing import Annotated, Final, cast
 
 from linkml_runtime.dumpers import yaml_dumper
 from linkml_runtime.linkml_model.meta import Annotation, Prefix, SchemaDefinition
@@ -20,6 +20,7 @@ from cdm_data_loaders.converters.core.io import write_schema_text
 from cdm_data_loaders.converters.emitters.linkml import LINKML_PREFIX
 from cdm_data_loaders.converters.facades.pyiceberg_to_linkml import table_to_linkml
 from cdm_data_loaders.core.cli import CliRunner
+from cdm_data_loaders.core.fields import GroupByNamespace
 from cdm_data_loaders.core.settings import default_settings_with_shortcuts
 
 logger: Logger = getLogger(__name__)
@@ -34,7 +35,7 @@ class IcebergToLinkMLSettings(IcebergCatalogDumpSettings):
         cli_prog_name=PIPELINE_NAME, cli_shortcuts=CATALOG_CLI_SHORTCUTS
     )
 
-    group_by_namespace: bool = Field(default=False, description="Export one LinkML schema per namespace")
+    group_by_namespace: Annotated[GroupByNamespace, Field(description="Export one LinkML schema per namespace")]
 
 
 def _write_schema(schema: SchemaDefinition, out_file: Path, generated_at: str) -> None:

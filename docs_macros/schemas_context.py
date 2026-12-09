@@ -142,7 +142,9 @@ def discover_schema_assets(
         return []
 
     assets: list[SchemaAssetDoc] = []
-    for path in sorted(schemas_dir.rglob("*")):
+    paths = list(schemas_dir.rglob("*"))
+    paths.extend(child for path in paths if path.is_dir() and path.is_symlink() for child in path.rglob("*"))
+    for path in sorted(paths):
         if not path.is_file():
             continue
         rel_to_schemas = path.relative_to(schemas_dir)

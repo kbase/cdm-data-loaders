@@ -185,7 +185,7 @@ QSV_DEFAULTS: Final[frozendict[str, Any]] = frozendict(
         "quote_style": QuoteStyle.necessary,
     }
 )
-"""Default values set by qsv."""
+"""Default xsv parsing and writer values set by qsv."""
 
 
 class XsvConfig(BaseModel):

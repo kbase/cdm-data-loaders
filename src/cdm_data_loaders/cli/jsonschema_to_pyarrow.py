@@ -1,19 +1,43 @@
-"""CLI interface for generating static Python PyArrow schema modules from JSON Schemas."""
+"""CLI interface for generating static Python PyArrow schema modules from JSON Schemas.
+
+Examples
+--------
+Render a PyArrow schema module from a JSON Schema file::
+
+    uv run jsonschema_to_pyarrow \
+        --schema-file src/cdm_data_loaders/schemas/ncbi_datasets/datasetReport.schema.json \
+        --output ./generated/dataset_report_schema.py
+
+Limit recursive ``$defs`` expansion and check the output without writing it::
+
+    uv run jsonschema_to_pyarrow \
+        --schema-file src/cdm_data_loaders/schemas/ncbi_datasets/datasetReport.schema.json \
+        --output ./generated/dataset_report_schema.py \
+        --max-recursion-depth 3 \
+        --check
+
+Check or update all committed bundled schema modules::
+
+    uv run jsonschema_to_pyarrow --bundled --check
+    uv run jsonschema_to_pyarrow --bundled
+
+"""
 
 from logging import Logger, getLogger
 from pathlib import Path
 from typing import Annotated, Final, Self
 
-from pydantic import BaseModel, ConfigDict, Field, FilePath, PositiveInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, FilePath, model_validator
 from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 
 from cdm_data_loaders.converters.core.io import write_schema_text
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
+from cdm_data_loaders.core.fields import CheckGeneratedFiles, GeneratedOutputPath, MaxRecursionDepth
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
-from cdm_data_loaders.utils.json_utils import load_json_mapping
 from cdm_data_loaders.utils.paths import REPO_ROOT, SCHEMAS_DIR, check_or_write_files
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
+from cdm_data_loaders.validation.jsonschema.models import LocalDefsSchema
 
 logger: Logger = getLogger(__name__)
 
@@ -34,6 +58,9 @@ class JsonSchemaCodegenConfig(BaseModel):
     output: Path
     docstring: str
     max_recursion_depth: int = DEFAULT_MAX_RECURSION_DEPTH
+    module_imports: tuple[str, ...] = ()
+    module_constants: str = ""
+    table_constants: bool = False
 
 
 NCBI_DATASETS_SCHEMA_CONFIG: Final[JsonSchemaCodegenConfig] = JsonSchemaCodegenConfig(
@@ -45,7 +72,32 @@ NCBI_DATASETS_SCHEMA_CONFIG: Final[JsonSchemaCodegenConfig] = JsonSchemaCodegenC
     docstring="PyArrow schemas and reusable struct components for NCBI Datasets JSONL.",
 )
 
-CONFIGS: Final[tuple[JsonSchemaCodegenConfig, ...]] = (NCBI_DATASETS_SCHEMA_CONFIG,)
+GTDB_SCHEMA_CONFIG: Final[JsonSchemaCodegenConfig] = JsonSchemaCodegenConfig(
+    schemas={
+        "gtdb_metadata": SCHEMAS_DIR / "gtdb" / "gtdb_metadata.schema.json",
+        "gtdb_taxonomy": SCHEMAS_DIR / "gtdb" / "gtdb_taxonomy.schema.json",
+        "gtdb_vs_ncbi": SCHEMAS_DIR / "gtdb" / "gtdb_vs_ncbi.schema.json",
+        "ncbi_vs_gtdb": SCHEMAS_DIR / "gtdb" / "ncbi_vs_gtdb.schema.json",
+    },
+    output=SCHEMAS_DIR / "gtdb" / "schema.py",
+    docstring="PyArrow schemas and table constants for bundled GTDB XSV tables.",
+    module_imports=("from pathlib import Path",),
+    module_constants='''SCHEMAS_DIR: Final[Path] = Path(__file__).resolve().parent
+
+GTDB_METADATA_TABLE: Final[str] = "gtdb_metadata"
+GTDB_TAXONOMY_TABLE: Final[str] = "gtdb_taxonomy"
+GTDB_VS_NCBI_TABLE: Final[str] = "gtdb_vs_ncbi"
+NCBI_VS_GTDB_TABLE: Final[str] = "ncbi_vs_gtdb"
+
+GTDB_METADATA_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "gtdb_metadata.schema.json"
+GTDB_TAXONOMY_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "gtdb_taxonomy.schema.json"
+GTDB_VS_NCBI_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "gtdb_vs_ncbi.schema.json"
+NCBI_VS_GTDB_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "ncbi_vs_gtdb.schema.json"''',
+    table_constants=True,
+)
+
+
+CONFIGS: Final[tuple[JsonSchemaCodegenConfig, ...]] = (NCBI_DATASETS_SCHEMA_CONFIG, GTDB_SCHEMA_CONFIG)
 
 
 class JsonSchemaToPyArrowCliSettings(LoggerSettings):
@@ -64,27 +116,17 @@ class JsonSchemaToPyArrowCliSettings(LoggerSettings):
         ),
     ]
     output: Annotated[
-        Path | None,
+        GeneratedOutputPath,
         Field(
-            default=None,
-            description="Destination Python file path for the generated schema module (required unless --bundled is set)",
+            description="Destination Python file path for the generated schema module (required unless --bundled is set)"
         ),
     ]
-    max_recursion_depth: Annotated[
-        PositiveInt,
-        Field(
-            default=DEFAULT_MAX_RECURSION_DEPTH,
-            description="Maximum expansion depth for recursive $defs references",
-        ),
-    ]
+    max_recursion_depth: MaxRecursionDepth
     bundled: CliImplicitFlag[bool] = Field(
         default=False,
         description="Regenerate or check all committed bundled JSON Schema PyArrow modules",
     )
-    check: CliImplicitFlag[bool] = Field(
-        default=False,
-        description="Exit with code 1 without writing when generated output differs from disk",
-    )
+    check: CheckGeneratedFiles
 
     @model_validator(mode="after")
     def _validate_target_mode(self) -> Self:
@@ -109,10 +151,26 @@ def render_schema_module(config: JsonSchemaCodegenConfig) -> str:
     :rtype: str
     """
     converter = JSONSchemaToPyArrow(max_recursion_depth=config.max_recursion_depth)
+    generation_command = f"uv run {PIPELINE_NAME} --bundled"
     if isinstance(config.schemas, Path):
-        return converter.convert_to_python(load_json_mapping(config.schemas), docstring=config.docstring)
-    sources = {name: load_json_mapping(path) for name, path in config.schemas.items()}
-    return converter.convert_mapping_to_python(sources, docstring=config.docstring)
+        schema = LocalDefsSchema.from_file(config.schemas)
+        return converter.convert_to_python(schema, docstring=config.docstring)
+    sources = {name: LocalDefsSchema.from_file(path) for name, path in config.schemas.items()}
+    text = converter.convert_mapping_to_python(sources, docstring=config.docstring)
+    if config.module_imports:
+        text = text.replace(
+            "from typing import Final", "\n".join((*config.module_imports, "from typing import Final")), 1
+        )
+    if config.module_constants:
+        text = text.replace(
+            "from cdm_data_loaders.utils.arrow_schema import assemble_pyarrow_schema\n",
+            f"from cdm_data_loaders.utils.arrow_schema import assemble_pyarrow_schema\n\n{config.module_constants}\n",
+            1,
+        )
+    if config.table_constants:
+        for name in config.schemas:
+            text = text.replace(f'"{name}": ', f"{name.upper()}_TABLE: ")
+    return text
 
 
 def run_bundled_codegen(*, check: bool = False) -> int:
