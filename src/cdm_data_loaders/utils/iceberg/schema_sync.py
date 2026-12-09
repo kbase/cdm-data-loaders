@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from logging import Logger, getLogger
-from typing import Annotated, Final
+from typing import Annotated, Final, Protocol, runtime_checkable
 
 import pyarrow as pa
 from dlt.common.normalizers.naming.snake_case import NamingConvention as SnakeCaseNamingConvention
@@ -16,7 +16,6 @@ from pyiceberg.schema import Schema
 from pyiceberg.table import Table
 from pyiceberg.types import IcebergType, ListType, MapType, NestedField, StructType
 
-from cdm_data_loaders.core.registry import ArrowSchemaRegistry
 from cdm_data_loaders.utils.arrow_schema import unwrap_dictionary_type
 
 logger: Logger = getLogger(__name__)
@@ -157,6 +156,20 @@ class _TableTarget:
     existing_comment: str | None
     table: Table | None = None
     table_created: bool = False
+
+
+@runtime_checkable
+class SupportsSchemaRegistry(Protocol):
+    """Protocol for schema registry objects exposing a ``registry`` mapping of PyArrow schemas."""
+
+    @property
+    def registry(self) -> Mapping[str, pa.Schema]:
+        """Return mapping from table name to PyArrow schema.
+
+        :return: mapping of table names to PyArrow schemas
+        :rtype: Mapping[str, pa.Schema]
+        """
+        ...
 
 
 @dataclass(slots=True)
@@ -786,7 +799,7 @@ def apply_schema_definitions(
 def apply_namespace_schema_definitions(
     catalog: Catalog,
     namespace: str | tuple[str, ...],
-    schemas: Mapping[str, pa.Schema] | ArrowSchemaRegistry,
+    schemas: Mapping[str, pa.Schema] | SupportsSchemaRegistry,
     options: DefinitionSyncOptions | None = None,
 ) -> tuple[SchemaDefinitionsReport, ...]:
     """Create or sync every table schema in ``schemas`` under ``namespace``.
@@ -795,8 +808,8 @@ def apply_namespace_schema_definitions(
     :type catalog: Catalog
     :param namespace: dot-separated namespace or namespace path tuple
     :type namespace: str | tuple[str, ...]
-    :param schemas: mapping of unqualified table names to PyArrow schemas, or ``ArrowSchemaRegistry``
-    :type schemas: Mapping[str, pa.Schema] | ArrowSchemaRegistry
+    :param schemas: mapping of unqualified table names to PyArrow schemas, or ``SupportsSchemaRegistry``
+    :type schemas: Mapping[str, pa.Schema] | SupportsSchemaRegistry
     :param options: optional matching, creation, strictness, and dry-run settings
     :type options: DefinitionSyncOptions | None
     :return: tuple of per-table reports in input mapping order
@@ -810,7 +823,7 @@ def apply_namespace_schema_definitions(
         raise ValueError(msg)
     ns_tuple = tuple(part.strip() for part in raw_ns)
 
-    mapping = schemas.registry if isinstance(schemas, ArrowSchemaRegistry) else schemas
+    mapping = schemas.registry if isinstance(schemas, SupportsSchemaRegistry) else schemas
     if not mapping:
         msg = "schemas must contain at least one table schema"
         raise ValueError(msg)
