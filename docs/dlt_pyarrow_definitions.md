@@ -99,7 +99,24 @@ Key takeaways for nested schemas:
 ## Implications for Pipeline and Catalog Authors
 
 - **Populate `metadata={"doc": ...}` for Iceberg field descriptions**: converters and `OUTPUT_SCHEMAS` registries (see [Table and Column Transformations](table_transforms.md)) should write field descriptions under the `"doc"` metadata key so PyIceberg populates `NestedField.doc` during table creation.
-- **Sync table comments and field definitions to Polaris Iceberg tables**: for existing tables in a Polaris REST catalog, run [`apply_polaris_schema_definitions`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/polaris_schema_definitions.py) (`uv run apply_polaris_schema_definitions --catalog polaris --table <ns.table> --schema-source <module:ATTR_or_jsonschema>`) to apply table `comment` properties and root or nested `StructType` `NestedField.doc` strings (`doc`, `comment`, and `description` metadata keys), normalizing root PyArrow column names with `dlt`'s `snake_case` convention while matching nested `StructType` field names as written.
+- **Create or sync Polaris Iceberg tables, comments, and field definitions**: run [`apply_polaris_schema_definitions`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/polaris_schema_definitions.py) to sync definitions onto existing Polaris tables or pass `--create-if-missing` to create missing namespaces and empty tables with table `comment` properties and root or nested `StructType` `NestedField.doc` strings (`doc`, `comment`, and `description` metadata keys) before data loading. Root column names use `dlt`'s `snake_case` convention while nested `StructType` field names stay as written, and unsupported creation types (`dictionary`, `time32`, `decimal256`, `large_list`, `fixed_size_list`, `list_view`, `large_list_view`) convert to Iceberg-compatible Arrow types:
+
+```sh
+# create or sync one table from a JSON Schema or module attribute
+uv run apply_polaris_schema_definitions \
+  --catalog polaris \
+  --table my_namespace.id_mapping \
+  --schema-source cdm_data_loaders.datasets.uniprot.idmapping:UNIPROT_IDMAPPING_OUTPUT_SCHEMAS \
+  --schema-key id_mapping \
+  --create-if-missing
+
+# create or sync every table in a schema registry under a namespace
+uv run apply_polaris_schema_definitions \
+  --catalog polaris \
+  --namespace gtdb \
+  --schema-source cdm_data_loaders.datasets.gtdb.hooks:OUTPUT_SCHEMAS \
+  --create-if-missing
+```
 - **Expect `pa.int32()` when scanning `pa.int16()` columns from Iceberg**: downstream Arrow consumers reading Iceberg tables via `table.scan().to_arrow()` receive `pa.int32()` for columns ingested as `pa.int16()`.
 
 ```python

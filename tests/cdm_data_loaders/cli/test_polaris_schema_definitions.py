@@ -14,6 +14,7 @@ import pyiceberg.catalog as pyiceberg_catalog
 import pytest
 from pydantic import ValidationError
 from pyiceberg.catalog import Catalog, load_catalog
+from pyiceberg.exceptions import NoSuchTableError
 from pyiceberg.schema import Schema
 from pyiceberg.types import LongType, NestedField, StringType
 from pyiceberg.utils.config import Config
@@ -21,21 +22,26 @@ from pyiceberg.utils.config import Config
 from cdm_data_loaders.cli.polaris_schema_definitions import (
     PolarisSchemaDefinitionsSettings,
     load_pyarrow_schema,
+    load_pyarrow_schemas,
     run_from_settings,
 )
 from cdm_data_loaders.cli.polaris_schema_definitions import (
     main as cli_main,
 )
+from cdm_data_loaders.core.registry import ArrowSchemaRegistry
+from cdm_data_loaders.datasets.gtdb.hooks import OUTPUT_SCHEMAS as GTDB_OUTPUT_SCHEMAS
 from cdm_data_loaders.schemas.uniprot.idmapping.schema import ID_MAPPING_SCHEMA
 from cdm_data_loaders.utils.iceberg.catalog import PolarisCatalogConfig, connect_polaris_catalog
 from cdm_data_loaders.utils.iceberg.cleanup import install_iceberg_catalog_cleanup
 from cdm_data_loaders.utils.iceberg.schema_sync import (
     DefinitionSyncOptions,
     SchemaDefinitionsReport,
+    apply_namespace_schema_definitions,
     apply_schema_definitions,
     apply_schema_definitions_to_table,
     extract_metadata_definition,
     plan_schema_definitions,
+    prepare_arrow_schema_for_iceberg,
 )
 from tests.helpers.dlt_isolation import isolated_dlt_config
 
@@ -858,3 +864,464 @@ def test_run_from_settings_forwards_all_options_and_logs(
         )
     ]
     assert f"{expected_verb} definitions on ns.tbl" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("normalize_root_names", "expected_names", "expected_record_id_name"),
+    [
+        pytest.param(
+            True, ["record_id", "nested", "time_col", "big_dec", "tags", "kv_map"], "record_id", id="normalized"
+        ),
+        pytest.param(False, ["recordId", "nested", "timeCol", "bigDec", "tags", "kvMap"], "recordId", id="raw-names"),
+    ],
+)
+def test_prepare_arrow_schema_for_iceberg_pass(
+    *,
+    normalize_root_names: bool,
+    expected_names: list[str],
+    expected_record_id_name: str,
+) -> None:
+    """prepare_arrow_schema_for_iceberg normalizes root names when enabled and casts unsupported Arrow types."""
+    schema = pa.schema(
+        [
+            pa.field("recordId", pa.dictionary(pa.int8(), pa.int64()), nullable=False, metadata={"comment": "ID"}),
+            pa.field(
+                "nested",
+                pa.struct(
+                    [
+                        pa.field(
+                            "childDict",
+                            pa.dictionary(pa.int8(), pa.string()),
+                            nullable=False,
+                            metadata={"doc": "Child"},
+                        ),
+                        pa.field("fixedVals", pa.list_(pa.field("item", pa.decimal256(38, 6)), 2)),
+                    ]
+                ),
+            ),
+            pa.field("timeCol", pa.time32("s")),
+            pa.field("bigDec", pa.decimal256(20, 4)),
+            pa.field("tags", pa.list_view(pa.field("tag_item", pa.large_list(pa.field("inner", pa.string()))))),
+            pa.field(
+                "kvMap",
+                pa.map_(
+                    pa.field("key", pa.string(), nullable=False),
+                    pa.field("value", pa.large_list_view(pa.field("el", pa.time32("ms")))),
+                    keys_sorted=True,
+                ),
+            ),
+        ],
+        metadata={"comment": "Prepared table"},
+    )
+    prepared = prepare_arrow_schema_for_iceberg(schema, normalize_root_names=normalize_root_names)
+    assert prepared.names == expected_names
+    assert prepared.metadata == {b"comment": b"Prepared table"}
+    assert prepared.field(expected_record_id_name).type == pa.int64()
+    assert prepared.field(expected_record_id_name).nullable is False
+    assert prepared.field(expected_record_id_name).metadata == {b"comment": b"ID"}
+
+    nested_type = prepared.field("nested").type
+    assert isinstance(nested_type, pa.StructType)
+    assert nested_type.field("childDict").type == pa.string()
+    assert nested_type.field("childDict").metadata == {b"doc": b"Child"}
+    assert nested_type.field("fixedVals").type == pa.list_(pa.field("item", pa.string()))
+
+    time_field = prepared.field("time_col" if normalize_root_names else "timeCol")
+    dec_field = prepared.field("big_dec" if normalize_root_names else "bigDec")
+    map_field = prepared.field("kv_map" if normalize_root_names else "kvMap")
+    assert time_field.type == pa.time64("us")
+    assert dec_field.type == pa.string()
+    assert prepared.field("tags").type == pa.list_(pa.field("tag_item", pa.list_(pa.field("inner", pa.string()))))
+    assert isinstance(map_field.type, pa.MapType)
+    assert map_field.type.keys_sorted is True
+    assert map_field.type.item_field.type == pa.list_(pa.field("el", pa.time64("us")))
+
+
+@pytest.mark.parametrize(
+    ("schema", "normalize_root_names", "match"),
+    [
+        pytest.param(pa.schema([]), True, "empty PyArrow schema", id="empty-schema"),
+        pytest.param(
+            pa.schema([pa.field("fooBar", pa.string()), pa.field("FooBar", pa.string())]),
+            True,
+            "Colliding root column names",
+            id="snake-case-collision",
+        ),
+        pytest.param(
+            pa.schema([pa.field("dup", pa.string()), pa.field("dup", pa.int64())]),
+            False,
+            "Colliding root column names",
+            id="raw-duplicate-collision",
+        ),
+    ],
+)
+def test_prepare_arrow_schema_for_iceberg_fail(
+    schema: pa.Schema,
+    *,
+    normalize_root_names: bool,
+    match: str,
+) -> None:
+    """prepare_arrow_schema_for_iceberg rejects empty schemas and colliding root column names."""
+    with pytest.raises(ValueError, match=match):
+        prepare_arrow_schema_for_iceberg(schema, normalize_root_names=normalize_root_names)
+
+
+def test_apply_schema_definitions_fail_missing_table_without_create_flag(
+    polaris_like_catalog: Catalog,
+) -> None:
+    """apply_schema_definitions raises NoSuchTableError when target table is absent and create_if_missing is False."""
+    with pytest.raises(NoSuchTableError):
+        apply_schema_definitions(polaris_like_catalog, (NAMESPACE, "missing_tbl"), ID_MAPPING_SCHEMA)
+
+
+@pytest.mark.parametrize(
+    "dry_run",
+    [
+        pytest.param(True, id="dry-run"),
+        pytest.param(False, id="create-and-load"),
+    ],
+)
+def test_apply_schema_definitions_create_if_missing_and_dlt_roundtrip(
+    tmp_path: Path,
+    polaris_like_catalog: Catalog,
+    *,
+    dry_run: bool,
+) -> None:
+    """apply_schema_definitions creates hierarchical namespaces and tables, keeps dry runs read-only, and survives dlt load."""
+    table_id = ("org", "new_ns", "entries")
+    report = apply_schema_definitions(
+        polaris_like_catalog,
+        table_id,
+        DEEP_ARROW_SCHEMA,
+        options=DefinitionSyncOptions(create_if_missing=True, dry_run=dry_run, strict=True),
+    )
+
+    assert report.table_identifier == table_id
+    assert report.dry_run is dry_run
+    assert report.table_created is True
+    assert report.table_comment_applied == "Curated biological entries"
+    assert report.unmatched_arrow_fields == ()
+    expected_all_docs = {
+        "record_id": "Primary record ID",
+        "status_code": "Dictionary-encoded status",
+        "organism": "Source organism",
+        "organism.taxonId": "NCBI taxonomy ID",
+        "organism.lineage": "Lineage details",
+        "organism.lineage.kingdom": "Taxonomic kingdom",
+        "organism.lineage.ranks": "Ordered rank names",
+        "features": "Sequence features",
+        "features.element.kind": "Feature type",
+        "features.element.qualifiers": "Qualifier map",
+        "features.element.qualifiers.value.score": "Qualifier confidence",
+        "matrix": "2D struct matrix",
+        "matrix.element.element.cell": "Matrix cell value",
+    }
+
+    if dry_run:
+        assert not polaris_like_catalog.namespace_exists(("org",))
+        assert not polaris_like_catalog.table_exists(table_id)
+        assert {**report.updated_fields, "organism.lineage.kingdom": "Taxonomic kingdom"} == expected_all_docs
+        assert report.unchanged_fields == ("organism.lineage.kingdom",)
+        return
+
+    # Table creation via PyIceberg preserves b"doc" on organism.lineage.kingdom before definition sync
+    assert report.unchanged_fields == ("organism.lineage.kingdom",)
+    created_tbl = polaris_like_catalog.load_table(table_id)
+    assert created_tbl.properties["comment"] == "Curated biological entries"
+    assert collect_iceberg_docs(created_tbl.schema()) == expected_all_docs
+
+    warehouse_dir = tmp_path / "warehouse"
+    dlt_bucket = tmp_path / "dlt_bucket"
+    dlt_bucket.mkdir()
+    db_path = tmp_path / "polaris_meta.db"
+    dlt_cfg: dict[str, Any] = {
+        "destination": {
+            "enable_dataset_name_normalization": False,
+            "filesystem": {"bucket_url": dlt_bucket.as_posix()},
+        },
+        "iceberg_catalog": {
+            "iceberg_catalog_name": CATALOG_NAME,
+            "iceberg_catalog_type": "sql",
+            "iceberg_catalog_config": {
+                "type": "sql",
+                "uri": f"sqlite:///{db_path.as_posix()}",
+                "warehouse": f"file://{warehouse_dir.as_posix()}",
+            },
+        },
+    }
+    rows = [
+        {
+            "recordId": 7,
+            "status_code": "ready",
+            "organism": {"taxonId": 9606, "lineage": {"kingdom": "Metazoa", "ranks": ["Chordata"]}},
+            "features": [{"kind": "domain", "qualifiers": [("pfam", {"score": 0.95})]}],
+            "matrix": [[{"cell": 9}]],
+        }
+    ]
+    arrow_input = pa.Table.from_pylist(rows, schema=DEEP_ARROW_SCHEMA)
+    install_iceberg_catalog_cleanup()
+    with isolated_dlt_config(config=dlt_cfg):
+        pipeline = dlt.pipeline(
+            pipeline_name="precreated_polaris_pipe",
+            destination="filesystem",
+            dataset_name="org.new_ns",
+            pipelines_dir=(tmp_path / "pipelines").as_posix(),
+        )
+        load_info = pipeline.run(
+            dlt.resource(arrow_input, name="entries"),
+            loader_file_format="parquet",
+            table_format="iceberg",
+        )
+        assert not load_info.has_failed_jobs
+
+    after_load = polaris_like_catalog.load_table(table_id)
+    assert after_load.properties["comment"] == "Curated biological entries"
+    assert collect_iceberg_docs(after_load.schema()) == expected_all_docs
+    loaded_rows = after_load.scan().to_arrow().to_pylist()
+    assert loaded_rows == [
+        {
+            "record_id": 7,
+            "status_code": "ready",
+            "organism": {"taxonId": 9606, "lineage": {"kingdom": "Metazoa", "ranks": ["Chordata"]}},
+            "features": [{"kind": "domain", "qualifiers": [("pfam", {"score": 0.95})]}],
+            "matrix": [[{"cell": 9}]],
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    "table_identifier",
+    [
+        pytest.param("orphan_table", id="missing-namespace"),
+        pytest.param(".tbl", id="empty-namespace"),
+        pytest.param("ns.", id="empty-table"),
+    ],
+)
+def test_apply_schema_definitions_create_if_missing_fail_invalid_identifier(
+    polaris_like_catalog: Catalog,
+    table_identifier: str,
+) -> None:
+    """apply_schema_definitions rejects invalid table identifiers when create_if_missing is True."""
+    with pytest.raises(ValueError, match="non-empty namespace and table name"):
+        apply_schema_definitions(
+            polaris_like_catalog,
+            table_identifier,
+            ID_MAPPING_SCHEMA,
+            options=DefinitionSyncOptions(create_if_missing=True),
+        )
+
+
+def test_apply_namespace_schema_definitions_pass(polaris_like_catalog: Catalog) -> None:
+    """apply_namespace_schema_definitions syncs existing tables and creates missing tables from a registry."""
+    polaris_like_catalog.create_table(
+        (NAMESPACE, "alpha"),
+        schema=Schema(NestedField(1, "id", LongType(), required=True)),
+    )
+    registry = ArrowSchemaRegistry(
+        registry={
+            "alpha": pa.schema(
+                [pa.field("id", pa.int64(), nullable=False, metadata={"comment": "Alpha ID"})],
+                metadata={"comment": "Alpha table"},
+            ),
+            "beta": pa.schema(
+                [pa.field("itemCode", pa.string(), nullable=False, metadata={"description": "Beta code"})],
+                metadata={"comment": "Beta table"},
+            ),
+        }
+    )
+
+    reports = apply_namespace_schema_definitions(
+        polaris_like_catalog,
+        NAMESPACE,
+        registry,
+        options=DefinitionSyncOptions(create_if_missing=True, strict=True),
+    )
+    assert [(r.table_identifier, r.table_created, r.table_comment_applied, r.updated_fields) for r in reports] == [
+        ((NAMESPACE, "alpha"), False, "Alpha table", {"id": "Alpha ID"}),
+        ((NAMESPACE, "beta"), True, "Beta table", {"item_code": "Beta code"}),
+    ]
+
+    beta_tbl = polaris_like_catalog.load_table((NAMESPACE, "beta"))
+    assert beta_tbl.properties["comment"] == "Beta table"
+    assert collect_iceberg_docs(beta_tbl.schema()) == {"item_code": "Beta code"}
+
+
+@pytest.mark.parametrize(
+    ("namespace", "schemas", "options", "error_type", "match"),
+    [
+        pytest.param("", {"t": ID_MAPPING_SCHEMA}, None, ValueError, "Invalid namespace", id="empty-namespace"),
+        pytest.param("a..b", {"t": ID_MAPPING_SCHEMA}, None, ValueError, "Invalid namespace", id="blank-segment"),
+        pytest.param(NAMESPACE, {}, None, ValueError, "at least one table schema", id="empty-schemas"),
+        pytest.param(
+            NAMESPACE,
+            {"a": ID_MAPPING_SCHEMA, "b": CUSTOM_FILE_SCHEMA},
+            DefinitionSyncOptions(table_description="Single override"),
+            ValueError,
+            "table_description override",
+            id="table-description-with-multiple-tables",
+        ),
+        pytest.param(
+            NAMESPACE, {"bad.name": ID_MAPPING_SCHEMA}, None, ValueError, "without '.'", id="dotted-table-key"
+        ),
+        pytest.param(
+            NAMESPACE, {"t": "not-a-schema"}, None, TypeError, r"must be a pyarrow\.Schema", id="non-schema-value"
+        ),
+    ],
+)
+def test_apply_namespace_schema_definitions_fail(
+    polaris_like_catalog: Catalog,
+    namespace: str,
+    schemas: dict[str, Any],
+    options: DefinitionSyncOptions | None,
+    error_type: type[Exception],
+    match: str,
+) -> None:
+    """apply_namespace_schema_definitions validates namespace, mapping keys/values, and overrides."""
+    with pytest.raises(error_type, match=match):
+        apply_namespace_schema_definitions(polaris_like_catalog, namespace, schemas, options=options)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        pytest.param({"catalog": "polaris", "schema_source": "x:Y"}, id="missing-both"),
+        pytest.param({"catalog": "polaris", "table": "ns.t", "namespace": "ns", "schema_source": "x:Y"}, id="both-set"),
+    ],
+)
+def test_polaris_schema_definitions_settings_fail_target_validation(kwargs: dict[str, str]) -> None:
+    """PolarisSchemaDefinitionsSettings requires either table or namespace, never both or neither."""
+    with pytest.raises(ValidationError, match=r"Specify either 'table'.*or 'namespace'"):
+        PolarisSchemaDefinitionsSettings.model_validate(kwargs)
+
+
+@pytest.mark.parametrize(
+    ("source_kind", "schema_key", "expected_keys"),
+    [
+        pytest.param("uniprot_registry", None, ["raw_id_mapping", "id_mapping"], id="explicit-registry"),
+        pytest.param(
+            "gtdb_module",
+            None,
+            ["gtdb_metadata", "gtdb_taxonomy", "gtdb_vs_ncbi", "ncbi_vs_gtdb"],
+            id="module-output-schemas",
+        ),
+        pytest.param("gtdb_module", "gtdb_taxonomy", ["gtdb_taxonomy"], id="module-filtered-key"),
+        pytest.param("py_file", None, ["alpha"], id="py-file-schemas"),
+    ],
+)
+def test_load_pyarrow_schemas_pass(
+    tmp_path: Path,
+    source_kind: str,
+    schema_key: str | None,
+    expected_keys: list[str],
+) -> None:
+    """load_pyarrow_schemas loads ArrowSchemaRegistry and mapping attributes with optional schema_key filtering."""
+    fixtures = write_schema_source_fixtures(tmp_path)
+    source_map = {
+        "uniprot_registry": "cdm_data_loaders.datasets.uniprot.idmapping:UNIPROT_IDMAPPING_OUTPUT_SCHEMAS",
+        "gtdb_module": "cdm_data_loaders.datasets.gtdb.hooks",
+        "py_file": str(fixtures["py_file"]),
+    }
+    loaded = load_pyarrow_schemas(source_map[source_kind], schema_key=schema_key)
+    assert list(loaded) == expected_keys
+    assert all(isinstance(val, pa.Schema) for val in loaded.values())
+
+
+@pytest.mark.parametrize(
+    ("source_kind", "error_type", "match"),
+    [
+        pytest.param("json_file", ValueError, "pass --table", id="json-file-rejected"),
+        pytest.param("single_attr", TypeError, "single pyarrow.Schema", id="single-schema-attr-rejected"),
+        pytest.param("single_module", ValueError, "single 'SCHEMA'", id="single-schema-module-rejected"),
+        pytest.param("empty_mod", ValueError, "neither 'OUTPUT_SCHEMAS' nor 'SCHEMAS'", id="empty-module-rejected"),
+        pytest.param("non_mapping", TypeError, "must be an ArrowSchemaRegistry or Mapping", id="non-mapping-attr"),
+        pytest.param("empty_map", ValueError, "contains no schemas", id="empty-mapping"),
+        pytest.param("dotted_key", ValueError, "without '.'", id="dotted-key-rejected"),
+        pytest.param("bad_map", TypeError, r"must be a pyarrow\.Schema", id="non-schema-mapping-value"),
+    ],
+)
+def test_load_pyarrow_schemas_fail(
+    tmp_path: Path,
+    source_kind: str,
+    error_type: type[Exception],
+    match: str,
+) -> None:
+    """load_pyarrow_schemas rejects single schemas, JSON Schemas, empty mappings, and invalid entries."""
+    fixtures = write_schema_source_fixtures(tmp_path)
+    extra_file = tmp_path / "extra_schemas.py"
+    extra_file.write_text(
+        "import pyarrow as pa\n"
+        "SCHEMA = pa.schema([pa.field('id', pa.int64())])\n"
+        "EMPTY_MAP = {}\n"
+        "DOTTED_MAP = {'ns.tbl': SCHEMA}\n",
+        encoding="utf-8",
+    )
+    single_mod = tmp_path / "single_only.py"
+    single_mod.write_text(
+        "import pyarrow as pa\nSCHEMA = pa.schema([pa.field('id', pa.int64())])\n",
+        encoding="utf-8",
+    )
+    source_map = {
+        "json_file": str(fixtures["json_file"]),
+        "single_attr": f"{fixtures['py_file']}:SCHEMA",
+        "single_module": str(single_mod),
+        "empty_mod": str(fixtures["empty_mod"]),
+        "non_mapping": f"{fixtures['py_file']}:NOT_A_SCHEMA",
+        "empty_map": f"{extra_file}:EMPTY_MAP",
+        "dotted_key": f"{extra_file}:DOTTED_MAP",
+        "bad_map": f"{fixtures['py_file']}:BAD_MAP",
+    }
+    with pytest.raises(error_type, match=match):
+        load_pyarrow_schemas(source_map[source_kind])
+
+
+@pytest.mark.parametrize(
+    "dry_run",
+    [
+        pytest.param(False, id="apply"),
+        pytest.param(True, id="dry-run"),
+    ],
+)
+def test_cli_main_namespace_create_if_missing_prints_json_array(
+    polaris_like_catalog: Catalog,
+    capsys: pytest.CaptureFixture[str],
+    *,
+    dry_run: bool,
+) -> None:
+    """CLI main() with --namespace and --create-if-missing creates or plans all GTDB registry tables."""
+    assert polaris_like_catalog.namespace_exists(NAMESPACE)
+    target_ns = "new_gtdb"
+    argv = [
+        "--catalog",
+        CATALOG_NAME,
+        "--namespace",
+        target_ns,
+        "--schema-source",
+        "cdm_data_loaders.datasets.gtdb.hooks",
+        "--create-if-missing",
+    ]
+    if dry_run:
+        argv.append("--dry-run")
+
+    exit_code = cli_main(argv)
+    assert exit_code == 0
+
+    captured = capsys.readouterr()
+    parsed_stdout = json.loads(captured.out[captured.out.index("[\n") :])
+    assert len(parsed_stdout) == len(GTDB_OUTPUT_SCHEMAS)
+    assert [item["table_identifier"] for item in parsed_stdout] == [
+        [target_ns, table_name] for table_name in GTDB_OUTPUT_SCHEMAS
+    ]
+    assert all(item["dry_run"] is dry_run for item in parsed_stdout)
+    assert all(item["table_created"] is True for item in parsed_stdout)
+
+    with connect_polaris_catalog(PolarisCatalogConfig(catalog=CATALOG_NAME)) as verify_cat:
+        if dry_run:
+            assert not verify_cat.namespace_exists(target_ns)
+        else:
+            assert verify_cat.namespace_exists(target_ns)
+            for table_name, raw_schema in GTDB_OUTPUT_SCHEMAS.items():
+                tbl = verify_cat.load_table((target_ns, table_name))
+                expected_table_comment = extract_metadata_definition(raw_schema.metadata)
+                assert tbl.properties.get("comment") == expected_table_comment
+                docs = collect_iceberg_docs(tbl.schema())
+                assert len(docs) > 0
