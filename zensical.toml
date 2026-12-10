@@ -87,6 +87,9 @@ features = [
   "search.suggest",
 ]
 
+[project.theme.icon]
+repo = "fontawesome/brands/github"
+
 [[project.theme.palette]]
 media = "(prefers-color-scheme)"
 primary = "teal"
