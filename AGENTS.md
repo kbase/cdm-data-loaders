@@ -21,7 +21,7 @@ Every code change that alters CLI flags, settings classes, public APIs, schemas,
    - Update module and class/function docstrings in the modified files.
    - Grep `docs/` and `README.md` for all references to modified or removed symbols and update code examples.
 5. **Pre-Completion Verification**:
-   - Run `uv run pytest -m docs`, `uv run python -m docs_macros`, `uv run --group docs zensical build --clean --strict`, and `uv run python -m docs_macros --clean` before finishing any task that touches `src/`, `docs_macros/`, `scripts/`, `specs/`, `pyproject.toml`, or `docs/`.
+   - Run `uv run pytest tests/harness/test_architecture_layers.py`, `uv run pytest -m docs`, `uv run python -m docs_macros`, `uv run --group docs zensical build --clean --strict`, and `uv run python -m docs_macros --clean` before finishing any task that touches `src/`, `docs_macros/`, `scripts/`, `specs/`, `pyproject.toml`, or `docs/`.
 
 ## Gotchas
 

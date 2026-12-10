@@ -25,7 +25,7 @@ from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
     RecursiveNonJsonTypeError,
     XsdToPyArrowError,
 )
-from cdm_data_loaders.converters.facades.xsd_to_pyarrow import generate_pyarrow_schema
+from cdm_data_loaders.converters.facades.xsd_to_pyarrow import XsdToPyArrow, generate_pyarrow_schema
 from cdm_data_loaders.utils.xml_utils import local_name
 from specs._loader.converter_spec import Case, ErrorCase, Run, load_cases, load_error_cases
 from tests.helpers.paths_and_constants import BASE_DIR
@@ -126,10 +126,15 @@ def test_maximal_examples_pass_repeated_elements_have_distinct_content(xml_path:
 
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_generate_pyarrow_schema_pass_cases(case: Case, run: Run) -> None:
-    """generate_pyarrow_schema produces the exact expected PyArrow schema."""
-    pa_schema = generate_pyarrow_schema(
-        xmlschema.XMLSchema(case.schema), _xml_tag(run), max_recursion_depth=_max_recursion_depth(run)
-    )
+    """XSD conversion with optional external definitions produces the exact expected PyArrow schema."""
+    xml_schema = xmlschema.XMLSchema(case.schema)
+    if case.definitions_file is None:
+        pa_schema = generate_pyarrow_schema(xml_schema, _xml_tag(run), max_recursion_depth=_max_recursion_depth(run))
+    else:
+        pa_schema = XsdToPyArrow(
+            max_recursion_depth=_max_recursion_depth(run),
+            definitions_file=case.definitions_file,
+        ).convert(xml_schema, _xml_tag(run))
     assert_schema_matches_expected(pa_schema, case.expected_schema, run.schema_attr)
 
 
@@ -147,6 +152,7 @@ def test_render_schema_module_pass_cases(case: Case, run: Run, tmp_path: Path) -
             xml_level=None,
             xml_tag=xml_tag,
             max_recursion_depth=_max_recursion_depth(run),
+            definitions_file=case.definitions_file,
         )
     )
     out_path.write_text(source, encoding="utf-8")

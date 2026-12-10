@@ -88,6 +88,7 @@ class Case(BaseModel):
     title: str
     schema_path: Path = Field(alias="schema")
     expected_schema: Path
+    definitions_file: Path | None
     xml_tag: str | None
     rules: tuple[str, ...]
     notes: str
@@ -213,6 +214,9 @@ def load_case(manifest: Path, suite: str) -> Case:
         title=raw["title"],
         schema=(directory / raw["schema"]).resolve(),
         expected_schema=(directory / raw.get("expected_schema", "expected_schema.py")).resolve(),
+        definitions_file=(
+            (directory / raw["definitions_file"]).resolve() if raw.get("definitions_file") is not None else None
+        ),
         xml_tag=xml_tag,
         rules=tuple(raw.get("rules", [])),
         notes=raw.get("notes", "").strip(),

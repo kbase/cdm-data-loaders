@@ -6,9 +6,8 @@ from typing import Any, Final
 
 from pydantic import BaseModel, ConfigDict
 
-from cdm_data_loaders.utils.arrow_schema import decode_field_metadata
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.expressions import TypeExpr
 
-MAX_LINE_LENGTH: Final[int] = 120
 TYPE_SUFFIX: Final[str] = "Type"
 
 type ComponentKey = tuple[int, bool]
@@ -20,12 +19,9 @@ class RenderedFieldSpec(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     name: str
-    type_expr: str
+    type_expr: TypeExpr
     nullable: bool
     metadata: Mapping[str, str] | None
-    inline_struct_fields: tuple["RenderedFieldSpec", ...] | None = None
-    is_list: bool = False
-    list_item_nullable: bool = True
 
 
 class StructComponentSpec(BaseModel):
@@ -41,29 +37,12 @@ class StructComponentSpec(BaseModel):
     pa_struct: Any = None
 
 
-def fmt_str(val: str) -> str:
-    """Format a Python string literal using Ruff double-quote style.
-
-    :param val: Raw string value.
-    :type val: str
-    :return: Quoted Python string literal.
-    :rtype: str
-    """
-    if '"' in val:
-        return repr(val)
-    escaped = val.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
-    return f'"{escaped}"'
-
-
 def to_upper_snake(name: str, *, strip_type_suffix: bool = False) -> str:
     """Convert a camelCase, PascalCase, or snake_case identifier to ``UPPER_SNAKE_CASE``.
 
-    :param name: Raw type, model, or field name.
-    :type name: str
-    :param strip_type_suffix: Whether to strip a trailing ``Type`` suffix before conversion.
-    :type strip_type_suffix: bool
-    :return: ``UPPER_SNAKE_CASE`` identifier stem.
-    :rtype: str
+    :param str name: Raw type, model, or field name.
+    :param bool strip_type_suffix: Whether to strip a trailing ``Type`` suffix before conversion.
+    :return str: ``UPPER_SNAKE_CASE`` identifier stem.
     """
     if strip_type_suffix and name.endswith(TYPE_SUFFIX) and len(name) > len(TYPE_SUFFIX):
         name = name[: -len(TYPE_SUFFIX)]
@@ -73,16 +52,3 @@ def to_upper_snake(name: str, *, strip_type_suffix: bool = False) -> str:
     if not stem:
         return "FIELD"
     return f"F_{stem}" if stem[0].isdigit() else stem
-
-
-def decode_sorted_metadata(raw_meta: Mapping[str | bytes, str | bytes] | None) -> dict[str, str] | None:
-    """Convert a PyArrow metadata mapping into a sorted ``str`` dictionary.
-
-    :param raw_meta: Raw metadata dictionary with ``str`` or ``bytes`` keys and values.
-    :type raw_meta: Mapping[str | bytes, str | bytes] | None
-    :return: Sorted string dictionary, or ``None`` if ``raw_meta`` is empty.
-    :rtype: dict[str, str] | None
-    """
-    if not raw_meta:
-        return None
-    return dict(sorted(decode_field_metadata(raw_meta).items()))

@@ -300,13 +300,11 @@ def read_code_block(
 def pa_ctor_expr(dtype: pa.DataType) -> str:
     """Format ``dtype`` as its ``pa.*`` constructor expression string (without surrounding backticks).
 
-    :param dtype: PyArrow scalar or nested ``DataType``.
-    :type dtype: pa.DataType
-    :return: Python ``pa.*`` constructor string or stringified fallback.
-    :rtype: str
+    :param pa.DataType dtype: PyArrow scalar or nested ``DataType``.
+    :return str: Python ``pa.*`` constructor string or stringified fallback.
     """
     try:
-        return render_scalar_type_expr(dtype)
+        return render_scalar_type_expr(dtype).replace("'", '"')
     except KeyError:
         return str(dtype)
 

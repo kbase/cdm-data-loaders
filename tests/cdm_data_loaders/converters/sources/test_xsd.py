@@ -11,6 +11,7 @@ import xmlschema
 from pydantic import ValidationError
 from pyspark.sql.types import StructType
 
+from cdm_data_loaders.converters.core.field_definitions import apply_field_definitions, load_field_definitions
 from cdm_data_loaders.converters.core.ir import Provenance, TypedNode, string_ir_node
 from cdm_data_loaders.converters.emitters.dlt import DltEmitter
 from cdm_data_loaders.converters.emitters.json_schema.emitter import JsonSchemaEmitter
@@ -18,10 +19,17 @@ from cdm_data_loaders.converters.emitters.pyarrow import PyArrowEmitter
 from cdm_data_loaders.converters.emitters.pyspark import PySparkEmitter
 from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
     ERROR_BY_CODE,
+    NonStructXmlTagError,
     XmlTagNotFoundError,
     XsdToPyArrowError,
 )
-from cdm_data_loaders.converters.facades.xsd_to_pyarrow import XsdToPyArrow
+from cdm_data_loaders.converters.facades.xsd_to_pyarrow import (
+    XsdToPyArrow,
+    generate_pyarrow_schema,
+    generate_pyarrow_schemas_at_level,
+    generate_pyarrow_struct,
+    resolve_scalar_type,
+)
 from cdm_data_loaders.converters.sources.xsd import (
     XsdReader,
     _wrap_truncated_leaf_ir_field,
@@ -37,6 +45,9 @@ from tests.helpers.paths_and_constants import BASE_DIR
 from tests.helpers.pyarrow_spec import load_module
 
 XSD_DATA_DIR: Final[Path] = (BASE_DIR / "specs" / "schema_converters" / "xsd_to_pyarrow").resolve()
+UNIREF_DEFINITIONS_FILE: Final[Path] = (
+    BASE_DIR / "src" / "cdm_data_loaders" / "schemas" / "uniref" / "field_definitions.json"
+)
 
 
 @pytest.mark.parametrize(
@@ -220,7 +231,10 @@ def test_xsd_reader_pass_ir_and_emitters(
 ) -> None:
     """XsdReader builds SchemaDocument IR with source='xsd' provenance and emits to PyArrow, PySpark, dlt, and JSON Schema."""
     uniref_path = XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd"
-    doc = XsdReader(xml_tag="entry").read(uniref_path)
+    doc = apply_field_definitions(
+        XsdReader(xml_tag="entry").read(uniref_path),
+        load_field_definitions(UNIREF_DEFINITIONS_FILE),
+    )
 
     assert doc.name == "entry"
     assert doc.provenance.source == "xsd"
@@ -254,7 +268,7 @@ def test_xsd_reader_pass_ir_and_emitters(
 def test_xsd_to_pyarrow_facade_pass_outputs(tmp_path: Path, output_mode: str) -> None:
     """XsdToPyArrow converts XSD elements to PyArrow schemas, empty tables, and executable Python modules."""
     uniref_path = XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd"
-    facade = XsdToPyArrow(xml_tag="entry")
+    facade = XsdToPyArrow(xml_tag="entry", definitions_file=UNIREF_DEFINITIONS_FILE)
     match output_mode:
         case "schema":
             assert facade.convert(uniref_path).equals(UNIREF_SCHEMAS["entry"], check_metadata=True)
@@ -481,6 +495,325 @@ def test_xsd_reader_read_pass_annotations_namespace_and_cache(reader_ir_schema: 
     assert fields_by_name["ints"].provenance == Provenance("xsd", ("ints",))
     assert fields_by_name["val"].provenance == Provenance("xsd", ("val",), {"xsd_type": "xs:string"})
     assert cache == {}
+
+
+SCALAR_RESOLUTION_XSD: Final[str] = """<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="IntOrStringUnion">
+    <xs:union memberTypes="xs:int xs:string"/>
+  </xs:simpleType>
+  <xs:element name="holder">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="num" type="xs:int"/>
+        <xs:element name="text" type="xs:string"/>
+        <xs:element name="day" type="xs:date"/>
+        <xs:element name="flex" type="IntOrStringUnion"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
+"""
+
+
+@pytest.mark.parametrize(
+    ("elem_name", "expected_type", "expected_xsd_type"),
+    [
+        pytest.param("num", pa.int32(), "xs:int", id="xs-int"),
+        pytest.param("text", pa.string(), "xs:string", id="xs-string"),
+        pytest.param("day", pa.date32(), "xs:date", id="xs-date"),
+        pytest.param("flex", pa.string(), "xs:int | xs:string", id="union-type"),
+    ],
+)
+def test_resolve_scalar_type_pass_atomic_and_union(
+    elem_name: str,
+    expected_type: pa.DataType,
+    expected_xsd_type: str,
+) -> None:
+    """resolve_scalar_type maps atomic and union XSD simpleTypes to PyArrow DataType and xsd_type."""
+    schema = xmlschema.XMLSchema(SCALAR_RESOLUTION_XSD)
+    elem_type = next(p.type for p in schema.elements["holder"].type.content if p.local_name == elem_name)
+    assert resolve_scalar_type(elem_type) == (expected_type, expected_xsd_type)
+
+
+def test_resolve_scalar_type_pass_list_fallback(ir_helpers_schema: xmlschema.XMLSchema) -> None:
+    """resolve_scalar_type falls back to xs:string when provenance metadata lacks xsd_type."""
+    list_type = ir_helpers_schema.types["DocIntList"]
+    assert resolve_scalar_type(list_type) == (
+        pa.list_(pa.field("item", pa.int64(), nullable=True)),
+        "xs:string",
+    )
+
+
+@pytest.mark.parametrize(
+    ("schema_source", "xml_tag", "max_recursion_depth", "use_cache"),
+    [
+        pytest.param("uniref", "entry", 2, True, id="populates-struct-cache"),
+        pytest.param("ir_helpers", "root", 1, False, id="respects-max-recursion-depth"),
+    ],
+)
+def test_generate_pyarrow_struct_facade_pass(
+    ir_helpers_schema: xmlschema.XMLSchema,
+    schema_source: str,
+    xml_tag: str,
+    max_recursion_depth: int,
+    *,
+    use_cache: bool,
+) -> None:
+    """generate_pyarrow_struct populates struct_cache and honors max_recursion_depth."""
+    if schema_source == "uniref":
+        schema = xmlschema.XMLSchema(XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd")
+        cache: dict[tuple[int, bool], Any] = {}
+        struct_type = generate_pyarrow_struct(schema, xml_tag, struct_cache=cache)
+        assert "_id" in [f.name for f in struct_type]
+        assert bool(cache) is use_cache
+        return
+
+    rec_struct = generate_pyarrow_struct(ir_helpers_schema, xml_tag, max_recursion_depth=max_recursion_depth)
+    assert rec_struct.field("rec").type.field("child").type == pa.list_(pa.string())
+
+
+@pytest.mark.parametrize(
+    ("schema_source", "xml_tag", "max_recursion_depth"),
+    [
+        pytest.param("uniref", "property", None, id="uniref-property-default-depth"),
+        pytest.param("ir_helpers", "root", 1, id="respects-max-recursion-depth"),
+    ],
+)
+def test_generate_pyarrow_schema_facade_pass(
+    ir_helpers_schema: xmlschema.XMLSchema,
+    schema_source: str,
+    xml_tag: str,
+    max_recursion_depth: int | None,
+) -> None:
+    """generate_pyarrow_schema emits expected fields and respects max_recursion_depth."""
+    if schema_source == "uniref":
+        schema = xmlschema.XMLSchema(XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd")
+        assert [f.name for f in generate_pyarrow_schema(schema, xml_tag)] == ["_type", "_value"]
+        return
+
+    assert max_recursion_depth is not None
+    rec_schema = generate_pyarrow_schema(ir_helpers_schema, xml_tag, max_recursion_depth=max_recursion_depth)
+    assert rec_schema.field("rec").type.field("child").type == pa.list_(pa.string())
+
+
+@pytest.mark.parametrize(
+    ("schema_source", "level", "root_tag", "max_recursion_depth"),
+    [
+        pytest.param("pubmed", 1, "PubmedArticleSet", None, id="pubmed-level-one-root-tag"),
+        pytest.param("ir_helpers", 0, None, 1, id="respects-max-recursion-depth"),
+    ],
+)
+def test_generate_pyarrow_schemas_at_level_facade_pass(
+    ir_helpers_schema: xmlschema.XMLSchema,
+    schema_source: str,
+    level: int,
+    root_tag: str | None,
+    max_recursion_depth: int | None,
+) -> None:
+    """generate_pyarrow_schemas_at_level honors root_tag filtering and max_recursion_depth."""
+    if schema_source == "pubmed":
+        pubmed_schema = xmlschema.XMLSchema(XSD_DATA_DIR / "examples" / "pubmed_article" / "pubmed.xsd")
+        level_schemas = generate_pyarrow_schemas_at_level(pubmed_schema, level, root_tag=root_tag)
+        assert list(level_schemas.keys()) == ["PubmedArticle", "PubmedBookArticle", "DeleteCitation"]
+        return
+
+    assert max_recursion_depth is not None
+    schemas = generate_pyarrow_schemas_at_level(ir_helpers_schema, level, max_recursion_depth=max_recursion_depth)
+    assert schemas["root"].field("rec").type.field("child").type == pa.list_(pa.string())
+
+
+@pytest.mark.parametrize(
+    ("helper", "schema_rel_path", "xml_tag", "error_type", "match"),
+    [
+        pytest.param(
+            "struct", "examples/uniref/uniref.xsd", "missingTag", XmlTagNotFoundError, None, id="struct-missing-xml-tag"
+        ),
+        pytest.param(
+            "schema", "examples/uniref/uniref.xsd", "missingTag", XmlTagNotFoundError, None, id="schema-missing-xml-tag"
+        ),
+        pytest.param(
+            "struct",
+            "examples/uniprot/uniprot.xsd",
+            "copyright",
+            NonStructXmlTagError,
+            r"must have a complex type|did not emit a StructType",
+            id="struct-non-struct-xml-tag",
+        ),
+        pytest.param(
+            "converter",
+            "examples/uniref/uniref.xsd",
+            "missingTag",
+            XmlTagNotFoundError,
+            None,
+            id="converter-missing-xml-tag",
+        ),
+    ],
+)
+def test_xsd_facade_helpers_fail(
+    helper: str,
+    schema_rel_path: str,
+    xml_tag: str,
+    error_type: type[Exception],
+    match: str | None,
+) -> None:
+    """XSD facade helpers and XsdToPyArrow reject unknown or non-struct XML tags."""
+    xsd_path = XSD_DATA_DIR / schema_rel_path
+    if helper == "converter":
+        call = functools.partial(XsdToPyArrow(max_recursion_depth=1).convert, xsd_path, xml_tag)
+    elif helper == "struct":
+        call = functools.partial(generate_pyarrow_struct, xmlschema.XMLSchema(xsd_path), xml_tag)
+    else:
+        call = functools.partial(generate_pyarrow_schema, xmlschema.XMLSchema(xsd_path), xml_tag)
+
+    with pytest.raises(error_type, match=match):
+        call()
+
+
+def test_xsd_to_pyarrow_convert_to_table_pass() -> None:
+    """XsdToPyArrow.convert_to_table emits an empty PyArrow Table matching the converted schema."""
+    uniref_path = XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd"
+    assert XsdToPyArrow().convert_to_table(uniref_path, "property").column_names == ["_type", "_value"]
+
+
+@pytest.mark.parametrize(
+    ("method_name", "use_level", "depth", "expected_snippets", "excluded_snippets"),
+    [
+        pytest.param(
+            "convert_to_python",
+            False,
+            None,
+            ("Custom doc.", "uv run gen_xsd", "PROPERTY_SCHEMA"),
+            (),
+            id="single-to-python",
+        ),
+        pytest.param(
+            "convert_to_python_source",
+            False,
+            None,
+            ("Custom doc.", "uv run gen_xsd", "PROPERTY_SCHEMA"),
+            (),
+            id="single-to-python-source",
+        ),
+        pytest.param(
+            "convert_level_to_python",
+            True,
+            None,
+            ("PubMed level doc.", "PUBMED_ARTICLE_SCHEMA"),
+            ("BOOK_DOCUMENT_SCHEMA", "DELETE_DOCUMENT_SCHEMA"),
+            id="level-to-python-default-level",
+        ),
+        pytest.param(
+            "convert_level_to_python_source",
+            True,
+            None,
+            ("PubMed level doc.", "PUBMED_ARTICLE_SCHEMA", "uv run gen_pubmed"),
+            ("BOOK_DOCUMENT_SCHEMA", "DELETE_DOCUMENT_SCHEMA"),
+            id="level-to-python-source-default-level",
+        ),
+        pytest.param(
+            "convert_level_to_python_source",
+            True,
+            1,
+            ("pa.field('child', pa.list_(pa.field('item', pa.string()",),
+            (),
+            id="level-to-python-source-shallow-recursion",
+        ),
+    ],
+)
+def test_xsd_to_pyarrow_text_codegen_methods_pass(
+    ir_helpers_schema: xmlschema.XMLSchema,
+    method_name: str,
+    *,
+    use_level: bool,
+    depth: int | None,
+    expected_snippets: tuple[str, ...],
+    excluded_snippets: tuple[str, ...],
+) -> None:
+    """XsdToPyArrow text codegen methods forward docstrings, commands, root_tag, and max_recursion_depth."""
+    if depth is not None:
+        facade = XsdToPyArrow(max_recursion_depth=depth)
+        rendered = facade.convert_level_to_python_source(ir_helpers_schema, 0)
+    elif use_level:
+        pubmed_path = XSD_DATA_DIR / "examples" / "pubmed_article" / "pubmed.xsd"
+        rendered = getattr(XsdToPyArrow(), method_name)(
+            pubmed_path,
+            root_tag="PubmedArticleSet",
+            docstring="PubMed level doc.",
+            generation_command="uv run gen_pubmed",
+        )
+    else:
+        uniref_path = XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd"
+        rendered = getattr(XsdToPyArrow(), method_name)(
+            uniref_path,
+            "property",
+            docstring="Custom doc.",
+            generation_command="uv run gen_xsd",
+        )
+
+    for snippet in expected_snippets:
+        assert snippet in rendered
+    for excluded in excluded_snippets:
+        assert excluded not in rendered
+
+
+@pytest.mark.parametrize(
+    ("method_name", "use_level", "filename", "expected_snippets", "excluded_snippets"),
+    [
+        pytest.param(
+            "convert_to_python_file",
+            False,
+            "prop_schema.py",
+            ("Custom doc.", "uv run gen_xsd", "PROPERTY_SCHEMA"),
+            (),
+            id="single-to-python-file",
+        ),
+        pytest.param(
+            "convert_level_to_python_file",
+            True,
+            "pubmed_level.py",
+            ("PubMed level doc.", "PUBMED_ARTICLE_SCHEMA"),
+            ("BOOK_DOCUMENT_SCHEMA", "DELETE_DOCUMENT_SCHEMA"),
+            id="level-to-python-file-default-level",
+        ),
+    ],
+)
+def test_xsd_to_pyarrow_file_codegen_methods_pass(
+    tmp_path: Path,
+    method_name: str,
+    *,
+    use_level: bool,
+    filename: str,
+    expected_snippets: tuple[str, ...],
+    excluded_snippets: tuple[str, ...],
+) -> None:
+    """XsdToPyArrow file codegen methods write formatted modules and return resolved output paths."""
+    out_file = tmp_path / filename
+    facade = XsdToPyArrow()
+    if use_level:
+        pubmed_path = XSD_DATA_DIR / "examples" / "pubmed_article" / "pubmed.xsd"
+        written = getattr(facade, method_name)(
+            pubmed_path,
+            out_file,
+            root_tag="PubmedArticleSet",
+            docstring="PubMed level doc.",
+        )
+    else:
+        uniref_path = XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd"
+        written = getattr(facade, method_name)(
+            uniref_path,
+            out_file,
+            "property",
+            docstring="Custom doc.",
+            generation_command="uv run gen_xsd",
+        )
+
+    assert written == out_file.resolve()
+    content = out_file.read_text(encoding="utf-8")
+    for snippet in expected_snippets:
+        assert snippet in content
+    for excluded in excluded_snippets:
+        assert excluded not in content
 
 
 def test_xsd_reader_read_at_level_pass_scalar_leaf_provenance(reader_ir_schema: xmlschema.XMLSchema) -> None:

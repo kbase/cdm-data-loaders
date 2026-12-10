@@ -15,6 +15,7 @@ specs/schema_converters/<converter>/
 │   ├── 01_<topic>/
 │   │   ├── case.yaml                # Case manifest (title, schema, rules, runs)
 │   │   ├── schema.<ext>             # Input schema (.json, .py, or .xsd)
+│   │   ├── definitions.json         # Optional path-to-description field definitions
 │   │   ├── expected_schema.<ext>    # Expected schema (.py, .json, or .yaml)
 │   │   ├── data.<ext> / table.py    # Input records (.json, .xml, or PyArrow Table .py)
 │   │   ├── expected.json            # Expected coerced/serialized rows as JSON
@@ -116,6 +117,7 @@ Specification pages render at build and serve time from [`specs/schema_converter
 - **Create or update a case in `spec/<case>/` (or `examples/<case>/`)**:
   - Reference the new rule ID under `rules:` in `case.yaml`.
   - Provide the input schema (`schema.json`, `schema.py`, or `schema.xsd`), `expected_schema.py` (`EXPECTED_SCHEMA`), input data (`data.json` or `*.xml`), `expected.json`, and `expected_table.py` (`EXPECTED_TABLE`).
+  - For XSD cases using external comments, set `definitions_file: definitions.json` in `case.yaml` and provide a JSON object mapping dot-separated field paths to descriptions. The specification runner applies these definitions to schema generation and Python code generation, and the rendered case includes the definitions file.
 - **Run the converter spec, template, and site build checks**:
   ```sh
   uv run pytest tests/cdm_data_loaders/converters/facades/

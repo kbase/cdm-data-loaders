@@ -9,7 +9,7 @@ import datetime as dt
 import json
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pyarrow as pa
 import pytest
@@ -44,15 +44,17 @@ from tests.helpers.pyarrow_spec import (
 JSONSCHEMA_DATA_DIR = (BASE_DIR / "specs" / "schema_converters" / "jsonschema_to_pyarrow").resolve()
 CASES: list[Case] = load_cases(JSONSCHEMA_DATA_DIR / "spec") + load_cases(JSONSCHEMA_DATA_DIR / "examples")
 ERROR_CASES: list[ErrorCase] = load_error_cases(JSONSCHEMA_DATA_DIR / "spec" / "errors" / "manifest.yaml")
-ERRORS_BY_CODE: dict[str, type[JSONSchemaToPyArrowError]] = {cls.code: cls for cls in JSONSCHEMA_TO_PYARROW_ERRORS}
+ERRORS_BY_CODE: Final[dict[str, type[JSONSchemaToPyArrowError]]] = {
+    cls.code: cls for cls in JSONSCHEMA_TO_PYARROW_ERRORS
+}
 
-RUN_PARAMS: list[ParameterSet] = [
+RUN_PARAMS: Final[list[ParameterSet]] = [
     pytest.param(case, run, id=f"{case.suite}-{case.name}-{run.id}") for case in CASES for run in case.runs
 ]
-MAXIMAL_RUN_PARAMS: list[ParameterSet] = [
+MAXIMAL_RUN_PARAMS: Final[list[ParameterSet]] = [
     pytest.param(run.data, id=f"{case.name}-{run.id}") for case in CASES for run in case.runs if run.id == "maximal"
 ]
-ERROR_PARAMS: list[ParameterSet] = [pytest.param(err, id=f"{err.code}-{err.file.stem}") for err in ERROR_CASES]
+ERROR_PARAMS: Final[list[ParameterSet]] = [pytest.param(err, id=f"{err.code}-{err.file.stem}") for err in ERROR_CASES]
 
 
 def _max_recursion_depth(run: Run) -> int:
