@@ -1,39 +1,9 @@
-r"""Preprocessor and CLI for GTDB <==> NCBI multipage comparison spreadsheets.
+r"""GTDB/NCBI comparison workbook profile and validation rules.
 
-Extracts each taxonomic-rank worksheet (``Phylum``, ``Class``, ``Order``,
-``Family``, ``Genus``, ``Species``) from GTDB/NCBI comparison Excel workbooks
-into tab-separated files compatible with the ``xsv`` ingestion pipeline.
-
-Input workbooks
----------------
-- Local paths and ``fsspec`` URLs (such as ``s3://...``) are supported for both
-  input and output locations.
-- Filenames must match ``gtdb_vs_ncbi_r<major>_<kingdom>.xlsx`` or
-  ``ncbi_vs_gtdb_r<major>_<kingdom>.xlsx`` where ``<kingdom>`` is ``archaea``
-  or ``bacteria``.
-- Unless an explicit ``release`` override is passed to :func:`load_workbook`,
-  the release version (matching ``^\d+\.\d+$``, e.g. ``232.0``) is extracted
-  from the input path and cross-checked against ``<major>`` in the filename.
-- Each worksheet's rank, column count, release number, and exact headers are
-  validated before export. Excel cells are read with ``keep_default_na=False``
-  so literal strings such as ``"NA"`` are preserved.
-
-Output files
-------------
-Each worksheet is written to ``<output_dir>/<input_file_name>/<rank>.tsv`` with
-normalized column names plus ``rank``, ``release``, and ``kingdom`` columns.
-TSV files are written with tab delimiters, a header row, and ``qsv`` default quoting
-(``"`` quotes, doubled ``""`` escapes (``doublequote=True``), and minimal quoting),
-matching the bundled schemas ``schemas/gtdb/gtdb_vs_ncbi.schema.json`` and
-``schemas/gtdb/ncbi_vs_gtdb.schema.json``.
-
-CLI usage
----------
-Run via the ``gtdb_ncbi_xls`` console script::
-
-    uv run gtdb_ncbi_xls \
-        --input-dir s3://cdm-lake/tenant-general-warehouse/refdata/datasets/gtdb/raw_data/232.0/auxillary_files \
-        --output-dir s3://cdm-lake/tenant-general-warehouse/refdata/datasets/gtdb/derived/232.0/auxillary_files
+The generic :mod:`cdm_data_loaders.parsers.excel` extractor handles workbook
+I/O and XSV serialization. This module supplies GTDB filename and release
+validation, taxonomic-rank worksheet validation, normalized output columns,
+and workbook metadata columns.
 """
 
 import json
@@ -41,33 +11,20 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from importlib.resources import files
-from pathlib import Path, PurePosixPath
-from typing import Annotated, Any, Final
+from pathlib import Path
+from typing import Any, Final
 
 import pandas as pd
 from frozendict import frozendict
-from fsspec.core import split_protocol, url_to_fs
-from pydantic import Field
-from pydantic_settings import SettingsConfigDict
+from fsspec.core import split_protocol
 
-from cdm_data_loaders.core.cli import CliRunner
-from cdm_data_loaders.core.fields import (
-    FILE_GLOB,
-    INPUT_DIR,
-    OUTPUT_DIR,
-    FileGlob,
-    file_glob_description,
-)
-from cdm_data_loaders.core.path_fields import InputDir, OutputDir
-from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
-from cdm_data_loaders.utils.urls import format_protocol_url, is_local_url
-from cdm_data_loaders.validation.jsonschema.xsv_config import QSV_DEFAULTS, QUOTE_STYLE_TO_CSV, XsvConfig
+from cdm_data_loaders.parsers.excel import DEFAULT_FILE_GLOB, ExcelExtractor, SheetOutput, xsv_file_settings
+from cdm_data_loaders.validation.jsonschema.xsv_config import XsvConfig
 
 BACTERIA: Final[str] = "bacteria"
 ARCHAEA: Final[str] = "archaea"
 GTDB_VS: Final[str] = "gtdb_vs_ncbi"
 NCBI_VS: Final[str] = "ncbi_vs_gtdb"
-DEFAULT_FILE_GLOB: Final[str] = "*.xlsx"
 
 RANK_PLURALS: Final[frozendict[str, str]] = frozendict(
     {
@@ -109,28 +66,7 @@ GTDB_VS_DEFS: Final[dict[str, Any]] = json.loads(
 XSV_CONFIG: Final[XsvConfig] = XsvConfig.model_validate(
     {**GTDB_VS_DEFS["$defs"]["x-xsv-config"], "x-headers": list(COLUMN_NAMES[GTDB_VS])}
 )
-XSV_FILE_SETTINGS: Final[frozendict[str, Any]] = frozendict(
-    {
-        "sep": XSV_CONFIG.delimiter,
-        "header": XSV_CONFIG.has_header_line,
-        "index": False,
-        "quoting": QUOTE_STYLE_TO_CSV[QSV_DEFAULTS["quote_style"]],
-        "quotechar": QSV_DEFAULTS["quote"],
-        "escapechar": QSV_DEFAULTS["escape"],
-        "doublequote": QSV_DEFAULTS["escape"] is None,
-    }
-)
-
-RELEASE: Final[str] = "release"
-
-CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
-    {
-        INPUT_DIR: "i",
-        OUTPUT_DIR: "o",
-        FILE_GLOB: "g",
-        RELEASE: "r",
-    }
-)
+XSV_FILE_SETTINGS: Final[frozendict[str, Any]] = xsv_file_settings(XSV_CONFIG)
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,62 +78,22 @@ class WorkbookMetadata:
     kingdom: str
 
 
-class GtdbNcbiXlsSettings(LoggerSettings):
-    """CLI settings for extracting GTDB/NCBI comparison Excel workbooks to TSV files."""
+@dataclass(frozen=True, slots=True)
+class GtdbWorkbookContext:
+    """Validated metadata shared by all worksheets in one comparison workbook."""
 
-    model_config: SettingsConfigDict = default_settings_with_shortcuts(
-        cli_prog_name="gtdb_ncbi_xls",
-        cli_shortcuts=CLI_SHORTCUTS,
-    )
-
-    input_dir: InputDir
-    output_dir: OutputDir
-    file_glob: Annotated[
-        FileGlob,
-        Field(
-            default=DEFAULT_FILE_GLOB,
-            description=file_glob_description("Glob pattern matching input Excel files"),
-        ),
-    ]
-    release: Annotated[
-        str | None,
-        Field(
-            default=None,
-            pattern=RELEASE_SEGMENT_RE.pattern,
-            description=(
-                r"Optional GTDB release version string matching ^\d+\.\d+$ (e.g. 232.0); "
-                "extracted from input_dir path when omitted."
-            ),
-        ),
-    ]
-
-
-def _extract_file_name(path: str | Path) -> str:
-    """Return the final filename component of a local path or fsspec URL.
-
-    :param path: local filesystem path or fsspec URL
-    :type path: str | Path
-    :return: filename component
-    :rtype: str
-    """
-    if isinstance(path, Path):
-        return path.name
-    protocol, raw_path = split_protocol(path)
-    if protocol is None:
-        return Path(raw_path).name
-    return PurePosixPath(raw_path).name
+    metadata: WorkbookMetadata
+    release: str
+    source: str
 
 
 def parse_workbook_filename(file_name: str, direction: str | None = None) -> WorkbookMetadata:
     """Parse direction, major release, and kingdom from an Excel workbook filename.
 
-    :param file_name: basename of the workbook file
-    :type file_name: str
-    :param direction: optional expected direction (``gtdb_vs_ncbi`` or ``ncbi_vs_gtdb``)
-    :type direction: str | None
+    :param str file_name: basename of the workbook file
+    :param str | None direction: optional expected direction (``gtdb_vs_ncbi`` or ``ncbi_vs_gtdb``)
     :raises ValueError: if ``direction`` is unknown or ``file_name`` does not match expected patterns
-    :return: parsed workbook metadata
-    :rtype: WorkbookMetadata
+    :return WorkbookMetadata: parsed workbook metadata
     """
     if direction is not None:
         if direction not in FILENAME_PATTERNS:
@@ -225,15 +121,11 @@ def parse_workbook_filename(file_name: str, direction: str | None = None) -> Wor
 def _validate_release_value(release: str, major_release: str | None, source: str) -> str:
     r"""Check that ``release`` matches ``^\d+\.\d+$`` and optionally matches ``major_release``.
 
-    :param release: candidate GTDB release string (e.g. ``'232.0'``)
-    :type release: str
-    :param major_release: optional integer major release from the filename (e.g. ``'232'``)
-    :type major_release: str | None
-    :param source: source path string for error messages
-    :type source: str
+    :param str release: candidate GTDB release string (e.g. ``'232.0'``)
+    :param str | None major_release: optional integer major release from the filename (e.g. ``'232'``)
+    :param str source: source path string for error messages
     :raises ValueError: if ``release`` has an invalid format or disagrees with ``major_release``
-    :return: validated release string
-    :rtype: str
+    :return str: validated release string
     """
     if not RELEASE_SEGMENT_RE.match(release):
         msg = f"{source}: release {release!r} does not match expected pattern {RELEASE_SEGMENT_RE.pattern!r}"
@@ -247,13 +139,12 @@ def _validate_release_value(release: str, major_release: str | None, source: str
 def extract_release_from_path(path: str | Path, major_release: str | None = None) -> str:
     r"""Extract the GTDB release version segment (``^\d+\.\d+$``) from a directory or file path.
 
-    :param path: local path or fsspec URL containing a release directory segment (e.g. ``.../232.0/...``)
-    :type path: str | Path
-    :param major_release: optional major release from the filename to cross-check against the path release
-    :type major_release: str | None
+    :param str | Path path: local path or ``fsspec`` URL containing a release directory segment
+        (e.g. ``.../232.0/...``)
+    :param str | None major_release: optional major release from the filename to cross-check against
+        the path release
     :raises ValueError: if no release segment is found or its major version disagrees with ``major_release``
-    :return: extracted release string (e.g. ``'232.0'``)
-    :rtype: str
+    :return str: extracted release string (e.g. ``'232.0'``)
     """
     source = str(path)
     _, raw_path = split_protocol(source)
@@ -269,15 +160,11 @@ def extract_release_from_path(path: str | Path, major_release: str | None = None
 def expected_sheet_headers(direction: str, major_release: str, rank: str) -> list[str]:
     """Return the exact expected column headers for a workbook sheet.
 
-    :param direction: comparison direction (``gtdb_vs_ncbi`` or ``ncbi_vs_gtdb``)
-    :type direction: str
-    :param major_release: major GTDB release number from the filename (e.g. ``'232'``)
-    :type major_release: str
-    :param rank: lowercase taxonomic rank name
-    :type rank: str
+    :param str direction: comparison direction (``gtdb_vs_ncbi`` or ``ncbi_vs_gtdb``)
+    :param str major_release: major GTDB release number from the filename (e.g. ``'232'``)
+    :param str rank: lowercase taxonomic rank name
     :raises ValueError: if ``direction`` or ``rank`` is unsupported
-    :return: ordered list of expected column header strings
-    :rtype: list[str]
+    :return list[str]: ordered list of expected column header strings
     """
     rank_lower = rank.lower()
     if rank_lower not in RANK_PLURALS:
@@ -305,17 +192,12 @@ def expected_sheet_headers(direction: str, major_release: str, rank: str) -> lis
 def _validate_sheet_rank(sheet: str, header: str, header_re: re.Pattern[str], source: str) -> str:
     """Extract rank from the first column header and check it matches the sheet name.
 
-    :param sheet: Excel worksheet name
-    :type sheet: str
-    :param header: first column header string
-    :type header: str
-    :param header_re: compiled regular expression for the first column header
-    :type header_re: re.Pattern[str]
-    :param source: source file path or URL for error reporting
-    :type source: str
+    :param str sheet: Excel worksheet name
+    :param str header: first column header string
+    :param re.Pattern[str] header_re: compiled regular expression for the first column header
+    :param str source: source file path or URL for error reporting
     :raises ValueError: if the sheet name is not a known rank or does not match the header
-    :return: lowercase taxonomic rank
-    :rtype: str
+    :return str: lowercase taxonomic rank
     """
     sheet_rank = sheet.lower()
     if sheet_rank not in RANK_PLURALS:
@@ -341,19 +223,13 @@ def _validate_sheet_columns(
 ) -> str:
     """Validate sheet rank, column count, and exact column headers for one Excel worksheet.
 
-    :param sheet: Excel worksheet name
-    :type sheet: str
-    :param columns: sequence of raw column headers from the worksheet
-    :type columns: Sequence[object]
-    :param direction: comparison direction (``gtdb_vs_ncbi`` or ``ncbi_vs_gtdb``)
-    :type direction: str
-    :param major_release: major GTDB release number from the filename
-    :type major_release: str
-    :param source: source file path or URL for error reporting
-    :type source: str
+    :param str sheet: Excel worksheet name
+    :param Sequence[object] columns: sequence of raw column headers from the worksheet
+    :param str direction: comparison direction (``gtdb_vs_ncbi`` or ``ncbi_vs_gtdb``)
+    :param str major_release: major GTDB release number from the filename
+    :param str source: source file path or URL for error reporting
     :raises ValueError: if the worksheet has no columns, an invalid rank, or unexpected headers
-    :return: validated lowercase taxonomic rank
-    :rtype: str
+    :return str: validated lowercase taxonomic rank
     """
     actual_headers = [str(col) for col in columns]
     if not actual_headers:
@@ -371,6 +247,58 @@ def _validate_sheet_columns(
     return rank
 
 
+@dataclass(frozen=True, slots=True)
+class GtdbNcbiProfile:
+    """GTDB/NCBI workbook profile with optional direction and release overrides."""
+
+    direction: str | None = None
+    release: str | None = None
+
+    def workbook_context(self, source: str, file_name: str) -> GtdbWorkbookContext:
+        """Parse and validate GTDB metadata for one workbook.
+
+        :param str source: source path or URL used for release extraction and errors
+        :param str file_name: workbook filename
+        :raises ValueError: if the filename or release is invalid
+        :return GtdbWorkbookContext: validated workbook metadata and release
+        """
+        metadata = parse_workbook_filename(file_name, direction=self.direction)
+        release = (
+            _validate_release_value(self.release, metadata.major_release, source)
+            if self.release is not None
+            else extract_release_from_path(source, major_release=metadata.major_release)
+        )
+        return GtdbWorkbookContext(metadata=metadata, release=release, source=source)
+
+    def process_sheet(
+        self,
+        sheet_name: str,
+        frame: pd.DataFrame,
+        context: GtdbWorkbookContext,
+    ) -> SheetOutput:
+        """Validate, normalize, and enrich one GTDB/NCBI comparison worksheet.
+
+        :param str sheet_name: Excel worksheet name
+        :param pd.DataFrame frame: worksheet data with original column headers
+        :param GtdbWorkbookContext context: validated workbook metadata and release
+        :raises ValueError: if the worksheet rank or headers are invalid
+        :return SheetOutput: normalized worksheet and lowercase rank output stem
+        """
+        metadata = context.metadata
+        rank = _validate_sheet_columns(
+            sheet_name,
+            list(frame.columns),
+            metadata.direction,
+            metadata.major_release,
+            context.source,
+        )
+        frame.columns = list(COLUMN_NAMES[metadata.direction])
+        frame["rank"] = rank
+        frame["release"] = context.release
+        frame["kingdom"] = metadata.kingdom
+        return SheetOutput(output_stem=rank, frame=frame)
+
+
 def load_workbook(
     file_path: str | Path,
     output_dir_path: str | Path,
@@ -384,57 +312,18 @@ def load_workbook(
     Works on local paths and any ``fsspec``-supported URL (such as ``s3://...``).
     Output TSV files are written to ``<output_dir_path>/<file_name>/<rank>.tsv``.
 
-    :param file_path: local path or fsspec URL to the Excel workbook
-    :type file_path: str | Path
-    :param output_dir_path: local directory or fsspec URL for derived TSV files
-    :type output_dir_path: str | Path
-    :param direction: optional comparison direction; inferred from filename when ``None``
-    :type direction: str | None
-    :param release: optional explicit GTDB release string (``^\d+\.\d+$``); extracted from ``file_path`` when ``None``
-    :type release: str | None
-    :param storage_options: optional keyword arguments forwarded to ``fsspec.core.url_to_fs`` for remote URLs
-    :type storage_options: dict[str, Any] | None
+    :param str | Path file_path: local path or ``fsspec`` URL to the Excel workbook
+    :param str | Path output_dir_path: local directory or ``fsspec`` URL for derived TSV files
+    :param str | None direction: optional comparison direction; inferred from filename when ``None``
+    :param str | None release: optional explicit GTDB release string (``^\d+\.\d+$``); extracted from
+        ``file_path`` when ``None``
+    :param dict[str, Any] | None storage_options: optional keyword arguments forwarded to
+        ``fsspec.core.url_to_fs`` for remote URLs
     :raises ValueError: if filename, release, sheet rank, or worksheet columns are invalid
-    :return: list of written TSV file paths or URLs
-    :rtype: list[str]
+    :return list[str]: list of written TSV file paths or URLs
     """
-    source_str = str(file_path)
-    output_str = str(output_dir_path)
-    file_name = _extract_file_name(file_path)
-
-    meta = parse_workbook_filename(file_name, direction=direction)
-    resolved_release = (
-        _validate_release_value(release, meta.major_release, source_str)
-        if release is not None
-        else extract_release_from_path(source_str, major_release=meta.major_release)
-    )
-
-    in_opts = {} if is_local_url(source_str) else (storage_options or {})
-    out_opts = {} if is_local_url(output_str) else (storage_options or {})
-    in_fs, in_path = url_to_fs(source_str, **in_opts)
-    out_protocol, _ = split_protocol(output_str)
-    out_fs, out_base = url_to_fs(output_str, **out_opts)
-
-    derived_base = f"{out_base.rstrip('/')}/{file_name}"
-    if is_local_url(output_str):
-        out_fs.makedirs(derived_base, exist_ok=True)
-
-    files_written: list[str] = []
-    with in_fs.open(in_path, "rb") as in_fh, pd.ExcelFile(in_fh) as xls:
-        for sheet in xls.sheet_names:
-            df = pd.read_excel(xls, sheet_name=sheet, keep_default_na=False)
-            rank = _validate_sheet_columns(str(sheet), list(df.columns), meta.direction, meta.major_release, source_str)
-            df.columns = list(COLUMN_NAMES[meta.direction])
-            df["rank"] = rank
-            df["release"] = resolved_release
-            df["kingdom"] = meta.kingdom
-
-            target_fs_path = f"{derived_base}/{rank}.tsv"
-            with out_fs.open(target_fs_path, "w", encoding="utf-8", newline="") as out_fh:
-                df.to_csv(out_fh, **XSV_FILE_SETTINGS)
-            files_written.append(format_protocol_url(out_protocol, target_fs_path, strip_file_protocol=True))
-
-    return files_written
+    extractor = ExcelExtractor(GtdbNcbiProfile(direction=direction, release=release), XSV_CONFIG)
+    return extractor.load_workbook(file_path, output_dir_path, storage_options=storage_options)
 
 
 def process_directory(
@@ -447,54 +336,19 @@ def process_directory(
 ) -> list[str]:
     r"""Process all matching GTDB/NCBI Excel workbooks in ``input_dir`` into ``output_dir``.
 
-    :param input_dir: local directory or fsspec URL containing Excel workbooks
-    :type input_dir: str | Path
-    :param output_dir: local directory or fsspec URL for derived TSV files
-    :type output_dir: str | Path
-    :param file_glob: glob pattern for input Excel files, defaults to ``'*.xlsx'``
-    :type file_glob: str
-    :param release: optional explicit GTDB release string (``^\d+\.\d+$``); extracted from path when ``None``
-    :type release: str | None
-    :param storage_options: optional keyword arguments forwarded to ``fsspec.core.url_to_fs`` for remote URLs
-    :type storage_options: dict[str, Any] | None
-    :return: list of all written TSV file paths or URLs
-    :rtype: list[str]
+    :param str | Path input_dir: local directory or ``fsspec`` URL containing Excel workbooks
+    :param str | Path output_dir: local directory or ``fsspec`` URL for derived TSV files
+    :param str file_glob: glob pattern for input Excel files, defaults to ``'*.xlsx'``
+    :param str | None release: optional explicit GTDB release string (``^\d+\.\d+$``); extracted from
+        path when ``None``
+    :param dict[str, Any] | None storage_options: optional keyword arguments forwarded to
+        ``fsspec.core.url_to_fs`` for remote URLs
+    :return list[str]: list of all written TSV file paths or URLs
     """
-    input_str = str(input_dir)
-    in_protocol, _ = split_protocol(input_str)
-    in_opts = {} if is_local_url(input_str) else (storage_options or {})
-    in_fs, in_base = url_to_fs(input_str, **in_opts)
-
-    pattern = f"{in_base.rstrip('/')}/{file_glob}"
-    matched = sorted(path for path in in_fs.glob(pattern) if in_fs.isfile(path))
-
-    files_written: list[str] = []
-    for fs_path in matched:
-        full_input = format_protocol_url(in_protocol, fs_path, strip_file_protocol=True)
-        files_written.extend(
-            load_workbook(
-                full_input,
-                output_dir,
-                release=release,
-                storage_options=storage_options,
-            )
-        )
-    return files_written
-
-
-def run(settings: GtdbNcbiXlsSettings) -> list[str]:
-    """Run the GTDB/NCBI spreadsheet preprocessor with validated settings.
-
-    :param settings: validated CLI settings
-    :type settings: GtdbNcbiXlsSettings
-    :return: list of written TSV file paths or URLs
-    :rtype: list[str]
-    """
-    return process_directory(settings.input_dir, settings.output_dir, settings.file_glob, release=settings.release)
-
-
-cli: Final[CliRunner[GtdbNcbiXlsSettings, list[str]]] = CliRunner(GtdbNcbiXlsSettings, run)
-
-
-if __name__ == "__main__":
-    cli()
+    extractor = ExcelExtractor(GtdbNcbiProfile(release=release), XSV_CONFIG)
+    return extractor.process_directory(
+        input_dir,
+        output_dir,
+        file_glob,
+        storage_options=storage_options,
+    )

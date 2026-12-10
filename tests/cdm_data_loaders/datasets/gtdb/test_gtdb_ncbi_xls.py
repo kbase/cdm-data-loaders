@@ -3,7 +3,7 @@
 import csv
 import importlib.resources
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import boto3
 import pandas as pd
@@ -12,6 +12,7 @@ import pytest
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
+from cdm_data_loaders.cli.gtdb_ncbi_xls import GtdbNcbiXlsSettings, cli
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import convert_xsv_schema_to_pyarrow
 from cdm_data_loaders.core.path_fields import check_output_dir
 from cdm_data_loaders.datasets.gtdb.gtdb_ncbi_xls import (
@@ -22,11 +23,9 @@ from cdm_data_loaders.datasets.gtdb.gtdb_ncbi_xls import (
     NCBI_VS,
     RANK_PLURALS,
     XSV_FILE_SETTINGS,
-    GtdbNcbiXlsSettings,
     WorkbookMetadata,
     _validate_sheet_columns,
     _validate_sheet_rank,
-    cli,
     expected_sheet_headers,
     extract_release_from_path,
     load_workbook,
@@ -35,10 +34,10 @@ from cdm_data_loaders.datasets.gtdb.gtdb_ncbi_xls import (
 )
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 
-EXPECTED_TSV_ROW_COUNT = 2
-NON_PATH_SENTINEL = 123
+EXPECTED_TSV_ROW_COUNT: Final[int] = 2
+NON_PATH_SENTINEL: Final[int] = 123
 
-RANK_SAMPLES: dict[str, tuple[str, int, int, str]] = {
+RANK_SAMPLES: Final[dict[str, tuple[str, int, int, str]]] = {
     "Phylum": ("p__Thermoplasmatota", 4799, 5, "p__Thermoplasmatota 86.71%, p__ 1.35%"),
     "Class": ("c__Thermoplasmata", 2563, 3, "c__Thermoplasmata 89.31%, c__(p__Methanobacteriota) 10.26%"),
     "Order": ("o__Halobacteriales", 1388, 4, "o__Halobacteriales 97.12%, o__(c__) 2.52%"),
@@ -409,12 +408,12 @@ def test_settings_accepts_s3_output_dir_and_rejects_unknown_protocol(tmp_path: P
     settings = GtdbNcbiXlsSettings(
         input_dir=str(tmp_path),
         output_dir="s3://cdm-lake/tenant-general-warehouse/refdata/datasets/gtdb/derived/232.0/",
-    )
+    )  # pyright: ignore[reportCallIssue]
     assert settings.file_glob == "*.xlsx"
     assert settings.output_dir == "s3://cdm-lake/tenant-general-warehouse/refdata/datasets/gtdb/derived/232.0"
 
     with pytest.raises(ValidationError):
-        GtdbNcbiXlsSettings(input_dir=str(tmp_path), output_dir="unknownproto://bucket/out")
+        GtdbNcbiXlsSettings(input_dir=str(tmp_path), output_dir="unknownproto://bucket/out")  # pyright: ignore[reportCallIssue]
 
 
 def test_check_output_dir_handles_non_string_and_local_path(tmp_path: Path) -> None:
