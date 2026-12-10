@@ -25,7 +25,9 @@ from cdm_data_loaders.converters.core.ir import Field as SchemaField
 from cdm_data_loaders.converters.core.ir import Provenance, SchemaDocument, TypedNode
 from cdm_data_loaders.converters.emitters.pyarrow import PyArrowEmitter
 from cdm_data_loaders.converters.emitters.pyarrow_codegen.collector import IRComponentCollector
-from cdm_data_loaders.converters.emitters.pyarrow_codegen.naming import fmt_str, to_upper_snake
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.expressions import RawExpr
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.formatting import build_field_call, render_expr
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.naming import RenderedFieldSpec, to_upper_snake
 from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
     RecursiveNonJsonTypeError,
 )
@@ -81,10 +83,8 @@ CASE_RUN_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 def _xsd_simple_type_strategy(simple_type: XsdType | None) -> SearchStrategy[str]:
     """Build a Hypothesis strategy yielding lexical XML strings valid for ``simple_type``.
 
-    :param simple_type: XSD simple type or ``None``.
-    :type simple_type: XsdType | None
-    :return: Hypothesis strategy yielding lexical strings.
-    :rtype: SearchStrategy[str]
+    :param XsdType | None simple_type: XSD simple type or ``None``.
+    :return SearchStrategy[str]: Hypothesis strategy yielding lexical strings.
     """
     if simple_type is None:
         return stripped_text_strategy(min_size=1, max_size=16)
@@ -114,12 +114,9 @@ def _xsd_simple_type_strategy(simple_type: XsdType | None) -> SearchStrategy[str
 def _arrow_scalar_lexical_strategy(arrow_type: pa.DataType, xsd_name: str) -> SearchStrategy[str]:
     """Build a lexical XML string strategy matching a resolved ``(arrow_type, xsd_name)`` pair.
 
-    :param arrow_type: Resolved PyArrow scalar type.
-    :type arrow_type: pa.DataType
-    :param xsd_name: Resolved XSD type name.
-    :type xsd_name: str
-    :return: Hypothesis strategy yielding lexical strings.
-    :rtype: SearchStrategy[str]
+    :param pa.DataType arrow_type: Resolved PyArrow scalar type.
+    :param str xsd_name: Resolved XSD type name.
+    :return SearchStrategy[str]: Hypothesis strategy yielding lexical strings.
     """
     int_bounds: dict[pa.DataType, tuple[int, int]] = {
         pa.int8(): (INT8_MIN, INT8_MAX),
@@ -154,16 +151,11 @@ def _populate_attributes(
 ) -> bool:
     """Populate required and selected optional XML attributes on ``element``.
 
-    :param draw: Hypothesis draw function.
-    :type draw: st.DrawFn
-    :param element: Target XML element.
-    :type element: Element
-    :param complex_type: XSD complex type declaring attributes.
-    :type complex_type: XsdComplexType
-    :param force_at_least_one: Ensure at least one attribute is set if any are declared.
-    :type force_at_least_one: bool
-    :return: True if at least one attribute was set on ``element``.
-    :rtype: bool
+    :param st.DrawFn draw: Hypothesis draw function.
+    :param Element element: Target XML element.
+    :param XsdComplexType complex_type: XSD complex type declaring attributes.
+    :param bool force_at_least_one: Ensure at least one attribute is set if any are declared.
+    :return bool: True if at least one attribute was set on ``element``.
     """
     attrs = [a for a in collect_attributes(complex_type) if a.local_name and a.use != "prohibited"]
     req_attrs = [a for a in attrs if a.use == "required"]
@@ -196,14 +188,10 @@ def _child_hits_recursion_limit(
 ) -> bool:
     """Return True if ``child_decl`` has a complex struct type whose count has reached ``max_depth``.
 
-    :param child_decl: Child XSD element declaration.
-    :type child_decl: XsdElement
-    :param type_counts: Active complex type expansion counts by ``id(elem_type)``.
-    :type type_counts: Mapping[int, int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: True if expanding ``child_decl`` would exceed ``max_depth``.
-    :rtype: bool
+    :param XsdElement child_decl: Child XSD element declaration.
+    :param Mapping[int, int] type_counts: Active complex type expansion counts by ``id(elem_type)``.
+    :param int max_depth: Maximum recursion depth.
+    :return bool: True if expanding ``child_decl`` would exceed ``max_depth``.
     """
     if classify_leaf_element_type(child_decl.type) is not None:
         return False
@@ -220,16 +208,11 @@ def _populate_leaf_element(
 ) -> Element:
     """Populate a leaf XML element (``empty_marker``, ``mixed``, or ``scalar``).
 
-    :param draw: Hypothesis draw function.
-    :type draw: st.DrawFn
-    :param elem: Target XML element.
-    :type elem: Element
-    :param kind: Leaf classification kind.
-    :type kind: str
-    :param simple_type: Optional XSD simple type.
-    :type simple_type: XsdType | None
-    :return: Populated ``elem``.
-    :rtype: Element
+    :param st.DrawFn draw: Hypothesis draw function.
+    :param Element elem: Target XML element.
+    :param str kind: Leaf classification kind.
+    :param XsdType | None simple_type: Optional XSD simple type.
+    :return Element: Populated ``elem``.
     """
     if kind == "empty_marker":
         return elem
@@ -256,20 +239,13 @@ def _populate_complex_children(
 ) -> None:
     """Populate required and selected optional child elements on a complex struct ``elem``.
 
-    :param draw: Hypothesis draw function.
-    :type draw: st.DrawFn
-    :param schema: Loaded ``xmlschema.XMLSchema``.
-    :type schema: xmlschema.XMLSchema
-    :param elem: Target XML element.
-    :type elem: Element
-    :param complex_type: XSD complex type with a model group.
-    :type complex_type: XsdComplexType
-    :param next_counts: Updated complex type expansion counts.
-    :type next_counts: Mapping[int, int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :param wrote_attr: Whether at least one XML attribute was already set on ``elem``.
-    :type wrote_attr: bool
+    :param st.DrawFn draw: Hypothesis draw function.
+    :param xmlschema.XMLSchema schema: Loaded ``xmlschema.XMLSchema``.
+    :param Element elem: Target XML element.
+    :param XsdComplexType complex_type: XSD complex type with a model group.
+    :param Mapping[int, int] next_counts: Updated complex type expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :param bool wrote_attr: Whether at least one XML attribute was already set on ``elem``.
     """
     model_group = complex_type.model_group
     assert model_group is not None
@@ -325,20 +301,13 @@ def _build_element_occurrence(
 ) -> Element:
     """Construct a single ``lxml.etree.Element`` occurrence matching ``xsd_element``.
 
-    :param draw: Hypothesis draw function.
-    :type draw: st.DrawFn
-    :param schema: Loaded ``xmlschema.XMLSchema``.
-    :type schema: xmlschema.XMLSchema
-    :param xsd_element: Target XSD element declaration.
-    :type xsd_element: XsdElement
-    :param type_counts: Active complex type expansion counts by ``id(elem_type)``.
-    :type type_counts: Mapping[int, int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :param allow_nil: Whether ``xsi:nil="true"`` may be emitted when ``xsd_element.nillable`` is True.
-    :type allow_nil: bool
-    :return: Constructed ``lxml.etree.Element``.
-    :rtype: Element
+    :param st.DrawFn draw: Hypothesis draw function.
+    :param xmlschema.XMLSchema schema: Loaded ``xmlschema.XMLSchema``.
+    :param XsdElement xsd_element: Target XSD element declaration.
+    :param Mapping[int, int] type_counts: Active complex type expansion counts by ``id(elem_type)``.
+    :param int max_depth: Maximum recursion depth.
+    :param bool allow_nil: Whether ``xsi:nil="true"`` may be emitted when ``xsd_element.nillable`` is True.
+    :return Element: Constructed ``lxml.etree.Element``.
     """
     tag_name = xsd_element.local_name or "item"
     elem = Element(tag_name)
@@ -384,14 +353,10 @@ def xml_elements_for_xsd(
 ) -> SearchStrategy[Element]:
     """Build a Hypothesis strategy generating ``lxml.etree.Element`` trees for ``(schema, xml_tag)``.
 
-    :param schema: Loaded ``xmlschema.XMLSchema``.
-    :type schema: xmlschema.XMLSchema
-    :param xml_tag: Target XML element tag name.
-    :type xml_tag: str
-    :param max_depth: Maximum recursion depth for cyclic complex types.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding ``lxml.etree.Element`` instances.
-    :rtype: SearchStrategy[Element]
+    :param xmlschema.XMLSchema schema: Loaded ``xmlschema.XMLSchema``.
+    :param str xml_tag: Target XML element tag name.
+    :param int max_depth: Maximum recursion depth for cyclic complex types.
+    :return SearchStrategy[Element]: Hypothesis strategy yielding ``lxml.etree.Element`` instances.
     """
     target_elem = resolve_target_element(schema, xml_tag)
 
@@ -458,9 +423,18 @@ def test_pyarrow_codegen_string_and_identifier_helpers_pbt(
     raw_ident: str,
     strip_suffix: bool,
 ) -> None:
-    """fmt_str round-trips via ast.literal_eval and to_upper_snake emits a valid UPPER_SNAKE identifier."""
-    formatted_literal = fmt_str(raw_str)
-    assert ast.literal_eval(formatted_literal) == raw_str
+    """Generated field expressions preserve strings and identifiers remain valid UPPER_SNAKE_CASE."""
+    spec = RenderedFieldSpec(
+        name=raw_str,
+        type_expr=RawExpr("pa.string()"),
+        nullable=True,
+        metadata={raw_str: raw_str},
+    )
+    field_call = render_expr(build_field_call(spec))
+    assert ast.literal_eval(field_call[len("pa.field(") : field_call.index(", pa.string()")]) == raw_str
+    metadata_start = field_call.index("metadata={") + len("metadata=")
+    metadata = ast.literal_eval(field_call[metadata_start:-1])
+    assert metadata == {raw_str: raw_str}
 
     ident = to_upper_snake(raw_ident, strip_type_suffix=strip_suffix)
     assert len(ident) >= 1
@@ -503,7 +477,6 @@ def test_assign_component_names_pbt_collision_free(base_names: list[str]) -> Non
     )
     pa_schema = emitter.emit(doc)
     collector = IRComponentCollector()
-    collector.register_document("root", doc)
     collector.collect_document("root", doc, pa_schema)
     assigned = collector.assign_component_names()
     names = list(assigned.values())

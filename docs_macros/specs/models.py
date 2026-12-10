@@ -187,6 +187,9 @@ class ConverterCaseContext(_CaseRunsModel[ConverterRunContext]):
     schema_rel_path: str
     schema_url: str
     schema_block: CodeBlockContext
+    definitions_name: str | None
+    definitions_url: str | None
+    definitions_block: CodeBlockContext | None
     run_output_heading: str
     expected_schema_heading: str
     expected_schema_name: str

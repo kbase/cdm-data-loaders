@@ -103,7 +103,7 @@ scheme = "default"
 primary = "teal"
 accent = "teal"
 toggle.icon = "lucide/sun"
-toggle.name = "Switch to dark mode"
+toggle.name = "Switch to light mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"

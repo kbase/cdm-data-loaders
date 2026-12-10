@@ -14,8 +14,13 @@ from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, defau
 from cdm_data_loaders.converters.core.guards import require_object_root
 from cdm_data_loaders.converters.core.io import load_schema_file, load_schema_text
 from cdm_data_loaders.converters.core.ir import Emitter, SchemaDocument
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.options import (
+    PythonModuleOptions,
+    PythonSchemaFileRequest,
+)
 from cdm_data_loaders.converters.emitters.pyarrow_codegen.renderer import (
     render_python_schema_module,
+    render_python_schema_source,
     write_python_schema_file,
 )
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
@@ -34,10 +39,8 @@ class JsonSchemaIRReader[SchemaT: ValidatedSchema](Protocol):
     def read(self, source: SchemaT) -> SchemaDocument:
         """Read a validated JSON Schema wrapper into a ``SchemaDocument``.
 
-        :param source: Validated JSON Schema wrapper instance.
-        :type source: SchemaT
-        :return: Parsed ``SchemaDocument``.
-        :rtype: SchemaDocument
+        :param SchemaT source: Validated JSON Schema wrapper instance.
+        :return SchemaDocument: Parsed ``SchemaDocument``.
         """
         ...
 
@@ -45,10 +48,8 @@ class JsonSchemaIRReader[SchemaT: ValidatedSchema](Protocol):
 def reject_container_arrow_type(dtype: pa.DataType, error_cls: type[ConversionError]) -> None:
     """Raise ``error_cls`` when ``resolve_scalar_type`` receives a struct, list, or map type.
 
-    :param dtype: Candidate PyArrow ``DataType``.
-    :type dtype: pa.DataType
-    :param error_cls: Target facade error class to raise.
-    :type error_cls: type[ConversionError]
+    :param pa.DataType dtype: Candidate PyArrow ``DataType``.
+    :param type[ConversionError] error_cls: Target facade error class to raise.
     """
     if isinstance(dtype, ARROW_CONTAINER_TYPES):
         msg = f"Expected a scalar PyArrow DataType in resolve_scalar_type, got container type {dtype}."
@@ -74,14 +75,10 @@ def emit_or_emit_into[OutputT](
 ) -> OutputT:
     """Emit ``document`` standalone or merge into ``destination`` when provided.
 
-    :param emitter: Emitter implementing ``emit`` and ``emit_into``.
-    :type emitter: SupportsEmitInto[OutputT]
-    :param document: Source IR document.
-    :type document: SchemaDocument
-    :param destination: Optional destination container or schema model.
-    :type destination: OutputT | None
-    :return: Standalone emitted schema or updated ``destination``.
-    :rtype: OutputT
+    :param SupportsEmitInto[OutputT] emitter: Emitter implementing ``emit`` and ``emit_into``.
+    :param SchemaDocument document: Source IR document.
+    :param OutputT | None destination: Optional destination container or schema model.
+    :return OutputT: Standalone emitted schema or updated ``destination``.
     """
     return emitter.emit(document) if destination is None else emitter.emit_into(document, destination)
 
@@ -93,10 +90,8 @@ def translate_conversion_error(
 ) -> Iterator[None]:
     """Translate lower-layer ``ConversionError`` instances into facade errors while passing facade errors through.
 
-    :param facade_error_cls: Base facade exception class that passes through unchanged.
-    :type facade_error_cls: type[ConversionError]
-    :param translator: Optional callable translating caught errors; defaults to ``facade_error_cls(str(exc))``.
-    :type translator: Callable[[ConversionError], ConversionError] | None
+    :param type[ConversionError] facade_error_cls: Base facade exception class that passes through unchanged.
+    :param Callable[[ConversionError], ConversionError] | None translator: Optional callable translating caught errors; defaults to ``facade_error_cls(str(exc))``.
     """
     try:
         yield
@@ -119,30 +114,24 @@ class SchemaTextConverterBase[OutputT](BaseModel):
     def convert(self, schema: object) -> OutputT:
         """Convert an in-memory schema object into the target representation.
 
-        :param schema: Source schema object or mapping.
-        :type schema: object
-        :return: Converted target schema.
-        :rtype: OutputT
+        :param object schema: Source schema object or mapping.
+        :return OutputT: Converted target schema.
         """
         raise NotImplementedError
 
     def convert_from_string(self, schema_str: str) -> OutputT:
         """Convert a schema string according to the converter's text parsing policy.
 
-        :param schema_str: Raw JSON or YAML schema text.
-        :type schema_str: str
-        :return: Converted target schema.
-        :rtype: OutputT
+        :param str schema_str: Raw JSON or YAML schema text.
+        :return OutputT: Converted target schema.
         """
         return self.convert(load_schema_text(schema_str, allow_yaml=self._allow_yaml_in_string))
 
     def convert_from_file(self, path: str) -> OutputT:
         """Convert a JSON or YAML schema file selected by its extension.
 
-        :param path: Path to the schema file.
-        :type path: str
-        :return: Converted target schema.
-        :rtype: OutputT
+        :param str path: Path to the schema file.
+        :return OutputT: Converted target schema.
         """
         return self.convert(load_schema_file(path))
 
@@ -169,10 +158,8 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
     def convert_to_table(self, source: SourceT) -> pa.Table:
         """Convert ``source`` to an empty Arrow table.
 
-        :param source: Source schema input.
-        :type source: SourceT
-        :return: Zero-row table with the converted schema.
-        :rtype: pa.Table
+        :param SourceT source: Source schema input.
+        :return pa.Table: Zero-row table with the converted schema.
         """
         return self.convert(source).empty_table()
 
@@ -185,16 +172,33 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
     ) -> str:
         """Convert ``source`` to a static Python schema module.
 
-        :param source: Source schema input.
-        :type source: SourceT
-        :param docstring: Optional module docstring header.
-        :type docstring: str | None
-        :param generation_command: Optional command that regenerates the module from its source schemas.
-        :type generation_command: str | None
-        :return: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
-        :rtype: str
+        :param SourceT source: Source schema input.
+        :param str | None docstring: Optional module docstring header.
+        :param str | None generation_command: Optional command that regenerates the module from its source schemas.
+        :return str: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
         """
         return render_python_schema_module(
+            self._emitter(),
+            self._read(source),
+            docstring=docstring,
+            generation_command=generation_command,
+        )
+
+    def convert_to_python_source(
+        self,
+        source: SourceT,
+        *,
+        docstring: str | None = None,
+        generation_command: str | None = None,
+    ) -> str:
+        """Convert ``source`` to an unformatted Python schema module.
+
+        :param SourceT source: Source schema input.
+        :param str | None docstring: Optional module docstring header.
+        :param str | None generation_command: Optional command that regenerates the module from its source schemas.
+        :return str: Unformatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
+        """
+        return render_python_schema_source(
             self._emitter(),
             self._read(source),
             docstring=docstring,
@@ -211,23 +215,20 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
     ) -> Path:
         """Convert ``source`` and write a static Python schema module to ``output``.
 
-        :param source: Source schema input.
-        :type source: SourceT
-        :param output: Destination file path for the generated Python module.
-        :type output: str | Path
-        :param docstring: Optional module docstring header.
-        :type docstring: str | None
-        :param generation_command: Optional command that regenerates the module from its source schemas.
-        :type generation_command: str | None
-        :return: Resolved output ``Path``.
-        :rtype: Path
+        :param SourceT source: Source schema input.
+        :param str | Path output: Destination file path for the generated Python module.
+        :param str | None docstring: Optional module docstring header.
+        :param str | None generation_command: Optional command that regenerates the module from its source schemas.
+        :return Path: Resolved output ``Path``.
         """
         return write_python_schema_file(
-            self._emitter(),
-            self._read(source),
-            output,
-            docstring=docstring,
-            generation_command=generation_command,
+            PythonSchemaFileRequest(
+                emitter=self._emitter(),
+                document=self._read(source),
+                output=Path(output),
+                docstring=docstring,
+                generation_command=generation_command,
+            )
         )
 
     def convert_mapping_to_python(
@@ -236,17 +237,15 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
         *,
         docstring: str | None = None,
         generation_command: str | None = None,
+        options: PythonModuleOptions | None = None,
     ) -> str:
         """Convert a mapping of named schemas to a combined static Python schema module.
 
-        :param sources: Mapping of table name to source schema input.
-        :type sources: Mapping[str, SourceT]
-        :param docstring: Optional module docstring header.
-        :type docstring: str | None
-        :param generation_command: Optional command that regenerates the module from its source schemas.
-        :type generation_command: str | None
-        :return: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, and ``SCHEMAS``.
-        :rtype: str
+        :param Mapping[str, SourceT] sources: Mapping of table name to source schema input.
+        :param str | None docstring: Optional module docstring header.
+        :param str | None generation_command: Optional command that regenerates the module from its source schemas.
+        :param PythonModuleOptions | None options: Additional module imports, statements, and table-key options.
+        :return str: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, and ``SCHEMAS``.
         """
         documents = {name: self._read(source) for name, source in sources.items()}
         return render_python_schema_module(
@@ -254,6 +253,32 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
             documents,
             docstring=docstring,
             generation_command=generation_command,
+            options=options,
+        )
+
+    def convert_mapping_to_python_source(
+        self,
+        sources: Mapping[str, SourceT],
+        *,
+        docstring: str | None = None,
+        generation_command: str | None = None,
+        options: PythonModuleOptions | None = None,
+    ) -> str:
+        """Convert named schemas to an unformatted combined Python schema module.
+
+        :param Mapping[str, SourceT] sources: Mapping of table name to source schema input.
+        :param str | None docstring: Optional module docstring header.
+        :param str | None generation_command: Optional command that regenerates the module from its source schemas.
+        :param PythonModuleOptions | None options: Additional module imports, statements, and table-key options.
+        :return str: Unformatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, and ``SCHEMAS``.
+        """
+        documents = {name: self._read(source) for name, source in sources.items()}
+        return render_python_schema_source(
+            self._emitter(),
+            documents,
+            docstring=docstring,
+            generation_command=generation_command,
+            options=options,
         )
 
     def convert_mapping_to_python_file(
@@ -263,27 +288,27 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
         *,
         docstring: str | None = None,
         generation_command: str | None = None,
+        options: PythonModuleOptions | None = None,
     ) -> Path:
         """Convert a mapping of named schemas and write a combined Python schema module to ``output``.
 
-        :param sources: Mapping of table name to source schema input.
-        :type sources: Mapping[str, SourceT]
-        :param output: Destination file path for the generated Python module.
-        :type output: str | Path
-        :param docstring: Optional module docstring header.
-        :type docstring: str | None
-        :param generation_command: Optional command that regenerates the module from its source schemas.
-        :type generation_command: str | None
-        :return: Resolved output ``Path``.
-        :rtype: Path
+        :param Mapping[str, SourceT] sources: Mapping of table name to source schema input.
+        :param str | Path output: Destination file path for the generated Python module.
+        :param str | None docstring: Optional module docstring header.
+        :param str | None generation_command: Optional command that regenerates the module from its source schemas.
+        :param PythonModuleOptions | None options: Additional module imports, statements, and table-key options.
+        :return Path: Resolved output ``Path``.
         """
         documents = {name: self._read(source) for name, source in sources.items()}
         return write_python_schema_file(
-            self._emitter(),
-            documents,
-            output,
-            docstring=docstring,
-            generation_command=generation_command,
+            PythonSchemaFileRequest(
+                emitter=self._emitter(),
+                document=documents,
+                output=Path(output),
+                docstring=docstring,
+                generation_command=generation_command,
+                options=options or PythonModuleOptions(),
+            )
         )
 
 
@@ -303,8 +328,7 @@ class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSc
     def _reader(self) -> JsonSchemaIRReader[SchemaT]:
         """Configure reader diagnostics for this public facade.
 
-        :return: Configured ``JsonSchemaReader`` instance.
-        :rtype: JsonSchemaIRReader[SchemaT]
+        :return JsonSchemaIRReader[SchemaT]: Configured ``JsonSchemaReader`` instance.
         """
         return JsonSchemaReader(  # type: ignore[return-value]
             extension_registry=self.extension_registry,
@@ -316,8 +340,7 @@ class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSc
     def _emitter(self) -> Emitter[OutputT]:
         """Return the configured emitter for this facade.
 
-        :return: Target emitter instance.
-        :rtype: Emitter[OutputT]
+        :return Emitter[OutputT]: Target emitter instance.
         :raises NotImplementedError: If not overridden by a concrete subclass.
         """
         raise NotImplementedError
@@ -325,8 +348,7 @@ class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSc
     def _raise_wrapper_error(self, exc: Exception) -> NoReturn:
         """Translate a schema wrapper validation or dereferencing error into the facade's error hierarchy.
 
-        :param exc: Exception raised while validating or coercing the input schema.
-        :type exc: Exception
+        :param Exception exc: Exception raised while validating or coercing the input schema.
         :raises ConversionError: Translated facade-specific exception.
         """
         inner = find_validation_cause(exc, Exception) or exc
@@ -341,10 +363,8 @@ class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSc
     def _coerce_schema(self, schema: ValidatedSchema | Mapping[str, Any]) -> ValidatedSchema:
         """Coerce a raw mapping or ``ValidatedSchema`` into ``self._schema_wrapper_cls``.
 
-        :param schema: Input JSON Schema wrapper or raw mapping.
-        :type schema: ValidatedSchema | Mapping[str, Any]
-        :return: Validated wrapper instance of ``self._schema_wrapper_cls``.
-        :rtype: ValidatedSchema
+        :param ValidatedSchema | Mapping[str, Any] schema: Input JSON Schema wrapper or raw mapping.
+        :return ValidatedSchema: Validated wrapper instance of ``self._schema_wrapper_cls``.
         """
         wrapper_cls = self._schema_wrapper_cls
         if isinstance(schema, wrapper_cls):
@@ -362,10 +382,8 @@ class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSc
     def _read(self, schema: ValidatedSchema | Mapping[str, Any]) -> SchemaDocument:
         """Coerce ``schema`` into its validated wrapper, run root guards, and lower to ``SchemaDocument``.
 
-        :param schema: Parsed schema mapping or ``ValidatedSchema`` wrapper.
-        :type schema: ValidatedSchema | Mapping[str, Any]
-        :return: Lowered ``SchemaDocument``.
-        :rtype: SchemaDocument
+        :param ValidatedSchema | Mapping[str, Any] schema: Parsed schema mapping or ``ValidatedSchema`` wrapper.
+        :return SchemaDocument: Lowered ``SchemaDocument``.
         """
         wrapped = self._coerce_schema(schema)
         if self._run_root_guards:
@@ -380,10 +398,8 @@ class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSc
     def convert(self, schema: ValidatedSchema | Mapping[str, Any]) -> OutputT:
         """Convert a parsed schema mapping or validated wrapper to the target representation.
 
-        :param schema: Parsed schema mapping or ``ValidatedSchema`` wrapper.
-        :type schema: ValidatedSchema | Mapping[str, Any]
-        :return: Converted target schema.
-        :rtype: OutputT
+        :param ValidatedSchema | Mapping[str, Any] schema: Parsed schema mapping or ``ValidatedSchema`` wrapper.
+        :return OutputT: Converted target schema.
         """
         try:
             return self._emitter().emit(self._read(schema))

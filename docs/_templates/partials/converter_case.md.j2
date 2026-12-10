@@ -17,6 +17,12 @@
 
 {{ fenced_block(case.schema_block) }}
 
+{% if case.definitions_block is not none %}
+#### Field definitions ([`{{ case.definitions_name }}`]({{ case.definitions_url }}))
+
+{{ fenced_block(case.definitions_block) }}
+
+{% endif %}
 {% if case.embed %}
 {% for run in case.runs %}
 {% for inp in run.inputs %}

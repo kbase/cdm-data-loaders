@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, FilePath, PositiveInt, model_
 from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 
 from cdm_data_loaders.converters.core.io import write_schema_text
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.formatting import format_python_sources
 from cdm_data_loaders.converters.facades.xsd_to_pyarrow import XsdToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.fields import CheckGeneratedFiles, GeneratedOutputPath, MaxRecursionDepth
@@ -26,6 +27,7 @@ XSD_TO_PYARROW_CLI_SHORTCUTS: Final[dict[str, str]] = {
     "xml_level": "v",
     "xml_tag": "m",
     "root_tag": "r",
+    "definitions_file": "d",
 }
 
 
@@ -41,6 +43,7 @@ class SchemaCodegenConfig(BaseModel):
     xml_tag: str | None = None
     root_tag: str | None = None
     max_recursion_depth: int = DEFAULT_MAX_RECURSION_DEPTH
+    definitions_file: Path | None = None
 
 
 UNIREF_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
@@ -48,6 +51,7 @@ UNIREF_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
     output=SCHEMAS_DIR / "uniref" / "schema.py",
     docstring="PyArrow schema and reusable struct components for UniRef (xml_tag='entry').",
     xml_level=1,
+    definitions_file=SCHEMAS_DIR / "uniref" / "field_definitions.json",
 )
 
 UNIPROT_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
@@ -55,6 +59,7 @@ UNIPROT_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
     output=SCHEMAS_DIR / "uniprot" / "schema.py",
     docstring="PyArrow schemas and reusable struct components for UniProt XML.",
     xml_level=1,
+    definitions_file=SCHEMAS_DIR / "uniprot" / "field_definitions.json",
 )
 
 PUBMED_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
@@ -63,6 +68,7 @@ PUBMED_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
     docstring="PyArrow schemas and reusable struct components for PubMed XML.",
     xml_level=1,
     root_tag="PubmedArticleSet",
+    definitions_file=SCHEMAS_DIR / "pubmed" / "field_definitions.json",
 )
 
 CONFIGS: Final[tuple[SchemaCodegenConfig, ...]] = (
@@ -115,6 +121,13 @@ class XsdToPyArrowCliSettings(LoggerSettings):
         ),
     ]
     max_recursion_depth: MaxRecursionDepth
+    definitions_file: Annotated[
+        FilePath | None,
+        Field(
+            default=None,
+            description="JSON file mapping dot-separated field paths to descriptions",
+        ),
+    ]
     bundled: CliImplicitFlag[bool] = Field(
         default=False,
         description="Regenerate or check all committed bundled PyArrow schema modules",
@@ -125,8 +138,8 @@ class XsdToPyArrowCliSettings(LoggerSettings):
     def _validate_target_mode(self) -> Self:
         """Require ``xsd_file`` and ``output`` unless ``bundled`` mode is active."""
         if self.bundled:
-            if self.xsd_file is not None or self.output is not None:
-                msg = "--xsd-file and --output cannot be combined with --bundled"
+            if self.xsd_file is not None or self.output is not None or self.definitions_file is not None:
+                msg = "--xsd-file, --output, and --definitions-file cannot be combined with --bundled"
                 raise ValueError(msg)
             return self
         if self.xsd_file is None or self.output is None:
@@ -146,6 +159,7 @@ def render_schema_module(config: SchemaCodegenConfig) -> str:
     converter = XsdToPyArrow(
         xml_tag=config.xml_tag,
         max_recursion_depth=config.max_recursion_depth,
+        definitions_file=config.definitions_file,
     )
     generation_command = f"uv run {PIPELINE_NAME} --bundled"
     if config.xml_tag is not None:
@@ -164,6 +178,34 @@ def render_schema_module(config: SchemaCodegenConfig) -> str:
     )
 
 
+def render_schema_source(config: SchemaCodegenConfig) -> str:
+    """Render an unformatted Python schema module from ``config``.
+
+    :param SchemaCodegenConfig config: Code generation configuration.
+    :return str: Unformatted Python module source code.
+    """
+    converter = XsdToPyArrow(
+        xml_tag=config.xml_tag,
+        max_recursion_depth=config.max_recursion_depth,
+        definitions_file=config.definitions_file,
+    )
+    generation_command = f"uv run {PIPELINE_NAME} --bundled"
+    if config.xml_tag is not None:
+        return converter.convert_to_python_source(
+            config.xsd_file,
+            docstring=config.docstring,
+            generation_command=generation_command,
+        )
+    level = config.xml_level if config.xml_level is not None else 1
+    return converter.convert_level_to_python_source(
+        config.xsd_file,
+        level,
+        root_tag=config.root_tag,
+        docstring=config.docstring,
+        generation_command=generation_command,
+    )
+
+
 def run_bundled_codegen(*, check: bool = False) -> int:
     """Write or check every configured bundled PyArrow schema module in ``CONFIGS``.
 
@@ -172,8 +214,9 @@ def run_bundled_codegen(*, check: bool = False) -> int:
     :return: ``0`` on match or write, ``1`` if ``check`` detects stale files.
     :rtype: int
     """
+    sources = {config.output: render_schema_source(config) for config in CONFIGS}
     return check_or_write_files(
-        ((config.output, render_schema_module(config)) for config in CONFIGS),
+        format_python_sources(sources).items(),
         check=check,
         repo_root=REPO_ROOT,
     )
@@ -205,6 +248,7 @@ def generate_python_schema(settings: XsdToPyArrowCliSettings) -> None:
         xml_tag=settings.xml_tag,
         root_tag=settings.root_tag,
         max_recursion_depth=settings.max_recursion_depth,
+        definitions_file=settings.definitions_file,
     )
     text = render_schema_module(config)
     if settings.check:

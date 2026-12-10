@@ -10,10 +10,17 @@ from frozendict import frozendict
 from pydantic import BaseModel, ConfigDict, Field
 from xmlschema.validators import XsdType
 
+from cdm_data_loaders.converters.core.field_definitions import (
+    apply_field_definitions,
+    apply_field_definitions_to_documents,
+    load_field_definitions,
+)
 from cdm_data_loaders.converters.core.ir import SchemaDocument, TypedNode
 from cdm_data_loaders.converters.emitters.pyarrow import PyArrowEmitter
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.options import PythonSchemaFileRequest
 from cdm_data_loaders.converters.emitters.pyarrow_codegen.renderer import (
     render_python_schema_module,
+    render_python_schema_source,
     write_python_schema_file,
 )
 from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
@@ -41,10 +48,8 @@ SCALAR_ARROW_TYPES: Final[Mapping[str, pa.DataType]] = frozendict(
 def resolve_scalar_type(simple_type: XsdType) -> tuple[pa.DataType, str]:
     """Map a non-list XSD simpleType (atomic or union) to ``(pa.DataType, xsd_type_str)``.
 
-    :param simple_type: XSD simpleType to resolve.
-    :type simple_type: XsdType
-    :return: Tuple of ``(pa.DataType, xsd_type_str)``.
-    :rtype: tuple[pa.DataType, str]
+    :param XsdType simple_type: XSD simpleType to resolve.
+    :return tuple[pa.DataType, str]: Tuple of ``(pa.DataType, xsd_type_str)``.
     """
     node = simple_type_to_ir_node(simple_type, (), nullable=True)
     arrow_type = DEFAULT_EMITTER.emit_node(node)
@@ -61,16 +66,11 @@ def generate_pyarrow_struct(
 ) -> pa.StructType:
     """Generate a reusable ``pa.StructType`` component for the target XML element from an XSD schema.
 
-    :param schema: loaded XMLSchema instance
-    :type  schema: xmlschema.XMLSchema
-    :param xml_tag: target XML element name (local name or Clark-notation ``{ns}local``)
-    :type  xml_tag: str
-    :param max_recursion_depth: maximum structural recursion depth before JSON serialization
-    :type  max_recursion_depth: int
-    :param struct_cache: optional cache for sharing complex type components across calls
-    :type  struct_cache: dict[tuple[int, bool], Any] | None
-    :return: PyArrow StructType component whose fields correspond to the target element's fields
-    :rtype : pa.StructType
+    :param xmlschema.XMLSchema schema: Loaded XMLSchema instance.
+    :param str xml_tag: Target XML element name (local name or Clark-notation ``{ns}local``).
+    :param int max_recursion_depth: Maximum structural recursion depth before JSON serialization.
+    :param dict[tuple[int, bool], Any] | None struct_cache: Optional cache for sharing complex type components across calls.
+    :return pa.StructType: PyArrow StructType component whose fields correspond to the target element's fields.
     """
     doc = XsdReader(
         xml_tag=xml_tag,
@@ -97,14 +97,10 @@ def generate_pyarrow_schema(
 ) -> pa.Schema:
     """Generate a PyArrow schema for the target XML element from an XSD schema.
 
-    :param schema: loaded XMLSchema instance
-    :type  schema: xmlschema.XMLSchema
-    :param xml_tag: target XML element name (local name or Clark-notation ``{ns}local``)
-    :type  xml_tag: str
-    :param max_recursion_depth: maximum structural recursion depth before JSON serialization
-    :type  max_recursion_depth: int
-    :return: PyArrow schema whose top-level fields correspond to the target element's fields
-    :rtype : pa.Schema
+    :param xmlschema.XMLSchema schema: Loaded XMLSchema instance.
+    :param str xml_tag: Target XML element name (local name or Clark-notation ``{ns}local``).
+    :param int max_recursion_depth: Maximum structural recursion depth before JSON serialization.
+    :return pa.Schema: PyArrow schema whose top-level fields correspond to the target element's fields.
     """
     doc = XsdReader(
         xml_tag=xml_tag,
@@ -128,16 +124,11 @@ def generate_pyarrow_schemas_at_level(
     at ``level``. Elements whose XSD type resolves to a scalar or mixed-text leaf are represented as
     a single-column ``pa.Schema`` with a nullable ``#text`` field.
 
-    :param schema: loaded XMLSchema instance
-    :type  schema: xmlschema.XMLSchema
-    :param level: non-negative depth relative to the root element(s)
-    :type  level: int
-    :param root_tag: optional explicit root element name to anchor the traversal
-    :type  root_tag: str | None
-    :param max_recursion_depth: maximum structural recursion depth before JSON serialization
-    :type  max_recursion_depth: int
-    :return: mapping of element local tag name (table name) to its assembled PyArrow schema
-    :rtype : dict[str, pa.Schema]
+    :param xmlschema.XMLSchema schema: Loaded XMLSchema instance.
+    :param int level: Non-negative depth relative to the root element(s).
+    :param str | None root_tag: Optional explicit root element name to anchor the traversal.
+    :param int max_recursion_depth: Maximum structural recursion depth before JSON serialization.
+    :return dict[str, pa.Schema]: Mapping of element local tag name (table name) to its assembled PyArrow schema.
     """
     docs = XsdReader(
         max_recursion_depth=max_recursion_depth,
@@ -148,29 +139,33 @@ def generate_pyarrow_schemas_at_level(
 
 
 class XsdToPyArrow(BaseModel):
-    """Facade converting XML Schema Definition (XSD) documents into PyArrow schemas and empty tables."""
+    """Convert XSD documents into PyArrow schemas with optional external field definitions.
+
+    :param Path | None definitions_file: Optional JSON file mapping dot-separated field paths to descriptions.
+    """
 
     model_config = ConfigDict(arbitrary_types_allowed=True, frozen=True)
 
     xml_tag: str | None = None
     max_recursion_depth: StrictPositiveRecursionDepth = Field(default=DEFAULT_MAX_RECURSION_DEPTH)
+    definitions_file: Path | None = None
 
     def _read(self, schema: xmlschema.XMLSchema | str | Path, xml_tag: str | None = None) -> SchemaDocument:
         """Read an XSD schema element into a converter IR ``SchemaDocument``.
 
-        :param schema: Loaded ``XMLSchema`` instance or path to an XSD file.
-        :type schema: xmlschema.XMLSchema | str | Path
-        :param xml_tag: Target XML element name.
-        :type xml_tag: str | None
-        :return: Parsed ``SchemaDocument``.
-        :rtype: SchemaDocument
+        :param xmlschema.XMLSchema | str | Path schema: Loaded ``XMLSchema`` instance or path to an XSD file.
+        :param str | None xml_tag: Target XML element name.
+        :return SchemaDocument: Parsed ``SchemaDocument``.
         """
-        return XsdReader(
+        document = XsdReader(
             xml_tag=self.xml_tag,
             max_recursion_depth=self.max_recursion_depth,
             error_type=XsdToPyArrowError,
             error_by_code=ERROR_BY_CODE,
         ).read(schema, xml_tag)
+        if self.definitions_file is None:
+            return document
+        return apply_field_definitions(document, load_field_definitions(self.definitions_file))
 
     def _read_level(
         self,
@@ -181,42 +176,35 @@ class XsdToPyArrow(BaseModel):
     ) -> dict[str, SchemaDocument]:
         """Read all XML element types at depth ``level`` into ``SchemaDocument`` instances.
 
-        :param schema: Loaded ``XMLSchema`` instance or path to an XSD file.
-        :type schema: xmlschema.XMLSchema | str | Path
-        :param level: Non-negative depth relative to the root element(s).
-        :type level: int
-        :param root_tag: Optional explicit root element name to anchor the traversal.
-        :type root_tag: str | None
-        :return: Mapping of element tag name to ``SchemaDocument``.
-        :rtype: dict[str, SchemaDocument]
+        :param xmlschema.XMLSchema | str | Path schema: Loaded ``XMLSchema`` instance or path to an XSD file.
+        :param int level: Non-negative depth relative to the root element(s).
+        :param str | None root_tag: Optional explicit root element name to anchor the traversal.
+        :return dict[str, SchemaDocument]: Mapping of element tag name to ``SchemaDocument``.
         """
-        return XsdReader(
+        documents = XsdReader(
             max_recursion_depth=self.max_recursion_depth,
             error_type=XsdToPyArrowError,
             error_by_code=ERROR_BY_CODE,
         ).read_at_level(schema, level, root_tag=root_tag)
+        if self.definitions_file is None:
+            return documents
+        return apply_field_definitions_to_documents(documents, load_field_definitions(self.definitions_file))
 
     def convert(self, schema: xmlschema.XMLSchema | str | Path, xml_tag: str | None = None) -> pa.Schema:
         """Convert an XSD schema element into a ``pa.Schema``.
 
-        :param schema: loaded ``XMLSchema`` instance or path to an XSD file
-        :type schema: xmlschema.XMLSchema | str | Path
-        :param xml_tag: target XML element name (defaults to ``self.xml_tag`` or sole root element)
-        :type xml_tag: str | None
-        :return: converted PyArrow schema
-        :rtype: pa.Schema
+        :param xmlschema.XMLSchema | str | Path schema: Loaded ``XMLSchema`` instance or path to an XSD file.
+        :param str | None xml_tag: Target XML element name (defaults to ``self.xml_tag`` or sole root element).
+        :return pa.Schema: Converted PyArrow schema.
         """
         return DEFAULT_EMITTER.emit(self._read(schema, xml_tag))
 
     def convert_to_table(self, schema: xmlschema.XMLSchema | str | Path, xml_tag: str | None = None) -> pa.Table:
         """Convert an XSD schema element into a zero-row ``pa.Table``.
 
-        :param schema: loaded ``XMLSchema`` instance or path to an XSD file
-        :type schema: xmlschema.XMLSchema | str | Path
-        :param xml_tag: target XML element name (defaults to ``self.xml_tag`` or sole root element)
-        :type xml_tag: str | None
-        :return: zero-row PyArrow table with the converted schema
-        :rtype: pa.Table
+        :param xmlschema.XMLSchema | str | Path schema: Loaded ``XMLSchema`` instance or path to an XSD file.
+        :param str | None xml_tag: Target XML element name (defaults to ``self.xml_tag`` or sole root element).
+        :return pa.Table: Zero-row PyArrow table with the converted schema.
         """
         return DEFAULT_EMITTER.emit_table(self._read(schema, xml_tag))
 
@@ -230,18 +218,36 @@ class XsdToPyArrow(BaseModel):
     ) -> str:
         """Convert an XSD schema element into a static Python schema module.
 
-        :param schema: loaded ``XMLSchema`` instance or path to an XSD file
-        :type schema: xmlschema.XMLSchema | str | Path
-        :param xml_tag: target XML element name (defaults to ``self.xml_tag`` or sole root element)
-        :type xml_tag: str | None
-        :param docstring: optional module docstring header
-        :type docstring: str | None
-        :param generation_command: optional command that regenerates the module from its source schema
-        :type generation_command: str | None
-        :return: formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``
-        :rtype: str
+        :param xmlschema.XMLSchema | str | Path schema: Loaded ``XMLSchema`` instance or path to an XSD file.
+        :param str | None xml_tag: Target XML element name (defaults to ``self.xml_tag`` or sole root element).
+        :param str | None docstring: Optional module docstring header.
+        :param str | None generation_command: Optional command that regenerates the module from its source schema.
+        :return str: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
         """
         return render_python_schema_module(
+            DEFAULT_EMITTER,
+            self._read(schema, xml_tag),
+            docstring=docstring,
+            generation_command=generation_command,
+        )
+
+    def convert_to_python_source(
+        self,
+        schema: xmlschema.XMLSchema | str | Path,
+        xml_tag: str | None = None,
+        *,
+        docstring: str | None = None,
+        generation_command: str | None = None,
+    ) -> str:
+        """Convert an XSD schema element to an unformatted Python schema module.
+
+        :param xmlschema.XMLSchema | str | Path schema: Loaded ``XMLSchema`` instance or path to an XSD file.
+        :param str | None xml_tag: Target XML element name (defaults to ``self.xml_tag`` or sole root element).
+        :param str | None docstring: Optional module docstring header.
+        :param str | None generation_command: Optional command that regenerates the module from its source schema.
+        :return str: Unformatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
+        """
+        return render_python_schema_source(
             DEFAULT_EMITTER,
             self._read(schema, xml_tag),
             docstring=docstring,
@@ -259,25 +265,21 @@ class XsdToPyArrow(BaseModel):
     ) -> Path:
         """Convert an XSD schema element and write a static Python schema module to ``output``.
 
-        :param schema: loaded ``XMLSchema`` instance or path to an XSD file
-        :type schema: xmlschema.XMLSchema | str | Path
-        :param output: destination file path for the generated Python module
-        :type output: str | Path
-        :param xml_tag: target XML element name (defaults to ``self.xml_tag`` or sole root element)
-        :type xml_tag: str | None
-        :param docstring: optional module docstring header
-        :type docstring: str | None
-        :param generation_command: optional command that regenerates the module from its source schema
-        :type generation_command: str | None
-        :return: resolved output ``Path``
-        :rtype: Path
+        :param xmlschema.XMLSchema | str | Path schema: Loaded ``XMLSchema`` instance or path to an XSD file.
+        :param str | Path output: Destination file path for the generated Python module.
+        :param str | None xml_tag: Target XML element name (defaults to ``self.xml_tag`` or sole root element).
+        :param str | None docstring: Optional module docstring header.
+        :param str | None generation_command: Optional command that regenerates the module from its source schema.
+        :return Path: Resolved output ``Path``.
         """
         return write_python_schema_file(
-            DEFAULT_EMITTER,
-            self._read(schema, xml_tag),
-            output,
-            docstring=docstring,
-            generation_command=generation_command,
+            PythonSchemaFileRequest(
+                emitter=DEFAULT_EMITTER,
+                document=self._read(schema, xml_tag),
+                output=Path(output),
+                docstring=docstring,
+                generation_command=generation_command,
+            )
         )
 
     def convert_level_to_python(
@@ -291,20 +293,39 @@ class XsdToPyArrow(BaseModel):
     ) -> str:
         """Convert all XML element types at depth ``level`` in an XSD schema into a static Python schema module.
 
-        :param schema: loaded ``XMLSchema`` instance or path to an XSD file
-        :type schema: xmlschema.XMLSchema | str | Path
-        :param level: non-negative depth relative to the root element(s)
-        :type level: int
-        :param root_tag: optional explicit root element name to anchor the traversal
-        :type root_tag: str | None
-        :param docstring: optional module docstring header
-        :type docstring: str | None
-        :param generation_command: optional command that regenerates the module from its source schema
-        :type generation_command: str | None
-        :return: formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``
-        :rtype: str
+        :param xmlschema.XMLSchema | str | Path schema: Loaded ``XMLSchema`` instance or path to an XSD file.
+        :param int level: Non-negative depth relative to the root element(s).
+        :param str | None root_tag: Optional explicit root element name to anchor the traversal.
+        :param str | None docstring: Optional module docstring header.
+        :param str | None generation_command: Optional command that regenerates the module from its source schema.
+        :return str: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
         """
         return render_python_schema_module(
+            DEFAULT_EMITTER,
+            self._read_level(schema, level, root_tag=root_tag),
+            docstring=docstring,
+            generation_command=generation_command,
+        )
+
+    def convert_level_to_python_source(
+        self,
+        schema: xmlschema.XMLSchema | str | Path,
+        level: int = 1,
+        *,
+        root_tag: str | None = None,
+        docstring: str | None = None,
+        generation_command: str | None = None,
+    ) -> str:
+        """Convert XML element types at depth ``level`` to an unformatted Python schema module.
+
+        :param xmlschema.XMLSchema | str | Path schema: Loaded ``XMLSchema`` instance or path to an XSD file.
+        :param int level: Non-negative depth relative to the root element(s).
+        :param str | None root_tag: Optional explicit root element name to anchor the traversal.
+        :param str | None docstring: Optional module docstring header.
+        :param str | None generation_command: Optional command that regenerates the module from its source schema.
+        :return str: Unformatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
+        """
+        return render_python_schema_source(
             DEFAULT_EMITTER,
             self._read_level(schema, level, root_tag=root_tag),
             docstring=docstring,
@@ -322,22 +343,18 @@ class XsdToPyArrow(BaseModel):
     ) -> Path:
         """Convert all XML element types at depth ``level`` in an XSD schema and write a Python module to ``output``.
 
-        :param schema: loaded ``XMLSchema`` instance or path to an XSD file
-        :type schema: xmlschema.XMLSchema | str | Path
-        :param output: destination file path for the generated Python module
-        :type output: str | Path
-        :param level: non-negative depth relative to the root element(s)
-        :type level: int
-        :param root_tag: optional explicit root element name to anchor the traversal
-        :type root_tag: str | None
-        :param docstring: optional module docstring header
-        :type docstring: str | None
-        :return: resolved output ``Path``
-        :rtype: Path
+        :param xmlschema.XMLSchema | str | Path schema: Loaded ``XMLSchema`` instance or path to an XSD file.
+        :param str | Path output: Destination file path for the generated Python module.
+        :param int level: Non-negative depth relative to the root element(s).
+        :param str | None root_tag: Optional explicit root element name to anchor the traversal.
+        :param str | None docstring: Optional module docstring header.
+        :return Path: Resolved output ``Path``.
         """
         return write_python_schema_file(
-            DEFAULT_EMITTER,
-            self._read_level(schema, level, root_tag=root_tag),
-            output,
-            docstring=docstring,
+            PythonSchemaFileRequest(
+                emitter=DEFAULT_EMITTER,
+                document=self._read_level(schema, level, root_tag=root_tag),
+                output=Path(output),
+                docstring=docstring,
+            )
         )

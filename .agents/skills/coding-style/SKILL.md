@@ -9,10 +9,10 @@ description: >-
 
 ## Formatting
 
-- Docstrings are in Sphinx / reST format
-- All functions must have a docstring, the list of params and param type, and the return and return type.
-- Constants are in all-caps and must never start with an underscore. Where possible, use immutable types or assign the type `Final` to the constant.
-- Fully type-annotated code (ruff ANN); datetime values carry an explicit timezone (DTZ); use Decimal for exact arithmetic, never constructed from floats.
+- All functions must have a docstring with typed params and return. 
+- Use Sphinx compact format and include the type in the `param` and `return` lines.
+- Constants are in all-caps and must never start with an underscore. Use immutable types where possible or assign the type `Final` to the constant.
+- Fully type-annotated code (ruff ANN); datetime values carry an explicit timezone (DTZ); use Decimal for exact arithmetic.
 - Do not add `__all__` blocks.
 
 

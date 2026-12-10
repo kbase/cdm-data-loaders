@@ -2,18 +2,22 @@
 
 import functools
 from collections.abc import Callable
-from typing import Any
+from pathlib import Path
+from typing import Any, ClassVar
 
 import pyarrow as pa
 import pytest
 from pydantic import ValidationError
 
 from cdm_data_loaders.converters.core.extensions import DEFAULT_EXTENSIONS
+from cdm_data_loaders.converters.emitters.pyarrow import PyArrowEmitter
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.options import PythonModuleOptions
 from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import (
     ERROR_BY_CODE,
     JSONSchemaToPyArrowError,
     UnsupportedRefError,
 )
+from cdm_data_loaders.converters.facades._base import JsonSchemaConverterBase
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import (
     JSONSchemaToPyArrow,
     generate_pyarrow_schema,
@@ -28,6 +32,7 @@ from cdm_data_loaders.converters.sources.json_schema.strict_refs import (
     has_null_possibility,
 )
 from cdm_data_loaders.validation.jsonschema.dereference import dereference_schema
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema, ValidatedSchema
 from tests.cdm_data_loaders.converters._helpers import base_object_schema
 
 
@@ -256,3 +261,201 @@ def test_generate_pyarrow_schema_pass() -> None:
     assert generate_pyarrow_schema(schema) == pa.schema(
         [pa.field("x", pa.bool_(), metadata={"jsonschema_type": "boolean"})]
     )
+
+
+class CustomJsonConverter(JsonSchemaConverterBase[pa.Schema]):
+    """Minimal JsonSchemaConverterBase subclass for testing reader configuration and schema coercion."""
+
+    _error_cls: ClassVar[type[JSONSchemaToPyArrowError]] = JSONSchemaToPyArrowError
+    _invalid_schema_error_cls: ClassVar[type[JSONSchemaToPyArrowError]] = JSONSchemaToPyArrowError
+    _converter_name: ClassVar[str] = ""
+
+    def _emitter(self) -> PyArrowEmitter:
+        """Return a PyArrowEmitter instance.
+
+        :return PyArrowEmitter: Configured emitter.
+        """
+        return PyArrowEmitter()
+
+
+class CustomValidatedOnlyConverter(CustomJsonConverter):
+    """Subclass using ValidatedSchema wrapper to surface JsonSchemaReader converter_name diagnostics."""
+
+    _schema_wrapper_cls: ClassVar[type[ValidatedSchema]] = ValidatedSchema
+    _dereference_function: ClassVar[str] = "custom.deref.fn"
+
+
+class CustomUnwrappedCheckConverter(CustomJsonConverter):
+    """Subclass validating dereference_function propagation in unresolved-ref errors."""
+
+    _dereference_function: ClassVar[str] = "custom.deref.fn"
+
+
+@pytest.mark.parametrize(
+    ("method_name", "use_mapping", "with_options", "expected_snippets"),
+    [
+        pytest.param("convert_to_python", False, False, ("Single doc.", "uv run cmd1"), id="single-to-python"),
+        pytest.param(
+            "convert_to_python_source",
+            False,
+            False,
+            ("Single doc.", "uv run cmd1"),
+            id="single-to-python-source",
+        ),
+        pytest.param(
+            "convert_mapping_to_python",
+            True,
+            True,
+            ("Map doc.", "uv run cmd2", "from pathlib import Path", "ALPHA_TABLE: Final[str]"),
+            id="mapping-to-python",
+        ),
+        pytest.param(
+            "convert_mapping_to_python_source",
+            True,
+            True,
+            ("Map doc.", "uv run cmd2", "from pathlib import Path", "ALPHA_TABLE: Final[str]"),
+            id="mapping-to-python-source",
+        ),
+    ],
+)
+def test_jsonschema_to_pyarrow_text_codegen_methods_pass(
+    method_name: str,
+    *,
+    use_mapping: bool,
+    with_options: bool,
+    expected_snippets: tuple[str, ...],
+) -> None:
+    """Single-schema and mapping text codegen methods forward docstring, generation_command, and options."""
+    converter = JSONSchemaToPyArrow()
+    schema = base_object_schema(properties={"x": {"type": "integer"}})
+    if not use_mapping:
+        result = getattr(converter, method_name)(schema, docstring="Single doc.", generation_command="uv run cmd1")
+    else:
+        options = PythonModuleOptions(
+            module_imports=("from pathlib import Path",),
+            module_constants='ALPHA_TABLE: Final[str] = "alpha"\nSCHEMA_PATH: Final[Path] = Path(__file__)',
+            table_constants=True,
+        )
+        kwargs: dict[str, Any] = {"docstring": "Map doc.", "generation_command": "uv run cmd2"}
+        if with_options:
+            kwargs["options"] = options
+        result = getattr(converter, method_name)({"alpha": schema}, **kwargs)
+    for snippet in expected_snippets:
+        assert snippet in result
+
+
+@pytest.mark.parametrize(
+    ("method_name", "use_mapping", "with_options", "filename", "expected_snippets"),
+    [
+        pytest.param(
+            "convert_to_python_file",
+            False,
+            False,
+            "single.py",
+            ("Single doc.", "uv run cmd1"),
+            id="single-to-python-file",
+        ),
+        pytest.param(
+            "convert_mapping_to_python_file",
+            True,
+            False,
+            "map_default.py",
+            ("Default opts.", "uv run cmd_default"),
+            id="mapping-to-python-file-default-options",
+        ),
+        pytest.param(
+            "convert_mapping_to_python_file",
+            True,
+            True,
+            "map_custom.py",
+            ("Map doc.", "uv run cmd2", "from pathlib import Path", "ALPHA_TABLE: Final[str]"),
+            id="mapping-to-python-file-custom-options",
+        ),
+    ],
+)
+def test_jsonschema_to_pyarrow_file_codegen_methods_pass(
+    tmp_path: Path,
+    method_name: str,
+    *,
+    use_mapping: bool,
+    with_options: bool,
+    filename: str,
+    expected_snippets: tuple[str, ...],
+) -> None:
+    """File codegen methods write formatted modules and return resolved output paths."""
+    converter = JSONSchemaToPyArrow()
+    schema = base_object_schema(properties={"x": {"type": "integer"}})
+    out_file = tmp_path / filename
+    if not use_mapping:
+        written = getattr(converter, method_name)(
+            schema,
+            out_file,
+            docstring="Single doc.",
+            generation_command="uv run cmd1",
+        )
+    else:
+        kwargs: dict[str, Any] = {
+            "docstring": "Map doc." if with_options else "Default opts.",
+            "generation_command": "uv run cmd2" if with_options else "uv run cmd_default",
+        }
+        if with_options:
+            kwargs["options"] = PythonModuleOptions(
+                module_imports=("from pathlib import Path",),
+                module_constants='ALPHA_TABLE: Final[str] = "alpha"\nSCHEMA_PATH: Final[Path] = Path(__file__)',
+                table_constants=True,
+            )
+        written = getattr(converter, method_name)({"alpha": schema}, out_file, **kwargs)
+    assert written == out_file.resolve()
+    content = out_file.read_text(encoding="utf-8")
+    for snippet in expected_snippets:
+        assert snippet in content
+
+
+def test_json_schema_converter_base_pass_coerces_validated_schema() -> None:
+    """Base converter coerces ValidatedSchema inputs and falls back to class name."""
+    custom = CustomJsonConverter()
+    raw = base_object_schema(
+        properties={"owner": {"$ref": "#/$defs/Person"}}, **{"$defs": {"Person": {"type": "string"}}}
+    )
+    emitted = custom.convert(ValidatedSchema(jsonschema=raw))
+    assert emitted == pa.schema([pa.field("owner", pa.string(), metadata={"jsonschema_type": "string"})])
+
+
+@pytest.mark.parametrize(
+    ("converter_cls", "payload", "match"),
+    [
+        pytest.param(
+            CustomJsonConverter,
+            123,
+            r"^Input JSON Schema must be a mapping or .*, got int$",
+            id="non-mapping-input",
+        ),
+        pytest.param(
+            CustomValidatedOnlyConverter,
+            base_object_schema(properties={"x": {"type": "string"}}),
+            r"^CustomValidatedOnlyConverter requires a DereferencedSchema input, got ValidatedSchema$",
+            id="wrapper-mismatch-strips-cause",
+        ),
+        pytest.param(
+            CustomUnwrappedCheckConverter,
+            DereferencedSchema.model_construct(
+                jsonschema={
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": {"a": {"$ref": "#/$defs/Missing"}},
+                }
+            ),
+            r"custom\.deref\.fn",
+            id="unresolved-ref-propagates-dereference-function",
+        ),
+    ],
+)
+def test_json_schema_converter_base_fail_invalid_inputs(
+    converter_cls: type[CustomJsonConverter],
+    payload: object,
+    match: str,
+) -> None:
+    """Reject non-mappings, wrapper mismatches, and unresolved $refs with stripped causal chains."""
+    with pytest.raises(JSONSchemaToPyArrowError, match=match) as exc_info:
+        converter_cls().convert(payload)  # type: ignore[arg-type]
+    assert exc_info.value.__cause__ is None

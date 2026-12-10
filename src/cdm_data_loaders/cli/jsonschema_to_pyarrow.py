@@ -31,6 +31,8 @@ from pydantic import BaseModel, ConfigDict, Field, FilePath, model_validator
 from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 
 from cdm_data_loaders.converters.core.io import write_schema_text
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.formatting import format_python_sources
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.options import PythonModuleOptions
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.fields import CheckGeneratedFiles, GeneratedOutputPath, MaxRecursionDepth
@@ -145,43 +147,56 @@ class JsonSchemaToPyArrowCliSettings(LoggerSettings):
 def render_schema_module(config: JsonSchemaCodegenConfig) -> str:
     """Render a formatted Python schema module from ``config``.
 
-    :param config: Code generation configuration.
-    :type config: JsonSchemaCodegenConfig
-    :return: Formatted Python module source code.
-    :rtype: str
+    :param JsonSchemaCodegenConfig config: Code generation configuration.
+    :return str: Formatted Python module source code.
     """
     converter = JSONSchemaToPyArrow(max_recursion_depth=config.max_recursion_depth)
     if isinstance(config.schemas, Path):
         schema = LocalDefsSchema.from_file(config.schemas)
         return converter.convert_to_python(schema, docstring=config.docstring)
     sources = {name: LocalDefsSchema.from_file(path) for name, path in config.schemas.items()}
-    text = converter.convert_mapping_to_python(sources, docstring=config.docstring)
-    if config.module_imports:
-        text = text.replace(
-            "from typing import Final", "\n".join((*config.module_imports, "from typing import Final")), 1
-        )
-    if config.module_constants:
-        text = text.replace(
-            "from cdm_data_loaders.utils.arrow_schema import assemble_pyarrow_schema\n",
-            f"from cdm_data_loaders.utils.arrow_schema import assemble_pyarrow_schema\n\n{config.module_constants}\n",
-            1,
-        )
-    if config.table_constants:
-        for name in config.schemas:
-            text = text.replace(f'"{name}": ', f"{name.upper()}_TABLE: ")
-    return text
+    return converter.convert_mapping_to_python(
+        sources,
+        docstring=config.docstring,
+        options=PythonModuleOptions(
+            module_imports=config.module_imports,
+            module_constants=config.module_constants,
+            table_constants=config.table_constants,
+        ),
+    )
+
+
+def render_schema_source(config: JsonSchemaCodegenConfig) -> str:
+    """Render an unformatted Python schema module from ``config``.
+
+    :param JsonSchemaCodegenConfig config: Code generation configuration.
+    :return str: Unformatted Python module source code.
+    """
+    converter = JSONSchemaToPyArrow(max_recursion_depth=config.max_recursion_depth)
+    if isinstance(config.schemas, Path):
+        schema = LocalDefsSchema.from_file(config.schemas)
+        return converter.convert_to_python_source(schema, docstring=config.docstring)
+    sources = {name: LocalDefsSchema.from_file(path) for name, path in config.schemas.items()}
+    return converter.convert_mapping_to_python_source(
+        sources,
+        docstring=config.docstring,
+        options=PythonModuleOptions(
+            module_imports=config.module_imports,
+            module_constants=config.module_constants,
+            table_constants=config.table_constants,
+        ),
+    )
 
 
 def run_bundled_codegen(*, check: bool = False) -> int:
     """Write or check every configured bundled PyArrow schema module in ``CONFIGS``.
 
-    :param check: When ``True``, check committed modules without writing.
-    :type check: bool
-    :return: ``0`` on match or write, ``1`` if ``check`` detects stale files.
-    :rtype: int
+    :param bool check: When ``True``, check committed modules without writing.
+    :return int: ``0`` on match or write, ``1`` if ``check`` detects stale files.
     """
+    sources = {config.output: render_schema_source(config) for config in CONFIGS}
     return check_or_write_files(
-        ((config.output, render_schema_module(config)) for config in CONFIGS),
+        format_python_sources(sources).items(),
         check=check,
         repo_root=REPO_ROOT,
     )
@@ -190,8 +205,7 @@ def run_bundled_codegen(*, check: bool = False) -> int:
 def generate_python_schema(settings: JsonSchemaToPyArrowCliSettings) -> None:
     """Generate and write or check static Python PyArrow schema module(s) from JSON Schema file(s).
 
-    :param settings: JSON Schema-to-PyArrow CLI settings.
-    :type settings: JsonSchemaToPyArrowCliSettings
+    :param JsonSchemaToPyArrowCliSettings settings: JSON Schema-to-PyArrow CLI settings.
     :raises SystemExit: If ``settings.check`` is ``True`` and one or more target files are stale.
     :raises ValueError: If ``schema_file`` or ``output`` is ``None`` outside ``bundled`` mode.
     """

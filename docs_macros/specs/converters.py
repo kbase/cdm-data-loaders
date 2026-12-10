@@ -210,6 +210,11 @@ def build_converter_case_context(
             "schema_rel_path": rel_posix(case.schema, REPO_ROOT),
             "schema_url": repo_blob_url(case.schema),
             "schema_block": read_code_block(case.schema, config.schema_lang),
+            "definitions_name": case.definitions_file.name if case.definitions_file is not None else None,
+            "definitions_url": repo_blob_url(case.definitions_file) if case.definitions_file is not None else None,
+            "definitions_block": (
+                read_code_block(case.definitions_file, "json") if case.definitions_file is not None else None
+            ),
             "runs": runs,
             "run_output_heading": config.run_output_heading,
             "expected_schema_heading": config.expected_schema_heading,
