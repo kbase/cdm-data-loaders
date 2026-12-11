@@ -65,7 +65,7 @@
     },
     "x-xsv-config": {
       "x-has-header-line": true,
-      "x-delimiter": "\t"
+      "x-delimiter": ","
     }
   }
 }

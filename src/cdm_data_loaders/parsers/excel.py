@@ -23,7 +23,7 @@ from cdm_data_loaders.utils.urls import format_protocol_url, is_local_url
 from cdm_data_loaders.validation.jsonschema.xsv_config import QSV_DEFAULTS, QUOTE_STYLE_TO_CSV, XsvConfig
 
 DEFAULT_FILE_GLOB: Final[str] = "*.xlsx"
-DEFAULT_OUTPUT_EXTENSION: Final[str] = ".tsv"
+DELIMITER_OUTPUT_EXTENSIONS: Final[frozendict[str, str]] = frozendict({",": ".csv", "\t": ".tsv", ";": ".ssv"})
 
 EXCEL_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
     {
@@ -124,19 +124,27 @@ class ExcelExtractor[ContextT]:
         profile: WorkbookProfile[ContextT],
         xsv_config: XsvConfig,
         *,
-        output_extension: str = DEFAULT_OUTPUT_EXTENSION,
+        output_extension: str | None = None,
     ) -> None:
         """Initialize an extractor with dataset rules and output serialization settings.
 
         :param WorkbookProfile[ContextT] profile: dataset-specific workbook and worksheet processor
         :param XsvConfig xsv_config: output XSV dialect configuration
-        :param str output_extension: output filename extension including its leading dot
-        :raises ValueError: if ``output_extension`` is empty or lacks a leading dot
+        :param str | None output_extension: output filename extension including its leading dot; inferred from
+            ``xsv_config.delimiter`` when ``None``
+        :raises ValueError: if ``output_extension`` is empty or lacks a leading dot, or if no extension is known for
+            the configured delimiter
         :return None: ``None``
         """
-        if not output_extension.startswith(".") or len(output_extension) == 1:
+        if output_extension is not None and (not output_extension.startswith(".") or len(output_extension) == 1):
             msg = "output_extension must be a non-empty suffix beginning with '.'"
             raise ValueError(msg)
+        if output_extension is None:
+            try:
+                output_extension = DELIMITER_OUTPUT_EXTENSIONS[xsv_config.delimiter]
+            except KeyError as exc:
+                msg = f"No default output extension for delimiter {xsv_config.delimiter!r}; specify output_extension"
+                raise ValueError(msg) from exc
         self._profile = profile
         self._file_settings = xsv_file_settings(xsv_config)
         self._output_extension = output_extension

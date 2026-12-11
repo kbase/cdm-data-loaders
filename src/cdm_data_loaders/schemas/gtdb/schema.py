@@ -18,7 +18,6 @@ GTDB_METADATA_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "gtdb_metadata.schema.jso
 GTDB_TAXONOMY_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "gtdb_taxonomy.schema.json"
 GTDB_VS_NCBI_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "gtdb_vs_ncbi.schema.json"
 NCBI_VS_GTDB_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "ncbi_vs_gtdb.schema.json"
-
 GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -221,29 +220,29 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "lsu_23s_contig_len",
-            pa.string(),
-            nullable=False,
+            pa.int64(),
+            nullable=True,
             metadata={
                 "comment": "Length of contig containing selected 23S rRNA gene. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "integer",
             },
         ),
         pa.field(
             "lsu_23s_count",
-            pa.string(),
+            pa.int64(),
             nullable=False,
             metadata={
                 "comment": "Number of 23S rRNA genes. Data from HMMER w/ Barrnap HMMs.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "integer",
             },
         ),
         pa.field(
             "lsu_23s_length",
-            pa.string(),
-            nullable=False,
+            pa.int64(),
+            nullable=True,
             metadata={
                 "comment": "Length of single 23S rRNA gene selected from genome. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "integer",
             },
         ),
         pa.field(
@@ -257,11 +256,11 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "lsu_5s_contig_len",
-            pa.string(),
-            nullable=False,
+            pa.int64(),
+            nullable=True,
             metadata={
                 "comment": "Length of contig containing selected 5S rRNA gene. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "integer",
             },
         ),
         pa.field(
@@ -275,11 +274,11 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "lsu_5s_length",
-            pa.string(),
-            nullable=False,
+            pa.int64(),
+            nullable=True,
             metadata={
                 "comment": "Length of single 5S rRNA gene selected from genome. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "integer",
             },
         ),
         pa.field(
@@ -293,38 +292,38 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "lsu_silva_23s_blast_align_len",
-            pa.string(),
-            nullable=False,
+            pa.int64(),
+            nullable=True,
             metadata={
                 "comment": "Alignment length of top BLAST hit in SILVA LSU database. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "integer",
             },
         ),
         pa.field(
             "lsu_silva_23s_blast_bitscore",
-            pa.string(),
-            nullable=False,
+            pa.float64(),
+            nullable=True,
             metadata={
                 "comment": "Bitscore of top BLAST hit in SILVA LSU database. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "number",
             },
         ),
         pa.field(
             "lsu_silva_23s_blast_evalue",
-            pa.string(),
-            nullable=False,
+            pa.float64(),
+            nullable=True,
             metadata={
                 "comment": "E-value of top BLAST hit in SILVA LSU database. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "number",
             },
         ),
         pa.field(
             "lsu_silva_23s_blast_perc_identity",
-            pa.string(),
-            nullable=False,
+            pa.float64(),
+            nullable=True,
             metadata={
                 "comment": "Percent identity of top BLAST hit in SILVA LSU database. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "number",
             },
         ),
         pa.field(
@@ -428,15 +427,15 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "ncbi_contig_count",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "Number of contigs. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "Number of contigs. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_contig_n50",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "N50 of contigs. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "N50 of contigs. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_country",
@@ -500,9 +499,9 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "ncbi_ncrna_count",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "Non-coding RNA count. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "Non-coding RNA count. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_organism_name",
@@ -512,9 +511,9 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "ncbi_protein_count",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "Protein count. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "Protein count. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_refseq_category",
@@ -524,39 +523,39 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "ncbi_rrna_count",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "rRNA count. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "rRNA count. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_scaffold_count",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "Number of scaffolds. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "Number of scaffolds. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_scaffold_l50",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "L50 of scaffolds. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "L50 of scaffolds. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_scaffold_n50",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "N50 of scaffolds. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "N50 of scaffolds. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_scaffold_n75",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "N75 of scaffolds. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "N75 of scaffolds. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_scaffold_n90",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "N90 of scaffolds. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "N90 of scaffolds. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_seq_rel_date",
@@ -578,9 +577,9 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "ncbi_ssu_count",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "Number of 16S rRNA genes. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "Number of 16S rRNA genes. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_strain_identifiers",
@@ -632,15 +631,15 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "ncbi_translation_table",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "Translation table. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "Translation table. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_trna_count",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "tRNA count. Data from NCBI.", "jsonschema_type": "string"},
+            pa.int64(),
+            nullable=True,
+            metadata={"comment": "tRNA count. Data from NCBI.", "jsonschema_type": "integer"},
         ),
         pa.field(
             "ncbi_type_material_designation",
@@ -683,11 +682,11 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "ssu_contig_len",
-            pa.string(),
-            nullable=False,
+            pa.int64(),
+            nullable=True,
             metadata={
                 "comment": "Length of contig containing selected 16S rRNA gene. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "integer",
             },
         ),
         pa.field(
@@ -701,38 +700,38 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "ssu_gg_blast_align_len",
-            pa.string(),
-            nullable=False,
+            pa.int64(),
+            nullable=True,
             metadata={
                 "comment": "Alignment length of top BLAST hit in Greengenes. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "integer",
             },
         ),
         pa.field(
             "ssu_gg_blast_bitscore",
-            pa.string(),
-            nullable=False,
+            pa.float64(),
+            nullable=True,
             metadata={
                 "comment": "Bitscore of top BLAST hit in Greengenes. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "number",
             },
         ),
         pa.field(
             "ssu_gg_blast_evalue",
-            pa.string(),
-            nullable=False,
+            pa.float64(),
+            nullable=True,
             metadata={
                 "comment": "E-value of top BLAST hit in Greengenes. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "number",
             },
         ),
         pa.field(
             "ssu_gg_blast_perc_identity",
-            pa.string(),
-            nullable=False,
+            pa.float64(),
+            nullable=True,
             metadata={
                 "comment": "Percent identity of top BLAST hit in Greengenes. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "number",
             },
         ),
         pa.field(
@@ -752,11 +751,11 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "ssu_length",
-            pa.string(),
-            nullable=False,
+            pa.int64(),
+            nullable=True,
             metadata={
                 "comment": "Length of single 16S rRNA gene selected from genome. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "integer",
             },
         ),
         pa.field(
@@ -770,38 +769,38 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
         pa.field(
             "ssu_silva_blast_align_len",
-            pa.string(),
-            nullable=False,
+            pa.int64(),
+            nullable=True,
             metadata={
                 "comment": "Alignment length of top BLAST hit in SILVA SSU database. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "integer",
             },
         ),
         pa.field(
             "ssu_silva_blast_bitscore",
-            pa.string(),
-            nullable=False,
+            pa.float64(),
+            nullable=True,
             metadata={
                 "comment": "Bitscore of top BLAST hit in SILVA SSU database. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "number",
             },
         ),
         pa.field(
             "ssu_silva_blast_evalue",
-            pa.string(),
-            nullable=False,
+            pa.float64(),
+            nullable=True,
             metadata={
                 "comment": "E-value of top BLAST hit in SILVA SSU database. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "number",
             },
         ),
         pa.field(
             "ssu_silva_blast_perc_identity",
-            pa.string(),
-            nullable=False,
+            pa.float64(),
+            nullable=True,
             metadata={
                 "comment": "Percent identity of top BLAST hit in SILVA SSU database. Data from GTDB.",
-                "jsonschema_type": "string",
+                "jsonschema_type": "number",
             },
         ),
         pa.field(
@@ -857,7 +856,6 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
-
 GTDB_TAXONOMY_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -874,7 +872,6 @@ GTDB_TAXONOMY_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
-
 GTDB_VS_NCBI_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -927,7 +924,6 @@ GTDB_VS_NCBI_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
-
 NCBI_VS_GTDB_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -980,7 +976,6 @@ NCBI_VS_GTDB_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
-
 GTDB_METADATA_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(GTDB_METADATA_STRUCT)
 GTDB_TAXONOMY_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(GTDB_TAXONOMY_STRUCT)
 GTDB_VS_NCBI_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(GTDB_VS_NCBI_STRUCT)

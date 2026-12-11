@@ -1,0 +1,9 @@
+gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom
+o__Nitrososphaerales,2085,7,"o__Nitrososphaerales 33.29%, o__(c__) 31.08%, o__Nitrosopumilales 27.91%, o__Candidatus Nitrosocaldales 4.17%, o__Nitrosotaleales 2.11%, o__Candidatus Cenarchaeales(c__) 1.39%, o__Candidatus Nitrosomirales(c__) 0.05%",order,232.0,archaea
+o__Methanomassiliicoccales,731,4,"o__Methanomassiliicoccales 89.6%, o__(c__) 8.62%, o__Methanomicrobiales(c__Methanomicrobia) 1.23%, o__Thermoplasmatales 0.55%",order,232.0,archaea
+o__Sulfolobales,1337,5,"o__Desulfurococcales(c__Thermoprotei) 43.83%, o__Sulfolobales(c__Thermoprotei) 38.89%, o__Acidilobales(c__Thermoprotei) 11.44%, o__Fervidicoccales(c__Thermoprotei) 4.04%, o__(c__) 1.8%",order,232.0,archaea
+o__TCS64,107,2,"o__(c__) 99.07%, o__Methanosarcinales(c__Methanomicrobia) 0.93%",order,232.0,archaea
+o__Alkanophagales,118,6,"o__Candidatus Methanophagales(c__Methanomicrobia) 41.53%, o__(c__) 33.9%, o__Methanosarcinales(c__Methanomicrobia) 20.34%, o__Candidatus Alkanophagales(c__Methanomicrobia) 2.54%, o__Methanomicrobiales(c__Methanomicrobia) 0.85%, o__Nitrosotaleales(c__Nitrososphaeria) 0.85%",order,232.0,archaea
+o__B24,46,1,o__(c__) 100.0%,order,232.0,archaea
+o__Borrarchaeales,7,3,"o__(c__) 42.86%, o__Candidatus Borrarchaeales(c__Candidatus Borrarchaeia) 42.86%, o__Candidatus Sifarchaeales 14.29%",order,232.0,archaea
+o__Bacillales_A,1,1,o__(c__) 100.0%,order,232.0,archaea

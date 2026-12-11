@@ -1,0 +1,13 @@
+gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom
+c__Nanobdellia,2643,6,"c__(p__Methanobacteriota) 83.54%, c__Methanomicrobia(p__Methanobacteriota) 10.44%, c__Candidatus Nanoarchaeia 5.9%, c__Candidatus Iainarchaeia(p__Candidatus Iainarchaeota) 0.04%, c__Candidatus Aenigmatarchaeia(p__Candidatus Aenigmatarchaeota) 0.04%, c__Nanobdellia 0.04%",class,232.0,archaea
+c__Thermoprotei_A,1390,2,"c__Thermoprotei 97.12%, c__(p__Methanobacteriota) 2.88%",class,232.0,archaea
+c__Methanobacteria,1116,4,"c__Methanobacteria 95.88%, c__ 3.94%, c__Candidatus Hadarchaeia(p__Candidatus Hadarchaeota) 0.09%, c__Methanomicrobia 0.09%",class,232.0,archaea
+c__Bathyarchaeia,1102,4,"c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 58.71%, c__(p__Methanobacteriota) 41.02%, c__Methanomicrobia(p__Methanobacteriota) 0.18%, c__Candidatus Nanoarchaeia(p__Nanobdellota) 0.09%",class,232.0,archaea
+c__E2,246,3,"c__Thermoplasmata 55.69%, c__(p__Methanobacteriota) 41.06%, c__Halobacteria(p__Methanobacteriota) 3.25%",class,232.0,archaea
+c__Heimdallarchaeia,126,5,"c__(p__Methanobacteriota) 95.24%, c__Candidatus Kariarchaeia(p__Candidatus Kariarchaeota) 1.59%, c__Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.)(p__Candidatus Heimdallarchaeota) 1.59%, c__Candidatus Bathyarchaeia(p__Candidatus Bathyarchaeota) 0.79%, c__Candidatus Hodarchaeia(p__Candidatus Hodarchaeota) 0.79%",class,232.0,archaea
+c__Jordiarchaeia,44,2,"c__Candidatus Jordarchaeia(p__) 86.36%, c__(p__Methanobacteriota) 13.64%",class,232.0,archaea
+c__Gammaproteobacteria,37,7,"c__(p__Methanobacteriota) 48.65%, c__Nitrososphaeria(p__Nitrososphaerota) 27.03%, c__Halobacteria(p__Methanobacteriota) 8.11%, c__Methanobacteria(p__Methanobacteriota) 5.41%, c__Thermoplasmata(p__Thermoplasmatota) 5.41%, c__Candidatus Poseidoniia(p__Thermoplasmatota) 2.7%, c__Methanomicrobia(p__Methanobacteriota) 2.7%",class,232.0,archaea
+c__Methanonatronarchaeia,9,2,"c__Methanonatronarchaeia(p__Methanobacteriota) 77.78%, c__(p__Methanobacteriota) 22.22%",class,232.0,archaea
+c__Sifarchaeia,8,3,"c__(p__Methanobacteriota) 37.5%, c__Candidatus Borrarchaeia(p__Candidatus Borrarchaeota) 37.5%, c__Candidatus Sifarchaeia(p__Candidatus Sifarchaeota) 25.0%",class,232.0,archaea
+c__DAOVMN01,2,1,c__Thermoplasmata 100.0%,class,232.0,archaea
+c__JAQUQK01,1,1,c__(p__Methanobacteriota) 100.0%,class,232.0,archaea
