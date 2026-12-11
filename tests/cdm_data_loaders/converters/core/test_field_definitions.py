@@ -1,11 +1,11 @@
 """Tests for external field-definition loading and interpolation."""
 
-import json
 from pathlib import Path
 from typing import Final
 
 import pyarrow as pa
 import pytest
+import yaml
 from pydantic import ValidationError
 
 from cdm_data_loaders.converters.core.field_definitions import (
@@ -28,20 +28,20 @@ def _write_definitions(tmp_path: Path, definitions: object) -> Path:
     """Write a definitions fixture and return its path.
 
     :param Path tmp_path: Temporary test directory.
-    :param object definitions: JSON-serializable definitions fixture.
+    :param object definitions: YAML-serializable definitions fixture.
     :return Path: Definitions file path.
     """
-    path = tmp_path / "definitions.json"
-    path.write_text(json.dumps(definitions), encoding="utf-8")
+    path = tmp_path / "definitions.yaml"
+    path.write_text(yaml.safe_dump(definitions), encoding="utf-8")
     return path
 
 
 def test_load_field_definitions_pass_returns_immutable_mapping(tmp_path: Path) -> None:
-    """A valid JSON definitions file loads as an immutable path-to-description mapping."""
+    """A valid YAML definitions file loads as an immutable path-to-description mapping."""
     definitions = load_field_definitions(_write_definitions(tmp_path, {"name": "Cluster name"}))
     assert definitions == {"name": "Cluster name"}
-    with pytest.raises(TypeError):
-        definitions["name"] = "Changed"
+    with pytest.raises(TypeError, match="'frozendict' object doesn't support item assignment"):
+        definitions["name"] = "Changed"  # pyright: ignore[reportIndexIssue]
 
 
 @pytest.mark.parametrize(
