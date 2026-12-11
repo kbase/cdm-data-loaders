@@ -103,6 +103,52 @@ def test_xsv_file_settings_uses_configured_dialect() -> None:
     }
 
 
+@pytest.mark.parametrize(
+    ("delimiter", "expected_extension"),
+    [(",", ".csv"), ("\t", ".tsv"), (";", ".ssv")],
+    ids=["comma_csv", "tab_tsv", "semicolon_ssv"],
+)
+def test_excel_extractor_infers_output_extension_from_delimiter(
+    tmp_path: Path,
+    delimiter: str,
+    expected_extension: str,
+) -> None:
+    """Infer CSV or TSV output extensions from the configured delimiter."""
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    _write_workbook(input_dir / "example.xlsx")
+    extractor = ExcelExtractor(
+        _Profile(contexts=[], sheet_names=[]),
+        _xsv_config(**{"x-delimiter": delimiter}),
+    )
+
+    written = extractor.process_directory(input_dir, tmp_path / "output")
+
+    assert [Path(path).suffix for path in written] == [expected_extension, expected_extension]
+
+
+def test_excel_extractor_requires_extension_for_unknown_delimiter() -> None:
+    """Require an explicit output extension when the delimiter has no default mapping."""
+    with pytest.raises(ValueError, match="No default output extension"):
+        ExcelExtractor(_Profile(contexts=[], sheet_names=[]), _xsv_config(**{"x-delimiter": "|"}))
+
+
+def test_excel_extractor_honors_explicit_output_extension(tmp_path: Path) -> None:
+    """Use an explicit output extension instead of the delimiter-derived default."""
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    _write_workbook(input_dir / "example.xlsx")
+    extractor = ExcelExtractor(
+        _Profile(contexts=[], sheet_names=[]),
+        _xsv_config(**{"x-delimiter": ","}),
+        output_extension=".txt",
+    )
+
+    written = extractor.process_directory(input_dir, tmp_path / "output")
+
+    assert [Path(path).name for path in written] == ["first.txt", "second.txt"]
+
+
 @pytest.mark.parametrize("extension", ["", "tsv", "."], ids=["empty", "missing_dot", "dot_only"])
 def test_excel_extractor_rejects_invalid_output_extension(extension: str) -> None:
     """Reject output extensions that are empty or lack a filename suffix."""

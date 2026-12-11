@@ -21,7 +21,7 @@ from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 
 GTDB_PIPELINE_NAME: Final[str] = "gtdb"
 GTDB_HOOKS_MODULE: Final[str] = "cdm_data_loaders.datasets.gtdb.hooks"
-DEFAULT_GTDB_FILE_GLOB: Final[str] = "**/*.tsv*"
+DEFAULT_GTDB_FILE_GLOB: Final[str] = "**/*.*sv*"
 
 GTDB_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(select_cli_shortcuts(SHORTCUTS, FILE_GLOB))
 
@@ -47,7 +47,7 @@ class GtdbSettings(XsvIngestSettings):
         FileGlob,
         Field(
             default=DEFAULT_GTDB_FILE_GLOB,
-            description=file_glob_description("Glob pattern for GTDB TSV files within each table subdirectory"),
+            description=file_glob_description("Glob pattern for GTDB CSV and TSV files within each table subdirectory"),
         ),
     ]
 
@@ -57,7 +57,7 @@ class GtdbSettings(XsvIngestSettings):
         validated_schema: ValidatedXsvSchema,
         default_pyarrow_schema: pa.Schema | None = None,
     ) -> pa.Schema:
-        """Resolve the PyArrow schema used to read ``table_name`` from GTDB TSV input.
+        """Resolve the PyArrow schema used to read ``table_name`` from GTDB XSV input.
 
         :param table_name: input table name
         :type table_name: str

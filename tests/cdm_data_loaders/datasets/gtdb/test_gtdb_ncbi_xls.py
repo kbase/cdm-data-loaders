@@ -22,7 +22,7 @@ from cdm_data_loaders.datasets.gtdb.gtdb_ncbi_xls import (
     HEADER_PATTERNS,
     NCBI_VS,
     RANK_PLURALS,
-    XSV_FILE_SETTINGS,
+    XSV_CONFIG,
     WorkbookMetadata,
     _validate_sheet_columns,
     _validate_sheet_rank,
@@ -32,9 +32,10 @@ from cdm_data_loaders.datasets.gtdb.gtdb_ncbi_xls import (
     parse_workbook_filename,
     process_directory,
 )
+from cdm_data_loaders.parsers.excel import xsv_file_settings
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 
-EXPECTED_TSV_ROW_COUNT: Final[int] = 2
+EXPECTED_CSV_ROW_COUNT: Final[int] = 2
 NON_PATH_SENTINEL: Final[int] = 123
 
 RANK_SAMPLES: Final[dict[str, tuple[str, int, int, str]]] = {
@@ -281,7 +282,7 @@ def test_load_workbook_local_extracts_all_sheets(
     kingdom: str,
     expected_cols: list[str],
 ) -> None:
-    """Extract all 6 sheets from a local workbook into <output_dir>/<file_name>/<rank>.tsv."""
+    """Extract all 6 sheets from a local workbook into <output_dir>/<file_name>/<rank>.csv."""
     file_name = f"{direction}_r232_{kingdom}.xlsx"
     input_file = _write_sample_workbook(tmp_path / "raw_data" / "232.0" / "auxillary_files" / file_name, direction)
     output_dir = tmp_path / "derived" / "232.0" / "auxillary_files"
@@ -289,21 +290,21 @@ def test_load_workbook_local_extracts_all_sheets(
     written = load_workbook(input_file, output_dir)
 
     assert len(written) == len(RANK_PLURALS)
-    assert [Path(p).name for p in written] == [f"{rank}.tsv" for rank in RANK_PLURALS]
+    assert [Path(p).name for p in written] == [f"{rank}.csv" for rank in RANK_PLURALS]
     for path_str, rank in zip(written, RANK_PLURALS, strict=True):
-        tsv_path = Path(path_str)
-        assert tsv_path.parent == output_dir / file_name
-        with tsv_path.open("r", encoding="utf-8", newline="") as fh:
-            rows = list(csv.reader(fh, delimiter="\t", quotechar='"', doublequote=True))
+        csv_path = Path(path_str)
+        assert csv_path.parent == output_dir / file_name
+        with csv_path.open("r", encoding="utf-8", newline="") as fh:
+            rows = list(csv.reader(fh, delimiter=",", quotechar='"', doublequote=True))
         assert rows[0] == expected_cols
-        assert len(rows) == EXPECTED_TSV_ROW_COUNT
+        assert len(rows) == EXPECTED_CSV_ROW_COUNT
         assert rows[1][4:] == [rank, "232.0", kingdom]
 
 
 def test_load_workbook_escapes_embedded_quotes_and_preserves_na_strings(tmp_path: Path) -> None:
-    """Preserve literal NA strings on Excel import and double embedded quotes on TSV export."""
-    assert dict(XSV_FILE_SETTINGS) == {
-        "sep": "\t",
+    """Preserve literal NA strings on Excel import and double embedded quotes on CSV export."""
+    assert dict(xsv_file_settings(XSV_CONFIG)) == {
+        "sep": ",",
         "header": True,
         "index": False,
         "quoting": csv.QUOTE_MINIMAL,
@@ -325,7 +326,7 @@ def test_load_workbook_escapes_embedded_quotes_and_preserves_na_strings(tmp_path
     raw_text = Path(written[0]).read_text(encoding="utf-8")
     assert '"s__""Candidatus"" example 100.0%"' in raw_text
     with Path(written[0]).open("r", encoding="utf-8", newline="") as fh:
-        rows = list(csv.reader(fh, delimiter="\t", quotechar='"', doublequote=True))
+        rows = list(csv.reader(fh, delimiter=",", quotechar='"', doublequote=True))
     assert rows[1][0] == "NA"
     assert rows[1][3] == 's__"Candidatus" example 100.0%'
 
@@ -339,7 +340,7 @@ def test_load_workbook_explicit_release_override_and_validation(tmp_path: Path) 
     written = load_workbook(input_file, output_dir, release="232.1")
     assert len(written) == len(RANK_PLURALS)
     with Path(written[0]).open("r", encoding="utf-8", newline="") as fh:
-        rows = list(csv.reader(fh, delimiter="\t"))
+        rows = list(csv.reader(fh, delimiter=","))
     assert rows[1][5] == "232.1"
 
     with pytest.raises(ValueError, match="does not match expected pattern"):
@@ -351,7 +352,7 @@ def test_load_workbook_s3_roundtrip_with_moto(
     monkeypatch: pytest.MonkeyPatch,
     s3_moto_endpoint: str,
 ) -> None:
-    """Read an Excel workbook from S3 and write extracted TSVs to S3 via fsspec."""
+    """Read an Excel workbook from S3 and write extracted CSVs to S3 via fsspec."""
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
     monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
@@ -381,11 +382,11 @@ def test_load_workbook_s3_roundtrip_with_moto(
     )
     phylum_obj = s3.get_object(
         Bucket=bucket,
-        Key=f"refdata/datasets/gtdb/derived/232.0/auxillary_files/{file_name}/phylum.tsv",
+        Key=f"refdata/datasets/gtdb/derived/232.0/auxillary_files/{file_name}/phylum.csv",
     )
     lines = phylum_obj["Body"].read().decode("utf-8").splitlines()
-    assert lines[0] == "gtdb_taxon\tn_genomes\tn_ncbi_taxa\tncbi_taxon_list\trank\trelease\tkingdom"
-    assert lines[1].endswith("\tphylum\t232.0\tarchaea")
+    assert lines[0] == "gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom"
+    assert lines[1].endswith(",phylum,232.0,archaea")
 
 
 def test_cli_processes_input_dir_with_default_glob(tmp_path: Path) -> None:
@@ -399,8 +400,8 @@ def test_cli_processes_input_dir_with_default_glob(tmp_path: Path) -> None:
     written = cli.run(["--input-dir", str(input_dir), "--output-dir", str(output_dir)])
 
     assert len(written) == len(RANK_PLURALS) * 2
-    assert (output_dir / "gtdb_vs_ncbi_r232_archaea.xlsx" / "phylum.tsv").is_file()
-    assert (output_dir / "ncbi_vs_gtdb_r232_bacteria.xlsx" / "species.tsv").is_file()
+    assert (output_dir / "gtdb_vs_ncbi_r232_archaea.xlsx" / "phylum.csv").is_file()
+    assert (output_dir / "ncbi_vs_gtdb_r232_bacteria.xlsx" / "species.csv").is_file()
 
 
 def test_settings_accepts_s3_output_dir_and_rejects_unknown_protocol(tmp_path: Path) -> None:
@@ -457,19 +458,19 @@ def test_check_output_dir_handles_non_string_and_local_path(tmp_path: Path) -> N
         ),
     ],
 )
-def test_bundled_gtdb_vs_schemas_validate_dereference_and_match_tsv_output(
+def test_bundled_gtdb_vs_schemas_validate_dereference_and_match_csv_output(
     tmp_path: Path,
     schema_name: str,
     direction: str,
     expected_fields: dict[str, pa.DataType],
 ) -> None:
-    """Load bundled GTDB comparison schema via relative $ref, convert to PyArrow, and validate extracted TSV rows."""
+    """Load bundled GTDB comparison schema via relative $ref, convert to PyArrow, and validate extracted CSV rows."""
     schema_path = Path(str(importlib.resources.files("cdm_data_loaders.schemas.gtdb").joinpath(schema_name)))
     validated = ValidatedXsvSchema.from_file(schema_path)
 
     assert validated.headers == list(expected_fields)
     assert validated.xsv_config.has_header_line is True
-    assert validated.xsv_config.delimiter == "\t"
+    assert validated.xsv_config.delimiter == ","
     assert validated.xsv_config.quote == '"'
     assert validated.xsv_config.escape is None
     assert validated.xsv_config.no_quoting is False
@@ -483,7 +484,7 @@ def test_bundled_gtdb_vs_schemas_validate_dereference_and_match_tsv_output(
 
     validator = Draft202012Validator(validated.qsv_schema)
     with Path(written[0]).open("r", encoding="utf-8", newline="") as fh:
-        reader = csv.DictReader(fh, delimiter="\t", quotechar='"', doublequote=True)
+        reader = csv.DictReader(fh, delimiter=",", quotechar='"', doublequote=True)
         for row in reader:
             typed_row = {
                 **row,
@@ -494,10 +495,10 @@ def test_bundled_gtdb_vs_schemas_validate_dereference_and_match_tsv_output(
 
 
 def test_cli_e2e_x_vs_y_output_matches_derived_fixtures(tmp_path: Path) -> None:
-    """Run gtdb_ncbi_xls CLI against tests/data/gtdb/x_vs_y and assert output matches x_vs_y_derived byte-for-byte."""
+    """Run gtdb_ncbi_xls CLI against tests/data/gtdb/x_vs_y and assert output matches x_vs_y_samples_derived_xsv byte-for-byte."""
     gtdb_data_dir = Path(__file__).resolve().parents[3] / "data" / "gtdb"
-    input_dir = gtdb_data_dir / "x_vs_y"
-    expected_dir = gtdb_data_dir / "x_vs_y_derived"
+    input_dir = gtdb_data_dir / "x_vs_y_samples"
+    expected_dir = gtdb_data_dir / "x_vs_y_samples_derived_xsv"
     output_dir = tmp_path / "x_vs_y_derived"
 
     written = cli.run(

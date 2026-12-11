@@ -1,0 +1,7 @@
+gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom
+s__Methanocatella smithii,186,3,"s__Methanobrevibacter smithii 92.47%, s__(g__) 6.99%, s__Methanobrevibacter intestini 0.54%",species,232.0,archaea
+s__Haloarcula marismortui,9,4,"s__Haloarcula marismortui 55.56%, s__(g__) 22.22%, s__Haloarcula argentinensis 11.11%, s__Haloarcula quadrata 11.11%",species,232.0,archaea
+s__MTP4 sp9310u,2,1,s__(g__) 100.0%,species,232.0,archaea
+s__Methanosuratincola verstraetei,3,3,"s__(g__) 33.33%, s__Candidatus Methanosuratincola verstraetei 33.33%, s__Candidatus Methanosuratincola subterraneus 33.33%",species,232.0,archaea
+s__Methanogaster_A sp030604085,1,1,s__(g__) 100.0%,species,232.0,archaea
+s__Methanothermobacter thermautotrophicus_A,2,2,"s__Methanothermobacter thermautotrophicus 50.0%, s__(g__) 50.0%",species,232.0,archaea

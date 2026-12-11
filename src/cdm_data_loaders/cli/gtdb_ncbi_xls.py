@@ -1,4 +1,4 @@
-r"""CLI for extracting GTDB/NCBI comparison Excel workbooks to TSV files.
+r"""CLI for extracting GTDB/NCBI comparison Excel workbooks to CSV files.
 
 Run via the ``gtdb_ncbi_xls`` console script::
 
@@ -24,7 +24,7 @@ CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict({**EXCEL_CLI_SHORTCUTS, 
 
 
 class GtdbNcbiXlsSettings(ExcelExtractSettings):
-    """CLI settings for extracting GTDB/NCBI comparison Excel workbooks to TSV files."""
+    """CLI settings for extracting GTDB/NCBI comparison Excel workbooks to CSV files."""
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(
         cli_prog_name="gtdb_ncbi_xls",
@@ -48,7 +48,7 @@ def run(settings: GtdbNcbiXlsSettings) -> list[str]:
     """Run the GTDB/NCBI spreadsheet preprocessor with validated settings.
 
     :param GtdbNcbiXlsSettings settings: validated CLI settings
-    :return list[str]: list of written TSV file paths or URLs
+    :return list[str]: list of written CSV file paths or URLs
     """
     return process_directory(settings.input_dir, settings.output_dir, settings.file_glob, release=settings.release)
 

@@ -18,7 +18,7 @@ import pandas as pd
 from frozendict import frozendict
 from fsspec.core import split_protocol
 
-from cdm_data_loaders.parsers.excel import DEFAULT_FILE_GLOB, ExcelExtractor, SheetOutput, xsv_file_settings
+from cdm_data_loaders.parsers.excel import DEFAULT_FILE_GLOB, ExcelExtractor, SheetOutput
 from cdm_data_loaders.validation.jsonschema.xsv_config import XsvConfig
 
 BACTERIA: Final[str] = "bacteria"
@@ -66,7 +66,6 @@ GTDB_VS_DEFS: Final[dict[str, Any]] = json.loads(
 XSV_CONFIG: Final[XsvConfig] = XsvConfig.model_validate(
     {**GTDB_VS_DEFS["$defs"]["x-xsv-config"], "x-headers": list(COLUMN_NAMES[GTDB_VS])}
 )
-XSV_FILE_SETTINGS: Final[frozendict[str, Any]] = xsv_file_settings(XSV_CONFIG)
 
 
 @dataclass(frozen=True, slots=True)
@@ -307,20 +306,20 @@ def load_workbook(
     release: str | None = None,
     storage_options: dict[str, Any] | None = None,
 ) -> list[str]:
-    r"""Extract all worksheets from a GTDB/NCBI Excel workbook and write them as TSV files.
+    r"""Extract all worksheets from a GTDB/NCBI Excel workbook and write them as CSV files.
 
     Works on local paths and any ``fsspec``-supported URL (such as ``s3://...``).
-    Output TSV files are written to ``<output_dir_path>/<file_name>/<rank>.tsv``.
+    Output CSV files are written to ``<output_dir_path>/<file_name>/<rank>.csv``.
 
     :param str | Path file_path: local path or ``fsspec`` URL to the Excel workbook
-    :param str | Path output_dir_path: local directory or ``fsspec`` URL for derived TSV files
+    :param str | Path output_dir_path: local directory or ``fsspec`` URL for derived CSV files
     :param str | None direction: optional comparison direction; inferred from filename when ``None``
     :param str | None release: optional explicit GTDB release string (``^\d+\.\d+$``); extracted from
         ``file_path`` when ``None``
     :param dict[str, Any] | None storage_options: optional keyword arguments forwarded to
         ``fsspec.core.url_to_fs`` for remote URLs
     :raises ValueError: if filename, release, sheet rank, or worksheet columns are invalid
-    :return list[str]: list of written TSV file paths or URLs
+    :return list[str]: list of written CSV file paths or URLs
     """
     extractor = ExcelExtractor(GtdbNcbiProfile(direction=direction, release=release), XSV_CONFIG)
     return extractor.load_workbook(file_path, output_dir_path, storage_options=storage_options)
@@ -337,13 +336,13 @@ def process_directory(
     r"""Process all matching GTDB/NCBI Excel workbooks in ``input_dir`` into ``output_dir``.
 
     :param str | Path input_dir: local directory or ``fsspec`` URL containing Excel workbooks
-    :param str | Path output_dir: local directory or ``fsspec`` URL for derived TSV files
+    :param str | Path output_dir: local directory or ``fsspec`` URL for derived CSV files
     :param str file_glob: glob pattern for input Excel files, defaults to ``'*.xlsx'``
     :param str | None release: optional explicit GTDB release string (``^\d+\.\d+$``); extracted from
         path when ``None``
     :param dict[str, Any] | None storage_options: optional keyword arguments forwarded to
         ``fsspec.core.url_to_fs`` for remote URLs
-    :return list[str]: list of all written TSV file paths or URLs
+    :return list[str]: list of all written CSV file paths or URLs
     """
     extractor = ExcelExtractor(GtdbNcbiProfile(release=release), XSV_CONFIG)
     return extractor.process_directory(
