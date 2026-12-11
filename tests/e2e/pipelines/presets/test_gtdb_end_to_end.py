@@ -33,11 +33,11 @@ GTDB_TEST_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
 def _copy_first_data_row(src: Path, *, has_header_line: bool) -> str:
     """Read the header (when ``has_header_line`` is True) plus first data row from ``src``.
 
-    :param src: source TSV fixture path
+    :param src: source XSV fixture path
     :type src: Path
     :param has_header_line: whether line 1 of ``src`` is a header row to preserve
     :type has_header_line: bool
-    :return: extracted TSV text containing the first data row (and header if enabled)
+    :return: extracted XSV text containing the first data row (and header if enabled)
     :rtype: str
     """
     with src.open("r", encoding="utf-8") as fh:
@@ -47,7 +47,7 @@ def _copy_first_data_row(src: Path, *, has_header_line: bool) -> str:
 
 
 def _stage_gtdb_sample_tree(input_dir: Path) -> None:
-    """Populate all four GTDB table subdirectories with sample TSV and TSV.GZ inputs.
+    """Populate all four GTDB table subdirectories with sample XSV and XSV.GZ inputs.
 
     :param input_dir: root input directory to populate
     :type input_dir: Path
@@ -59,27 +59,33 @@ def _stage_gtdb_sample_tree(input_dir: Path) -> None:
     (input_dir / GTDB_VS_NCBI_TABLE / "gtdb_vs_ncbi_r232_archaea.xlsx").mkdir(parents=True, exist_ok=True)
     (input_dir / NCBI_VS_GTDB_TABLE / "ncbi_vs_gtdb_r232_archaea.xlsx").mkdir(parents=True, exist_ok=True)
 
-    meta_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "metadata" / "ar53_metadata.tsv", has_header_line=True)
+    meta_row = _copy_first_data_row(
+        GTDB_TEST_DATA_DIR / "metadata_samples" / "ar53_metadata_r232.tsv",
+        has_header_line=True,
+    )
     (input_dir / GTDB_METADATA_TABLE / "ar53_metadata.tsv").write_text(meta_row, encoding="utf-8")
 
-    tax_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "taxonomy" / "ar53_taxonomy.tsv", has_header_line=False)
+    tax_row = _copy_first_data_row(
+        GTDB_TEST_DATA_DIR / "taxonomy_samples" / "ar53_taxonomy_r232.tsv",
+        has_header_line=False,
+    )
     with gzip.open(input_dir / GTDB_TAXONOMY_TABLE / "ar53_taxonomy.tsv.gz", "wt", encoding="utf-8") as gz_fh:
         gz_fh.write(tax_row)
 
     gvn_rows = _copy_first_data_row(
-        GTDB_TEST_DATA_DIR / "x_vs_y_derived" / "gtdb_vs_ncbi_r232_archaea.xlsx" / "order.tsv",
+        GTDB_TEST_DATA_DIR / "x_vs_y_derived" / "gtdb_vs_ncbi_r232_archaea.xlsx" / "order.csv",
         has_header_line=True,
     )
-    (input_dir / GTDB_VS_NCBI_TABLE / "gtdb_vs_ncbi_r232_archaea.xlsx" / "order.tsv").write_text(
+    (input_dir / GTDB_VS_NCBI_TABLE / "gtdb_vs_ncbi_r232_archaea.xlsx" / "order.csv").write_text(
         gvn_rows,
         encoding="utf-8",
     )
 
     nvg_rows = _copy_first_data_row(
-        GTDB_TEST_DATA_DIR / "x_vs_y_derived" / "ncbi_vs_gtdb_r232_archaea.xlsx" / "order.tsv",
+        GTDB_TEST_DATA_DIR / "x_vs_y_derived" / "ncbi_vs_gtdb_r232_archaea.xlsx" / "order.csv",
         has_header_line=True,
     )
-    (input_dir / NCBI_VS_GTDB_TABLE / "ncbi_vs_gtdb_r232_archaea.xlsx" / "order.tsv").write_text(
+    (input_dir / NCBI_VS_GTDB_TABLE / "ncbi_vs_gtdb_r232_archaea.xlsx" / "order.csv").write_text(
         nvg_rows,
         encoding="utf-8",
     )
@@ -117,16 +123,18 @@ def test_run_xsv_pipeline_gtdb_duckdb_multi_table_and_rejections(
         pipeline_name_prefix=f"gtdb_multi_xsv_{loader_file_format}",
     )
 
-    assert fetch_all_duckdb(load_info.pipeline, "SELECT accession FROM gtdb_metadata") == [
-        ("GB_GCA_041569275.1",),
+    assert fetch_all_duckdb(
+        load_info.pipeline, "SELECT accession, gtdb_representative, ncbi_taxid FROM gtdb_metadata"
+    ) == [
+        ("ncbi.assembly:GCF_001723155.1", False, "NCBITaxon:1897478"),
     ]
     assert fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_id, gtdb_id FROM gtdb_taxonomy") == [
         (
-            "ncbi.assembly:GCF_964307495.1",
+            "ncbi.assembly:GCA_038732095.1",
             (
-                "gtdb:d__Archaea;p__Methanobacteriota;c__Methanobacteria;"
-                "o__Methanobacteriales;f__Methanobacteriaceae;g__Methanocatella;"
-                "s__Methanocatella smithii"
+                "gtdb:d__Archaea;p__Thermoproteota;c__Thermoprotei_A;"
+                "o__Sulfolobales;f__Sulfolobaceae;g__Metallosphaera;"
+                "s__Metallosphaera sedula"
             ),
         ),
     ]
@@ -137,32 +145,62 @@ def test_run_xsv_pipeline_gtdb_duckdb_multi_table_and_rejections(
         ("Halobacteriales", "order", "232.0", "archaea"),
     ]
     expected_gvn_items = [
-        ("Halobacteriales", Decimal("97.12")),
-        ("(c__)", Decimal("2.52")),
-        ("Candidatus Hikarchaeales(c__Candidatus Hikarchaeia)", Decimal("0.22")),
-        ("Halorutilales", Decimal("0.14")),
+        ("o__Halobacteriales 97.12%", "Halobacteriales", None, None, Decimal("97.12")),
+        ("o__(c__) 2.52%", None, None, "class", Decimal("2.52")),
+        (
+            "o__Candidatus Hikarchaeales(c__Candidatus Hikarchaeia) 0.22%",
+            "Candidatus Hikarchaeales",
+            "Candidatus Hikarchaeia",
+            "class",
+            Decimal("0.22"),
+        ),
+        ("o__Halorutilales 0.14%", "Halorutilales", None, None, Decimal("0.14")),
     ]
     expected_nvg_items = [
-        ("gtdb:o__Halobacteriales", Decimal("99.34")),
-        ("gtdb:o__JACPAO01(c__E2)", Decimal("0.59")),
-        ("gtdb:o__JACQPN01(c__SW-10-69-26)", Decimal("0.07")),
+        ("o__Halobacteriales 99.34%", "gtdb:o__Halobacteriales", None, None, Decimal("99.34")),
+        ("o__JACPAO01(c__E2) 0.59%", "gtdb:o__JACPAO01", "gtdb:c__E2", "class", Decimal("0.59")),
+        ("o__JACQPN01(c__SW-10-69-26) 0.07%", "gtdb:o__JACQPN01", "gtdb:c__SW-10-69-26", "class", Decimal("0.07")),
     ]
     if loader_file_format == "parquet":
         gvn_raw = fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_taxon_list FROM gtdb_vs_ncbi")[0][0]
         gvn_items = json.loads(gvn_raw, parse_float=Decimal) if isinstance(gvn_raw, str) else gvn_raw
-        assert [(item["name"], round(item["percent"], 2)) for item in gvn_items] == expected_gvn_items
+        assert [
+            (
+                item["raw_value"],
+                item["name"],
+                item["taxonomic_parent"],
+                item["taxonomic_parent_rank"],
+                Decimal(str(item["percent"])).quantize(Decimal("0.01")),
+            )
+            for item in gvn_items
+        ] == expected_gvn_items
         nvg_raw = fetch_all_duckdb(load_info.pipeline, "SELECT gtdb_taxon_list FROM ncbi_vs_gtdb")[0][0]
         nvg_items = json.loads(nvg_raw, parse_float=Decimal) if isinstance(nvg_raw, str) else nvg_raw
-        assert [(item["name"], round(item["percent"], 2)) for item in nvg_items] == expected_nvg_items
+        assert [
+            (
+                item["raw_value"],
+                item["name"],
+                item["taxonomic_parent"],
+                item["taxonomic_parent_rank"],
+                Decimal(str(item["percent"])).quantize(Decimal("0.01")),
+            )
+            for item in nvg_items
+        ] == expected_nvg_items
     else:
         gvn_child = fetch_all_duckdb(
             load_info.pipeline,
-            "SELECT name, ROUND(percent, 2) FROM gtdb_vs_ncbi__ncbi_taxon_list ORDER BY _dlt_list_idx",
+            (
+                "SELECT raw_value, name, taxonomic_parent, taxonomic_parent_rank, ROUND(percent, 2) "
+                "FROM gtdb_vs_ncbi__ncbi_taxon_list ORDER BY _dlt_list_idx"
+            ),
         )
         assert gvn_child == expected_gvn_items
         nvg_child = fetch_all_duckdb(
             load_info.pipeline,
-            "SELECT name, ROUND(percent, 2) FROM ncbi_vs_gtdb__gtdb_taxon_list ORDER BY _dlt_list_idx",
+            (
+                "SELECT raw_value, name, taxonomic_parent, taxonomic_parent_rank, ROUND(percent, 2) "
+                "FROM ncbi_vs_gtdb__gtdb_taxon_list ORDER BY _dlt_list_idx"
+            ),
         )
         assert nvg_child == expected_nvg_items
     assert fetch_all_duckdb(
@@ -180,7 +218,10 @@ def test_run_xsv_pipeline_generic_settings_with_gtdb_hooks_module(tmp_path: Path
     input_dir = tmp_path / "generic_gtdb_in"
     tax_dir = input_dir / GTDB_TAXONOMY_TABLE
     tax_dir.mkdir(parents=True)
-    tax_row = _copy_first_data_row(GTDB_TEST_DATA_DIR / "taxonomy" / "ar53_taxonomy.tsv", has_header_line=False)
+    tax_row = _copy_first_data_row(
+        GTDB_TEST_DATA_DIR / "taxonomy_samples" / "ar53_taxonomy_r232.tsv",
+        has_header_line=False,
+    )
     (tax_dir / "ar53_taxonomy.tsv").write_text(tax_row, encoding="utf-8")
 
     settings = make_cts_settings(
@@ -188,7 +229,7 @@ def test_run_xsv_pipeline_generic_settings_with_gtdb_hooks_module(tmp_path: Path
         tmp_path,
         input_dir=str(input_dir),
         dataset_name="custom_gtdb_ds",
-        file_glob="**/*.tsv*",
+        file_glob="**/*.*sv*",
         entity_schemas=GTDB_HOOKS_MODULE,
         transforms_module=GTDB_HOOKS_MODULE,
         output_schemas_module=GTDB_HOOKS_MODULE,
@@ -204,6 +245,6 @@ def test_run_xsv_pipeline_generic_settings_with_gtdb_hooks_module(tmp_path: Path
         pipeline_name_prefix="generic_xsv_gtdb",
     )
     assert fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_id FROM gtdb_taxonomy") == [
-        ("ncbi.assembly:GCF_964307495.1",),
+        ("ncbi.assembly:GCA_038732095.1",),
     ]
     assert GTDB_METADATA_TABLE not in load_info.pipeline.default_schema.tables

@@ -1,0 +1,9 @@
+gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom
+f__Methanobacteriaceae,1038,3,"f__Methanobacteriaceae 95.66%, f__(o__) 4.24%, f__Candidatus Hadarchaeaceae(o__Candidatus Hadarchaeales) 0.1%",family,232.0,archaea
+f__Poseidoniaceae,802,4,"f__(o__) 60.97%, f__Candidatus Poseidoniaceae 37.78%, f__Candidatus Thalassarchaeaceae 1.0%, f__Nitrosopumilaceae(o__Nitrosopumilales) 0.25%",family,232.0,archaea
+f__Methanospirareceae,115,5,"f__(o__) 86.09%, f__Candidatus Methanophagaceae(o__Candidatus Methanophagales) 6.96%, f__Candidatus Methanospirareceae(o__Candidatus Methanophagales) 5.22%, f__Methanosarcinaceae(o__Methanosarcinales) 0.87%, f__Nitrosotaleaceae(o__Nitrosotaleales) 0.87%",family,232.0,archaea
+f__AG1,45,2,"f__(o__) 88.89%, f__Desulfurococcaceae(o__Desulfurococcales) 11.11%",family,232.0,archaea
+f__NM3,9,1,f__(o__) 100.0%,family,232.0,archaea
+f__Nanohalalkaliarchaeaceae,8,3,"f__(o__) 62.5%, f__Candidatus Asbonarchaeaceae(o__) 25.0%, f__Candidatus Nanohalalkaliarchaeaceae(o__Candidatus Nanohalobiales) 12.5%",family,232.0,archaea
+f__Borrarchaeaceae,7,3,"f__(o__) 42.86%, f__Candidatus Borrarchaeaceae 42.86%, f__Candidatus Sifarchaeaceae(o__Candidatus Sifarchaeales) 14.29%",family,232.0,archaea
+f__Burkholderiaceae_F,1,1,f__Methanomethylophilaceae(o__Methanomassiliicoccales) 100.0%,family,232.0,archaea

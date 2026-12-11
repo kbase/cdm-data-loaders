@@ -1,0 +1,8 @@
+gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom
+g__Methanocatella,489,2,"g__Methanobrevibacter 97.14%, g__(f__) 2.86%",genus,232.0,archaea
+g__Ignisphaera,113,2,"g__Ignisphaera(f__Desulfurococcaceae) 96.46%, g__(f__) 3.54%",genus,232.0,archaea
+g__Methanomassiliicoccus_A,30,1,g__Methanomassiliicoccus 100.0%,genus,232.0,archaea
+g__Nanobdella,20,4,"g__Candidatus Nanopusillus(f__Nanopusillaceae) 70.0%, g__(f__) 15.0%, g__Candidatus Nanobsidianus(f__Nanopusillaceae) 10.0%, g__Nanobdella 5.0%",genus,232.0,archaea
+g__B25,7,1,g__(f__) 100.0%,genus,232.0,archaea
+g__Borrarchaeum,7,3,"g__(f__) 42.86%, g__Candidatus Borrarchaeum 42.86%, g__Candidatus Sifarchaeum(f__Candidatus Sifarchaeaceae) 14.29%",genus,232.0,archaea
+g__Atabeyarchaeum,1,1,g__Candidatus Atabeyarchaeum(f__) 100.0%,genus,232.0,archaea
