@@ -26,12 +26,22 @@ description: >-
 
 ## Code and patterns reuse
 
-- Before writing new code, search the codebase for existing functionality; if there is not an exact match, is there functionality that could be adapted?
+- Before writing new code, search the codebase for existing functionality to reuse or adapt.
 - When using a function from the code base, look at existing usage if in doubt how it works
 - Always import from the source module; do not import via another module.
 - Do not make aliases solely for importing into another module; use `import <variable/function name> as <alias>` instead
 - DO NOT disable ruff rules to make the checks pass. Fix the root issue instead.
 
+
+## Specs
+
+The following areas of the codebase have specs that document and test their behaviour:
+
+- schema converters
+- data ingestion pipelines
+- pyarrow transforms
+
+Add new specs when adding a new pipeline, transform, or conversion, or when changing existing functionality.
 
 ## Prose
 

@@ -34,12 +34,10 @@ def as_file_item(file: FileSource) -> FileItemDict:
     carries the same fields (including ``encoding``) as items emitted by the dlt ``filesystem`` resource. Its
     ``relative_path`` is the file name.
 
-    :param file: local path or dlt file item
-    :type file: FileSource
+    :param FileSource file: local path or dlt file item
     :raises IsADirectoryError: if ``file`` is a directory
     :raises FileNotFoundError: if ``file`` does not exist
-    :return: file item for ``file``
-    :rtype: FileItemDict
+    :return FileItemDict: file item for ``file``
     """
     if isinstance(file, FileItemDict):
         return file
@@ -62,10 +60,8 @@ def source_id(file: FileSource) -> str:
     This is the file's path relative to the listed bucket or directory (``relative_path``), which does not
     depend on where the input lives. For a local path, it is the file name.
 
-    :param file: local path or dlt file item
-    :type file: FileSource
-    :return: source identifier
-    :rtype: str
+    :param FileSource file: local path or dlt file item
+    :return str: source identifier
     """
     if isinstance(file, FileItemDict):
         return file["relative_path"]
@@ -75,10 +71,8 @@ def source_id(file: FileSource) -> str:
 def source_url(file: FileSource | IO[bytes]) -> str:
     """Return a human-readable location for ``file``, for log messages.
 
-    :param file: local path, dlt file item, or open handle
-    :type file: FileSource | IO[bytes]
-    :return: ``file_url`` for a file item, the path as given for a local path, otherwise the handle's name
-    :rtype: str
+    :param FileSource | IO[bytes] file: local path, dlt file item, or open handle
+    :return str: ``file_url`` for a file item, the path as given for a local path, otherwise the handle's name
     """
     if isinstance(file, FileItemDict):
         return file["file_url"]
@@ -94,10 +88,8 @@ def open_binary(file: FileSource | IO[bytes]) -> Generator[IO[bytes]]:
     An already-open binary handle is yielded as-is and is not closed on exit, so callers can share one handle
     between several readers (e.g. read the XML head matter, ``seek(0)``, then stream the file).
 
-    :param file: local path, dlt file item, or open binary handle
-    :type file: FileSource | IO[bytes]
-    :yield: open binary handle
-    :rtype: Generator[IO[bytes]]
+    :param FileSource | IO[bytes] file: local path, dlt file item, or open binary handle
+    :yield Generator[IO[bytes]]: open binary handle
     """
     if isinstance(file, (str, Path, FileItemDict)):
         with as_file_item(file).open(mode="rb") as fh:
@@ -109,10 +101,8 @@ def open_binary(file: FileSource | IO[bytes]) -> Generator[IO[bytes]]:
 def is_local(file_item: FileItemDict) -> bool:
     """Return True if ``file_item`` is on the local filesystem.
 
-    :param file_item: dlt file item
-    :type file_item: FileItemDict
-    :return: whether the item's fsspec filesystem is the local filesystem
-    :rtype: bool
+    :param FileItemDict file_item: dlt file item
+    :return bool: whether the item's fsspec filesystem is the local filesystem
     """
     protocol: str | tuple[str, ...] | list[str] = file_item.fsspec.protocol
     protocols = (protocol,) if isinstance(protocol, str) else tuple(protocol)
@@ -127,13 +117,10 @@ def local_copy(file_item: FileItemDict, dest_dir: Path) -> Generator[Path]:
     decompressed), to ``dest_dir / relative_path`` and deleted on exit. Keeping the relative path means files
     with the same name in different directories do not overwrite each other.
 
-    :param file_item: dlt file item
-    :type file_item: FileItemDict
-    :param dest_dir: directory to download remote files into
-    :type dest_dir: Path
+    :param FileItemDict file_item: dlt file item
+    :param Path dest_dir: directory to download remote files into
     :raises ValueError: if the item's relative path would place the download outside ``dest_dir``
-    :yield: local path to the file
-    :rtype: Generator[Path]
+    :yield Generator[Path]: local path to the file
     """
     if is_local(file_item):
         yield Path(file_item.local_file_path)

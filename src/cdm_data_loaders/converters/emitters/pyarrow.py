@@ -107,18 +107,17 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
     _root_table_clause: ClassVar[str] = "An Arrow table requires a struct at the top level of its schema."
     _scalar_type_map: ClassVar[Mapping[str, pa.DataType]] = SCALAR_TYPE_MAP
     _enum_type_map: ClassVar[Mapping[str, pa.DataType]] = ENUM_TYPE_MAP
-    _decimal_type_factory: ClassVar = pa.decimal128
+    _decimal_type_factory: ClassVar = staticmethod(pa.decimal128)
 
     format_map: SkipJsonSchema[frozendict[str, pa.DataType]] = DEFAULT_FORMAT_MAP
 
     def emit(self, document: SchemaDocument) -> pa.Schema:
         """Emit a table schema, requiring the root to be a struct.
 
-        :param document: the schema document to convert
-        :type document: SchemaDocument
-        :return: the Arrow schema
-        :rtype: pa.Schema
+        :param SchemaDocument document: the schema document to convert
+        :return pa.Schema: the Arrow schema
         :raises PyArrowEmitterError: if the root does not resolve to a struct
+        :raises self._non_struct_root_error: if the operation cannot be completed
         """
         result = self._emit_root_node(document)
         if pa.types.is_struct(result):
@@ -128,10 +127,8 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
     def emit_table(self, document: SchemaDocument) -> pa.Table:
         """Emit an empty table with the document's schema.
 
-        :param document: the schema document to convert
-        :type document: SchemaDocument
-        :return: a zero-row table
-        :rtype: pa.Table
+        :param SchemaDocument document: the schema document to convert
+        :return pa.Table: a zero-row table
         :raises PyArrowEmitterError: if the root does not resolve to a struct
         """
         return self.emit(document).empty_table()
@@ -141,14 +138,10 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
     ) -> dict[str, str]:
         """Select field metadata and encode it as Arrow's string key/value pairs.
 
-        :param node: the node whose constraints, annotations and extensions are searched
-        :type node: TypedNode
-        :param ctx: draft-specific metadata context
-        :type ctx: ConversionContext
-        :param field: the owning field, whose annotations and extensions take precedence
-        :type field: SchemaField | None
-        :return: ``jsonschema`` (JSON object), ``comment`` and ``original_union`` (JSON array) entries
-        :rtype: dict[str, str]
+        :param TypedNode node: the node whose constraints, annotations and extensions are searched
+        :param ConversionContext ctx: draft-specific metadata context
+        :param SchemaField | None field: the owning field, whose annotations and extensions take precedence
+        :return dict[str, str]: ``jsonschema`` (JSON object), ``comment`` and ``original_union`` (JSON array) entries
         """
         values, jsonschema, original_union = self._select_metadata_parts(node, ctx, field)
         metadata: dict[str, str] = {}
@@ -193,7 +186,10 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
         return pa.list_(pa.field("item", element_type, nullable=element_nullable))
 
     def _emit_map(self, node: TypedNode, ctx: ConversionContext, depth: int = 0) -> pa.MapType:
-        """Emit a map with independently typed keys, values, and value field metadata."""
+        """Emit a map with independently typed keys, values, and value field metadata.
+
+        :raises self._error_cls: if node.key_type is None or node.value_type is None
+        """
         if node.key_type is None or node.value_type is None:
             msg = "Map nodes require both key_type and value_type"
             raise self._error_cls(msg)

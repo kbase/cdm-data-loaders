@@ -44,12 +44,9 @@ def validate_table_transforms(
 ) -> None:
     """Ensure every key in ``settings.table_transforms`` matches a configured input table.
 
-    :param settings: pipeline settings instance
-    :type settings: object
-    :param valid_tables: valid input table names for the pipeline
-    :type valid_tables: Iterable[str]
-    :return: ``None``
-    :rtype: None
+    :param object settings: pipeline settings instance
+    :param Iterable[str] valid_tables: valid input table names for the pipeline
+    :return None: ``None``
     """
     validate_settings_registry(settings, "table_transforms", valid_tables, "transforms_module")
 
@@ -60,12 +57,9 @@ def format_pyarrow_conversion_errors(
 ) -> str:
     """Format per-table schema conversion failures into one multi-line diagnostic message.
 
-    :param errors: mapping of table name to error object or message
-    :type errors: Mapping[str, object]
-    :param schema_kind: label inserted after ``converting`` (defaults to ``"schemas"``)
-    :type schema_kind: str
-    :return: combined diagnostic error message listing every table error
-    :rtype: str
+    :param Mapping[str, object] errors: mapping of table name to error object or message
+    :param str schema_kind: label inserted after ``converting`` (defaults to ``"schemas"``)
+    :return str: combined diagnostic error message listing every table error
     """
     details = "".join(f"{table_name}: {error}\n" for table_name, error in errors.items())
     return f"The following errors were found when converting {schema_kind} to PyArrow:\n{details}"
@@ -81,18 +75,12 @@ def classify_common_jsonschema_error[E: Exception](
 ) -> E | None:
     """Classify dereferencing, dialect, or ``SchemaError`` causes into pipeline domain exceptions.
 
-    :param exc: raised schema loading or validation exception
-    :type exc: Exception
-    :param err_msg: message passed to the constructed exception instance
-    :type err_msg: str
-    :param unresolvable_ref_cls: exception class returned for ``DereferencingError`` causes
-    :type unresolvable_ref_cls: type[E]
-    :param unsupported_dialect_cls: exception class returned for unsupported ``$schema`` dialects
-    :type unsupported_dialect_cls: type[E]
-    :param invalid_schema_cls: optional exception class returned for ``SchemaError`` causes
-    :type invalid_schema_cls: type[E] | None
-    :return: mapped exception instance, or ``None`` when none of the shared causes match
-    :rtype: E | None
+    :param Exception exc: raised schema loading or validation exception
+    :param str err_msg: message passed to the constructed exception instance
+    :param type[E] unresolvable_ref_cls: exception class returned for ``DereferencingError`` causes
+    :param type[E] unsupported_dialect_cls: exception class returned for unsupported ``$schema`` dialects
+    :param type[E] | None invalid_schema_cls: optional exception class returned for ``SchemaError`` causes
+    :return E | None: mapped exception instance, or ``None`` when none of the shared causes match
     """
     if find_validation_cause(exc, DereferencingError) is not None:
         return unresolvable_ref_cls(err_msg)
@@ -106,10 +94,8 @@ def classify_common_jsonschema_error[E: Exception](
 def uses_pyarrow_format(settings: object) -> bool:
     """Return whether ``settings.loader_file_format`` is a PyArrow-backed loader format.
 
-    :param settings: pipeline settings instance
-    :type settings: object
-    :return: ``True`` if ``loader_file_format`` uses PyArrow pages
-    :rtype: bool
+    :param object settings: pipeline settings instance
+    :return bool: ``True`` if ``loader_file_format`` uses PyArrow pages
     """
     return getattr(settings, "loader_file_format", LoaderFileFormatEnum.PARQUET) in PYARROW_FILE_FORMATS
 
@@ -123,16 +109,11 @@ def needs_default_pyarrow_schema(
 ) -> bool:
     """Return whether ``table_name`` needs its PyArrow schema generated from the input schema.
 
-    :param table_name: target table name
-    :type table_name: str
-    :param use_pyarrow: whether PyArrow output is enabled
-    :type use_pyarrow: bool
-    :param table_transforms: optional configured table transforms registry
-    :type table_transforms: TransformRegistry | None
-    :param output_schemas: optional user-supplied output schemas registry
-    :type output_schemas: ArrowSchemaRegistry | None
-    :return: ``True`` if a default PyArrow schema is needed for ``table_name``
-    :rtype: bool
+    :param str table_name: target table name
+    :param bool use_pyarrow: whether PyArrow output is enabled
+    :param TransformRegistry | None table_transforms: optional configured table transforms registry
+    :param ArrowSchemaRegistry | None output_schemas: optional user-supplied output schemas registry
+    :return bool: ``True`` if a default PyArrow schema is needed for ``table_name``
     """
     if not use_pyarrow:
         return False
@@ -151,18 +132,12 @@ def reconcile_multi_table_schema_map(
 ) -> ArrowSchemaRegistry | None:
     """Reconcile explicit ``output_schemas`` with per-table default PyArrow schemas.
 
-    :param source_tables: input table names eligible for default PyArrow schema generation
-    :type source_tables: Iterable[str]
-    :param build_default_schema: callable returning the default ``pa.Schema`` (or ``None``) for a table name
-    :type build_default_schema: Callable[[str], pa.Schema | None]
-    :param use_pyarrow: whether PyArrow output is enabled
-    :type use_pyarrow: bool
-    :param table_transforms: optional configured table transforms registry
-    :type table_transforms: TransformRegistry | None
-    :param output_schemas: optional explicit output schemas registry
-    :type output_schemas: ArrowSchemaRegistry | None
-    :return: merged ``ArrowSchemaRegistry`` or ``None`` when unschematized or ``use_pyarrow`` is ``False``
-    :rtype: ArrowSchemaRegistry | None
+    :param Iterable[str] source_tables: input table names eligible for default PyArrow schema generation
+    :param Callable[[str], pa.Schema | None] build_default_schema: callable returning the default ``pa.Schema`` (or ``None``) for a table name
+    :param bool use_pyarrow: whether PyArrow output is enabled
+    :param TransformRegistry | None table_transforms: optional configured table transforms registry
+    :param ArrowSchemaRegistry | None output_schemas: optional explicit output schemas registry
+    :return ArrowSchemaRegistry | None: merged ``ArrowSchemaRegistry`` or ``None`` when unschematized or ``use_pyarrow`` is ``False``
     """
     if not use_pyarrow:
         return None
@@ -201,8 +176,7 @@ class TransformSettingsMixin(BaseModel):
     def _validate_transforms_module(self) -> Self:
         """Load and validate ``FILE_PREPROCESSORS``, ``TABLE_TRANSFORMS``, and ``OUTPUT_SCHEMAS``.
 
-        :return: validated settings instance
-        :rtype: Self
+        :return Self: validated settings instance
         """
         if self.preprocessors_module is not None:
             self._file_preprocessors = load_file_preprocessors(self.preprocessors_module)
@@ -219,8 +193,7 @@ class TransformSettingsMixin(BaseModel):
     def _sync_composed_transforms(self) -> dict[str, TableTransformFn] | None:
         """Build and cache per-table composed transforms on this instance for ``self._table_transforms``.
 
-        :return: mapping of table names to single or composed transform callables, or ``None``
-        :rtype: dict[str, TableTransformFn] | None
+        :return dict[str, TableTransformFn] | None: mapping of table names to single or composed transform callables, or ``None``
         """
         if self._table_transforms is None:
             return None
@@ -232,6 +205,14 @@ class TransformSettingsMixin(BaseModel):
             self._composed_transforms_source = self._table_transforms
         return self._composed_transforms
 
+    @property
+    def use_pyarrow(self) -> bool:
+        """Return whether this pipeline yields ``pyarrow.Table`` pages instead of row dicts.
+
+        :return bool: ``True`` when PyArrow page output is enabled
+        """
+        return uses_pyarrow_format(self)
+
     def _validate_configured_tables(
         self,
         valid_tables: Iterable[str],
@@ -240,12 +221,9 @@ class TransformSettingsMixin(BaseModel):
     ) -> None:
         """Validate both ``file_preprocessors`` and ``table_transforms`` against ``valid_tables``.
 
-        :param valid_tables: valid table names for the pipeline
-        :type valid_tables: Iterable[str]
-        :param validate_transforms_fn: callable validating ``table_transforms`` keys
-        :type validate_transforms_fn: Callable[[Any, Iterable[str]], None]
-        :return: ``None``
-        :rtype: None
+        :param Iterable[str] valid_tables: valid table names for the pipeline
+        :param Callable[[Any, Iterable[str]], None] validate_transforms_fn: callable validating ``table_transforms`` keys
+        :return None: ``None``
         """
         validate_file_preprocessors(self, valid_tables)
         validate_transforms_fn(self, valid_tables)
@@ -253,10 +231,8 @@ class TransformSettingsMixin(BaseModel):
     def _needs_default_pyarrow_schema(self, table_name: str) -> bool:
         """Return whether ``table_name`` needs its PyArrow schema generated from the input schema.
 
-        :param table_name: target table name
-        :type table_name: str
-        :return: ``True`` when a default PyArrow schema is needed
-        :rtype: bool
+        :param str table_name: target table name
+        :return bool: ``True`` when a default PyArrow schema is needed
         """
         if not self.use_pyarrow or self.get_table_transform(table_name) is not None:
             return False
@@ -274,14 +250,10 @@ class TransformSettingsMixin(BaseModel):
     ) -> pa.Schema | None:
         """Return ``default_pyarrow_schema`` if provided, else call ``build_default`` when needed.
 
-        :param table_name: target table name
-        :type table_name: str
-        :param default_pyarrow_schema: optional pre-built default PyArrow schema
-        :type default_pyarrow_schema: pa.Schema | None
-        :param build_default: zero-arg factory producing the default PyArrow schema
-        :type build_default: Callable[[], pa.Schema]
-        :return: resolved default PyArrow schema or ``None``
-        :rtype: pa.Schema | None
+        :param str table_name: target table name
+        :param pa.Schema | None default_pyarrow_schema: optional pre-built default PyArrow schema
+        :param Callable[[], pa.Schema] build_default: zero-arg factory producing the default PyArrow schema
+        :return pa.Schema | None: resolved default PyArrow schema or ``None``
         """
         if default_pyarrow_schema is not None or not self._needs_default_pyarrow_schema(table_name):
             return default_pyarrow_schema
@@ -290,10 +262,8 @@ class TransformSettingsMixin(BaseModel):
     def _resolve_multi_table_schema_map(self, default_schemas: Mapping[str, pa.Schema]) -> None:
         """Populate ``_schema_map`` from ``_unreconciled_output_schemas`` and ``default_schemas``.
 
-        :param default_schemas: mapping of input table names to default ``pa.Schema`` instances
-        :type default_schemas: Mapping[str, pa.Schema]
-        :return: ``None``
-        :rtype: None
+        :param Mapping[str, pa.Schema] default_schemas: mapping of input table names to default ``pa.Schema`` instances
+        :return None: ``None``
         """
         self._schema_map = reconcile_multi_table_schema_map(
             default_schemas,
@@ -306,10 +276,8 @@ class TransformSettingsMixin(BaseModel):
     def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:
         """Resolve ``_schema_map`` from ``_unreconciled_output_schemas``, ``_table_transforms``, and ``default_pyarrow_schema``.
 
-        :param default_pyarrow_schema: optional default PyArrow schema for single-table pipelines
-        :type default_pyarrow_schema: pa.Schema | None
-        :return: ``None``
-        :rtype: None
+        :param pa.Schema | None default_pyarrow_schema: optional default PyArrow schema for single-table pipelines
+        :return None: ``None``
         """
         table_name = getattr(self, "table_name", None)
         if isinstance(table_name, str):
@@ -331,8 +299,7 @@ class TransformSettingsMixin(BaseModel):
     def file_preprocessors(self) -> PreprocessorRegistry | None:
         """Return the loaded ``FILE_PREPROCESSORS`` registry, or ``None`` if unconfigured.
 
-        :return: loaded file pre-processors registry or ``None``
-        :rtype: PreprocessorRegistry | None
+        :return PreprocessorRegistry | None: loaded file pre-processors registry or ``None``
         """
         return self._file_preprocessors
 
@@ -340,8 +307,7 @@ class TransformSettingsMixin(BaseModel):
     def table_transforms(self) -> TransformRegistry | None:
         """Return the loaded ``TABLE_TRANSFORMS`` registry, or ``None`` if unconfigured.
 
-        :return: loaded table transforms registry or ``None``
-        :rtype: TransformRegistry | None
+        :return TransformRegistry | None: loaded table transforms registry or ``None``
         """
         return self._table_transforms
 
@@ -349,18 +315,15 @@ class TransformSettingsMixin(BaseModel):
     def schema_map(self) -> ArrowSchemaRegistry | None:
         """Return the resolved ``ArrowSchemaRegistry`` for this pipeline, or ``None`` if unschematized.
 
-        :return: resolved output schema map or ``None``
-        :rtype: ArrowSchemaRegistry | None
+        :return ArrowSchemaRegistry | None: resolved output schema map or ``None``
         """
         return self._schema_map
 
     def get_file_preprocessors(self, table_name: str | None = None) -> tuple[FilePreprocessFn, ...]:
         """Return the ``FilePreprocessFn`` sequence for ``table_name``, if configured.
 
-        :param table_name: target table name or ``None`` for multi-table streams
-        :type table_name: str | None
-        :return: tuple of file pre-processor callables
-        :rtype: tuple[FilePreprocessFn, ...]
+        :param str | None table_name: target table name or ``None`` for multi-table streams
+        :return tuple[FilePreprocessFn, ...]: tuple of file pre-processor callables
         """
         if self._file_preprocessors is None:
             return ()
@@ -369,10 +332,8 @@ class TransformSettingsMixin(BaseModel):
     def get_table_transforms(self, table_name: str) -> tuple[TableTransformFn, ...]:
         """Return the ordered tuple of transform callables configured for ``table_name``.
 
-        :param table_name: input table name
-        :type table_name: str
-        :return: tuple of configured transform callables (empty if unconfigured)
-        :rtype: tuple[TableTransformFn, ...]
+        :param str table_name: input table name
+        :return tuple[TableTransformFn, ...]: tuple of configured transform callables (empty if unconfigured)
         """
         if self._table_transforms is None:
             return ()
@@ -381,10 +342,8 @@ class TransformSettingsMixin(BaseModel):
     def get_table_transform(self, table_name: str) -> TableTransformFn | None:
         """Return the single or composed ``TableTransformFn`` for ``table_name``, if configured.
 
-        :param table_name: input table name
-        :type table_name: str
-        :return: configured or composed transform callable, or ``None``
-        :rtype: TableTransformFn | None
+        :param str table_name: input table name
+        :return TableTransformFn | None: configured or composed transform callable, or ``None``
         """
         composed = self._sync_composed_transforms()
         if composed is None:

@@ -82,16 +82,14 @@ ALLOWED_PACKAGE_IMPORTS: Final[MappingProxyType[str, frozenset[str]]] = MappingP
 )
 
 ALLOWED_SCHEMAS_FILENAMES: Final[frozenset[str]] = frozenset({"__init__.py", "schema.py"})
-ALLOWED_SCHEMAS_ASSET_SUFFIXES: Final[frozenset[str]] = frozenset({".xsd", ".json"})
+ALLOWED_SCHEMAS_ASSET_SUFFIXES: Final[frozenset[str]] = frozenset({".xsd", ".json", ".yaml"})
 
 
 def _iter_imported_modules(py_file: Path) -> list[tuple[int, str]]:
     """Parse ``py_file`` with ``ast`` and return ``(lineno, dotted_module)`` for every import statement.
 
-    :param py_file: Python file path to inspect.
-    :type py_file: Path
-    :return: List of ``(line_number, imported_module_path)`` pairs.
-    :rtype: list[tuple[int, str]]
+    :param Path py_file: Python file path to inspect.
+    :return list[tuple[int, str]]: List of ``(line_number, imported_module_path)`` pairs.
     """
     tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
     imports: list[tuple[int, str]] = []

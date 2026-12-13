@@ -37,10 +37,8 @@ class FilesystemTracker:
     def record_file[T](self, item: T) -> T:
         """Append ``item["relative_path"]`` to ``ingested_files`` if present and return ``item``.
 
-        :param item: file item or record yielded by a filesystem resource
-        :type item: T
-        :return: unmodified ``item``
-        :rtype: T
+        :param T item: file item or record yielded by a filesystem resource
+        :return T: unmodified ``item``
         """
         if isinstance(item, dict) and "relative_path" in item:
             self.ingested_files.append(item["relative_path"])
@@ -50,10 +48,8 @@ class FilesystemTracker:
 def find_filesystem_resources(resource: DltResource | list[DltResource]) -> list[DltResource]:
     """Return unique root ``filesystem`` resources reachable from ``resource``.
 
-    :param resource: single dlt resource or list of dlt resources to inspect
-    :type resource: DltResource | list[DltResource]
-    :return: deduplicated list of root ``filesystem`` resources in traversal order
-    :rtype: list[DltResource]
+    :param DltResource | list[DltResource] resource: single dlt resource or list of dlt resources to inspect
+    :return list[DltResource]: deduplicated list of root ``filesystem`` resources in traversal order
     """
     found: list[DltResource] = []
     seen_pipes: set[str] = set()
@@ -73,10 +69,8 @@ def find_filesystem_resources(resource: DltResource | list[DltResource]) -> list
 def attach_file_collector(resource: DltResource | list[DltResource]) -> FilesystemTracker:
     """Attach or bind a tracker to root ``filesystem`` resources to record ingested files and pre-processing errors.
 
-    :param resource: single dlt resource or list of dlt resources to inspect
-    :type resource: DltResource | list[DltResource]
-    :return: tracker collecting ingested file paths and pre-processing error messages
-    :rtype: FilesystemTracker
+    :param DltResource | list[DltResource] resource: single dlt resource or list of dlt resources to inspect
+    :return FilesystemTracker: tracker collecting ingested file paths and pre-processing error messages
     """
     collector = FilesystemTracker(ingested_files=[], preprocess_errors=[])
     for fs_resource in find_filesystem_resources(resource):
@@ -94,10 +88,8 @@ def attach_file_collector(resource: DltResource | list[DltResource]) -> Filesyst
 def _collect_relative_paths(fs_resources: Iterable[DltResource]) -> list[str]:
     """Return sorted unique ``relative_path`` entries yielded by ``fs_resources``.
 
-    :param fs_resources: dlt ``filesystem`` resources to iterate
-    :type fs_resources: Iterable[DltResource]
-    :return: sorted unique POSIX relative file paths
-    :rtype: list[str]
+    :param Iterable[DltResource] fs_resources: dlt ``filesystem`` resources to iterate
+    :return list[str]: sorted unique POSIX relative file paths
     """
     return sorted(
         {
@@ -112,12 +104,9 @@ def _collect_relative_paths(fs_resources: Iterable[DltResource]) -> list[str]:
 def list_input_dir_files(fs_resource: DltResource, input_dir: str) -> list[str]:
     """List all files under ``input_dir`` via dlt ``filesystem`` as sorted POSIX relative paths.
 
-    :param fs_resource: root ``filesystem`` resource providing fsspec client configuration
-    :type fs_resource: DltResource
-    :param input_dir: local directory path or remote fsspec bucket URL
-    :type input_dir: str
-    :return: sorted POSIX file paths relative to ``input_dir``
-    :rtype: list[str]
+    :param DltResource fs_resource: root ``filesystem`` resource providing fsspec client configuration
+    :param str input_dir: local directory path or remote fsspec bucket URL
+    :return list[str]: sorted POSIX file paths relative to ``input_dir``
     """
     all_files = filesystem(
         bucket_url=input_dir,
@@ -133,13 +122,10 @@ def collect_file_listing(
 ) -> tuple[list[str], list[str]]:
     """Collect ``(input_dir_files, matched_files)`` from root ``filesystem`` resources without reading files.
 
-    :param settings: file-format ingest settings with ``input_dir``
-    :type settings: FileFormatIngestSettings
-    :param resource: single dlt resource or list of dlt resources to inspect
-    :type resource: DltResource | list[DltResource]
+    :param FileFormatIngestSettings settings: file-format ingest settings with ``input_dir``
+    :param DltResource | list[DltResource] resource: single dlt resource or list of dlt resources to inspect
     :raises ValueError: if ``resource`` does not contain any root ``filesystem`` resource
-    :return: tuple of sorted ``input_dir_files`` and sorted ``matched_files``
-    :rtype: tuple[list[str], list[str]]
+    :return tuple[list[str], list[str]]: tuple of sorted ``input_dir_files`` and sorted ``matched_files``
     """
     fs_resources = find_filesystem_resources(resource)
     if not fs_resources:
@@ -170,19 +156,13 @@ def build_filesystem_resource(
 ) -> DltResource:
     """Build a dlt resource that pipes ``filesystem(settings.input_dir, file_glob)`` into a parallelized transformer.
 
-    :param settings: pipeline settings with ``input_dir`` (and optional ``file_glob``)
-    :type settings: InputLocalOutputSettings
-    :param reader_fn: transformer function or resource accepting ``(items, settings, *reader_args)``
-    :type reader_fn: Callable[..., Any] | DltResource
-    :param reader_args: positional arguments bound to the transformer after ``settings``
-    :type reader_args: object
-    :param name: name of the resulting dlt transformer resource
-    :type name: str
+    :param InputLocalOutputSettings settings: pipeline settings with ``input_dir`` (and optional ``file_glob``)
+    :param Callable[..., Any] | DltResource reader_fn: transformer function or resource accepting ``(items, settings, *reader_args)``
+    :param object reader_args: positional arguments bound to the transformer after ``settings``
+    :param str name: name of the resulting dlt transformer resource
     :param options: keyword options configuring ``file_glob``, ``table_name``, ``schema_contract``,
-        ``parallelized``, and ``max_table_nesting``
-    :type options: Unpack[FilesystemResourceOptions]
-    :return: configured ``DltResource``
-    :rtype: DltResource
+    :param Unpack[FilesystemResourceOptions] options: keyword options configuring ``file_glob``, ``table_name``, ``schema_contract``,
+    :return DltResource: configured ``DltResource``
     """
     file_glob = options.get("file_glob")
     table_name = options.get("table_name")
@@ -269,10 +249,8 @@ def make_per_file_reader(
 ) -> Callable[..., Generator[TDataItems, Any, Any]]:
     """Wrap a single-file reader ``file_fn(file_item, *args)`` into a dlt transformer function over ``items``.
 
-    :param file_fn: per-file reader callable accepting ``(file_item, *args)``
-    :type file_fn: Callable[..., Iterable[Any]]
-    :return: generator function over ``(items, *args)`` suitable for ``dlt.transformer``
-    :rtype: Callable[..., Generator[TDataItems, Any, Any]]
+    :param Callable[..., Iterable[Any]] file_fn: per-file reader callable accepting ``(file_item, *args)``
+    :return Callable[..., Generator[TDataItems, Any, Any]]: generator function over ``(items, *args)`` suitable for ``dlt.transformer``
     """
 
     def _read_items(items: Iterable[FileItemDict], *args: object) -> Generator[TDataItems, Any, Any]:
@@ -291,18 +269,12 @@ def build_per_file_filesystem_resource(
 ) -> DltResource:
     """Build a dlt resource that runs a single-file reader ``file_fn(file_item, settings, *reader_args)`` over ``filesystem`` items.
 
-    :param settings: pipeline settings with ``input_dir`` (and optional ``file_glob``)
-    :type settings: InputLocalOutputSettings
-    :param file_fn: single-file reader callable accepting ``(file_item, settings, *reader_args)``
-    :type file_fn: Callable[..., Iterable[Any]]
-    :param reader_args: positional arguments bound to ``file_fn`` after ``settings``
-    :type reader_args: object
-    :param name: name of the resulting dlt transformer resource
-    :type name: str
-    :param options: keyword options forwarded to ``build_filesystem_resource``
-    :type options: Unpack[FilesystemResourceOptions]
-    :return: configured ``DltResource``
-    :rtype: DltResource
+    :param InputLocalOutputSettings settings: pipeline settings with ``input_dir`` (and optional ``file_glob``)
+    :param Callable[..., Iterable[Any]] file_fn: single-file reader callable accepting ``(file_item, settings, *reader_args)``
+    :param object reader_args: positional arguments bound to ``file_fn`` after ``settings``
+    :param str name: name of the resulting dlt transformer resource
+    :param Unpack[FilesystemResourceOptions] options: keyword options forwarded to ``build_filesystem_resource``
+    :return DltResource: configured ``DltResource``
     """
     return build_filesystem_resource(
         settings,
@@ -321,14 +293,10 @@ def build_file_ingest_kwargs(
 ) -> dict[str, dict[str, Any]]:
     """Build the standard ``pipeline_kwargs`` and ``pipeline_run_kwargs`` for a file-ingest pipeline.
 
-    :param settings: file-format ingest settings with ``dataset_name`` and ``loader_file_format``
-    :type settings: FileFormatIngestSettings
-    :param pipeline_name: default dlt pipeline name when ``settings.model_config['cli_prog_name']`` is unset
-    :type pipeline_name: str
-    :param fallback_dataset_name: whether to fall back to the resolved pipeline name when ``settings.dataset_name`` is None
-    :type fallback_dataset_name: bool
-    :return: mapping with ``pipeline_kwargs`` and ``pipeline_run_kwargs`` suitable for ``run_pipeline``
-    :rtype: dict[str, dict[str, Any]]
+    :param FileFormatIngestSettings settings: file-format ingest settings with ``dataset_name`` and ``loader_file_format``
+    :param str pipeline_name: default dlt pipeline name when ``settings.model_config['cli_prog_name']`` is unset
+    :param bool fallback_dataset_name: whether to fall back to the resolved pipeline name when ``settings.dataset_name`` is None
+    :return dict[str, dict[str, Any]]: mapping with ``pipeline_kwargs`` and ``pipeline_run_kwargs`` suitable for ``run_pipeline``
     """
     resolved_pipeline_name = str(settings.model_config.get("cli_prog_name") or pipeline_name)
     dataset_name = (settings.dataset_name or resolved_pipeline_name) if fallback_dataset_name else settings.dataset_name

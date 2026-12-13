@@ -25,10 +25,8 @@ from cdm_data_loaders.pipelines.runner import run_pipeline
 def atb_file_list(settings: AtbSettings) -> Generator[list[dict[str, Any]]]:
     """Generate 1-item batches of matching ATB files from the OSF index TSV.
 
-    :param settings: pipeline configuration
-    :type settings: AtbSettings
-    :yield: single-file batches for parallel fan-out
-    :rtype: Generator[list[dict[str, Any]], None, None]
+    :param AtbSettings settings: pipeline configuration
+    :yield Generator[list[dict[str, Any]], None, None]: single-file batches for parallel fan-out
     """
     atb_files_tsv = download_osf_index_tsv(settings.raw_data_dir)
     for batch in iter_atb_download_links(atb_files_tsv, settings.pattern_matches):
@@ -46,12 +44,9 @@ def file_downloader(
 ) -> Generator[DataItemWithMeta]:
     """Download ATB file batches on worker threads.
 
-    :param atb_file_list: batch of file descriptors to download
-    :type atb_file_list: list[dict[str, Any]]
-    :param settings: pipeline configuration
-    :type settings: AtbSettings
-    :yield: ``DataItemWithMeta`` marked for ``downloaded_files``
-    :rtype: Generator[DataItemWithMeta, None, None]
+    :param list[dict[str, Any]] atb_file_list: batch of file descriptors to download
+    :param AtbSettings settings: pipeline configuration
+    :yield Generator[DataItemWithMeta, None, None]: ``DataItemWithMeta`` marked for ``downloaded_files``
     """
     successful_downloads = download_osf_files(settings.raw_data_dir, atb_file_list)
     yield dlt.mark.with_table_name(successful_downloads, "downloaded_files")
@@ -60,10 +55,8 @@ def file_downloader(
 def run_atb_pipeline(settings: AtbSettings) -> LoadInfo | None:
     """Run the AllTheBacteria pipeline.
 
-    :param settings: configuration for the pipeline
-    :type settings: AtbSettings
-    :return: DLT ``LoadInfo`` or ``None``
-    :rtype: LoadInfo | None
+    :param AtbSettings settings: configuration for the pipeline
+    :return LoadInfo | None: DLT ``LoadInfo`` or ``None``
     """
     if isinstance(atb_file_list, DltResource) and isinstance(file_downloader, DltResource):
         file_list_resource, downloader_resource = copy.deepcopy((atb_file_list, file_downloader))

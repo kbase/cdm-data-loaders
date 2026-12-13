@@ -26,6 +26,7 @@ EVIDENCED_STRING_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 RECOMMENDED_NAME_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -94,6 +95,7 @@ RECOMMENDED_NAME_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ALTERNATIVE_NAME_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -180,6 +182,7 @@ ALTERNATIVE_NAME_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 SUBMITTED_NAME_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -237,6 +240,7 @@ SUBMITTED_NAME_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -663,6 +667,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1091,6 +1096,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PROTEIN_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1233,6 +1239,7 @@ PROTEIN_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 GENE_NAME_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1258,6 +1265,7 @@ GENE_NAME_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 GENE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1268,6 +1276,7 @@ GENE_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 ORGANISM_NAME_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1287,6 +1296,7 @@ ORGANISM_NAME_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 MOLECULE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1303,6 +1313,7 @@ MOLECULE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PROPERTY_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1319,6 +1330,7 @@ PROPERTY_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 DB_REFERENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1353,6 +1365,7 @@ DB_REFERENCE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 LINEAGE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1365,6 +1378,7 @@ LINEAGE_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 ORGANISM_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1390,6 +1404,7 @@ ORGANISM_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 STATUS_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1406,6 +1421,7 @@ STATUS_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 GENE_LOCATION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1431,6 +1447,7 @@ GENE_LOCATION_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 CONSORTIUM_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1441,6 +1458,7 @@ CONSORTIUM_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 PERSON_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1448,6 +1466,7 @@ PERSON_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 NAME_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1464,6 +1483,7 @@ NAME_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 CITATION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1697,6 +1717,7 @@ CITATION_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 STRAIN_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1713,6 +1734,7 @@ STRAIN_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PLASMID_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1729,6 +1751,7 @@ PLASMID_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 TRANSPOSON_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1745,6 +1768,7 @@ TRANSPOSON_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 TISSUE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1761,6 +1785,7 @@ TISSUE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 SOURCE_DATA_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1789,6 +1814,7 @@ SOURCE_DATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 REFERENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1826,6 +1852,7 @@ REFERENCE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ABSORPTION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1884,6 +1911,7 @@ ABSORPTION_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 KINETICS_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1977,6 +2005,7 @@ KINETICS_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PH_DEPENDENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2010,6 +2039,7 @@ PH_DEPENDENCE_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 REDOX_POTENTIAL_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2043,6 +2073,7 @@ REDOX_POTENTIAL_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 TEMPERATURE_DEPENDENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2076,6 +2107,7 @@ TEMPERATURE_DEPENDENCE_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 REACTION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2174,6 +2206,7 @@ REACTION_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PHYSIOLOGICAL_REACTION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2267,6 +2300,7 @@ PHYSIOLOGICAL_REACTION_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 COFACTOR_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2349,6 +2383,7 @@ COFACTOR_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 SUBCELLULAR_LOCATION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2440,6 +2475,7 @@ SUBCELLULAR_LOCATION_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 CONFLICT_SEQUENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2465,6 +2501,7 @@ CONFLICT_SEQUENCE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 CONFLICT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2493,6 +2530,7 @@ CONFLICT_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 LINK_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2503,6 +2541,7 @@ LINK_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 EVENT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2516,6 +2555,7 @@ EVENT_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 ISOFORM_NAME_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2529,6 +2569,7 @@ ISOFORM_NAME_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ISOFORM_SEQUENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2551,6 +2592,7 @@ ISOFORM_SEQUENCE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ISOFORM_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2602,6 +2644,7 @@ ISOFORM_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 INTERACTANT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2699,6 +2742,7 @@ INTERACTANT_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 DISEASE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2796,6 +2840,7 @@ DISEASE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 POSITION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2821,6 +2866,7 @@ POSITION_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 LOCATION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2898,6 +2944,7 @@ LOCATION_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 COMMENT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -3115,6 +3162,7 @@ COMMENT_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PROTEIN_EXISTENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -3128,6 +3176,7 @@ PROTEIN_EXISTENCE_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 KEYWORD_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -3153,6 +3202,7 @@ KEYWORD_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 LIGAND_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -3241,6 +3291,7 @@ LIGAND_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 LIGAND_PART_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -3335,6 +3386,7 @@ LIGAND_PART_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 FEATURE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -3533,6 +3585,7 @@ FEATURE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 SOURCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -3617,6 +3670,7 @@ SOURCE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 IMPORTED_FROM_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -3689,6 +3743,7 @@ IMPORTED_FROM_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 EVIDENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -3725,6 +3780,7 @@ EVIDENCE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 SEQUENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -3792,6 +3848,7 @@ SEQUENCE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ENTRY_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -4176,6 +4233,7 @@ ENTRY_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(ENTRY_STRUCT)
 COPYRIGHT_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(
     [pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"})]

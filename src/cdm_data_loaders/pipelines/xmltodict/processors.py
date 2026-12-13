@@ -13,12 +13,9 @@ from cdm_data_loaders.readers.xml import parse_element_to_dict
 def process_xml_file_to_dict(file_path: FileSource, settings: XmlToDictSettings) -> Generator[DataItemWithMeta]:
     """Convert XML elements to dictionary form using ``xmltodict.parse``.
 
-    :param file_path: Local path or ``dlt`` file item.
-    :type file_path: FileSource
-    :param settings: Pipeline configuration including ``xml_tag``, ``table_name``, and ``buffer_size``.
-    :type settings: XmlToDictSettings
-    :yield: Pages of dictionary items.
-    :rtype: Generator[DataItemWithMeta]
+    :param FileSource file_path: Local path or ``dlt`` file item.
+    :param XmlToDictSettings settings: Pipeline configuration including ``xml_tag``, ``table_name``, and ``buffer_size``.
+    :yield Generator[DataItemWithMeta]: Pages of dictionary items.
     """
     yield from process_single_tag_xml_file(
         file_path,

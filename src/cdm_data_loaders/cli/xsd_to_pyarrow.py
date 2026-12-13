@@ -50,7 +50,7 @@ UNIREF_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
     output=SCHEMAS_DIR / "uniref" / "schema.py",
     docstring="PyArrow schema and reusable struct components for UniRef (xml_tag='entry').",
     xml_level=1,
-    definitions_file=SCHEMAS_DIR / "uniref" / "field_definitions.json",
+    definitions_file=SCHEMAS_DIR / "uniref" / "field_definitions.yaml",
 )
 
 UNIPROT_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
@@ -58,7 +58,7 @@ UNIPROT_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
     output=SCHEMAS_DIR / "uniprot" / "schema.py",
     docstring="PyArrow schemas and reusable struct components for UniProt XML.",
     xml_level=1,
-    definitions_file=SCHEMAS_DIR / "uniprot" / "field_definitions.json",
+    definitions_file=SCHEMAS_DIR / "uniprot" / "field_definitions.yaml",
 )
 
 PUBMED_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
@@ -67,7 +67,7 @@ PUBMED_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
     docstring="PyArrow schemas and reusable struct components for PubMed XML.",
     xml_level=1,
     root_tag="PubmedArticleSet",
-    definitions_file=SCHEMAS_DIR / "pubmed" / "field_definitions.json",
+    definitions_file=SCHEMAS_DIR / "pubmed" / "field_definitions.yaml",
 )
 
 CONFIGS: Final[tuple[SchemaCodegenConfig, ...]] = (
@@ -124,7 +124,7 @@ class XsdToPyArrowCliSettings(BundledCodegenSettings):
         FilePath | None,
         Field(
             default=None,
-            description="JSON file mapping dot-separated field paths to descriptions",
+            description="YAML file mapping dot-separated field paths to descriptions",
         ),
     ]
     bundled: CliImplicitFlag[bool] = Field(

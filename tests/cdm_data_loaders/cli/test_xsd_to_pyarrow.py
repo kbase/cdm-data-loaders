@@ -166,8 +166,8 @@ def test_xsd_to_pyarrow_cli_pass_invocations(
     else:
         xsd_path = UNIREF_XSD
         if mode == "uniref-with-defs":
-            definitions = tmp_path / "definitions.json"
-            definitions.write_text('{"name": "External cluster name"}', encoding="utf-8")
+            definitions = tmp_path / "definitions.yaml"
+            definitions.write_text("name: External cluster name\n", encoding="utf-8")
             definitions_args = ["--definitions-file", str(definitions)]
 
     if mode == "clean-check":

@@ -505,7 +505,16 @@ def test_format_python_source_pass_ruff_subprocess_contract(
     assert format_python_source("raw\n") == check_stdout
     assert calls[0][0] == ["/usr/bin/ruff", "format", "--stdin-filename", "schema.py", "-"]
     assert calls[0][1]["check"] is True
-    assert calls[1][0] == ["/usr/bin/ruff", "check", "--fix", "--stdin-filename", "schema.py", "-"]
+    assert calls[1][0] == [
+        "/usr/bin/ruff",
+        "check",
+        "--fix",
+        "--stdin-filename",
+        "schema.py",
+        "--extend-ignore",
+        "F401",
+        "-",
+    ]
     assert calls[1][1]["check"] is False
 
 
@@ -544,6 +553,8 @@ def test_format_python_source_fail_ruff_check_errors(
         "--fix",
         "--stdin-filename",
         "schema.py",
+        "--extend-ignore",
+        "F401",
         "-",
     ]
     assert exc_info.value.output == stdout
