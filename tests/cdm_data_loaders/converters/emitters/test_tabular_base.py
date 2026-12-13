@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from functools import partial
-from typing import Any
+from typing import Any, Final
 
 import pyarrow as pa
 import pytest
@@ -57,12 +57,12 @@ from cdm_data_loaders.converters.exceptions.emitters.pyspark import PySparkEmitt
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
 from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 
-DIALECT = "https://json-schema.org/draft/2020-12/schema"
+DIALECT: Final = "https://json-schema.org/draft/2020-12/schema"
 
 
 def _document(schema: dict[str, Any] | bool) -> SchemaDocument:
     """Wrap a fragment in an object-compatible JSON document."""
-    return JsonSchemaReader().read(DereferencedSchema(jsonschema={"$schema": DIALECT, "properties": {"value": schema}}))
+    return JsonSchemaReader().read(DereferencedSchema(jsonschema={"$schema": DIALECT, "properties": {"value": schema}}))  # pyright: ignore[reportCallIssue]
 
 
 def _arrow_field_metadata(schema: pa.Schema, name: str) -> dict[str, Any]:
@@ -116,7 +116,7 @@ class TabularTargetSpec:
     unwrap_single_struct_field: Callable[[Any], Any]
 
 
-ARROW_SPEC = TabularTargetSpec(
+ARROW_SPEC: Final = TabularTargetSpec(
     emitter_cls=PyArrowEmitter,
     error_cls=PyArrowEmitterError,
     logger_name="cdm_data_loaders.converters.emitters.pyarrow",
@@ -144,7 +144,7 @@ ARROW_SPEC = TabularTargetSpec(
     unwrap_single_struct_field=lambda dt: dt.field(0).type if pa.types.is_struct(dt) else None,
 )
 
-SPARK_SPEC = TabularTargetSpec(
+SPARK_SPEC: Final = TabularTargetSpec(
     emitter_cls=PySparkEmitter,
     error_cls=PySparkEmitterError,
     logger_name="cdm_data_loaders.converters.emitters.pyspark",
@@ -458,7 +458,7 @@ def test_emit_pass_strict_empty_array_items(spec: TabularTargetSpec, items: obje
     if items is not None:
         array["items"] = items
     document = JsonSchemaReader().read(
-        DereferencedSchema(jsonschema={"$schema": DIALECT, "properties": {"value": array}})
+        DereferencedSchema(jsonschema={"$schema": DIALECT, "properties": {"value": array}})  # pyright: ignore[reportCallIssue]
     )
     actual = spec.emitter_cls(treat_unknown_as_string=False).emit(document)
     spec.assert_single_value_schema(actual, spec.list_type(spec.string_type))
@@ -480,7 +480,7 @@ def test_emit_pass_metadata(spec: TabularTargetSpec) -> None:
                     }
                 },
             }
-        )
+        )  # pyright: ignore[reportCallIssue]
     )
     emitter = spec.emitter_cls(extra_metadata_keywords=frozenset({"pattern", "description", "x-pii"}))
     assert spec.extract_field_metadata(emitter.emit(document), "name") == {

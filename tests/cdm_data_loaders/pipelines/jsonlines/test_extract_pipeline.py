@@ -3,7 +3,7 @@
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import dlt
 import pyarrow as pa
@@ -28,7 +28,7 @@ from tests.helpers.table_readers import (
     run_with_duckdb_pipeline,
 )
 
-SIMPLE_JSONL = """{"widget_id": "a", "count": 1}
+SIMPLE_JSONL: Final = """{"widget_id": "a", "count": 1}
 {"widget_id": "b", "count": 2}
 """
 

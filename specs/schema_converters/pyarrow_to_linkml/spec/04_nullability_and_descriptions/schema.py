@@ -1,8 +1,10 @@
 """PyArrow schema for 04_nullability_and_descriptions."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("assay_id", pa.string(), nullable=False, metadata={"comment": "Primary assay identifier."}),
         pa.field("od600", pa.float64(), nullable=True, metadata={"comment": "Optical density at 600 nm."}),

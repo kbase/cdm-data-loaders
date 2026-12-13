@@ -1,7 +1,7 @@
 """JSON Schema reader facts remain independent of target policy."""
 
 from decimal import Decimal
-from typing import Any
+from typing import Any, Final
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -12,12 +12,12 @@ from cdm_data_loaders.converters.core.ir import Field, Provenance, TypedNode
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
 from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 
-DIALECT = "https://json-schema.org/draft/2020-12/schema"
+DIALECT: Final = "https://json-schema.org/draft/2020-12/schema"
 
 
 def test_read_pass_detected_validator() -> None:
     """Retain the Draft 2020-12 validator alongside the original dialect URI."""
-    document = JsonSchemaReader().read(DereferencedSchema(jsonschema={"$schema": DIALECT, "type": "object"}))
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema={"$schema": DIALECT, "type": "object"}))  # pyright: ignore[reportCallIssue]
     assert document.dialect == DIALECT
     assert document.jsonschema_validator_cls is Draft202012Validator
 
@@ -33,7 +33,7 @@ def test_read_pass_exact_tree() -> None:
                 "properties": {"a": {"type": ["string", "null"]}, "b": False},
                 "additionalProperties": True,
             }
-        )
+        )  # pyright: ignore[reportCallIssue]
     )
     assert document.root == TypedNode(
         type="object",
@@ -97,7 +97,7 @@ def test_read_pass_constraints_branches_and_literal_data() -> None:
             }
         },
     }
-    node = JsonSchemaReader().read(DereferencedSchema(jsonschema=schema)).root.properties[0].node
+    node = JsonSchemaReader().read(DereferencedSchema(jsonschema=schema)).root.properties[0].node  # pyright: ignore[reportCallIssue]
     assert node.type == "unknown"
     assert node.inferred_type == "string"
     assert node.constraints["multipleOf"] == Decimal("0.0000000000000000001")
@@ -125,7 +125,7 @@ def test_read_pass_tuple_dynamic_and_schema_keywords() -> None:
         "dependentSchemas": {"trigger": {"required": ["other"]}},
         "not": False,
     }
-    root = JsonSchemaReader().read(DereferencedSchema(jsonschema=schema)).root
+    root = JsonSchemaReader().read(DereferencedSchema(jsonschema=schema)).root  # pyright: ignore[reportCallIssue]
     assert root.required_names == ()
     assert tuple(root.pattern_properties) == ("^first", "^second")
     assert root.additional_properties.type == "boolean"
@@ -156,7 +156,7 @@ def test_read_fail_unresolved_or_invalid(fragment: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize(
     "schema",
-    [{}, DereferencedSchema(jsonschema={"$schema": DIALECT, "type": "array"}), True],
+    [{}, DereferencedSchema(jsonschema={"$schema": DIALECT, "type": "array"}), True],  # pyright: ignore[reportCallIssue]
     ids=["raw-dict", "root-type", "boolean-root"],
 )
 def test_read_fail_document(schema: object) -> None:
@@ -180,7 +180,7 @@ def test_read_pass_custom_registry_and_empty_schemas() -> None:
                         "unknown": {},
                     },
                 }
-            )
+            )  # pyright: ignore[reportCallIssue]
         )
         .root
     )
@@ -192,7 +192,7 @@ def test_read_pass_nullable_object_root() -> None:
     """Object-null union root schemas preserve nullable=True on the root node."""
     assert (
         JsonSchemaReader()
-        .read(DereferencedSchema(jsonschema={"$schema": DIALECT, "type": ["object", "null"]}))
+        .read(DereferencedSchema(jsonschema={"$schema": DIALECT, "type": ["object", "null"]}))  # pyright: ignore[reportCallIssue]
         .root.nullable
         is True
     )

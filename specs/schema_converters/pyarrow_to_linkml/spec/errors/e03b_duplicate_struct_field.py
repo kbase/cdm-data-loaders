@@ -1,8 +1,10 @@
 """E3 fixture: duplicate sibling field name in nested pa.struct."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field(
             "meta",

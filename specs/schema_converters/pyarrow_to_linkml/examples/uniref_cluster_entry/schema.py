@@ -1,8 +1,10 @@
 """UniRef sequence cluster PyArrow schema."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("cluster_id", pa.string(), nullable=False, metadata={"comment": "UniRef cluster identifier."}),
         pa.field("cluster_name", pa.large_string(), nullable=False),

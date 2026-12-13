@@ -3,7 +3,7 @@
 import logging
 from collections.abc import Generator
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 from unittest.mock import MagicMock
 
 import pytest
@@ -27,11 +27,11 @@ from tests.helpers.cli_assertions import assert_spark_rows_equal
 
 original_set_up_ws_fn = spark_utils.set_up_workspace
 
-SAVE_DIR = "spark.sql.warehouse.dir"
-DEFAULT_SAMPLE_DATA = {"a": "A1", "b": "B1"}
-TENANT_NAME = "The_Breakers"
-GET_SPARK_SESSION = "berdl_notebook_utils.setup_spark_session.get_spark_session"
-CREATE_NS = "berdl_notebook_utils.spark.database.create_namespace_if_not_exists"
+SAVE_DIR: Final = "spark.sql.warehouse.dir"
+DEFAULT_SAMPLE_DATA: Final = {"a": "A1", "b": "B1"}
+TENANT_NAME: Final = "The_Breakers"
+GET_SPARK_SESSION: Final = "berdl_notebook_utils.setup_spark_session.get_spark_session"
+CREATE_NS: Final = "berdl_notebook_utils.spark.database.create_namespace_if_not_exists"
 
 
 def gen_ns_save_dir(current_save_dir: str, namespace: str, tenant_name: str | None) -> tuple[str, str]:

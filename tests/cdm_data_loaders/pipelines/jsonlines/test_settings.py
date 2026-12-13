@@ -1,7 +1,7 @@
 """Tests for `cdm_data_loaders.pipelines.jsonlines.settings`."""
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Final
 from unittest.mock import MagicMock
 
 import pyarrow as pa
@@ -99,7 +99,7 @@ class GadgetEntityModel(BaseModel):
     tags: list[str] | None = None
 
 
-GADGET_SCHEMA: dict[str, Any] = {
+GADGET_SCHEMA: Final[dict[str, Any]] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "required": ["gadget_id"],
@@ -109,22 +109,22 @@ GADGET_SCHEMA: dict[str, Any] = {
     },
 }
 
-BROKEN_REF_SCHEMA: dict[str, Any] = {
+BROKEN_REF_SCHEMA: Final[dict[str, Any]] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "properties": {"item": {"$ref": "#/$defs/Missing"}},
 }
 
-NON_OBJECT_ROOT_SCHEMA: dict[str, Any] = {
+NON_OBJECT_ROOT_SCHEMA: Final[dict[str, Any]] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "string",
 }
 
-WIDGET_MAIN_PA_SCHEMA = pa.schema([pa.field("widget_id", pa.string(), nullable=False)])
-WIDGET_TAG_PA_SCHEMA = pa.schema(
+WIDGET_MAIN_PA_SCHEMA: Final = pa.schema([pa.field("widget_id", pa.string(), nullable=False)])
+WIDGET_TAG_PA_SCHEMA: Final = pa.schema(
     [pa.field("widget_id", pa.string(), nullable=False), pa.field("tag", pa.string(), nullable=False)]
 )
-OVERRIDE_PA_SCHEMA = pa.schema([pa.field("payload_json", pa.string(), nullable=False)])
+OVERRIDE_PA_SCHEMA: Final = pa.schema([pa.field("payload_json", pa.string(), nullable=False)])
 
 
 def _identity_widget_transform(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -380,7 +380,7 @@ def test_build_output_schema_registry_pass_converts_and_applies_overrides(
     )
 
 
-CIRCULAR_REF_SCHEMA: dict[str, Any] = {
+CIRCULAR_REF_SCHEMA: Final[dict[str, Any]] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "properties": {"node": {"$ref": "#/$defs/Node"}},

@@ -5,7 +5,7 @@ import shutil
 from collections.abc import Callable
 from operator import itemgetter
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pyarrow as pa
 import pytest
@@ -42,15 +42,15 @@ from tests.helpers.table_readers import (
     run_with_duckdb_pipeline,
 )
 
-XSV_DATA_DIR = (PIPELINE_SPECS_DIR / "xsv").resolve()
-CASES: list[Case] = load_cases(XSV_DATA_DIR / "spec")
-ERROR_CASES: list[ErrorCase] = load_error_cases(XSV_DATA_DIR / "spec" / "errors" / "manifest.yaml")
-ERRORS_BY_CODE: dict[str, type[XsvSchemaError]] = {cls.code: cls for cls in XSV_SCHEMA_ERRORS}
+XSV_DATA_DIR: Final = (PIPELINE_SPECS_DIR / "xsv").resolve()
+CASES: Final[list[Case]] = load_cases(XSV_DATA_DIR / "spec")
+ERROR_CASES: Final[list[ErrorCase]] = load_error_cases(XSV_DATA_DIR / "spec" / "errors" / "manifest.yaml")
+ERRORS_BY_CODE: Final[dict[str, type[XsvSchemaError]]] = {cls.code: cls for cls in XSV_SCHEMA_ERRORS}
 
-RUN_PARAMS: list[ParameterSet] = [
+RUN_PARAMS: Final[list[ParameterSet]] = [
     pytest.param(case, run, id=f"{case.suite}-{case.name}-{run.id}") for case in CASES for run in case.runs
 ]
-ERROR_PARAMS: list[ParameterSet] = [pytest.param(err, id=f"{err.code}-{err.file.stem}") for err in ERROR_CASES]
+ERROR_PARAMS: Final[list[ParameterSet]] = [pytest.param(err, id=f"{err.code}-{err.file.stem}") for err in ERROR_CASES]
 
 
 def _stage_run_settings(

@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Final
 
 import pyarrow as pa
 import pytest
@@ -18,7 +19,9 @@ from cdm_data_loaders.converters.sources.xsd import XsdReader
 from tests.helpers.paths_and_constants import BASE_DIR
 from tests.helpers.pyarrow_spec import load_module
 
-UNIREF_XSD: Path = BASE_DIR / "specs" / "schema_converters" / "xsd_to_pyarrow" / "examples" / "uniref" / "uniref.xsd"
+UNIREF_XSD: Final[Path] = (
+    BASE_DIR / "specs" / "schema_converters" / "xsd_to_pyarrow" / "examples" / "uniref" / "uniref.xsd"
+)
 
 
 def _write_definitions(tmp_path: Path, definitions: object) -> Path:

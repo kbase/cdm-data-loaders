@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pytest
 from pydantic import BaseModel, ValidationError
@@ -49,7 +49,7 @@ class LocalFilePathModel(BaseModel):
     path: LocalFilePath
 
 
-BOTH_MODELS = [
+BOTH_MODELS: Final = [
     pytest.param(InputDirModel, id="LocalInputDir"),
     pytest.param(OutputDirModel, id="LocalOutputDir"),
 ]
@@ -63,7 +63,7 @@ def get_single_error(exc: ValidationError) -> ErrorDetails:
     return errors[0]
 
 
-URL_PROTOCOL_CASES = [
+URL_PROTOCOL_CASES: Final = [
     pytest.param("/opt/data", "file", id="absolute_posix_path"),
     pytest.param("relative/dir", "file", id="relative_path"),
     pytest.param("", "file", id="empty_string"),
@@ -269,7 +269,7 @@ def test_normalise_dir_fail_protocol_only(value: str) -> None:
     assert str(exc_info.value) == PATH_EMPTY
 
 
-PATH_FORMS = [
+PATH_FORMS: Final = [
     pytest.param(str, id="str"),
     pytest.param(lambda p: p, id="path_object"),
     pytest.param(lambda p: f"file://{p}", id="file_protocol"),

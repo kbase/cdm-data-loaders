@@ -66,7 +66,7 @@ pytest_plugins = [
 
 SAVE_DIR: Final[str] = "spark.sql.warehouse.dir"
 
-DEFAULT_VCR_CONFIG = frozendict(
+DEFAULT_VCR_CONFIG: Final = frozendict(
     {
         "cassette_library_dir": str(CASSETTES_DIR),
         "record_mode": "once",

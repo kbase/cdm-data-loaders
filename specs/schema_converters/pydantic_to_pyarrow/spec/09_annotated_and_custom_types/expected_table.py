@@ -1,11 +1,12 @@
 """Expected PyArrow table for 09_annotated_and_custom_types."""
 
 from decimal import Decimal
+from typing import Final
 
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "accession": "GCF_000005845.2",

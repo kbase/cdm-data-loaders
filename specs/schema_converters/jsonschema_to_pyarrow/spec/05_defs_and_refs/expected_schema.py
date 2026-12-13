@@ -1,15 +1,17 @@
 """Expected PyArrow schema for 05_defs_and_refs."""
 
+from typing import Final
+
 import pyarrow as pa
 
-AUTHOR_STRUCT = pa.struct(
+AUTHOR_STRUCT: Final = pa.struct(
     [
         pa.field("name", pa.string(), nullable=False, metadata={"jsonschema_type": "string"}),
         pa.field("orcid", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
     ]
 )
 
-LEAD_AUTHOR_STRUCT = pa.struct(
+LEAD_AUTHOR_STRUCT: Final = pa.struct(
     [
         pa.field("name", pa.string(), nullable=False, metadata={"jsonschema_type": "string"}),
         pa.field("orcid", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
@@ -17,7 +19,7 @@ LEAD_AUTHOR_STRUCT = pa.struct(
     ]
 )
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("doc_id", pa.string(), nullable=False, metadata={"jsonschema_type": "string"}),
         pa.field(

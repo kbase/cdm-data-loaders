@@ -1,9 +1,11 @@
 """Expected PyArrow table for 05_groups_and_compositors (xml_tag='item')."""
 
+from typing import Final
+
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "_createdBy": "alice",

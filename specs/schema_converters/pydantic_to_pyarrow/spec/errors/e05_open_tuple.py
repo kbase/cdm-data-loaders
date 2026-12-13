@@ -1,5 +1,7 @@
 """E5 fixture: Open tuple mixing fixed prefix elements with a variadic tail."""
 
+from typing import Final
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -10,4 +12,4 @@ class OpenTupleRecord(BaseModel):
     items: tuple[int, *tuple[str, ...]]
 
 
-MODEL = OpenTupleRecord
+MODEL: Final = OpenTupleRecord

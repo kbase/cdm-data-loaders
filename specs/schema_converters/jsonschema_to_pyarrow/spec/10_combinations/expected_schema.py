@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 10_combinations."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("schema_version", pa.int64(), nullable=False, metadata={"jsonschema_type": "integer"}),
         pa.field(

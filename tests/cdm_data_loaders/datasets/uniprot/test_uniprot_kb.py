@@ -3,7 +3,7 @@
 import datetime as dt
 import json
 import logging
-from typing import Any
+from typing import Any, Final
 
 import pytest
 import xmlschema
@@ -38,8 +38,8 @@ from cdm_data_loaders.readers.xml import stream_xml_file
 from tests.helpers.fixtures_uniprot import wrap_entry_xml
 from tests.helpers.paths_and_constants import TEST_DATA_DIR
 
-UNIPROT_XSD = xmlschema.XMLSchema(UNIPROT_XSD_FILE)
-CONVERT_ENTRY = make_xml_element_converter(UNIPROT_XSD, "entry")
+UNIPROT_XSD: Final = xmlschema.XMLSchema(UNIPROT_XSD_FILE)
+CONVERT_ENTRY: Final = make_xml_element_converter(UNIPROT_XSD, "entry")
 
 
 def entry_wrap(xml: str) -> str:
@@ -294,7 +294,7 @@ def test_parse_identifiers(xml: str, expected: list[dict[str, Any]]) -> None:
     assert result == expected
 
 
-REF_TEXT = {
+REF_TEXT: Final = {
     1: """
     <reference evidence="26" key="1">
       <citation type="journal article" date="1991" name="Gene" volume="102" first="117" last="122">
@@ -398,7 +398,7 @@ REF_TEXT = {
     """,
 }
 
-PARSED_REFS = {
+PARSED_REFS: Final = {
     1: {"publication_id": "DOI:10.1016/0378-1119(91)90549-q"},
     5: {"publication_id": "AGRICOLA:12345678"},
     6: {"publication_id": "PMID:18083856"},
@@ -906,7 +906,7 @@ def test_parse_references_priority_order(key: int, expected_publication_id: str)
     assert parsed == [{"publication_id": expected_publication_id}]
 
 
-FULL_ENTRY_XML = """
+FULL_ENTRY_XML: Final = """
     <accession>P12345</accession>
     <accession>Q67890</accession>
     <name>TEST_ENTRY</name>
@@ -1113,7 +1113,7 @@ def test_make_uniprot_cdm_transform_propagates_source_file_to_rejected_and_logs_
     ]
 
 
-FIXTURE_CHUNK = TEST_DATA_DIR / "uniprot" / "uniprot_kb" / "chunk_4" / "chunk_00001.xml"
+FIXTURE_CHUNK: Final = TEST_DATA_DIR / "uniprot" / "uniprot_kb" / "chunk_4" / "chunk_00001.xml"
 
 
 def test_parse_uniprot_entry_integration() -> None:

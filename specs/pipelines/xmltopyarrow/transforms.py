@@ -1,6 +1,6 @@
 """Pre-processors, table transforms, and PyArrow output schemas for XML-to-PyArrow specification cases."""
 
-from typing import Any
+from typing import Any, Final
 
 import pyarrow as pa
 
@@ -8,9 +8,9 @@ from cdm_data_loaders.core.buffer import make_rejected_table_result
 from cdm_data_loaders.core.md5_preprocessor import validate_md5_sidecar
 from cdm_data_loaders.core.registry import FilePreprocessFn, RecordTransformFn, TransformContext
 
-FILE_PREPROCESSORS: tuple[FilePreprocessFn, ...] = (validate_md5_sidecar,)
+FILE_PREPROCESSORS: Final[tuple[FilePreprocessFn, ...]] = (validate_md5_sidecar,)
 
-MEASUREMENT_SCHEMA = pa.schema(
+MEASUREMENT_SCHEMA: Final = pa.schema(
     [
         pa.field("sensor_id", pa.string(), nullable=False),
         pa.field("value", pa.float64(), nullable=False),
@@ -18,7 +18,7 @@ MEASUREMENT_SCHEMA = pa.schema(
     ]
 )
 
-MEASUREMENT_TAG_SCHEMA = pa.schema(
+MEASUREMENT_TAG_SCHEMA: Final = pa.schema(
     [
         pa.field("sensor_id", pa.string(), nullable=False),
         pa.field("tag", pa.string(), nullable=False),
@@ -54,11 +54,11 @@ def transform_measurement(row: dict[str, Any], ctx: TransformContext) -> dict[st
     return routed
 
 
-TABLE_TRANSFORMS: dict[str, RecordTransformFn] = {
+TABLE_TRANSFORMS: Final[dict[str, RecordTransformFn]] = {
     "measurements": transform_measurement,
 }
 
-OUTPUT_SCHEMAS: dict[str, pa.Schema] = {
+OUTPUT_SCHEMAS: Final[dict[str, pa.Schema]] = {
     "measurements": MEASUREMENT_SCHEMA,
     "measurement_tags": MEASUREMENT_TAG_SCHEMA,
 }

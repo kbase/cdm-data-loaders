@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 09_annotated_and_custom_types."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field(
             "accession",

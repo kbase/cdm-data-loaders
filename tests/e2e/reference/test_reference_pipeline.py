@@ -4,7 +4,7 @@ import itertools
 import json
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import dlt
 import duckdb
@@ -26,8 +26,8 @@ from tests.helpers.table_readers import (
     run_and_read,
 )
 
-CHUNK_DIRS = ("chunk_4", "chunk_10", "chunk_52")
-PARALLEL_CONFIGS = list(itertools.product([True, False], repeat=3))
+CHUNK_DIRS: Final = ("chunk_4", "chunk_10", "chunk_52")
+PARALLEL_CONFIGS: Final = list(itertools.product([True, False], repeat=3))
 
 
 def test_reference_jsonl_pass_matches_source(

@@ -23,9 +23,9 @@ from cdm_data_loaders.coercion._arrow_core import (
     comparable_sort_key,
 )
 
-PLUS_TWO_TZ = timezone(timedelta(hours=2))
-NAIVE_REF_DT = datetime(2024, 2, 29, 12, 30, tzinfo=UTC).replace(tzinfo=None)
-UTC_REF_DT = datetime(2024, 2, 29, 12, 30, tzinfo=UTC)
+PLUS_TWO_TZ: Final = timezone(timedelta(hours=2))
+NAIVE_REF_DT: Final = datetime(2024, 2, 29, 12, 30, tzinfo=UTC).replace(tzinfo=None)
+UTC_REF_DT: Final = datetime(2024, 2, 29, 12, 30, tzinfo=UTC)
 
 
 class _ColorEnum(StrEnum):

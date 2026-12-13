@@ -1,8 +1,10 @@
 """Expected PyArrow schema for uniprot (xml_tag='entry')."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("_dataset", pa.string(), nullable=False, metadata={"xsd_type": "xs:string"}),
         pa.field("_created", pa.date32(), nullable=False, metadata={"xsd_type": "xs:date"}),

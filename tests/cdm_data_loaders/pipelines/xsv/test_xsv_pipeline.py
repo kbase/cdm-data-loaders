@@ -11,7 +11,7 @@ import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pyarrow as pa
 import pytest
@@ -46,7 +46,7 @@ from tests.helpers.table_readers import (
     run_with_duckdb_pipeline,
 )
 
-SIMPLE_SCHEMA: dict[str, Any] = {
+SIMPLE_SCHEMA: Final[dict[str, Any]] = {
     "$schema": VALID_SCHEMA_URI,
     "required": ["number", "name"],
     "properties": {"number": {"type": "integer"}, "name": {"type": "string"}},

@@ -1,8 +1,10 @@
 """PyArrow schema for 06_structs_and_lists."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("feature_id", pa.string(), nullable=False),
         pa.field(

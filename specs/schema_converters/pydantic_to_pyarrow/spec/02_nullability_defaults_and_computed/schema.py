@@ -1,6 +1,7 @@
 """Spec 02: Field nullability, non-None defaults, default_factory, and @computed_field."""
 
 from functools import partial
+from typing import Final
 
 from pydantic import BaseModel, Field, computed_field
 
@@ -19,4 +20,4 @@ class NullabilityAndDefaultsRecord(BaseModel):
         return f"{self.id}:r{self.defaulted_retries}"
 
 
-MODEL = NullabilityAndDefaultsRecord
+MODEL: Final = NullabilityAndDefaultsRecord

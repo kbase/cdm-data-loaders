@@ -1,8 +1,10 @@
 """PyArrow schema for 07_dictionaries_and_views."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("id", pa.string_view(), nullable=False),
         pa.field("payload_view", pa.binary_view(), nullable=False),

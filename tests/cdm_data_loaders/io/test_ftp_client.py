@@ -5,6 +5,7 @@ import time
 from collections.abc import Callable
 from ftplib import FTP, error_temp
 from pathlib import Path, PurePosixPath
+from typing import Final
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -22,12 +23,12 @@ from cdm_data_loaders.io.ftp_client import (
 )
 from cdm_data_loaders.utils.checksums import compute_file_checksum
 
-IDLE_SECONDS = 30
-KEEPIDLE_VALUE = 60
-KEEPALIVE_INTERVAL = 25
-EXPECTED_RETRY_COUNT = 2
-FTP_TIMEOUT = 30
-ERR_421 = "421 timeout"
+IDLE_SECONDS: Final = 30
+KEEPIDLE_VALUE: Final = 60
+KEEPALIVE_INTERVAL: Final = 25
+EXPECTED_RETRY_COUNT: Final = 2
+FTP_TIMEOUT: Final = 30
+ERR_421: Final = "421 timeout"
 
 
 def test_sets_so_keepalive() -> None:

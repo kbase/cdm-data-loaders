@@ -1,9 +1,11 @@
 """Expected PyArrow table for minimal real-world example cts_job."""
 
+from typing import Final
+
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "id": "253089e2-7ad1-4e32-a9fe-11aabda31c62",

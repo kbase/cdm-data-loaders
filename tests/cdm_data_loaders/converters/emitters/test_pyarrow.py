@@ -1,6 +1,7 @@
 """Pure schema-object checks for the Arrow emitter."""
 
 from decimal import Decimal
+from typing import Final
 
 import pyarrow as pa
 import pytest
@@ -20,7 +21,7 @@ from cdm_data_loaders.converters.sources.iceberg import IcebergReader
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
 from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 
-DIALECT = "https://json-schema.org/draft/2020-12/schema"
+DIALECT: Final = "https://json-schema.org/draft/2020-12/schema"
 
 
 def _list(element: pa.DataType, *, nullable: bool = True) -> pa.ListType:
@@ -43,7 +44,7 @@ def test_emit_pass_simple_object() -> None:
                 "properties": {"name": {"type": "string"}, "age": {"type": "integer"}},
                 "required": ["name"],
             }
-        )
+        )  # pyright: ignore[reportCallIssue]
     )
     schema = PyArrowEmitter().emit(document)
     assert schema == pa.schema([pa.field("name", pa.string(), nullable=False), pa.field("age", pa.int64())])
@@ -59,7 +60,7 @@ def test_emit_table_pass_empty_table_with_schema() -> None:
                 "properties": {"id": {"type": "integer"}, "tags": {"type": "array"}},
                 "required": ["id"],
             }
-        )
+        )  # pyright: ignore[reportCallIssue]
     )
     emitter = PyArrowEmitter()
     table = emitter.emit_table(document)
@@ -82,7 +83,7 @@ def test_emit_pass_ipc_round_trip() -> None:
                 },
                 "required": ["id"],
             }
-        )
+        )  # pyright: ignore[reportCallIssue]
     )
     emitted = PyArrowEmitter().emit(document)
     restored = pa.ipc.read_schema(pa.py_buffer(emitted.serialize()))
@@ -307,7 +308,7 @@ def test_build_metadata_pass_original_union(emit_unions_as_json: bool, expected_
     document = JsonSchemaReader().read(
         DereferencedSchema(
             jsonschema={"$schema": DIALECT, "properties": {"value": {"type": ["string", "integer", "null"]}}}
-        )
+        )  # pyright: ignore[reportCallIssue]
     )
     schema = PyArrowEmitter(emit_unions_as_json=emit_unions_as_json).emit(document)
     assert schema.field("value").equals(expected_field, check_metadata=True)

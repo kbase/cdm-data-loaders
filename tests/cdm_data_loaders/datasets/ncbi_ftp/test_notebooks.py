@@ -3,6 +3,7 @@
 import ast
 import json
 from pathlib import Path
+from typing import Final
 
 import pytest
 
@@ -16,9 +17,9 @@ from cdm_data_loaders.datasets.ncbi_ftp.summary import (
 )
 from tests.helpers.paths_and_constants import BASE_DIR
 
-NOTEBOOKS_DIR = BASE_DIR / "notebooks"
+NOTEBOOKS_DIR: Final = BASE_DIR / "notebooks"
 
-NCBI_NOTEBOOKS = [
+NCBI_NOTEBOOKS: Final = [
     "ncbi_ftp_manifest.ipynb",
     "ncbi_ftp_download.ipynb",
 ]

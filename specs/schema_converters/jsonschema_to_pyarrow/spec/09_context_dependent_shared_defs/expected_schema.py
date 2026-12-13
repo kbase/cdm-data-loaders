@@ -1,15 +1,17 @@
 """Expected PyArrow schema for 09_context_dependent_shared_defs."""
 
+from typing import Final
+
 import pyarrow as pa
 
-TAG_STRUCT = pa.struct(
+TAG_STRUCT: Final = pa.struct(
     [
         pa.field("key", pa.string(), nullable=False, metadata={"jsonschema_type": "string"}),
         pa.field("value", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
     ]
 )
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("id", pa.string(), nullable=False, metadata={"jsonschema_type": "string"}),
         pa.field(

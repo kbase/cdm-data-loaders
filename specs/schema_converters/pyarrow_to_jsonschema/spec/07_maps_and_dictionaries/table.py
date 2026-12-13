@@ -1,11 +1,12 @@
 """Sample PyArrow table for 07_maps_and_dictionaries."""
 
 from decimal import Decimal
+from typing import Final
 
 import pyarrow as pa
 from schema import ANNOTATION_VALUE_STRUCT, SCHEMA
 
-TABLE = pa.Table.from_arrays(
+TABLE: Final = pa.Table.from_arrays(
     [
         pa.array(["PROT-001", "PROT-002"], type=pa.string()),
         pa.DictionaryArray.from_arrays(

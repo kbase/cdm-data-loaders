@@ -98,7 +98,7 @@ MISMATCHED_HEADER_CASES: Final[list[ParameterSet]] = [
     pytest.param(b"x\ty\n1\t2\n", "['x', 'y']", id="disjoint"),
 ]
 
-NON_HEADER_LINES_CASES: list[ParameterSet] = [
+NON_HEADER_LINES_CASES: Final[list[ParameterSet]] = [
     pytest.param("", False, id="empty-file"),
     pytest.param("header\n", False, id="header-only"),
     pytest.param("header", False, id="header-only-no-trailing-newline"),

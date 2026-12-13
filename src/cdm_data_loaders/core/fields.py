@@ -110,7 +110,7 @@ FILE_LISTING_FILE_NAME: Final[str] = "file_listing.txt"
 
 
 # Default values for the common fields
-DEFAULTS = frozendict(
+DEFAULTS: Final = frozendict(
     {
         BUFFER_SIZE: 1000,
         CHECK: False,

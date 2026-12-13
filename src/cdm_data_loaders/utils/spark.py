@@ -1,23 +1,24 @@
 """Utilities for interacting with Spark."""
 
 from logging import Logger, getLogger
+from typing import Final
 
 from pyspark.sql import DataFrame, SparkSession
 
 logger: Logger = getLogger(__name__)
 
 
-APPEND = "append"
-OVERWRITE = "overwrite"
-ERROR = "error"  # default
-ERROR_IF_EXISTS = "errorifexists"
-IGNORE = "ignore"
+APPEND: Final = "append"
+OVERWRITE: Final = "overwrite"
+ERROR: Final = "error"  # default
+ERROR_IF_EXISTS: Final = "errorifexists"
+IGNORE: Final = "ignore"
 
-WRITE_MODE = [APPEND, OVERWRITE, ERROR, ERROR_IF_EXISTS, IGNORE]
+WRITE_MODE: Final = [APPEND, OVERWRITE, ERROR, ERROR_IF_EXISTS, IGNORE]
 
-DEFAULT_APP_NAME = "cdm_data_loader"
-DEFAULT_NAMESPACE = "default"
-DEFAULT_WRITE_MODE = APPEND
+DEFAULT_APP_NAME: Final = "cdm_data_loader"
+DEFAULT_NAMESPACE: Final = "default"
+DEFAULT_WRITE_MODE: Final = APPEND
 
 
 def get_spark(

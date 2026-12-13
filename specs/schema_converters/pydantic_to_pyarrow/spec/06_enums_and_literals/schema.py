@@ -1,7 +1,7 @@
 """Spec 06: StrEnum, IntEnum, general Enum with docstring, and Literal types."""
 
 from enum import Enum, IntEnum, StrEnum
-from typing import Literal
+from typing import Final, Literal
 
 from pydantic import BaseModel
 
@@ -39,4 +39,4 @@ class EnumAndLiteralRecord(BaseModel):
     nullable_literal: Literal["active", None] = None
 
 
-MODEL = EnumAndLiteralRecord
+MODEL: Final = EnumAndLiteralRecord

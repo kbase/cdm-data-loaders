@@ -1,9 +1,11 @@
 """Sample PyArrow table for 04_nullability_and_descriptions."""
 
+from typing import Final
+
 import pyarrow as pa
 from schema import SCHEMA
 
-TABLE = pa.Table.from_pylist(
+TABLE: Final = pa.Table.from_pylist(
     [
         {
             "assay_id": "ASY-1001",

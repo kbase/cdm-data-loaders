@@ -2,6 +2,7 @@
 
 import datetime as dt
 from decimal import Decimal
+from typing import Final
 
 import pyarrow as pa
 
@@ -10,7 +11,7 @@ from specs.pipelines.jsonlines_extract.transforms import (
     EVENTS_SUMMARY_SCHEMA,
 )
 
-EXPECTED_TABLES: dict[str, pa.Table] = {
+EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "events": pa.Table.from_pylist(
         [
             {

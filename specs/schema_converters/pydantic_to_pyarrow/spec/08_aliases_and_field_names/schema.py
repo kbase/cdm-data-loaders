@@ -1,5 +1,7 @@
 """Spec 08: Python field names vs. Field(alias=...) and Field(serialization_alias=...)."""
 
+from typing import Final
+
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 
@@ -19,4 +21,4 @@ class AliasedRecord(BaseModel):
     child: AliasedChild
 
 
-MODEL = AliasedRecord
+MODEL: Final = AliasedRecord

@@ -3,7 +3,7 @@
 import hashlib
 import logging
 from pathlib import Path
-from typing import BinaryIO, Self
+from typing import BinaryIO, Final, Self
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
@@ -17,7 +17,7 @@ from cdm_data_loaders.io.core import (
 from cdm_data_loaders.io.sync_client import FileDownloader, fetch_json
 from tests.cdm_data_loaders.io._helpers import DownloaderAdapter
 
-DOWNLOAD_URL = "https://example.com/file.txt"
+DOWNLOAD_URL: Final = "https://example.com/file.txt"
 
 
 @pytest.fixture

@@ -1,6 +1,7 @@
 """Expected PyArrow tables for jsonlines_pydantic 01_multi_entity_validation_and_rejections."""
 
 import json
+from typing import Final
 
 import pyarrow as pa
 from pydantic import ValidationError
@@ -9,9 +10,9 @@ from cdm_data_loaders.converters.facades.pydantic_to_pyarrow import PydanticToPy
 from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 from specs.pipelines.jsonlines_pydantic.sample_registry import InstrumentModel, SampleModel
 
-CONVERTER = PydanticToPyArrow()
-SAMPLES_SCHEMA = CONVERTER.convert(SampleModel)
-INSTRUMENTS_SCHEMA = CONVERTER.convert(InstrumentModel)
+CONVERTER: Final = PydanticToPyArrow()
+SAMPLES_SCHEMA: Final = CONVERTER.convert(SampleModel)
+INSTRUMENTS_SCHEMA: Final = CONVERTER.convert(InstrumentModel)
 
 
 def _sample_validation_error() -> str:
@@ -22,7 +23,7 @@ def _sample_validation_error() -> str:
     return ""
 
 
-EXPECTED_TABLES: dict[str, pa.Table] = {
+EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "samples": pa.Table.from_pylist(
         [
             {"sample_id": "s-1", "ph": 6.5, "biome": "terrestrial", "tags": ["soil", "core"]},

@@ -38,12 +38,12 @@ EXPECTED_ECHO_BYTES: Final[int] = 1024
 SEEK_OFFSET: Final[int] = 5
 
 
-TEST_DATASETS: list[ParameterSet] = [
+TEST_DATASETS: Final[list[ParameterSet]] = [
     pytest.param(b"", id="empty"),
     pytest.param(b"Hello, world!", id="small"),
     pytest.param(b"x" * (2 * (1 << 20) + 123), id="multi-chunk"),
 ]
-TEXT_TRANSFORMATIONS: list[ParameterSet] = [
+TEXT_TRANSFORMATIONS: Final[list[ParameterSet]] = [
     pytest.param(lambda x: x, id="identity"),
     pytest.param(lambda x: x.lower(), id="lower"),
     pytest.param(lambda x: x.upper(), id="upper"),
@@ -51,7 +51,7 @@ TEXT_TRANSFORMATIONS: list[ParameterSet] = [
     pytest.param(lambda x: x.title().swapcase(), id="togglecase"),
 ]
 
-HASHLIB_ALGORITHMS: list[str] = [
+HASHLIB_ALGORITHMS: Final[list[str]] = [
     "sha1",
     "sha224",
     "sha256",
@@ -65,7 +65,7 @@ HASHLIB_ALGORITHMS: list[str] = [
     "blake2s",
     "md5",
 ]
-UNSUPPORTED_ALGORITHMS: list[str] = [
+UNSUPPORTED_ALGORITHMS: Final[list[str]] = [
     "",
     "banana",
     "shake_128",

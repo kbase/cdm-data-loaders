@@ -159,7 +159,7 @@ def test_route_and_coerce_record_pass_filter_transform_and_split(
     )
 
 
-VALID_ROUTED_OUTPUT_CASES = [
+VALID_ROUTED_OUTPUT_CASES: Final = [
     pytest.param({}, {}, id="empty_mapping"),
     pytest.param({"items": [], "other": ()}, {}, id="only_empty_sequences"),
     pytest.param({"items": ITEMS_SCHEMA.empty_table()}, {}, id="empty_pyarrow_table_stripped"),
@@ -188,7 +188,7 @@ VALID_ROUTED_OUTPUT_CASES = [
     ),
 ]
 
-INVALID_ROUTED_OUTPUT_CASES = [
+INVALID_ROUTED_OUTPUT_CASES: Final = [
     pytest.param(
         None,
         "transform_fn must return a mapping of table names to sequences of row dicts or pyarrow.Table",

@@ -3,7 +3,7 @@
 import logging
 from http import HTTPStatus
 from pathlib import Path, PurePosixPath
-from typing import Protocol, cast
+from typing import Final, Protocol, cast
 from unittest.mock import patch
 
 import botocore.client
@@ -32,17 +32,17 @@ from tests.helpers.fixtures_ncbi_ftp import (
 
 # Promotion test constants
 
-STAGE_PREFIX: PurePosixPath = PurePosixPath("staging") / "run1"
+STAGE_PREFIX: Final[PurePosixPath] = PurePosixPath("staging") / "run1"
 
 # Assembly 1
-ACC1: str = "GCF_000001215.4"
-STG1: PurePosixPath = STAGE_PREFIX / "raw_data" / ACC_PATH_215
-LKH1: PurePosixPath = DEFAULT_DESTINATION_PREFIX / "raw_data" / ACC_PATH_215
+ACC1: Final[str] = "GCF_000001215.4"
+STG1: Final[PurePosixPath] = STAGE_PREFIX / "raw_data" / ACC_PATH_215
+LKH1: Final[PurePosixPath] = DEFAULT_DESTINATION_PREFIX / "raw_data" / ACC_PATH_215
 
 # Assembly 2
-ACC2: str = "GCF_000005845.2"
-STG2: PurePosixPath = STAGE_PREFIX / "raw_data" / ACC_PATH_845
-LKH2: PurePosixPath = DEFAULT_DESTINATION_PREFIX / "raw_data" / ACC_PATH_845
+ACC2: Final[str] = "GCF_000005845.2"
+STG2: Final[PurePosixPath] = STAGE_PREFIX / "raw_data" / ACC_PATH_845
+LKH2: Final[PurePosixPath] = DEFAULT_DESTINATION_PREFIX / "raw_data" / ACC_PATH_845
 
 
 class DownloadFileClient(Protocol):

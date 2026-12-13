@@ -1,6 +1,7 @@
 """Unit tests for XSD scalar, list, union, and documentation helpers."""
 
 from types import SimpleNamespace
+from typing import Final
 
 import pytest
 import xmlschema
@@ -15,7 +16,7 @@ from cdm_data_loaders.validation.xsd.scalars import (
     unwrap_member_types,
 )
 
-SCALAR_SCHEMA_XSD = """<?xml version="1.0" encoding="UTF-8"?>
+SCALAR_SCHEMA_XSD: Final = """<?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:simpleType name="RestrictedInt">
     <xs:restriction base="xs:int">

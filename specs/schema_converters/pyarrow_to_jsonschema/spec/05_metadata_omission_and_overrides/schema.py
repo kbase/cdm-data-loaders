@@ -1,8 +1,10 @@
 """PyArrow schema for 05_metadata_omission_and_overrides."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("id", pa.string(), nullable=False, metadata={"comment": "Record identifier.", "xsd_type": "xs:ID"}),
         pa.field("count", pa.uint16(), nullable=False, metadata={"unit": "reads"}),

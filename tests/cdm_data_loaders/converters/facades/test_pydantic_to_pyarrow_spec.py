@@ -47,7 +47,7 @@ from tests.helpers.pyarrow_spec import (
     load_json_records,
 )
 
-PYDANTIC_DATA_DIR: Path = (BASE_DIR / "specs" / "schema_converters" / "pydantic_to_pyarrow").resolve()
+PYDANTIC_DATA_DIR: Final[Path] = (BASE_DIR / "specs" / "schema_converters" / "pydantic_to_pyarrow").resolve()
 CASES: Final[tuple[Case, ...]] = tuple(
     load_cases(PYDANTIC_DATA_DIR / "spec") + load_cases(PYDANTIC_DATA_DIR / "examples")
 )

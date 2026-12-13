@@ -4,6 +4,7 @@ import gzip
 import logging
 from collections.abc import Callable
 from pathlib import Path
+from typing import Final
 
 import pytest
 
@@ -12,7 +13,7 @@ from tests.helpers.fs_backends import FsBackend
 from tests.helpers.xml_samples import XML_OPEN_ERROR_CASES, prepare_xml_error_path
 
 # XML with no namespace declarations at all.
-NO_NAMESPACE_XML = """<?xml version="1.0"?>
+NO_NAMESPACE_XML: Final = """<?xml version="1.0"?>
 <library>
     <book id="1"><title>The Shining</title></book>
     <book id="2"><title>The Stand</title></book>
@@ -20,33 +21,33 @@ NO_NAMESPACE_XML = """<?xml version="1.0"?>
 """
 
 # XML with a single default namespace.
-DEFAULT_NS_URI = "http://example.com/lib"
-DEFAULT_NAMESPACE_XML = f"""<?xml version="1.0"?>
+DEFAULT_NS_URI: Final = "http://example.com/lib"
+DEFAULT_NAMESPACE_XML: Final = f"""<?xml version="1.0"?>
 <library xmlns="{DEFAULT_NS_URI}">
     <book id="1"><title>The Shining</title></book>
 </library>
 """
 
 # XML with a single prefixed namespace.
-LIB_NS_URI = "http://example.com/lib"
-PREFIXED_NAMESPACE_XML = f"""<?xml version="1.0"?>
+LIB_NS_URI: Final = "http://example.com/lib"
+PREFIXED_NAMESPACE_XML: Final = f"""<?xml version="1.0"?>
 <lib:library xmlns:lib="{LIB_NS_URI}">
     <lib:book id="1"><lib:title>The Shining</lib:title></lib:book>
 </lib:library>
 """
 
 # XML with a default namespace plus multiple prefixed namespaces.
-XSI_NS_URI = "http://www.w3.org/2001/XMLSchema-instance"
-DC_NS_URI = "http://purl.org/dc/elements/1.1/"
-MULTI_NAMESPACE_XML = f"""<?xml version="1.0"?>
+XSI_NS_URI: Final = "http://www.w3.org/2001/XMLSchema-instance"
+DC_NS_URI: Final = "http://purl.org/dc/elements/1.1/"
+MULTI_NAMESPACE_XML: Final = f"""<?xml version="1.0"?>
 <library xmlns="{DEFAULT_NS_URI}" xmlns:xsi="{XSI_NS_URI}" xmlns:dc="{DC_NS_URI}">
     <book id="1"><dc:title>The Shining</dc:title></book>
 </library>
 """
 
 # A real-world-style UniProt document header, modelled on the actual UniProtKB XML.
-UNIPROT_NS_URI = "https://uniprot.org/uniprot"
-UNIPROT_XML = f"""<?xml version="1.0" encoding="UTF-8"?>
+UNIPROT_NS_URI: Final = "https://uniprot.org/uniprot"
+UNIPROT_XML: Final = f"""<?xml version="1.0" encoding="UTF-8"?>
 <uniprot xmlns="{UNIPROT_NS_URI}" xmlns:xsi="{XSI_NS_URI}">
     <entry dataset="Swiss-Prot"><accession>P12345</accession></entry>
 </uniprot>
@@ -54,7 +55,7 @@ UNIPROT_XML = f"""<?xml version="1.0" encoding="UTF-8"?>
 
 # Namespaces declared on a child element rather than the root are NOT in scope on the
 # root, so parsing (which stops at the root's start event) must not report them.
-CHILD_ONLY_NAMESPACE_XML = f"""<?xml version="1.0"?>
+CHILD_ONLY_NAMESPACE_XML: Final = f"""<?xml version="1.0"?>
 <library>
     <book xmlns:dc="{DC_NS_URI}" id="1"><dc:title>The Shining</dc:title></book>
 </library>

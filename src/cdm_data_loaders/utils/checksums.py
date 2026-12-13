@@ -19,7 +19,7 @@ MD5_BSD_RE: Final[re.Pattern[str]] = re.compile(r"^MD5\s*\(.+\)\s*=\s*(?P<digest
 MD5_GNU_OR_BARE_RE: Final[re.Pattern[str]] = re.compile(r"^(?P<digest>[0-9a-fA-F]{32})(?:\s+\*?.+)?$")
 
 # Algorithms handled outside hashlib but exposed through the same interface.
-EXTRA_ALGORITHMS = frozenset({"crc64nvme"})
+EXTRA_ALGORITHMS: Final = frozenset({"crc64nvme"})
 
 logger: Logger = getLogger(__name__)
 

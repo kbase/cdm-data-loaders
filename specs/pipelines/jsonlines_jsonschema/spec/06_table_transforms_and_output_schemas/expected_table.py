@@ -2,11 +2,12 @@
 
 import datetime as dt
 from decimal import Decimal
+from typing import Final
 
 import pyarrow as pa
 from expected_schema import SAMPLE_MEASUREMENT_SCHEMA, SAMPLE_SUMMARY_SCHEMA
 
-EXPECTED_SAMPLES_TABLE = pa.Table.from_pylist(
+EXPECTED_SAMPLES_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "sample_id": "SMP-1",
@@ -30,7 +31,7 @@ EXPECTED_SAMPLES_TABLE = pa.Table.from_pylist(
     schema=SAMPLE_SUMMARY_SCHEMA,
 )
 
-EXPECTED_SAMPLE_MEASUREMENTS_TABLE = pa.Table.from_pylist(
+EXPECTED_SAMPLE_MEASUREMENTS_TABLE: Final = pa.Table.from_pylist(
     [
         {"sample_id": "SMP-1", "metric": "moisture"},
         {"sample_id": "SMP-1", "metric": "salinity"},
@@ -38,8 +39,8 @@ EXPECTED_SAMPLE_MEASUREMENTS_TABLE = pa.Table.from_pylist(
     schema=SAMPLE_MEASUREMENT_SCHEMA,
 )
 
-EXPECTED_TABLE = EXPECTED_SAMPLES_TABLE
-EXPECTED_TABLES = {
+EXPECTED_TABLE: Final = EXPECTED_SAMPLES_TABLE
+EXPECTED_TABLES: Final = {
     "samples": EXPECTED_SAMPLES_TABLE,
     "sample_measurements": EXPECTED_SAMPLE_MEASUREMENTS_TABLE,
 }

@@ -1,8 +1,10 @@
 """CheckM2 genome quality assessment PyArrow schema."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("bin_id", pa.string(), nullable=False, metadata={"comment": "MAG or isolate bin identifier."}),
         pa.field(

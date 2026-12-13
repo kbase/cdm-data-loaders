@@ -1,11 +1,13 @@
 """Catalog-wide CLI shortcut and entry-point checks across all registered console scripts."""
 
+from typing import Final
+
 import pytest
 
 from specs._loader.pipeline_catalog import load_project_scripts, resolve_pipeline
 from tests.helpers.cli_assertions import assert_no_cli_clashes
 
-SCRIPT_NAMES = tuple(load_project_scripts())
+SCRIPT_NAMES: Final = tuple(load_project_scripts())
 
 
 @pytest.mark.parametrize("cli_command", SCRIPT_NAMES, ids=SCRIPT_NAMES)

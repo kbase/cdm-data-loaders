@@ -1,8 +1,10 @@
 """PyArrow schema for 05_nested_structs_and_lists."""
 
+from typing import Final
+
 import pyarrow as pa
 
-DOMAIN_HIT_STRUCT = pa.struct(
+DOMAIN_HIT_STRUCT: Final = pa.struct(
     [
         pa.field("domain_acc", pa.string(), nullable=False),
         pa.field("start_aa", pa.uint32(), nullable=False),
@@ -11,7 +13,7 @@ DOMAIN_HIT_STRUCT = pa.struct(
     ]
 )
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("protein_id", pa.string(), nullable=False),
         pa.field(

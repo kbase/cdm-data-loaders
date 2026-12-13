@@ -1,11 +1,12 @@
 """Sample PyArrow table for 07_dictionaries_and_views."""
 
 from decimal import Decimal
+from typing import Final
 
 import pyarrow as pa
 from schema import SCHEMA
 
-TABLE = pa.Table.from_arrays(
+TABLE: Final = pa.Table.from_arrays(
     [
         pa.array(["VIEW-01", "VIEW-02"], type=pa.string_view()),
         pa.array([b"\xca\xfe\xba\xbe", b"plain-bytes"], type=pa.binary_view()),

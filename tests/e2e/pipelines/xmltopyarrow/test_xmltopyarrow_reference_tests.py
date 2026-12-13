@@ -1,7 +1,7 @@
 """Integration tests for the xmltopyarrow pipeline against the uniref reference dataset."""
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Final
 
 import duckdb
 
@@ -18,7 +18,7 @@ from tests.helpers.table_readers import (
     sorted_json,
 )
 
-EXPECTED_ENTRY_COUNT = 100
+EXPECTED_ENTRY_COUNT: Final = 100
 
 
 def test_xmltopyarrow_pass_uniref_chunk_5_el_matches_reference(

@@ -17,11 +17,11 @@ from cdm_data_loaders.io.s3.transfer_config import build_transfer_config
 from cdm_data_loaders.utils.progress import SynchronizedCallback, make_progress_bar
 from cdm_data_loaders.utils.urls import split_s3_path
 
-DEFAULT_EXTRA_ARGS: frozendict[str, str] = frozendict({"ChecksumAlgorithm": "CRC64NVME"})
+DEFAULT_EXTRA_ARGS: Final[frozendict[str, str]] = frozendict({"ChecksumAlgorithm": "CRC64NVME"})
 
 SUCCESS_RESPONSE: Final[int] = 200
 
-NOT_FOUND_ERROR_CODES: frozenset[str] = frozenset({"404", "NoSuchKey", "NotFound", "NoSuchBucket"})
+NOT_FOUND_ERROR_CODES: Final[frozenset[str]] = frozenset({"404", "NoSuchKey", "NotFound", "NoSuchBucket"})
 
 logger: Logger = getLogger(__name__)
 

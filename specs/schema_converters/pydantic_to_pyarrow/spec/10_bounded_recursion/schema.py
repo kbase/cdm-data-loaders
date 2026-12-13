@@ -1,5 +1,7 @@
 """Spec 10: Self-recursive and mutually recursive BaseModels."""
 
+from typing import Final
+
 from pydantic import BaseModel, Field
 
 
@@ -24,4 +26,4 @@ class RecursiveCladeRecord(BaseModel):
     entry_step: PathwayStep
 
 
-MODEL = RecursiveCladeRecord
+MODEL: Final = RecursiveCladeRecord

@@ -1,10 +1,10 @@
 """Table transforms and PyArrow output schemas for XSV specification case 07."""
 
-from typing import Any
+from typing import Any, Final
 
 import pyarrow as pa
 
-READINGS_SCHEMA = pa.schema(
+READINGS_SCHEMA: Final = pa.schema(
     [
         pa.field("sensor_id", pa.string(), nullable=False),
         pa.field("celsius", pa.float64(), nullable=False),
@@ -12,7 +12,7 @@ READINGS_SCHEMA = pa.schema(
     ]
 )
 
-ALERTS_SCHEMA = pa.schema(
+ALERTS_SCHEMA: Final = pa.schema(
     [
         pa.field("sensor_id", pa.string(), nullable=False),
         pa.field("celsius", pa.float64(), nullable=False),
@@ -40,5 +40,5 @@ def transform_readings(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     return routed
 
 
-TABLE_TRANSFORMS = {"readings": transform_readings}
-OUTPUT_SCHEMAS = {"readings": READINGS_SCHEMA, "alerts": ALERTS_SCHEMA}
+TABLE_TRANSFORMS: Final = {"readings": transform_readings}
+OUTPUT_SCHEMAS: Final = {"readings": READINGS_SCHEMA, "alerts": ALERTS_SCHEMA}

@@ -1,9 +1,11 @@
 """Sample PyArrow table for 06_maps_and_entry_classes."""
 
+from typing import Final
+
 import pyarrow as pa
 from schema import SCHEMA
 
-TABLE = pa.Table.from_pylist(
+TABLE: Final = pa.Table.from_pylist(
     [
         {
             "sample_id": "SMP-01",

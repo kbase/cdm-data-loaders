@@ -5,7 +5,7 @@ per-table counts below are derived from those fixtures.
 """
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pytest
 from frozendict import frozendict
@@ -28,12 +28,12 @@ from tests.helpers.table_readers import (
     fetch_all_duckdb,
 )
 
-UNIPROT_FIXTURE_DIR = TEST_DATA_DIR / "uniprot" / "uniprot_kb" / "chunk_4"
-UNIPROT_FIXTURE_FILES = ("chunk_00001.xml", "chunk_00002.xml", "chunk_00003.xml", "chunk_00004.xml")
-UNIPROT_ENTRY_COUNT = 15
+UNIPROT_FIXTURE_DIR: Final = TEST_DATA_DIR / "uniprot" / "uniprot_kb" / "chunk_4"
+UNIPROT_FIXTURE_FILES: Final = ("chunk_00001.xml", "chunk_00002.xml", "chunk_00003.xml", "chunk_00004.xml")
+UNIPROT_ENTRY_COUNT: Final = 15
 
 # Row counts loaded from the fixtures by a single pipeline run, per table.
-EXPECTED_ROW_COUNTS = frozendict(
+EXPECTED_ROW_COUNTS: Final = frozendict(
     {
         "entity": UNIPROT_ENTRY_COUNT,
         "identifier": 696,

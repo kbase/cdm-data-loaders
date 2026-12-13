@@ -4,6 +4,7 @@ import json
 import time
 from collections.abc import Generator
 from pathlib import PurePosixPath
+from typing import Final
 from unittest.mock import MagicMock, patch
 from urllib.parse import urlparse
 
@@ -22,12 +23,12 @@ from cdm_data_loaders.datasets.ncbi_ftp.metadata import (
 )
 from tests.helpers.fixtures_ncbi_ftp import TEST_BUCKET
 
-ACCESSION = "GCF_000001215.4"
-ASSEMBLY_DIR = PurePosixPath("GCF_000001215.4_Release_6_plus_ISO1_MT")
-RELEASE_TAG = "2024-01"
-TIMESTAMP = 1_700_000_000
+ACCESSION: Final = "GCF_000001215.4"
+ASSEMBLY_DIR: Final = PurePosixPath("GCF_000001215.4_Release_6_plus_ISO1_MT")
+RELEASE_TAG: Final = "2024-01"
+TIMESTAMP: Final = 1_700_000_000
 
-SAMPLE_RESOURCES: list[DescriptorResource] = [
+SAMPLE_RESOURCES: Final[list[DescriptorResource]] = [
     {
         "name": "GCF_000001215.4_genomic.fna.gz",
         "path": DEFAULT_DESTINATION_PREFIX

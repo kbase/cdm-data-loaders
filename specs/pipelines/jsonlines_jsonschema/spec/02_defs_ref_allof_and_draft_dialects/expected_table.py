@@ -1,11 +1,12 @@
 """Expected PyArrow tables for 02_defs_ref_allof_and_draft_dialects."""
 
 import datetime as dt
+from typing import Final
 
 import pyarrow as pa
 from expected_schema import SUBMISSIONS_SCHEMA, XSV_DIALECT_META_SCHEMA
 
-EXPECTED_SUBMISSIONS_TABLE = pa.Table.from_pylist(
+EXPECTED_SUBMISSIONS_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "submission_id": "SUB-01",
@@ -31,7 +32,7 @@ EXPECTED_SUBMISSIONS_TABLE = pa.Table.from_pylist(
     schema=SUBMISSIONS_SCHEMA,
 )
 
-EXPECTED_XSV_META_TABLE = pa.Table.from_pylist(
+EXPECTED_XSV_META_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "batch_id": "B-100",
@@ -41,8 +42,8 @@ EXPECTED_XSV_META_TABLE = pa.Table.from_pylist(
     schema=XSV_DIALECT_META_SCHEMA,
 )
 
-EXPECTED_TABLE = EXPECTED_SUBMISSIONS_TABLE
-EXPECTED_TABLES = {
+EXPECTED_TABLE: Final = EXPECTED_SUBMISSIONS_TABLE
+EXPECTED_TABLES: Final = {
     "submissions": EXPECTED_SUBMISSIONS_TABLE,
     "xsv_dialect_meta": EXPECTED_XSV_META_TABLE,
 }

@@ -3,7 +3,7 @@
 import io
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 from unittest.mock import patch
 
 import pytest
@@ -48,11 +48,11 @@ from tests.cdm_data_loaders.io.s3._helpers import (
 from tests.helpers.paths_and_constants import ALT_BUCKET, BUCKETS, TEST_BUCKET
 
 # split_s3_path
-PATH = "path"
-TO = "to"
-TO_FILE = "to/file.txt"
+PATH: Final = "path"
+TO: Final = "to"
+TO_FILE: Final = "to/file.txt"
 
-EXPECTED = {
+EXPECTED: Final = {
     "path/to": (PATH, TO),
     "path/to/": (PATH, "to/"),
     "path/to/file.txt": (PATH, TO_FILE),
@@ -64,7 +64,7 @@ EXPECTED = {
     "s3a://path/to/file.txt": (PATH, TO_FILE),
 }
 
-INVALID_PATH_ERRORS = {
+INVALID_PATH_ERRORS: Final = {
     "": NO_PATH_FOUND,
     "/": START_WITH_BUCKET_NAME,
     "/path": START_WITH_BUCKET_NAME,
@@ -95,7 +95,7 @@ def test_split_s3_path_success(valid_path: str) -> None:
     assert (bucket, path) == EXPECTED[valid_path]
 
 
-EXPECTED_ALLOW_BUCKET_ONLY = {
+EXPECTED_ALLOW_BUCKET_ONLY: Final = {
     "path/to": (PATH, TO),
     "path/to/": (PATH, "to/"),
     "path/to/file.txt": (PATH, TO_FILE),
@@ -113,7 +113,7 @@ EXPECTED_ALLOW_BUCKET_ONLY = {
     "s3a://path/": (PATH, ""),
 }
 
-INVALID_PATH_ALLOW_BUCKET_ONLY_ERRORS = {
+INVALID_PATH_ALLOW_BUCKET_ONLY_ERRORS: Final = {
     "": NO_PATH_FOUND,
     "/": START_WITH_BUCKET_NAME,
     "/path": START_WITH_BUCKET_NAME,
@@ -336,18 +336,18 @@ def test_list_objects_empty_for_missing_prefix(
     assert contents == []
 
 
-N_FILES = 1005
-DIR_TWO_FILES = [f"dir_two/file_{i:04d}.txt" for i in range(N_FILES)]
-DIRTY_DATA = [f"dirty_data/file_{i:04d}.txt" for i in range(N_FILES)]
+N_FILES: Final = 1005
+DIR_TWO_FILES: Final = [f"dir_two/file_{i:04d}.txt" for i in range(N_FILES)]
+DIRTY_DATA: Final = [f"dirty_data/file_{i:04d}.txt" for i in range(N_FILES)]
 # pagination tests (1005 objects each, to exceed the 1000-item S3 page limit)
-LOTS_OF_FILES = {
+LOTS_OF_FILES: Final = {
     TEST_BUCKET: [
         *DIR_TWO_FILES,
         *DIRTY_DATA,
     ]
 }
 
-EXPECTED_FILE_LIST = {
+EXPECTED_FILE_LIST: Final = {
     "di": [*FILES_IN_BUCKETS[TEST_BUCKET], *LOTS_OF_FILES[TEST_BUCKET]],
     "dir": [*FILES_IN_BUCKETS[TEST_BUCKET], *LOTS_OF_FILES[TEST_BUCKET]],
     "dir_": [*FILES_IN_BUCKETS[TEST_BUCKET], *DIR_TWO_FILES],

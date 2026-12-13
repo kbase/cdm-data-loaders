@@ -1,9 +1,11 @@
 """Sample PyArrow table for 08_identifier_sanitization_and_collisions."""
 
+from typing import Final
+
 import pyarrow as pa
 from schema import SCHEMA
 
-TABLE = pa.Table.from_pylist(
+TABLE: Final = pa.Table.from_pylist(
     [
         {
             "meta_info": {"source": "IMG/M"},

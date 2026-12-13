@@ -4,7 +4,7 @@ import json
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pytest
 from jsonschema import Draft7Validator, Draft202012Validator
@@ -44,12 +44,12 @@ from cdm_data_loaders.validation.jsonschema.keywords import (
 )
 from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 
-DIALECT = "https://json-schema.org/draft/2020-12/schema"
+DIALECT: Final = "https://json-schema.org/draft/2020-12/schema"
 
 
 def _document(schema: dict[str, Any] | bool) -> SchemaDocument:
     """Wrap a fragment in an object-compatible JSON document."""
-    return JsonSchemaReader().read(DereferencedSchema(jsonschema={"$schema": DIALECT, "properties": {"value": schema}}))
+    return JsonSchemaReader().read(DereferencedSchema(jsonschema={"$schema": DIALECT, "properties": {"value": schema}}))  # pyright: ignore[reportCallIssue]
 
 
 def test_emit_pass_json_round_trip() -> None:
@@ -66,7 +66,7 @@ def test_emit_pass_json_round_trip() -> None:
                 },
                 "required": ["id"],
             }
-        )
+        )  # pyright: ignore[reportCallIssue]
     )
     emitted = PySparkEmitter().emit(document)
 
@@ -83,7 +83,7 @@ def test_emit_pass_fixed_golden(case_id: str) -> None:
     case = next(case for case in cases if case["id"] == case_id)
     emitter = PySparkEmitter.model_validate(case["options"])
     assert (
-        emitter.emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=case["input"]))).jsonValue()
+        emitter.emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=case["input"]))).jsonValue()  # pyright: ignore[reportCallIssue]
         == case["expected"]
     )
 
@@ -98,7 +98,7 @@ def test_emit_pass_root_union_and_inference(declaration: list[str] | None) -> No
     schema: dict[str, Any] = {"$schema": DIALECT, "properties": {"name": {"type": "string"}}}
     if declaration is not None:
         schema["type"] = declaration
-    assert PySparkEmitter().emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=schema))) == StructType(
+    assert PySparkEmitter().emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=schema))) == StructType(  # pyright: ignore[reportCallIssue]
         [StructField("name", StringType())]
     )
 
@@ -130,7 +130,7 @@ def test_emit_pass_invalid_metadata_warns_once(caplog: pytest.LogCaptureFixture)
                     "nested": {"properties": {"value": {"type": "string", "typo": "ignored", "pattern": "a"}}}
                 },
             }
-        )
+        )  # pyright: ignore[reportCallIssue]
     )
     emitter = PySparkEmitter(extra_metadata_keywords=frozenset({"typo", "type", "properties", "$id", "pattern"}))
     result = emitter.emit(replace(document, dialect=None))
@@ -177,8 +177,8 @@ def test_emit_pass_registered_extensions_and_metadata_isolation() -> None:
         },
     }
     with pytest.raises(ExtensionError):
-        JsonSchemaReader().read(DereferencedSchema(jsonschema=schema))
-    document = JsonSchemaReader(extension_registry=registry).read(DereferencedSchema(jsonschema=schema))
+        JsonSchemaReader().read(DereferencedSchema(jsonschema=schema))  # pyright: ignore[reportCallIssue]
+    document = JsonSchemaReader(extension_registry=registry).read(DereferencedSchema(jsonschema=schema))  # pyright: ignore[reportCallIssue]
     emitter = PySparkEmitter(extra_metadata_keywords=frozenset({"x-custom", "examples", "default"}))
     expected = {
         "jsonschema": {

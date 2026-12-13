@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 10_combinations (xml_tag='record')."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("_id", pa.string(), nullable=False, metadata={"xsd_type": "xs:string"}),
         pa.field("plain", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),

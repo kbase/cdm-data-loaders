@@ -4,7 +4,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, Final
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -39,13 +39,13 @@ from cdm_data_loaders.datasets.ncbi_ftp.summary import (
 from cdm_data_loaders.io.core import NonRetryableDownloadError
 from tests.cdm_data_loaders.datasets.ncbi_ftp._helpers import ACC_PATH_215, SAMPLE_SUMMARY
 
-EXPECTED_TWO = 2
+EXPECTED_TWO: Final = 2
 
 
 # parse_assembly_summary
 
 
-EXPECTED_ASSEMBLIES = {
+EXPECTED_ASSEMBLIES: Final = {
     "GCF_000001215.4": AssemblyRecord(
         accession="GCF_000001215.4",
         status="latest",
@@ -294,14 +294,14 @@ def test_ftp_dir_from_url(url: str, expected: str | None, kwargs: dict) -> None:
 # verify_transfer_candidates
 
 
-BUCKET: PurePosixPath = PurePosixPath("cdm-lake")
+BUCKET: Final[PurePosixPath] = PurePosixPath("cdm-lake")
 
 
 def _assemblies() -> dict:
     return parse_assembly_summary(SAMPLE_SUMMARY)
 
 
-MATCHING_FILE_MD5S: dict[str, str] = {
+MATCHING_FILE_MD5S: Final[dict[str, str]] = {
     "_genomic.fna.gz": "d41d8cd98f00b204e9800998ecf8427e",
     "_protein.faa.gz": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
     "_assembly_report.txt": "ffffffffffffffffffffffffffffffff",

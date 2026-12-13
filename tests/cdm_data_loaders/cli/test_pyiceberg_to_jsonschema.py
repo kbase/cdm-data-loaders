@@ -10,7 +10,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pytest
 from jsonschema import Draft202012Validator, FormatChecker
@@ -73,7 +73,7 @@ def _assert_linkml_written(path: Path, table_name: str, group_by_namespace: bool
     assert written.name == ("ns" if group_by_namespace else table_name)
 
 
-CATALOG_DUMP_TARGETS = [
+CATALOG_DUMP_TARGETS: Final = [
     pytest.param(
         CatalogDumpTarget(
             settings_cls=IcebergToJsonSchemaSettings,

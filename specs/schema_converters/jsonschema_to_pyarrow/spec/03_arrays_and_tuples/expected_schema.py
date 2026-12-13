@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 03_arrays_and_tuples."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("id", pa.string(), nullable=False, metadata={"jsonschema_type": "string"}),
         pa.field(

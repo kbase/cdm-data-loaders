@@ -6,7 +6,7 @@ import logging
 import threading
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 from unittest.mock import MagicMock, call, patch
 
 import dlt
@@ -123,7 +123,7 @@ def test_get_file_download_links(test_settings: AtbSettings) -> None:
     assert filtered_files[0] == expected_files
 
 
-EXPECTED_LINES = {
+EXPECTED_LINES: Final = {
     "*": "all_atb_files.tsv",
     "AllTheBacteria/Annotation/Bakta\nAllTheBacteria/Assembly\nAllTheBacteria/Metadata\n": "assembly_bakta_metadata_exact.tsv",
     "AllTheBacteria/Annotation/Bakta*\nAllTheBacteria/Assembly\nAllTheBacteria/Metadata\n": "assembly_bakta_star_metadata.tsv",
@@ -192,7 +192,7 @@ def test_get_file_download_links_no_file(test_settings: AtbSettings) -> None:
         list(iter_atb_download_links(file_path, test_settings.pattern_matches))
 
 
-FILE_DOWNLOADER_OUTPUT = [
+FILE_DOWNLOADER_OUTPUT: Final = [
     frozendict(
         {
             "filename": "file1.txt",

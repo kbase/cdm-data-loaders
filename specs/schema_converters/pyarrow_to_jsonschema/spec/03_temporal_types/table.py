@@ -1,11 +1,12 @@
 """Sample PyArrow table for 03_temporal_types."""
 
 import datetime as dt
+from typing import Final
 
 import pyarrow as pa
 from schema import SCHEMA
 
-TABLE = pa.table(
+TABLE: Final = pa.table(
     {
         "d32": pa.array([dt.date(2026, 4, 10), dt.date(1970, 1, 1)], type=pa.date32()),
         "d64": pa.array([dt.date(2026, 4, 11), dt.date(2000, 2, 29)], type=pa.date64()),

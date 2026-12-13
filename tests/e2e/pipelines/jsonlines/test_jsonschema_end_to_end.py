@@ -3,7 +3,7 @@
 import json
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -27,26 +27,26 @@ from tests.helpers.table_readers import (
 
 pytestmark = pytest.mark.parametrize("loader_file_format", LOADER_FILE_FORMATS, ids=str)
 
-WIDGET_RECORD = {"widget_id": "a", "count": 0, "nested": {"tags": ["one", "two"]}}
-GADGET_RECORD = {"widget_id": "g", "count": 3}
-EXPECTED_WIDGET_ROW = {
+WIDGET_RECORD: Final = {"widget_id": "a", "count": 0, "nested": {"tags": ["one", "two"]}}
+GADGET_RECORD: Final = {"widget_id": "g", "count": 3}
+EXPECTED_WIDGET_ROW: Final = {
     "widget_id": "a",
     "count": 0,
     "collected": None,
     "label": None,
     "nested": {"tags": ["one", "two"]},
 }
-EXPECTED_GADGET_ROW = {
+EXPECTED_GADGET_ROW: Final = {
     "widget_id": "g",
     "count": 3,
     "collected": None,
     "label": None,
     "nested": None,
 }
-TYPE_ERROR_RAW = '{"widget_id":"bad", "count":"2"}'
-FORMAT_ERROR_RAW = '{"widget_id":"bad","count":1,"collected":"2023-02-29"}'
-MALFORMED_RAW = "{broken"
-PARSE_ERROR = "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+TYPE_ERROR_RAW: Final = '{"widget_id":"bad", "count":"2"}'
+FORMAT_ERROR_RAW: Final = '{"widget_id":"bad","count":1,"collected":"2023-02-29"}'
+MALFORMED_RAW: Final = "{broken"
+PARSE_ERROR: Final = "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
 
 
 @pytest.fixture
