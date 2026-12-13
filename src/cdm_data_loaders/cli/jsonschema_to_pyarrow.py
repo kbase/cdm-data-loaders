@@ -25,19 +25,17 @@ Check or update all committed bundled schema modules::
 
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Annotated, Final, Self
+from typing import Annotated, Final
 
-from pydantic import BaseModel, ConfigDict, Field, FilePath, model_validator
+from pydantic import BaseModel, ConfigDict, Field, FilePath
 from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 
-from cdm_data_loaders.converters.core.io import write_schema_text
-from cdm_data_loaders.converters.emitters.pyarrow_codegen.formatting import format_python_sources
-from cdm_data_loaders.converters.emitters.pyarrow_codegen.options import PythonModuleOptions
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
+from cdm_data_loaders.core.codegen import BundledCodegenSettings, run_bundled_codegen, write_or_check_schema
 from cdm_data_loaders.core.fields import CheckGeneratedFiles, GeneratedOutputPath, MaxRecursionDepth
-from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
-from cdm_data_loaders.utils.paths import REPO_ROOT, SCHEMAS_DIR, check_or_write_files
+from cdm_data_loaders.core.settings import default_settings_with_shortcuts
+from cdm_data_loaders.utils.paths import SCHEMAS_DIR
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
 from cdm_data_loaders.validation.jsonschema.models import LocalDefsSchema
 
@@ -102,7 +100,7 @@ NCBI_VS_GTDB_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "ncbi_vs_gtdb.schema.json"
 CONFIGS: Final[tuple[JsonSchemaCodegenConfig, ...]] = (NCBI_DATASETS_SCHEMA_CONFIG, GTDB_SCHEMA_CONFIG)
 
 
-class JsonSchemaToPyArrowCliSettings(LoggerSettings):
+class JsonSchemaToPyArrowCliSettings(BundledCodegenSettings):
     """Settings for generating static Python PyArrow schema modules from JSON Schema files."""
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(
@@ -129,19 +127,6 @@ class JsonSchemaToPyArrowCliSettings(LoggerSettings):
         description="Regenerate or check all committed bundled JSON Schema PyArrow modules",
     )
     check: CheckGeneratedFiles
-
-    @model_validator(mode="after")
-    def _validate_target_mode(self) -> Self:
-        """Require ``schema_file`` and ``output`` unless ``bundled`` mode is active."""
-        if self.bundled:
-            if self.schema_file is not None or self.output is not None:
-                msg = "--schema-file and --output cannot be combined with --bundled"
-                raise ValueError(msg)
-            return self
-        if self.schema_file is None or self.output is None:
-            msg = "--schema-file and --output are required unless --bundled is set"
-            raise ValueError(msg)
-        return self
 
 
 def render_schema_module(config: JsonSchemaCodegenConfig) -> str:
@@ -188,20 +173,6 @@ def render_schema_source(config: JsonSchemaCodegenConfig) -> str:
     )
 
 
-def run_bundled_codegen(*, check: bool = False) -> int:
-    """Write or check every configured bundled PyArrow schema module in ``CONFIGS``.
-
-    :param bool check: When ``True``, check committed modules without writing.
-    :return int: ``0`` on match or write, ``1`` if ``check`` detects stale files.
-    """
-    sources = {config.output: render_schema_source(config) for config in CONFIGS}
-    return check_or_write_files(
-        format_python_sources(sources).items(),
-        check=check,
-        repo_root=REPO_ROOT,
-    )
-
-
 def generate_python_schema(settings: JsonSchemaToPyArrowCliSettings) -> None:
     """Generate and write or check static Python PyArrow schema module(s) from JSON Schema file(s).
 
@@ -210,7 +181,7 @@ def generate_python_schema(settings: JsonSchemaToPyArrowCliSettings) -> None:
     :raises ValueError: If ``schema_file`` or ``output`` is ``None`` outside ``bundled`` mode.
     """
     if settings.bundled:
-        exit_code = run_bundled_codegen(check=settings.check)
+        exit_code = run_bundled_codegen(CONFIGS, render_schema_module, check=settings.check)
         if exit_code != 0:
             raise SystemExit(exit_code)
         return
@@ -225,14 +196,7 @@ def generate_python_schema(settings: JsonSchemaToPyArrowCliSettings) -> None:
         docstring=f"PyArrow schema and reusable struct components generated from {settings.schema_file.name}.",
         max_recursion_depth=settings.max_recursion_depth,
     )
-    text = render_schema_module(config)
-    if settings.check:
-        exit_code = check_or_write_files([(settings.output, text)], check=True, repo_root=REPO_ROOT)
-        if exit_code != 0:
-            raise SystemExit(exit_code)
-        return
-    settings.output.parent.mkdir(parents=True, exist_ok=True)
-    write_schema_text(text, settings.output, logger)
+    write_or_check_schema(settings.output, render_schema_module(config), check=settings.check)
 
 
 cli = CliRunner(JsonSchemaToPyArrowCliSettings, generate_python_schema)

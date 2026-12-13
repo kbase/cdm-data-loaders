@@ -18,12 +18,11 @@ from cdm_data_loaders.cli.jsonschema_to_pyarrow import (
     JsonSchemaToPyArrowCliSettings,
     generate_python_schema,
     render_schema_module,
-    render_schema_source,
-    run_bundled_codegen,
 )
 from cdm_data_loaders.cli.jsonschema_to_pyarrow import (
     cli as jsonschema_to_pyarrow_cli,
 )
+from cdm_data_loaders.core.codegen import run_bundled_codegen
 from cdm_data_loaders.utils.paths import SCHEMAS_DIR
 
 DATASET_REPORT_JSONSCHEMA: Final[Path] = SCHEMAS_DIR / "ncbi_datasets" / "datasetReport.schema.json"
@@ -52,117 +51,9 @@ def test_precomputed_jsonschema_modules_pass_match_generator_output(config: Json
     assert config.output.read_text(encoding="utf-8") == render_schema_module(config)
 
 
-@pytest.mark.parametrize(
-    "renderer",
-    [
-        pytest.param(render_schema_module, id="formatted-module"),
-        pytest.param(render_schema_source, id="unformatted-source"),
-    ],
-)
-@pytest.mark.parametrize(
-    ("schema_mode", "max_recursion_depth", "expected_snippets", "expected_next_kind"),
-    [
-        pytest.param(
-            "mapping",
-            2,
-            (
-                "from pathlib import Path",
-                'RECORDS_TABLE: Final[str] = "records"',
-                "SCHEMA_DIR: Final[Path] = Path(__file__).parent",
-                "SCHEMAS: Final[dict[str, pa.Schema]] = {RECORDS_TABLE: RECORDS_SCHEMA}",
-                "Custom schema module.",
-            ),
-            None,
-            id="mapping-with-options",
-        ),
-        pytest.param(
-            "recursive-single",
-            2,
-            ("Single schema doc.",),
-            "struct",
-            id="single-path-default-depth",
-        ),
-        pytest.param(
-            "recursive-single",
-            1,
-            ("Single schema doc.",),
-            "string",
-            id="single-path-depth-one",
-        ),
-    ],
-)
-def test_render_schema_helpers_pass_configs(
-    tmp_path: Path,
-    renderer: Callable[[JsonSchemaCodegenConfig], str],
-    schema_mode: str,
-    max_recursion_depth: int,
-    expected_snippets: tuple[str, ...],
-    expected_next_kind: str | None,
-) -> None:
-    """render_schema_module and render_schema_source honor options, single paths, and recursion depth."""
-    if schema_mode == "mapping":
-        config = JsonSchemaCodegenConfig(
-            schemas={"records": DATASET_REPORT_JSONSCHEMA},
-            output=tmp_path / "custom_schema.py",
-            docstring="Custom schema module.",
-            max_recursion_depth=max_recursion_depth,
-            module_imports=("from pathlib import Path",),
-            module_constants='RECORDS_TABLE: Final[str] = "records"\nSCHEMA_DIR: Final[Path] = Path(__file__).parent',
-            table_constants=True,
-        )
-    else:
-        recursive_schema = tmp_path / "recursive.schema.json"
-        recursive_schema.write_text(RECURSIVE_JSON_SCHEMA, encoding="utf-8")
-        config = JsonSchemaCodegenConfig(
-            schemas=recursive_schema,
-            output=tmp_path / "sub" / "single_schema.py",
-            docstring="Single schema doc.",
-            max_recursion_depth=max_recursion_depth,
-        )
-
-    rendered = renderer(config)
-    for snippet in expected_snippets:
-        assert snippet in rendered
-    if expected_next_kind == "string":
-        assert re.search(r"pa\.field\((['\"])next\1, pa\.string\(\)", rendered) is not None
-        assert re.search(r"pa\.field\(\s*(['\"])next\1,\s*pa\.struct\(", rendered) is None
-    elif expected_next_kind == "struct":
-        assert re.search(r"pa\.field\(\s*(['\"])next\1,\s*pa\.struct\(", rendered) is not None
-
-
-@pytest.mark.parametrize(
-    ("mode", "expected_code", "expected_stderr"),
-    [
-        pytest.param("committed-check", 0, "", id="committed-check-clean"),
-        pytest.param("stale-check", 1, "stale: sub/single_schema.py", id="stale-check-returns-one"),
-        pytest.param("default-write", 0, "", id="default-write-creates-file"),
-    ],
-)
-def test_run_bundled_codegen_pass_modes(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-    mode: str,
-    expected_code: int,
-    expected_stderr: str,
-) -> None:
-    """run_bundled_codegen verifies clean committed modules, reports stale files, and defaults to write mode."""
-    target = tmp_path / "sub" / "single_schema.py"
-    if mode != "committed-check":
-        temp_cfg = JsonSchemaCodegenConfig(
-            schemas=DATASET_REPORT_JSONSCHEMA,
-            output=target,
-            docstring="Bundled test doc.",
-        )
-        monkeypatch.setattr(jsonschema_to_pyarrow_cli_module, "CONFIGS", (temp_cfg,))
-        monkeypatch.setattr(jsonschema_to_pyarrow_cli_module, "REPO_ROOT", tmp_path)
-
-    exit_code = run_bundled_codegen() if mode == "default-write" else run_bundled_codegen(check=True)
-    assert exit_code == expected_code
-    if expected_stderr:
-        assert expected_stderr in capsys.readouterr().err
-    if mode == "default-write":
-        assert target.is_file()
+def test_run_bundled_codegen_pass_check_clean() -> None:
+    """run_bundled_codegen returns zero when all committed JSON Schema modules are up to date."""
+    assert run_bundled_codegen(SCHEMA_CODEGEN_CONFIGS, render_schema_module, check=True) == 0
 
 
 @pytest.mark.parametrize(

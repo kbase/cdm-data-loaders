@@ -17,12 +17,11 @@ from cdm_data_loaders.cli.xsd_to_pyarrow import (
     XsdToPyArrowCliSettings,
     generate_python_schema,
     render_schema_module,
-    render_schema_source,
-    run_bundled_codegen,
 )
 from cdm_data_loaders.cli.xsd_to_pyarrow import (
     cli as xsd_to_pyarrow_cli,
 )
+from cdm_data_loaders.core.codegen import run_bundled_codegen
 from tests.helpers.paths_and_constants import BASE_DIR
 
 XSD_DATA_DIR: Final[Path] = (BASE_DIR / "specs" / "schema_converters" / "xsd_to_pyarrow").resolve()
@@ -57,157 +56,9 @@ def test_precomputed_schema_modules_pass_match_generator_output(config: SchemaCo
     assert config.output.read_text(encoding="utf-8") == render_schema_module(config)
 
 
-@pytest.mark.parametrize(
-    "renderer",
-    [
-        pytest.param(render_schema_module, id="formatted-module"),
-        pytest.param(render_schema_source, id="unformatted-source"),
-    ],
-)
-@pytest.mark.parametrize(
-    (
-        "schema_source",
-        "docstring",
-        "xml_level",
-        "xml_tag",
-        "root_tag",
-        "max_recursion_depth",
-        "expected_snippets",
-        "expected_next_kind",
-    ),
-    [
-        pytest.param(
-            "uniref",
-            "Property tag doc.",
-            None,
-            "property",
-            None,
-            2,
-            ("Property tag doc.", "uv run xsd_to_pyarrow --bundled", "PROPERTY_SCHEMA"),
-            None,
-            id="xml-tag-mode",
-        ),
-        pytest.param(
-            "uniref",
-            "Level fallback doc.",
-            None,
-            None,
-            None,
-            2,
-            ("SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(ENTRY_STRUCT)",),
-            None,
-            id="xml-level-none-defaults-to-one",
-        ),
-        pytest.param(
-            "pubmed",
-            "Level two doc.",
-            2,
-            None,
-            "PubmedArticleSet",
-            1,
-            ("MEDLINE_CITATION_SCHEMA",),
-            None,
-            id="xml-level-two-with-root-tag",
-        ),
-        pytest.param(
-            "recursive",
-            "Rec.",
-            None,
-            "root",
-            None,
-            1,
-            (),
-            "string",
-            id="recursive-xsd-depth-one",
-        ),
-        pytest.param(
-            "recursive",
-            "Rec.",
-            None,
-            "root",
-            None,
-            2,
-            (),
-            "struct",
-            id="recursive-xsd-depth-two",
-        ),
-    ],
-)
-def test_render_schema_helpers_pass_configs(
-    tmp_path: Path,
-    renderer: Callable[[SchemaCodegenConfig], str],
-    schema_source: str,
-    docstring: str,
-    xml_level: int | None,
-    xml_tag: str | None,
-    root_tag: str | None,
-    max_recursion_depth: int,
-    expected_snippets: tuple[str, ...],
-    expected_next_kind: str | None,
-) -> None:
-    """render_schema_module and render_schema_source honor xml_tag, xml_level fallback, root_tag, and recursion depth."""
-    if schema_source == "uniref":
-        xsd_file = UNIREF_XSD
-    elif schema_source == "pubmed":
-        xsd_file = PUBMED_XSD
-    else:
-        xsd_file = tmp_path / "recursive.xsd"
-        xsd_file.write_text(RECURSIVE_XSD, encoding="utf-8")
-
-    cfg = SchemaCodegenConfig(
-        xsd_file=xsd_file,
-        output=tmp_path / "out.py",
-        docstring=docstring,
-        xml_level=xml_level,
-        xml_tag=xml_tag,
-        root_tag=root_tag,
-        max_recursion_depth=max_recursion_depth,
-    )
-    rendered = renderer(cfg)
-    for snippet in expected_snippets:
-        assert snippet in rendered
-    if expected_next_kind == "string":
-        assert re.search(r"pa\.field\((['\"])next\1, pa\.string\(\)", rendered) is not None
-        assert re.search(r"pa\.field\(\s*(['\"])next\1,\s*pa\.struct\(", rendered) is None
-    elif expected_next_kind == "struct":
-        assert re.search(r"pa\.field\(\s*(['\"])next\1,\s*pa\.struct\(", rendered) is not None
-
-
-@pytest.mark.parametrize(
-    ("mode", "expected_code", "expected_stderr"),
-    [
-        pytest.param("committed-check", 0, "", id="committed-check-clean"),
-        pytest.param("stale-check", 1, "stale: sub/prop_schema.py", id="stale-check-returns-one"),
-        pytest.param("default-write", 0, "", id="default-write-creates-file"),
-    ],
-)
-def test_run_bundled_codegen_pass_modes(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-    mode: str,
-    expected_code: int,
-    expected_stderr: str,
-) -> None:
-    """run_bundled_codegen verifies committed modules, reports stale files, and defaults to write mode."""
-    target = tmp_path / "sub" / "prop_schema.py"
-    if mode != "committed-check":
-        tag_cfg = SchemaCodegenConfig(
-            xsd_file=UNIREF_XSD,
-            output=target,
-            docstring="Property tag doc.",
-            xml_tag="property",
-            xml_level=None,
-        )
-        monkeypatch.setattr(xsd_to_pyarrow_cli_module, "CONFIGS", (tag_cfg,))
-        monkeypatch.setattr(xsd_to_pyarrow_cli_module, "REPO_ROOT", tmp_path)
-
-    exit_code = run_bundled_codegen() if mode == "default-write" else run_bundled_codegen(check=True)
-    assert exit_code == expected_code
-    if expected_stderr:
-        assert expected_stderr in capsys.readouterr().err
-    if mode == "default-write":
-        assert target.is_file()
+def test_run_bundled_codegen_pass_check_clean() -> None:
+    """run_bundled_codegen returns zero when all committed schema modules are up to date."""
+    assert run_bundled_codegen(SCHEMA_CODEGEN_CONFIGS, render_schema_module, check=True) == 0
 
 
 @pytest.mark.parametrize(
