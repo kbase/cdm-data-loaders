@@ -13,7 +13,7 @@ from dlt.common.pipeline import LoadInfo
 from pydantic import ValidationError
 from pydantic_settings import SettingsError
 
-from cdm_data_loaders.core.cli import CliRunner, run_cli
+from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.settings import (
     CdmDataLoadersBase,
     CtsSettings,
@@ -71,7 +71,7 @@ def test_run_cli_calls_settings_cls_with_cli_args(
             super().__init__(**data)
             captured.append(self)
 
-    run_cli(_CaptureCls, MagicMock(), _settings_kwargs_for(settings_cls, tmp_path), cli_args=[])
+    CliRunner(_CaptureCls, MagicMock()).run(cli_args=[], **_settings_kwargs_for(settings_cls, tmp_path))
 
     assert len(captured) == 1
     captured_config = captured[0]
@@ -91,10 +91,10 @@ def test_run_cli_pass_does_not_read_dlt_config(tmp_path: Path, *, dlt_config_set
 
     kwargs = _settings_kwargs_for(CtsSettings, tmp_path)
     if dlt_config_set:
-        run_cli(CtsSettings, action_fn, kwargs, cli_args=[])
+        CliRunner(CtsSettings, action_fn).run(cli_args=[], **kwargs)
     else:
         with dlt_config_unset():
-            run_cli(CtsSettings, action_fn, kwargs, cli_args=[])
+            CliRunner(CtsSettings, action_fn).run(cli_args=[], **kwargs)
 
     assert len(received) == 1
     assert received[0].output_dir == tmp_path.resolve()
@@ -114,7 +114,7 @@ def test_run_cli_returns_action_fn_result(
         received.append(settings)
         return sentinel
 
-    returned = run_cli(settings_cls, action_fn, _settings_kwargs_for(settings_cls, tmp_path), cli_args=[])
+    returned = CliRunner(settings_cls, action_fn).run(cli_args=[], **_settings_kwargs_for(settings_cls, tmp_path))
 
     assert returned is sentinel
     assert len(received) == 1
@@ -133,7 +133,7 @@ def test_run_cli_reraises_settings_error(
         patch.object(settings_cls, "__init__", side_effect=err),
         pytest.raises(SettingsError, match="bad CLI arg"),
     ):
-        run_cli(settings_cls, MagicMock())
+        CliRunner(settings_cls, MagicMock()).run()
 
     error_records = [record for record in caplog.records if record.levelno == logging.ERROR]
     assert error_records
@@ -152,7 +152,7 @@ def test_run_cli_reraises_unexpected_exception(
         patch.object(settings_cls, "__init__", side_effect=boom),
         pytest.raises(RuntimeError, match="disk on fire"),
     ):
-        run_cli(settings_cls, mock_action_fn)
+        CliRunner(settings_cls, mock_action_fn).run()
 
     error_records = [record for record in caplog.records if record.levelno == logging.ERROR]
     assert error_records
@@ -179,7 +179,7 @@ def test_run_cli_action_fn_not_called_on_settings_instantiation_error(
         patch.object(settings_cls, "__init__", side_effect=exc),
         pytest.raises(type(exc)),
     ):
-        run_cli(settings_cls, mock_action_fn)
+        CliRunner(settings_cls, mock_action_fn).run()
 
     mock_action_fn.assert_not_called()
 

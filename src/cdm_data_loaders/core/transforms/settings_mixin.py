@@ -232,15 +232,6 @@ class TransformSettingsMixin(BaseModel):
             self._composed_transforms_source = self._table_transforms
         return self._composed_transforms
 
-    @property
-    def use_pyarrow(self) -> bool:
-        """Return whether this pipeline yields ``pyarrow.Table`` pages instead of row dicts.
-
-        :return: ``True`` when PyArrow page output is enabled
-        :rtype: bool
-        """
-        return uses_pyarrow_format(self)
-
     def _validate_configured_tables(
         self,
         valid_tables: Iterable[str],

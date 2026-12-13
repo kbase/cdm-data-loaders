@@ -1,12 +1,15 @@
 """Convert PyArrow schemas, fields, and data types to official LinkML schema definitions."""
 
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import pyarrow as pa
 from linkml_runtime.dumpers import yaml_dumper
 from linkml_runtime.linkml_model.meta import SchemaDefinition, SlotDefinition
 from pydantic import BaseModel, ConfigDict
 
+from cdm_data_loaders.coercion.arrow_to_records import _build_single_row_table, serialize_table_for_linkml
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.io import write_output_text
 from cdm_data_loaders.converters.emitters.linkml import LinkMLEmitter
@@ -27,6 +30,19 @@ from cdm_data_loaders.converters.facades._base import (
     translate_conversion_error,
 )
 from cdm_data_loaders.converters.sources.pyarrow import PyArrowReader
+
+
+def serialize_record_for_linkml(record: Mapping[str, Any], schema: pa.Schema) -> dict[str, Any]:
+    """Serialize a Python row for LinkML validation.
+
+    :param record: Python row matching ``schema``.
+    :type record: Mapping[str, Any]
+    :param schema: PyArrow schema describing ``record``.
+    :type schema: pa.Schema
+    :return: LinkML-compatible row dictionary.
+    :rtype: dict[str, Any]
+    """
+    return serialize_table_for_linkml(_build_single_row_table(record, schema))[0]
 
 
 def _reader() -> PyArrowReader:

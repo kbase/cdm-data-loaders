@@ -340,19 +340,6 @@ def serialize_table_for_jsonschema(table: pa.Table) -> list[dict[str, Any]]:
     return _serialize_table(table, for_linkml=False)
 
 
-def serialize_record_for_jsonschema(record: Mapping[str, Any], schema: pa.Schema) -> dict[str, Any]:
-    """Serialize a single Python row mapping matching ``schema`` for JSON Schema validation.
-
-    :param record: Input Python row dictionary matching ``schema``.
-    :type record: Mapping[str, Any]
-    :param schema: PyArrow schema describing ``record``.
-    :type schema: pa.Schema
-    :return: JSON-compatible dictionary matching ``generate_json_schema(schema)``.
-    :rtype: dict[str, Any]
-    """
-    return serialize_table_for_jsonschema(_build_single_row_table(record, schema))[0]
-
-
 def serialize_table_for_linkml(table: pa.Table) -> list[dict[str, Any]]:
     """Serialize a ``pa.Table`` into JSON-compatible row dictionaries matching ``generate_linkml_schema``.
 
@@ -366,16 +353,3 @@ def serialize_table_for_linkml(table: pa.Table) -> list[dict[str, Any]]:
     :rtype: list[dict[str, Any]]
     """
     return _serialize_table(table, for_linkml=True)
-
-
-def serialize_record_for_linkml(record: Mapping[str, Any], schema: pa.Schema) -> dict[str, Any]:
-    """Serialize a single Python row mapping matching ``schema`` for LinkML validation.
-
-    :param record: Input Python row dictionary matching ``schema``.
-    :type record: Mapping[str, Any]
-    :param schema: PyArrow schema describing ``record``.
-    :type schema: pa.Schema
-    :return: JSON-compatible dictionary matching ``generate_linkml_schema(schema)``.
-    :rtype: dict[str, Any]
-    """
-    return serialize_table_for_linkml(_build_single_row_table(record, schema))[0]

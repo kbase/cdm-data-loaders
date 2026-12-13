@@ -7,6 +7,10 @@ from typing import Any, cast
 import pyarrow as pa
 from pydantic import BaseModel, ConfigDict, Field, InstanceOf
 
+from cdm_data_loaders.coercion.arrow_to_records import (
+    _build_single_row_table,
+    serialize_table_for_jsonschema,
+)
 from cdm_data_loaders.converters.core.extensions import (
     DEFAULT_EXTENSIONS,
     ExtensionRegistry,
@@ -25,6 +29,19 @@ from cdm_data_loaders.converters.facades._base import (
     translate_conversion_error,
 )
 from cdm_data_loaders.converters.sources.pyarrow import PyArrowReader
+
+
+def serialize_record_for_jsonschema(record: dict[str, Any], schema: pa.Schema) -> dict[str, Any]:
+    """Serialize a Python row for JSON Schema validation.
+
+    :param record: Python row matching ``schema``.
+    :type record: dict[str, Any]
+    :param schema: PyArrow schema describing ``record``.
+    :type schema: pa.Schema
+    :return: JSON-compatible row dictionary.
+    :rtype: dict[str, Any]
+    """
+    return serialize_table_for_jsonschema(_build_single_row_table(record, schema))[0]
 
 
 def _reader(
