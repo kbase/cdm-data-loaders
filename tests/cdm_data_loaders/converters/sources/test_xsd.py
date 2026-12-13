@@ -46,7 +46,7 @@ from tests.helpers.pyarrow_spec import load_module
 
 XSD_DATA_DIR: Final[Path] = (BASE_DIR / "specs" / "schema_converters" / "xsd_to_pyarrow").resolve()
 UNIREF_DEFINITIONS_FILE: Final[Path] = (
-    BASE_DIR / "src" / "cdm_data_loaders" / "schemas" / "uniref" / "field_definitions.json"
+    BASE_DIR / "src" / "cdm_data_loaders" / "schemas" / "uniref" / "field_definitions.yaml"
 )
 
 

@@ -8,12 +8,9 @@ from typing import Any
 import pyarrow as pa
 import pytest
 
-from cdm_data_loaders.coercion.arrow_to_records import (
-    serialize_record_for_jsonschema,
-    serialize_record_for_linkml,
-    serialize_table_for_jsonschema,
-    serialize_table_for_linkml,
-)
+from cdm_data_loaders.coercion.arrow_to_records import serialize_table_for_jsonschema, serialize_table_for_linkml
+from cdm_data_loaders.converters.facades.pyarrow_to_jsonschema import serialize_record_for_jsonschema
+from cdm_data_loaders.converters.facades.pyarrow_to_linkml import serialize_record_for_linkml
 
 
 def test_serialize_table_and_record_for_jsonschema_pass_scalars_and_maps() -> None:

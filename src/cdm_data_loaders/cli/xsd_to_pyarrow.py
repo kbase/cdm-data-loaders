@@ -2,18 +2,17 @@
 
 from logging import Logger, getLogger
 from pathlib import Path
-from typing import Annotated, Final, Self
+from typing import Annotated, Final
 
-from pydantic import BaseModel, ConfigDict, Field, FilePath, PositiveInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, FilePath, PositiveInt
 from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 
-from cdm_data_loaders.converters.core.io import write_schema_text
-from cdm_data_loaders.converters.emitters.pyarrow_codegen.formatting import format_python_sources
 from cdm_data_loaders.converters.facades.xsd_to_pyarrow import XsdToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
+from cdm_data_loaders.core.codegen import BundledCodegenSettings, run_bundled_codegen, write_or_check_schema
 from cdm_data_loaders.core.fields import CheckGeneratedFiles, GeneratedOutputPath, MaxRecursionDepth
-from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
-from cdm_data_loaders.utils.paths import REPO_ROOT, SCHEMAS_DIR, check_or_write_files
+from cdm_data_loaders.core.settings import default_settings_with_shortcuts
+from cdm_data_loaders.utils.paths import REPO_ROOT, SCHEMAS_DIR
 from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
 
@@ -51,7 +50,7 @@ UNIREF_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
     output=SCHEMAS_DIR / "uniref" / "schema.py",
     docstring="PyArrow schema and reusable struct components for UniRef (xml_tag='entry').",
     xml_level=1,
-    definitions_file=SCHEMAS_DIR / "uniref" / "field_definitions.json",
+    definitions_file=SCHEMAS_DIR / "uniref" / "field_definitions.yaml",
 )
 
 UNIPROT_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
@@ -59,7 +58,7 @@ UNIPROT_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
     output=SCHEMAS_DIR / "uniprot" / "schema.py",
     docstring="PyArrow schemas and reusable struct components for UniProt XML.",
     xml_level=1,
-    definitions_file=SCHEMAS_DIR / "uniprot" / "field_definitions.json",
+    definitions_file=SCHEMAS_DIR / "uniprot" / "field_definitions.yaml",
 )
 
 PUBMED_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
@@ -68,7 +67,7 @@ PUBMED_SCHEMA_CONFIG: Final[SchemaCodegenConfig] = SchemaCodegenConfig(
     docstring="PyArrow schemas and reusable struct components for PubMed XML.",
     xml_level=1,
     root_tag="PubmedArticleSet",
-    definitions_file=SCHEMAS_DIR / "pubmed" / "field_definitions.json",
+    definitions_file=SCHEMAS_DIR / "pubmed" / "field_definitions.yaml",
 )
 
 CONFIGS: Final[tuple[SchemaCodegenConfig, ...]] = (
@@ -78,7 +77,7 @@ CONFIGS: Final[tuple[SchemaCodegenConfig, ...]] = (
 )
 
 
-class XsdToPyArrowCliSettings(LoggerSettings):
+class XsdToPyArrowCliSettings(BundledCodegenSettings):
     """Settings for generating static Python PyArrow schema modules from XSD files."""
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(
@@ -125,7 +124,7 @@ class XsdToPyArrowCliSettings(LoggerSettings):
         FilePath | None,
         Field(
             default=None,
-            description="JSON file mapping dot-separated field paths to descriptions",
+            description="YAML file mapping dot-separated field paths to descriptions",
         ),
     ]
     bundled: CliImplicitFlag[bool] = Field(
@@ -133,19 +132,6 @@ class XsdToPyArrowCliSettings(LoggerSettings):
         description="Regenerate or check all committed bundled PyArrow schema modules",
     )
     check: CheckGeneratedFiles
-
-    @model_validator(mode="after")
-    def _validate_target_mode(self) -> Self:
-        """Require ``xsd_file`` and ``output`` unless ``bundled`` mode is active."""
-        if self.bundled:
-            if self.xsd_file is not None or self.output is not None or self.definitions_file is not None:
-                msg = "--xsd-file, --output, and --definitions-file cannot be combined with --bundled"
-                raise ValueError(msg)
-            return self
-        if self.xsd_file is None or self.output is None:
-            msg = "--xsd-file and --output are required unless --bundled is set"
-            raise ValueError(msg)
-        return self
 
 
 def render_schema_module(config: SchemaCodegenConfig) -> str:
@@ -206,22 +192,6 @@ def render_schema_source(config: SchemaCodegenConfig) -> str:
     )
 
 
-def run_bundled_codegen(*, check: bool = False) -> int:
-    """Write or check every configured bundled PyArrow schema module in ``CONFIGS``.
-
-    :param check: When ``True``, check committed modules without writing.
-    :type check: bool
-    :return: ``0`` on match or write, ``1`` if ``check`` detects stale files.
-    :rtype: int
-    """
-    sources = {config.output: render_schema_source(config) for config in CONFIGS}
-    return check_or_write_files(
-        format_python_sources(sources).items(),
-        check=check,
-        repo_root=REPO_ROOT,
-    )
-
-
 def generate_python_schema(settings: XsdToPyArrowCliSettings) -> None:
     """Generate and write or check static Python PyArrow schema module(s) from XSD file(s).
 
@@ -231,7 +201,7 @@ def generate_python_schema(settings: XsdToPyArrowCliSettings) -> None:
     :raises ValueError: If ``xsd_file`` or ``output`` is ``None`` outside ``bundled`` mode.
     """
     if settings.bundled:
-        exit_code = run_bundled_codegen(check=settings.check)
+        exit_code = run_bundled_codegen(CONFIGS, render_schema_source, check=settings.check, repo_root=REPO_ROOT)
         if exit_code != 0:
             raise SystemExit(exit_code)
         return
@@ -250,14 +220,7 @@ def generate_python_schema(settings: XsdToPyArrowCliSettings) -> None:
         max_recursion_depth=settings.max_recursion_depth,
         definitions_file=settings.definitions_file,
     )
-    text = render_schema_module(config)
-    if settings.check:
-        exit_code = check_or_write_files([(settings.output, text)], check=True, repo_root=REPO_ROOT)
-        if exit_code != 0:
-            raise SystemExit(exit_code)
-        return
-    settings.output.parent.mkdir(parents=True, exist_ok=True)
-    write_schema_text(text, settings.output, logger)
+    write_or_check_schema(settings.output, render_schema_module(config), check=settings.check, repo_root=REPO_ROOT)
 
 
 cli = CliRunner(XsdToPyArrowCliSettings, generate_python_schema)

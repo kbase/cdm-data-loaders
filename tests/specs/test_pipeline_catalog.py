@@ -1,4 +1,4 @@
-"""Unit tests for ``cdm_data_loaders.core.pipeline_catalog``."""
+"""Unit tests for ``specs._loader.pipeline_catalog``."""
 
 import re
 import sys
@@ -9,9 +9,16 @@ from unittest.mock import patch
 import pytest
 from pydantic_settings import SettingsConfigDict
 
-from cdm_data_loaders.core import pipeline_catalog
 from cdm_data_loaders.core.cli import CliRunner
-from cdm_data_loaders.core.pipeline_catalog import (
+from cdm_data_loaders.pipelines.jsonlines.extract import (
+    cli as jsonl_extract_cli,
+)
+from cdm_data_loaders.pipelines.jsonlines.extract import (
+    run_jsonlines_pipeline,
+)
+from cdm_data_loaders.pipelines.jsonlines.settings import JsonlExtractSettings
+from specs._loader import pipeline_catalog
+from specs._loader.pipeline_catalog import (
     PACKAGE_DIST_NAME,
     PipelineSpec,
     _build_module_to_cli_map,
@@ -22,13 +29,6 @@ from cdm_data_loaders.core.pipeline_catalog import (
     load_project_scripts,
     resolve_pipeline,
 )
-from cdm_data_loaders.pipelines.jsonlines.extract import (
-    cli as jsonl_extract_cli,
-)
-from cdm_data_loaders.pipelines.jsonlines.extract import (
-    run_jsonlines_pipeline,
-)
-from cdm_data_loaders.pipelines.jsonlines.settings import JsonlExtractSettings
 
 
 def test_load_project_scripts_from_explicit_toml(tmp_path: Path) -> None:

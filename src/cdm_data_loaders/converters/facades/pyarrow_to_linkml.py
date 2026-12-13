@@ -1,12 +1,15 @@
 """Convert PyArrow schemas, fields, and data types to official LinkML schema definitions."""
 
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import pyarrow as pa
 from linkml_runtime.dumpers import yaml_dumper
 from linkml_runtime.linkml_model.meta import SchemaDefinition, SlotDefinition
 from pydantic import BaseModel, ConfigDict
 
+from cdm_data_loaders.coercion.arrow_to_records import _build_single_row_table, serialize_table_for_linkml
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.io import write_output_text
 from cdm_data_loaders.converters.emitters.linkml import LinkMLEmitter
@@ -27,6 +30,19 @@ from cdm_data_loaders.converters.facades._base import (
     translate_conversion_error,
 )
 from cdm_data_loaders.converters.sources.pyarrow import PyArrowReader
+
+
+def serialize_record_for_linkml(record: Mapping[str, Any], schema: pa.Schema) -> dict[str, Any]:
+    """Serialize a Python row for LinkML validation.
+
+    :param record: Python row matching ``schema``.
+    :type record: Mapping[str, Any]
+    :param schema: PyArrow schema describing ``record``.
+    :type schema: pa.Schema
+    :return: LinkML-compatible row dictionary.
+    :rtype: dict[str, Any]
+    """
+    return serialize_table_for_linkml(_build_single_row_table(record, schema))[0]
 
 
 def _reader() -> PyArrowReader:
@@ -125,27 +141,6 @@ def generate_linkml_schema(
         doc = _reader().read(schema, schema_name=schema_name, schema_id=schema_id)
         emitter = LinkMLEmitter(schema_name=schema_name)
         return emit_or_emit_into(emitter, doc, destination)
-
-
-def generate_linkml_yaml(
-    schema: pa.Schema,
-    *,
-    schema_name: str | None = None,
-    schema_id: str | None = None,
-) -> str:
-    """Generate a LinkML YAML schema string from a PyArrow ``pa.Schema``.
-
-    :param schema: Input PyArrow table schema.
-    :type schema: pa.Schema
-    :param schema_name: Optional LinkML schema and root class name.
-    :type schema_name: str | None
-    :param schema_id: Optional LinkML schema ``id`` URI.
-    :type schema_id: str | None
-    :return: Serialized LinkML YAML string.
-    :rtype: str
-    """
-    model = generate_linkml_schema(schema, schema_name=schema_name, schema_id=schema_id)
-    return yaml_dumper.dumps(model)
 
 
 class PyArrowToLinkML(BaseModel):

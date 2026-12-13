@@ -49,10 +49,8 @@ class QsvNotFoundError(RuntimeError):
 def parse_qsv_version(version_output: str) -> tuple[int, int, int]:
     """Parse the semantic ``(major, minor, patch)`` version from ``qsv --version`` output.
 
-    :param version_output: Raw standard output from ``qsv --version``.
-    :type version_output: str
-    :return: Parsed ``(major, minor, patch)`` version tuple.
-    :rtype: tuple[int, int, int]
+    :param str version_output: Raw standard output from ``qsv --version``.
+    :return tuple[int, int, int]: Parsed ``(major, minor, patch)`` version tuple.
     :raises RuntimeError: If ``version_output`` does not begin with ``qsv <major>.<minor>.<patch>``.
     """
     stripped = version_output.strip()
@@ -71,8 +69,7 @@ def parse_qsv_version(version_output: str) -> tuple[int, int, int]:
 def qsv_check() -> str:
     """Locate the ``qsv`` binary and verify its version meets ``MIN_QSV_VERSION``.
 
-    :return: Resolved path to the ``qsv`` executable.
-    :rtype: str
+    :return str: Resolved path to the ``qsv`` executable.
     :raises QsvNotFoundError: If ``qsv`` cannot be located via ``QSV_BIN`` or ``PATH``.
     :raises RuntimeError: If ``qsv --version`` fails, emits unparseable output, or is older than ``MIN_QSV_VERSION``.
     """
@@ -110,10 +107,8 @@ def qsv_check() -> str:
 def _stage_header_file(args: CleanerValidatorArgs) -> str | None:
     """Validate or prepend headers and write the staged input file into ``args.tmp_dir_path``.
 
-    :param args: Cleaner/validator arguments.
-    :type args: CleanerValidatorArgs
-    :return: Staged filename inside ``args.tmp_dir_path``, or ``None`` on header mismatch or ``OSError``.
-    :rtype: str | None
+    :param CleanerValidatorArgs args: Cleaner/validator arguments.
+    :return str | None: Staged filename inside ``args.tmp_dir_path``, or ``None`` on header mismatch or ``OSError``.
     """
     file_with_headers = args.staged_header_file_name
     dest = args.tmp_dir_path / file_with_headers
@@ -133,10 +128,8 @@ def clean_validate_file(args: CleanerValidatorArgs) -> str | None:
     validation, normalizes whitespace and UTF-8 with ``qsv input``, applies ``qsv replace`` when
     ``xsv_schema.xsv_config.null_regex`` is configured, and runs a second-pass post-normalization ``qsv validate`` pass.
 
-    :param args: Parameters for running the clean and validate workflow.
-    :type args: CleanerValidatorArgs
-    :return: Validated filename inside ``args.validated_file_dir_path``, or ``None`` if no valid rows survive.
-    :rtype: str | None
+    :param CleanerValidatorArgs args: Parameters for running the clean and validate workflow.
+    :return str | None: Validated filename inside ``args.validated_file_dir_path``, or ``None`` if no valid rows survive.
     """
     file_with_headers = _stage_header_file(args)
     if not file_with_headers:
@@ -190,18 +183,12 @@ def clean_validate_local_file(
 ) -> LocalCleanValidateOutcome:
     """Decompress if ``.gz``, clean, and validate a local XSV file using shared ``batch_resources``.
 
-    :param file_path: Local path to the XSV or ``.gz``-compressed XSV file.
-    :type file_path: Path
-    :param batch_resources: Shared schemas, header bytes, and ``qsv`` environment.
-    :type batch_resources: XsvBatchResources
-    :param file_dirs: Per-file ``tmp``, ``qsv_output``, and ``validated`` directories.
-    :type file_dirs: XsvBatchDirs
-    :param source_id: Optional identifier recorded for the file in error records.
-    :type source_id: str | None
-    :param validator_fn: Cleaning/validation callable accepting :class:`CleanerValidatorArgs`.
-    :type validator_fn: Callable[[CleanerValidatorArgs], str | None]
-    :return: Outcome holding the validated output path (if any), ``CleanerValidatorArgs``, and recorded errors.
-    :rtype: LocalCleanValidateOutcome
+    :param Path file_path: Local path to the XSV or ``.gz``-compressed XSV file.
+    :param XsvBatchResources batch_resources: Shared schemas, header bytes, and ``qsv`` environment.
+    :param XsvBatchDirs file_dirs: Per-file ``tmp``, ``qsv_output``, and ``validated`` directories.
+    :param str | None source_id: Optional identifier recorded for the file in error records.
+    :param Callable[[CleanerValidatorArgs], str | None] validator_fn: Cleaning/validation callable accepting :class:`CleanerValidatorArgs`.
+    :return LocalCleanValidateOutcome: Outcome holding the validated output path (if any), ``CleanerValidatorArgs``, and recorded errors.
     """
     for directory in (file_dirs.tmp_dir, file_dirs.qsv_output_dir, file_dirs.validated_dir):
         directory.mkdir(parents=True, exist_ok=True)
@@ -240,14 +227,10 @@ def _run_qsv_step(
 ) -> subprocess.CompletedProcess[str] | None:
     """Run a ``qsv`` subcommand with ``env`` (defaulting to ``args.qsv_env``), recording exceptions in ``args.errors``.
 
-    :param cmd: ``qsv`` command and arguments to execute.
-    :type cmd: list[str]
-    :param args: Cleaner/validator arguments.
-    :type args: CleanerValidatorArgs
-    :param env: Optional subprocess environment mapping; defaults to ``args.qsv_env``.
-    :type env: dict[str, str] | None
-    :return: Completed process, or ``None`` if execution raised an exception.
-    :rtype: subprocess.CompletedProcess[str] | None
+    :param list[str] cmd: ``qsv`` command and arguments to execute.
+    :param CleanerValidatorArgs args: Cleaner/validator arguments.
+    :param dict[str, str] | None env: Optional subprocess environment mapping; defaults to ``args.qsv_env``.
+    :return subprocess.CompletedProcess[str] | None: Completed process, or ``None`` if execution raised an exception.
     """
     try:
         return subprocess.run(
@@ -261,12 +244,9 @@ def _run_qsv_step(
 def _require_input_file(args: CleanerValidatorArgs, input_file_name: str) -> Path | None:
     """Return ``args.tmp_dir_path / input_file_name`` if present, else record ``FileNotFoundError``.
 
-    :param args: Cleaner/validator arguments.
-    :type args: CleanerValidatorArgs
-    :param input_file_name: Expected file name inside ``args.tmp_dir_path``.
-    :type input_file_name: str
-    :return: Resolved input path or ``None`` when missing.
-    :rtype: Path | None
+    :param CleanerValidatorArgs args: Cleaner/validator arguments.
+    :param str input_file_name: Expected file name inside ``args.tmp_dir_path``.
+    :return Path | None: Resolved input path or ``None`` when missing.
     """
     input_path = args.tmp_dir_path / input_file_name
     if not input_path.is_file():
@@ -285,16 +265,11 @@ def _run_qsv_transform_step(
 ) -> str | None:
     """Execute a ``qsv`` transformation command and return ``output_file_name`` on exit code ``0``.
 
-    :param cmd: ``qsv`` command and arguments.
-    :type cmd: list[str]
-    :param output_file_name: Expected output file name in ``args.tmp_dir_path``.
-    :type output_file_name: str
-    :param args: Cleaner/validator arguments.
-    :type args: CleanerValidatorArgs
-    :param failed_input_to_copy: Optional input path copied to ``args.qsv_output_dir_path`` on failure.
-    :type failed_input_to_copy: Path | None
-    :return: ``output_file_name`` on success, else ``None``.
-    :rtype: str | None
+    :param list[str] cmd: ``qsv`` command and arguments.
+    :param str output_file_name: Expected output file name in ``args.tmp_dir_path``.
+    :param CleanerValidatorArgs args: Cleaner/validator arguments.
+    :param Path | None failed_input_to_copy: Optional input path copied to ``args.qsv_output_dir_path`` on failure.
+    :return str | None: ``output_file_name`` on success, else ``None``.
     """
     result = _run_qsv_step(cmd, args)
     if result is None:
@@ -314,12 +289,9 @@ def run_qsv_input(args: CleanerValidatorArgs, input_file_name: str) -> str | Non
 
     Expects standard ``"`` quoting as written by first-pass ``qsv validate``.
 
-    :param args: Cleaner/validator arguments.
-    :type args: CleanerValidatorArgs
-    :param input_file_name: Name of the input file in ``args.tmp_dir_path``.
-    :type input_file_name: str
-    :return: Normalized output file name on exit code ``0``, else ``None``.
-    :rtype: str | None
+    :param CleanerValidatorArgs args: Cleaner/validator arguments.
+    :param str input_file_name: Name of the input file in ``args.tmp_dir_path``.
+    :return str | None: Normalized output file name on exit code ``0``, else ``None``.
     """
     input_path = _require_input_file(args, input_file_name)
     if input_path is None:
@@ -355,12 +327,9 @@ def run_qsv_null_replacement(args: CleanerValidatorArgs, input_file_name: str) -
     Because the underlying qsv code is in Rust, regexes should use Rust regex syntax. See
     https://docs.rs/regex/latest/regex/index.html#syntax or https://regex101.com for more information.
 
-    :param args: Cleaner/validator arguments.
-    :type args: CleanerValidatorArgs
-    :param input_file_name: Name of the input file in ``args.tmp_dir_path``.
-    :type input_file_name: str
-    :return: Output file name on exit code ``0``, else ``None``.
-    :rtype: str | None
+    :param CleanerValidatorArgs args: Cleaner/validator arguments.
+    :param str input_file_name: Name of the input file in ``args.tmp_dir_path``.
+    :return str | None: Output file name on exit code ``0``, else ``None``.
     """
     input_path = _require_input_file(args, input_file_name)
     xsv_config = args.xsv_schema.xsv_config
@@ -389,10 +358,8 @@ def run_qsv_null_replacement(args: CleanerValidatorArgs, input_file_name: str) -
 def _first_pass_quoting_flags(xsv_config: XsvConfig) -> list[str]:
     """Build ``qsv validate`` quoting CLI flags for first-pass parsing.
 
-    :param xsv_config: XSV parser configuration.
-    :type xsv_config: XsvConfig
-    :return: CLI flags passed to first-pass ``qsv validate``.
-    :rtype: list[str]
+    :param XsvConfig xsv_config: XSV parser configuration.
+    :return list[str]: CLI flags passed to first-pass ``qsv validate``.
     """
     if xsv_config.no_quoting:
         return ["--no-quoting"]
@@ -410,16 +377,12 @@ def run_qsv_validate(
 ) -> str | None:
     """Run ``qsv validate`` over ``input_file_name``.
 
-    :param args: Cleaner/validator arguments.
-    :type args: CleanerValidatorArgs
-    :param input_file_name: Name of the input file in ``args.tmp_dir_path``.
-    :type input_file_name: str
+    :param CleanerValidatorArgs args: Cleaner/validator arguments.
+    :param str input_file_name: Name of the input file in ``args.tmp_dir_path``.
     :param first_pass: When ``True``, validate against ``args.first_pass_schema`` with ``--no-format-validation``
         and apply configured ``--quote``/``--escape``/``--no-quoting`` flags; otherwise validate against
-        ``args.xsv_schema`` using standard ``"`` quoting.
-    :type first_pass: bool
-    :return: Validated output file name when valid rows exist, else ``None``.
-    :rtype: str | None
+    :param bool first_pass: When ``True``, validate against ``args.first_pass_schema`` with ``--no-format-validation``
+    :return str | None: Validated output file name when valid rows exist, else ``None``.
     """
     input_path = _require_input_file(args, input_file_name)
     if input_path is None:

@@ -1,57 +1,21 @@
 """Convert Iceberg types and loaded tables through typed readers and emitters."""
 
-from linkml_runtime.linkml_model.meta import SchemaDefinition, SlotDefinition
+from linkml_runtime.linkml_model.meta import SchemaDefinition
 from pyiceberg.table import Table
-from pyiceberg.types import IcebergType, NestedField, StructType
 
 from cdm_data_loaders.converters.core.extensions import DEFAULT_EXTENSIONS, ExtensionRegistry
 from cdm_data_loaders.converters.emitters.linkml import LinkMLEmitter
 from cdm_data_loaders.converters.facades._base import emit_or_emit_into
+from cdm_data_loaders.converters.facades._iceberg import (
+    iceberg_field_to_linkml,
+    iceberg_struct_to_linkml,
+    iceberg_type_to_linkml,
+)
 from cdm_data_loaders.converters.sources.iceberg import IcebergReader
 
-
-def convert_type(
-    field_type: IcebergType, *, extension_registry: ExtensionRegistry = DEFAULT_EXTENSIONS
-) -> SlotDefinition:
-    """Read and emit a single Iceberg type.
-
-    :param field_type: Iceberg type to convert.
-    :type field_type: IcebergType
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :returns: LinkML slot definition.
-    """
-    return LinkMLEmitter().emit_node(
-        IcebergReader(extension_registry=extension_registry, mapping_target="LinkML").read_node(field_type)
-    )
-
-
-def convert_field(field: NestedField, *, extension_registry: ExtensionRegistry = DEFAULT_EXTENSIONS) -> SlotDefinition:
-    """Read and emit a field with its cardinality and description.
-
-    :param field: Iceberg field to convert.
-    :type field: NestedField
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :returns: Named LinkML slot definition.
-    """
-    return LinkMLEmitter().emit_field(
-        IcebergReader(extension_registry=extension_registry, mapping_target="LinkML").read_field(field)
-    )
-
-
-def convert_struct(
-    fields: tuple[NestedField, ...], *, extension_registry: ExtensionRegistry = DEFAULT_EXTENSIONS
-) -> SlotDefinition:
-    """Read and emit a struct without a document envelope.
-
-    :param fields: Iceberg struct fields to convert.
-    :type fields: tuple[NestedField, ...]
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :returns: LinkML slot referencing the struct class.
-    """
-    return convert_type(StructType(*fields), extension_registry=extension_registry)
+convert_type = iceberg_type_to_linkml
+convert_field = iceberg_field_to_linkml
+convert_struct = iceberg_struct_to_linkml
 
 
 def table_to_linkml(

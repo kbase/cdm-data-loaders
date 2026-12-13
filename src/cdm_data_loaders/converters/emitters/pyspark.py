@@ -34,7 +34,6 @@ from cdm_data_loaders.converters.core.metadata import ConversionContext
 from cdm_data_loaders.converters.emitters._tabular_base import (
     DEFAULT_STRING_FORMATS,
     _TabularEmitterBase,
-    infer_enum_type,
     resolve_logical_decimal,
 )
 from cdm_data_loaders.converters.exceptions.emitters.pyspark import PySparkEmitterError
@@ -51,6 +50,10 @@ SCALAR_TYPE_MAP: Final[frozendict[str, DataType]] = frozendict(
         "boolean": BooleanType(),
         "null": NullType(),
         "collapsed-union": StringType(),
+        "string": StringType(),
+        "int32": IntegerType(),
+        "int64": LongType(),
+        "float64": DoubleType(),
     }
 )
 ENUM_TYPE_MAP: Final[frozendict[str, DataType]] = frozendict(
@@ -83,6 +86,9 @@ class PySparkEmitter(_TabularEmitterBase[DataType]):
     _root_struct_name: ClassVar[str] = "a StructType"
     _root_map_name: ClassVar[str] = "MapType"
     _root_table_clause: ClassVar[str] = "PySpark requires a StructType at the top level of the table schema."
+    _scalar_type_map: ClassVar[Mapping[str, DataType]] = SCALAR_TYPE_MAP
+    _enum_type_map: ClassVar[Mapping[str, DataType]] = ENUM_TYPE_MAP
+    _decimal_type_factory: ClassVar = DecimalType
 
     format_map: SkipJsonSchema[frozendict[str, DataType]] = DEFAULT_FORMAT_MAP
 
@@ -106,27 +112,6 @@ class PySparkEmitter(_TabularEmitterBase[DataType]):
         if original_union is not None:
             metadata["original_union"] = original_union
         return metadata
-
-    def _string_type(self) -> DataType:
-        return StringType()
-
-    def _int32_type(self) -> DataType:
-        return IntegerType()
-
-    def _int64_type(self) -> DataType:
-        return LongType()
-
-    def _float64_type(self) -> DataType:
-        return DoubleType()
-
-    def _decimal128_type(self, precision: int, scale: int) -> DataType:
-        return DecimalType(precision, scale)
-
-    def _scalar_types(self) -> Mapping[str, DataType]:
-        return SCALAR_TYPE_MAP
-
-    def _infer_enum_type(self, values: list[object]) -> DataType:
-        return infer_enum_type(values, ENUM_TYPE_MAP)
 
     def _struct_type(self, properties: tuple[SchemaField, ...], ctx: ConversionContext, depth: int) -> StructType:
         return StructType(

@@ -51,16 +51,11 @@ def _process_xsv_file(
     downloaded to ``work_paths.download_dir`` and deleted once it has been processed. Local files are
     used in place. Rejected rows record the file's path relative to the input location.
 
-    :param file_item: raw XSV file as a FileItemDict
-    :type  file_item: FileItemDict
-    :param settings: pipeline configuration
-    :type  settings: XsvIngestSettings
-    :param work_paths: scratch resources shared across files for the table
-    :type  work_paths: XsvWorkPaths
-    :param table_config: resolved XSV table configuration (defaults to ``settings.single_table_config``)
-    :type  table_config: XsvTableConfig | None
-    :yield: rows routed to table_name and/or ``_rejected``
-    :rtype: Generator[TDataItems, Any, Any]
+    :param FileItemDict file_item: raw XSV file as a FileItemDict
+    :param XsvIngestSettings settings: pipeline configuration
+    :param XsvWorkPaths work_paths: scratch resources shared across files for the table
+    :param XsvTableConfig | None table_config: resolved XSV table configuration (defaults to ``settings.single_table_config``)
+    :yield Generator[TDataItems, Any, Any]: rows routed to table_name and/or ``_rejected``
     """
     resolved_config = table_config if table_config is not None else settings.single_table_config
     with (
@@ -85,18 +80,12 @@ def _yield_validated_xsv_rows(
 ) -> Generator[TDataItems, Any, Any]:
     """Read, route, and yield validated XSV rows or PyArrow table batches.
 
-    :param validated_file_path: path to the cleaned and validated XSV file
-    :type validated_file_path: Path
-    :param args: cleaner/validator arguments carrying ``xsv_schema`` and ``source_id``
-    :type args: CleanerValidatorArgs
-    :param settings: pipeline configuration
-    :type settings: XsvIngestSettings
-    :param buffer: per-file row buffer for ``dict`` pages and ``_rejected`` rows
-    :type buffer: DictBuffer
-    :param table_config: resolved XSV table configuration for the file
-    :type table_config: XsvTableConfig
-    :yield: data items marked with destination table names
-    :rtype: Generator[TDataItems, Any, Any]
+    :param Path validated_file_path: path to the cleaned and validated XSV file
+    :param CleanerValidatorArgs args: cleaner/validator arguments carrying ``xsv_schema`` and ``source_id``
+    :param XsvIngestSettings settings: pipeline configuration
+    :param DictBuffer buffer: per-file row buffer for ``dict`` pages and ``_rejected`` rows
+    :param XsvTableConfig table_config: resolved XSV table configuration for the file
+    :yield Generator[TDataItems, Any, Any]: data items marked with destination table names
     """
     table_name = table_config.table_name
     transform = settings.get_table_transform(table_name)
@@ -147,18 +136,12 @@ def _process_local_xsv_file(
 ) -> Generator[TDataItems, Any, Any]:
     """Clean, validate, and load one local XSV file. Yield rows for ``table_name`` and its rejected table.
 
-    :param file_path: local path to the XSV file
-    :type  file_path: Path
-    :param file_source_id: identifier recorded for the file in rejected rows
-    :type  file_source_id: str
-    :param settings: pipeline configuration
-    :type  settings: XsvIngestSettings
-    :param work_paths: scratch resources shared across files for the table
-    :type  work_paths: XsvWorkPaths
-    :param table_config: resolved XSV table configuration for the file
-    :type  table_config: XsvTableConfig
-    :yield: rows routed to table_name and/or ``_rejected``
-    :rtype: Generator[TDataItems, Any, Any]
+    :param Path file_path: local path to the XSV file
+    :param str file_source_id: identifier recorded for the file in rejected rows
+    :param XsvIngestSettings settings: pipeline configuration
+    :param XsvWorkPaths work_paths: scratch resources shared across files for the table
+    :param XsvTableConfig table_config: resolved XSV table configuration for the file
+    :yield Generator[TDataItems, Any, Any]: rows routed to table_name and/or ``_rejected``
     """
     table_name = table_config.table_name
     buffer = DictBuffer.from_settings(settings)
@@ -194,14 +177,10 @@ def build_xsv_entity_resource(
 ) -> DltResource:
     """Build the dlt resource reading, cleaning, validating, and routing one table's XSV files.
 
-    :param table_config: resolved XSV table configuration
-    :type  table_config: XsvTableConfig
-    :param settings: pipeline configuration
-    :type  settings: XsvIngestSettings
-    :param work_paths: scratch directories and materialized schema/header artifacts for ``table_config``
-    :type  work_paths: XsvWorkPaths
-    :return: configured ``DltResource`` for the table
-    :rtype: DltResource
+    :param XsvTableConfig table_config: resolved XSV table configuration
+    :param XsvIngestSettings settings: pipeline configuration
+    :param XsvWorkPaths work_paths: scratch directories and materialized schema/header artifacts for ``table_config``
+    :return DltResource: configured ``DltResource`` for the table
     """
     table_name = table_config.table_name
     file_glob = f"{table_name}/{settings.file_glob}" if settings.is_multi_table else settings.file_glob
@@ -221,10 +200,8 @@ def build_xsv_entity_resource(
 def run_xsv_pipeline(settings: XsvIngestSettings) -> LoadInfo | None:
     """Run the XSV ingestion pipeline on matching files in settings.input_dir.
 
-    :param settings: pipeline configuration
-    :type  settings: XsvIngestSettings
-    :return: load information for the pipeline
-    :rtype: LoadInfo | None
+    :param XsvIngestSettings settings: pipeline configuration
+    :return LoadInfo | None: load information for the pipeline
     """
     if settings.loader_file_format == LoaderFileFormatEnum.FILE_LISTING:
         fs_resources: DltResource | list[DltResource] = (

@@ -32,6 +32,7 @@ PROPERTY_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 DB_REFERENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -89,6 +90,7 @@ DB_REFERENCE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 SEQUENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -114,6 +116,7 @@ SEQUENCE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 MEMBER_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -132,6 +135,7 @@ MEMBER_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ENTRY_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -293,5 +297,6 @@ ENTRY_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(ENTRY_STRUCT)
 SCHEMAS: Final[dict[str, pa.Schema]] = {"entry": SCHEMA}

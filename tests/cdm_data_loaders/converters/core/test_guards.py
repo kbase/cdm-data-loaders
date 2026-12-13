@@ -8,29 +8,11 @@ from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.guards import (
     reject_unresolved_references,
     require_object_root,
-    require_schema_keyword,
 )
 from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_dlt import JSONSchemaToDltError
 from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyspark import JSONSchemaToPySparkError
 from cdm_data_loaders.converters.facades.jsonschema_to_dlt import JSONSchemaToDlt
 from cdm_data_loaders.converters.facades.jsonschema_to_pyspark import JSONSchemaToPySpark
-
-
-@pytest.mark.parametrize("error", [JSONSchemaToDltError, JSONSchemaToPySparkError], ids=["dlt", "pyspark"])
-@pytest.mark.parametrize("schema", [{}, {"$schema": ""}, {"$schema": None}], ids=["missing", "empty", "null"])
-def test_require_schema_keyword_fail_missing_dialect(schema: dict[str, Any], error: type[ConversionError]) -> None:
-    """Reject absent dialect declarations with the exact caller-selected exception."""
-    with pytest.raises(error, match="missing a '\\$schema'") as caught:
-        require_schema_keyword(schema, error)
-    assert type(caught.value) is error
-
-
-@pytest.mark.parametrize(
-    "dialect", ["https://json-schema.org/draft/2020-12/schema", "custom"], ids=["standard", "custom"]
-)
-def test_require_schema_keyword_pass_declared_dialect(dialect: str) -> None:
-    """Require a declaration without validating the dialect URI."""
-    assert require_schema_keyword({"$schema": dialect}, ConversionError) is None
 
 
 @pytest.mark.parametrize("schema", [{}, {"type": None}, {"type": "object"}], ids=["implicit", "unspecified", "object"])

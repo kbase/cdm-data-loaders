@@ -21,6 +21,7 @@ PMID_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 DATE_COMPLETED_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -46,6 +47,7 @@ DATE_COMPLETED_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 DATE_REVISED_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -71,6 +73,7 @@ DATE_REVISED_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ISSN_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -85,6 +88,7 @@ ISSN_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 PUB_DATE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -125,6 +129,7 @@ PUB_DATE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 JOURNAL_ISSUE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -161,6 +166,7 @@ JOURNAL_ISSUE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 JOURNAL_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -197,6 +203,7 @@ JOURNAL_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ARTICLE_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -229,6 +236,7 @@ ARTICLE_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 PAGINATION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -260,6 +268,7 @@ PAGINATION_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 E_LOCATION_ID_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -283,6 +292,7 @@ E_LOCATION_ID_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 ABSTRACT_TEXT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -306,6 +316,7 @@ ABSTRACT_TEXT_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 ABSTRACT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -327,6 +338,7 @@ ABSTRACT_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 COLLECTIVE_NAME_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -341,6 +353,7 @@ COLLECTIVE_NAME_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 IDENTIFIER_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -355,6 +368,7 @@ IDENTIFIER_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 AFFILIATION_INFO_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -376,6 +390,7 @@ AFFILIATION_INFO_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 AUTHOR_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -456,6 +471,7 @@ AUTHOR_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 AUTHOR_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -486,6 +502,7 @@ AUTHOR_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ACCESSION_NUMBER_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -496,6 +513,7 @@ ACCESSION_NUMBER_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 DATA_BANK_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -515,6 +533,7 @@ DATA_BANK_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 DATA_BANK_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -536,6 +555,7 @@ DATA_BANK_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 GRANT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -573,6 +593,7 @@ GRANT_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 GRANT_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -592,6 +613,7 @@ GRANT_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PUBLICATION_TYPE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -606,6 +628,7 @@ PUBLICATION_TYPE_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 PUBLICATION_TYPE_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -616,6 +639,7 @@ PUBLICATION_TYPE_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 ARTICLE_DATE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -650,6 +674,7 @@ ARTICLE_DATE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ARTICLE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -752,6 +777,7 @@ ARTICLE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 MEDLINE_JOURNAL_INFO_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -789,6 +815,7 @@ MEDLINE_JOURNAL_INFO_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 NAME_OF_SUBSTANCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -803,6 +830,7 @@ NAME_OF_SUBSTANCE_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 CHEMICAL_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -822,6 +850,7 @@ CHEMICAL_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 CHEMICAL_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -834,6 +863,7 @@ CHEMICAL_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 SUPPL_MESH_NAME_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -857,6 +887,7 @@ SUPPL_MESH_NAME_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 SUPPL_MESH_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -869,6 +900,7 @@ SUPPL_MESH_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 COMMENTS_CORRECTIONS_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -906,6 +938,7 @@ COMMENTS_CORRECTIONS_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 COMMENTS_CORRECTIONS_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -918,6 +951,7 @@ COMMENTS_CORRECTIONS_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 GENE_SYMBOL_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -930,6 +964,7 @@ GENE_SYMBOL_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 DESCRIPTOR_NAME_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -968,6 +1003,7 @@ DESCRIPTOR_NAME_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 QUALIFIER_NAME_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -997,6 +1033,7 @@ QUALIFIER_NAME_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 MESH_HEADING_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1013,6 +1050,7 @@ MESH_HEADING_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 MESH_HEADING_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1023,6 +1061,7 @@ MESH_HEADING_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 PERSONAL_NAME_SUBJECT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1063,6 +1102,7 @@ PERSONAL_NAME_SUBJECT_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PERSONAL_NAME_SUBJECT_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1073,6 +1113,7 @@ PERSONAL_NAME_SUBJECT_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 OTHER_ID_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1087,6 +1128,7 @@ OTHER_ID_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 OTHER_ABSTRACT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1126,6 +1168,7 @@ OTHER_ABSTRACT_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 KEYWORD_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1140,6 +1183,7 @@ KEYWORD_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 KEYWORD_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1161,6 +1205,7 @@ KEYWORD_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 INVESTIGATOR_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1226,6 +1271,7 @@ INVESTIGATOR_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 INVESTIGATOR_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1247,6 +1293,7 @@ INVESTIGATOR_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 GENERAL_NOTE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1258,6 +1305,7 @@ GENERAL_NOTE_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 MEDLINE_CITATION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1445,6 +1493,7 @@ MEDLINE_CITATION_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PUB_MED_PUB_DATE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1503,6 +1552,7 @@ PUB_MED_PUB_DATE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 HISTORY_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1515,6 +1565,7 @@ HISTORY_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 ARTICLE_ID_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1529,6 +1580,7 @@ ARTICLE_ID_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 ARTICLE_ID_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1541,6 +1593,7 @@ ARTICLE_ID_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 PARAM_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1552,6 +1605,7 @@ PARAM_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 OBJECT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1571,6 +1625,7 @@ OBJECT_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 OBJECT_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1581,6 +1636,7 @@ OBJECT_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 REFERENCE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1602,6 +1658,7 @@ REFERENCE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 REFERENCE_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1665,6 +1722,7 @@ REFERENCE_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PUBMED_DATA_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1706,6 +1764,7 @@ PUBMED_DATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PUBMED_ARTICLE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1726,6 +1785,7 @@ PUBMED_ARTICLE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PUBLISHER_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1742,6 +1802,7 @@ PUBLISHER_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 BOOK_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1774,6 +1835,7 @@ BOOK_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 BEGINNING_DATE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1805,6 +1867,7 @@ BEGINNING_DATE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ENDING_DATE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1836,6 +1899,7 @@ ENDING_DATE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 COLLECTION_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1868,6 +1932,7 @@ COLLECTION_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 BOOK_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1983,6 +2048,7 @@ BOOK_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 LOCATION_LABEL_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -1997,6 +2063,7 @@ LOCATION_LABEL_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 SECTION_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2029,6 +2096,7 @@ SECTION_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
         pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
+
 SECTION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2090,6 +2158,7 @@ SECTION_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 SECTIONS_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2102,6 +2171,7 @@ SECTIONS_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 CONTRIBUTION_DATE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2133,6 +2203,7 @@ CONTRIBUTION_DATE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 ITEM_LIST_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2154,6 +2225,7 @@ ITEM_LIST_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 BOOK_DOCUMENT_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2299,6 +2371,7 @@ BOOK_DOCUMENT_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PUBMED_BOOK_DATA_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2332,6 +2405,7 @@ PUBMED_BOOK_DATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 PUBMED_BOOK_ARTICLE_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2352,6 +2426,7 @@ PUBMED_BOOK_ARTICLE_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 DELETE_CITATION_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -2362,6 +2437,7 @@ DELETE_CITATION_STRUCT: Final[pa.StructType] = pa.struct(
         )
     ]
 )
+
 PUBMED_ARTICLE_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(PUBMED_ARTICLE_STRUCT)
 PUBMED_BOOK_ARTICLE_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(PUBMED_BOOK_ARTICLE_STRUCT)
 DELETE_CITATION_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(DELETE_CITATION_STRUCT)

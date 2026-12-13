@@ -1,11 +1,11 @@
 """Load and apply external field definitions to converter schema documents."""
 
-import json
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 from typing import Final
 
+import yaml
 from frozendict import frozendict
 from pydantic import TypeAdapter
 
@@ -16,13 +16,13 @@ DEFINITIONS_ADAPTER: Final[TypeAdapter[dict[str, NonEmptyStr]]] = TypeAdapter(di
 
 
 def load_field_definitions(path: str | Path) -> Mapping[str, str]:
-    """Load a JSON object mapping dot-separated field paths to non-empty definitions.
+    """Load a YAML mapping of dot-separated field paths to non-empty definitions.
 
-    :param str | Path path: Path to the field-definitions JSON file.
+    :param str | Path path: Path to the field-definitions YAML file.
     :return Mapping[str, str]: Immutable mapping of field paths to definitions.
     :raises ValueError: If a field path contains an empty path segment.
     """
-    definitions = DEFINITIONS_ADAPTER.validate_python(json.loads(Path(path).read_text(encoding="utf-8")))
+    definitions = DEFINITIONS_ADAPTER.validate_python(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
     invalid_paths = [path for path in definitions if any(not segment for segment in path.split("."))]
     if invalid_paths:
         msg = f"Field definition paths contain empty segments: {invalid_paths}"

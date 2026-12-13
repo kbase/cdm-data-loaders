@@ -23,12 +23,9 @@ def resolve_duckdb_column_config(
     columns present in ``headers`` are listed in ``force_not_null`` so empty cells remain ``""`` rather than
     ``None``.
 
-    :param headers: Ordered column header names matching the standardized CSV file.
-    :type headers: Sequence[str]
-    :param pa_schema: Target PyArrow schema for the XSV table, or ``None``.
-    :type pa_schema: pa.Schema | None
-    :return: Keyword arguments (``columns`` and optional ``force_not_null``) for DuckDB ``read_csv``.
-    :rtype: dict[str, Any]
+    :param Sequence[str] headers: Ordered column header names matching the standardized CSV file.
+    :param pa.Schema | None pa_schema: Target PyArrow schema for the XSV table, or ``None``.
+    :return dict[str, Any]: Keyword arguments (``columns`` and optional ``force_not_null``) for DuckDB ``read_csv``.
     :raises TypeError: If ``headers`` is a ``str``/``bytes`` or contains non-string or empty entries.
     :raises ValueError: If ``headers`` is empty or contains duplicate column names.
     """
@@ -71,12 +68,9 @@ def resolve_duckdb_column_config(
 def _coerce_batch_to_table(batch: pa.RecordBatch, pa_schema: pa.Schema | None) -> pa.Table:
     """Wrap a DuckDB ``RecordBatch`` in a ``pa.Table`` and align it to ``pa_schema`` when supplied.
 
-    :param batch: DuckDB Arrow record batch.
-    :type batch: pa.RecordBatch
-    :param pa_schema: Optional target PyArrow schema.
-    :type pa_schema: pa.Schema | None
-    :return: Aligned PyArrow table.
-    :rtype: pa.Table
+    :param pa.RecordBatch batch: DuckDB Arrow record batch.
+    :param pa.Schema | None pa_schema: Optional target PyArrow schema.
+    :return pa.Table: Aligned PyArrow table.
     """
     table = pa.Table.from_batches([batch])
     if pa_schema is None:
@@ -99,18 +93,12 @@ def read_validated_rows(
     ``auto_detect=False`` so file headers do not need to be re-parsed in Python. When ``use_pyarrow`` is ``True``,
     yields ``pa.Table`` chunks (aligned to ``pa_schema`` when provided); when ``False``, yields row dicts.
 
-    :param xsv_path: Path to the cleaned, validated CSV file.
-    :type xsv_path: Path
-    :param headers: Ordered column header names expected in ``xsv_path``.
-    :type headers: Sequence[str]
-    :param pa_schema: Optional target PyArrow schema configuring DuckDB column types and ``pa.Table`` alignment.
-    :type pa_schema: pa.Schema | None
-    :param chunk_size: Maximum number of rows per yielded PyArrow batch or fetch page.
-    :type chunk_size: int
-    :param use_pyarrow: When ``True``, yield ``pa.Table`` batches; otherwise yield row dicts.
-    :type use_pyarrow: bool
-    :yield: Row dicts (when ``use_pyarrow=False``) or ``pa.Table`` chunks (when ``use_pyarrow=True``).
-    :rtype: Generator[dict[str, Any] | pa.Table, Any, Any]
+    :param Path xsv_path: Path to the cleaned, validated CSV file.
+    :param Sequence[str] headers: Ordered column header names expected in ``xsv_path``.
+    :param pa.Schema | None pa_schema: Optional target PyArrow schema configuring DuckDB column types and ``pa.Table`` alignment.
+    :param int chunk_size: Maximum number of rows per yielded PyArrow batch or fetch page.
+    :param bool use_pyarrow: When ``True``, yield ``pa.Table`` batches; otherwise yield row dicts.
+    :yield Generator[dict[str, Any] | pa.Table, Any, Any]: Row dicts (when ``use_pyarrow=False``) or ``pa.Table`` chunks (when ``use_pyarrow=True``).
     :raises ValueError: If ``headers`` is empty or contains duplicate column names.
     """
     column_config = resolve_duckdb_column_config(headers, pa_schema)

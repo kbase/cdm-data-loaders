@@ -17,8 +17,8 @@ import boto3
 import pytest
 from _pytest.mark.structures import ParameterSet
 
-from cdm_data_loaders.core.pipeline_catalog import resolve_pipeline
 from cdm_data_loaders.io.s3.client import get_s3_client, reset_s3_client
+from specs._loader.pipeline_catalog import resolve_pipeline
 from specs._loader.pipeline_spec import (
     PipelineCase,
     PipelineRun,
