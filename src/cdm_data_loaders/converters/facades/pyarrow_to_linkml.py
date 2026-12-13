@@ -127,27 +127,6 @@ def generate_linkml_schema(
         return emit_or_emit_into(emitter, doc, destination)
 
 
-def generate_linkml_yaml(
-    schema: pa.Schema,
-    *,
-    schema_name: str | None = None,
-    schema_id: str | None = None,
-) -> str:
-    """Generate a LinkML YAML schema string from a PyArrow ``pa.Schema``.
-
-    :param schema: Input PyArrow table schema.
-    :type schema: pa.Schema
-    :param schema_name: Optional LinkML schema and root class name.
-    :type schema_name: str | None
-    :param schema_id: Optional LinkML schema ``id`` URI.
-    :type schema_id: str | None
-    :return: Serialized LinkML YAML string.
-    :rtype: str
-    """
-    model = generate_linkml_schema(schema, schema_name=schema_name, schema_id=schema_id)
-    return yaml_dumper.dumps(model)
-
-
 class PyArrowToLinkML(BaseModel):
     """Frozen facade converting PyArrow ``pa.Schema`` objects to LinkML ``SchemaDefinition`` models and YAML."""
 

@@ -16,27 +16,6 @@ FORBIDDEN_RECURSIVE_LOGICAL_TYPES: Final[frozenset[str]] = frozenset(
 )
 
 
-def require_schema_keyword(
-    schema: dict[str, Any], error: type[ConversionError], *, converter_name: str = "Converter"
-) -> None:
-    """Reject a schema with no top-level '$schema' keyword.
-
-    :param schema: the input JSON Schema document
-    :type schema: dict[str, Any]
-    :param error: the direction-specific error class to raise
-    :type error: type[ConversionError]
-    :param converter_name: converter name used in the diagnostic
-    :type converter_name: str
-    :raises ConversionError: if the schema has no '$schema' keyword
-    """
-    if not schema.get("$schema"):
-        err_msg = (
-            f"Input JSON Schema is missing a '$schema' keyword. {converter_name} requires schemas "
-            "to explicitly declare their dialect via '$schema'; it will not assume a default."
-        )
-        raise error(err_msg)
-
-
 def require_object_root(schema: dict[str, Any], error: type[ConversionError], target: str) -> None:
     """Reject a schema whose declared root type isn't 'object' or absent.
 
@@ -44,12 +23,9 @@ def require_object_root(schema: dict[str, Any], error: type[ConversionError], ta
     ``sources.json_schema.permissive.JsonSchemaReader``, which accepts a
     list-form root type (such as ``["object", "null"]``) when used on its own.
 
-    :param schema: the input JSON Schema document
-    :type schema: dict[str, Any]
-    :param error: the direction-specific error class to raise
-    :type error: type[ConversionError]
-    :param target: what the root maps to in the error message (e.g. 'a dlt table')
-    :type target: str
+    :param dict[str, Any] schema: the input JSON Schema document
+    :param type[ConversionError] error: the direction-specific error class to raise
+    :param str target: what the root maps to in the error message (e.g. 'a dlt table')
     :raises ConversionError: if the root 'type' is declared and is not 'object'
     """
     if schema.get("type") not in (None, "object"):
@@ -69,14 +45,10 @@ def reject_unresolved_references(
     ``$ref`` (including references into external JSON Schema documents) and
     ``allOf`` resolution are performed beforehand via ``dereference_schema()``.
 
-    :param schema: the schema fragment to check for unresolved '$ref'/'allOf'
-    :type schema: dict[str, Any]
-    :param error: the direction-specific error class to raise
-    :type error: type[ConversionError]
-    :param converter_name: converter name used in the diagnostic
-    :type converter_name: str
-    :param dereference_function: qualified dereferencing function name
-    :type dereference_function: str
+    :param dict[str, Any] schema: the schema fragment to check for unresolved '$ref'/'allOf'
+    :param type[ConversionError] error: the direction-specific error class to raise
+    :param str converter_name: converter name used in the diagnostic
+    :param str dereference_function: qualified dereferencing function name
     :raises ConversionError: if the schema contains '$ref' or 'allOf'
     """
     if "$ref" in schema:

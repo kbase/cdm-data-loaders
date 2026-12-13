@@ -58,10 +58,7 @@ from cdm_data_loaders.converters.emitters.pyarrow_codegen.renderer import (
     write_python_schema_file,
 )
 from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import NonStructXmlTagError
-from cdm_data_loaders.converters.facades.xsd_to_pyarrow import (
-    generate_pyarrow_schemas_at_level,
-    generate_pyarrow_struct,
-)
+from cdm_data_loaders.converters.facades.xsd_to_pyarrow import generate_pyarrow_schemas_at_level
 from cdm_data_loaders.converters.sources.dlt import DltReader
 from cdm_data_loaders.converters.sources.iceberg import IcebergReader
 from cdm_data_loaders.converters.sources.xsd import XsdReader
@@ -288,28 +285,6 @@ def test_to_upper_snake_pass_identifiers(raw_name: str, strip_suffix: bool, expe
     assert to_upper_snake(raw_name, strip_type_suffix=strip_suffix) == expected
 
 
-@pytest.mark.parametrize(
-    ("xml_tag", "expected_struct"),
-    [
-        pytest.param("property", PROPERTY_STRUCT, id="uniref-property"),
-        pytest.param("entry", ENTRY_STRUCT, id="uniref-entry"),
-    ],
-)
-def test_generate_pyarrow_struct_pass_components(
-    xml_tag: str,
-    expected_struct: pa.StructType,
-) -> None:
-    """generate_pyarrow_struct builds reusable pa.StructType components for XSD elements."""
-    uniref_xsd = xmlschema.XMLSchema(XSD_DATA_DIR / "examples" / "uniref" / "uniref.xsd")
-    document = XsdReader(xml_tag=xml_tag).read(uniref_xsd)
-    if xml_tag == "entry":
-        document = apply_field_definitions(
-            document,
-            load_field_definitions(UNIREF_SCHEMA_CONFIG.definitions_file),
-        )
-    assert PyArrowEmitter(max_nesting=100).emit_node(document.root) == expected_struct
-
-
 def test_assemble_pyarrow_schema_pass_uniref_entry_components() -> None:
     """assemble_pyarrow_schema assembles exported struct components into the table schema."""
     assert DB_REFERENCE_STRUCT.field("property").type.value_type == PROPERTY_STRUCT
@@ -371,12 +346,6 @@ def test_generate_pyarrow_schemas_at_level_pass_bundled_xsds(
             id="empty-component-list",
         ),
         pytest.param(
-            partial(generate_pyarrow_struct, UNIPROT_XSD_SCHEMA, "copyright"),
-            NonStructXmlTagError,
-            "must have a complex type with attributes or child elements",
-            id="scalar-leaf-xml-tag",
-        ),
-        pytest.param(
             partial(generate_pyarrow_schemas_at_level, EMPTY_MARKER_CHILD_SCHEMA, 1),
             NonStructXmlTagError,
             "empty complex type",
@@ -389,7 +358,7 @@ def test_component_schema_helpers_fail_non_struct_or_empty_inputs(
     error_type: type[Exception],
     match: str,
 ) -> None:
-    """assemble_pyarrow_schema, generate_pyarrow_struct, and generate_pyarrow_schemas_at_level reject invalid inputs."""
+    """assemble_pyarrow_schema and generate_pyarrow_schemas_at_level reject invalid inputs."""
     with pytest.raises(error_type, match=match):
         call()
 
@@ -873,7 +842,7 @@ def test_struct_field_specs_pass_defensive_fallbacks(
     mode: str,
     expected_field_names: list[str],
 ) -> None:
-    """IRComponentCollector and generate_pyarrow_struct handle defensive XSD fallbacks."""
+    """IRComponentCollector handles defensive XSD fallbacks."""
     schema = xmlschema.XMLSchema(
         """<?xml version="1.0" encoding="UTF-8"?>
         <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
@@ -907,8 +876,3 @@ def test_struct_field_specs_pass_defensive_fallbacks(
     assert [spec.name for spec in specs] == expected_field_names
     assert specs[-1].type_expr == RawExpr("pa.string()" if mode != "missing_model_group" else "pa.int32()")
     assert specs[-1].metadata == {"xsd_type": "xs:string" if mode != "missing_model_group" else "xs:int"}
-
-    struct_type = generate_pyarrow_struct(schema, "record")
-    assert [field.name for field in struct_type] == expected_field_names
-    expected_pa_type = pa.string() if mode != "missing_model_group" else pa.int32()
-    assert struct_type[expected_field_names[-1]].type == expected_pa_type

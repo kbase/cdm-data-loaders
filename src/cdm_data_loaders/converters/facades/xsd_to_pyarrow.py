@@ -57,38 +57,6 @@ def resolve_scalar_type(simple_type: XsdType) -> tuple[pa.DataType, str]:
     return arrow_type, xsd_type_str
 
 
-def generate_pyarrow_struct(
-    schema: xmlschema.XMLSchema,
-    xml_tag: str,
-    *,
-    max_recursion_depth: int = DEFAULT_MAX_RECURSION_DEPTH,
-    struct_cache: dict[tuple[int, bool], Any] | None = None,
-) -> pa.StructType:
-    """Generate a reusable ``pa.StructType`` component for the target XML element from an XSD schema.
-
-    :param xmlschema.XMLSchema schema: Loaded XMLSchema instance.
-    :param str xml_tag: Target XML element name (local name or Clark-notation ``{ns}local``).
-    :param int max_recursion_depth: Maximum structural recursion depth before JSON serialization.
-    :param dict[tuple[int, bool], Any] | None struct_cache: Optional cache for sharing complex type components across calls.
-    :return pa.StructType: PyArrow StructType component whose fields correspond to the target element's fields.
-    """
-    doc = XsdReader(
-        xml_tag=xml_tag,
-        max_recursion_depth=max_recursion_depth,
-        error_type=XsdToPyArrowError,
-        error_by_code=ERROR_BY_CODE,
-    ).read(
-        schema,
-        xml_tag,
-        struct_cache=struct_cache,
-    )
-    emitted = DEFAULT_EMITTER.emit_node(doc.root)
-    if not isinstance(emitted, pa.StructType):
-        msg = f"Top-level xml_tag {xml_tag!r} did not emit a StructType"
-        raise NonStructXmlTagError(msg)
-    return emitted
-
-
 def generate_pyarrow_schema(
     schema: xmlschema.XMLSchema,
     xml_tag: str,
