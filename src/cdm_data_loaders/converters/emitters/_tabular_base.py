@@ -137,6 +137,9 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
     _root_struct_name: ClassVar[str] = "struct"
     _root_map_name: ClassVar[str] = "map type"
     _root_table_clause: ClassVar[str] = ""
+    _scalar_type_map: ClassVar[Mapping[str, DataTypeT]] = frozendict()
+    _enum_type_map: ClassVar[Mapping[str, DataTypeT]] = frozendict()
+    _decimal_type_factory: ClassVar[Callable[[int, int], DataTypeT]]
 
     treat_unknown_as_string: bool = True
     emit_unions_as_json: bool = False
@@ -202,13 +205,12 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
             return {"object": self._emit_object, "array": self._emit_array, "map": self._emit_map}[kind](
                 node, ctx, depth
             )
-        scalars = self._scalar_types()
-        if kind in scalars:
-            return scalars[kind]
+        if kind in {"boolean", "null", "collapsed-union"}:
+            return self._scalar_type_map[kind]
         if kind == "enum":
             values = node.constraints["enum"]
             if isinstance(values, tuple):
-                return self._infer_enum_type(list(values))
+                return infer_enum_type(list(values), self._enum_type_map)
         converters = {"string": self._emit_string, "integer": self._emit_integer, "number": self._emit_number}
         return converters[kind](node) if kind in converters else self._emit_unknown(node, ctx)
 
@@ -396,25 +398,48 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
         return self._float64_type()
 
     def _string_type(self) -> DataTypeT:
-        raise NotImplementedError
+        """Return the target string type.
+
+        :return: Target string data type.
+        :rtype: DataTypeT
+        """
+        return self._scalar_type_map["string"]
 
     def _int32_type(self) -> DataTypeT:
-        raise NotImplementedError
+        """Return the target 32-bit integer type.
+
+        :return: Target 32-bit integer data type.
+        :rtype: DataTypeT
+        """
+        return self._scalar_type_map["int32"]
 
     def _int64_type(self) -> DataTypeT:
-        raise NotImplementedError
+        """Return the target 64-bit integer type.
+
+        :return: Target 64-bit integer data type.
+        :rtype: DataTypeT
+        """
+        return self._scalar_type_map["int64"]
 
     def _float64_type(self) -> DataTypeT:
-        raise NotImplementedError
+        """Return the target 64-bit floating-point type.
+
+        :return: Target 64-bit floating-point data type.
+        :rtype: DataTypeT
+        """
+        return self._scalar_type_map["float64"]
 
     def _decimal128_type(self, precision: int, scale: int) -> DataTypeT:
-        raise NotImplementedError
+        """Construct the target decimal type.
 
-    def _scalar_types(self) -> Mapping[str, DataTypeT]:
-        raise NotImplementedError
-
-    def _infer_enum_type(self, values: list[object]) -> DataTypeT:
-        raise NotImplementedError
+        :param precision: Decimal precision.
+        :type precision: int
+        :param scale: Decimal scale.
+        :type scale: int
+        :return: Target decimal data type.
+        :rtype: DataTypeT
+        """
+        return self._decimal_type_factory(precision, scale)
 
     def _struct_type(self, properties: tuple[SchemaField, ...], ctx: ConversionContext, depth: int) -> DataTypeT:
         raise NotImplementedError

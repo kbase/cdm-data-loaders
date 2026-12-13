@@ -27,7 +27,6 @@ from cdm_data_loaders.converters.emitters._tabular_base import (
     DEFAULT_STRING_FORMATS,
     _TabularEmitterBase,
     element_nullable,
-    infer_enum_type,
     resolve_logical_decimal,
 )
 from cdm_data_loaders.converters.exceptions.emitters.pyarrow import PyArrowEmitterError
@@ -52,6 +51,10 @@ SCALAR_TYPE_MAP: Final[frozendict[str, pa.DataType]] = frozendict(
         "boolean": pa.bool_(),
         "null": pa.null(),
         "collapsed-union": pa.string(),
+        "string": pa.string(),
+        "int32": pa.int32(),
+        "int64": pa.int64(),
+        "float64": pa.float64(),
     }
 )
 ENUM_TYPE_MAP: Final[frozendict[str, pa.DataType]] = frozendict(
@@ -102,6 +105,9 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
     _root_struct_name: ClassVar[str] = "a struct"
     _root_map_name: ClassVar[str] = "a map type"
     _root_table_clause: ClassVar[str] = "An Arrow table requires a struct at the top level of its schema."
+    _scalar_type_map: ClassVar[Mapping[str, pa.DataType]] = SCALAR_TYPE_MAP
+    _enum_type_map: ClassVar[Mapping[str, pa.DataType]] = ENUM_TYPE_MAP
+    _decimal_type_factory: ClassVar = pa.decimal128
 
     format_map: SkipJsonSchema[frozendict[str, pa.DataType]] = DEFAULT_FORMAT_MAP
 
@@ -166,27 +172,6 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
                 default=functools.partial(json_default_scalar, bytes_encoding="disallow"),
             )
         return metadata
-
-    def _string_type(self) -> pa.DataType:
-        return pa.string()
-
-    def _int32_type(self) -> pa.DataType:
-        return pa.int32()
-
-    def _int64_type(self) -> pa.DataType:
-        return pa.int64()
-
-    def _float64_type(self) -> pa.DataType:
-        return pa.float64()
-
-    def _decimal128_type(self, precision: int, scale: int) -> pa.DataType:
-        return pa.decimal128(precision, scale)
-
-    def _scalar_types(self) -> Mapping[str, pa.DataType]:
-        return SCALAR_TYPE_MAP
-
-    def _infer_enum_type(self, values: list[object]) -> pa.DataType:
-        return infer_enum_type(values, ENUM_TYPE_MAP)
 
     def _struct_type(self, properties: tuple[SchemaField, ...], ctx: ConversionContext, depth: int) -> pa.DataType:
         return pa.struct(
