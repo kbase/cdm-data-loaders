@@ -202,17 +202,16 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
             return logical
         kind = self._type_name(node)
         if kind in {"object", "array", "map"}:
-            return {"object": self._emit_object, "array": self._emit_array, "map": self._emit_map}[kind](
-                node, ctx, depth
-            )
+            return getattr(self, f"_emit_{kind}")(node, ctx, depth)
         if kind in {"boolean", "null", "collapsed-union"}:
             return self._scalar_type_map[kind]
         if kind == "enum":
             values = node.constraints["enum"]
             if isinstance(values, tuple):
                 return infer_enum_type(list(values), self._enum_type_map)
-        converters = {"string": self._emit_string, "integer": self._emit_integer, "number": self._emit_number}
-        return converters[kind](node) if kind in converters else self._emit_unknown(node, ctx)
+        if kind in {"string", "integer", "number"}:
+            return getattr(self, f"_emit_{kind}")(node)
+        return self._emit_unknown(node, ctx)
 
     def _select_metadata_parts(
         self, node: TypedNode, ctx: ConversionContext, field: SchemaField | None = None

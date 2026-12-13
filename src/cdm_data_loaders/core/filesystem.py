@@ -1,6 +1,6 @@
 """Pipeline filesystem input set up and processing."""
 
-from collections.abc import Callable, Generator, Iterable, Mapping
+from collections.abc import Callable, Generator, Iterable
 from dataclasses import dataclass
 from logging import Logger, getLogger
 from typing import TYPE_CHECKING, Any, TypedDict, Unpack
@@ -313,22 +313,6 @@ def build_per_file_filesystem_resource(
     )
 
 
-def resolve_pipeline_name(settings: object, default_pipeline_name: str) -> str:
-    """Resolve the active pipeline name from ``settings.model_config['cli_prog_name']`` or ``default_pipeline_name``.
-
-    :param settings: pipeline settings instance
-    :type settings: object
-    :param default_pipeline_name: fallback pipeline name when ``cli_prog_name`` is unset or empty
-    :type default_pipeline_name: str
-    :return: resolved pipeline name
-    :rtype: str
-    """
-    model_config = getattr(settings, "model_config", None)
-    if isinstance(model_config, Mapping) and (prog_name := model_config.get("cli_prog_name")):
-        return str(prog_name)
-    return default_pipeline_name
-
-
 def build_file_ingest_kwargs(
     settings: FileFormatIngestSettings,
     pipeline_name: str,
@@ -346,7 +330,7 @@ def build_file_ingest_kwargs(
     :return: mapping with ``pipeline_kwargs`` and ``pipeline_run_kwargs`` suitable for ``run_pipeline``
     :rtype: dict[str, dict[str, Any]]
     """
-    resolved_pipeline_name = resolve_pipeline_name(settings, pipeline_name)
+    resolved_pipeline_name = str(settings.model_config.get("cli_prog_name") or pipeline_name)
     dataset_name = (settings.dataset_name or resolved_pipeline_name) if fallback_dataset_name else settings.dataset_name
     run_kwargs: dict[str, Any] = (
         {"loader_file_format": str(PARQUET), "table_format": str(ICEBERG)}
