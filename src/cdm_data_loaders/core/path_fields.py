@@ -1,6 +1,5 @@
 """Path-related fields and utils for pipeline settings."""
 
-from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, Final
 
@@ -24,11 +23,9 @@ def check_local_path(value: object) -> object:
 
     Values that are not strings are returned unchanged.
 
-    :param value: path to check
-    :type value: object
+    :param object value: path to check
     :raises ValueError: if the path is empty or not on the local filesystem
-    :return: the path without a protocol
-    :rtype: object
+    :return object: the path without a protocol
     """
     if not isinstance(value, str):
         # pydantic's Path validation handles these
@@ -47,10 +44,9 @@ def check_local_path(value: object) -> object:
 def ensure_dir(path: Path) -> Path:
     """Create a directory, converting OS errors to ValueError so pydantic reports them.
 
-    :param path: the directory to create
-    :type  path: Path
-    :return: the path object
-    :rtype : Path
+    :param Path path: the directory to create
+    :return Path: the path object
+    :raises ValueError: if the operation cannot be completed
     """
     try:
         path.mkdir(parents=True, exist_ok=True)
@@ -63,10 +59,8 @@ def ensure_dir(path: Path) -> Path:
 def _resolve_existing_local_dir(path: Path) -> str:
     """Validate that ``path`` is an existing directory and return its resolved absolute path string.
 
-    :param path: candidate local directory path
-    :type path: Path
-    :return: resolved absolute directory path string
-    :rtype: str
+    :param Path path: candidate local directory path
+    :return str: resolved absolute directory path string
     :raises PydanticCustomError: if ``path`` does not exist or is not a directory
     """
     if not path.is_dir():
@@ -80,11 +74,9 @@ def _resolve_existing_local_dir(path: Path) -> str:
 def _normalise_remote_dir(value: str) -> str:
     """Normalise a non-local directory URL and verify its fsspec protocol is registered.
 
-    :param value: non-local directory URL string
-    :type value: str
+    :param str value: non-local directory URL string
     :raises ValueError: if the URL is empty, protocol-only, or uses an unknown or uninstalled fsspec protocol
-    :return: normalised fsspec URL string with lowercase protocol
-    :rtype: str
+    :return str: normalised fsspec URL string with lowercase protocol
     """
     normalised = normalise_dir(value)
     protocol = url_protocol(normalised)
@@ -101,11 +93,9 @@ def normalise_dir(full_path: str | None) -> str:
 
         Does not permit protocol-only paths, such as `https://`, `data:`, or `file://`
 
-    :param full_path: directory path or URL; may include the protocol
-    :type full_path: str | None
+    :param str | None full_path: directory path or URL; may include the protocol
     :raises ValueError: if the path is empty or only contains a protocol
-    :return: the normalised path
-    :rtype : str
+    :return str: the normalised path
     """
     if full_path is None or not full_path.strip():
         raise ValueError(VALID_PATH_ONE_CHAR)
@@ -129,12 +119,10 @@ def check_input_dir(value: object) -> object:
     string. Non-local URLs are stripped of trailing slashes, checked against
     ``fsspec``'s registered protocols, and returned with a lower-case protocol.
 
-    :param value: path or URL to validate
-    :type value: object
+    :param object value: path or URL to validate
     :raises ValueError: if the path is empty, protocol-only, or uses an unknown or uninstalled fsspec protocol
     :raises PydanticCustomError: if a local path does not exist or is not a directory
-    :return: resolved absolute local path string or normalised fsspec URL string
-    :rtype: object
+    :return object: resolved absolute local path string or normalised fsspec URL string
     """
     if isinstance(value, Path):
         return _resolve_existing_local_dir(value)
@@ -155,11 +143,9 @@ def check_output_dir(value: object) -> object:
     slashes, checked against ``fsspec``'s registered protocols, and returned
     with a lower-case protocol.
 
-    :param value: path or URL to validate
-    :type value: object
+    :param object value: path or URL to validate
     :raises ValueError: if the path is empty, protocol-only, cannot be created, or uses an unknown protocol
-    :return: resolved absolute local directory path string or normalised fsspec URL string
-    :rtype: object
+    :return object: resolved absolute local directory path string or normalised fsspec URL string
     """
     if isinstance(value, Path):
         return str(ensure_dir(value.resolve()))

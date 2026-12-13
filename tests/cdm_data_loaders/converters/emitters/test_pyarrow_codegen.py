@@ -15,12 +15,10 @@ from pyiceberg.schema import Schema
 from cdm_data_loaders.cli.xsd_to_pyarrow import (
     PUBMED_SCHEMA_CONFIG,
     UNIPROT_SCHEMA_CONFIG,
-    UNIREF_SCHEMA_CONFIG,
     SchemaCodegenConfig,
     render_schema_module,
 )
 from cdm_data_loaders.converters.core.field_definitions import (
-    apply_field_definitions,
     apply_field_definitions_to_documents,
     load_field_definitions,
 )

@@ -1,7 +1,5 @@
 """Unit tests for the ``xsd_to_pyarrow`` CLI and bundled schema module synchronization."""
 
-import re
-from collections.abc import Callable
 from pathlib import Path
 from typing import Final
 
