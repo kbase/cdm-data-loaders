@@ -633,14 +633,14 @@ class PipelineTestRunner:
         output_dir: Path,
         use_destination: str,
     ) -> LoadInfo | None:
-        """Execute the pipeline in-process via ``cdm_data_loaders.core.cli.run_cli``."""
+        """Execute the pipeline in-process via ``CliRunner.run``."""
         if spec.settings_cls is None or spec.pipeline_fn is None:
             err_msg = f"Pipeline {spec.cli_command!r} does not expose settings_cls and pipeline_fn for run_cli"
             raise ValueError(err_msg)
 
         if self.preserve_dlt_destination:
             with preserve_logging_state():
-                return core_cli.run_cli(spec.settings_cls, spec.pipeline_fn, cli_args=args)
+                return core_cli.CliRunner(spec.settings_cls, spec.pipeline_fn).run(cli_args=args)
 
         bucket_dir = self._resolve_bucket_dir(output_dir, use_destination)
         with (
@@ -652,7 +652,7 @@ class PipelineTestRunner:
                 }
             ),
         ):
-            return core_cli.run_cli(spec.settings_cls, spec.pipeline_fn, cli_args=args)
+            return core_cli.CliRunner(spec.settings_cls, spec.pipeline_fn).run(cli_args=args)
 
     def _run_cli(
         self,
