@@ -34,10 +34,8 @@ class JsonSchemaEmitter(BaseModel):
     def emit(self, document: SchemaDocument) -> dict[str, Any]:
         """Return a fresh JSON Schema document dictionary for ``document``.
 
-        :param document: IR schema document to emit.
-        :type document: SchemaDocument
-        :return: Rendered JSON Schema dictionary.
-        :rtype: dict[str, Any]
+        :param SchemaDocument document: IR schema document to emit.
+        :return dict[str, Any]: Rendered JSON Schema dictionary.
         """
         provenance = document.provenance or document.root.provenance
         source = provenance.source if provenance is not None else None
@@ -67,12 +65,9 @@ class JsonSchemaEmitter(BaseModel):
     def emit_into(self, document: SchemaDocument, schema: dict[str, Any]) -> dict[str, Any]:
         """Add ``document``'s schema under ``$defs[document.name]`` in ``schema``.
 
-        :param document: Named, table-rooted document to convert.
-        :type document: SchemaDocument
-        :param schema: Destination namespace document, updated after conversion succeeds.
-        :type schema: dict[str, Any]
-        :return: Destination namespace document.
-        :rtype: dict[str, Any]
+        :param SchemaDocument document: Named, table-rooted document to convert.
+        :param dict[str, Any] schema: Destination namespace document, updated after conversion succeeds.
+        :return dict[str, Any]: Destination namespace document.
         :raises ConversionError: If ``document.name`` is ``None``.
         """
         if document.name is None:
@@ -86,10 +81,8 @@ class JsonSchemaEmitter(BaseModel):
     def emit_node(self, node: TypedNode) -> dict[str, Any] | bool:
         """Emit a standalone node using its source's rendering policy.
 
-        :param node: IR node to emit.
-        :type node: TypedNode
-        :return: Rendered JSON Schema dictionary or boolean schema.
-        :rtype: dict[str, Any] | bool
+        :param TypedNode node: IR node to emit.
+        :return dict[str, Any] | bool: Rendered JSON Schema dictionary or boolean schema.
         """
         source = node.provenance.source if node.provenance is not None else None
         if source == "iceberg":
@@ -103,10 +96,8 @@ class JsonSchemaEmitter(BaseModel):
     def emit_field(self, field: Field) -> dict[str, Any] | bool:
         """Emit a field while retaining source-specific metadata placement.
 
-        :param field: IR field to emit.
-        :type field: Field
-        :return: Rendered JSON Schema dictionary or boolean schema.
-        :rtype: dict[str, Any] | bool
+        :param Field field: IR field to emit.
+        :return dict[str, Any] | bool: Rendered JSON Schema dictionary or boolean schema.
         """
         source = field.node.provenance.source if field.node.provenance is not None else None
         if source == "iceberg":

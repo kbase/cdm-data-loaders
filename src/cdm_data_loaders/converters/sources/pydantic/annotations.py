@@ -105,10 +105,8 @@ class ParsedAnnotation:
 def is_union_origin(origin: object) -> bool:
     """Return ``True`` if ``origin`` represents a ``Union`` or ``types.UnionType``.
 
-    :param origin: Typing origin object.
-    :type origin: object
-    :return: ``True`` if ``origin`` is ``Union`` or ``types.UnionType``.
-    :rtype: bool
+    :param object origin: Typing origin object.
+    :return bool: ``True`` if ``origin`` is ``Union`` or ``types.UnionType``.
     """
     return origin is Union or origin is types.UnionType
 
@@ -116,10 +114,8 @@ def is_union_origin(origin: object) -> bool:
 def is_none_type(tp: object) -> bool:
     """Return ``True`` if ``tp`` is ``None`` or ``types.NoneType``.
 
-    :param tp: Candidate type annotation.
-    :type tp: object
-    :return: ``True`` if ``tp`` represents ``None``.
-    :rtype: bool
+    :param object tp: Candidate type annotation.
+    :return bool: ``True`` if ``tp`` represents ``None``.
     """
     return tp is None or tp is type(None)
 
@@ -127,12 +123,9 @@ def is_none_type(tp: object) -> bool:
 def substitute_typevars(tp: object, mapping: Mapping[object, object]) -> object:
     """Substitute ``TypeVar`` parameters in a parameterized generic type alias.
 
-    :param tp: Generic type expression.
-    :type tp: object
-    :param mapping: Mapping from ``TypeVar`` to concrete type argument.
-    :type mapping: Mapping[object, object]
-    :return: Substituted type expression.
-    :rtype: object
+    :param object tp: Generic type expression.
+    :param Mapping[object, object] mapping: Mapping from ``TypeVar`` to concrete type argument.
+    :return object: Substituted type expression.
     """
     if isinstance(tp, TypeVar):
         return mapping.get(tp, tp)
@@ -157,10 +150,8 @@ def substitute_typevars(tp: object, mapping: Mapping[object, object]) -> object:
 def collect_meta_items(meta_seq: Iterable[object]) -> list[object]:
     """Flatten metadata items, expanding nested ``FieldInfo.metadata`` lists.
 
-    :param meta_seq: Iterable of annotation metadata items.
-    :type meta_seq: Iterable[object]
-    :return: Flattened list of metadata objects.
-    :rtype: list[object]
+    :param Iterable[object] meta_seq: Iterable of annotation metadata items.
+    :return list[object]: Flattened list of metadata objects.
     """
     items: list[object] = []
     for item in meta_seq:
@@ -173,12 +164,9 @@ def collect_meta_items(meta_seq: Iterable[object]) -> list[object]:
 def unwrap_type_alias(curr: object, ctx: SchemaBuildContext) -> tuple[object, SchemaBuildContext] | None:
     """Unwrap one ``TypeAliasType`` or parameterized generic ``TypeAliasType`` step.
 
-    :param curr: Candidate type annotation.
-    :type curr: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Tuple of ``(unwrapped_value, next_ctx)`` or ``None`` if ``curr`` is not a ``TypeAliasType``.
-    :rtype: tuple[object, SchemaBuildContext] | None
+    :param object curr: Candidate type annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return tuple[object, SchemaBuildContext] | None: Tuple of ``(unwrapped_value, next_ctx)`` or ``None`` if ``curr`` is not a ``TypeAliasType``.
     """
     if isinstance(curr, TypeAliasType):
         if curr in ctx.active_aliases:
@@ -203,14 +191,10 @@ def unwrap_step(
 ) -> tuple[object, SchemaBuildContext, bool]:
     """Perform a single unwrapping step on ``curr``, returning ``(next_type, next_ctx, changed)``.
 
-    :param curr: Current type annotation.
-    :type curr: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param meta_items: Mutable list accumulating unwrapped metadata items.
-    :type meta_items: list[object]
-    :return: Tuple of ``(next_type, next_ctx, changed)``.
-    :rtype: tuple[object, SchemaBuildContext, bool]
+    :param object curr: Current type annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param list[object] meta_items: Mutable list accumulating unwrapped metadata items.
+    :return tuple[object, SchemaBuildContext, bool]: Tuple of ``(next_type, next_ctx, changed)``.
     """
     if isinstance(curr, str):
         curr = ForwardRef(curr)
@@ -247,16 +231,11 @@ def extract_parsed_metadata(
 ) -> tuple[str | None, int | None, int | None, bool, bool]:
     """Extract description, decimal constraints, and marker flags from unwrapped metadata items.
 
-    :param curr: Unwrapped target annotation.
-    :type curr: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param meta_items: Collected metadata items.
-    :type meta_items: Sequence[object]
-    :param extra_description: Explicit fallback description override.
-    :type extra_description: str | None
-    :return: Tuple of ``(description, max_digits, decimal_places, is_naive_dt, is_b64_bytes)``.
-    :rtype: tuple[str | None, int | None, int | None, bool, bool]
+    :param object curr: Unwrapped target annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param Sequence[object] meta_items: Collected metadata items.
+    :param str | None extra_description: Explicit fallback description override.
+    :return tuple[str | None, int | None, int | None, bool, bool]: Tuple of ``(description, max_digits, decimal_places, is_naive_dt, is_b64_bytes)``.
     """
     is_naive_dt = any(any(item is m or item == m for m in NAIVE_DATETIME_MARKERS) for item in meta_items)
     is_b64_bytes = any(any(item is m or item == m for m in BASE64_BYTES_MARKERS) for item in meta_items)
@@ -294,16 +273,11 @@ def unwrap_annotation(
 ) -> tuple[ParsedAnnotation, SchemaBuildContext]:
     """Unwrap ``Annotated``, ``NewType``, ``TypeAliasType``, and ``RootModel`` while collecting metadata.
 
-    :param annotation: Raw field or type annotation.
-    :type annotation: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param field_info: Optional Pydantic ``FieldInfo`` attached to the field.
-    :type field_info: FieldInfo | None
-    :param extra_description: Optional explicit description override.
-    :type extra_description: str | None
-    :return: Tuple of ``(ParsedAnnotation, updated_ctx)``.
-    :rtype: tuple[ParsedAnnotation, SchemaBuildContext]
+    :param object annotation: Raw field or type annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param FieldInfo | None field_info: Optional Pydantic ``FieldInfo`` attached to the field.
+    :param str | None extra_description: Optional explicit description override.
+    :return tuple[ParsedAnnotation, SchemaBuildContext]: Tuple of ``(ParsedAnnotation, updated_ctx)``.
     """
     meta_items: list[object] = collect_meta_items([field_info]) if field_info is not None else []
     curr = annotation
@@ -339,12 +313,9 @@ def flatten_union_branches(
 ) -> list[tuple[ParsedAnnotation, SchemaBuildContext]]:
     """Flatten a union annotation into its unwrapped branch annotations.
 
-    :param parsed: Unwrapped annotation to flatten.
-    :type parsed: ParsedAnnotation
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Ordered list of ``(ParsedAnnotation, SchemaBuildContext)`` branch pairs.
-    :rtype: list[tuple[ParsedAnnotation, SchemaBuildContext]]
+    :param ParsedAnnotation parsed: Unwrapped annotation to flatten.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return list[tuple[ParsedAnnotation, SchemaBuildContext]]: Ordered list of ``(ParsedAnnotation, SchemaBuildContext)`` branch pairs.
     """
     ann = parsed.annotation
     origin = get_origin(ann)
@@ -360,12 +331,9 @@ def flatten_union_branches(
 def allows_null(annotation: object, ctx: SchemaBuildContext) -> bool:
     """Return ``True`` if ``annotation`` permits ``None``.
 
-    :param annotation: Raw type annotation.
-    :type annotation: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: ``True`` if ``None`` is valid for ``annotation``.
-    :rtype: bool
+    :param object annotation: Raw type annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return bool: ``True`` if ``None`` is valid for ``annotation``.
     """
     parsed, next_ctx = unwrap_annotation(annotation, ctx)
     tp = parsed.annotation
@@ -383,12 +351,9 @@ def allows_null(annotation: object, ctx: SchemaBuildContext) -> bool:
 def validate_non_bare_annotation(tp: object, origin: object, ctx: SchemaBuildContext) -> None:
     """Raise an error if ``tp`` is unconstrained, a bare container, or an unsupported callable/pattern.
 
-    :param tp: Unwrapped type annotation.
-    :type tp: object
-    :param origin: Result of ``get_origin(tp)``.
-    :type origin: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
+    :param object tp: Unwrapped type annotation.
+    :param object origin: Result of ``get_origin(tp)``.
+    :param SchemaBuildContext ctx: Active schema build context.
     :raises ConversionError: On unconstrained/bare types (``E4``) or runtime callables/patterns (``E7``).
     """
     if tp is Any or tp is object or isinstance(tp, TypeVar):
@@ -405,12 +370,9 @@ def validate_non_bare_annotation(tp: object, origin: object, ctx: SchemaBuildCon
 def classify_parsed_kind(parsed: ParsedAnnotation, ctx: SchemaBuildContext) -> str:
     """Classify an unwrapped non-union annotation into ``'null'``, ``'model'``, ``'sequence'``, ``'tuple'``, ``'map'``, or ``'scalar'``.
 
-    :param parsed: Unwrapped annotation.
-    :type parsed: ParsedAnnotation
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Structural kind label.
-    :rtype: str
+    :param ParsedAnnotation parsed: Unwrapped annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return str: Structural kind label.
     """
     tp = parsed.annotation
     if is_none_type(tp):
@@ -440,12 +402,9 @@ def classify_parsed_kind(parsed: ParsedAnnotation, ctx: SchemaBuildContext) -> s
 def is_valid_string_map_key(key_ann: object, ctx: SchemaBuildContext) -> bool:
     """Return ``True`` if ``key_ann`` resolves to a valid string key type for ``pa.map_``.
 
-    :param key_ann: Map key type annotation.
-    :type key_ann: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: ``True`` if ``key_ann`` resolves to ``str`` or string ``Literal``/``StrEnum``.
-    :rtype: bool
+    :param object key_ann: Map key type annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return bool: ``True`` if ``key_ann`` resolves to ``str`` or string ``Literal``/``StrEnum``.
     """
     parsed, next_ctx = unwrap_annotation(key_ann, ctx)
     tp = parsed.annotation
@@ -466,10 +425,8 @@ def is_valid_string_map_key(key_ann: object, ctx: SchemaBuildContext) -> bool:
 def is_variadic_unpack(arg: object) -> bool:
     """Return ``True`` if ``arg`` is a PEP 646 ``*tuple[...]`` unpack inside a tuple type.
 
-    :param arg: Tuple element type argument.
-    :type arg: object
-    :return: ``True`` if ``arg`` is a variadic unpack or ``Ellipsis``.
-    :rtype: bool
+    :param object arg: Tuple element type argument.
+    :return bool: ``True`` if ``arg`` is a variadic unpack or ``Ellipsis``.
     """
     origin = get_origin(arg)
     if origin is Unpack or type(arg).__name__ == "_UnpackGenericAlias":
@@ -489,12 +446,9 @@ def extract_model_field_specs(
 ) -> list[ModelFieldSpec]:
     """Extract ordered active declared and computed fields from ``model``.
 
-    :param model: Concrete Pydantic ``BaseModel`` subclass.
-    :type model: type[BaseModel]
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Ordered list of active ``ModelFieldSpec`` records.
-    :rtype: list[ModelFieldSpec]
+    :param type[BaseModel] model: Concrete Pydantic ``BaseModel`` subclass.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return list[ModelFieldSpec]: Ordered list of active ``ModelFieldSpec`` records.
     """
     ensure_model_complete(model, ctx)
     if model.model_config.get("extra") == "allow":

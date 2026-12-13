@@ -17,10 +17,8 @@ CONTEXT_PARAM_NAMES: Final[frozenset[str]] = frozenset({"ctx", "context"})
 def _unwrap_partial_target(fn: Callable[..., Any]) -> Callable[..., Any]:
     """Unwrap nested ``functools.partial`` wrappers to the underlying callable.
 
-    :param fn: callable or ``functools.partial`` wrapper
-    :type fn: Callable[..., Any]
-    :return: underlying callable object
-    :rtype: Callable[..., Any]
+    :param Callable[..., Any] fn: callable or ``functools.partial`` wrapper
+    :return Callable[..., Any]: underlying callable object
     """
     target: Callable[..., Any] = fn
     while isinstance(target, functools.partial):
@@ -31,10 +29,8 @@ def _unwrap_partial_target(fn: Callable[..., Any]) -> Callable[..., Any]:
 def _safe_type_hints(fn: Callable[..., Any]) -> dict[str, Any]:
     """Resolve type hints for ``fn`` when possible, returning an empty dict on unresolvable locals.
 
-    :param fn: callable to inspect
-    :type fn: Callable[..., Any]
-    :return: mapping of parameter names to resolved annotations
-    :rtype: dict[str, Any]
+    :param Callable[..., Any] fn: callable to inspect
+    :return dict[str, Any]: mapping of parameter names to resolved annotations
     """
     try:
         target = inspect.unwrap(_unwrap_partial_target(fn))
@@ -53,10 +49,8 @@ def _safe_type_hints(fn: Callable[..., Any]) -> dict[str, Any]:
 def _annotation_capabilities(ann: object) -> tuple[bool, bool]:
     """Inspect a first-parameter type annotation and return ``(accepts_pyarrow_table, accepts_record_dict)``.
 
-    :param ann: parameter type annotation
-    :type ann: object
-    :return: pair of booleans ``(accepts_pyarrow_table, accepts_record_dict)``
-    :rtype: tuple[bool, bool]
+    :param object ann: parameter type annotation
+    :return tuple[bool, bool]: pair of booleans ``(accepts_pyarrow_table, accepts_record_dict)``
     """
     if isinstance(ann, TypeAliasType):
         return _annotation_capabilities(ann.__value__)
@@ -79,10 +73,8 @@ def _annotation_capabilities(ann: object) -> tuple[bool, bool]:
 def _annotation_is_transform_context(ann: object) -> bool:
     """Return whether ``ann`` refers to :class:`TransformContext` directly or inside a union or ``Annotated``.
 
-    :param ann: parameter type annotation
-    :type ann: object
-    :return: ``True`` if ``TransformContext`` appears in ``ann``
-    :rtype: bool
+    :param object ann: parameter type annotation
+    :return bool: ``True`` if ``TransformContext`` appears in ``ann``
     """
     if ann is TransformContext:
         return True
@@ -102,10 +94,8 @@ def _annotation_is_transform_context(ann: object) -> bool:
 def inspect_transform_signature(transform: Callable[..., Any]) -> tuple[bool, bool, bool]:
     """Determine ``(accepts_pyarrow, accepts_dict, takes_context)`` for ``transform``.
 
-    :param transform: table transform callable
-    :type transform: Callable[..., Any]
-    :return: tuple ``(accepts_pyarrow_table, accepts_record_dict, takes_transform_context)``
-    :rtype: tuple[bool, bool, bool]
+    :param Callable[..., Any] transform: table transform callable
+    :return tuple[bool, bool, bool]: tuple ``(accepts_pyarrow_table, accepts_record_dict, takes_transform_context)``
     """
     accepts_attr = getattr(transform, "accepts_pyarrow", None)
     if isinstance(accepts_attr, bool):
@@ -140,10 +130,8 @@ def inspect_transform_signature(transform: Callable[..., Any]) -> tuple[bool, bo
 def accepts_pyarrow_table(transform: Callable[..., Any] | None) -> bool:
     """Return whether ``transform`` declares support for :class:`pyarrow.Table` batch inputs.
 
-    :param transform: optional table transform callable
-    :type transform: Callable[..., Any] | None
-    :return: ``True`` if ``transform`` accepts a ``pyarrow.Table`` as its first argument
-    :rtype: bool
+    :param Callable[..., Any] | None transform: optional table transform callable
+    :return bool: ``True`` if ``transform`` accepts a ``pyarrow.Table`` as its first argument
     """
     if transform is None:
         return False
@@ -153,10 +141,8 @@ def accepts_pyarrow_table(transform: Callable[..., Any] | None) -> bool:
 def accepts_record_dict(transform: Callable[..., Any] | None) -> bool:
     """Return whether ``transform`` accepts ``dict[str, Any]`` single-record inputs.
 
-    :param transform: optional table transform callable
-    :type transform: Callable[..., Any] | None
-    :return: ``True`` if ``transform`` accepts a ``dict[str, Any]`` as its first argument
-    :rtype: bool
+    :param Callable[..., Any] | None transform: optional table transform callable
+    :return bool: ``True`` if ``transform`` accepts a ``dict[str, Any]`` as its first argument
     """
     if transform is None:
         return True

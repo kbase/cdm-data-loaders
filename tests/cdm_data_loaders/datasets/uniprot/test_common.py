@@ -168,7 +168,10 @@ def _parse_ok_entry() -> dict[str, list[dict[str, Any]]]:
 
 
 def _parse_fail_entry() -> dict[str, list[dict[str, Any]]]:
-    """Raise a RuntimeError to exercise exception routing."""
+    """Raise a RuntimeError to exercise exception routing.
+
+    :raises RuntimeError: if the operation cannot be completed
+    """
     msg = "explode"
     raise RuntimeError(msg)
 

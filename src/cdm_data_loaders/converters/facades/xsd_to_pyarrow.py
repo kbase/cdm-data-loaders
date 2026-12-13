@@ -71,6 +71,7 @@ def generate_pyarrow_struct(
     :param int max_recursion_depth: Maximum structural recursion depth before JSON serialization.
     :param dict[tuple[int, bool], Any] | None struct_cache: Optional cache for sharing complex type components across calls.
     :return pa.StructType: PyArrow StructType component whose fields correspond to the target element's fields.
+    :raises NonStructXmlTagError: If the target element does not emit a struct.
     """
     doc = XsdReader(
         xml_tag=xml_tag,
@@ -141,7 +142,7 @@ def generate_pyarrow_schemas_at_level(
 class XsdToPyArrow(BaseModel):
     """Convert XSD documents into PyArrow schemas with optional external field definitions.
 
-    :param Path | None definitions_file: Optional JSON file mapping dot-separated field paths to descriptions.
+    :param Path | None definitions_file: Optional YAML file mapping dot-separated field paths to descriptions.
     """
 
     model_config = ConfigDict(arbitrary_types_allowed=True, frozen=True)

@@ -174,8 +174,7 @@ class _ModelWithExcludedAndComputed(BaseModel):
     def doubled(self) -> int:
         """Return twice the visible field value.
 
-        :return: Doubled integer value.
-        :rtype: int
+        :return int: Doubled integer value.
         """
         return self.visible * 2
 

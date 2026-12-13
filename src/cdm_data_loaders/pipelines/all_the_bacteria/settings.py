@@ -51,8 +51,7 @@ class AtbSettings(FileFormatIngestSettings):
     def post_init_checks(self) -> Self:
         """Validate ``pattern_file`` regex compilation during model initialization.
 
-        :return: validated settings instance
-        :rtype: Self
+        :return Self: validated settings instance
         """
         _ = self.pattern_matches
         return self
@@ -62,8 +61,7 @@ class AtbSettings(FileFormatIngestSettings):
     def raw_data_dir(self) -> Path:
         """Directory to save downloaded raw data files to: ``<output_dir>/raw_data/<version>``.
 
-        :return: versioned raw data output directory
-        :rtype: Path
+        :return Path: versioned raw data output directory
         """
         return self.output_dir / "raw_data" / self.version
 
@@ -72,8 +70,7 @@ class AtbSettings(FileFormatIngestSettings):
     def pattern_matches(self) -> re.Pattern[str]:
         """Compiled regular expression used to select ATB files for download.
 
-        :return: compiled regular expression pattern
-        :rtype: re.Pattern[str]
+        :return re.Pattern[str]: compiled regular expression pattern
         :raises ValueError: if ``pattern_file`` is supplied but yields no valid patterns
         """
         if self.pattern_file:

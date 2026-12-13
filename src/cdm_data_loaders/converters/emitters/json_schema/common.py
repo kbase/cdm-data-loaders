@@ -21,12 +21,9 @@ JSON_SCHEMA_DIALECT: Final[str] = "https://json-schema.org/draft/2020-12/schema"
 def nullable_schema(schema: dict[str, Any], *, nullable: bool) -> dict[str, Any]:
     """Wrap ``schema`` in an ``anyOf`` null union when ``nullable`` is ``True``.
 
-    :param schema: Base JSON Schema object.
-    :type schema: dict[str, Any]
-    :param nullable: Whether to wrap ``schema`` in a null union.
-    :type nullable: bool
-    :return: Resulting JSON Schema object.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] schema: Base JSON Schema object.
+    :param bool nullable: Whether to wrap ``schema`` in a null union.
+    :return dict[str, Any]: Resulting JSON Schema object.
     """
     return {"anyOf": [schema, {"type": "null"}]} if nullable else schema
 
@@ -34,10 +31,8 @@ def nullable_schema(schema: dict[str, Any], *, nullable: bool) -> dict[str, Any]
 def schema_object(*, schema: dict[str, Any] | bool) -> dict[str, Any]:
     """Represent a boolean schema as an object when metadata must be attached.
 
-    :param schema: JSON Schema dictionary or boolean schema.
-    :type schema: dict[str, Any] | bool
-    :return: Equivalent JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] | bool schema: JSON Schema dictionary or boolean schema.
+    :return dict[str, Any]: Equivalent JSON Schema dictionary.
     """
     if isinstance(schema, bool):
         return {} if schema else {"not": {}}
@@ -47,12 +42,9 @@ def schema_object(*, schema: dict[str, Any] | bool) -> dict[str, Any]:
 def closed_object_schema(properties: dict[str, Any], node: TypedNode) -> dict[str, Any]:
     """Build a closed JSON Schema object from rendered properties and required names.
 
-    :param properties: Rendered property subschemas.
-    :type properties: dict[str, Any]
-    :param node: Source object IR node.
-    :type node: TypedNode
-    :return: Closed JSON Schema object definition.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] properties: Rendered property subschemas.
+    :param TypedNode node: Source object IR node.
+    :return dict[str, Any]: Closed JSON Schema object definition.
     """
     result: dict[str, Any] = {
         "type": "object",
@@ -75,14 +67,10 @@ def kv_array_schema(
 ) -> dict[str, Any]:
     """Render a map node as an array of closed key/value object items.
 
-    :param key_schema: Rendered key JSON Schema.
-    :type key_schema: dict[str, Any] | bool
-    :param value_schema: Rendered value JSON Schema.
-    :type value_schema: dict[str, Any] | bool
-    :param description: Optional description string.
-    :type description: str | None
-    :return: Array-of-entries JSON Schema object.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] | bool key_schema: Rendered key JSON Schema.
+    :param dict[str, Any] | bool value_schema: Rendered value JSON Schema.
+    :param str | None description: Optional description string.
+    :return dict[str, Any]: Array-of-entries JSON Schema object.
     """
     result: dict[str, Any] = {"type": "array"}
     if description is not None:
@@ -114,12 +102,9 @@ def merge_annotations_and_extensions(
 ) -> dict[str, Any]:
     """Merge constraints, annotations, and extensions onto ``target`` in place.
 
-    :param target: Destination JSON Schema dictionary.
-    :type target: dict[str, Any]
-    :param options: Merge options specifying constraints, annotations, extensions, and namespace filters.
-    :type options: Unpack[MetadataMergeOptions]
-    :return: Updated ``target`` dictionary.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] target: Destination JSON Schema dictionary.
+    :param Unpack[MetadataMergeOptions] options: Merge options specifying constraints, annotations, extensions, and namespace filters.
+    :return dict[str, Any]: Updated ``target`` dictionary.
     """
     constraints = options.get("constraints", frozendict())
     annotations = options.get("annotations", frozendict())
@@ -157,14 +142,10 @@ def emit_common_logical_scalar(
 ) -> dict[str, Any]:
     """Build baseline JSON Schema scalar properties for Iceberg and PyArrow logical types.
 
-    :param node: Scalar IR node.
-    :type node: TypedNode
-    :param allowed_logical_types: Logical type names supported by the calling policy.
-    :type allowed_logical_types: AbstractSet[str]
-    :param source_label: Source policy label used in error diagnostics.
-    :type source_label: str
-    :return: Rendered scalar JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param TypedNode node: Scalar IR node.
+    :param AbstractSet[str] allowed_logical_types: Logical type names supported by the calling policy.
+    :param str source_label: Source policy label used in error diagnostics.
+    :return dict[str, Any]: Rendered scalar JSON Schema dictionary.
     :raises ConversionError: If the logical type is unsupported or decimal parameters are missing.
     """
     hints = node.hints

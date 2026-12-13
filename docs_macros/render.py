@@ -19,10 +19,8 @@ from docs_macros.tables.registry import build_table_context
 def create_jinja_env(templates_dir: Path = TEMPLATES_DIR) -> Environment:
     """Create the strict Jinja2 environment configured for Markdown documentation templates.
 
-    :param templates_dir: Root directory containing ``.md.j2`` templates.
-    :type templates_dir: Path
-    :return: Configured ``jinja2.Environment`` instance.
-    :rtype: Environment
+    :param Path templates_dir: Root directory containing ``.md.j2`` templates.
+    :return Environment: Configured ``jinja2.Environment`` instance.
     """
     env = Environment(
         loader=FileSystemLoader(str(templates_dir)),
@@ -45,14 +43,10 @@ def _render_page_template(
 ) -> str:
     """Render a Jinja2 page template with ``context`` and normalize its trailing newline.
 
-    :param template_name: Template path relative to ``templates_dir``.
-    :type template_name: str
-    :param templates_dir: Root directory containing ``.md.j2`` templates.
-    :type templates_dir: Path
-    :param context: Template context keyword arguments.
-    :type context: object
-    :return: Rendered Markdown document string ending with a single newline.
-    :rtype: str
+    :param str template_name: Template path relative to ``templates_dir``.
+    :param Path templates_dir: Root directory containing ``.md.j2`` templates.
+    :param object context: Template context keyword arguments.
+    :return str: Rendered Markdown document string ending with a single newline.
     """
     env = create_jinja_env(templates_dir)
     rendered = env.get_template(template_name).render(**context)
@@ -66,12 +60,9 @@ def render_cli_reference(
 ) -> str:
     """Render the CLI reference Markdown document from ``pages/cli_reference.md.j2``.
 
-    :param entries: Optional sequence of pre-introspected CLI entry descriptors.
-    :type entries: Sequence[CliEntryDoc] | None
-    :param templates_dir: Root directory containing ``.md.j2`` templates.
-    :type templates_dir: Path
-    :return: Rendered Markdown document string ending with a single newline.
-    :rtype: str
+    :param Sequence[CliEntryDoc] | None entries: Optional sequence of pre-introspected CLI entry descriptors.
+    :param Path templates_dir: Root directory containing ``.md.j2`` templates.
+    :return str: Rendered Markdown document string ending with a single newline.
     """
     return _render_page_template(
         "pages/cli_reference.md.j2",
@@ -89,16 +80,11 @@ def render_bundled_schemas(
 ) -> str:
     """Render the bundled schemas catalog and inline collapsible sources from ``pages/bundled_schemas.md.j2``.
 
-    :param assets: Optional sequence of pre-discovered schema assets.
-    :type assets: Sequence[SchemaAssetDoc] | None
-    :param src_root: Package source root directory.
-    :type src_root: Path
-    :param repo_root: Repository root directory.
-    :type repo_root: Path
-    :param templates_dir: Root directory containing ``.md.j2`` templates.
-    :type templates_dir: Path
-    :return: Rendered Markdown document string ending with a single newline.
-    :rtype: str
+    :param Sequence[SchemaAssetDoc] | None assets: Optional sequence of pre-discovered schema assets.
+    :param Path src_root: Package source root directory.
+    :param Path repo_root: Repository root directory.
+    :param Path templates_dir: Root directory containing ``.md.j2`` templates.
+    :return str: Rendered Markdown document string ending with a single newline.
     """
     return _render_page_template(
         "pages/bundled_schemas.md.j2",
@@ -114,12 +100,9 @@ def render_converter_spec(
 ) -> str:
     """Render a schema converter specification document from ``pages/converter_spec.md.j2``.
 
-    :param name_or_config: Converter spec key or ``ConverterSpecConfig`` instance.
-    :type name_or_config: str | ConverterSpecConfig
-    :param templates_dir: Root directory containing ``.md.j2`` templates.
-    :type templates_dir: Path
-    :return: Rendered Markdown document string ending with a single newline.
-    :rtype: str
+    :param str | ConverterSpecConfig name_or_config: Converter spec key or ``ConverterSpecConfig`` instance.
+    :param Path templates_dir: Root directory containing ``.md.j2`` templates.
+    :return str: Rendered Markdown document string ending with a single newline.
     """
     return _render_page_template(
         "pages/converter_spec.md.j2",
@@ -135,12 +118,9 @@ def render_pipeline_spec(
 ) -> str:
     """Render a pipeline family specification document from ``pages/pipeline_spec.md.j2``.
 
-    :param name_or_config: Pipeline spec key or ``PipelineSpecConfig`` instance.
-    :type name_or_config: str | PipelineSpecConfig
-    :param templates_dir: Root directory containing ``.md.j2`` templates.
-    :type templates_dir: Path
-    :return: Rendered Markdown document string ending with a single newline.
-    :rtype: str
+    :param str | PipelineSpecConfig name_or_config: Pipeline spec key or ``PipelineSpecConfig`` instance.
+    :param Path templates_dir: Root directory containing ``.md.j2`` templates.
+    :return str: Rendered Markdown document string ending with a single newline.
     """
     return _render_page_template(
         "pages/pipeline_spec.md.j2",
@@ -156,12 +136,9 @@ def render_transform_spec(
 ) -> str:
     """Render a table transform specification from its executable manifests.
 
-    :param name_or_config: Transform specification name or configuration.
-    :type name_or_config: str | TransformSpecConfig
-    :param templates_dir: Root directory containing Jinja2 templates.
-    :type templates_dir: Path
-    :return: Rendered Markdown document ending with one newline.
-    :rtype: str
+    :param str | TransformSpecConfig name_or_config: Transform specification name or configuration.
+    :param Path templates_dir: Root directory containing Jinja2 templates.
+    :return str: Rendered Markdown document ending with one newline.
     """
     return _render_page_template(
         "pages/transform_spec.md.j2",
@@ -177,12 +154,9 @@ def render_reference_table(
 ) -> str:
     """Render an individual reference table template from ``TABLE_TEMPLATE_REGISTRY``.
 
-    :param table_id: Canonical reference table identifier (e.g. ``"xsv_config_table"``).
-    :type table_id: str
-    :param templates_dir: Root directory containing ``.md.j2`` templates.
-    :type templates_dir: Path
-    :return: Rendered Markdown table string without trailing blank lines.
-    :rtype: str
+    :param str table_id: Canonical reference table identifier (e.g. ``"xsv_config_table"``).
+    :param Path templates_dir: Root directory containing ``.md.j2`` templates.
+    :return str: Rendered Markdown table string without trailing blank lines.
     """
     env = create_jinja_env(templates_dir)
     table_ctx = build_table_context(table_id)
@@ -200,12 +174,9 @@ def render_macro_stub(
 ) -> str:
     """Render a ``render_macros: true`` Markdown stub file from ``pages/macro_stub.md.j2``.
 
-    :param macro_call: Jinja macro invocation expression (e.g. ``'render_converter_spec("xsd_to_pyarrow")'``).
-    :type macro_call: str
-    :param templates_dir: Root directory containing ``.md.j2`` templates.
-    :type templates_dir: Path
-    :return: Rendered 4-line Markdown stub ending with a single newline.
-    :rtype: str
+    :param str macro_call: Jinja macro invocation expression (e.g. ``'render_converter_spec("xsd_to_pyarrow")'``).
+    :param Path templates_dir: Root directory containing ``.md.j2`` templates.
+    :return str: Rendered 4-line Markdown stub ending with a single newline.
     """
     return _render_page_template(
         "pages/macro_stub.md.j2",

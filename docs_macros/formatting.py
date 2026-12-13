@@ -46,10 +46,8 @@ class CodeBlockContext(FrozenDocModel):
     def _populate_default_fence(cls, data: object) -> object:
         """Populate ``fence`` from ``content`` when not explicitly provided.
 
-        :param data: Raw input mapping or model data.
-        :type data: object
-        :return: Input data with ``fence`` populated when empty or omitted.
-        :rtype: object
+        :param object data: Raw input mapping or model data.
+        :return object: Input data with ``fence`` populated when empty or omitted.
         """
         if isinstance(data, dict) and not data.get("fence"):
             content = str(data.get("content", ""))
@@ -60,12 +58,9 @@ class CodeBlockContext(FrozenDocModel):
 def rel_posix(path: Path, start: Path = REPO_ROOT) -> str:
     """Return a POSIX relative path string from ``start`` to ``path``.
 
-    :param path: Target path.
-    :type path: Path
-    :param start: Base directory path.
-    :type start: Path
-    :return: POSIX relative path string.
-    :rtype: str
+    :param Path path: Target path.
+    :param Path start: Base directory path.
+    :return str: POSIX relative path string.
     """
     return Path(os.path.relpath(path.resolve(), start.resolve())).as_posix()
 
@@ -73,12 +68,9 @@ def rel_posix(path: Path, start: Path = REPO_ROOT) -> str:
 def repo_blob_url(path: Path, repo_root: Path = REPO_ROOT) -> str:
     """Return the GitHub ``blob/develop`` URL for a repository file path.
 
-    :param path: Target repository file path.
-    :type path: Path
-    :param repo_root: Repository root directory.
-    :type repo_root: Path
-    :return: GitHub blob URL string.
-    :rtype: str
+    :param Path path: Target repository file path.
+    :param Path repo_root: Repository root directory.
+    :return str: GitHub blob URL string.
     """
     return f"{GITHUB_BLOB_BASE}/{rel_posix(path, repo_root)}"
 
@@ -86,10 +78,8 @@ def repo_blob_url(path: Path, repo_root: Path = REPO_ROOT) -> str:
 def escape_table_cell(text: str) -> str:
     """Normalize newlines and escape pipe characters for safe inclusion inside a Markdown table cell.
 
-    :param text: Raw cell text.
-    :type text: str
-    :return: Single-line Markdown-escaped cell text.
-    :rtype: str
+    :param str text: Raw cell text.
+    :return str: Single-line Markdown-escaped cell text.
     """
     return text.replace("\r\n", " ").replace("\n", " ").replace("|", r"\|")
 
@@ -97,12 +87,9 @@ def escape_table_cell(text: str) -> str:
 def code_fence_for_text(text: str, min_backticks: int = 4) -> str:
     """Return a backtick fence string strictly longer than any backtick run in ``text``.
 
-    :param text: Text whose backtick runs must not prematurely close a fenced code block.
-    :type text: str
-    :param min_backticks: Minimum fence width in backticks.
-    :type min_backticks: int
-    :return: Backtick fence delimiter.
-    :rtype: str
+    :param str text: Text whose backtick runs must not prematurely close a fenced code block.
+    :param int min_backticks: Minimum fence width in backticks.
+    :return str: Backtick fence delimiter.
     """
     longest = max((len(run) for run in BACKTICK_RUN_RE.findall(text)), default=0)
     return "`" * max(min_backticks, longest + 1)
@@ -111,12 +98,9 @@ def code_fence_for_text(text: str, min_backticks: int = 4) -> str:
 def slugify_anchor(prefix: str, value: str) -> str:
     """Build a deterministic lowercase HTML anchor identifier from ``prefix`` and ``value``.
 
-    :param prefix: Leading namespace prefix (e.g. ``"schema"``).
-    :type prefix: str
-    :param value: Raw path or identifier text.
-    :type value: str
-    :return: Hyphen-delimited lowercase HTML anchor ID.
-    :rtype: str
+    :param str prefix: Leading namespace prefix (e.g. ``"schema"``).
+    :param str value: Raw path or identifier text.
+    :return str: Hyphen-delimited lowercase HTML anchor ID.
     """
     cleaned = NON_ALNUM_SLUG_RE.sub("-", value.lower()).strip("-")
     if prefix and cleaned:
@@ -127,10 +111,8 @@ def slugify_anchor(prefix: str, value: str) -> str:
 def _resolve_module_origin(module_or_symbol: str) -> Path | None:
     """Resolve a Python module, ``module:attr``, or ``module.symbol`` string to its source file path.
 
-    :param module_or_symbol: Dotted Python module path, ``module:attr`` entry point, or ``module.symbol`` path.
-    :type module_or_symbol: str
-    :return: Resolved source file ``Path`` or ``None`` if not resolvable to a file.
-    :rtype: Path | None
+    :param str module_or_symbol: Dotted Python module path, ``module:attr`` entry point, or ``module.symbol`` path.
+    :return Path | None: Resolved source file ``Path`` or ``None`` if not resolvable to a file.
     """
     base = module_or_symbol.split(":", maxsplit=1)[0].strip()
     if not base:
@@ -151,12 +133,9 @@ def _resolve_module_origin(module_or_symbol: str) -> Path | None:
 def module_blob_url(module_or_symbol: str, repo_root: Path = REPO_ROOT) -> str | None:
     """Resolve a Python module, ``module:attr``, or ``module.symbol`` string to its GitHub ``blob/develop`` URL.
 
-    :param module_or_symbol: Dotted Python module path, ``module:attr`` entry point, or ``module.symbol`` path.
-    :type module_or_symbol: str
-    :param repo_root: Repository root directory.
-    :type repo_root: Path
-    :return: GitHub ``blob/develop`` URL when resolved inside ``repo_root``, or ``None``.
-    :rtype: str | None
+    :param str module_or_symbol: Dotted Python module path, ``module:attr`` entry point, or ``module.symbol`` path.
+    :param Path repo_root: Repository root directory.
+    :return str | None: GitHub ``blob/develop`` URL when resolved inside ``repo_root``, or ``None``.
     """
     origin_path = _resolve_module_origin(module_or_symbol)
     if origin_path is not None and origin_path.is_relative_to(repo_root.resolve()):
@@ -167,12 +146,9 @@ def module_blob_url(module_or_symbol: str, repo_root: Path = REPO_ROOT) -> str |
 def module_api_url(module_or_symbol: str, src_root: Path = SRC_ROOT) -> str | None:
     """Resolve a Python module, ``module:attr``, or ``module.symbol`` string to its API reference page path.
 
-    :param module_or_symbol: Dotted Python module path, ``module:attr`` entry point, or ``module.symbol`` path.
-    :type module_or_symbol: str
-    :param src_root: Package source root directory (defaults to ``SRC_ROOT``).
-    :type src_root: Path
-    :return: Docs-root-relative API page path (e.g. ``"api/cdm_data_loaders/core/settings.md"``), or ``None``.
-    :rtype: str | None
+    :param str module_or_symbol: Dotted Python module path, ``module:attr`` entry point, or ``module.symbol`` path.
+    :param Path src_root: Package source root directory (defaults to ``SRC_ROOT``).
+    :return str | None: Docs-root-relative API page path (e.g. ``"api/cdm_data_loaders/core/settings.md"``), or ``None``.
     """
     origin_path = _resolve_module_origin(module_or_symbol)
     resolved_src = src_root.resolve()
@@ -193,10 +169,8 @@ def module_api_url(module_or_symbol: str, src_root: Path = SRC_ROOT) -> str | No
 def _summarize_container_value(val: object) -> str | None:
     """Return a concise Markdown summary for ``pa.Schema``, callable tuples, or mappings.
 
-    :param val: Candidate container or schema value.
-    :type val: object
-    :return: Concise Markdown label, or ``None`` when ``val`` is not a summarized container.
-    :rtype: str | None
+    :param object val: Candidate container or schema value.
+    :return str | None: Concise Markdown label, or ``None`` when ``val`` is not a summarized container.
     """
     if isinstance(val, pa.Schema):
         return f"`pa.Schema` ({len(val)} fields)"
@@ -218,16 +192,11 @@ def format_value_code(
 ) -> str:
     """Format a Python default or attribute value as a concise display label.
 
-    :param val: Value to format.
-    :type val: object
-    :param repo_root: Repository root used to relativize ``Path`` instances.
-    :type repo_root: Path
-    :param undefined_label: Label returned when ``val`` is ``PydanticUndefined``.
-    :type undefined_label: str
-    :param summarize_containers: When ``True``, summarize callable tuples and dicts instead of ``repr``.
-    :type summarize_containers: bool
-    :return: Formatted value representation.
-    :rtype: str
+    :param object val: Value to format.
+    :param Path repo_root: Repository root used to relativize ``Path`` instances.
+    :param str undefined_label: Label returned when ``val`` is ``PydanticUndefined``.
+    :param bool summarize_containers: When ``True``, summarize callable tuples and dicts instead of ``repr``.
+    :return str: Formatted value representation.
     """
     if val is PydanticUndefined:
         return undefined_label
@@ -244,12 +213,9 @@ def format_value_code(
 def infer_code_lang(path: Path, default_lang: str = "text") -> str:
     """Resolve the Pygments fenced-code language identifier for ``path``.
 
-    :param path: Fixture or schema file path.
-    :type path: Path
-    :param default_lang: Fallback language identifier when ``path`` has no recognized suffix.
-    :type default_lang: str
-    :return: Pygments language identifier string.
-    :rtype: str
+    :param Path path: Fixture or schema file path.
+    :param str default_lang: Fallback language identifier when ``path`` has no recognized suffix.
+    :return str: Pygments language identifier string.
     """
     if path.suffix in {".md5", ".txt"}:
         return "text"
@@ -270,18 +236,12 @@ def read_code_block(
 ) -> CodeBlockContext:
     """Read ``path`` (decompressing ``.gz`` archives if needed) into a ``CodeBlockContext``.
 
-    :param path: File path to read.
-    :type path: Path
-    :param lang: Optional explicit Pygments language override.
-    :type lang: str | None
-    :param min_backticks: Minimum fence width in backticks.
-    :type min_backticks: int
-    :param title: Optional code block header title.
-    :type title: str
-    :param linenums: Whether line numbers should be enabled on the code fence.
-    :type linenums: bool
-    :return: Populated ``CodeBlockContext`` instance.
-    :rtype: CodeBlockContext
+    :param Path path: File path to read.
+    :param str | None lang: Optional explicit Pygments language override.
+    :param int min_backticks: Minimum fence width in backticks.
+    :param str title: Optional code block header title.
+    :param bool linenums: Whether line numbers should be enabled on the code fence.
+    :return CodeBlockContext: Populated ``CodeBlockContext`` instance.
     """
     effective_lang = infer_code_lang(path, lang or "text")
     raw = path.read_bytes()
@@ -312,10 +272,8 @@ def pa_ctor_expr(dtype: pa.DataType) -> str:
 def pyarrow_to_python_type_label(data_type: pa.DataType) -> str:
     """Return the Markdown-formatted Python runtime type label for a coerced PyArrow ``DataType``.
 
-    :param data_type: Target PyArrow data type.
-    :type data_type: pa.DataType
-    :return: Backtick-wrapped Python runtime type label (e.g. ``"`int`"``, ``"`datetime.datetime` (UTC)"``).
-    :rtype: str
+    :param pa.DataType data_type: Target PyArrow data type.
+    :return str: Backtick-wrapped Python runtime type label (e.g. ``"`int`"``, ``"`datetime.datetime` (UTC)"``).
     """
     if isinstance(data_type, pa.DictionaryType):
         return pyarrow_to_python_type_label(data_type.value_type)
@@ -346,12 +304,10 @@ def pyarrow_to_python_type_label(data_type: pa.DataType) -> str:
 def _coerce_pa_or_str(value: object, formatter: Callable[[pa.DataType], str]) -> str:
     """Coerce a PyArrow ``DataType`` or string using ``formatter``.
 
-    :param value: PyArrow ``DataType`` instance or pre-formatted string.
-    :type value: object
-    :param formatter: Formatter applied when ``value`` is a ``pa.DataType``.
-    :type formatter: Callable[[pa.DataType], str]
-    :return: Formatted string.
-    :rtype: str
+    :param object value: PyArrow ``DataType`` instance or pre-formatted string.
+    :param Callable[[pa.DataType], str] formatter: Formatter applied when ``value`` is a ``pa.DataType``.
+    :return str: Formatted string.
+    :raises TypeError: if the operation cannot be completed
     """
     if isinstance(value, pa.DataType):
         return formatter(value)
@@ -364,10 +320,9 @@ def _coerce_pa_or_str(value: object, formatter: Callable[[pa.DataType], str]) ->
 def coerce_json_text(value: object) -> str:
     """Coerce a JSON-serializable mapping, sequence, or string into a JSON string.
 
-    :param value: Pre-serialized JSON string, ``Mapping``, or sequence.
-    :type value: object
-    :return: JSON-encoded string.
-    :rtype: str
+    :param object value: Pre-serialized JSON string, ``Mapping``, or sequence.
+    :return str: JSON-encoded string.
+    :raises TypeError: if the operation cannot be completed
     """
     if isinstance(value, str):
         return value
@@ -382,10 +337,9 @@ def coerce_json_text(value: object) -> str:
 def coerce_normalized_prose(value: object) -> str:
     """Coerce ``None`` or multi-line prose into collapsed single-spaced text.
 
-    :param value: Raw prose string or ``None``.
-    :type value: object
-    :return: Whitespace-normalized string.
-    :rtype: str
+    :param object value: Raw prose string or ``None``.
+    :return str: Whitespace-normalized string.
+    :raises TypeError: if the operation cannot be completed
     """
     if value is None:
         return ""
@@ -398,10 +352,9 @@ def coerce_normalized_prose(value: object) -> str:
 def coerce_non_null_str(value: object) -> str:
     """Coerce ``None`` to an empty string while preserving string values.
 
-    :param value: Raw string or ``None``.
-    :type value: object
-    :return: String value or ``""``.
-    :rtype: str
+    :param object value: Raw string or ``None``.
+    :return str: String value or ``""``.
+    :raises TypeError: if the operation cannot be completed
     """
     if value is None:
         return ""
@@ -420,16 +373,11 @@ def _coerce_module_url(
 ) -> str | None:
     """Coerce a module path, class, or pre-resolved URL via ``resolver``.
 
-    :param value: Pre-resolved URL, dotted module/symbol string, Python class, or ``None``.
-    :type value: object
-    :param root_path: Base directory path forwarded to ``resolver``.
-    :type root_path: Path
-    :param passthrough_check: Predicate matching already-resolved URL strings.
-    :type passthrough_check: Callable[[str], bool]
-    :param resolver: Function resolving ``(module_or_symbol, root_path)`` to a URL or ``None``.
-    :type resolver: Callable[[str, Path], str | None]
-    :return: Resolved URL string or ``None``.
-    :rtype: str | None
+    :param object value: Pre-resolved URL, dotted module/symbol string, Python class, or ``None``.
+    :param Path root_path: Base directory path forwarded to ``resolver``.
+    :param Callable[[str], bool] passthrough_check: Predicate matching already-resolved URL strings.
+    :param Callable[[str, Path], str | None] resolver: Function resolving ``(module_or_symbol, root_path)`` to a URL or ``None``.
+    :return str | None: Resolved URL string or ``None``.
     :raises TypeError: If ``value`` is not ``str``, ``type``, or ``None``.
     """
     if value is None:
@@ -447,10 +395,8 @@ def _coerce_module_url(
 def _is_api_page_url(value: str) -> bool:
     """Return ``True`` when ``value`` is an already-formatted API page path.
 
-    :param value: Candidate URL string.
-    :type value: str
-    :return: ``True`` if ``value`` starts with ``"api/"`` and ends with ``".md"``.
-    :rtype: bool
+    :param str value: Candidate URL string.
+    :return bool: ``True`` if ``value`` starts with ``"api/"`` and ends with ``".md"``.
     """
     return value.startswith("api/") and value.endswith(".md")
 
@@ -458,10 +404,8 @@ def _is_api_page_url(value: str) -> bool:
 def _is_github_blob_url(value: str) -> bool:
     """Return ``True`` when ``value`` is an already-formatted GitHub blob URL.
 
-    :param value: Candidate URL string.
-    :type value: str
-    :return: ``True`` if ``value`` starts with ``GITHUB_BLOB_BASE``.
-    :rtype: bool
+    :param str value: Candidate URL string.
+    :return bool: ``True`` if ``value`` starts with ``GITHUB_BLOB_BASE``.
     """
     return value.startswith(GITHUB_BLOB_BASE)
 
@@ -469,12 +413,9 @@ def _is_github_blob_url(value: str) -> bool:
 def coerce_module_api_url(value: object, info: ValidationInfo) -> str | None:
     """Coerce a module name, ``module:attr``, class, or API page path into an API doc URL.
 
-    :param value: Pre-resolved API URL, dotted module/symbol string, Python class, or ``None``.
-    :type value: object
-    :param info: Pydantic validation context optionally providing ``src_root``.
-    :type info: ValidationInfo
-    :return: Docs-root-relative API page path or ``None``.
-    :rtype: str | None
+    :param object value: Pre-resolved API URL, dotted module/symbol string, Python class, or ``None``.
+    :param ValidationInfo info: Pydantic validation context optionally providing ``src_root``.
+    :return str | None: Docs-root-relative API page path or ``None``.
     """
     src_root = info.context.get("src_root", SRC_ROOT) if isinstance(info.context, dict) else SRC_ROOT
     return _coerce_module_url(
@@ -488,12 +429,9 @@ def coerce_module_api_url(value: object, info: ValidationInfo) -> str | None:
 def coerce_module_blob_url(value: object, info: ValidationInfo) -> str | None:
     """Coerce a module name, ``module:attr``, class, or GitHub blob URL into a blob URL.
 
-    :param value: Pre-resolved GitHub URL, dotted module/symbol string, Python class, or ``None``.
-    :type value: object
-    :param info: Pydantic validation context optionally providing ``repo_root``.
-    :type info: ValidationInfo
-    :return: GitHub ``blob/develop`` URL or ``None``.
-    :rtype: str | None
+    :param object value: Pre-resolved GitHub URL, dotted module/symbol string, Python class, or ``None``.
+    :param ValidationInfo info: Pydantic validation context optionally providing ``repo_root``.
+    :return str | None: GitHub ``blob/develop`` URL or ``None``.
     """
     repo_root = info.context.get("repo_root", REPO_ROOT) if isinstance(info.context, dict) else REPO_ROOT
     return _coerce_module_url(

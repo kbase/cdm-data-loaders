@@ -68,10 +68,8 @@ STRUCTURE: Final[frozenset[str]] = (
 def extract_local_def_name(ref: object) -> str | None:
     """Return the flat definition name when ``ref`` is a local ``#/$defs/<name>`` pointer.
 
-    :param ref: Candidate JSON Schema ``$ref`` string or arbitrary value.
-    :type ref: object
-    :return: Non-empty flat definition name without slashes, or ``None`` otherwise.
-    :rtype: str | None
+    :param object ref: Candidate JSON Schema ``$ref`` string or arbitrary value.
+    :return str | None: Non-empty flat definition name without slashes, or ``None`` otherwise.
     """
     if not isinstance(ref, str) or not ref.startswith(LOCAL_DEFS_PREFIX):
         return None
@@ -84,10 +82,8 @@ def extract_local_def_name(ref: object) -> str | None:
 def strip_ref_target_identity(target: Mapping[str, Any]) -> dict[str, Any]:
     """Return a shallow copy of ``target`` without resource identity or dialect keywords.
 
-    :param target: Resolved ``$ref`` target schema mapping.
-    :type target: Mapping[str, Any]
-    :return: Dictionary with ``REF_TARGET_IDENTITY_KEYWORDS`` omitted.
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] target: Resolved ``$ref`` target schema mapping.
+    :return dict[str, Any]: Dictionary with ``REF_TARGET_IDENTITY_KEYWORDS`` omitted.
     """
     return {k: v for k, v in target.items() if k not in REF_TARGET_IDENTITY_KEYWORDS}
 
@@ -98,10 +94,8 @@ def iter_child_subschemas(node: Mapping[str, Any]) -> Iterator[object]:
     Skips ``$defs``, literal values (``const``, ``enum``, ``default``,
     ``examples``, ``dependentRequired``), and ``x-*`` extensions.
 
-    :param node: JSON Schema mapping node to inspect.
-    :type node: Mapping[str, Any]
-    :return: Iterator yielding child schema objects or booleans.
-    :rtype: Iterator[object]
+    :param Mapping[str, Any] node: JSON Schema mapping node to inspect.
+    :return Iterator[object]: Iterator yielding child schema objects or booleans.
     """
     for key, value in node.items():
         if key in DECLARATION_ONLY_KEYWORDS:

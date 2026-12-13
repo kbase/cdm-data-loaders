@@ -22,10 +22,8 @@ from cdm_data_loaders.validation.jsonschema.keywords import strip_ref_target_ide
 def merge_property_definitions(prop_defs: list[dict[str, Any]]) -> dict[str, Any]:
     """Merge multiple schema definitions for the same property name.
 
-    :param prop_defs: List of schema dictionaries for one property.
-    :type prop_defs: list[dict[str, Any]]
-    :return: Merged property schema dictionary.
-    :rtype: dict[str, Any]
+    :param list[dict[str, Any]] prop_defs: List of schema dictionaries for one property.
+    :return dict[str, Any]: Merged property schema dictionary.
     """
     if len(prop_defs) == 1:
         return prop_defs[0]
@@ -48,14 +46,10 @@ def merge_ref_target_and_siblings(
 ) -> dict[str, Any]:
     """Strip resource identity keywords from ``target`` and merge sibling keywords from ``node``.
 
-    :param target: Resolved ``$defs`` target schema mapping.
-    :type target: Mapping[str, Any]
-    :param node: Referencing JSON Schema node mapping.
-    :type node: Mapping[str, Any]
-    :param exclude_keys: Keys on ``node`` to omit when merging siblings.
-    :type exclude_keys: frozenset[str]
-    :return: Merged schema dictionary.
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] target: Resolved ``$defs`` target schema mapping.
+    :param Mapping[str, Any] node: Referencing JSON Schema node mapping.
+    :param frozenset[str] exclude_keys: Keys on ``node`` to omit when merging siblings.
+    :return dict[str, Any]: Merged schema dictionary.
     """
     stripped_target = strip_ref_target_identity(copy.deepcopy(dict(target)))
     overlay = {key: copy.deepcopy(value) for key, value in node.items() if key not in exclude_keys}
@@ -70,14 +64,10 @@ def classify_resolved_node_kind(
 ) -> str:
     """Classify a validated, non-``$ref`` schema node into its structural shape.
 
-    :param node: Validated non-``$ref`` JSON Schema node.
-    :type node: Mapping[str, Any]
-    :param error_type: Fallback error class.
-    :type error_type: type[ConversionError]
-    :param error_by_code: Mapping from specification error code to exception class.
-    :type error_by_code: Mapping[str, type[ConversionError]]
-    :return: Structural shape classification string.
-    :rtype: str
+    :param Mapping[str, Any] node: Validated non-``$ref`` JSON Schema node.
+    :param type[ConversionError] error_type: Fallback error class.
+    :param Mapping[str, type[ConversionError]] error_by_code: Mapping from specification error code to exception class.
+    :return str: Structural shape classification string.
     """
     if "properties" not in node and "type" not in node:
         if any(kw in node for kw in ("anyOf", "oneOf")):
@@ -116,20 +106,13 @@ def classify_node_kind(
 ) -> str:
     """Validate ``node`` and return ``'null'``, ``'object'``, ``'array'``, ``'map'``, ``'scalar'``, or ``'union'``.
 
-    :param node: Raw JSON Schema node.
-    :type node: object
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :param extension_registry: Extension registry used for ``x-*`` validation.
-    :type extension_registry: ExtensionRegistry
-    :param error_type: Fallback error class.
-    :type error_type: type[ConversionError]
-    :param error_by_code: Mapping from specification error code to exception class.
-    :type error_by_code: Mapping[str, type[ConversionError]]
-    :param _visited: Visited ``$defs`` names along the active ``$ref`` alias chain.
-    :type _visited: frozenset[str]
-    :return: Structural shape classification string.
-    :rtype: str
+    :param object node: Raw JSON Schema node.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :param ExtensionRegistry extension_registry: Extension registry used for ``x-*`` validation.
+    :param type[ConversionError] error_type: Fallback error class.
+    :param Mapping[str, type[ConversionError]] error_by_code: Mapping from specification error code to exception class.
+    :param frozenset[str] _visited: Visited ``$defs`` names along the active ``$ref`` alias chain.
+    :return str: Structural shape classification string.
     """
     validated = validate_node(
         node,
@@ -165,18 +148,12 @@ def extract_choice_branches_into_object(
 ) -> set[str]:
     """Extract properties, common required fields, and scalar branches from an ``anyOf`` or ``oneOf`` list.
 
-    :param branches: List of combinator branch schemas.
-    :type branches: list[Any]
-    :param kw: Combinator keyword (``'anyOf'`` or ``'oneOf'``).
-    :type kw: str
-    :param ctx: Active strict build context.
-    :type ctx: StrictBuildContext
-    :param raw_props: Accumulator mapping property names to ``(schema, ctx)`` pairs.
-    :type raw_props: dict[str, list[tuple[dict[str, Any], StrictBuildContext]]]
-    :param scalar_branches: Accumulator list of scalar branch schemas.
-    :type scalar_branches: list[dict[str, Any]]
-    :return: Set of property names required across all object branches.
-    :rtype: set[str]
+    :param list[Any] branches: List of combinator branch schemas.
+    :param str kw: Combinator keyword (``'anyOf'`` or ``'oneOf'``).
+    :param StrictBuildContext ctx: Active strict build context.
+    :param dict[str, list[tuple[dict[str, Any], StrictBuildContext]]] raw_props: Accumulator mapping property names to ``(schema, ctx)`` pairs.
+    :param list[dict[str, Any]] scalar_branches: Accumulator list of scalar branch schemas.
+    :return set[str]: Set of property names required across all object branches.
     """
     non_null = [b for b in branches if not (isinstance(b, Mapping) and is_null_branch(b))]
     if not non_null:
@@ -214,10 +191,8 @@ def _finalize_merged_object_props(
 ) -> dict[str, tuple[dict[str, Any], StrictBuildContext]]:
     """Collapse accumulated per-property schema definitions into single merged ``(schema, ctx)`` entries.
 
-    :param raw_props: Mapping from property name to ordered ``(schema, ctx)`` pairs.
-    :type raw_props: Mapping[str, list[tuple[dict[str, Any], StrictBuildContext]]]
-    :return: Mapping from property name to ``(merged_schema, first_ctx)``.
-    :rtype: dict[str, tuple[dict[str, Any], StrictBuildContext]]
+    :param Mapping[str, list[tuple[dict[str, Any], StrictBuildContext]]] raw_props: Mapping from property name to ordered ``(schema, ctx)`` pairs.
+    :return dict[str, tuple[dict[str, Any], StrictBuildContext]]: Mapping from property name to ``(merged_schema, first_ctx)``.
     """
     return {
         prop_name: (merge_property_definitions([item[0] for item in items]), items[0][1])
@@ -231,12 +206,9 @@ def _extract_ref_object_parts(
 ) -> tuple[dict[str, tuple[dict[str, Any], StrictBuildContext]], set[str], list[dict[str, Any]]]:
     """Extract object properties, required set, and scalar union branches for a ``$ref`` object node.
 
-    :param validated: Validated object node containing ``$ref``.
-    :type validated: dict[str, Any]
-    :param ctx: Active strict build context.
-    :type ctx: StrictBuildContext
-    :return: Tuple of ``(merged_props, required_set, scalar_branches)``.
-    :rtype: tuple[dict[str, tuple[dict[str, Any], StrictBuildContext]], set[str], list[dict[str, Any]]]
+    :param dict[str, Any] validated: Validated object node containing ``$ref``.
+    :param StrictBuildContext ctx: Active strict build context.
+    :return tuple[dict[str, tuple[dict[str, Any], StrictBuildContext]], set[str], list[dict[str, Any]]]: Tuple of ``(merged_props, required_set, scalar_branches)``.
     """
     ref_name, target = resolve_ref(
         validated["$ref"], ctx.defs, error_type=ctx.error_type, error_by_code=ctx.error_by_code
@@ -269,12 +241,9 @@ def extract_object_parts_with_refs(
 ) -> tuple[dict[str, tuple[dict[str, Any], StrictBuildContext]], set[str], list[dict[str, Any]]]:
     """Extract ordered merged property definitions, required set, and scalar union branches for an object node.
 
-    :param node: Object JSON Schema node dictionary.
-    :type node: dict[str, Any]
-    :param ctx: Active strict build context.
-    :type ctx: StrictBuildContext
-    :return: Tuple of ``(merged_props, required_set, scalar_branches)``.
-    :rtype: tuple[dict[str, tuple[dict[str, Any], StrictBuildContext]], set[str], list[dict[str, Any]]]
+    :param dict[str, Any] node: Object JSON Schema node dictionary.
+    :param StrictBuildContext ctx: Active strict build context.
+    :return tuple[dict[str, tuple[dict[str, Any], StrictBuildContext]], set[str], list[dict[str, Any]]]: Tuple of ``(merged_props, required_set, scalar_branches)``.
     """
     validated = validate_node(
         node,

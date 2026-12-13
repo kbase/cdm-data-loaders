@@ -167,14 +167,10 @@ UNIREF_LIKE_ENTRY_XML: Final[str] = """<?xml version="1.0"?>
 def prepare_xml_error_path(scenario: str, tmp_path: Path, xml_path_factory: Callable[..., Path]) -> Path:
     """Create or return the path for one of the standard XML open/parse failure scenarios.
 
-    :param scenario: Scenario identifier.
-    :type scenario: str
-    :param tmp_path: Pytest temporary directory.
-    :type tmp_path: Path
-    :param xml_path_factory: Factory writing XML content to disk.
-    :type xml_path_factory: Callable[..., Path]
-    :return: Path triggering the error scenario.
-    :rtype: Path
+    :param str scenario: Scenario identifier.
+    :param Path tmp_path: Pytest temporary directory.
+    :param Callable[..., Path] xml_path_factory: Factory writing XML content to disk.
+    :return Path: Path triggering the error scenario.
     :raises ValueError: If ``scenario`` is unknown.
     """
     if scenario == "missing_file":
@@ -198,16 +194,11 @@ def prepare_xml_error_path(scenario: str, tmp_path: Path, xml_path_factory: Call
 def write_xml_file(directory: Path, filename: str, content: str, *, gzip_compress: bool = False) -> Path:
     """Write an XML string to ``directory / filename``, with optional gzip compression.
 
-    :param directory: Target directory.
-    :type directory: Path
-    :param filename: Target filename.
-    :type filename: str
-    :param content: Raw XML text.
-    :type content: str
-    :param gzip_compress: Whether to gzip-compress the payload.
-    :type gzip_compress: bool
-    :return: Written file path.
-    :rtype: Path
+    :param Path directory: Target directory.
+    :param str filename: Target filename.
+    :param str content: Raw XML text.
+    :param bool gzip_compress: Whether to gzip-compress the payload.
+    :return Path: Written file path.
     """
     file_path = directory / filename
     data = content.encode("utf-8")
@@ -222,10 +213,8 @@ def write_xml_file(directory: Path, filename: str, content: str, *, gzip_compres
 def table_and_data(items: Iterable[DataItemWithMeta]) -> list[tuple[str, Any]]:
     """Flatten ``DataItemWithMeta`` items into ``(table_name, data)`` pairs.
 
-    :param items: Yielded ``dlt`` data items.
-    :type items: Iterable[DataItemWithMeta]
-    :return: List of ``(table_name, payload)`` pairs.
-    :rtype: list[tuple[str, Any]]
+    :param Iterable[DataItemWithMeta] items: Yielded ``dlt`` data items.
+    :return list[tuple[str, Any]]: List of ``(table_name, payload)`` pairs.
     """
     result: list[tuple[str, Any]] = []
     for item in items:
@@ -242,14 +231,10 @@ def make_xmltopyarrow_settings_factory(
 ) -> Callable[..., Any]:
     """Build a factory creating ``XmlToPyArrowSettings`` or ``CtsSettings`` with shared XML defaults.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param library_xsd: Minimal library XSD file path.
-    :type library_xsd: Path
-    :param base_defaults: Base keyword defaults merged before per-call overrides.
-    :type base_defaults: Mapping[str, Any]
-    :return: Settings factory callable.
-    :rtype: Callable[..., Any]
+    :param Path tmp_path: Per-test temporary directory.
+    :param Path library_xsd: Minimal library XSD file path.
+    :param Mapping[str, Any] base_defaults: Base keyword defaults merged before per-call overrides.
+    :return Callable[..., Any]: Settings factory callable.
     """
 
     def _factory(

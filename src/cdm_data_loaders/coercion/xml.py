@@ -46,10 +46,8 @@ XSI_NIL: Final[str] = f"{XSI_NAMESPACE}nil"
 def _is_ignored_attr(attr_name: str) -> bool:
     """Return True if an XML attribute is an ``xmlns`` or ``xsi:*`` attribute that should be stripped.
 
-    :param attr_name: Attribute name (local or Clark notation).
-    :type attr_name: str
-    :return: ``True`` if the attribute should be ignored.
-    :rtype: bool
+    :param str attr_name: Attribute name (local or Clark notation).
+    :return bool: ``True`` if the attribute should be ignored.
     """
     return attr_name.startswith((XSI_NAMESPACE, "xsi:", "xmlns", "{http://www.w3.org/2000/xmlns/}"))
 
@@ -57,10 +55,8 @@ def _is_ignored_attr(attr_name: str) -> bool:
 def _is_xsi_nil(element: Element) -> bool:
     """Return True if ``element`` carries ``xsi:nil='true'`` or ``xsi:nil='1'``.
 
-    :param element: XML element to inspect.
-    :type element: Element
-    :return: ``True`` if the element is marked nil.
-    :rtype: bool
+    :param Element element: XML element to inspect.
+    :return bool: ``True`` if the element is marked nil.
     """
     val = element.attrib.get(XSI_NIL) or element.attrib.get("xsi:nil")
     return val is not None and val.strip() in {"true", "1"}
@@ -69,10 +65,8 @@ def _is_xsi_nil(element: Element) -> bool:
 def _escape_xml_text(text: str) -> str:
     """Escape XML character entities ``&``, ``<``, and ``>`` in mixed-content text.
 
-    :param text: Raw XML text content.
-    :type text: str
-    :return: XML-escaped text string.
-    :rtype: str
+    :param str text: Raw XML text content.
+    :return str: XML-escaped text string.
     """
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -80,10 +74,8 @@ def _escape_xml_text(text: str) -> str:
 def _escape_xml_attr(value: str) -> str:
     """Escape XML character entities and double quotes in mixed-content attribute values.
 
-    :param value: Raw XML attribute value.
-    :type value: str
-    :return: XML-escaped attribute string.
-    :rtype: str
+    :param str value: Raw XML attribute value.
+    :return str: XML-escaped attribute string.
     """
     return _escape_xml_text(value).replace('"', "&quot;")
 
@@ -91,10 +83,8 @@ def _escape_xml_attr(value: str) -> str:
 def _serialize_mixed_node(node: Element) -> str:
     """Serialize an inline child element inside a ``mixed='true'`` element without namespace declarations.
 
-    :param node: Inline XML child element.
-    :type node: Element
-    :return: Serialized XML string without namespace declarations.
-    :rtype: str
+    :param Element node: Inline XML child element.
+    :return str: Serialized XML string without namespace declarations.
     """
     local = local_name(node.tag)
     attrs = "".join(
@@ -109,10 +99,8 @@ def _serialize_mixed_node(node: Element) -> str:
 def _serialize_inner_xml(element: Element) -> str:
     """Serialize the raw inner XML (text and inline child elements) of a ``mixed='true'`` element.
 
-    :param element: XML element with mixed content.
-    :type element: Element
-    :return: Serialized inner XML fragment.
-    :rtype: str
+    :param Element element: XML element with mixed content.
+    :return str: Serialized inner XML fragment.
     """
     parts: list[str] = []
     if element.text:
@@ -132,14 +120,10 @@ def _coerce_resolved_scalar(
 ) -> bool | int | float | dt.date | bytes | str:
     """Coerce a stripped lexical string using its resolved ``scalar_kind`` and ``xsd_name``.
 
-    :param stripped: Whitespace-stripped lexical XML string.
-    :type stripped: str
-    :param scalar_kind: Resolved XSD scalar kind.
-    :type scalar_kind: XsdScalarKind
-    :param xsd_name: Resolved XSD built-in type name.
-    :type xsd_name: str
-    :return: Coerced Python scalar value.
-    :rtype: bool | int | float | dt.date | bytes | str
+    :param str stripped: Whitespace-stripped lexical XML string.
+    :param XsdScalarKind scalar_kind: Resolved XSD scalar kind.
+    :param str xsd_name: Resolved XSD built-in type name.
+    :return bool | int | float | dt.date | bytes | str: Coerced Python scalar value.
     """
     if scalar_kind == "boolean":
         return stripped in {"true", "1"}
@@ -157,12 +141,9 @@ def _coerce_resolved_scalar(
 def _coerce_scalar_text(raw_text: str, simple_type: XsdType | None) -> object:
     """Coerce a non-empty lexical XML string according to its XSD ``simple_type``.
 
-    :param raw_text: Raw lexical XML string.
-    :type raw_text: str
-    :param simple_type: XSD simple type or ``None``.
-    :type simple_type: XsdType | None
-    :return: Coerced scalar or list of scalars.
-    :rtype: object
+    :param str raw_text: Raw lexical XML string.
+    :param XsdType | None simple_type: XSD simple type or ``None``.
+    :return object: Coerced scalar or list of scalars.
     """
     if simple_type is None:
         return raw_text
@@ -186,14 +167,10 @@ def _extract_struct_attributes(
 ) -> tuple[dict[str, Any], set[str]]:
     """Extract and coerce declared XML attributes from ``element`` into ``_<name>`` dictionary entries.
 
-    :param ctx: Active XSD traversal context.
-    :type ctx: TraversalContext
-    :param element: XML element to inspect.
-    :type element: Element
-    :param complex_type: XSD complex type declaring the element's attributes.
-    :type complex_type: XsdComplexType
-    :return: Tuple of ``(coerced_attr_dict, declared_attr_field_names)``.
-    :rtype: tuple[dict[str, Any], set[str]]
+    :param TraversalContext ctx: Active XSD traversal context.
+    :param Element element: XML element to inspect.
+    :param XsdComplexType complex_type: XSD complex type declaring the element's attributes.
+    :return tuple[dict[str, Any], set[str]]: Tuple of ``(coerced_attr_dict, declared_attr_field_names)``.
     """
     attrs = collect_attributes(complex_type, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     declared_attrs = {attr.local_name: attr for attr in attrs if attr.local_name}
@@ -209,10 +186,8 @@ def _extract_struct_attributes(
 def _group_child_elements_by_name(element: Element) -> dict[str, list[Element]]:
     """Group direct XML child elements by their local tag name in document order.
 
-    :param element: Parent XML element.
-    :type element: Element
-    :return: Mapping from local tag name to ordered list of child elements.
-    :rtype: dict[str, list[Element]]
+    :param Element element: Parent XML element.
+    :return dict[str, list[Element]]: Mapping from local tag name to ordered list of child elements.
     """
     children_by_name: dict[str, list[Element]] = {}
     for child_el in element:
@@ -228,14 +203,10 @@ def _convert_complex_struct(
 ) -> dict[str, Any] | None:
     """Convert an XML ``element`` with a struct-mapped ``complex_type`` into a sparse dictionary.
 
-    :param ctx: Active XSD traversal context.
-    :type ctx: TraversalContext
-    :param element: XML element to convert.
-    :type element: Element
-    :param complex_type: XSD complex type of ``element``.
-    :type complex_type: XsdComplexType
-    :return: Sparse dictionary of coerced fields, or ``None`` if empty.
-    :rtype: dict[str, Any] | None
+    :param TraversalContext ctx: Active XSD traversal context.
+    :param Element element: XML element to convert.
+    :param XsdComplexType complex_type: XSD complex type of ``element``.
+    :return dict[str, Any] | None: Sparse dictionary of coerced fields, or ``None`` if empty.
     """
     result, attr_field_names = _extract_struct_attributes(ctx, element, complex_type)
 
@@ -296,16 +267,11 @@ def _convert_text_or_empty_leaf(
 ) -> object:
     """Convert an XML element that maps to a scalar or mixed-text leaf field.
 
-    :param element: XML element to convert.
-    :type element: Element
-    :param is_mixed: Whether the element type is mixed content without attributes.
-    :type is_mixed: bool
-    :param simple_type: XSD simple type for non-mixed leaf elements.
-    :type simple_type: XsdType | None
-    :param nullable: Whether the field is nullable in the parent schema.
-    :type nullable: bool
-    :return: Coerced scalar value, empty string, or ``None``.
-    :rtype: object
+    :param Element element: XML element to convert.
+    :param bool is_mixed: Whether the element type is mixed content without attributes.
+    :param XsdType | None simple_type: XSD simple type for non-mixed leaf elements.
+    :param bool nullable: Whether the field is nullable in the parent schema.
+    :return object: Coerced scalar value, empty string, or ``None``.
     """
     if _is_xsi_nil(element):
         return None
@@ -324,16 +290,11 @@ def _convert_child_occurrence(
 ) -> object:
     """Convert a single XML element occurrence according to ``xsd_element``.
 
-    :param ctx: Active XSD traversal context.
-    :type ctx: TraversalContext
-    :param element: XML element occurrence to convert.
-    :type element: Element
-    :param xsd_element: XSD element declaration.
-    :type xsd_element: XsdElement
-    :param nullable: Whether the occurrence is nullable.
-    :type nullable: bool
-    :return: Coerced scalar, nested dictionary, JSON string (at recursion cutoff), or ``None``.
-    :rtype: object
+    :param TraversalContext ctx: Active XSD traversal context.
+    :param Element element: XML element occurrence to convert.
+    :param XsdElement xsd_element: XSD element declaration.
+    :param bool nullable: Whether the occurrence is nullable.
+    :return object: Coerced scalar, nested dictionary, JSON string (at recursion cutoff), or ``None``.
     """
     elem_type = xsd_element.type
     leaf_info = classify_leaf_element_type(
@@ -377,14 +338,10 @@ def _convert_leaf_element_to_dict(
 ) -> dict[str, Any]:
     """Convert a scalar or mixed-text XML element into a single-key ``#text`` dictionary.
 
-    :param element: XML element to convert.
-    :type element: Element
-    :param ctx: Traversal context.
-    :type ctx: TraversalContext
-    :param target_elem: Resolved XSD element declaration.
-    :type target_elem: XsdElement
-    :return: Dictionary with ``#text`` key if non-null, otherwise empty dictionary.
-    :rtype: dict[str, Any]
+    :param Element element: XML element to convert.
+    :param TraversalContext ctx: Traversal context.
+    :param XsdElement target_elem: Resolved XSD element declaration.
+    :return dict[str, Any]: Dictionary with ``#text`` key if non-null, otherwise empty dictionary.
     """
     val = _convert_child_occurrence(ctx, element, target_elem, nullable=True)
     return {"#text": val} if val is not None else {}
@@ -398,14 +355,10 @@ def _convert_struct_element_to_dict(
 ) -> dict[str, Any]:
     """Convert a complex struct XML element into a sparse dictionary.
 
-    :param element: XML element to convert.
-    :type element: Element
-    :param ctx: Traversal context.
-    :type ctx: TraversalContext
-    :param elem_type: Validated XSD complex type.
-    :type elem_type: XsdComplexType
-    :return: Sparse dictionary of coerced field values.
-    :rtype: dict[str, Any]
+    :param Element element: XML element to convert.
+    :param TraversalContext ctx: Traversal context.
+    :param XsdComplexType elem_type: Validated XSD complex type.
+    :return dict[str, Any]: Sparse dictionary of coerced field values.
     """
     return _convert_complex_struct(ctx, element, elem_type) or {}
 
@@ -419,16 +372,11 @@ def _make_resolved_element_converter(
 ) -> Callable[[Element], dict[str, Any]]:
     """Build a converter function for a pre-resolved ``target_elem`` (struct or ``#text`` leaf).
 
-    :param schema: Loaded XMLSchema instance.
-    :type schema: xmlschema.XMLSchema
-    :param target_elem: Resolved XSD element declaration.
-    :type target_elem: XsdElement
-    :param tag_name: Element local tag name.
-    :type tag_name: str
-    :param max_recursion_depth: Maximum structural recursion depth.
-    :type max_recursion_depth: int
-    :return: Function converting an lxml Element into a dictionary.
-    :rtype: Callable[[Element], dict[str, Any]]
+    :param xmlschema.XMLSchema schema: Loaded XMLSchema instance.
+    :param XsdElement target_elem: Resolved XSD element declaration.
+    :param str tag_name: Element local tag name.
+    :param int max_recursion_depth: Maximum structural recursion depth.
+    :return Callable[[Element], dict[str, Any]]: Function converting an lxml Element into a dictionary.
     """
     validate_positive_int_param(max_recursion_depth)
     leaf_info = classify_leaf_element_type(
@@ -471,14 +419,10 @@ def make_xml_element_converter(
 ) -> Callable[[Element], dict[str, Any]]:
     """Build a reusable element converter for ``xml_tag`` that resolves the XSD target once.
 
-    :param schema: Loaded XMLSchema instance.
-    :type schema: xmlschema.XMLSchema
-    :param xml_tag: Target XML element name (local name or Clark-notation ``{ns}local``).
-    :type xml_tag: str
-    :param max_recursion_depth: Maximum structural recursion depth before JSON serialization.
-    :type max_recursion_depth: int
-    :return: Function converting an lxml Element into a sparse dictionary.
-    :rtype: Callable[[Element], dict[str, Any]]
+    :param xmlschema.XMLSchema schema: Loaded XMLSchema instance.
+    :param str xml_tag: Target XML element name (local name or Clark-notation ``{ns}local``).
+    :param int max_recursion_depth: Maximum structural recursion depth before JSON serialization.
+    :return Callable[[Element], dict[str, Any]]: Function converting an lxml Element into a sparse dictionary.
     """
     _, elem_type, ctx = prepare_target_traversal(
         schema,
@@ -500,16 +444,11 @@ def make_xml_level_converters(
 ) -> dict[str, Callable[[Element], dict[str, Any]]]:
     """Build reusable element converters for all XML element types at depth ``level`` in an XSD schema.
 
-    :param schema: Loaded XMLSchema instance.
-    :type schema: xmlschema.XMLSchema
-    :param level: Non-negative depth relative to the root element(s).
-    :type level: int
-    :param root_tag: Optional explicit root element name to anchor the traversal.
-    :type root_tag: str | None
-    :param max_recursion_depth: Maximum structural recursion depth before JSON serialization.
-    :type max_recursion_depth: int
-    :return: Mapping of element local tag name to its element-to-dict converter function.
-    :rtype: dict[str, Callable[[Element], dict[str, Any]]]
+    :param xmlschema.XMLSchema schema: Loaded XMLSchema instance.
+    :param int level: Non-negative depth relative to the root element(s).
+    :param str | None root_tag: Optional explicit root element name to anchor the traversal.
+    :param int max_recursion_depth: Maximum structural recursion depth before JSON serialization.
+    :return dict[str, Callable[[Element], dict[str, Any]]]: Mapping of element local tag name to its element-to-dict converter function.
     """
     validate_positive_int_param(max_recursion_depth)
     elements_at_level = resolve_elements_at_level(

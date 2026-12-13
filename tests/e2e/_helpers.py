@@ -28,12 +28,9 @@ MAX_BUCKET_LEN: Final[int] = 63
 def write_reference_xml_as_jsonl(source_xml: Path, jsonl_path: Path) -> int:
     """Parse the UniRef XML with ``xmltodict`` and write one ``{"entry": ...}`` JSONL row per entry.
 
-    :param source_xml: Path to gzipped UniRef XML file.
-    :type source_xml: Path
-    :param jsonl_path: Destination JSONL path.
-    :type jsonl_path: Path
-    :return: Number of written entry lines.
-    :rtype: int
+    :param Path source_xml: Path to gzipped UniRef XML file.
+    :param Path jsonl_path: Destination JSONL path.
+    :return int: Number of written entry lines.
     """
     with gzip.open(source_xml, "rb") as fh:
         document = xmltodict.parse(fh.read(), **DEFAULT_XMLTODICT_ARGS)
@@ -55,18 +52,12 @@ def isolated_run(
 ) -> Callable[..., tuple[LoadInfo | None, Path]]:
     """Return a factory that runs a pipeline with per-run isolated output directories under ``tmp_path``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param dataset_prefix: Prefix for each run's unique dataset name.
-    :type dataset_prefix: str
-    :param run_fn: Pipeline run function to invoke.
-    :type run_fn: Callable[..., LoadInfo | None]
-    :param base_kwargs: Base settings keyword arguments including ``settings_cls``.
-    :type base_kwargs: dict[str, Any]
-    :param pipeline_runner: Optional ``PipelineTestRunner`` to dispatch through.
-    :type pipeline_runner: PipelineTestRunner | None
-    :return: Factory callable ``(**overrides) -> (load_info, output_dir)``.
-    :rtype: Callable[..., tuple[LoadInfo | None, Path]]
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dataset_prefix: Prefix for each run's unique dataset name.
+    :param Callable[..., LoadInfo | None] run_fn: Pipeline run function to invoke.
+    :param dict[str, Any] base_kwargs: Base settings keyword arguments including ``settings_cls``.
+    :param PipelineTestRunner | None pipeline_runner: Optional ``PipelineTestRunner`` to dispatch through.
+    :return Callable[..., tuple[LoadInfo | None, Path]]: Factory callable ``(**overrides) -> (load_info, output_dir)``.
     """
     run_counter = count()
 
@@ -92,8 +83,7 @@ def isolated_run(
 def ceph_reachable() -> bool:
     """Return ``True`` when the configured CEPH S3 endpoint accepts connections.
 
-    :return: ``True`` if ``list_buckets`` succeeds within 1 second.
-    :rtype: bool
+    :return bool: ``True`` if ``list_buckets`` succeeds within 1 second.
     """
     try:
         s3 = boto3.Session().client(
@@ -113,12 +103,9 @@ def ceph_reachable() -> bool:
 def bucket_name_from_node(node_id: str, prefix: str | None = None) -> str:
     """Derive a DNS-compliant S3 bucket name from a pytest node ID.
 
-    :param node_id: Pytest node identifier string.
-    :type node_id: str
-    :param prefix: Optional bucket prefix segment.
-    :type prefix: str | None
-    :return: DNS-compliant lowercase bucket name.
-    :rtype: str
+    :param str node_id: Pytest node identifier string.
+    :param str | None prefix: Optional bucket prefix segment.
+    :return str: DNS-compliant lowercase bucket name.
     """
     parts = node_id.split("::")
     name = parts[-1] if parts else node_id
@@ -133,10 +120,9 @@ def bucket_name_from_node(node_id: str, prefix: str | None = None) -> str:
 def check_existing_bucket(s3: S3Client, bucket: str) -> None:
     """Create ``bucket`` if absent, or empty all objects from ``bucket`` if it exists.
 
-    :param s3: Boto3 ``S3Client`` instance.
-    :type s3: S3Client
-    :param bucket: Target bucket name.
-    :type bucket: str
+    :param S3Client s3: Boto3 ``S3Client`` instance.
+    :param str bucket: Target bucket name.
+    :raises <bare>: if the handled exception cannot be processed
     """
     try:
         s3.head_bucket(Bucket=bucket)

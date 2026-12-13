@@ -25,10 +25,8 @@ logger: Logger = getLogger(__name__)
 def parse_relnotes(relnotes_path: Path) -> dict[str, Any]:
     """Read and parse a UniProt release notes file from disk.
 
-    :param relnotes_path: path to the release notes file
-    :type relnotes_path: Path
-    :return: parsed release version, UTC publication date, and entry counts
-    :rtype: dict[str, Any]
+    :param Path relnotes_path: path to the release notes file
+    :return dict[str, Any]: parsed release version, UTC publication date, and entry counts
     """
     rel_text = relnotes_path.read_text(encoding="utf-8")
     return parse(rel_text)
@@ -37,10 +35,8 @@ def parse_relnotes(relnotes_path: Path) -> dict[str, Any]:
 def parse(relnotes: str) -> dict[str, Any]:
     """Parse UniProt release notes text into version, UTC publication date, and entry counts.
 
-    :param relnotes: contents of the release notes file as a string
-    :type relnotes: str
-    :return: key-value pairs with release metadata and entry counts
-    :rtype: dict[str, Any]
+    :param str relnotes: contents of the release notes file as a string
+    :return dict[str, Any]: key-value pairs with release metadata and entry counts
     :raises RuntimeError: if expected release headers or UniRef entry counts are missing
     """
     errors: list[str] = []

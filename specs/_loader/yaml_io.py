@@ -22,11 +22,9 @@ SUPPORTED_SETTINGS_SUFFIXES: Final[frozenset[str]] = frozenset({".toml", ".yaml"
 def _read_yaml_mapping(resolved_path: Path) -> dict[str, Any]:
     """Parse and cache a top-level YAML mapping from a resolved file path.
 
-    :param resolved_path: Resolved path to the YAML file.
-    :type resolved_path: Path
+    :param Path resolved_path: Resolved path to the YAML file.
     :raises TypeError: If the parsed YAML document is not a dictionary.
-    :return: Parsed YAML dictionary.
-    :rtype: dict[str, Any]
+    :return dict[str, Any]: Parsed YAML dictionary.
     """
     with resolved_path.open(encoding="utf-8") as fh:
         loaded = yaml.safe_load(fh)
@@ -42,11 +40,9 @@ def load_yaml_dict(path: Path) -> dict[str, Any]:
     Returns a fresh copy from the parsed cache so callers can mutate nested
     dictionaries without affecting subsequent reads.
 
-    :param path: Path to the YAML file.
-    :type path: Path
+    :param Path path: Path to the YAML file.
     :raises TypeError: If the parsed YAML document is not a dictionary.
-    :return: Deep copy of the parsed YAML mapping.
-    :rtype: dict[str, Any]
+    :return dict[str, Any]: Deep copy of the parsed YAML mapping.
     """
     return copy.deepcopy(_read_yaml_mapping(path.resolve()))
 
@@ -54,12 +50,10 @@ def load_yaml_dict(path: Path) -> dict[str, Any]:
 def load_settings_file(path: Path) -> dict[str, Any]:
     """Load a settings configuration dictionary from a TOML, YAML, or JSON file.
 
-    :param path: Path to a ``.toml``, ``.yaml``, ``.yml``, or ``.json`` settings file.
-    :type path: Path
+    :param Path path: Path to a ``.toml``, ``.yaml``, ``.yml``, or ``.json`` settings file.
     :raises ValueError: If the file extension is unsupported.
     :raises TypeError: If the parsed document is not a mapping.
-    :return: Dictionary of settings values.
-    :rtype: dict[str, Any]
+    :return dict[str, Any]: Dictionary of settings values.
     """
     suffix = path.suffix.lower()
     if suffix not in SUPPORTED_SETTINGS_SUFFIXES:
@@ -90,17 +84,12 @@ def load_spec_module(
 ) -> ModuleType:
     """Import a standalone Python specification fixture file with optional sibling binding.
 
-    :param path: Path to the ``.py`` fixture module.
-    :type path: Path
-    :param sibling_binding: Optional ``(module_name, sibling_filename)`` bound temporarily during import.
-    :type sibling_binding: tuple[str, str] | None
-    :param module_name: Optional explicit module name for the loaded file.
-    :type module_name: str | None
-    :param register_in_sys_modules: Retain loaded module in ``sys.modules`` after execution.
-    :type register_in_sys_modules: bool
+    :param Path path: Path to the ``.py`` fixture module.
+    :param tuple[str, str] | None sibling_binding: Optional ``(module_name, sibling_filename)`` bound temporarily during import.
+    :param str | None module_name: Optional explicit module name for the loaded file.
+    :param bool register_in_sys_modules: Retain loaded module in ``sys.modules`` after execution.
     :raises ValueError: If loading the module fails.
-    :return: Executed Python module object.
-    :rtype: ModuleType
+    :return ModuleType: Executed Python module object.
     """
     if sibling_binding is not None:
         binding_name, sibling_filename = sibling_binding
@@ -135,18 +124,13 @@ def load_spec_attr[T](
 ) -> T:
     """Load and validate an expected attribute from a Python fixture file.
 
-    :param path: Path to the ``.py`` fixture module.
-    :type path: Path
-    :param attr_name: Attribute name defined on ``path``.
-    :type attr_name: str
-    :param expected_type: Expected runtime type of the attribute.
-    :type expected_type: type[T]
-    :param sibling_binding: Optional ``(module_name, sibling_filename)`` bound temporarily during import.
-    :type sibling_binding: tuple[str, str] | None
+    :param Path path: Path to the ``.py`` fixture module.
+    :param str attr_name: Attribute name defined on ``path``.
+    :param type[T] expected_type: Expected runtime type of the attribute.
+    :param tuple[str, str] | None sibling_binding: Optional ``(module_name, sibling_filename)`` bound temporarily during import.
     :raises AttributeError: If ``attr_name`` is missing from ``path``.
     :raises TypeError: If the loaded attribute does not match ``expected_type``.
-    :return: Validated attribute value.
-    :rtype: T
+    :return T: Validated attribute value.
     """
     mod = load_spec_module(path, sibling_binding=sibling_binding)
     if not hasattr(mod, attr_name):
@@ -162,12 +146,9 @@ def load_spec_attr[T](
 def format_case_anchor(suite: str, name: str) -> str:
     """Format a deterministic lowercase HTML anchor ID from a suite and case name.
 
-    :param suite: Suite identifier (e.g. ``"spec"`` or ``"presets/pubmed"``).
-    :type suite: str
-    :param name: Case directory name.
-    :type name: str
-    :return: Lowercase kebab-case HTML anchor string.
-    :rtype: str
+    :param str suite: Suite identifier (e.g. ``"spec"`` or ``"presets/pubmed"``).
+    :param str name: Case directory name.
+    :return str: Lowercase kebab-case HTML anchor string.
     """
     return f"case-{suite}-{name}".replace("/", "-").replace("_", "-").lower()
 
@@ -175,10 +156,8 @@ def format_case_anchor(suite: str, name: str) -> str:
 def iter_spec_dirs(specs_root: Path) -> Iterator[Path]:
     """Yield sorted specification subdirectories under ``specs_root`` that contain ``rules.yaml``.
 
-    :param specs_root: Root directory containing specification subdirectories.
-    :type specs_root: Path
-    :return: Sorted iterator of specification directory paths.
-    :rtype: Iterator[Path]
+    :param Path specs_root: Root directory containing specification subdirectories.
+    :return Iterator[Path]: Sorted iterator of specification directory paths.
     """
     if not specs_root.is_dir():
         return
@@ -193,13 +172,10 @@ def discover_pipeline_presets(spec_dir: Path, raw_rules: Mapping[str, Any] | Non
     Reads an explicit ``presets`` sequence from ``rules.yaml`` when present, or falls
     back to sorted subdirectories under ``spec_dir / "presets"``.
 
-    :param spec_dir: Pipeline specification root directory.
-    :type spec_dir: Path
-    :param raw_rules: Optional pre-parsed ``rules.yaml`` mapping.
-    :type raw_rules: Mapping[str, Any] | None
+    :param Path spec_dir: Pipeline specification root directory.
+    :param Mapping[str, Any] | None raw_rules: Optional pre-parsed ``rules.yaml`` mapping.
     :raises TypeError: If ``presets`` in ``rules.yaml`` is not a sequence of names.
-    :return: Ordered tuple of preset names.
-    :rtype: tuple[str, ...]
+    :return tuple[str, ...]: Ordered tuple of preset names.
     """
     if raw_rules is None and (rules_file := spec_dir / "rules.yaml").is_file():
         raw_rules = load_yaml_dict(rules_file)

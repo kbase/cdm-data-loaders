@@ -42,10 +42,8 @@ def populate_mock_s3(client: S3Client, file_list_by_bucket: dict[str, list[str]]
 
     Files under ``dir_one`` store ``"<bucket>/<key>"`` encoded as UTF-8; other keys store ``b"x"``.
 
-    :param client: Active S3 client.
-    :type client: S3Client
-    :param file_list_by_bucket: Mapping from bucket name to object key list.
-    :type file_list_by_bucket: dict[str, list[str]]
+    :param S3Client client: Active S3 client.
+    :param dict[str, list[str]] file_list_by_bucket: Mapping from bucket name to object key list.
     """
     for bucket, file_list in file_list_by_bucket.items():
         for file in file_list:
@@ -58,8 +56,7 @@ def populate_mock_s3(client: S3Client, file_list_by_bucket: dict[str, list[str]]
 def prep_client_init(monkeypatch: pytest.MonkeyPatch) -> None:
     """Reset the cached S3 client and seed baseline AWS environment variables.
 
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
     """
     reset_s3_client()
     monkeypatch.setenv("AWS_ENDPOINT_URL", "http://env-endpoint.com")

@@ -11,10 +11,8 @@ from cdm_data_loaders.pipelines.xmltodict.settings import PIPELINE_NAME, XmlToDi
 def run_xmltodict_pipeline(settings: XmlToDictSettings) -> LoadInfo | None:
     """Run the XML to dict pipeline on matching files in settings.input_dir.
 
-    :param settings: pipeline configuration
-    :type  settings: XmlToDictSettings
-    :return: DLT pipeline ``LoadInfo`` or ``None``
-    :rtype: LoadInfo | None
+    :param XmlToDictSettings settings: pipeline configuration
+    :return LoadInfo | None: DLT pipeline ``LoadInfo`` or ``None``
     """
     return run_xml_file_pipeline(
         settings,

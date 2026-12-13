@@ -36,8 +36,8 @@ class TransformRun(BaseModel):
     def _validate_outcome(self) -> "TransformRun":
         """Require exactly one expected output or error.
 
-        :return: Validated transform run.
-        :rtype: TransformRun
+        :return TransformRun: Validated transform run.
+        :raises ValueError: if self.example and self.error is not None
         """
         if (self.expected is None) == (self.error is None):
             msg = "A transform run must define exactly one of expected or error"
@@ -68,8 +68,7 @@ class TransformCase(BaseModel):
     def anchor(self) -> str:
         """Return the stable HTML anchor for the case.
 
-        :return: Lowercase case anchor.
-        :rtype: str
+        :return str: Lowercase case anchor.
         """
         return format_case_anchor("spec", self.name)
 
@@ -77,10 +76,8 @@ class TransformCase(BaseModel):
 def load_transform_case(manifest: Path) -> TransformCase:
     """Load one transform ``case.yaml`` manifest.
 
-    :param manifest: Path to a transform case manifest.
-    :type manifest: Path
-    :return: Parsed transform case.
-    :rtype: TransformCase
+    :param Path manifest: Path to a transform case manifest.
+    :return TransformCase: Parsed transform case.
     """
     raw = load_yaml_dict(manifest)
     return TransformCase(
@@ -97,9 +94,7 @@ def load_transform_case(manifest: Path) -> TransformCase:
 def load_transform_cases(spec_dir: Path) -> tuple[TransformCase, ...]:
     """Load all transform cases below a specification directory.
 
-    :param spec_dir: Transform specification root containing ``spec/``.
-    :type spec_dir: Path
-    :return: Cases sorted by directory name.
-    :rtype: tuple[TransformCase, ...]
+    :param Path spec_dir: Transform specification root containing ``spec/``.
+    :return tuple[TransformCase, ...]: Cases sorted by directory name.
     """
     return tuple(load_transform_case(path) for path in sorted((spec_dir / "spec").glob(f"*/{CASE_MANIFEST}")))

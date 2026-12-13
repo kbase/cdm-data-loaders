@@ -27,16 +27,11 @@ def fetch_json(
 ) -> dict[str, Any]:
     """Fetch and decode a JSON object from ``url`` using a managed :class:`httpx.Client` with retries.
 
-    :param url: URL to request
-    :type url: str
-    :param timeout: optional request timeout in seconds overriding ``HTTP_CLIENT_DEFAULTS``
-    :type timeout: float | None
-    :param extra_headers: optional HTTP request headers
-    :type extra_headers: dict[str, str] | None
-    :param options: optional retry settings forwarded to :class:`FileDownloader`
-    :type options: Unpack[DownloaderOptions]
-    :return: decoded JSON dictionary
-    :rtype: dict[str, Any]
+    :param str url: URL to request
+    :param float | None timeout: optional request timeout in seconds overriding ``HTTP_CLIENT_DEFAULTS``
+    :param dict[str, str] | None extra_headers: optional HTTP request headers
+    :param Unpack[DownloaderOptions] options: optional retry settings forwarded to :class:`FileDownloader`
+    :return dict[str, Any]: decoded JSON dictionary
     """
     client_kwargs: dict[str, Any] = dict(HTTP_CLIENT_DEFAULTS)
     if timeout is not None:
@@ -55,10 +50,8 @@ class FileDownloader(BaseFileDownloader[httpx.Client]):
     ) -> None:
         """Initialize a synchronous download client.
 
-        :param client: optional pre-configured :class:`httpx.Client`
-        :type client: httpx.Client | None
-        :param options: optional ``max_attempts``, ``min_backoff``, ``max_backoff``, and ``chunk_size``
-        :type options: Unpack[DownloaderOptions]
+        :param httpx.Client | None client: optional pre-configured :class:`httpx.Client`
+        :param Unpack[DownloaderOptions] options: optional ``max_attempts``, ``min_backoff``, ``max_backoff``, and ``chunk_size``
         """
         super().__init__(
             client or httpx.Client(**HTTP_CLIENT_DEFAULTS),
@@ -74,12 +67,9 @@ class FileDownloader(BaseFileDownloader[httpx.Client]):
     ) -> dict[str, Any]:
         """Fetch and decode a JSON object from ``url`` with retry on transient errors.
 
-        :param url: URL to request
-        :type url: str
-        :param extra_headers: optional request headers
-        :type extra_headers: dict[str, str] | None
-        :return: decoded JSON payload
-        :rtype: dict[str, Any]
+        :param str url: URL to request
+        :param dict[str, str] | None extra_headers: optional request headers
+        :return dict[str, Any]: decoded JSON payload
         :raises DownloadError: after exhausting retries on transport, timeout, or 5xx errors
         :raises NonRetryableDownloadError: on 4xx client errors
         """
@@ -107,18 +97,12 @@ class FileDownloader(BaseFileDownloader[httpx.Client]):
 
         Returns the saved file path on 2xx responses, or ``None`` on HTTP 304 Not Modified.
 
-        :param url: URL to download from
-        :type url: str
-        :param destination: local destination path
-        :type destination: str | Path
-        :param expected_checksum: expected checksum if known
-        :type expected_checksum: str | None
-        :param checksum_fn: checksum algorithm name (defaults to ``"sha256"`` when omitted)
-        :type checksum_fn: str | None
-        :param extra_headers: optional extra request headers
-        :type extra_headers: dict[str, Any] | None
-        :return: saved file path, or ``None`` on HTTP 304
-        :rtype: Path | None
+        :param str url: URL to download from
+        :param str | Path destination: local destination path
+        :param str | None expected_checksum: expected checksum if known
+        :param str | None checksum_fn: checksum algorithm name (defaults to ``"sha256"`` when omitted)
+        :param dict[str, Any] | None extra_headers: optional extra request headers
+        :return Path | None: saved file path, or ``None`` on HTTP 304
         """
         dest_path, validated_fn, headers = DownloadCore.validate_args(destination, checksum_fn, extra_headers)
 
@@ -138,18 +122,12 @@ class FileDownloader(BaseFileDownloader[httpx.Client]):
     ) -> Path | None:
         """Execute a single synchronous download attempt.
 
-        :param url: URL to download from
-        :type url: str
-        :param destination: local destination path
-        :type destination: Path
-        :param expected_checksum: expected checksum if known
-        :type expected_checksum: str | None
-        :param checksum_fn: validated checksum algorithm name
-        :type checksum_fn: str
-        :param extra_headers: request headers
-        :type extra_headers: dict[str, Any]
-        :return: saved file path, or ``None`` on HTTP 304
-        :rtype: Path | None
+        :param str url: URL to download from
+        :param Path destination: local destination path
+        :param str | None expected_checksum: expected checksum if known
+        :param str checksum_fn: validated checksum algorithm name
+        :param dict[str, Any] extra_headers: request headers
+        :return Path | None: saved file path, or ``None`` on HTTP 304
         """
         with (
             DownloadCore.capture_download_errors(url, logger),

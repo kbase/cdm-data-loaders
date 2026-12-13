@@ -41,14 +41,10 @@ PARAM_VALUES: Final = {
 def table_of(values: list[object], dtype: pa.DataType, *, nullable: bool = True) -> pa.Table:
     """Construct a one-column table with schema and field metadata.
 
-    :param values: Python values for the ``col`` column.
-    :type values: list[object]
-    :param dtype: Arrow column type.
-    :type dtype: pa.DataType
-    :param nullable: Whether the column field accepts nulls.
-    :type nullable: bool
-    :return: One-column Arrow table.
-    :rtype: pa.Table
+    :param list[object] values: Python values for the ``col`` column.
+    :param pa.DataType dtype: Arrow column type.
+    :param bool nullable: Whether the column field accepts nulls.
+    :return pa.Table: One-column Arrow table.
     """
     schema = pa.schema(
         [pa.field("col", dtype, nullable=nullable, metadata={"source": "spec"})],
@@ -60,12 +56,9 @@ def table_of(values: list[object], dtype: pa.DataType, *, nullable: bool = True)
 def nested_table(dtype: pa.DataType, values: list[object]) -> pa.Table:
     """Construct a table with a nested ``payload.value`` target and an unchanged sibling.
 
-    :param dtype: Type of the nested target field.
-    :type dtype: pa.DataType
-    :param values: Values for the nested target field.
-    :type values: list[object]
-    :return: Nested Arrow table with schema metadata.
-    :rtype: pa.Table
+    :param pa.DataType dtype: Type of the nested target field.
+    :param list[object] values: Values for the nested target field.
+    :return pa.Table: Nested Arrow table with schema metadata.
     """
     payload_type = pa.struct(
         [
@@ -84,8 +77,7 @@ def nested_table(dtype: pa.DataType, values: list[object]) -> pa.Table:
 def list_struct_table() -> pa.Table:
     """Construct a list-of-struct table for nested parsing and chained transforms.
 
-    :return: Table containing ``hits.raw_taxa`` string fields.
-    :rtype: pa.Table
+    :return pa.Table: Table containing ``hits.raw_taxa`` string fields.
     """
     hit_type = pa.struct(
         [
@@ -110,10 +102,8 @@ def list_struct_table() -> pa.Table:
 def map_table(*, keys_sorted: bool = True) -> pa.Table:
     """Construct a sorted string-to-string map table.
 
-    :param keys_sorted: Whether the input map declares sorted keys.
-    :type keys_sorted: bool
-    :return: One-column map table.
-    :rtype: pa.Table
+    :param bool keys_sorted: Whether the input map declares sorted keys.
+    :return pa.Table: One-column map table.
     """
     return table_of(
         [[("a", "x_1"), ("b", None)], None],
@@ -124,8 +114,7 @@ def map_table(*, keys_sorted: bool = True) -> pa.Table:
 def map_key_table() -> pa.Table:
     """Construct a map whose keys are transform targets.
 
-    :return: One-column sorted map table.
-    :rtype: pa.Table
+    :return pa.Table: One-column sorted map table.
     """
     return table_of([[("x_1", "first"), ("y_2", "second")]], pa.map_(pa.string(), pa.string(), keys_sorted=True))
 
@@ -133,8 +122,7 @@ def map_key_table() -> pa.Table:
 def non_nullable_table() -> pa.Table:
     """Construct a non-nullable string target for null-sentinel rejection.
 
-    :return: One-column non-nullable table.
-    :rtype: pa.Table
+    :return pa.Table: One-column non-nullable table.
     """
     return table_of(["N/A", "value"], pa.string(), nullable=False)
 
@@ -142,8 +130,7 @@ def non_nullable_table() -> pa.Table:
 def chunked_table() -> pa.Table:
     """Construct a two-chunk string table.
 
-    :return: One-column chunked Arrow table.
-    :rtype: pa.Table
+    :return pa.Table: One-column chunked Arrow table.
     """
     schema = pa.schema([pa.field("col", pa.string())], metadata={"dataset": "chunked"})
     values = pa.chunked_array([["2024-02-29", None], ["2026-11-30"]], type=pa.string())
@@ -153,8 +140,7 @@ def chunked_table() -> pa.Table:
 def zero_chunk_table() -> pa.Table:
     """Construct a string column with no chunks.
 
-    :return: Empty one-column Arrow table.
-    :rtype: pa.Table
+    :return pa.Table: Empty one-column Arrow table.
     """
     return pa.Table.from_arrays(
         [pa.chunked_array([], type=pa.string())],
@@ -165,8 +151,7 @@ def zero_chunk_table() -> pa.Table:
 def sliced_list_view_table() -> pa.Table:
     """Construct a sliced list-view array with an offset.
 
-    :return: One-column sliced list-view table.
-    :rtype: pa.Table
+    :return pa.Table: One-column sliced list-view table.
     """
     values = pa.array([["2020-01-01"], None, ["2024-02-29"]], type=pa.list_view(pa.string())).slice(1, 2)
     return pa.Table.from_arrays([values], names=["col"])
@@ -175,8 +160,7 @@ def sliced_list_view_table() -> pa.Table:
 def dotted_column_table() -> pa.Table:
     """Construct a table whose column name contains a literal dot.
 
-    :return: One-column table named ``col.with.dots``.
-    :rtype: pa.Table
+    :return pa.Table: One-column table named ``col.with.dots``.
     """
     return pa.Table.from_arrays([pa.array(["x_1", None], type=pa.string())], names=["col.with.dots"])
 
@@ -391,14 +375,10 @@ EXPECTED["regex_parse_output"] = INPUTS["regex_parse_list"].append_column(
 def nested_expected(input_key: str, output_key: str, *, output_column: str | None = None) -> pa.Table:
     """Apply a shared scalar expectation to the nested target field.
 
-    :param input_key: Name of the nested input fixture.
-    :type input_key: str
-    :param output_key: Name of the scalar expected fixture.
-    :type output_key: str
-    :param output_column: Optional sibling field appended to the struct.
-    :type output_column: str | None
-    :return: Expected nested table.
-    :rtype: pa.Table
+    :param str input_key: Name of the nested input fixture.
+    :param str output_key: Name of the scalar expected fixture.
+    :param str | None output_column: Optional sibling field appended to the struct.
+    :return pa.Table: Expected nested table.
     """
     source = INPUTS[input_key]
     expected = EXPECTED[output_key]
@@ -441,8 +421,7 @@ DERIVED_EXPECTED: Final[frozenset[str]] = frozenset({"boolean_pair", "split_valu
 def chained_table() -> pa.Table:
     """Construct the expected nested parse-and-prefix integration result.
 
-    :return: List-of-struct table with parsed and prefixed taxon fields.
-    :rtype: pa.Table
+    :return pa.Table: List-of-struct table with parsed and prefixed taxon fields.
     """
     item_type = pa.struct([pa.field("name", pa.string()), pa.field("percent", pa.float64())])
     hit_type = pa.struct(

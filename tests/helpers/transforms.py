@@ -10,10 +10,8 @@ from cdm_data_loaders.core.registry import ArrowSchemaRegistry, TransformRegistr
 def identity_items_transform(record: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Route a single record to the items table.
 
-    :param record: input record dictionary
-    :type record: dict[str, Any]
-    :return: routed mapping targeting ``items``
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] record: input record dictionary
+    :return dict[str, list[dict[str, Any]]]: routed mapping targeting ``items``
     """
     return {"items": [record]}
 
@@ -21,10 +19,8 @@ def identity_items_transform(record: dict[str, Any]) -> dict[str, list[dict[str,
 def custom_table_transform(record: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Route a single record to the custom table.
 
-    :param record: input record dictionary
-    :type record: dict[str, Any]
-    :return: routed mapping targeting ``custom``
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] record: input record dictionary
+    :return dict[str, list[dict[str, Any]]]: routed mapping targeting ``custom``
     """
     return {"custom": [record]}
 
@@ -32,10 +28,8 @@ def custom_table_transform(record: dict[str, Any]) -> dict[str, list[dict[str, A
 def split_parent_child_transform(record: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Filter empty records and split non-empty records into parent and child tables.
 
-    :param record: input record dictionary
-    :type record: dict[str, Any]
-    :return: routed parent, child, and empty table rows
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] record: input record dictionary
+    :return dict[str, list[dict[str, Any]]]: routed parent, child, and empty table rows
     """
     if record.get("total_count") == 0:
         return {}

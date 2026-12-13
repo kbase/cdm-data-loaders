@@ -38,8 +38,7 @@ AUDIT_SUBPROCESS_MARKEXPR: Final[str] = (
 def test_state_audit_suite_slice_has_no_unreverted_mutations(suite_args: tuple[str, ...]) -> None:
     """Run a clean pytest subprocess with ``--state-audit`` and verify zero unreverted global state mutations.
 
-    :param suite_args: Positional or ignore arguments selecting a non-overlapping slice of ``tests/``.
-    :type suite_args: tuple[str, ...]
+    :param tuple[str, ...] suite_args: Positional or ignore arguments selecting a non-overlapping slice of ``tests/``.
     """
     proc = run_pytest_subprocess(
         [

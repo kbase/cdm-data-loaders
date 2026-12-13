@@ -41,8 +41,7 @@ DRIVER_MARKS: Final[dict[str, tuple[pytest.MarkDecorator, ...]]] = {S3_CEPH: (py
 def selected_drivers() -> tuple[str, ...]:
     """Return the backends named in ``CDM_TEST_FS_DRIVERS``, or ``DEFAULT_DRIVERS`` when unset.
 
-    :return: Selected backend names in order.
-    :rtype: tuple[str, ...]
+    :return tuple[str, ...]: Selected backend names in order.
     :raises ValueError: If an unknown backend is named.
     """
     raw = os.environ.get(DRIVERS_ENV_VAR, "").strip()
@@ -70,38 +69,31 @@ class FsBackend:
     def is_local(self) -> bool:
         """Return whether the backend uses the local filesystem.
 
-        :return: ``True`` for local path or ``file://`` backends.
-        :rtype: bool
+        :return bool: ``True`` for local path or ``file://`` backends.
         """
         return self.name in LOCAL_DRIVERS
 
     def path(self, relative_path: str) -> str:
         """Return the path of ``relative_path`` on ``fs``.
 
-        :param relative_path: POSIX path relative to ``root``.
-        :type relative_path: str
-        :return: Full path on ``fs``.
-        :rtype: str
+        :param str relative_path: POSIX path relative to ``root``.
+        :return str: Full path on ``fs``.
         """
         return posixpath.join(self.root, relative_path)
 
     def put(self, relative_path: str, data: bytes, **kwargs: str) -> None:
         """Write ``data`` to ``relative_path``, creating parent directories when needed.
 
-        :param relative_path: POSIX path relative to the backend root.
-        :type relative_path: str
-        :param data: Bytes to write.
-        :type data: bytes
-        :param kwargs: Extra keyword arguments forwarded to ``fs.pipe``.
-        :type kwargs: str
+        :param str relative_path: POSIX path relative to the backend root.
+        :param bytes data: Bytes to write.
+        :param str kwargs: Extra keyword arguments forwarded to ``fs.pipe``.
         """
         self.fs.pipe(self.path(relative_path), data, **kwargs)
 
     def put_all(self, files: dict[str, bytes]) -> None:
         """Write every ``relative_path: data`` pair in ``files``.
 
-        :param files: Mapping of relative POSIX paths to file contents.
-        :type files: dict[str, bytes]
+        :param dict[str, bytes] files: Mapping of relative POSIX paths to file contents.
         """
         for relative_path, data in files.items():
             self.put(relative_path, data)
@@ -109,10 +101,8 @@ class FsBackend:
     def file_items(self, file_glob: str = "**/*") -> list[FileItemDict]:
         """List files matching ``file_glob`` via the dlt ``filesystem`` resource, sorted by relative path.
 
-        :param file_glob: Glob pattern passed to ``filesystem``.
-        :type file_glob: str
-        :return: Sorted ``FileItemDict`` entries.
-        :rtype: list[FileItemDict]
+        :param str file_glob: Glob pattern passed to ``filesystem``.
+        :return list[FileItemDict]: Sorted ``FileItemDict`` entries.
         """
         items = list(filesystem(bucket_url=self.bucket_url, credentials=self.fs, file_glob=file_glob))
         return sorted(items, key=itemgetter("relative_path"))
@@ -120,10 +110,8 @@ class FsBackend:
     def file_item(self, relative_path: str) -> FileItemDict:
         """Return the single file item matching ``relative_path``.
 
-        :param relative_path: Expected ``relative_path`` entry.
-        :type relative_path: str
-        :return: Matching ``FileItemDict``.
-        :rtype: FileItemDict
+        :param str relative_path: Expected ``relative_path`` entry.
+        :return FileItemDict: Matching ``FileItemDict``.
         """
         items = [item for item in self.file_items() if item["relative_path"] == relative_path]
         assert len(items) == 1, f"expected one file item for {relative_path!r}, found {len(items)}"
@@ -134,8 +122,7 @@ class FsBackend:
 def s3_moto_endpoint() -> Iterator[str]:
     """Start a moto S3 server on a free local port for the test session and yield its URL.
 
-    :return: Iterator yielding ``http://host:port``.
-    :rtype: Iterator[str]
+    :return Iterator[str]: Iterator yielding ``http://host:port``.
     """
     server = ThreadedMotoServer(ip_address="127.0.0.1", port=0, verbose=False)
     server.start()
@@ -149,20 +136,13 @@ def s3_moto_endpoint() -> Iterator[str]:
 def _s3_backend(name: str, endpoint_url: str, key: str, secret: str, bucket: str, *, create: bool) -> FsBackend:
     """Build an S3 backend rooted at a unique prefix in ``bucket``.
 
-    :param name: Driver name.
-    :type name: str
-    :param endpoint_url: S3 HTTP endpoint URL.
-    :type endpoint_url: str
-    :param key: AWS access key ID.
-    :type key: str
-    :param secret: AWS secret access key.
-    :type secret: str
-    :param bucket: Bucket name.
-    :type bucket: str
-    :param create: Whether to create ``bucket`` when missing.
-    :type create: bool
-    :return: Configured ``FsBackend``.
-    :rtype: FsBackend
+    :param str name: Driver name.
+    :param str endpoint_url: S3 HTTP endpoint URL.
+    :param str key: AWS access key ID.
+    :param str secret: AWS secret access key.
+    :param str bucket: Bucket name.
+    :param bool create: Whether to create ``bucket`` when missing.
+    :return FsBackend: Configured ``FsBackend``.
     """
     # omit region_name so s3fs does not send LocationConstraint on us-east-1
     fs = s3fs.S3FileSystem(
@@ -181,14 +161,10 @@ def _s3_backend(name: str, endpoint_url: str, key: str, secret: str, bucket: str
 def _make_backend(driver: str, tmp_path: Path, request: pytest.FixtureRequest) -> FsBackend:
     """Create a fresh, empty backend location for ``driver``.
 
-    :param driver: Backend driver name.
-    :type driver: str
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param request: Active pytest fixture request.
-    :type request: pytest.FixtureRequest
-    :return: Configured ``FsBackend``.
-    :rtype: FsBackend
+    :param str driver: Backend driver name.
+    :param Path tmp_path: Per-test temporary directory.
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return FsBackend: Configured ``FsBackend``.
     :raises ValueError: If ``driver`` is unknown.
     """
     if driver in LOCAL_DRIVERS:
@@ -233,8 +209,7 @@ def _make_backend(driver: str, tmp_path: Path, request: pytest.FixtureRequest) -
 def _remove_backend(backend: FsBackend) -> None:
     """Delete everything under the backend root for non-local drivers.
 
-    :param backend: Active ``FsBackend`` to clean up.
-    :type backend: FsBackend
+    :param FsBackend backend: Active ``FsBackend`` to clean up.
     """
     if backend.is_local:
         return
@@ -248,10 +223,8 @@ def _remove_backend(backend: FsBackend) -> None:
 def _driver_params(*, include_local: bool) -> list[Any]:
     """Return ``pytest.param`` entries for selected backends with marks attached.
 
-    :param include_local: Whether to include local drivers.
-    :type include_local: bool
-    :return: Parameterized pytest entries.
-    :rtype: list[Any]
+    :param bool include_local: Whether to include local drivers.
+    :return list[Any]: Parameterized pytest entries.
     """
     return [
         pytest.param(driver, id=driver, marks=DRIVER_MARKS.get(driver, ()))
@@ -264,12 +237,9 @@ def _driver_params(*, include_local: bool) -> list[Any]:
 def fs_backend(request: pytest.FixtureRequest, tmp_path: Path) -> Generator[FsBackend]:
     """Yield an empty location on each selected filesystem backend.
 
-    :param request: Active pytest fixture request.
-    :type request: pytest.FixtureRequest
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Generator yielding ``FsBackend``.
-    :rtype: Generator[FsBackend]
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :param Path tmp_path: Per-test temporary directory.
+    :return Generator[FsBackend]: Generator yielding ``FsBackend``.
     """
     backend = _make_backend(request.param, tmp_path, request)
     try:
@@ -282,12 +252,9 @@ def fs_backend(request: pytest.FixtureRequest, tmp_path: Path) -> Generator[FsBa
 def remote_fs_backend(request: pytest.FixtureRequest, tmp_path: Path) -> Generator[FsBackend]:
     """Yield an empty location on each selected non-local filesystem backend.
 
-    :param request: Active pytest fixture request.
-    :type request: pytest.FixtureRequest
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Generator yielding ``FsBackend``.
-    :rtype: Generator[FsBackend]
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :param Path tmp_path: Per-test temporary directory.
+    :return Generator[FsBackend]: Generator yielding ``FsBackend``.
     """
     backend = _make_backend(request.param, tmp_path, request)
     try:

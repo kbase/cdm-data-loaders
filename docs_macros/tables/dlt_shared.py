@@ -27,12 +27,9 @@ class SlotKind(StrEnum):
 def format_arrow_type(dtype: pa.DataType, *, expand_children: bool) -> str:
     """Format a scalar or nested PyArrow ``DataType`` with concise or child-expanded containers.
 
-    :param dtype: PyArrow data type to format.
-    :type dtype: pa.DataType
-    :param expand_children: When ``True``, include child field names or recursive inner types.
-    :type expand_children: bool
-    :return: Formatted ``pa.*`` expression string.
-    :rtype: str
+    :param pa.DataType dtype: PyArrow data type to format.
+    :param bool expand_children: When ``True``, include child field names or recursive inner types.
+    :return str: Formatted ``pa.*`` expression string.
     """
     if pa.types.is_struct(dtype):
         inner = ", ".join(child.name for child in dtype) if expand_children else "..."
@@ -57,12 +54,9 @@ def format_arrow_type(dtype: pa.DataType, *, expand_children: bool) -> str:
 def format_iceberg_type(iceberg_type: IcebergType, *, expand_children: bool) -> str:
     """Format an Iceberg ``IcebergType`` with concise or child-expanded containers.
 
-    :param iceberg_type: PyIceberg field, element, key, or value type.
-    :type iceberg_type: IcebergType
-    :param expand_children: When ``True``, include child field names or recursive inner types.
-    :type expand_children: bool
-    :return: Formatted Iceberg type constructor string.
-    :rtype: str
+    :param IcebergType iceberg_type: PyIceberg field, element, key, or value type.
+    :param bool expand_children: When ``True``, include child field names or recursive inner types.
+    :return str: Formatted Iceberg type constructor string.
     """
     if isinstance(iceberg_type, StructType):
         inner = ", ".join(field.name for field in iceberg_type.fields) if expand_children else "..."
@@ -86,10 +80,8 @@ def format_iceberg_type(iceberg_type: IcebergType, *, expand_children: bool) -> 
 def format_metadata_keys(metadata: Mapping[str, str]) -> str:
     """Format decoded ``pa.Field.metadata`` keys as comma-separated inline code spans.
 
-    :param metadata: Decoded UTF-8 key/value metadata mapping.
-    :type metadata: Mapping[str, str]
-    :return: Formatted key list or em-dash when empty.
-    :rtype: str
+    :param Mapping[str, str] metadata: Decoded UTF-8 key/value metadata mapping.
+    :return str: Formatted key list or em-dash when empty.
     """
     if not metadata:
         return "—"
@@ -99,12 +91,9 @@ def format_metadata_keys(metadata: Mapping[str, str]) -> str:
 def format_dlt_column_def(col_def: Mapping[str, Any], *, is_nested: bool = False) -> str:
     """Format a ``dlt`` column dictionary into ordered ``key=value`` inline code spans.
 
-    :param col_def: Expected ``dlt`` column metadata dictionary.
-    :type col_def: Mapping[str, Any]
-    :param is_nested: Whether ``dlt`` attaches an ``x-nested-type`` Arrow IPC hint.
-    :type is_nested: bool
-    :return: Comma-separated inline code summary.
-    :rtype: str
+    :param Mapping[str, Any] col_def: Expected ``dlt`` column metadata dictionary.
+    :param bool is_nested: Whether ``dlt`` attaches an ``x-nested-type`` Arrow IPC hint.
+    :return str: Comma-separated inline code summary.
     """
     ordered_keys = [
         *(key for key in DLT_COLUMN_KEY_ORDER if key in col_def),
@@ -119,12 +108,9 @@ def format_dlt_column_def(col_def: Mapping[str, Any], *, is_nested: bool = False
 def format_arrow_field_summary(field: pa.Field, *, include_metadata: bool = True) -> str:
     """Format a ``pa.Field`` type, nullability, and decoded metadata key list.
 
-    :param field: PyArrow field to summarize.
-    :type field: pa.Field
-    :param include_metadata: Whether to append decoded metadata keys in parentheses.
-    :type include_metadata: bool
-    :return: Markdown summary string for ``field``.
-    :rtype: str
+    :param pa.Field field: PyArrow field to summarize.
+    :param bool include_metadata: Whether to append decoded metadata keys in parentheses.
+    :return str: Markdown summary string for ``field``.
     """
     type_label = escape_table_cell(format_arrow_type(field.type, expand_children=False))
     base = f"`{type_label}`, `nullable={field.nullable}`"
@@ -143,16 +129,11 @@ def format_iceberg_slot_summary(
 ) -> str:
     """Format an Iceberg ``NestedField`` or container element/key/value slot summary.
 
-    :param iceberg_type: Iceberg type at this slot.
-    :type iceberg_type: IcebergType
-    :param slot_kind: Structural position of the slot.
-    :type slot_kind: SlotKind
-    :param required: Whether the field, element, key, or value is required.
-    :type required: bool
-    :param doc: ``NestedField.doc`` string when ``slot_kind`` supports ``doc``.
-    :type doc: str | None
-    :return: Markdown summary string for the Iceberg slot.
-    :rtype: str
+    :param IcebergType iceberg_type: Iceberg type at this slot.
+    :param SlotKind slot_kind: Structural position of the slot.
+    :param bool required: Whether the field, element, key, or value is required.
+    :param str | None doc: ``NestedField.doc`` string when ``slot_kind`` supports ``doc``.
+    :return str: Markdown summary string for the Iceberg slot.
     """
     type_cell = f"`{escape_table_cell(format_iceberg_type(iceberg_type, expand_children=False))}`"
     if slot_kind in {SlotKind.ROOT_COLUMN, SlotKind.STRUCT_FIELD}:
@@ -168,10 +149,8 @@ def format_iceberg_slot_summary(
 def format_arrow_schema_fields(schema: pa.Schema) -> str:
     """Format all fields of ``schema`` as comma-separated ``name: type`` code spans.
 
-    :param schema: PyArrow table schema.
-    :type schema: pa.Schema
-    :return: Markdown summary of field names, types, and non-null flags.
-    :rtype: str
+    :param pa.Schema schema: PyArrow table schema.
+    :return str: Markdown summary of field names, types, and non-null flags.
     """
     parts: list[str] = []
     for field in schema:
@@ -184,10 +163,8 @@ def format_arrow_schema_fields(schema: pa.Schema) -> str:
 def format_iceberg_schema_fields(schema: IcebergSchema) -> str:
     """Format all root fields of ``schema`` as comma-separated ``name: Type`` code spans.
 
-    :param schema: PyIceberg table schema.
-    :type schema: IcebergSchema
-    :return: Markdown summary of field names, types, and required flags.
-    :rtype: str
+    :param IcebergSchema schema: PyIceberg table schema.
+    :return str: Markdown summary of field names, types, and required flags.
     """
     parts: list[str] = []
     for field in schema.fields:
@@ -203,12 +180,9 @@ def iter_parallel_arrow_children(
 ) -> Iterator[tuple[SlotKind, tuple[pa.Field, ...], tuple[str, ...]]]:
     """Yield immediate ``(slot_kind, child_fields, child_paths)`` steps across aligned PyArrow fields.
 
-    :param fields: Tuple of parallel ``pa.Field`` nodes with matching container structure.
-    :type fields: tuple[pa.Field, ...]
-    :param paths: Tuple of dotted path prefixes corresponding to ``fields``.
-    :type paths: tuple[str, ...]
-    :return: Iterator of child slot steps for ``struct``, ``list``/``large_list``, or ``map`` containers.
-    :rtype: Iterator[tuple[SlotKind, tuple[pa.Field, ...], tuple[str, ...]]]
+    :param tuple[pa.Field, ...] fields: Tuple of parallel ``pa.Field`` nodes with matching container structure.
+    :param tuple[str, ...] paths: Tuple of dotted path prefixes corresponding to ``fields``.
+    :return Iterator[tuple[SlotKind, tuple[pa.Field, ...], tuple[str, ...]]]: Iterator of child slot steps for ``struct``, ``list``/``large_list``, or ``map`` containers.
     """
     lead_type = fields[0].type
     dtypes = [f.type for f in fields]

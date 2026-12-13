@@ -49,7 +49,10 @@ def fake_create_namespace_if_not_exists(
     tenant_name: str | None = None,
     **kwargs,
 ) -> str:
-    """Mock create_namespace_if_not_exists without external calls."""
+    """Mock create_namespace_if_not_exists without external calls.
+
+    :raises ValueError: if not current_save_dir
+    """
     current_save_dir = spark.conf.get(SAVE_DIR)
     if not current_save_dir:
         msg = f"Error setting up fixtures: {SAVE_DIR} not set"
@@ -235,10 +238,8 @@ def _check_saved_files(parquet_dir: Path) -> None:
 def check_saved_files(ns_save_dir: str | Path, table: str) -> None:
     """Check that the file save operation has saved files in the expected location.
 
-    :param ns_save_dir: save directory for a given namespace
-    :type ns_save_dir: str | Path
-    :param table: table name
-    :type table: str
+    :param str | Path ns_save_dir: save directory for a given namespace
+    :param str table: table name
     """
     parquet_dir = Path(ns_save_dir) / table
     _check_saved_files(parquet_dir)
@@ -401,7 +402,10 @@ def test_write_table_raise_error(
     catalog_db_table = f"{catalog_db}.{table}"
 
     def save_as_oh_crap(*args: str, **kwargs: str | bool) -> None:  # noqa: ARG001
-        """Local override of set_up_workspace."""
+        """Local override of set_up_workspace.
+
+        :raises RuntimeError: if the operation cannot be completed
+        """
         msg = "Oh crap!"
         raise RuntimeError(msg)
 

@@ -85,10 +85,8 @@ class FilterNcbiUpdatesSettings(LoggerSettings):
     def source_dir(self, source: Source) -> Path:
         """Return output subdirectory for ``source``.
 
-        :param source: assembly database source
-        :type source: Source
-        :return: source subdirectory path
-        :rtype: Path
+        :param Source source: assembly database source
+        :return Path: source subdirectory path
         """
         return self.output_dir / source.value
 
@@ -102,10 +100,8 @@ class FilterNcbiUpdatesSettings(LoggerSettings):
 def save_split_tables(splits: Splits, settings: FilterNcbiUpdatesSettings) -> None:
     """Write each ``(Source, Period)`` DataFrame partition to ``settings.derived_dir``.
 
-    :param splits: ``(Source, Period)`` DataFrame splits
-    :type splits: Splits
-    :param settings: filter settings
-    :type settings: FilterNcbiUpdatesSettings
+    :param Splits splits: ``(Source, Period)`` DataFrame splits
+    :param FilterNcbiUpdatesSettings settings: filter settings
     """
     for (source, period), df in splits.items():
         path = settings.derived_dir / f"{source.value}_{period.value}_{settings.mod_date_tag}.tsv"
@@ -115,10 +111,8 @@ def save_split_tables(splits: Splits, settings: FilterNcbiUpdatesSettings) -> No
 def write_batched_ids(splits: Splits, settings: FilterNcbiUpdatesSettings) -> None:
     """Write numbered batch ID files for each ``(Source, Period)`` partition.
 
-    :param splits: ``(Source, Period)`` DataFrame splits
-    :type splits: Splits
-    :param settings: filter settings
-    :type settings: FilterNcbiUpdatesSettings
+    :param Splits splits: ``(Source, Period)`` DataFrame splits
+    :param FilterNcbiUpdatesSettings settings: filter settings
     """
     width = compute_batch_width(splits, settings.batch_size)
     for (source, period), df in splits.items():
@@ -131,8 +125,7 @@ def write_batched_ids(splits: Splits, settings: FilterNcbiUpdatesSettings) -> No
 def run_filter_ncbi_updates(settings: FilterNcbiUpdatesSettings) -> None:
     """Parse modification times, filter assemblies of interest, and emit split TSVs and ID batches.
 
-    :param settings: validated CLI settings
-    :type settings: FilterNcbiUpdatesSettings
+    :param FilterNcbiUpdatesSettings settings: validated CLI settings
     """
     settings.ensure_dirs()
 

@@ -18,10 +18,8 @@ DEFAULT_METADATA_KEYWORDS: Final[frozenset[str]] = frozenset({"title"})
 def get_known_jsonschema_keywords(validator_cls: type) -> set[str]:
     """Combine Draft 2020-12 assertions with the annotation and content vocabularies.
 
-    :param validator_cls: Resolved ``jsonschema`` validator class.
-    :type validator_cls: type
-    :return: Set of recognized non-identity JSON Schema keywords.
-    :rtype: set[str]
+    :param type validator_cls: Resolved ``jsonschema`` validator class.
+    :return set[str]: Set of recognized non-identity JSON Schema keywords.
     """
     keywords = set(validator_cls.VALIDATORS) | ANNOTATION_ONLY_KEYWORDS | CONTENT_KEYWORDS
     return keywords - REF_AND_IDENTITY_KEYWORDS

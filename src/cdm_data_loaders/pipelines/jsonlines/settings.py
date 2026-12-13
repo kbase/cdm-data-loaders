@@ -117,19 +117,15 @@ def build_output_schema_registry(
     across all remaining tables and raises a single ``RuntimeError`` listing
     every failing table.
 
-    :param validation_schema_registry: schema or model registry of table name to validated JSON Schema or Pydantic model
-    :type  validation_schema_registry: SchemaRegistry | ModelRegistry
-    :param table_transforms: optional registry of entity table name to `RecordTransformFn`
-    :type  table_transforms: TransformRegistry | None
-    :param output_schemas: optional PyArrow schema registry
-    :type  output_schemas: ArrowSchemaRegistry | None
-    :param max_recursion_depth: maximum expansion depth for recursive Pydantic ``BaseModel`` references
-    :type  max_recursion_depth: int
-    :param by_alias: when ``True``, use Pydantic ``serialization_alias`` or ``alias`` for field names
-    :type  by_alias: bool
-    :return: PyArrow schema registry combining ``output_schemas`` and converted entity schemas, or ``None`` if empty
-    :rtype: ArrowSchemaRegistry | None
+    :param SchemaRegistry | ModelRegistry validation_schema_registry: schema or model registry of table name to validated JSON Schema or Pydantic model
+    :param TransformRegistry | None table_transforms: optional registry of entity table name to `RecordTransformFn`
+    :param ArrowSchemaRegistry | None output_schemas: optional PyArrow schema registry
+    :param int max_recursion_depth: maximum expansion depth for recursive Pydantic ``BaseModel`` references
+    :param bool by_alias: when ``True``, use Pydantic ``serialization_alias`` or ``alias`` for field names
+    :return ArrowSchemaRegistry | None: PyArrow schema registry combining ``output_schemas`` and converted entity schemas, or ``None`` if empty
     :raises RuntimeError: if one or more schemas cannot be converted to PyArrow schemas
+    :raises UnresolvableJsonlSchemaRefError: if errors
+    :raises UnsupportedJsonlArrowSchemaError: if errors or has_arrow_error
     """
     errors: dict[str, str] = {}
     has_arrow_error = False
@@ -285,7 +281,10 @@ class JsonlJsonschemaIngestSettings(JsonlIngestSettings):
     ]
 
     def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:
-        """Load and validate the schema registry and precompute PyArrow schemas."""
+        """Load and validate the schema registry and precompute PyArrow schemas.
+
+        :raises _classify_jsonl_schema_error: if the operation cannot be completed
+        """
         del default_pyarrow_schema
         try:
             self._schema_registry = load_registry_dict(self.entity_schemas, "ENTITY_SCHEMAS")

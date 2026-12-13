@@ -72,10 +72,8 @@ TIMEDELTA_JSON_ADAPTER: Final[TypeAdapter[dt.timedelta]] = TypeAdapter(dt.timede
 def _to_jsonl_compatible(value: object) -> object:
     """Convert raw Hypothesis-drawn Python values into JSON-serializable JSONL inputs for Pydantic validation.
 
-    :param value: Drawn raw input value.
-    :type value: object
-    :return: JSON-serializable value accepted by ``json.dumps`` and ``model.model_validate``.
-    :rtype: object
+    :param object value: Drawn raw input value.
+    :return object: JSON-serializable value accepted by ``json.dumps`` and ``model.model_validate``.
     """
     result: object = value
     if isinstance(value, Enum):

@@ -397,12 +397,9 @@ SOURCED_ITEMS_SCHEMA_MAP: Final[ArrowSchemaRegistry] = ArrowSchemaRegistry(
 def _arrow_only_transform(table: pa.Table, ctx: TransformContext) -> dict[str, pa.Table]:
     """Attach a ``source`` basename column to an Arrow table batch.
 
-    :param table: input PyArrow table batch
-    :type table: pa.Table
-    :param ctx: transform context carrying ``file_name``
-    :type ctx: TransformContext
-    :return: routed mapping targeting ``items``
-    :rtype: dict[str, pa.Table]
+    :param pa.Table table: input PyArrow table batch
+    :param TransformContext ctx: transform context carrying ``file_name``
+    :return dict[str, pa.Table]: routed mapping targeting ``items``
     """
     src_col = pa.repeat(pa.scalar(ctx.file_name or "", type=pa.string()), table.num_rows)
     return {"items": table.append_column("source", src_col)}
@@ -413,12 +410,9 @@ def _dict_with_optional_non_ctx_param(
 ) -> dict[str, list[dict[str, Any]]]:
     """Route a record with an optional boolean flag that must not receive ``TransformContext``.
 
-    :param record: input record dictionary
-    :type record: dict[str, Any]
-    :param uppercase: whether to uppercase ``record["id"]``
-    :type uppercase: bool
-    :return: routed mapping targeting ``items``
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] record: input record dictionary
+    :param bool uppercase: whether to uppercase ``record["id"]``
+    :return dict[str, list[dict[str, Any]]]: routed mapping targeting ``items``
     """
     val = str(record["id"]).upper() if uppercase else str(record["id"])
     return {"items": [{"id": val}]}
@@ -430,12 +424,9 @@ def _dict_with_optional_ctx_param(
 ) -> dict[str, list[dict[str, Any]]]:
     """Route a record with an optional ``TransformContext`` parameter.
 
-    :param record: input record dictionary
-    :type record: dict[str, Any]
-    :param ctx: optional transform context
-    :type ctx: TransformContext | None
-    :return: routed mapping targeting ``items``
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] record: input record dictionary
+    :param TransformContext | None ctx: optional transform context
+    :return dict[str, list[dict[str, Any]]]: routed mapping targeting ``items``
     """
     return {"items": [{"id": record["id"], "source": ctx.file_name if ctx else ""}]}
 
@@ -446,12 +437,9 @@ def _emit_items_and_rejected(
 ) -> dict[str, pa.Table | list[dict[str, Any]]]:
     """Emit ``items`` with ``source``, a ``_rejected`` row, and an unmapped dict table.
 
-    :param table: input PyArrow table batch
-    :type table: pa.Table
-    :param ctx: transform context for the input table and source file
-    :type ctx: TransformContext
-    :return: multi-table routed outputs mixing ``pa.Table`` and ``list[dict[str, Any]]``
-    :rtype: dict[str, pa.Table | list[dict[str, Any]]]
+    :param pa.Table table: input PyArrow table batch
+    :param TransformContext ctx: transform context for the input table and source file
+    :return dict[str, pa.Table | list[dict[str, Any]]]: multi-table routed outputs mixing ``pa.Table`` and ``list[dict[str, Any]]``
     """
     src = pa.repeat(pa.scalar(ctx.file_name or "", type=pa.string()), table.num_rows)
     return {
@@ -533,20 +521,16 @@ def test_compose_transforms_merges_arrow_dict_and_mixed_outputs() -> None:
     def _arrow_part_a(table: pa.Table) -> dict[str, pa.Table]:
         """Route ``table`` to ``same_arrow`` and ``mixed``.
 
-        :param table: input PyArrow table batch
-        :type table: pa.Table
-        :return: routed Arrow table mapping
-        :rtype: dict[str, pa.Table]
+        :param pa.Table table: input PyArrow table batch
+        :return dict[str, pa.Table]: routed Arrow table mapping
         """
         return {"same_arrow": table, "mixed": table}
 
     def _arrow_part_b(table: pa.Table) -> dict[str, pa.Table | list[dict[str, Any]]]:
         """Route ``table`` to ``same_arrow`` and a dict list to ``mixed``.
 
-        :param table: input PyArrow table batch
-        :type table: pa.Table
-        :return: routed mapping mixing ``pa.Table`` and ``list[dict[str, Any]]``
-        :rtype: dict[str, pa.Table | list[dict[str, Any]]]
+        :param pa.Table table: input PyArrow table batch
+        :return dict[str, pa.Table | list[dict[str, Any]]]: routed mapping mixing ``pa.Table`` and ``list[dict[str, Any]]``
         """
         return {"same_arrow": table, "mixed": [{"id": "from_dict"}]}
 
@@ -763,12 +747,9 @@ def test_source_file_propagated_to_table_transforms_in_xml_readers(
     def _xml_ctx_transform(record: dict[str, Any], ctx: TransformContext) -> dict[str, list[dict[str, Any]]]:
         """Extract ``id`` from ``record["item"]`` and attach ``ctx.file_name``.
 
-        :param record: parsed XML element dictionary
-        :type record: dict[str, Any]
-        :param ctx: transform context carrying ``file_name``
-        :type ctx: TransformContext
-        :return: routed mapping targeting ``items``
-        :rtype: dict[str, list[dict[str, Any]]]
+        :param dict[str, Any] record: parsed XML element dictionary
+        :param TransformContext ctx: transform context carrying ``file_name``
+        :return dict[str, list[dict[str, Any]]]: routed mapping targeting ``items``
         """
         item_obj = record["item"]
         return {"items": [{"id": item_obj["id"], "source": ctx.file_name or ""}]}

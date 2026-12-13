@@ -33,12 +33,9 @@ GTDB_TEST_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
 def _copy_first_data_row(src: Path, *, has_header_line: bool) -> str:
     """Read the header (when ``has_header_line`` is True) plus first data row from ``src``.
 
-    :param src: source TSV fixture path
-    :type src: Path
-    :param has_header_line: whether line 1 of ``src`` is a header row to preserve
-    :type has_header_line: bool
-    :return: extracted TSV text containing the first data row (and header if enabled)
-    :rtype: str
+    :param Path src: source TSV fixture path
+    :param bool has_header_line: whether line 1 of ``src`` is a header row to preserve
+    :return str: extracted TSV text containing the first data row (and header if enabled)
     """
     with src.open("r", encoding="utf-8") as fh:
         first = fh.readline()
@@ -49,10 +46,8 @@ def _copy_first_data_row(src: Path, *, has_header_line: bool) -> str:
 def _stage_gtdb_sample_tree(input_dir: Path) -> None:
     """Populate all four GTDB table subdirectories with sample TSV and TSV.GZ inputs.
 
-    :param input_dir: root input directory to populate
-    :type input_dir: Path
-    :return: ``None``
-    :rtype: None
+    :param Path input_dir: root input directory to populate
+    :return None: ``None``
     """
     (input_dir / GTDB_METADATA_TABLE).mkdir(parents=True, exist_ok=True)
     (input_dir / GTDB_TAXONOMY_TABLE).mkdir(parents=True, exist_ok=True)

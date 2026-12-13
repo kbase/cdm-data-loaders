@@ -14,10 +14,8 @@ from cdm_data_loaders.pipelines.xmltopyarrow.settings import (
 def run_xmltopyarrow_pipeline(settings: XmlToPyArrowSettings) -> LoadInfo | None:
     """Run the XML to PyArrow pipeline on matching files in ``settings.input_dir``.
 
-    :param settings: pipeline configuration
-    :type settings: XmlToPyArrowSettings
-    :return: DLT pipeline ``LoadInfo`` or ``None``
-    :rtype: LoadInfo | None
+    :param XmlToPyArrowSettings settings: pipeline configuration
+    :return LoadInfo | None: DLT pipeline ``LoadInfo`` or ``None``
     """
     return run_xml_file_pipeline(
         settings,

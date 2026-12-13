@@ -14,12 +14,9 @@ GZIP_SUFFIX: Final[str] = ".gz"
 def decompress_gzip_to(src: Path, dst: Path) -> Path:
     """Decompress gzip file ``src`` to destination path ``dst``.
 
-    :param src: Source ``.gz`` file path.
-    :type src: Path
-    :param dst: Destination uncompressed file path.
-    :type dst: Path
-    :return: Destination file path ``dst``.
-    :rtype: Path
+    :param Path src: Source ``.gz`` file path.
+    :param Path dst: Destination uncompressed file path.
+    :return Path: Destination file path ``dst``.
     """
     with gzip.open(src, "rb") as f_in, dst.open("wb") as f_out:
         shutil.copyfileobj(f_in, f_out)
@@ -29,8 +26,7 @@ def decompress_gzip_to(src: Path, dst: Path) -> Path:
 def decompress_file(file: str | Path) -> None:
     """Decompress a gzip file in place unless the uncompressed target exists.
 
-    :param file: file path to decompress
-    :type file: str | Path
+    :param str | Path file: file path to decompress
     """
     if not isinstance(file, Path):
         file = Path(file)
@@ -60,10 +56,8 @@ def decompress_file(file: str | Path) -> None:
 def compress_files(directory: Path | str, file_glob: str) -> None:
     """Compress all files matching ``file_glob`` inside ``directory``.
 
-    :param directory: directory to scan
-    :type directory: Path | str
-    :param file_glob: glob pattern to match
-    :type file_glob: str
+    :param Path | str directory: directory to scan
+    :param str file_glob: glob pattern to match
     :raises FileNotFoundError: if ``directory`` does not exist or is not a directory
     """
     if not isinstance(directory, Path):
@@ -86,8 +80,7 @@ def compress_files(directory: Path | str, file_glob: str) -> None:
 def compress_file(file: Path) -> None:
     """Compress ``file`` using gzip unless ``<file>.gz`` exists.
 
-    :param file: file to compress
-    :type file: Path
+    :param Path file: file to compress
     """
     if Path(f"{file!s}.gz").exists():
         logger.info("Found existing file %s: skipping gz operation", str(file) + GZIP_SUFFIX)

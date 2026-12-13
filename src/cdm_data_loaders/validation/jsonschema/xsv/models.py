@@ -25,10 +25,8 @@ from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_EXT, Head
 def build_qsv_env(comment_char: str | None) -> dict[str, str]:
     """Build the subprocess environment dictionary for ``qsv`` executions.
 
-    :param comment_char: Optional leading comment character from ``x-comment-char``.
-    :type  comment_char: str | None
-    :return: Environment mapping with ``QSV_COMMENT_CHAR`` set when configured, or stripped otherwise.
-    :rtype: dict[str, str]
+    :param str | None comment_char: Optional leading comment character from ``x-comment-char``.
+    :return dict[str, str]: Environment mapping with ``QSV_COMMENT_CHAR`` set when configured, or stripped otherwise.
     """
     if comment_char is not None:
         return {**os.environ, "QSV_COMMENT_CHAR": comment_char}
@@ -53,12 +51,9 @@ NO_SURVIVING_ROWS_MESSAGE: Final[str] = (
 class ErrorRecord(BaseModel):
     """A single error encountered while cleaning or validating an XSV file.
 
-    :param file: Name of the XSV file being processed when the error occurred.
-    :type  file: str
-    :param message: Human-readable description of the error.
-    :type  message: str
-    :param returncode: Return code of the qsv subprocess, if the error originated from one.
-    :type  returncode: int | None
+    :param str file: Name of the XSV file being processed when the error occurred.
+    :param str message: Human-readable description of the error.
+    :param int | None returncode: Return code of the qsv subprocess, if the error originated from one.
     """
 
     file: str
@@ -69,12 +64,9 @@ class ErrorRecord(BaseModel):
     def from_qsv_result(cls, file_name: str, result: subprocess.CompletedProcess[str]) -> Self:
         """Build an :class:`ErrorRecord` from a failed qsv subprocess result.
 
-        :param file_name: Source file identifier.
-        :type  file_name: str
-        :param result: Completed qsv subprocess result.
-        :type  result: subprocess.CompletedProcess[str]
-        :return: Populated error record.
-        :rtype: Self
+        :param str file_name: Source file identifier.
+        :param subprocess.CompletedProcess[str] result: Completed qsv subprocess result.
+        :return Self: Populated error record.
         """
         return cls(file=file_name, message=(result.stderr or "").strip(), returncode=result.returncode)
 
@@ -82,12 +74,9 @@ class ErrorRecord(BaseModel):
     def from_exception(cls, file_name: str, exc: Exception) -> Self:
         """Build an :class:`ErrorRecord` from a raised exception.
 
-        :param file_name: Source file identifier.
-        :type  file_name: str
-        :param exc: Exception raised during processing.
-        :type  exc: Exception
-        :return: Populated error record.
-        :rtype: Self
+        :param str file_name: Source file identifier.
+        :param Exception exc: Exception raised during processing.
+        :return Self: Populated error record.
         """
         return cls(file=file_name, message=str(exc))
 
@@ -107,8 +96,7 @@ class FileNames(BaseModel):
     def schema(self) -> Path:  # type: ignore[override]
         """Return the derived JSON Schema file path for this validation pass.
 
-        :return: Derived JSON Schema path.
-        :rtype: Path
+        :return Path: Derived JSON Schema path.
         """
         return self.schema_path
 
@@ -116,30 +104,18 @@ class FileNames(BaseModel):
 class CleanerValidatorArgs(BaseModel):
     """Parameters for running the XSV file clean and validate workflow.
 
-    :param qsv_cmd: Command for executing ``qsv``.
-    :type  qsv_cmd: NonEmptyStr
-    :param xsv_file_path: Path to the data file to validate.
-    :type  xsv_file_path: FilePath
-    :param header_bytes: Pre-serialized UTF-8 header bytes for headerless input files.
-    :type  header_bytes: bytes
-    :param xsv_schema: Schema describing the XSV columns, types, and parsing configuration.
-    :type  xsv_schema: ValidatedXsvSchema
-    :param tmp_dir_path: Temporary working directory.
-    :type  tmp_dir_path: DirectoryPath
-    :param qsv_output_dir_path: Directory for qsv output from failed executions.
-    :type  qsv_output_dir_path: DirectoryPath
-    :param validated_file_dir_path: Directory for cleaned and validated files.
-    :type  validated_file_dir_path: DirectoryPath
-    :param errors: Errors accumulated during processing.
-    :type  errors: list[ErrorRecord]
-    :param source_id: Identifier recorded for the input file in error records.
-    :type  source_id: NonEmptyStr | None
-    :param first_pass_schema_path: Optional pre-written first-pass JSON Schema path reused across files.
-    :type  first_pass_schema_path: FilePath | None
-    :param validated_schema_path: Optional pre-written second-pass JSON Schema path reused across files.
-    :type  validated_schema_path: FilePath | None
-    :param qsv_env_override: Optional pre-built ``qsv`` environment mapping reused across files.
-    :type  qsv_env_override: dict[str, str] | None
+    :param NonEmptyStr qsv_cmd: Command for executing ``qsv``.
+    :param FilePath xsv_file_path: Path to the data file to validate.
+    :param bytes header_bytes: Pre-serialized UTF-8 header bytes for headerless input files.
+    :param ValidatedXsvSchema xsv_schema: Schema describing the XSV columns, types, and parsing configuration.
+    :param DirectoryPath tmp_dir_path: Temporary working directory.
+    :param DirectoryPath qsv_output_dir_path: Directory for qsv output from failed executions.
+    :param DirectoryPath validated_file_dir_path: Directory for cleaned and validated files.
+    :param list[ErrorRecord] errors: Errors accumulated during processing.
+    :param NonEmptyStr | None source_id: Identifier recorded for the input file in error records.
+    :param FilePath | None first_pass_schema_path: Optional pre-written first-pass JSON Schema path reused across files.
+    :param FilePath | None validated_schema_path: Optional pre-written second-pass JSON Schema path reused across files.
+    :param dict[str, str] | None qsv_env_override: Optional pre-built ``qsv`` environment mapping reused across files.
     """
 
     qsv_cmd: NonEmptyStr
@@ -164,8 +140,7 @@ class CleanerValidatorArgs(BaseModel):
     def first_pass_schema(self) -> ValidatedXsvSchema:
         """Return the cached permissive first-pass validation schema from ``self.xsv_schema``.
 
-        :return: Permissive string-or-null XSV schema for first-pass structural validation.
-        :rtype: ValidatedXsvSchema
+        :return ValidatedXsvSchema: Permissive string-or-null XSV schema for first-pass structural validation.
         """
         return self.xsv_schema.first_pass_schema
 
@@ -173,8 +148,7 @@ class CleanerValidatorArgs(BaseModel):
     def qsv_env(self: Self) -> dict[str, str]:
         """Return the comment-free environment dictionary passed to post-first-pass ``qsv`` subprocesses.
 
-        :return: Environment mapping without ``QSV_COMMENT_CHAR``.
-        :rtype: dict[str, str]
+        :return dict[str, str]: Environment mapping without ``QSV_COMMENT_CHAR``.
         """
         if self.qsv_env_override is not None:
             return {k: v for k, v in self.qsv_env_override.items() if k != "QSV_COMMENT_CHAR"}
@@ -184,8 +158,7 @@ class CleanerValidatorArgs(BaseModel):
     def first_pass_qsv_env(self: Self) -> dict[str, str]:
         """Return the environment dictionary passed to first-pass ``qsv validate``.
 
-        :return: Environment mapping with ``QSV_COMMENT_CHAR`` set when ``comment_char`` is configured.
-        :rtype: dict[str, str]
+        :return dict[str, str]: Environment mapping with ``QSV_COMMENT_CHAR`` set when ``comment_char`` is configured.
         """
         comment_char = self.xsv_schema.xsv_config.comment_char
         if comment_char is not None:
@@ -196,8 +169,7 @@ class CleanerValidatorArgs(BaseModel):
     def xsv_file_base_name(self: Self) -> str:
         """Return the base name of the input XSV file without its final suffix.
 
-        :return: File stem.
-        :rtype: str
+        :return str: File stem.
         """
         return self.xsv_file_path.stem
 
@@ -205,8 +177,7 @@ class CleanerValidatorArgs(BaseModel):
     def file_name(self) -> str:
         """Return the identifier of the input XSV file used in error records.
 
-        :return: ``source_id`` if set, else ``xsv_file_path.name``.
-        :rtype: str
+        :return str: ``source_id`` if set, else ``xsv_file_path.name``.
         """
         return self.source_id or self.xsv_file_path.name
 
@@ -214,8 +185,7 @@ class CleanerValidatorArgs(BaseModel):
     def ext(self) -> str:
         """Return the standardized CSV file extension for all XSV intermediate and validated files.
 
-        :return: File extension ``'.csv'``.
-        :rtype: str
+        :return str: File extension ``'.csv'``.
         """
         return STANDARD_EXT
 
@@ -223,8 +193,7 @@ class CleanerValidatorArgs(BaseModel):
     def valid_file_suffix(self) -> str:
         """Return the suffix added to validator output files containing valid lines.
 
-        :return: Valid lines file suffix.
-        :rtype: str
+        :return str: Valid lines file suffix.
         """
         return f"valid{self.ext}"
 
@@ -232,18 +201,15 @@ class CleanerValidatorArgs(BaseModel):
     def invalid_file_suffix(self) -> str:
         """Return the suffix added to validator output files containing invalid lines.
 
-        :return: Invalid lines file suffix.
-        :rtype: str
+        :return str: Invalid lines file suffix.
         """
         return f"invalid{self.ext}"
 
     def stage_file_name(self, suffix: str) -> str:
         """Build an intermediate working filename using ``suffix`` and ``self.ext``.
 
-        :param suffix: Stage suffix appended to ``self.xsv_file_base_name``.
-        :type  suffix: str
-        :return: Intermediate filename inside ``self.tmp_dir_path``.
-        :rtype: str
+        :param str suffix: Stage suffix appended to ``self.xsv_file_base_name``.
+        :return str: Intermediate filename inside ``self.tmp_dir_path``.
         """
         return f"{self.xsv_file_base_name}{suffix}{self.ext}"
 
@@ -251,8 +217,7 @@ class CleanerValidatorArgs(BaseModel):
     def staged_header_file_name(self) -> str:
         """Return the filename of the header-staged input inside ``self.tmp_dir_path``.
 
-        :return: Header-staged filename.
-        :rtype: str
+        :return str: Header-staged filename.
         """
         return self.stage_file_name(HEADER_SUFFIX)
 
@@ -260,8 +225,7 @@ class CleanerValidatorArgs(BaseModel):
     def cleaned_file_name(self) -> str:
         """Return the filename written by ``qsv input`` inside ``self.tmp_dir_path``.
 
-        :return: Cleaned filename.
-        :rtype: str
+        :return str: Cleaned filename.
         """
         return self.stage_file_name(CLEANED_SUFFIX)
 
@@ -269,18 +233,15 @@ class CleanerValidatorArgs(BaseModel):
     def norm_file_name(self) -> str:
         """Return the filename written by ``qsv replace`` inside ``self.tmp_dir_path``.
 
-        :return: Null-normalized filename.
-        :rtype: str
+        :return str: Null-normalized filename.
         """
         return self.stage_file_name(NORM_SUFFIX)
 
     def validate_output_stem(self, *, first_pass: bool = True) -> str:
         """Build the output file stem for a ``qsv validate`` pass.
 
-        :param first_pass: Whether this is the first validation pass (defaults to ``True``).
-        :type  first_pass: bool
-        :return: Output file stem without extension.
-        :rtype: str
+        :param bool first_pass: Whether this is the first validation pass (defaults to ``True``).
+        :return str: Output file stem without extension.
         """
         pass_suffix = FIRST_STAGE_SUFFIX if first_pass else NORMALISED_VALIDATED_SUFFIX
         return f"{self.xsv_file_base_name}{pass_suffix}"
@@ -288,30 +249,24 @@ class CleanerValidatorArgs(BaseModel):
     def valid_output_path(self, *, first_pass: bool = True) -> Path:
         """Return the target ``--valid-output`` path for a ``qsv validate`` pass.
 
-        :param first_pass: Whether this is the first validation pass (defaults to ``True``).
-        :type  first_pass: bool
-        :return: Path to the validated output file inside ``self.tmp_dir_path``.
-        :rtype: Path
+        :param bool first_pass: Whether this is the first validation pass (defaults to ``True``).
+        :return Path: Path to the validated output file inside ``self.tmp_dir_path``.
         """
         return self.tmp_dir_path / f"{self.validate_output_stem(first_pass=first_pass)}{VALID_SUFFIX}{self.ext}"
 
     def prewritten_schema_path(self, *, first_pass: bool = True) -> Path | None:
         """Return the pre-written schema path for the requested validation pass when configured.
 
-        :param first_pass: Whether this is the first validation pass (defaults to ``True``).
-        :type  first_pass: bool
-        :return: Pre-written schema path if supplied, else ``None``.
-        :rtype: Path | None
+        :param bool first_pass: Whether this is the first validation pass (defaults to ``True``).
+        :return Path | None: Pre-written schema path if supplied, else ``None``.
         """
         return self.first_pass_schema_path if first_pass else self.validated_schema_path
 
     def schema_file_path(self, *, first_pass: bool = True) -> Path:
         """Return the serialized JSON Schema path for a ``qsv validate`` pass.
 
-        :param first_pass: Whether this is the first validation pass (defaults to ``True``).
-        :type  first_pass: bool
-        :return: Pre-written schema path when configured, else a per-pass path inside ``self.tmp_dir_path``.
-        :rtype: Path
+        :param bool first_pass: Whether this is the first validation pass (defaults to ``True``).
+        :return Path: Pre-written schema path when configured, else a per-pass path inside ``self.tmp_dir_path``.
         """
         prewritten = self.prewritten_schema_path(first_pass=first_pass)
         if prewritten is not None:
@@ -326,12 +281,9 @@ class CleanerValidatorArgs(BaseModel):
     ) -> FileNames:
         """Compute the file paths written during a ``qsv validate`` pass for ``input_file_name``.
 
-        :param input_file_name: Input file name in ``self.tmp_dir_path``.
-        :type  input_file_name: str
-        :param first_pass: Whether this is the first validation pass (defaults to ``True``).
-        :type  first_pass: bool
-        :return: Model containing derived output, error, valid/invalid split, and schema paths.
-        :rtype: FileNames
+        :param str input_file_name: Input file name in ``self.tmp_dir_path``.
+        :param bool first_pass: Whether this is the first validation pass (defaults to ``True``).
+        :return FileNames: Model containing derived output, error, valid/invalid split, and schema paths.
         """
         return FileNames(
             valid_output=self.valid_output_path(first_pass=first_pass),
@@ -344,16 +296,14 @@ class CleanerValidatorArgs(BaseModel):
     def record_exception(self, exc: Exception) -> None:
         """Append an :class:`ErrorRecord` built from ``exc`` for ``self.file_name``.
 
-        :param exc: Exception raised while processing the file.
-        :type  exc: Exception
+        :param Exception exc: Exception raised while processing the file.
         """
         self.errors.append(ErrorRecord.from_exception(self.file_name, exc))
 
     def record_qsv_error(self, result: subprocess.CompletedProcess[str]) -> None:
         """Append an :class:`ErrorRecord` built from a failed ``qsv`` subprocess result.
 
-        :param result: Completed ``qsv`` subprocess result.
-        :type  result: subprocess.CompletedProcess[str]
+        :param subprocess.CompletedProcess[str] result: Completed ``qsv`` subprocess result.
         """
         self.errors.append(ErrorRecord.from_qsv_result(self.file_name, result))
 
@@ -371,10 +321,8 @@ class XsvBatchDirs:
     def under_work_dir(cls, work_dir: Path) -> Self:
         """Construct standard ``tmp``, ``qsv_output``, ``validated``, and cache directories under ``work_dir``.
 
-        :param work_dir: Parent working directory.
-        :type work_dir: Path
-        :return: Populated :class:`XsvBatchDirs` instance.
-        :rtype: Self
+        :param Path work_dir: Parent working directory.
+        :return Self: Populated :class:`XsvBatchDirs` instance.
         """
         tmp_dir = work_dir / "tmp"
         return cls(
@@ -409,14 +357,10 @@ class XsvBatchResources(BaseModel):
     ) -> Self:
         """Create batch directories and materialize shared schema files, header bytes, and ``qsv_env``.
 
-        :param qsv_cmd: Resolved ``qsv`` executable path.
-        :type qsv_cmd: str
-        :param validated_schema: Validated XSV JSON Schema for the run.
-        :type validated_schema: ValidatedXsvSchema
-        :param dirs: Target directory layout for scratch, diagnostic, and validated outputs.
-        :type dirs: XsvBatchDirs
-        :return: Populated :class:`XsvBatchResources` instance.
-        :rtype: Self
+        :param str qsv_cmd: Resolved ``qsv`` executable path.
+        :param ValidatedXsvSchema validated_schema: Validated XSV JSON Schema for the run.
+        :param XsvBatchDirs dirs: Target directory layout for scratch, diagnostic, and validated outputs.
+        :return Self: Populated :class:`XsvBatchResources` instance.
         """
         cache_dir = dirs.qsv_cache_dir or (dirs.tmp_dir / "qsv_cache")
         for directory in (dirs.tmp_dir, dirs.qsv_output_dir, dirs.validated_dir, cache_dir):
@@ -459,14 +403,10 @@ class XsvBatchResources(BaseModel):
     ) -> CleanerValidatorArgs:
         """Build per-file :class:`CleanerValidatorArgs` sharing this batch's schemas and ``qsv_env``.
 
-        :param xsv_file_path: Local path to the uncompressed XSV input file.
-        :type xsv_file_path: Path
-        :param file_dirs: Per-file ``tmp``, ``qsv_output``, and ``validated`` directories.
-        :type file_dirs: XsvBatchDirs
-        :param source_id: Optional identifier recorded for the input file in error records.
-        :type source_id: str | None
-        :return: Configured :class:`CleanerValidatorArgs` instance.
-        :rtype: CleanerValidatorArgs
+        :param Path xsv_file_path: Local path to the uncompressed XSV input file.
+        :param XsvBatchDirs file_dirs: Per-file ``tmp``, ``qsv_output``, and ``validated`` directories.
+        :param str | None source_id: Optional identifier recorded for the input file in error records.
+        :return CleanerValidatorArgs: Configured :class:`CleanerValidatorArgs` instance.
         """
         return CleanerValidatorArgs(
             source_id=source_id,

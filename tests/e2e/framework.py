@@ -175,14 +175,10 @@ def reconstruct_load_info(
     pointing at the filesystem destination containing ``<dataset_name>`` (or the named
     ``use_destination`` from ``dlt.config`` when supplied).
 
-    :param output_dir: directory containing ``report.txt`` or ``pipeline_metadata/report.txt``
-    :type output_dir: Path
-    :param bucket_dir: optional separate filesystem destination bucket directory
-    :type bucket_dir: Path | None
-    :param use_destination: optional configured dlt destination block name
-    :type use_destination: str | None
-    :return: reconstructed LoadInfo, or None if the report indicates an error or no report exists
-    :rtype: LoadInfo | None
+    :param Path output_dir: directory containing ``report.txt`` or ``pipeline_metadata/report.txt``
+    :param Path | None bucket_dir: optional separate filesystem destination bucket directory
+    :param str | None use_destination: optional configured dlt destination block name
+    :return LoadInfo | None: reconstructed LoadInfo, or None if the report indicates an error or no report exists
     """
     output_dir = Path(output_dir)
     candidate_reports = (output_dir / PIPELINE_DIR_NAME / "report.txt", output_dir / "report.txt")
@@ -270,13 +266,10 @@ def _docker_image_exists(image_tag: str) -> bool:
 def ensure_docker_image(image_tag: str | None = None, *, force_rebuild: bool = False) -> str:
     """Build the Docker image from the repository Dockerfile if not already present or built in this session.
 
-    :param image_tag: optional image tag; defaults to ``ghcr.io/kbase/cdm-data-loaders:test_container``
-    :type image_tag: str | None
-    :param force_rebuild: force running ``docker build`` even if already built in this session
-    :type force_rebuild: bool
+    :param str | None image_tag: optional image tag; defaults to ``ghcr.io/kbase/cdm-data-loaders:test_container``
+    :param bool force_rebuild: force running ``docker build`` even if already built in this session
     :raises RuntimeError: if ``docker build`` fails
-    :return: Docker image tag
-    :rtype: str
+    :return str: Docker image tag
     """
     tag = image_tag or os.environ.get("CDM_TEST_DOCKER_IMAGE") or DEFAULT_DOCKER_IMAGE_TAG
     if not force_rebuild and (tag in _built_docker_images or _docker_image_exists(tag)):
@@ -325,8 +318,7 @@ def _normalize_cli_args(cli_args: list[str]) -> list[str]:
 def _library_roots() -> frozenset[Path]:
     """Return resolved and unresolved standard-library and site-packages roots.
 
-    :return: Set of host library root directories.
-    :rtype: frozenset[Path]
+    :return frozenset[Path]: Set of host library root directories.
     """
     sys_paths = sysconfig.get_paths()
     roots: set[Path] = set()
@@ -342,12 +334,9 @@ def _library_roots() -> frozenset[Path]:
 def _is_container_importable_module(module_name: str, module_file: Path) -> bool:
     """Return whether ``module_name`` resolves to ``module_file`` inside the Docker container without staging.
 
-    :param module_name: Valid dotted Python module name in ``sys.modules``.
-    :type module_name: str
-    :param module_file: Host file path backing ``module_name``.
-    :type module_file: Path
-    :return: ``True`` if ``module_name`` is importable from stdlib, ``.venv``, ``/app/src``, or ``/app``.
-    :rtype: bool
+    :param str module_name: Valid dotted Python module name in ``sys.modules``.
+    :param Path module_file: Host file path backing ``module_name``.
+    :return bool: ``True`` if ``module_name`` is importable from stdlib, ``.venv``, ``/app/src``, or ``/app``.
     """
     parts = module_name.split(".")
     tail = parts[-1]
@@ -377,12 +366,9 @@ def _is_container_importable_module(module_name: str, module_file: Path) -> bool
 def _write_pymodule_file(module_name: str, pymodules_dir: Path) -> Path:
     """Prepare parent package directories under ``pymodules_dir`` and return the target ``.py`` path.
 
-    :param module_name: Valid dotted Python module name.
-    :type module_name: str
-    :param pymodules_dir: Staging root mounted at ``/pymodules`` in Docker.
-    :type pymodules_dir: Path
-    :return: Target ``.py`` file path under ``pymodules_dir``.
-    :rtype: Path
+    :param str module_name: Valid dotted Python module name.
+    :param Path pymodules_dir: Staging root mounted at ``/pymodules`` in Docker.
+    :return Path: Target ``.py`` file path under ``pymodules_dir``.
     """
     parts = module_name.split(".")
     pymodules_dir.mkdir(parents=True, exist_ok=True)
@@ -405,18 +391,12 @@ def _stage_file_module(
 ) -> bool:
     """Copy a non-container-importable file-backed module and its dynamic dependencies into ``pymodules_dir``.
 
-    :param module: Loaded Python module object.
-    :type module: ModuleType
-    :param module_name: Dotted module name registered in ``sys.modules``.
-    :type module_name: str
-    :param mod_file: Host ``.py`` file backing ``module``.
-    :type mod_file: Path
-    :param pymodules_dir: Host directory mounted at ``/pymodules`` inside the container.
-    :type pymodules_dir: Path
-    :param seen: Set of already-visited module names.
-    :type seen: set[str]
-    :return: ``True`` if ``mod_file`` was copied to ``pymodules_dir``, else ``False``.
-    :rtype: bool
+    :param ModuleType module: Loaded Python module object.
+    :param str module_name: Dotted module name registered in ``sys.modules``.
+    :param Path mod_file: Host ``.py`` file backing ``module``.
+    :param Path pymodules_dir: Host directory mounted at ``/pymodules`` inside the container.
+    :param set[str] seen: Set of already-visited module names.
+    :return bool: ``True`` if ``mod_file`` was copied to ``pymodules_dir``, else ``False``.
     """
     if _is_container_importable_module(module_name, mod_file) or not mod_file.is_file():
         return False
@@ -439,14 +419,10 @@ def materialize_dynamic_module(
 ) -> bool:
     """Materialize an in-memory or non-container-importable ``sys.modules`` entry into ``pymodules_dir``.
 
-    :param module_name: Dotted module name registered in ``sys.modules``.
-    :type module_name: str
-    :param pymodules_dir: Host directory mounted at ``/pymodules`` inside the container.
-    :type pymodules_dir: Path
-    :param visited: Optional set of already-inspected module names to prevent cycles.
-    :type visited: set[str] | None
-    :return: ``True`` if a module file was written to ``pymodules_dir``, else ``False``.
-    :rtype: bool
+    :param str module_name: Dotted module name registered in ``sys.modules``.
+    :param Path pymodules_dir: Host directory mounted at ``/pymodules`` inside the container.
+    :param set[str] | None visited: Optional set of already-inspected module names to prevent cycles.
+    :return bool: ``True`` if a module file was written to ``pymodules_dir``, else ``False``.
     """
     seen = visited if visited is not None else set()
     if module_name in seen:
@@ -487,14 +463,10 @@ def materialize_dynamic_module(
 def _stage_aux_file(host_file: Path, aux_dir: Path, aux_counter: int) -> str:
     """Copy ``host_file`` into ``aux_dir`` with an indexed filename and return its container path.
 
-    :param host_file: Host file path to stage.
-    :type host_file: Path
-    :param aux_dir: Host auxiliary directory mounted at ``/aux_dir``.
-    :type aux_dir: Path
-    :param aux_counter: Monotonic file index avoiding basename collisions.
-    :type aux_counter: int
-    :return: Container path string under ``/aux_dir``.
-    :rtype: str
+    :param Path host_file: Host file path to stage.
+    :param Path aux_dir: Host auxiliary directory mounted at ``/aux_dir``.
+    :param int aux_counter: Monotonic file index avoiding basename collisions.
+    :return str: Container path string under ``/aux_dir``.
     """
     resolved = host_file.resolve()
     aux_dir.mkdir(parents=True, exist_ok=True)
@@ -569,17 +541,12 @@ class PipelineTestRunner:
     ) -> LoadInfo | None:
         """Execute ``pipeline`` in the configured mode and return its ``LoadInfo``.
 
-        :param pipeline: pipeline name, module, CliRunner, PipelineSpec, or pipeline run function
-        :type pipeline: PipelineIdentifier
-        :param settings: optional pre-built settings instance
-        :type settings: CtsSettings | LoggerSettings | None
-        :param cli_args: optional explicit CLI argument list (excluding the program name)
-        :type cli_args: list[str] | None
-        :param overrides: optional field overrides applied if building or updating settings
-        :type overrides: Any
+        :param PipelineIdentifier pipeline: pipeline name, module, CliRunner, PipelineSpec, or pipeline run function
+        :param CtsSettings | LoggerSettings | None settings: optional pre-built settings instance
+        :param list[str] | None cli_args: optional explicit CLI argument list (excluding the program name)
+        :param Any overrides: optional field overrides applied if building or updating settings
         :raises ValueError: if neither settings nor cli_args are provided and settings cannot be built
-        :return: pipeline LoadInfo (or ReconstructedLoadInfo in cli/docker modes)
-        :rtype: LoadInfo | None
+        :return LoadInfo | None: pipeline LoadInfo (or ReconstructedLoadInfo in cli/docker modes)
         """
         spec = resolve_pipeline(pipeline)
         effective_settings = settings
@@ -633,7 +600,10 @@ class PipelineTestRunner:
         output_dir: Path,
         use_destination: str,
     ) -> LoadInfo | None:
-        """Execute the pipeline in-process via ``CliRunner.run``."""
+        """Execute the pipeline in-process via ``CliRunner.run``.
+
+        :raises ValueError: if spec.settings_cls is None or spec.pipeline_fn is None
+        """
         if spec.settings_cls is None or spec.pipeline_fn is None:
             err_msg = f"Pipeline {spec.cli_command!r} does not expose settings_cls and pipeline_fn for run_cli"
             raise ValueError(err_msg)
@@ -661,7 +631,10 @@ class PipelineTestRunner:
         output_dir: Path,
         use_destination: str,
     ) -> LoadInfo | None:
-        """Execute the pipeline via ``cdm_data_loaders.pipelines.<pipeline>.cli()`` and reconstruct LoadInfo."""
+        """Execute the pipeline via ``cdm_data_loaders.pipelines.<pipeline>.cli()`` and reconstruct LoadInfo.
+
+        :raises ValueError: if spec.cli_callable is None
+        """
         if spec.cli_callable is None:
             err_msg = f"Pipeline {spec.cli_command!r} does not expose a cli() entry point"
             raise ValueError(err_msg)
@@ -711,7 +684,11 @@ class PipelineTestRunner:
         output_dir: Path,
         use_destination: str,
     ) -> LoadInfo | None:
-        """Execute the pipeline inside the Docker container and reconstruct LoadInfo from mounted output."""
+        """Execute the pipeline inside the Docker container and reconstruct LoadInfo from mounted output.
+
+        :raises RuntimeError: if result.returncode != 0
+        :raises ValueError: if (result.returncode != 0 or 'exited with status' in stderr_and_stdout) and ('Unknown table name' in stderr_and_stdout or 'ValueError' in stderr_and_stdout)
+        """
         image_tag = ensure_docker_image(self.docker_image)
         input_dir_str = _extract_flag_value(args, INPUT_DIR_FLAGS)
         if not input_dir_str:
@@ -801,14 +778,10 @@ class PipelineTestRunner:
     ) -> list[str]:
         """Rewrite host file paths and materialize dynamic modules for container execution.
 
-        :param args: Normalized CLI argument tokens for the target pipeline.
-        :type args: list[str]
-        :param aux_dir: Host auxiliary directory mounted at ``/aux_dir``.
-        :type aux_dir: Path
-        :param pymodules_dir: Host directory mounted at ``/pymodules``.
-        :type pymodules_dir: Path
-        :return: Translated CLI argument list referencing container paths.
-        :rtype: list[str]
+        :param list[str] args: Normalized CLI argument tokens for the target pipeline.
+        :param Path aux_dir: Host auxiliary directory mounted at ``/aux_dir``.
+        :param Path pymodules_dir: Host directory mounted at ``/pymodules``.
+        :return list[str]: Translated CLI argument list referencing container paths.
         """
         translated: list[str] = []
         idx = 0

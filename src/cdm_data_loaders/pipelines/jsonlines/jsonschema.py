@@ -33,10 +33,8 @@ from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema
 def _make_resolve_error(schema: RefCheckedSchema) -> ParseErrorResolver:
     """Build the per-record JSON Schema validation closure.
 
-    :param schema: Validated, reference-checked JSON Schema wrapper.
-    :type schema: RefCheckedSchema
-    :return: Error-resolver callable returning ``None`` or a JSON error string.
-    :rtype: ParseErrorResolver
+    :param RefCheckedSchema schema: Validated, reference-checked JSON Schema wrapper.
+    :return ParseErrorResolver: Error-resolver callable returning ``None`` or a JSON error string.
     """
     validator = schema.build_validator(format_checker=FormatChecker())
 
@@ -56,14 +54,10 @@ def build_entity_resource(
 ) -> DltResource:
     """Read plain or gzip JSONL files for one entity and route validated pages.
 
-    :param table_name: Table name.
-    :type table_name: str
-    :param schema: Validated, reference-checked JSON Schema for the table.
-    :type schema: RefCheckedSchema
-    :param settings: Pipeline configuration.
-    :type settings: JsonlJsonschemaIngestSettings
-    :return: Resource yielding validated and rejected records for this entity.
-    :rtype: DltResource
+    :param str table_name: Table name.
+    :param RefCheckedSchema schema: Validated, reference-checked JSON Schema for the table.
+    :param JsonlJsonschemaIngestSettings settings: Pipeline configuration.
+    :return DltResource: Resource yielding validated and rejected records for this entity.
     """
     return build_shared_entity_resource(
         table_name,
@@ -75,10 +69,8 @@ def build_entity_resource(
 def run_jsonlines_pipeline(settings: JsonlJsonschemaIngestSettings) -> LoadInfo | None:
     """Load requested tables using the validated registry and precomputed PyArrow schemas.
 
-    :param settings: pipeline configuration
-    :type settings: JsonlJsonschemaIngestSettings
-    :return: load information for the pipeline
-    :rtype: LoadInfo | None
+    :param JsonlJsonschemaIngestSettings settings: pipeline configuration
+    :return LoadInfo | None: load information for the pipeline
     """
     return run_registry_ingest(
         settings,

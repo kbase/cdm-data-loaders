@@ -39,10 +39,8 @@ from tests.helpers.paths_and_constants import LOCAL_FS
 def make_settings(monkeypatch: pytest.MonkeyPatch) -> SettingsFactory:
     """Build a settings object from string values supplied as init kwargs, env vars, or CLI args.
 
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Settings factory callable.
-    :rtype: SettingsFactory
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return SettingsFactory: Settings factory callable.
     """
 
     def _make(settings_cls: type[BaseSettings], source: str, values: Mapping[str, str]) -> BaseSettings:
@@ -66,10 +64,8 @@ def make_settings(monkeypatch: pytest.MonkeyPatch) -> SettingsFactory:
 def input_dir(tmp_path: Path) -> Path:
     """Create and return an existing input directory under ``tmp_path``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Resolved input directory path.
-    :rtype: Path
+    :param Path tmp_path: Per-test temporary directory.
+    :return Path: Resolved input directory path.
     """
     path = tmp_path / "input"
     path.mkdir(exist_ok=True)
@@ -80,10 +76,8 @@ def input_dir(tmp_path: Path) -> Path:
 def output_dir(tmp_path: Path) -> Path:
     """Return a resolved output directory path under ``tmp_path`` that does not exist yet.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Resolved output directory path.
-    :rtype: Path
+    :param Path tmp_path: Per-test temporary directory.
+    :return Path: Resolved output directory path.
     """
     return (tmp_path / "output").resolve()
 
@@ -92,12 +86,9 @@ def output_dir(tmp_path: Path) -> Path:
 def test_defaults(input_dir: Path, output_dir: Path) -> dict[str, Any]:
     """Return defaults for required ``CtsSettings`` fields.
 
-    :param input_dir: Existing input directory fixture.
-    :type input_dir: Path
-    :param output_dir: Target output directory fixture.
-    :type output_dir: Path
-    :return: Dictionary of required field defaults.
-    :rtype: dict[str, Any]
+    :param Path input_dir: Existing input directory fixture.
+    :param Path output_dir: Target output directory fixture.
+    :return dict[str, Any]: Dictionary of required field defaults.
     """
     return {INPUT_DIR: input_dir, OUTPUT_DIR: output_dir, USE_DESTINATION: LOCAL_FS}
 
@@ -106,12 +97,9 @@ def test_defaults(input_dir: Path, output_dir: Path) -> dict[str, Any]:
 def test_cts_settings(input_dir: Path, output_dir: Path) -> frozendict[str, Any]:
     """Return a raw settings dictionary with all ``CtsSettings`` fields specified.
 
-    :param input_dir: Existing input directory fixture.
-    :type input_dir: Path
-    :param output_dir: Target output directory fixture.
-    :type output_dir: Path
-    :return: Frozen dictionary of raw field values.
-    :rtype: frozendict[str, Any]
+    :param Path input_dir: Existing input directory fixture.
+    :param Path output_dir: Target output directory fixture.
+    :return frozendict[str, Any]: Frozen dictionary of raw field values.
     """
     return frozendict(
         {
@@ -131,10 +119,8 @@ def test_cts_settings(input_dir: Path, output_dir: Path) -> frozendict[str, Any]
 def test_cts_settings_reconciled(test_cts_settings: frozendict[str, Any]) -> frozendict[str, Any]:
     """Return reconciled ``CtsSettings`` dictionary matching ``model_dump()``.
 
-    :param test_cts_settings: Raw ``CtsSettings`` dictionary fixture.
-    :type test_cts_settings: frozendict[str, Any]
-    :return: Expected ``model_dump()`` dictionary.
-    :rtype: frozendict[str, Any]
+    :param frozendict[str, Any] test_cts_settings: Raw ``CtsSettings`` dictionary fixture.
+    :return frozendict[str, Any]: Expected ``model_dump()`` dictionary.
     """
     pipeline_dir = test_cts_settings[OUTPUT_DIR] / PIPELINE_DIR_NAME
     return frozendict(
@@ -155,12 +141,9 @@ def test_cts_settings_reconciled(test_cts_settings: frozendict[str, Any]) -> fro
 def dlt_test_settings(tmp_path: Path, dlt_destination_config: str) -> CtsSettings:
     """Return ``CtsSettings`` configured for ``local_fs`` with pipeline metadata in ``output_dir``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Active destination name fixture.
-    :type dlt_destination_config: str
-    :return: Configured ``CtsSettings`` instance.
-    :rtype: CtsSettings
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :return CtsSettings: Configured ``CtsSettings`` instance.
     """
     return make_cts_settings(
         CtsSettings,
@@ -175,10 +158,8 @@ def dlt_test_settings(tmp_path: Path, dlt_destination_config: str) -> CtsSetting
 def slack_mock(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     """Replace the dlt Slack sender used by ``send_slack_message_carefully``.
 
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Installed ``MagicMock``.
-    :rtype: MagicMock
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return MagicMock: Installed ``MagicMock``.
     """
     mock = MagicMock()
     monkeypatch.setattr(reporting, "send_slack_message", mock)

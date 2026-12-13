@@ -28,18 +28,13 @@ def _buffer_level_pyarrow_element(
 ) -> Iterable[DataItemWithMeta]:
     """Convert a level-streamed XML element by its tag name and add the resulting rows to ``buffer``.
 
-    :param element: Streamed XML element at ``level``.
-    :type element: Element
-    :param level: XML depth level relative to the root element.
-    :type level: int
-    :param settings: Pipeline configuration.
-    :type settings: XmlToPyArrowSettings
-    :param buffer: Multi-table PyArrow batch buffer.
-    :type buffer: DictBuffer
-    :param source_file: Relative path or identifier of the XML file being parsed, if any.
-    :type source_file: str | None
-    :return: Flushed PyArrow table batches, if any.
-    :rtype: Iterable[DataItemWithMeta]
+    :param Element element: Streamed XML element at ``level``.
+    :param int level: XML depth level relative to the root element.
+    :param XmlToPyArrowSettings settings: Pipeline configuration.
+    :param DictBuffer buffer: Multi-table PyArrow batch buffer.
+    :param str | None source_file: Relative path or identifier of the XML file being parsed, if any.
+    :return Iterable[DataItemWithMeta]: Flushed PyArrow table batches, if any.
+    :raises ValueError: if converter is None
     """
     tag_name = local_name(element.tag)
     converter = settings.xml_level_converters.get(tag_name)
@@ -65,14 +60,10 @@ def _process_xml_file_to_pyarrow_at_level(
 ) -> Generator[DataItemWithMeta]:
     """Stream XML elements at ``level``, convert each by its tag name, and yield PyArrow batches.
 
-    :param file_path: Local path or ``dlt`` file item.
-    :type file_path: FileSource
-    :param settings: Pipeline configuration.
-    :type settings: XmlToPyArrowSettings
-    :param level: XML depth level relative to the root element.
-    :type level: int
-    :yield: Pages of PyArrow tables.
-    :rtype: Generator[DataItemWithMeta]
+    :param FileSource file_path: Local path or ``dlt`` file item.
+    :param XmlToPyArrowSettings settings: Pipeline configuration.
+    :param int level: XML depth level relative to the root element.
+    :yield Generator[DataItemWithMeta]: Pages of PyArrow tables.
     """
     buffer = DictBuffer.from_settings(settings)
 
@@ -99,12 +90,10 @@ def process_xml_file_to_pyarrow(file_path: FileSource, settings: XmlToPyArrowSet
     ``settings.schema_map``). Otherwise, elements matching ``settings.xml_tag`` are streamed and buffered into
     ``settings.table_name``.
 
-    :param file_path: Local path or ``dlt`` file item.
-    :type file_path: FileSource
-    :param settings: Pipeline configuration including ``xml_tag``/``table_name`` or ``xml_level``, ``xsd_schema``, and ``schema_map``.
-    :type settings: XmlToPyArrowSettings
-    :yield: Pages of PyArrow tables or row dictionaries.
-    :rtype: Generator[DataItemWithMeta]
+    :param FileSource file_path: Local path or ``dlt`` file item.
+    :param XmlToPyArrowSettings settings: Pipeline configuration including ``xml_tag``/``table_name`` or ``xml_level``, ``xsd_schema``, and ``schema_map``.
+    :yield Generator[DataItemWithMeta]: Pages of PyArrow tables or row dictionaries.
+    :raises RuntimeError: if convert_element is None
     """
     xml_level = getattr(settings, "xml_level", None)
     if isinstance(xml_level, int):

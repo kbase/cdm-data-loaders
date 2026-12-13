@@ -43,10 +43,8 @@ TRANSIENT_FTP_EXCEPTIONS: Final[tuple[type[BaseException], ...]] = (
 def connect_ftp(host: str, timeout: int = DEFAULT_TIMEOUT) -> FTP:
     """Connect and log in to an FTP server with TCP keepalive enabled.
 
-    :param host: FTP hostname
-    :type host: str
-    :param timeout: connection timeout in seconds
-    :type timeout: int
+    :param str host: FTP hostname
+    :param int timeout: connection timeout in seconds
     :return: logged-in FTP connection
     """
     ftp = FTP(host, timeout=timeout)  # noqa: S321
@@ -59,12 +57,9 @@ def connect_ftp(host: str, timeout: int = DEFAULT_TIMEOUT) -> FTP:
 def ftp_session(host: str, ftp: FTP | None = None, timeout: int = DEFAULT_TIMEOUT) -> Iterator[FTP]:
     """Context manager yielding an active FTP connection and closing it on exit if created here.
 
-    :param host: FTP hostname
-    :type host: str
-    :param ftp: optional existing FTP connection (caller manages lifecycle when provided)
-    :type ftp: FTP | None
-    :param timeout: connection timeout in seconds
-    :type timeout: int
+    :param str host: FTP hostname
+    :param FTP | None ftp: optional existing FTP connection (caller manages lifecycle when provided)
+    :param int timeout: connection timeout in seconds
     """
     owns_ftp = ftp is None
     active_ftp = connect_ftp(host, timeout=timeout) if ftp is None else ftp
@@ -98,12 +93,9 @@ def _set_keepalive(ftp: FTP, idle: int = 30, interval: int = 10, count: int = 3)
 def ftp_noop_keepalive(ftp: FTP, last_activity: float, interval: int = 25) -> float:
     """Send NOOP if the connection has been idle longer than *interval* seconds.
 
-    :param ftp: active FTP connection
-    :type ftp: FTP
-    :param last_activity: monotonic timestamp of last FTP activity
-    :type last_activity: float
-    :param interval: seconds of idle time before sending NOOP
-    :type interval: int
+    :param FTP ftp: active FTP connection
+    :param float last_activity: monotonic timestamp of last FTP activity
+    :param int interval: seconds of idle time before sending NOOP
     :return: updated last-activity timestamp
     """
     if time.monotonic() - last_activity > interval:
@@ -121,14 +113,10 @@ def ftp_retry(
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Build a tenacity retry decorator for transient FTP and socket errors.
 
-    :param retries: Total attempt count before re-raising.
-    :type retries: int
-    :param wait: Optional tenacity wait strategy; defaults to ``wait_fixed(RETRY_WAIT_SECONDS)``.
-    :type wait: wait_base | None
-    :param retry_logger: Optional logger receiving pre-sleep warnings; defaults to this module logger.
-    :type retry_logger: Logger | None
-    :return: Tenacity retry decorator.
-    :rtype: Callable[[Callable[..., Any]], Callable[..., Any]]
+    :param int retries: Total attempt count before re-raising.
+    :param wait_base | None wait: Optional tenacity wait strategy; defaults to ``wait_fixed(RETRY_WAIT_SECONDS)``.
+    :param Logger | None retry_logger: Optional logger receiving pre-sleep warnings; defaults to this module logger.
+    :return Callable[[Callable[..., Any]], Callable[..., Any]]: Tenacity retry decorator.
     """
     return retry(
         retry=retry_if_exception_type(TRANSIENT_FTP_EXCEPTIONS),
@@ -142,14 +130,10 @@ def ftp_retry(
 def ftp_list_dir(ftp: FTP, path: PurePosixPath, retries: int = DEFAULT_RETRIES) -> list[PurePosixPath]:
     """List files in an FTP directory with retry on transient errors.
 
-    :param ftp: active FTP connection
-    :type ftp: FTP
-    :param path: remote directory path
-    :type path: PurePosixPath
-    :param retries: number of retry attempts
-    :type retries: int
-    :return: list of filenames
-    :rtype: list[PurePosixPath]
+    :param FTP ftp: active FTP connection
+    :param PurePosixPath path: remote directory path
+    :param int retries: number of retry attempts
+    :return list[PurePosixPath]: list of filenames
     """
     ftp.cwd(str(path))
 
@@ -172,18 +156,12 @@ def ftp_download_file(
 ) -> str | None:
     """Download a single file from FTP with retry on transient errors and optional in-stream hashing.
 
-    :param ftp: active FTP connection
-    :type ftp: FTP
-    :param remote_path: remote file path
-    :type remote_path: PurePosixPath
-    :param local_path: local destination path
-    :type local_path: Path
-    :param retries: number of retry attempts
-    :type retries: int
-    :param checksum_fn: optional checksum algorithm name (for example, ``"md5"``)
-    :type checksum_fn: str | None
-    :return: computed checksum digest when ``checksum_fn`` is set, otherwise ``None``
-    :rtype: str | None
+    :param FTP ftp: active FTP connection
+    :param PurePosixPath remote_path: remote file path
+    :param Path local_path: local destination path
+    :param int retries: number of retry attempts
+    :param str | None checksum_fn: optional checksum algorithm name (for example, ``"md5"``)
+    :return str | None: computed checksum digest when ``checksum_fn`` is set, otherwise ``None``
     """
     validated_algo = validate_checksum_fn(checksum_fn) if checksum_fn is not None else None
 
@@ -199,14 +177,10 @@ def ftp_download_file(
 def ftp_retrieve_text(ftp: FTP, remote_path: PurePosixPath, retries: int = DEFAULT_RETRIES) -> str:
     """Retrieve a text file from FTP with retry on transient errors.
 
-    :param ftp: active FTP connection
-    :type ftp: FTP
-    :param remote_path: remote file path
-    :type remote_path: PurePosixPath
-    :param retries: number of retry attempts
-    :type retries: int
-    :return: file content joined with newlines
-    :rtype: str
+    :param FTP ftp: active FTP connection
+    :param PurePosixPath remote_path: remote file path
+    :param int retries: number of retry attempts
+    :return str: file content joined with newlines
     """
 
     @ftp_retry(retries)
@@ -228,10 +202,8 @@ class ThreadLocalFTP:
     def __init__(self, host: str, timeout: int = DEFAULT_TIMEOUT) -> None:
         """Initialise with FTP host and timeout.
 
-        :param host: FTP hostname (required — no default)
-        :type host: str
-        :param timeout: connection timeout in seconds
-        :type timeout: int
+        :param str host: FTP hostname (required — no default)
+        :param int timeout: connection timeout in seconds
         """
         self._host = host
         self._timeout = timeout

@@ -28,7 +28,11 @@ def freeze_value(value: object) -> Value: ...
 
 
 def freeze_value(value: object) -> Value:
-    """Own JSON-shaped values deeply, retaining finite Decimal numbers exactly."""
+    """Own JSON-shaped values deeply, retaining finite Decimal numbers exactly.
+
+    :raises TypeError: if the operation cannot be completed
+    :raises ValueError: if isinstance(value, (float, Decimal)) or not (value.is_finite() if isinstance(value, Decimal) else isfinite(value))
+    """
     if value is None or isinstance(value, (str, bool, int)):
         return value
     if isinstance(value, (float, Decimal)):
@@ -48,7 +52,10 @@ def freeze_value(value: object) -> Value:
 
 
 def freeze_mapping(value: Mapping[str, object]) -> Mapping[str, Value]:
-    """Copy a mapping into recursively immutable schema values."""
+    """Copy a mapping into recursively immutable schema values.
+
+    :raises TypeError: if not isinstance(result, Mapping)
+    """
     result = freeze_value(value)
     if not isinstance(result, Mapping):
         msg = "Expected a schema mapping"

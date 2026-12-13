@@ -97,7 +97,10 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
     max_recursion_depth: MaxRecursionDepth
 
     def _validate_target_selection(self) -> None:
-        """Validate mutually exclusive single-tag and level-based target selection fields."""
+        """Validate mutually exclusive single-tag and level-based target selection fields.
+
+        :raises InvalidXmlTargetSelectionError: if self.root_tag is not None
+        """
         if self.xml_level is not None:
             if self.xml_tag is not None or self.table_name is not None:
                 err_msg = "xml_level cannot be combined with xml_tag or table_name"
@@ -113,7 +116,10 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
             raise InvalidXmlTargetSelectionError(err_msg)
 
     def _resolve_level_schema_map(self) -> None:
-        """Validate `file_preprocessors` and `table_transforms`, and populate `_schema_map` for level-based mode."""
+        """Validate `file_preprocessors` and `table_transforms`, and populate `_schema_map` for level-based mode.
+
+        :raises InvalidXmlPipelineHookError: if the operation cannot be completed
+        """
         valid_tables = self._xml_level_converters or self._pyarrow_schemas
         try:
             self._validate_configured_tables(valid_tables)
@@ -122,7 +128,11 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
         self._resolve_multi_table_schema_map(self._pyarrow_schemas)
 
     def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:
-        """Validate target selection mode, load the XSD, and resolve `_schema_map`."""
+        """Validate target selection mode, load the XSD, and resolve `_schema_map`.
+
+        :raises InvalidXmlPipelineHookError: if self.xml_level is not None
+        :raises _classify_xmltopyarrow_xsd_error: if the operation cannot be completed
+        """
         self._validate_target_selection()
 
         pyarrow_schema: pa.Schema | None = None
@@ -166,8 +176,7 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
     def _resolve_pyarrow_schema(self) -> pa.Schema:
         """Return the PyArrow schema for single-tag mode.
 
-        :return: PyArrow schema for xml_tag
-        :rtype : pa.Schema
+        :return pa.Schema: PyArrow schema for xml_tag
         """
         return generate_pyarrow_schema(
             self._xsd_schema,
@@ -178,8 +187,7 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
     def _resolve_pyarrow_schemas(self) -> dict[str, pa.Schema]:
         """Return the mapping of table names to PyArrow schemas for level-based mode.
 
-        :return: mapping of element tag names to PyArrow schemas
-        :rtype : dict[str, pa.Schema]
+        :return dict[str, pa.Schema]: mapping of element tag names to PyArrow schemas
         """
         return generate_pyarrow_schemas_at_level(
             self._xsd_schema,
@@ -192,8 +200,7 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
     def xsd_schema(self) -> xmlschema.XMLSchema:
         """Return the loaded XMLSchema instance.
 
-        :return: loaded XMLSchema instance
-        :rtype : xmlschema.XMLSchema
+        :return xmlschema.XMLSchema: loaded XMLSchema instance
         """
         return self._xsd_schema
 
@@ -211,8 +218,7 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
     def pyarrow_schema(self) -> pa.Schema | None:
         """Return the generated PyArrow schema for xml_tag (or None in level mode).
 
-        :return: PyArrow schema or None
-        :rtype : pa.Schema | None
+        :return pa.Schema | None: PyArrow schema or None
         """
         return self._pyarrow_schema
 
@@ -220,8 +226,7 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
     def pyarrow_schemas(self) -> dict[str, pa.Schema]:
         """Return the mapping of target table names to generated PyArrow schemas.
 
-        :return: mapping of table names to PyArrow schemas
-        :rtype : dict[str, pa.Schema]
+        :return dict[str, pa.Schema]: mapping of table names to PyArrow schemas
         """
         return self._pyarrow_schemas
 
@@ -239,8 +244,7 @@ class PresetXmlToPyArrowSettings(XmlToPyArrowSettings):
     def _resolve_pyarrow_schema(self) -> pa.Schema:
         """Return the precomputed PyArrow schema for this preset pipeline.
 
-        :return: precomputed PyArrow schema
-        :rtype : pa.Schema
+        :return pa.Schema: precomputed PyArrow schema
         """
         return self.PRECOMPUTED_SCHEMA
 
@@ -268,7 +272,6 @@ class LevelPresetXmlToPyArrowSettings(XmlToPyArrowSettings):
     def _resolve_pyarrow_schemas(self) -> dict[str, pa.Schema]:
         """Return the precomputed PyArrow table schemas for this preset pipeline.
 
-        :return: mapping of table names to precomputed PyArrow schemas
-        :rtype : dict[str, pa.Schema]
+        :return dict[str, pa.Schema]: mapping of table names to precomputed PyArrow schemas
         """
         return dict(self.PRECOMPUTED_SCHEMAS)

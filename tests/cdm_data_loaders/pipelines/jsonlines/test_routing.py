@@ -33,12 +33,9 @@ EXPECTED_REJECTED_LINE_NO: Final[int] = 2
 def make_extract_settings(base_dir: Path, **overrides: object) -> JsonlExtractSettings:
     """Build a ``JsonlExtractSettings`` rooted at ``base_dir / "_settings"`` with ``table_name="widget"``.
 
-    :param base_dir: Base directory for staging settings subpaths.
-    :type base_dir: Path
-    :param overrides: Field overrides passed to ``JsonlExtractSettings``.
-    :type overrides: object
-    :return: Instantiated ``JsonlExtractSettings``.
-    :rtype: JsonlExtractSettings
+    :param Path base_dir: Base directory for staging settings subpaths.
+    :param object overrides: Field overrides passed to ``JsonlExtractSettings``.
+    :return JsonlExtractSettings: Instantiated ``JsonlExtractSettings``.
     """
     defaults: dict[str, object] = {
         "dataset_name": "test_dataset",
@@ -52,12 +49,9 @@ def make_extract_settings(base_dir: Path, **overrides: object) -> JsonlExtractSe
 def read_items(directory: Path, file_glob: str = "*.jsonl*") -> list[Any]:
     """List the ``dlt`` filesystem items in ``directory``.
 
-    :param directory: Root directory to scan.
-    :type directory: Path
-    :param file_glob: Glob pattern for matching files.
-    :type file_glob: str
-    :return: Materialized file item dictionaries.
-    :rtype: list[Any]
+    :param Path directory: Root directory to scan.
+    :param str file_glob: Glob pattern for matching files.
+    :return list[Any]: Materialized file item dictionaries.
     """
     return list(filesystem(bucket_url=str(directory), file_glob=file_glob))
 
@@ -65,12 +59,9 @@ def read_items(directory: Path, file_glob: str = "*.jsonl*") -> list[Any]:
 def run_validator(validator: Callable[[list[dict[str, Any]]], Any], item: dict[str, Any]) -> list[DataItemWithMeta]:
     """Run ``validator`` on a single-item page and return the tagged results.
 
-    :param validator: Page router callable.
-    :type validator: Callable[[list[dict[str, Any]]], Any]
-    :param item: Line record dictionary.
-    :type item: dict[str, Any]
-    :return: Yielded ``DataItemWithMeta`` pages.
-    :rtype: list[DataItemWithMeta]
+    :param Callable[[list[dict[str, Any]]], Any] validator: Page router callable.
+    :param dict[str, Any] item: Line record dictionary.
+    :return list[DataItemWithMeta]: Yielded ``DataItemWithMeta`` pages.
     """
     return list(validator([item]))
 
@@ -83,14 +74,10 @@ def make_router(
 ) -> Callable[[list[dict[str, Any]] | dict[str, Any]], Any]:
     """Build a page router for ``widget`` backed by ``model.model_validate``.
 
-    :param model: Pydantic model class validating each record.
-    :type model: type[BaseModel]
-    :param buffer_size: Maximum rows per flushed page.
-    :type buffer_size: int
-    :param use_pyarrow: Whether ``make_page_router`` emits Arrow tables for ``_rejected``.
-    :type use_pyarrow: bool
-    :return: Configured page router callable.
-    :rtype: Callable[[list[dict[str, Any]] | dict[str, Any]], Any]
+    :param type[BaseModel] model: Pydantic model class validating each record.
+    :param int buffer_size: Maximum rows per flushed page.
+    :param bool use_pyarrow: Whether ``make_page_router`` emits Arrow tables for ``_rejected``.
+    :return Callable[[list[dict[str, Any]] | dict[str, Any]], Any]: Configured page router callable.
     """
 
     def _resolve_error(record: dict[str, Any]) -> str | None:
@@ -111,10 +98,8 @@ def make_router(
 def tagged_pages(results: list[DataItemWithMeta]) -> list[tuple[str, int]]:
     """Return ``(table_name, row_count)`` pairs for tagged pages.
 
-    :param results: Yielded ``DataItemWithMeta`` pages.
-    :type results: list[DataItemWithMeta]
-    :return: List of ``(table_name, row_count)`` pairs.
-    :rtype: list[tuple[str, int]]
+    :param list[DataItemWithMeta] results: Yielded ``DataItemWithMeta`` pages.
+    :return list[tuple[str, int]]: List of ``(table_name, row_count)`` pairs.
     """
     return [(r.meta.table_name, len(r.data)) for r in results]
 
@@ -122,10 +107,8 @@ def tagged_pages(results: list[DataItemWithMeta]) -> list[tuple[str, int]]:
 def _split_widget_tags(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Filter zero-count rows and fan out ``tags`` into ``widget_tag`` rows.
 
-    :param row: Input JSON record.
-    :type row: dict[str, Any]
-    :return: Table-keyed output rows.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] row: Input JSON record.
+    :return dict[str, list[dict[str, Any]]]: Table-keyed output rows.
     """
     if row["count"] == 0:
         return {}

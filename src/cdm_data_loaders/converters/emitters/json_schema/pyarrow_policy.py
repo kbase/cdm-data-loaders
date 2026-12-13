@@ -42,10 +42,8 @@ PYARROW_LOGICAL_TYPES: Final[frozenset[str]] = frozenset(
 def emit_pyarrow_document(document: SchemaDocument) -> dict[str, Any]:
     """Emit a Draft 2020-12 JSON Schema document from a PyArrow IR document.
 
-    :param document: PyArrow-sourced IR schema document.
-    :type document: SchemaDocument
-    :return: Rendered JSON Schema dictionary with canonical top-level keyword ordering.
-    :rtype: dict[str, Any]
+    :param SchemaDocument document: PyArrow-sourced IR schema document.
+    :return dict[str, Any]: Rendered JSON Schema dictionary with canonical top-level keyword ordering.
     """
     body = emit_pyarrow_node(document.root)
     annotations = mutable_value(document.annotations)
@@ -70,10 +68,8 @@ def emit_pyarrow_document(document: SchemaDocument) -> dict[str, Any]:
 def emit_pyarrow_node(node: TypedNode) -> dict[str, Any]:
     """Wrap nullable PyArrow types and elements before applying outer field metadata.
 
-    :param node: PyArrow IR node to emit.
-    :type node: TypedNode
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param TypedNode node: PyArrow IR node to emit.
+    :return dict[str, Any]: Rendered JSON Schema dictionary.
     """
     result = emit_pyarrow_type(node)
     merge_annotations_and_extensions(
@@ -90,10 +86,8 @@ def emit_pyarrow_node(node: TypedNode) -> dict[str, Any]:
 def emit_pyarrow_type(node: TypedNode) -> dict[str, Any]:
     """Render structural and scalar PyArrow nodes from their typed children.
 
-    :param node: PyArrow IR node to emit.
-    :type node: TypedNode
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param TypedNode node: PyArrow IR node to emit.
+    :return dict[str, Any]: Rendered JSON Schema dictionary.
     """
     if node.type == "object":
         return closed_object_schema(
@@ -122,10 +116,8 @@ def emit_pyarrow_type(node: TypedNode) -> dict[str, Any]:
 def emit_pyarrow_field(field: Field) -> dict[str, Any]:
     """Place field descriptions and custom Arrow metadata outside nullable wrappers.
 
-    :param field: PyArrow IR field to emit.
-    :type field: Field
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param Field field: PyArrow IR field to emit.
+    :return dict[str, Any]: Rendered JSON Schema dictionary.
     """
     result = emit_pyarrow_node(field.node)
     return merge_annotations_and_extensions(

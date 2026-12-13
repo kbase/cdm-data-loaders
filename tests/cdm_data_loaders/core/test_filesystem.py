@@ -474,7 +474,10 @@ def test_build_filesystem_resource_pass_cts_wildcard_tokens_on_settings_file_glo
 
 
 def _skip_or_fail_preprocess(file_item: FileItemDict) -> FileItemDict | None:
-    """Filter skip.jsonl, raise FilePreprocessError on bad.jsonl, and pass other files through."""
+    """Filter skip.jsonl, raise FilePreprocessError on bad.jsonl, and pass other files through.
+
+    :raises FilePreprocessError: if rel == 'bad.jsonl'
+    """
     rel = file_item["relative_path"]
     if rel == "skip.jsonl":
         return None

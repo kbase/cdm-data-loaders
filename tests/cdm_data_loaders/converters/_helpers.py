@@ -31,10 +31,8 @@ JSON_SCHEMA_KEYWORDS: Final[frozenset[str]] = frozenset(
 def base_stored_schema(tables: dict[str, Any]) -> dict[str, Any]:
     """Build a minimal dlt stored-schema dictionary wrapping ``tables``.
 
-    :param tables: Mapping of table names to dlt table definitions.
-    :type tables: dict[str, Any]
-    :return: Stored-schema dictionary.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] tables: Mapping of table names to dlt table definitions.
+    :return dict[str, Any]: Stored-schema dictionary.
     """
     return {"name": "test_source", "tables": tables}
 
@@ -42,10 +40,8 @@ def base_stored_schema(tables: dict[str, Any]) -> dict[str, Any]:
 def base_table(**overrides: object) -> dict[str, Any]:
     """Build a minimal dlt table schema with a single non-nullable text column and optional overrides.
 
-    :param overrides: Field overrides merged into the table dictionary.
-    :type overrides: object
-    :return: Table schema dictionary.
-    :rtype: dict[str, Any]
+    :param object overrides: Field overrides merged into the table dictionary.
+    :return dict[str, Any]: Table schema dictionary.
     """
     table: dict[str, Any] = {
         "columns": {"col": {"name": "col", "data_type": "text", "nullable": False}},
@@ -57,10 +53,8 @@ def base_table(**overrides: object) -> dict[str, Any]:
 def base_object_schema(**overrides: object) -> dict[str, Any]:
     """Build a minimal valid Draft 2020-12 root object schema with optional overrides.
 
-    :param overrides: Keyword overrides merged into the root schema dictionary.
-    :type overrides: object
-    :return: JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param object overrides: Keyword overrides merged into the root schema dictionary.
+    :return dict[str, Any]: JSON Schema dictionary.
     """
     schema: dict[str, Any] = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -74,10 +68,8 @@ def base_object_schema(**overrides: object) -> dict[str, Any]:
 def iter_schema_keywords(node: dict[str, Any]) -> Iterator[str]:
     """Yield every JSON Schema keyword key in ``node``, descending into subschemas.
 
-    :param node: JSON Schema dictionary.
-    :type node: dict[str, Any]
-    :return: Iterator of keyword strings.
-    :rtype: Iterator[str]
+    :param dict[str, Any] node: JSON Schema dictionary.
+    :return Iterator[str]: Iterator of keyword strings.
     """
     for key, value in node.items():
         yield key
@@ -96,10 +88,8 @@ def iter_schema_keywords(node: dict[str, Any]) -> Iterator[str]:
 def iter_extension_keys(node: dict[str, Any]) -> Iterator[str]:
     """Yield every ``x-`` prefixed key and nested extension block key in ``node``.
 
-    :param node: JSON Schema dictionary.
-    :type node: dict[str, Any]
-    :return: Iterator of extension key strings.
-    :rtype: Iterator[str]
+    :param dict[str, Any] node: JSON Schema dictionary.
+    :return Iterator[str]: Iterator of extension key strings.
     """
     for key, value in node.items():
         if key.startswith("x-"):
@@ -117,9 +107,7 @@ def iter_extension_keys(node: dict[str, Any]) -> Iterator[str]:
 def to_snake_case(key: str) -> str:
     """Convert camelCase/PascalCase segments in ``key`` to ``snake_case``.
 
-    :param key: Identifier string.
-    :type key: str
-    :return: Snake-cased string.
-    :rtype: str
+    :param str key: Identifier string.
+    :return str: Snake-cased string.
     """
     return re.sub(r"(?<!^)(?=[A-Z])", "_", key).lower()

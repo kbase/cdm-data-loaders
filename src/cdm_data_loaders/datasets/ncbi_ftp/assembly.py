@@ -48,10 +48,8 @@ class _AssemblyDownloadContext:
 def matches_assembly_file_filter(path: PurePosixPath) -> bool:
     """Return ``True`` when ``path`` ends with one of the suffixes in ``FILE_FILTERS``.
 
-    :param path: relative or remote file path
-    :type path: PurePosixPath
-    :return: ``True`` if ``path`` matches ``FILE_FILTERS``
-    :rtype: bool
+    :param PurePosixPath path: relative or remote file path
+    :return bool: ``True`` if ``path`` matches ``FILE_FILTERS``
     """
     return any(path.match(f"**{suffix}") for suffix in FILE_FILTERS)
 
@@ -59,10 +57,8 @@ def matches_assembly_file_filter(path: PurePosixPath) -> bool:
 def filter_assembly_checksums(checksums: dict[PurePosixPath, str]) -> dict[PurePosixPath, str]:
     """Filter a parsed ``md5checksums.txt`` mapping to files matching ``FILE_FILTERS``.
 
-    :param checksums: mapping of relative file paths to MD5 hex digests
-    :type checksums: dict[PurePosixPath, str]
-    :return: filtered mapping retaining entries whose suffixes match ``FILE_FILTERS``
-    :rtype: dict[PurePosixPath, str]
+    :param dict[PurePosixPath, str] checksums: mapping of relative file paths to MD5 hex digests
+    :return dict[PurePosixPath, str]: filtered mapping retaining entries whose suffixes match ``FILE_FILTERS``
     """
     return {fname: md5 for fname, md5 in checksums.items() if matches_assembly_file_filter(fname)}
 
@@ -70,10 +66,8 @@ def filter_assembly_checksums(checksums: dict[PurePosixPath, str]) -> dict[PureP
 def build_accession_path(assembly_dir: PurePosixPath) -> PurePosixPath:
     """Build the relative output path ``raw_data/{GCF|GCA}/{000}/{001}/{215}/{assembly_dir}``.
 
-    :param assembly_dir: assembly directory name (for example, ``GCF_000001215.4_Release_6...``)
-    :type assembly_dir: PurePosixPath
-    :return: relative destination path
-    :rtype: PurePosixPath
+    :param PurePosixPath assembly_dir: assembly directory name (for example, ``GCF_000001215.4_Release_6...``)
+    :return PurePosixPath: relative destination path
     :raises ValueError: if ``assembly_dir`` does not start with a valid RefSeq or GenBank accession
     """
     if m := ACCESSION_PARTS_REGEX.match(str(assembly_dir)):
@@ -85,10 +79,8 @@ def build_accession_path(assembly_dir: PurePosixPath) -> PurePosixPath:
 def parse_assembly_path(assembly_path: PurePosixPath) -> tuple[str, PurePosixPath, str]:
     """Extract ``(database, assembly_dir, accession)`` from an FTP or S3 assembly path.
 
-    :param assembly_path: FTP or S3 path containing an assembly directory segment
-    :type assembly_path: PurePosixPath
-    :return: tuple of ``(database, assembly_dir, accession)``
-    :rtype: tuple[str, PurePosixPath, str]
+    :param PurePosixPath assembly_path: FTP or S3 path containing an assembly directory segment
+    :return tuple[str, PurePosixPath, str]: tuple of ``(database, assembly_dir, accession)``
     :raises ValueError: if ``assembly_path`` cannot be parsed
     """
     if m := ASSEMBLY_PATH_REGEX.search(str(assembly_path)):
@@ -100,10 +92,8 @@ def parse_assembly_path(assembly_path: PurePosixPath) -> tuple[str, PurePosixPat
 def extract_accession(entry: str | PurePosixPath) -> str:
     """Extract the exact versioned accession ID from an FTP path, S3 key, directory name, or bare accession.
 
-    :param entry: path or accession token (for example, ``"/genomes/all/.../GCF_000001215.4_Release_6/"`` or ``"GCF_000001215.4"``)
-    :type entry: str | PurePosixPath
-    :return: exact accession string (for example, ``"GCF_000001215.4"``)
-    :rtype: str
+    :param str | PurePosixPath entry: path or accession token (for example, ``"/genomes/all/.../GCF_000001215.4_Release_6/"`` or ``"GCF_000001215.4"``)
+    :return str: exact accession string (for example, ``"GCF_000001215.4"``)
     :raises ValueError: if ``entry`` does not contain a valid RefSeq or GenBank accession
     """
     raw = str(entry).strip()
@@ -127,16 +117,11 @@ def _download_and_verify(
 ) -> float:
     """Download one assembly file, verify its MD5 checksum in-stream, and write an ``.md5`` sidecar if valid.
 
-    :param ftp: active FTP connection
-    :type ftp: FTP
-    :param filename: remote file name within the active FTP working directory
-    :type filename: PurePosixPath
-    :param ctx: local destination directory, MD5 table, and download stats
-    :type ctx: _AssemblyDownloadContext
-    :param last_activity: monotonic timestamp of the prior FTP operation
-    :type last_activity: float
-    :return: updated monotonic last-activity timestamp
-    :rtype: float
+    :param FTP ftp: active FTP connection
+    :param PurePosixPath filename: remote file name within the active FTP working directory
+    :param _AssemblyDownloadContext ctx: local destination directory, MD5 table, and download stats
+    :param float last_activity: monotonic timestamp of the prior FTP operation
+    :return float: updated monotonic last-activity timestamp
     """
     last_activity = ftp_noop_keepalive(ftp, last_activity)
     local_file = ctx.dest_dir / filename
@@ -186,16 +171,11 @@ def download_assembly_to_local(
     Creates a directory layout under ``output_dir`` matching the Lakehouse S3 layout,
     downloads filtered files, verifies MD5 checksums, and writes ``.md5`` sidecar files.
 
-    :param assembly_path: FTP directory path for the assembly
-    :type assembly_path: PurePosixPath
-    :param output_dir: base local output directory
-    :type output_dir: Path
-    :param ftp_host: FTP hostname
-    :type ftp_host: str
-    :param ftp: optional caller-managed FTP connection
-    :type ftp: FTP | None
-    :return: JSON-serializable dictionary of download statistics
-    :rtype: dict[str, Any]
+    :param PurePosixPath assembly_path: FTP directory path for the assembly
+    :param Path output_dir: base local output directory
+    :param str ftp_host: FTP hostname
+    :param FTP | None ftp: optional caller-managed FTP connection
+    :return dict[str, Any]: JSON-serializable dictionary of download statistics
     """
     _database, assembly_dir, accession = parse_assembly_path(assembly_path)
     rel_path = build_accession_path(assembly_dir)

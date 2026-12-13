@@ -19,10 +19,8 @@ from docs_macros.formatting import (
 def coerce_optional_json_text(value: object) -> str | None:
     """Coerce ``None`` to ``None`` or a JSON-serializable value into a JSON string.
 
-    :param value: ``None``, JSON string, ``Mapping``, or sequence.
-    :type value: object
-    :return: JSON-encoded string or ``None``.
-    :rtype: str | None
+    :param object value: ``None``, JSON string, ``Mapping``, or sequence.
+    :return str | None: JSON-encoded string or ``None``.
     """
     if value is None:
         return None
@@ -32,10 +30,9 @@ def coerce_optional_json_text(value: object) -> str | None:
 def coerce_callable_names(value: object) -> tuple[str, ...]:
     """Coerce a sequence of callables or strings into a tuple of function/attribute names.
 
-    :param value: Sequence of callables or string names.
-    :type value: object
-    :return: Tuple of name strings.
-    :rtype: tuple[str, ...]
+    :param object value: Sequence of callables or string names.
+    :return tuple[str, ...]: Tuple of name strings.
+    :raises TypeError: if not isinstance(value, Sequence) or isinstance(value, str | bytes)
     """
     if not isinstance(value, Sequence) or isinstance(value, str | bytes):
         msg = f"Expected sequence of callables or strings, got {type(value).__name__}"
@@ -46,10 +43,8 @@ def coerce_callable_names(value: object) -> tuple[str, ...]:
 def coerce_str_label(value: object) -> str:
     """Coerce an object (such as a LinkML range) into its string representation.
 
-    :param value: Value to convert via ``str()``.
-    :type value: object
-    :return: String representation.
-    :rtype: str
+    :param object value: Value to convert via ``str()``.
+    :return str: String representation.
     """
     return value if isinstance(value, str) else str(value)
 
@@ -62,12 +57,9 @@ type StrLabel = Annotated[str, BeforeValidator(coerce_str_label)]
 def code_cell(text: str, *, escape: bool = False) -> str:
     """Wrap ``text`` in Markdown inline backticks, escaping pipe characters when requested.
 
-    :param text: Raw cell text.
-    :type text: str
-    :param escape: Whether to escape Markdown table pipes via ``escape_table_cell``.
-    :type escape: bool
-    :return: Backtick-wrapped cell string.
-    :rtype: str
+    :param str text: Raw cell text.
+    :param bool escape: Whether to escape Markdown table pipes via ``escape_table_cell``.
+    :return str: Backtick-wrapped cell string.
     """
     rendered = escape_table_cell(text) if escape else text
     return f"`{rendered}`"
@@ -76,12 +68,9 @@ def code_cell(text: str, *, escape: bool = False) -> str:
 def code_csv(items: Sequence[str], *, escape: bool = False) -> str:
     """Format a sequence of strings as comma-separated inline code spans.
 
-    :param items: Sequence of string tokens.
-    :type items: Sequence[str]
-    :param escape: Whether to escape Markdown table pipes in each item.
-    :type escape: bool
-    :return: Comma-separated inline code string.
-    :rtype: str
+    :param Sequence[str] items: Sequence of string tokens.
+    :param bool escape: Whether to escape Markdown table pipes in each item.
+    :return str: Comma-separated inline code string.
     """
     return ", ".join(code_cell(item, escape=escape) for item in items)
 
@@ -117,8 +106,7 @@ class XsdScalarRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         if self.xsd_names:
             first_cell = code_csv(self.xsd_names)
@@ -139,8 +127,7 @@ class JsonSchemaScalarRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         return (
             code_cell(self.json_schema, escape=True),
@@ -164,8 +151,7 @@ class PydanticScalarRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         if self.range_token:
             first_cell = f"`{self.type_tokens[0]}`, `{self.range_token[0]}`..`{self.range_token[1]}`"
@@ -194,8 +180,7 @@ class PyArrowJsonSchemaRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         json_val = code_cell(self.json_value_type)
         if self.json_value_note:
@@ -222,8 +207,7 @@ class PyArrowLinkmlRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         json_val = code_cell(self.json_value_type)
         if self.json_value_note:
@@ -254,8 +238,7 @@ class XsvConfigRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         default_cell = "*(required)*" if self.is_required else code_cell(self.default_repr or "")
         return (
@@ -279,8 +262,7 @@ class XsvColumnTypeRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         schema_cell = (
             code_cell(self.json_schema, escape=True)
@@ -313,8 +295,7 @@ class XmlPresetRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         dataset_cell = f"`{self.dataset_repr}` (locked)" if self.dataset_repr is not None else "*(required)*"
         if self.xml_level is not None:
@@ -344,8 +325,7 @@ class SupportedDraftRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         return (
             code_cell(self.schema_uri),
@@ -366,8 +346,7 @@ class RejectedColumnRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         return (
             code_cell(self.name),

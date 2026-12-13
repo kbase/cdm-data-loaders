@@ -55,14 +55,10 @@ def send_slack_message_carefully(
 ) -> None:
     """Send a Slack webhook message while logging and suppressing delivery errors.
 
-    :param slack_hook: slack webhook URL
-    :type slack_hook: str
-    :param message: message to be slacked
-    :type message: str
-    :param is_markdown: whether or not the message is markdown, defaults to False
-    :type is_markdown: bool, optional
-    :return: ``None``
-    :rtype: None
+    :param str slack_hook: slack webhook URL
+    :param str message: message to be slacked
+    :param bool, optional is_markdown: whether or not the message is markdown, defaults to False
+    :return None: ``None``
     """
     if not slack_hook:
         logger.warning("Cannot send slack message: %s", WEBHOOK_NOT_CONFIGURED)
@@ -83,12 +79,9 @@ def write_pipeline_report(
 ) -> None:
     """Write a summary report of a pipeline run to ``report_path``.
 
-    :param report_path: path to the report file to write
-    :type  report_path: Path
-    :param report: pipeline report information to write
-    :type  report: PipelineReport
-    :return: ``None``
-    :rtype: None
+    :param Path report_path: path to the report file to write
+    :param PipelineReport report: pipeline report information to write
+    :return None: ``None``
     """
     report_data = {
         "pipeline": report.pipeline_name,
@@ -142,12 +135,9 @@ def write_file_listing(
 ) -> None:
     """Write ``input_dir_files`` and ``matched_files`` as YAML to ``file_listing_path``.
 
-    :param file_listing_path: path to the output file listing file
-    :type file_listing_path: Path
-    :param input_dir_files: sorted relative paths of all files under ``input_dir``
-    :type input_dir_files: list[str]
-    :param matched_files: sorted relative paths of files matched by ``filesystem`` globs
-    :type matched_files: list[str]
+    :param Path file_listing_path: path to the output file listing file
+    :param list[str] input_dir_files: sorted relative paths of all files under ``input_dir``
+    :param list[str] matched_files: sorted relative paths of files matched by ``filesystem`` globs
     """
     file_listing_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
@@ -169,18 +159,12 @@ def save_pipeline_metadata(
 
     Writes a brief report of the pipeline state and saves it to report_<unique pipeline load id>.txt.
 
-    :param settings: settings for this pipeline
-    :type  settings: CtsSettings
-    :param pipeline: dlt pipeline instance
-    :type  pipeline: dlt.Pipeline
-    :param load_info: pipeline load info, or None if the pipeline did not complete
-    :type  load_info: LoadInfo | None
-    :param err_msg: error message indicating why pipeline failed, or None if the pipeline succeeded
-    :type  err_msg: str | None
-    :param options: optional ``ingested_files`` and ``preprocess_errors`` provenance lists
-    :type  options: Unpack[PipelineMetadataOptions]
-    :return: ``None``
-    :rtype: None
+    :param CtsSettings settings: settings for this pipeline
+    :param dlt.Pipeline pipeline: dlt pipeline instance
+    :param LoadInfo | None load_info: pipeline load info, or None if the pipeline did not complete
+    :param str | None err_msg: error message indicating why pipeline failed, or None if the pipeline succeeded
+    :param Unpack[PipelineMetadataOptions] options: optional ``ingested_files`` and ``preprocess_errors`` provenance lists
+    :return None: ``None``
     """
     ingested_files = options.get("ingested_files")
     preprocess_errors = options.get("preprocess_errors")

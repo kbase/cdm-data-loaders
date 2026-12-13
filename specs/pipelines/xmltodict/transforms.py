@@ -28,10 +28,8 @@ BOOK_AUTHORS_SCHEMA: Final[pa.Schema] = pa.schema(
 def transform_book(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Unwrap ``<book>`` dictionaries, drop withdrawn entries, and fan out authors to ``book_authors``.
 
-    :param row: Parsed ``xmltodict`` dictionary of the form ``{"book": {...}}``.
-    :type row: dict[str, Any]
-    :return: Mapping of target table names to lists of output row dictionaries.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] row: Parsed ``xmltodict`` dictionary of the form ``{"book": {...}}``.
+    :return dict[str, list[dict[str, Any]]]: Mapping of target table names to lists of output row dictionaries.
     """
     book = row["book"]
     if book.get("_status") == "withdrawn":

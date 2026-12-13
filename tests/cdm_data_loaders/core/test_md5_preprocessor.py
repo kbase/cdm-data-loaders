@@ -22,10 +22,8 @@ SAMPLE_DIGEST: Final[str] = "d41d8cd98f00b204e9800998ecf8427e"
 def _md5_hex(data: bytes) -> str:
     """Compute the MD5 hex digest of ``data``.
 
-    :param data: raw byte sequence
-    :type data: bytes
-    :return: lowercase MD5 hex digest
-    :rtype: str
+    :param bytes data: raw byte sequence
+    :return str: lowercase MD5 hex digest
     """
     hasher = new_hasher("md5")
     hasher.update(data)

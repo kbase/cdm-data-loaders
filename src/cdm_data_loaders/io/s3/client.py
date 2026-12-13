@@ -26,8 +26,7 @@ _s3_state: _S3ClientState = _S3ClientState()
 def has_cached_s3_client() -> bool:
     """Return whether a cached S3 client instance is stored.
 
-    :return: ``True`` if an S3 client has been cached
-    :rtype: bool
+    :return bool: ``True`` if an S3 client has been cached
     """
     return _s3_state.client is not None
 
@@ -48,11 +47,9 @@ def get_s3_client(args: dict[str, str | None] | None = None) -> S3Client:
     AWS_SECRET_ACCESS_KEY, and AWS_ENDPOINT_URL_S3 or AWS_ENDPOINT_URL) or an ``./aws`` config directory.
     See the boto3 documentation for more details.
 
-    :param args: arguments for creating the S3 client, defaults to None
-    :type args: dict[str, str] | None, optional
+    :param dict[str, str] | None, optional args: arguments for creating the S3 client, defaults to None
     :raises ValueError: if required arguments for creating the S3 client are missing
-    :return: initialised s3 client
-    :rtype: S3Client
+    :return S3Client: initialised s3 client
     """
     if _s3_state.client is not None:
         return _s3_state.client

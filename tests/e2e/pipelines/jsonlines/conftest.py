@@ -41,14 +41,10 @@ def settings_factory(
 ) -> Callable[..., JsonlPydanticIngestSettings]:
     """Return a factory building ``JsonlPydanticIngestSettings`` with overridable fields.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Active destination name fixture.
-    :type dlt_destination_config: str
-    :param entity_models: Default ``ENTITY_MODELS`` module path fixture.
-    :type entity_models: str
-    :return: Settings factory callable.
-    :rtype: Callable[..., JsonlPydanticIngestSettings]
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :param str entity_models: Default ``ENTITY_MODELS`` module path fixture.
+    :return Callable[..., JsonlPydanticIngestSettings]: Settings factory callable.
     """
 
     def _factory(**overrides: object) -> JsonlPydanticIngestSettings:
@@ -68,10 +64,8 @@ def settings_factory(
 def pipeline_kind(request: pytest.FixtureRequest) -> str:
     """Return the active JSONL pipeline variant under test.
 
-    :param request: Active pytest fixture request.
-    :type request: pytest.FixtureRequest
-    :return: Pipeline name string.
-    :rtype: str
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return str: Pipeline name string.
     """
     return request.param
 
@@ -85,16 +79,11 @@ def run_reference_pipeline(
 ) -> PipelineRunner:
     """Run the selected JSONL pipeline on a chunk dir with per-run isolated output directories.
 
-    :param pipeline_kind: Selected JSONL pipeline name.
-    :type pipeline_kind: str
-    :param reference_data_dir: Root reference dataset directory.
-    :type reference_data_dir: Path
-    :param dlt_destination_config: Active destination name fixture.
-    :type dlt_destination_config: str
-    :param isolated_run_factory: Builder for per-run isolated pipeline factories.
-    :type isolated_run_factory: Callable[..., Callable[..., tuple[LoadInfo | None, Path]]]
-    :return: Chunk-running callable ``(chunk_dir, **overrides) -> (load_info, output_dir)``.
-    :rtype: PipelineRunner
+    :param str pipeline_kind: Selected JSONL pipeline name.
+    :param Path reference_data_dir: Root reference dataset directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :param Callable[..., Callable[..., tuple[LoadInfo | None, Path]]] isolated_run_factory: Builder for per-run isolated pipeline factories.
+    :return PipelineRunner: Chunk-running callable ``(chunk_dir, **overrides) -> (load_info, output_dir)``.
     """
     settings_cls, registry_kwarg, dataset_prefix, file_glob = {
         EXTRACT_PIPELINE_NAME: (JsonlExtractSettings, {"table_name": "dataset"}, "jsonl_extract_run", "**/*.jsonl*"),
@@ -138,10 +127,8 @@ def run_reference_pipeline(
 def prepare_reference(pipeline_kind: str) -> PrepareReference:
     """Apply Pydantic defaults for model validation while passing other pipeline inputs through unchanged.
 
-    :param pipeline_kind: Selected JSONL pipeline name.
-    :type pipeline_kind: str
-    :return: Entry-normalizing callable.
-    :rtype: PrepareReference
+    :param str pipeline_kind: Selected JSONL pipeline name.
+    :return PrepareReference: Entry-normalizing callable.
     """
 
     def _prepare(entry: dict[str, Any]) -> dict[str, Any]:
@@ -160,14 +147,10 @@ def reference_registry_factory(
 ) -> Callable[[list[str]], dict[str, str]]:
     """Register requested tables using the selected pipeline's assembly contract.
 
-    :param pipeline_kind: Selected JSONL pipeline name.
-    :type pipeline_kind: str
-    :param entity_models_factory: Pydantic entity model registry factory.
-    :type entity_models_factory: Callable[[dict[str, type[BaseModel]]], str]
-    :param entity_schemas_factory: JSON Schema registry factory.
-    :type entity_schemas_factory: Callable[[object], str]
-    :return: Registry keyword-override builder accepting table names.
-    :rtype: Callable[[list[str]], dict[str, str]]
+    :param str pipeline_kind: Selected JSONL pipeline name.
+    :param Callable[[dict[str, type[BaseModel]]], str] entity_models_factory: Pydantic entity model registry factory.
+    :param Callable[[object], str] entity_schemas_factory: JSON Schema registry factory.
+    :return Callable[[list[str]], dict[str, str]]: Registry keyword-override builder accepting table names.
     """
 
     def _factory(table_names: list[str]) -> dict[str, str]:
@@ -187,12 +170,9 @@ def sorted_reference_entities(
 ) -> list[str]:
     """Return canonicalized reference entries serialized as sorted JSON strings.
 
-    :param jsonl_reference_entities: Raw parsed JSONL reference entities.
-    :type jsonl_reference_entities: list[dict[str, Any]]
-    :param prepare_reference: Pipeline-specific reference preparation callable.
-    :type prepare_reference: PrepareReference
-    :return: Sorted canonical JSON strings.
-    :rtype: list[str]
+    :param list[dict[str, Any]] jsonl_reference_entities: Raw parsed JSONL reference entities.
+    :param PrepareReference prepare_reference: Pipeline-specific reference preparation callable.
+    :return list[str]: Sorted canonical JSON strings.
     """
     lines_as_json = [
         json.dumps(canonicalize_entry(prepare_reference(obj)), sort_keys=True, default=str)

@@ -24,12 +24,9 @@ UNIREF_XSD: Path = BASE_DIR / "specs" / "schema_converters" / "xsd_to_pyarrow" /
 def _write_definitions(tmp_path: Path, definitions: object) -> Path:
     """Write a definitions fixture and return its path.
 
-    :param tmp_path: Temporary test directory.
-    :type tmp_path: Path
-    :param definitions: JSON-serializable definitions fixture.
-    :type definitions: object
-    :return: Definitions file path.
-    :rtype: Path
+    :param Path tmp_path: Temporary test directory.
+    :param object definitions: JSON-serializable definitions fixture.
+    :return Path: Definitions file path.
     """
     path = tmp_path / "definitions.json"
     path.write_text(json.dumps(definitions), encoding="utf-8")

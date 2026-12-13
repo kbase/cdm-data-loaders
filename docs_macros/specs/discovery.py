@@ -79,14 +79,11 @@ def _resolve_spec_errors(
 ) -> tuple[type[Exception], tuple[type[Exception], ...]]:
     """Introspect ``exceptions_module_name`` to resolve ``(error_base, error_classes)``.
 
-    :param exceptions_module_name: Dotted Python module path of the exceptions module.
-    :type exceptions_module_name: str
-    :param errors_attr: Tuple attribute name exporting the numbered error subclasses.
-    :type errors_attr: str
-    :param root_error_cls: Root exception base class (``ConversionError`` or ``SpecError``).
-    :type root_error_cls: type[Exception]
-    :return: Pair of ``(error_base_cls, error_classes_tuple)``.
-    :rtype: tuple[type[Exception], tuple[type[Exception], ...]]
+    :param str exceptions_module_name: Dotted Python module path of the exceptions module.
+    :param str errors_attr: Tuple attribute name exporting the numbered error subclasses.
+    :param type[Exception] root_error_cls: Root exception base class (``ConversionError`` or ``SpecError``).
+    :return tuple[type[Exception], tuple[type[Exception], ...]]: Pair of ``(error_base_cls, error_classes_tuple)``.
+    :raises ValueError: if not candidates
     """
     try:
         exceptions_mod = importlib.import_module(exceptions_module_name)
@@ -119,14 +116,10 @@ def _resolve_generated_tables(
 ) -> MappingProxyType[str, str]:
     """Resolve ``generated:`` section table keys in ``rules.yaml`` to ``TABLE_TEMPLATE_REGISTRY`` IDs.
 
-    :param name: Converter or pipeline identifier.
-    :type name: str
-    :param source_fmt: Source format prefix before ``_to_`` (empty for pipelines).
-    :type source_fmt: str
-    :param raw_rules: Parsed top-level ``rules.yaml`` mapping.
-    :type raw_rules: Mapping[str, Any]
-    :return: Read-only mapping from ``rules.yaml`` ``generated`` keys to ``TABLE_TEMPLATE_REGISTRY`` keys.
-    :rtype: MappingProxyType[str, str]
+    :param str name: Converter or pipeline identifier.
+    :param str source_fmt: Source format prefix before ``_to_`` (empty for pipelines).
+    :param Mapping[str, Any] raw_rules: Parsed top-level ``rules.yaml`` mapping.
+    :return MappingProxyType[str, str]: Read-only mapping from ``rules.yaml`` ``generated`` keys to ``TABLE_TEMPLATE_REGISTRY`` keys.
     """
     resolved: dict[str, str] = {}
     for section in raw_rules.get("sections", ()) or ():
@@ -160,16 +153,12 @@ def _build_converter_spec_config(
 ) -> ConverterSpecConfig:
     """Construct a ``ConverterSpecConfig`` from a ``specs/schema_converters/<xxx_to_yyy>/`` directory.
 
-    :param data_dir: Converter specification directory containing ``rules.yaml``.
-    :type data_dir: Path
-    :param docs_dir: Output ``docs/`` directory for ``<name>_specification.md``.
-    :type docs_dir: Path
-    :param facade_package: Base package containing converter facade modules.
-    :type facade_package: str
-    :param exceptions_package: Base package containing converter exception modules.
-    :type exceptions_package: str
-    :return: Populated ``ConverterSpecConfig`` instance.
-    :rtype: ConverterSpecConfig
+    :param Path data_dir: Converter specification directory containing ``rules.yaml``.
+    :param Path docs_dir: Output ``docs/`` directory for ``<name>_specification.md``.
+    :param str facade_package: Base package containing converter facade modules.
+    :param str exceptions_package: Base package containing converter exception modules.
+    :return ConverterSpecConfig: Populated ``ConverterSpecConfig`` instance.
+    :raises ValueError: if not expected_schema_lang or not expected_schema_heading or (not run_output_heading)
     """
     name = data_dir.name
     raw_rules = load_yaml_dict(data_dir / "rules.yaml")
@@ -230,16 +219,11 @@ def _scan_converter_specs(
 ) -> MappingProxyType[str, ConverterSpecConfig]:
     """Scan ``specs_root`` and construct ``ConverterSpecConfig`` mappings.
 
-    :param specs_root: Root directory containing converter specification subdirectories.
-    :type specs_root: Path
-    :param docs_dir: Output ``docs/`` directory.
-    :type docs_dir: Path
-    :param facade_package: Base package containing converter facade modules.
-    :type facade_package: str
-    :param exceptions_package: Base package containing converter exception modules.
-    :type exceptions_package: str
-    :return: Read-only mapping from converter name to ``ConverterSpecConfig``.
-    :rtype: MappingProxyType[str, ConverterSpecConfig]
+    :param Path specs_root: Root directory containing converter specification subdirectories.
+    :param Path docs_dir: Output ``docs/`` directory.
+    :param str facade_package: Base package containing converter facade modules.
+    :param str exceptions_package: Base package containing converter exception modules.
+    :return MappingProxyType[str, ConverterSpecConfig]: Read-only mapping from converter name to ``ConverterSpecConfig``.
     """
     configs: dict[str, ConverterSpecConfig] = {}
     for candidate in iter_spec_dirs(specs_root):
@@ -256,8 +240,7 @@ def _scan_converter_specs(
 def _cached_default_converter_specs() -> MappingProxyType[str, ConverterSpecConfig]:
     """Return cached converter specifications for the repository default roots.
 
-    :return: Read-only mapping from converter name to ``ConverterSpecConfig``.
-    :rtype: MappingProxyType[str, ConverterSpecConfig]
+    :return MappingProxyType[str, ConverterSpecConfig]: Read-only mapping from converter name to ``ConverterSpecConfig``.
     """
     return _scan_converter_specs(
         CONVERTER_SPECS_ROOT,
@@ -276,16 +259,11 @@ def discover_converter_specs(
 ) -> MappingProxyType[str, ConverterSpecConfig]:
     """Auto-discover all converter specification suites under ``specs_root``.
 
-    :param specs_root: Root directory containing ``<source>_to_<target>/rules.yaml`` subdirectories.
-    :type specs_root: Path
-    :param docs_dir: Output ``docs/`` directory for ``<name>_specification.md`` files.
-    :type docs_dir: Path
-    :param facade_package: Base package containing ``<source>_to_<target>`` facade modules.
-    :type facade_package: str
-    :param exceptions_package: Base package containing ``<source>_to_<target>`` exception modules.
-    :type exceptions_package: str
-    :return: Read-only mapping from converter name to ``ConverterSpecConfig``.
-    :rtype: MappingProxyType[str, ConverterSpecConfig]
+    :param Path specs_root: Root directory containing ``<source>_to_<target>/rules.yaml`` subdirectories.
+    :param Path docs_dir: Output ``docs/`` directory for ``<name>_specification.md`` files.
+    :param str facade_package: Base package containing ``<source>_to_<target>`` facade modules.
+    :param str exceptions_package: Base package containing ``<source>_to_<target>`` exception modules.
+    :return MappingProxyType[str, ConverterSpecConfig]: Read-only mapping from converter name to ``ConverterSpecConfig``.
     """
     if (
         specs_root == CONVERTER_SPECS_ROOT
@@ -305,16 +283,12 @@ def _build_pipeline_converter_config(
 ) -> ConverterSpecConfig | None:
     """Build optional ``ConverterSpecConfig`` when a pipeline ``rules.yaml`` declares ``exceptions_module``.
 
-    :param name: Pipeline family identifier.
-    :type name: str
-    :param data_dir: Pipeline specification directory.
-    :type data_dir: Path
-    :param docs_dir: Output ``docs/`` directory.
-    :type docs_dir: Path
-    :param raw_rules: Parsed top-level ``rules.yaml`` mapping.
-    :type raw_rules: Mapping[str, Any]
-    :return: ``ConverterSpecConfig`` for schema-backed pipelines, or ``None`` otherwise.
-    :rtype: ConverterSpecConfig | None
+    :param str name: Pipeline family identifier.
+    :param Path data_dir: Pipeline specification directory.
+    :param Path docs_dir: Output ``docs/`` directory.
+    :param Mapping[str, Any] raw_rules: Parsed top-level ``rules.yaml`` mapping.
+    :return ConverterSpecConfig | None: ``ConverterSpecConfig`` for schema-backed pipelines, or ``None`` otherwise.
+    :raises ValueError: if not schema_lang or not data_lang
     """
     exceptions_mod_name = raw_rules.get("exceptions_module")
     if not isinstance(exceptions_mod_name, str) or not exceptions_mod_name:
@@ -344,12 +318,9 @@ def _build_pipeline_converter_config(
 def _build_pipeline_spec_config(data_dir: Path, docs_dir: Path) -> PipelineSpecConfig:
     """Construct a ``PipelineSpecConfig`` from ``specs/pipelines/<family>/`` and its ``rules.yaml``.
 
-    :param data_dir: Pipeline specification directory containing ``rules.yaml``.
-    :type data_dir: Path
-    :param docs_dir: Output ``docs/`` directory for ``<name>_specification.md``.
-    :type docs_dir: Path
-    :return: Populated ``PipelineSpecConfig`` instance.
-    :rtype: PipelineSpecConfig
+    :param Path data_dir: Pipeline specification directory containing ``rules.yaml``.
+    :param Path docs_dir: Output ``docs/`` directory for ``<name>_specification.md``.
+    :return PipelineSpecConfig: Populated ``PipelineSpecConfig`` instance.
     """
     name = data_dir.name
     raw_rules = load_yaml_dict(data_dir / "rules.yaml")
@@ -369,12 +340,9 @@ def _build_pipeline_spec_config(data_dir: Path, docs_dir: Path) -> PipelineSpecC
 def _scan_pipeline_specs(specs_root: Path, docs_dir: Path) -> MappingProxyType[str, PipelineSpecConfig]:
     """Scan ``specs_root`` and construct ``PipelineSpecConfig`` mappings.
 
-    :param specs_root: Root directory containing pipeline specification subdirectories.
-    :type specs_root: Path
-    :param docs_dir: Output ``docs/`` directory.
-    :type docs_dir: Path
-    :return: Read-only mapping from pipeline family name to ``PipelineSpecConfig``.
-    :rtype: MappingProxyType[str, PipelineSpecConfig]
+    :param Path specs_root: Root directory containing pipeline specification subdirectories.
+    :param Path docs_dir: Output ``docs/`` directory.
+    :return MappingProxyType[str, PipelineSpecConfig]: Read-only mapping from pipeline family name to ``PipelineSpecConfig``.
     """
     configs: dict[str, PipelineSpecConfig] = {}
     for candidate in iter_spec_dirs(specs_root):
@@ -386,8 +354,7 @@ def _scan_pipeline_specs(specs_root: Path, docs_dir: Path) -> MappingProxyType[s
 def _cached_default_pipeline_specs() -> MappingProxyType[str, PipelineSpecConfig]:
     """Return cached pipeline specifications for the repository default roots.
 
-    :return: Read-only mapping from pipeline family name to ``PipelineSpecConfig``.
-    :rtype: MappingProxyType[str, PipelineSpecConfig]
+    :return MappingProxyType[str, PipelineSpecConfig]: Read-only mapping from pipeline family name to ``PipelineSpecConfig``.
     """
     return _scan_pipeline_specs(PIPELINE_SPECS_ROOT, DOCS_DIR)
 
@@ -398,12 +365,9 @@ def discover_pipeline_specs(
 ) -> MappingProxyType[str, PipelineSpecConfig]:
     """Auto-discover all pipeline specification suites under ``specs_root``.
 
-    :param specs_root: Root directory containing ``<family>/rules.yaml`` subdirectories.
-    :type specs_root: Path
-    :param docs_dir: Output ``docs/`` directory for ``<name>_specification.md`` files.
-    :type docs_dir: Path
-    :return: Read-only mapping from pipeline family name to ``PipelineSpecConfig``.
-    :rtype: MappingProxyType[str, PipelineSpecConfig]
+    :param Path specs_root: Root directory containing ``<family>/rules.yaml`` subdirectories.
+    :param Path docs_dir: Output ``docs/`` directory for ``<name>_specification.md`` files.
+    :return MappingProxyType[str, PipelineSpecConfig]: Read-only mapping from pipeline family name to ``PipelineSpecConfig``.
     """
     if specs_root == PIPELINE_SPECS_ROOT and docs_dir == DOCS_DIR:
         return _cached_default_pipeline_specs()
@@ -418,17 +382,12 @@ def _resolve_spec_config[C](
 ) -> C:
     """Resolve a specification key or config instance via ``discovered_fn``.
 
-    :param name_or_config: Specification key string or pre-built config instance.
-    :type name_or_config: str | C
-    :param config_cls: Concrete configuration class type.
-    :type config_cls: type[C]
-    :param discovered_fn: Zero-argument callable returning discovered specification configs.
-    :type discovered_fn: Callable[[], Mapping[str, C]]
-    :param kind_label: Human-readable specification kind used in ``KeyError`` messages.
-    :type kind_label: str
+    :param str | C name_or_config: Specification key string or pre-built config instance.
+    :param type[C] config_cls: Concrete configuration class type.
+    :param Callable[[], Mapping[str, C]] discovered_fn: Zero-argument callable returning discovered specification configs.
+    :param str kind_label: Human-readable specification kind used in ``KeyError`` messages.
     :raises KeyError: If string key is missing from discovered configs.
-    :return: Resolved configuration instance.
-    :rtype: C
+    :return C: Resolved configuration instance.
     """
     if isinstance(name_or_config, config_cls):
         return name_or_config
@@ -448,14 +407,10 @@ def resolve_converter_config(
 ) -> ConverterSpecConfig:
     """Resolve a converter name or ``ConverterSpecConfig`` instance.
 
-    :param name_or_config: Converter spec key or a ``ConverterSpecConfig``.
-    :type name_or_config: str | ConverterSpecConfig
-    :param specs_root: Root directory containing converter specification directories.
-    :type specs_root: Path
-    :param docs_dir: Output ``docs/`` directory for ``<name>_specification.md``.
-    :type docs_dir: Path
-    :return: Resolved ``ConverterSpecConfig``.
-    :rtype: ConverterSpecConfig
+    :param str | ConverterSpecConfig name_or_config: Converter spec key or a ``ConverterSpecConfig``.
+    :param Path specs_root: Root directory containing converter specification directories.
+    :param Path docs_dir: Output ``docs/`` directory for ``<name>_specification.md``.
+    :return ConverterSpecConfig: Resolved ``ConverterSpecConfig``.
     """
     return _resolve_spec_config(
         name_or_config,
@@ -473,14 +428,10 @@ def resolve_pipeline_config(
 ) -> PipelineSpecConfig:
     """Resolve a pipeline family name or ``PipelineSpecConfig`` instance.
 
-    :param name_or_config: Pipeline spec key or a ``PipelineSpecConfig``.
-    :type name_or_config: str | PipelineSpecConfig
-    :param specs_root: Root directory containing pipeline specification directories.
-    :type specs_root: Path
-    :param docs_dir: Output ``docs/`` directory for ``<name>_specification.md``.
-    :type docs_dir: Path
-    :return: Resolved ``PipelineSpecConfig``.
-    :rtype: PipelineSpecConfig
+    :param str | PipelineSpecConfig name_or_config: Pipeline spec key or a ``PipelineSpecConfig``.
+    :param Path specs_root: Root directory containing pipeline specification directories.
+    :param Path docs_dir: Output ``docs/`` directory for ``<name>_specification.md``.
+    :return PipelineSpecConfig: Resolved ``PipelineSpecConfig``.
     """
     return _resolve_spec_config(
         name_or_config,

@@ -26,18 +26,12 @@ def make_item(
 ) -> dict[str, Any]:
     """Build a line record matching ``stream_jsonl_lines`` output shape.
 
-    :param record: Parsed JSON value or ``None``.
-    :type record: object
-    :param line_no: 1-based line number in ``source_file``.
-    :type line_no: int
-    :param raw_record: Optional raw line text override.
-    :type raw_record: str | None
-    :param parse_error: Optional JSON parse error message.
-    :type parse_error: str | None
-    :param source_file: Source relative file path.
-    :type source_file: str
-    :return: Line item dictionary.
-    :rtype: dict[str, Any]
+    :param object record: Parsed JSON value or ``None``.
+    :param int line_no: 1-based line number in ``source_file``.
+    :param str | None raw_record: Optional raw line text override.
+    :param str | None parse_error: Optional JSON parse error message.
+    :param str source_file: Source relative file path.
+    :return dict[str, Any]: Line item dictionary.
     """
     if raw_record is None:
         raw_record = "" if parse_error is not None and record is None else json.dumps(record, separators=(",", ":"))
@@ -60,10 +54,8 @@ class Widget(BaseModel):
 def make_entity_models_factory(monkeypatch: pytest.MonkeyPatch) -> Callable[[dict[str, type[BaseModel]]], str]:
     """Build a factory registering synthetic ``ENTITY_MODELS`` modules in ``sys.modules``.
 
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Factory accepting ``{entity_name: model_cls}`` and returning module name.
-    :rtype: Callable[[dict[str, type[BaseModel]]], str]
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return Callable[[dict[str, type[BaseModel]]], str]: Factory accepting ``{entity_name: model_cls}`` and returning module name.
     """
 
     def _factory(entity_models: dict[str, type[BaseModel]]) -> str:
@@ -75,10 +67,8 @@ def make_entity_models_factory(monkeypatch: pytest.MonkeyPatch) -> Callable[[dic
 def make_scenario_input_dir(test_data_dir: Path) -> Callable[[str], str]:
     """Build a resolver mapping JSONL scenario names to directories under ``test_data_dir / 'jsonlines'``.
 
-    :param test_data_dir: Root ``tests/data`` directory.
-    :type test_data_dir: Path
-    :return: Scenario path resolver callable.
-    :rtype: Callable[[str], str]
+    :param Path test_data_dir: Root ``tests/data`` directory.
+    :return Callable[[str], str]: Scenario path resolver callable.
     """
 
     def _resolve(scenario: str) -> str:
@@ -92,10 +82,8 @@ def make_scenario_input_dir(test_data_dir: Path) -> Callable[[str], str]:
 def pydantic_run_settings_overrides(run: Run) -> dict[str, Any]:
     """Extract ``JsonlPydanticIngestSettings`` keyword overrides from ``run.params``.
 
-    :param run: Converter specification run entry.
-    :type run: Run
-    :return: Dictionary of settings overrides for ``max_recursion_depth`` and ``by_alias``.
-    :rtype: dict[str, Any]
+    :param Run run: Converter specification run entry.
+    :return dict[str, Any]: Dictionary of settings overrides for ``max_recursion_depth`` and ``by_alias``.
     """
     overrides: dict[str, Any] = {}
     if "max_recursion_depth" in run.params:
@@ -114,18 +102,12 @@ def stage_pydantic_jsonl_run(
 ) -> tuple[type[BaseModel], JsonlPydanticIngestSettings]:
     """Write ``run.data`` as JSONL lines and construct ``JsonlPydanticIngestSettings`` for ``case`` and ``run``.
 
-    :param tmp_path: Temporary test directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Configured dlt destination name.
-    :type dlt_destination_config: str
-    :param monkeypatch: Pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :param case: Converter specification case.
-    :type case: Case
-    :param run: Converter specification run.
-    :type run: Run
-    :return: Tuple of ``(model_cls, settings)``.
-    :rtype: tuple[type[BaseModel], JsonlPydanticIngestSettings]
+    :param Path tmp_path: Temporary test directory.
+    :param str dlt_destination_config: Configured dlt destination name.
+    :param pytest.MonkeyPatch monkeypatch: Pytest monkeypatch fixture.
+    :param Case case: Converter specification case.
+    :param Run run: Converter specification run.
+    :return tuple[type[BaseModel], JsonlPydanticIngestSettings]: Tuple of ``(model_cls, settings)``.
     """
     model_cls: type[BaseModel] = load_fixture_attr(case.schema, "MODEL", type)
     input_dir = tmp_path / "input"

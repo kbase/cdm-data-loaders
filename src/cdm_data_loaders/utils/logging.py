@@ -33,8 +33,7 @@ logger_state: LoggerConfigState = LoggerConfigState()
 def _default_config() -> dict[str, Any]:
     """Return the built-in logging dictionary config (WARNING and above to STDOUT).
 
-    :return: logging dictionary configuration
-    :rtype: dict[str, Any]
+    :return dict[str, Any]: logging dictionary configuration
     """
     return {
         "version": 1,
@@ -52,10 +51,8 @@ def _default_config() -> dict[str, Any]:
 def _load_config_from_path(path: str | Path) -> dict[str, Any]:
     """Load and parse a JSON or YAML logging config file from ``path``.
 
-    :param path: path to a JSON or YAML logging config file
-    :type path: str | Path
-    :return: parsed configuration dictionary
-    :rtype: dict[str, Any]
+    :param str | Path path: path to a JSON or YAML logging config file
+    :return dict[str, Any]: parsed configuration dictionary
     :raises ValueError: if the file extension is not ``.json``, ``.yaml``, or ``.yml``
     :raises TypeError: if the parsed document is not a mapping
     """
@@ -82,10 +79,8 @@ def _load_config_from_path(path: str | Path) -> dict[str, Any]:
 def _enforce_json_formatter(config: dict[str, Any]) -> dict[str, Any]:
     """Return a deep copy of ``config`` in which every handler uses ``JSONLogFormatter``.
 
-    :param config: raw logging configuration dictionary
-    :type config: dict[str, Any]
-    :return: configuration copy with formatters set to ``dlt``'s ``JSONLogFormatter``
-    :rtype: dict[str, Any]
+    :param dict[str, Any] config: raw logging configuration dictionary
+    :return dict[str, Any]: configuration copy with formatters set to ``dlt``'s ``JSONLogFormatter``
     """
     config = copy.deepcopy(config)
     # dictConfig accepts a callable for the "()" factory key
@@ -106,12 +101,9 @@ def adopt_dlt_logger() -> None:
 def log_exception(exc_type: type[BaseException], exc_value: BaseException, exc_traceback: TracebackType | None) -> None:
     """Log uncaught exceptions on the root logger, delegating ``KeyboardInterrupt`` to ``sys.__excepthook__``.
 
-    :param exc_type: exception class
-    :type exc_type: type[BaseException]
-    :param exc_value: exception instance
-    :type exc_value: BaseException
-    :param exc_traceback: traceback object, if available
-    :type exc_traceback: TracebackType | None
+    :param type[BaseException] exc_type: exception class
+    :param BaseException exc_value: exception instance
+    :param TracebackType | None exc_traceback: traceback object, if available
     """
     if issubclass(exc_type, KeyboardInterrupt):
         sys.__excepthook__(exc_type, exc_value, exc_traceback)
@@ -125,10 +117,8 @@ def init_logger(log_config_file: str | Path | None = None, *, force: bool = Fals
     Repeat calls skip reconfiguration unless ``force`` is ``True`` or the config file path/mtime changes.
     When ``log_config_file`` is ``None``, falls back to ``CDL_LOG_CONFIG_FILE`` if set in the environment.
 
-    :param log_config_file: optional path to a JSON or YAML logging configuration file
-    :type log_config_file: str | Path | None
-    :param force: whether to reapply the configuration even when unchanged
-    :type force: bool
+    :param str | Path | None log_config_file: optional path to a JSON or YAML logging configuration file
+    :param bool force: whether to reapply the configuration even when unchanged
     """
     resolved_input = log_config_file if log_config_file is not None else (os.environ.get(LOG_CONFIG_ENV_VAR) or None)
     path = Path(resolved_input).resolve() if resolved_input else None

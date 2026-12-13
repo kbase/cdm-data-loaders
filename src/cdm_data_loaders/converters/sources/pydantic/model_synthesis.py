@@ -55,10 +55,8 @@ class SchemaBuildContext:
     def with_model(self, model: type[BaseModel]) -> Self:
         """Return a new context incrementing the expansion count for ``model`` and resetting alias cycle state.
 
-        :param model: ``BaseModel`` subclass being entered.
-        :type model: type[BaseModel]
-        :return: Updated traversal context.
-        :rtype: Self
+        :param type[BaseModel] model: ``BaseModel`` subclass being entered.
+        :return Self: Updated traversal context.
         """
         mod = sys.modules.get(model.__module__)
         ns = frozendict(vars(mod)) if mod is not None else self.module_ns
@@ -72,10 +70,8 @@ class SchemaBuildContext:
     def with_alias(self, alias_obj: object) -> Self:
         """Return a new context recording ``alias_obj`` in the active type-alias chain.
 
-        :param alias_obj: ``TypeAliasType`` instance being expanded.
-        :type alias_obj: object
-        :return: Updated traversal context.
-        :rtype: Self
+        :param object alias_obj: ``TypeAliasType`` instance being expanded.
+        :return Self: Updated traversal context.
         """
         return replace(self, active_aliases=self.active_aliases | {alias_obj})
 
@@ -95,10 +91,8 @@ class ModelFieldSpec:
 def ensure_model_complete(model: type[BaseModel], ctx: SchemaBuildContext | None = None) -> None:
     """Ensure a Pydantic ``BaseModel`` subclass has resolved all forward references.
 
-    :param model: Pydantic ``BaseModel`` subclass to rebuild if incomplete.
-    :type model: type[BaseModel]
-    :param ctx: Optional schema build context for error dispatch.
-    :type ctx: SchemaBuildContext | None
+    :param type[BaseModel] model: Pydantic ``BaseModel`` subclass to rebuild if incomplete.
+    :param SchemaBuildContext | None ctx: Optional schema build context for error dispatch.
     :raises ConversionError: If forward references cannot be resolved (``E9``).
     """
     if not getattr(model, "__pydantic_complete__", True):
@@ -130,10 +124,8 @@ def ensure_model_complete(model: type[BaseModel], ctx: SchemaBuildContext | None
 def ensure_concrete_model(model: type[BaseModel], ctx: SchemaBuildContext) -> None:
     """Ensure ``model`` has resolved forward references and has no unbound generic type parameters.
 
-    :param model: Pydantic ``BaseModel`` subclass to validate.
-    :type model: type[BaseModel]
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
+    :param type[BaseModel] model: Pydantic ``BaseModel`` subclass to validate.
+    :param SchemaBuildContext ctx: Active schema build context.
     :raises ConversionError: If forward references cannot be resolved or ``model`` has unbound generic type parameters.
     """
     ensure_model_complete(model, ctx)
@@ -148,12 +140,9 @@ def ensure_concrete_model(model: type[BaseModel], ctx: SchemaBuildContext) -> No
 def validate_model_class(model: object, ctx: SchemaBuildContext) -> type[BaseModel]:
     """Validate that ``model`` is a concrete Pydantic ``BaseModel`` subclass.
 
-    :param model: Candidate model class.
-    :type model: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Validated ``BaseModel`` subclass.
-    :rtype: type[BaseModel]
+    :param object model: Candidate model class.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return type[BaseModel]: Validated ``BaseModel`` subclass.
     :raises ConversionError: If ``model`` is not a concrete ``BaseModel`` subclass.
     """
     if not isinstance(model, type) or not issubclass(model, BaseModel) or model in {BaseModel, RootModel}:
@@ -166,10 +155,8 @@ def validate_model_class(model: object, ctx: SchemaBuildContext) -> type[BaseMod
 def clean_docstring(cls: type[Any]) -> str | None:
     """Return a cleaned class docstring if defined on ``cls``, excluding generated signature docstrings.
 
-    :param cls: Class to inspect.
-    :type cls: type[Any]
-    :return: Cleaned docstring or ``None``.
-    :rtype: str | None
+    :param type[Any] cls: Class to inspect.
+    :return str | None: Cleaned docstring or ``None``.
     """
     raw_doc = cls.__dict__.get("__doc__")
     if not raw_doc or not isinstance(raw_doc, str):
@@ -181,10 +168,8 @@ def clean_docstring(cls: type[Any]) -> str | None:
 def extract_class_docstring(tp: object) -> str | None:
     """Extract a cleaned class docstring from a ``BaseModel`` or ``Enum`` subclass when defined on ``tp``.
 
-    :param tp: Candidate Python type.
-    :type tp: object
-    :return: Cleaned docstring or ``None``.
-    :rtype: str | None
+    :param object tp: Candidate Python type.
+    :return str | None: Cleaned docstring or ``None``.
     """
     if not isinstance(tp, type) or not (issubclass(tp, BaseModel) or issubclass(tp, Enum)):
         return None
@@ -196,12 +181,9 @@ def extract_class_docstring(tp: object) -> str | None:
 def safe_type_hints(tp: type[Any], module_ns: Mapping[str, Any]) -> dict[str, Any]:
     """Resolve type hints for ``tp`` with fallback to ``__annotations__``.
 
-    :param tp: Structured class (``TypedDict`` or dataclass) to inspect.
-    :type tp: type[Any]
-    :param module_ns: Module namespace dictionary for forward-reference evaluation.
-    :type module_ns: Mapping[str, Any]
-    :return: Mapping of attribute name to resolved annotation.
-    :rtype: dict[str, Any]
+    :param type[Any] tp: Structured class (``TypedDict`` or dataclass) to inspect.
+    :param Mapping[str, Any] module_ns: Module namespace dictionary for forward-reference evaluation.
+    :return dict[str, Any]: Mapping of attribute name to resolved annotation.
     """
     try:
         return get_type_hints(tp, globalns=dict(module_ns), include_extras=True)
@@ -212,12 +194,9 @@ def safe_type_hints(tp: type[Any], module_ns: Mapping[str, Any]) -> dict[str, An
 def typeddict_to_model(tp: type[Any], ctx: SchemaBuildContext) -> type[BaseModel]:
     """Convert a ``TypedDict`` class into a dynamic ``BaseModel`` subclass.
 
-    :param tp: ``TypedDict`` class to convert.
-    :type tp: type[Any]
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Synthesized ``BaseModel`` subclass.
-    :rtype: type[BaseModel]
+    :param type[Any] tp: ``TypedDict`` class to convert.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return type[BaseModel]: Synthesized ``BaseModel`` subclass.
     """
     hints = safe_type_hints(tp, ctx.module_ns)
     required_keys: frozenset[str] = getattr(tp, "__required_keys__", frozenset(hints.keys()))
@@ -240,12 +219,9 @@ def typeddict_to_model(tp: type[Any], ctx: SchemaBuildContext) -> type[BaseModel
 def dataclass_to_model(tp: type[Any], ctx: SchemaBuildContext) -> type[BaseModel]:
     """Convert a stdlib ``@dataclass`` class into a dynamic ``BaseModel`` subclass.
 
-    :param tp: Dataclass type to convert.
-    :type tp: type[Any]
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Synthesized ``BaseModel`` subclass.
-    :rtype: type[BaseModel]
+    :param type[Any] tp: Dataclass type to convert.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return type[BaseModel]: Synthesized ``BaseModel`` subclass.
     """
     hints = safe_type_hints(tp, ctx.module_ns)
     field_defs: dict[str, Any] = {}
@@ -266,12 +242,9 @@ def dataclass_to_model(tp: type[Any], ctx: SchemaBuildContext) -> type[BaseModel
 def coerce_structured_type_to_model(tp: object, ctx: SchemaBuildContext) -> object:
     """Convert nested ``TypedDict`` or stdlib ``@dataclass`` classes into ``BaseModel`` subclasses.
 
-    :param tp: Candidate type annotation.
-    :type tp: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Synthesized ``BaseModel`` subclass or ``tp`` unchanged.
-    :rtype: object
+    :param object tp: Candidate type annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return object: Synthesized ``BaseModel`` subclass or ``tp`` unchanged.
     """
     if not isinstance(tp, type) or issubclass(tp, BaseModel):
         return tp

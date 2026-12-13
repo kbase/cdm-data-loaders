@@ -66,8 +66,7 @@ class DltNestedPlacementRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         return (
             f"`{escape_table_cell(self.placement)}`",
@@ -90,8 +89,7 @@ class DltNestedSingleTableColumnRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         return (
             f"`{escape_table_cell(self.column_name)}`",
@@ -115,8 +113,7 @@ class DltUnnestedTableRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         return (
             f"`{escape_table_cell(self.table_name)}`",
@@ -130,14 +127,10 @@ class DltUnnestedTableRow(FrozenDocModel):
 def summarize_json_value_sample(col_name: str, parsed_row: Mapping[str, Any], *, is_dlt_meta: bool) -> str:
     """Format the JSONL value representation for ``col_name`` from ``parsed_row``.
 
-    :param col_name: Column name in the output record.
-    :type col_name: str
-    :param parsed_row: Sample parsed JSONL row dictionary.
-    :type parsed_row: Mapping[str, Any]
-    :param is_dlt_meta: Whether ``col_name`` is a ``_dlt_*`` system column.
-    :type is_dlt_meta: bool
-    :return: Concise Markdown description of the JSONL value.
-    :rtype: str
+    :param str col_name: Column name in the output record.
+    :param Mapping[str, Any] parsed_row: Sample parsed JSONL row dictionary.
+    :param bool is_dlt_meta: Whether ``col_name`` is a ``_dlt_*`` system column.
+    :return str: Concise Markdown description of the JSONL value.
     """
     if is_dlt_meta:
         return "Non-empty `str` (`_dlt` metadata)"
@@ -154,8 +147,7 @@ def summarize_json_value_sample(col_name: str, parsed_row: Mapping[str, Any], *,
 def build_dlt_nested_placement_rows() -> tuple[DltNestedPlacementRow, ...]:
     """Build placement matrix rows across ``ALL_NESTING_PLACEMENTS``.
 
-    :return: Tuple of ``DltNestedPlacementRow`` records.
-    :rtype: tuple[DltNestedPlacementRow, ...]
+    :return tuple[DltNestedPlacementRow, ...]: Tuple of ``DltNestedPlacementRow`` records.
     """
     zero_set = frozenset(NESTING_ZERO_PLACEMENTS)
     unnested_count = len(EXPECTED_DLT_COLUMNS_DICT_UNNESTED)
@@ -196,8 +188,7 @@ def build_dlt_nested_placement_rows() -> tuple[DltNestedPlacementRow, ...]:
 def build_dlt_nested_single_table_column_rows() -> tuple[DltNestedSingleTableColumnRow, ...]:
     """Compare root ``widget`` columns between ``dict`` (``max_table_nesting=0``) and ``pyarrow.Table``.
 
-    :return: Tuple of ``DltNestedSingleTableColumnRow`` records.
-    :rtype: tuple[DltNestedSingleTableColumnRow, ...]
+    :return tuple[DltNestedSingleTableColumnRow, ...]: Tuple of ``DltNestedSingleTableColumnRow`` records.
     """
     dict_dlt_cols = EXPECTED_DLT_COLUMNS_DICT_NESTING_0[NESTED_TABLE_NAME]
     pa_dlt_cols = EXPECTED_DLT_COLUMNS_PYARROW[NESTED_TABLE_NAME]
@@ -257,8 +248,7 @@ def build_dlt_nested_single_table_column_rows() -> tuple[DltNestedSingleTableCol
 def build_dlt_unnested_table_rows() -> tuple[DltUnnestedTableRow, ...]:
     """Extract schemas across all unnested tables generated for ``dict`` items.
 
-    :return: Tuple of ``DltUnnestedTableRow`` records.
-    :rtype: tuple[DltUnnestedTableRow, ...]
+    :return tuple[DltUnnestedTableRow, ...]: Tuple of ``DltUnnestedTableRow`` records.
     """
     rows: list[DltUnnestedTableRow] = []
     for table_name, dlt_cols in EXPECTED_DLT_COLUMNS_DICT_UNNESTED.items():

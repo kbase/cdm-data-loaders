@@ -32,12 +32,10 @@ def parse_head_matter(file_path: FileSource | IO[bytes]) -> dict[str, str]:
     Given an open handle, parsing starts at the handle's position and leaves the handle open; call ``seek(0)`` before
     reading it again.
 
-    :param file_path: Local path, ``dlt`` file item, or open binary handle (plain or gzipped).
-    :type file_path: FileSource | IO[bytes]
+    :param FileSource | IO[bytes] file_path: Local path, ``dlt`` file item, or open binary handle (plain or gzipped).
     :raises FileNotFoundError: If the file does not exist.
     :raises lxml.etree.XMLSyntaxError: If the file is empty or malformed.
-    :return: Mapping of namespace prefix to namespace URI.
-    :rtype: dict[str, str]
+    :return dict[str, str]: Mapping of namespace prefix to namespace URI.
     """
     logger.debug("Parsing head matter from %s", source_url(file_path))
 
@@ -60,8 +58,7 @@ def parse_head_matter(file_path: FileSource | IO[bytes]) -> dict[str, str]:
 def clear_xml_element(elem: Element) -> None:
     """Clear an XML element's subtree and prune preceding siblings from its parent.
 
-    :param elem: Streamed ``lxml`` element to clear.
-    :type elem: Element
+    :param Element elem: Streamed ``lxml`` element to clear.
     """
     if not isinstance(elem, _Element):
         return
@@ -77,12 +74,9 @@ def stream_xml_file(file_path: FileSource | IO[bytes], element_with_ns: str) -> 
     A matching element nested inside another matching element is yielded as part of the outer element. Given an open
     handle, streaming starts at the handle's position and leaves the handle open.
 
-    :param file_path: Local path, ``dlt`` file item, or open binary handle (plain or gzipped).
-    :type file_path: FileSource | IO[bytes]
-    :param element_with_ns: Element name (including namespace in braces) to match, e.g. ``f"{{{UNIPROT_NS}}}entry"``.
-    :type element_with_ns: str
-    :yield: Matching ``lxml`` elements from the file.
-    :rtype: Generator[Element, Any]
+    :param FileSource | IO[bytes] file_path: Local path, ``dlt`` file item, or open binary handle (plain or gzipped).
+    :param str element_with_ns: Element name (including namespace in braces) to match, e.g. ``f"{{{UNIPROT_NS}}}entry"``.
+    :yield Generator[Element, Any]: Matching ``lxml`` elements from the file.
     """
     logger.debug("Streaming XML from %s", source_url(file_path))
 
@@ -105,12 +99,10 @@ def stream_xml_file_at_level(file_path: FileSource | IO[bytes], level: int) -> G
     Depth ``0`` yields the root element; depth ``1`` yields direct children of the root element; depth ``2`` yields
     grandchildren, and so on. Given an open handle, streaming starts at the handle's position and leaves it open.
 
-    :param file_path: Local path, ``dlt`` file item, or open binary handle (plain or gzipped).
-    :type file_path: FileSource | IO[bytes]
-    :param level: Non-negative depth relative to the root element.
-    :type level: int
-    :yield: Elements at depth ``level`` from the file.
-    :rtype: Generator[Element, Any]
+    :param FileSource | IO[bytes] file_path: Local path, ``dlt`` file item, or open binary handle (plain or gzipped).
+    :param int level: Non-negative depth relative to the root element.
+    :yield Generator[Element, Any]: Elements at depth ``level`` from the file.
+    :raises ValueError: if level < 0
     """
     if level < 0:
         msg = f"level must be >= 0, got {level}"
@@ -137,12 +129,9 @@ def resolve_stream_tag(fh: IO[bytes], xml_tag: str) -> str:
 
     Reads from the handle's position; the caller rewinds the handle before streaming.
 
-    :param fh: Open binary handle positioned at the start of the XML document.
-    :type fh: IO[bytes]
-    :param xml_tag: Raw or Clark-notation XML tag name.
-    :type xml_tag: str
-    :return: Clark-notation XML tag when a default namespace is present, else ``xml_tag``.
-    :rtype: str
+    :param IO[bytes] fh: Open binary handle positioned at the start of the XML document.
+    :param str xml_tag: Raw or Clark-notation XML tag name.
+    :return str: Clark-notation XML tag when a default namespace is present, else ``xml_tag``.
     """
     if not xml_tag.startswith("{"):
         default_ns = parse_head_matter(fh).get("")
@@ -157,14 +146,10 @@ def stream_elements(file_path: FileSource, xml_tag: str, *, resolve_default_ns: 
     When ``resolve_default_ns`` is ``True`` and ``xml_tag`` is unprefixed, the head matter is read from the handle,
     rewound with ``seek(0)``, and streamed from the same handle.
 
-    :param file_path: Local path or ``dlt`` file item.
-    :type file_path: FileSource
-    :param xml_tag: Target XML tag name.
-    :type xml_tag: str
-    :param resolve_default_ns: When ``True``, resolve unprefixed ``xml_tag`` against the root default namespace.
-    :type resolve_default_ns: bool
-    :yield: Streamed ``lxml`` elements matching ``xml_tag``.
-    :rtype: Iterator[Element]
+    :param FileSource file_path: Local path or ``dlt`` file item.
+    :param str xml_tag: Target XML tag name.
+    :param bool resolve_default_ns: When ``True``, resolve unprefixed ``xml_tag`` against the root default namespace.
+    :yield Iterator[Element]: Streamed ``lxml`` elements matching ``xml_tag``.
     """
     if not resolve_default_ns or xml_tag.startswith("{"):
         yield from stream_xml_file(file_path, xml_tag)
@@ -179,10 +164,8 @@ def stream_elements(file_path: FileSource, xml_tag: str, *, resolve_default_ns: 
 def parse_element_to_dict(element: Element) -> dict[str, Any] | None:
     """Parse an XML element with ``xmltodict`` and strip root-level ``_xmlns`` declarations.
 
-    :param element: Streamed ``lxml`` element.
-    :type element: Element
-    :return: Parsed element dictionary or ``None`` if empty.
-    :rtype: dict[str, Any] | None
+    :param Element element: Streamed ``lxml`` element.
+    :return dict[str, Any] | None: Parsed element dictionary or ``None`` if empty.
     """
     parsed_element = xmltodict.parse(tostring(element), **DEFAULT_XMLTODICT_ARGS)  # pyright: ignore[reportArgumentType]
     if not parsed_element:

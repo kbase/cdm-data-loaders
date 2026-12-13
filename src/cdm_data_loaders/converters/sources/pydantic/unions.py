@@ -52,16 +52,11 @@ def build_sequence_node(
 ) -> TypedNode:
     """Build an array ``TypedNode`` from a homogeneous sequence, set, or variadic tuple annotation.
 
-    :param parsed: Unwrapped sequence annotation.
-    :type parsed: ParsedAnnotation
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param path: Provenance path tuple.
-    :type path: tuple[str | int, ...]
-    :param nullable: Whether the outer array is nullable.
-    :type nullable: bool
-    :return: Array IR ``TypedNode``.
-    :rtype: TypedNode
+    :param ParsedAnnotation parsed: Unwrapped sequence annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param tuple[str | int, ...] path: Provenance path tuple.
+    :param bool nullable: Whether the outer array is nullable.
+    :return TypedNode: Array IR ``TypedNode``.
     """
     args = get_args(parsed.annotation)
     if not args:
@@ -86,16 +81,11 @@ def build_tuple_node(
 ) -> TypedNode:
     """Build a positional object ``TypedNode`` (``item_0``, ``item_1``, ...) from a fixed-length tuple annotation.
 
-    :param parsed: Unwrapped tuple annotation.
-    :type parsed: ParsedAnnotation
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param path: Provenance path tuple.
-    :type path: tuple[str | int, ...]
-    :param nullable: Whether the outer struct is nullable.
-    :type nullable: bool
-    :return: Positional struct IR ``TypedNode``.
-    :rtype: TypedNode
+    :param ParsedAnnotation parsed: Unwrapped tuple annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param tuple[str | int, ...] path: Provenance path tuple.
+    :param bool nullable: Whether the outer struct is nullable.
+    :return TypedNode: Positional struct IR ``TypedNode``.
     """
     args = get_args(parsed.annotation)
     if not args:
@@ -125,16 +115,11 @@ def build_map_node(
 ) -> TypedNode:
     """Build a map ``TypedNode`` from a string-keyed mapping annotation.
 
-    :param parsed: Unwrapped mapping annotation.
-    :type parsed: ParsedAnnotation
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param path: Provenance path tuple.
-    :type path: tuple[str | int, ...]
-    :param nullable: Whether the outer map is nullable.
-    :type nullable: bool
-    :return: Map IR ``TypedNode``.
-    :rtype: TypedNode
+    :param ParsedAnnotation parsed: Unwrapped mapping annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param tuple[str | int, ...] path: Provenance path tuple.
+    :param bool nullable: Whether the outer map is nullable.
+    :return TypedNode: Map IR ``TypedNode``.
     """
     args = get_args(parsed.annotation)
     if len(args) != MAP_TYPE_ARGS_LEN:
@@ -180,18 +165,12 @@ def build_merged_models_struct(
 ) -> TypedNode:
     """Build an object ``TypedNode`` from one or more ``BaseModel`` branches and optional scalar branches.
 
-    :param models: Concrete ``BaseModel`` branches to merge.
-    :type models: Sequence[type[BaseModel]]
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param path: Provenance path tuple.
-    :type path: tuple[str | int, ...]
-    :param nullable: Whether the resulting object node is nullable.
-    :type nullable: bool
-    :param scalar_branches: Optional scalar union branches synthesized into ``_value``.
-    :type scalar_branches: Sequence[ParsedAnnotation]
-    :return: Merged object IR ``TypedNode``.
-    :rtype: TypedNode
+    :param Sequence[type[BaseModel]] models: Concrete ``BaseModel`` branches to merge.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param tuple[str | int, ...] path: Provenance path tuple.
+    :param bool nullable: Whether the resulting object node is nullable.
+    :param Sequence[ParsedAnnotation] scalar_branches: Optional scalar union branches synthesized into ``_value``.
+    :return TypedNode: Merged object IR ``TypedNode``.
     """
     fields_by_name: dict[str, list[ModelFieldSpec]] = {}
     branch_non_null_sets: list[set[str]] = []
@@ -290,10 +269,8 @@ def partition_union_branches(
 ) -> tuple[list[type[BaseModel]], list[ParsedAnnotation], list[str]]:
     """Partition non-null union branches into models, scalars, and other container kinds.
 
-    :param non_null: Non-null union branch pairs.
-    :type non_null: Sequence[tuple[ParsedAnnotation, SchemaBuildContext]]
-    :return: Tuple of ``(model_branches, scalar_branches, other_kinds)``.
-    :rtype: tuple[list[type[BaseModel]], list[ParsedAnnotation], list[str]]
+    :param Sequence[tuple[ParsedAnnotation, SchemaBuildContext]] non_null: Non-null union branch pairs.
+    :return tuple[list[type[BaseModel]], list[ParsedAnnotation], list[str]]: Tuple of ``(model_branches, scalar_branches, other_kinds)``.
     """
     model_branches: list[type[BaseModel]] = []
     scalar_branches: list[ParsedAnnotation] = []
@@ -320,16 +297,11 @@ def resolve_container_union_branches(
 ) -> TypedNode:
     """Resolve container branches in a union when shapes match, or raise ``E8``.
 
-    :param non_null: Non-null union branch pairs.
-    :type non_null: Sequence[tuple[ParsedAnnotation, SchemaBuildContext]]
-    :param partition: Partitioned ``(model_branches, scalar_branches, other_kinds)``.
-    :type partition: tuple[Sequence[type[BaseModel]], Sequence[ParsedAnnotation], Sequence[str]]
-    :param path: Provenance path tuple.
-    :type path: tuple[str | int, ...]
-    :param nullable: Whether the union node is nullable.
-    :type nullable: bool
-    :return: Unified container ``TypedNode``.
-    :rtype: TypedNode
+    :param Sequence[tuple[ParsedAnnotation, SchemaBuildContext]] non_null: Non-null union branch pairs.
+    :param tuple[Sequence[type[BaseModel]], Sequence[ParsedAnnotation], Sequence[str]] partition: Partitioned ``(model_branches, scalar_branches, other_kinds)``.
+    :param tuple[str | int, ...] path: Provenance path tuple.
+    :param bool nullable: Whether the union node is nullable.
+    :return TypedNode: Unified container ``TypedNode``.
     """
     model_branches, scalar_branches, other_kinds = partition
     container_nodes = [
@@ -357,14 +329,10 @@ def build_multi_branch_node(
 ) -> TypedNode:
     """Resolve a list of unwrapped union branches into an IR ``TypedNode``.
 
-    :param branches: Sequence of unwrapped union branch pairs.
-    :type branches: Sequence[tuple[ParsedAnnotation, SchemaBuildContext]]
-    :param path: Provenance path tuple.
-    :type path: tuple[str | int, ...]
-    :param nullable: Whether the resulting node is nullable.
-    :type nullable: bool
-    :return: Unified IR ``TypedNode``.
-    :rtype: TypedNode
+    :param Sequence[tuple[ParsedAnnotation, SchemaBuildContext]] branches: Sequence of unwrapped union branch pairs.
+    :param tuple[str | int, ...] path: Provenance path tuple.
+    :param bool nullable: Whether the resulting node is nullable.
+    :return TypedNode: Unified IR ``TypedNode``.
     """
     flat_branches: list[tuple[ParsedAnnotation, SchemaBuildContext]] = []
     for parsed, b_ctx in branches:
@@ -421,16 +389,11 @@ def build_parsed_node(
 ) -> TypedNode:
     """Convert an unwrapped ``ParsedAnnotation`` into an IR ``TypedNode``.
 
-    :param parsed: Unwrapped annotation.
-    :type parsed: ParsedAnnotation
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param path: Provenance path tuple.
-    :type path: tuple[str | int, ...]
-    :param nullable: Whether the resulting node is nullable.
-    :type nullable: bool
-    :return: Lowered IR ``TypedNode``.
-    :rtype: TypedNode
+    :param ParsedAnnotation parsed: Unwrapped annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param tuple[str | int, ...] path: Provenance path tuple.
+    :param bool nullable: Whether the resulting node is nullable.
+    :return TypedNode: Lowered IR ``TypedNode``.
     """
     tp = parsed.annotation
     if is_none_type(tp):
@@ -471,18 +434,12 @@ def build_parsed_field_ir(
 ) -> SchemaField:
     """Build an IR ``Field`` from an unwrapped ``ParsedAnnotation``.
 
-    :param name: Output field name.
-    :type name: str
-    :param parsed: Unwrapped annotation with extracted metadata.
-    :type parsed: ParsedAnnotation
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param path: Provenance path tuple.
-    :type path: tuple[str | int, ...]
-    :param required_in_parent: Whether the field is required in its parent model or container.
-    :type required_in_parent: bool
-    :return: Lowered IR ``Field``.
-    :rtype: SchemaField
+    :param str name: Output field name.
+    :param ParsedAnnotation parsed: Unwrapped annotation with extracted metadata.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param tuple[str | int, ...] path: Provenance path tuple.
+    :param bool required_in_parent: Whether the field is required in its parent model or container.
+    :return SchemaField: Lowered IR ``Field``.
     """
     nullable = (not required_in_parent) or allows_null(parsed.annotation, ctx)
     node = build_parsed_node(parsed, ctx, path, nullable=nullable)
@@ -507,18 +464,12 @@ def build_field_ir(
 ) -> SchemaField:
     """Unwrap ``annotation`` and build an IR ``Field`` with nullability and metadata.
 
-    :param name: Output field name.
-    :type name: str
-    :param annotation: Raw field or container element annotation.
-    :type annotation: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param path: Provenance path tuple.
-    :type path: tuple[str | int, ...]
-    :param required_in_parent: Whether the field is required in its parent container.
-    :type required_in_parent: bool
-    :return: Lowered IR ``Field``.
-    :rtype: SchemaField
+    :param str name: Output field name.
+    :param object annotation: Raw field or container element annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param tuple[str | int, ...] path: Provenance path tuple.
+    :param bool required_in_parent: Whether the field is required in its parent container.
+    :return SchemaField: Lowered IR ``Field``.
     """
     parsed, next_ctx = unwrap_annotation(annotation, ctx)
     return build_parsed_field_ir(name, parsed, next_ctx, path, required_in_parent=required_in_parent)

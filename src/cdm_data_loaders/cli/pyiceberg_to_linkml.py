@@ -41,12 +41,9 @@ class IcebergToLinkMLSettings(IcebergCatalogDumpSettings):
 def _write_schema(schema: SchemaDefinition, out_file: Path, generated_at: str) -> None:
     """Write a timestamped schema, warning before replacing an existing file.
 
-    :param schema: LinkML ``SchemaDefinition`` to serialize.
-    :type schema: SchemaDefinition
-    :param out_file: Destination file path.
-    :type out_file: Path
-    :param generated_at: ISO-8601 timestamp string.
-    :type generated_at: str
+    :param SchemaDefinition schema: LinkML ``SchemaDefinition`` to serialize.
+    :param Path out_file: Destination file path.
+    :param str generated_at: ISO-8601 timestamp string.
     """
     cast("dict[str, Annotation]", schema.annotations)["generated_at"] = Annotation(
         tag="generated_at", value=generated_at
@@ -57,10 +54,8 @@ def _write_schema(schema: SchemaDefinition, out_file: Path, generated_at: str) -
 def _make_namespace_schema(namespace_name: str) -> SchemaDefinition:
     """Build an empty namespace-scoped LinkML ``SchemaDefinition``.
 
-    :param namespace_name: Dot-joined Iceberg namespace name.
-    :type namespace_name: str
-    :return: Empty namespace ``SchemaDefinition``.
-    :rtype: SchemaDefinition
+    :param str namespace_name: Dot-joined Iceberg namespace name.
+    :return SchemaDefinition: Empty namespace ``SchemaDefinition``.
     """
     return SchemaDefinition(
         id=f"urn:iceberg:{namespace_name}",
@@ -91,8 +86,7 @@ def dump_catalog_schemas(settings: IcebergToLinkMLSettings) -> None:
     emitted schemas. With ``group_by_namespace``, each non-empty namespace writes
     one file containing its table classes.
 
-    :param settings: Catalog name and output directory.
-    :type settings: IcebergToLinkMLSettings
+    :param IcebergToLinkMLSettings settings: Catalog name and output directory.
     """
     dump_catalog(settings, LINKML_DUMP_DRIVER, logger)
 

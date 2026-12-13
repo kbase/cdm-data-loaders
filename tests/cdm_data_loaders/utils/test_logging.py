@@ -80,7 +80,10 @@ def summarise(record: dict[str, Any]) -> dict[str, Any]:
 
 
 def raised(exc: BaseException) -> ExcInfo:
-    """Raise and catch ``exc`` so that it has a real traceback."""
+    """Raise and catch ``exc`` so that it has a real traceback.
+
+    :raises exc: if the operation cannot be completed
+    """
     try:
         raise exc  # noqa: TRY301
     except BaseException as caught:  # noqa: BLE001
@@ -516,7 +519,10 @@ def test_init_logger_fail_config_rejected_by_dictconfig(tmp_path: Path) -> None:
 
 
 def test_init_logger_pass_formats_all_output_as_json(capsys: pytest.CaptureFixture[str]) -> None:
-    """After init, app, dlt and exception messages are written to stdout as JSON, and INFO and DEBUG are filtered out."""
+    """After init, app, dlt and exception messages are written to stdout as JSON, and INFO and DEBUG are filtered out.
+
+    :raises ValueError: if the operation cannot be completed
+    """
     dlt_logger = logging.getLogger("dlt")
     dlt_logger.disabled = False
     dlt_logger.setLevel(logging.NOTSET)

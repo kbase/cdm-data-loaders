@@ -33,10 +33,8 @@ PYTHON_SEQUENCE_OR_SET_TYPES: Final[tuple[type[Any], ...]] = (list, tuple, set, 
 def comparable_sort_key(value: object) -> tuple[bool, int, int | float | bytes | str]:
     """Return a deterministic sort key for set elements during record coercion.
 
-    :param value: Set element to sort.
-    :type value: object
-    :return: Sort key tuple ``(is_none, type_rank, comparable_value)``.
-    :rtype: tuple[bool, int, int | float | bytes | str]
+    :param object value: Set element to sort.
+    :return tuple[bool, int, int | float | bytes | str]: Sort key tuple ``(is_none, type_rank, comparable_value)``.
     """
     if value is None:
         return (True, 0, "")
@@ -54,10 +52,8 @@ def comparable_sort_key(value: object) -> tuple[bool, int, int | float | bytes |
 def coerce_date(value: object) -> object:
     """Coerce a ``date``, ``datetime``, or ISO-8601 string into a ``datetime.date``.
 
-    :param value: Input ``date``, ``datetime``, or ISO-8601 date string.
-    :type value: object
-    :return: Coerced ``datetime.date`` or pass-through value.
-    :rtype: object
+    :param object value: Input ``date``, ``datetime``, or ISO-8601 date string.
+    :return object: Coerced ``datetime.date`` or pass-through value.
     """
     if isinstance(value, datetime):
         return value.date()
@@ -69,12 +65,9 @@ def coerce_date(value: object) -> object:
 def coerce_timestamp(value: object, data_type: pa.TimestampType) -> object:
     """Coerce a ``datetime`` or ISO-8601 string to match a tz-aware or tz-naive ``pa.TimestampType``.
 
-    :param value: Input ``datetime`` or ISO-8601 timestamp string.
-    :type value: object
-    :param data_type: Target PyArrow timestamp data type.
-    :type data_type: pa.TimestampType
-    :return: Coerced ``datetime`` with matching timezone awareness, or pass-through value.
-    :rtype: object
+    :param object value: Input ``datetime`` or ISO-8601 timestamp string.
+    :param pa.TimestampType data_type: Target PyArrow timestamp data type.
+    :return object: Coerced ``datetime`` with matching timezone awareness, or pass-through value.
     """
     parsed = datetime.fromisoformat(value) if isinstance(value, str) else value
     if not isinstance(parsed, datetime):
@@ -87,10 +80,8 @@ def coerce_timestamp(value: object, data_type: pa.TimestampType) -> object:
 def coerce_time(value: object) -> object:
     """Coerce a ``time`` or ISO-8601 string into a naive ``datetime.time``.
 
-    :param value: Input ``time`` or ISO-8601 time string.
-    :type value: object
-    :return: Naive ``datetime.time`` or pass-through value.
-    :rtype: object
+    :param object value: Input ``time`` or ISO-8601 time string.
+    :return object: Naive ``datetime.time`` or pass-through value.
     """
     parsed = time.fromisoformat(value) if isinstance(value, str) else value
     if isinstance(parsed, time) and parsed.tzinfo is not None:
@@ -101,12 +92,9 @@ def coerce_time(value: object) -> object:
 def coerce_temporal(value: object, data_type: pa.DataType) -> object:
     """Coerce a date, time, or timestamp value to match a temporal PyArrow data type.
 
-    :param value: Input temporal object or ISO-8601 string.
-    :type value: object
-    :param data_type: Target PyArrow temporal data type.
-    :type data_type: pa.DataType
-    :return: Coerced temporal Python object.
-    :rtype: object
+    :param object value: Input temporal object or ISO-8601 string.
+    :param pa.DataType data_type: Target PyArrow temporal data type.
+    :return object: Coerced temporal Python object.
     """
     if pa.types.is_date(data_type):
         return coerce_date(value)
@@ -118,12 +106,9 @@ def coerce_temporal(value: object, data_type: pa.DataType) -> object:
 def coerce_decimal(value: object, data_type: ArrowDecimalType) -> object:
     """Coerce a ``Decimal``, ``int``, ``float``, or ``str`` into a quantized ``Decimal``.
 
-    :param value: Input numeric or string value.
-    :type value: object
-    :param data_type: Target PyArrow decimal data type defining precision and scale.
-    :type data_type: ArrowDecimalType
-    :return: Quantized ``Decimal`` value, or pass-through value for non-numeric inputs.
-    :rtype: object
+    :param object value: Input numeric or string value.
+    :param ArrowDecimalType data_type: Target PyArrow decimal data type defining precision and scale.
+    :return object: Quantized ``Decimal`` value, or pass-through value for non-numeric inputs.
     """
     if isinstance(value, bool) or not isinstance(value, Decimal | int | float | str):
         return value
@@ -141,14 +126,10 @@ def _decode_binary_string(
 ) -> bytes:
     """Decode a string into ``bytes`` using field metadata or ``default_str_encoding``.
 
-    :param value: Input string scalar.
-    :type value: str
-    :param metadata: Optional PyArrow field metadata mapping.
-    :type metadata: Mapping[bytes, bytes] | None
-    :param default_str_encoding: Fallback encoding when field metadata carries no binary hint.
-    :type default_str_encoding: DefaultStrEncoding
-    :return: Decoded raw bytes.
-    :rtype: bytes
+    :param str value: Input string scalar.
+    :param Mapping[bytes, bytes] | None metadata: Optional PyArrow field metadata mapping.
+    :param DefaultStrEncoding default_str_encoding: Fallback encoding when field metadata carries no binary hint.
+    :return bytes: Decoded raw bytes.
     """
     decoded_meta = decode_field_metadata(metadata)
     jsonschema_type = decoded_meta.get("jsonschema_type", "")
@@ -171,14 +152,10 @@ def coerce_binary(
 ) -> object:
     """Coerce ``bytes``, ``bytearray``, ``memoryview``, or ``str`` into ``bytes``.
 
-    :param value: Input binary or string value.
-    :type value: object
-    :param metadata: Optional PyArrow field metadata mapping.
-    :type metadata: Mapping[bytes, bytes] | None
-    :param default_str_encoding: Fallback encoding when ``value`` is an unannotated ``str``.
-    :type default_str_encoding: DefaultStrEncoding
-    :return: Coerced ``bytes`` or pass-through value.
-    :rtype: object
+    :param object value: Input binary or string value.
+    :param Mapping[bytes, bytes] | None metadata: Optional PyArrow field metadata mapping.
+    :param DefaultStrEncoding default_str_encoding: Fallback encoding when ``value`` is an unannotated ``str``.
+    :return object: Coerced ``bytes`` or pass-through value.
     """
     if isinstance(value, bytes):
         return value
@@ -192,12 +169,9 @@ def coerce_binary(
 def coerce_numeric(value: object, data_type: pa.DataType) -> object:
     """Coerce an ``int``, ``float``, ``Decimal``, or numeric ``str`` to match a numeric PyArrow type.
 
-    :param value: Input numeric or string value.
-    :type value: object
-    :param data_type: Target PyArrow integer or floating data type.
-    :type data_type: pa.DataType
-    :return: Coerced ``int`` or ``float``, or pass-through value.
-    :rtype: object
+    :param object value: Input numeric or string value.
+    :param pa.DataType data_type: Target PyArrow integer or floating data type.
+    :return object: Coerced ``int`` or ``float``, or pass-through value.
     """
     if isinstance(value, bool):
         return value
@@ -215,10 +189,8 @@ def coerce_numeric(value: object, data_type: pa.DataType) -> object:
 def coerce_string(value: object) -> str:
     """Coerce a Python or JSON-parsed value into a UTF-8 string for string Arrow columns.
 
-    :param value: Input Python or JSON-parsed value.
-    :type value: object
-    :return: String representation suitable for ``pa.string()``, ``pa.large_string()``, or ``pa.string_view()``.
-    :rtype: str
+    :param object value: Input Python or JSON-parsed value.
+    :return str: String representation suitable for ``pa.string()``, ``pa.large_string()``, or ``pa.string_view()``.
     """
     if isinstance(value, str):
         return value
@@ -253,16 +225,11 @@ def coerce_scalar_for_pyarrow(
 ) -> object:
     """Coerce a scalar value to match ``data_type`` under ``policy``.
 
-    :param value: Input scalar value.
-    :type value: object
-    :param data_type: Target PyArrow scalar data type.
-    :type data_type: pa.DataType
-    :param metadata: Optional PyArrow field metadata mapping.
-    :type metadata: Mapping[bytes, bytes] | None
-    :param policy: Scalar and container coercion policy.
-    :type policy: ArrowCoercionPolicy
-    :return: Coerced scalar value matching ``data_type``.
-    :rtype: object
+    :param object value: Input scalar value.
+    :param pa.DataType data_type: Target PyArrow scalar data type.
+    :param Mapping[bytes, bytes] | None metadata: Optional PyArrow field metadata mapping.
+    :param ArrowCoercionPolicy policy: Scalar and container coercion policy.
+    :return object: Coerced scalar value matching ``data_type``.
     """
     if isinstance(value, Enum):
         value = value.value
@@ -286,14 +253,10 @@ def project_coerced_fields(
 ) -> dict[str, Any]:
     """Coerce fields present in ``source_map`` according to ``fields``.
 
-    :param source_map: Input mapping keyed by field name.
-    :type source_map: Mapping[str, Any]
-    :param fields: Target PyArrow field definitions.
-    :type fields: Iterable[pa.Field]
-    :param coerce_child: Child value coercion callback.
-    :type coerce_child: ValueCoercer
-    :return: Dictionary containing coerced values for fields present in ``source_map``.
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] source_map: Input mapping keyed by field name.
+    :param Iterable[pa.Field] fields: Target PyArrow field definitions.
+    :param ValueCoercer coerce_child: Child value coercion callback.
+    :return dict[str, Any]: Dictionary containing coerced values for fields present in ``source_map``.
     """
     return {
         field.name: coerce_child(source_map[field.name], field.type, field.metadata)
@@ -311,16 +274,11 @@ def coerce_struct_from_mapping_or_tuple(
 ) -> object:
     """Coerce a mapping, positional ``item_0`` tuple, or ``_value`` scalar union into a struct dict.
 
-    :param value: Input mapping, sequence, or scalar value.
-    :type value: object
-    :param data_type: Target PyArrow struct data type.
-    :type data_type: pa.StructType
-    :param coerce_child: Child value coercion callback.
-    :type coerce_child: ValueCoercer
-    :param allow_tuple: Whether Python ``tuple`` instances match ``item_0`` positional structs.
-    :type allow_tuple: bool
-    :return: Coerced struct dictionary or pass-through value.
-    :rtype: object
+    :param object value: Input mapping, sequence, or scalar value.
+    :param pa.StructType data_type: Target PyArrow struct data type.
+    :param ValueCoercer coerce_child: Child value coercion callback.
+    :param bool allow_tuple: Whether Python ``tuple`` instances match ``item_0`` positional structs.
+    :return object: Coerced struct dictionary or pass-through value.
     """
     if isinstance(value, Mapping):
         return project_coerced_fields(value, data_type, coerce_child)
@@ -346,16 +304,11 @@ def coerce_list_items(
 ) -> list[object]:
     """Coerce an iterable of elements for any PyArrow list data type.
 
-    :param value: Input sequence or set of items.
-    :type value: Iterable[Any]
-    :param data_type: Target PyArrow list data type variant.
-    :type data_type: ArrowListType
-    :param coerce_child: Child value coercion callback.
-    :type coerce_child: ValueCoercer
-    :param sort_items: Whether to sort coerced elements with ``comparable_sort_key``.
-    :type sort_items: bool
-    :return: Coerced list of elements.
-    :rtype: list[object]
+    :param Iterable[Any] value: Input sequence or set of items.
+    :param ArrowListType data_type: Target PyArrow list data type variant.
+    :param ValueCoercer coerce_child: Child value coercion callback.
+    :param bool sort_items: Whether to sort coerced elements with ``comparable_sort_key``.
+    :return list[object]: Coerced list of elements.
     """
     item_field = data_type.value_field
     coerced = [coerce_child(item, item_field.type, item_field.metadata) for item in value]
@@ -369,14 +322,10 @@ def coerce_map_entries(
 ) -> dict[object, object]:
     """Coerce all keys and values of a mapping for a ``pa.MapType`` column.
 
-    :param value: Input mapping.
-    :type value: Mapping[Any, Any]
-    :param data_type: Target PyArrow map data type.
-    :type data_type: pa.MapType
-    :param coerce_child: Child value coercion callback.
-    :type coerce_child: ValueCoercer
-    :return: Coerced dictionary of keys and values.
-    :rtype: dict[object, object]
+    :param Mapping[Any, Any] value: Input mapping.
+    :param pa.MapType data_type: Target PyArrow map data type.
+    :param ValueCoercer coerce_child: Child value coercion callback.
+    :return dict[object, object]: Coerced dictionary of keys and values.
     """
     key_field = data_type.key_field
     item_field = data_type.item_field
@@ -395,16 +344,11 @@ def coerce_value_for_pyarrow(
 ) -> object:
     """Coerce a value across nested structs, lists, maps, and scalars under ``policy``.
 
-    :param value: Input Python or JSON-parsed value.
-    :type value: object
-    :param data_type: Target PyArrow data type.
-    :type data_type: pa.DataType
-    :param metadata: Optional PyArrow field metadata mapping.
-    :type metadata: Mapping[bytes, bytes] | None
-    :param policy: Scalar and container coercion policy.
-    :type policy: ArrowCoercionPolicy
-    :return: Coerced value matching ``data_type``.
-    :rtype: object
+    :param object value: Input Python or JSON-parsed value.
+    :param pa.DataType data_type: Target PyArrow data type.
+    :param Mapping[bytes, bytes] | None metadata: Optional PyArrow field metadata mapping.
+    :param ArrowCoercionPolicy policy: Scalar and container coercion policy.
+    :return object: Coerced value matching ``data_type``.
     """
     if policy.preprocess_value is not None:
         value = policy.preprocess_value(value, data_type)

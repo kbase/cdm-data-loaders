@@ -20,7 +20,10 @@ class DltToJSONSchema(SchemaTextConverterBase[dict[str, dict[str, Any]]]):
     preserve_unknown_hints: bool = True
 
     def convert(self, schema: dict[str, Any]) -> dict[str, dict[str, Any]]:
-        """Convert a stored schema or table mapping into root JSON documents."""
+        """Convert a stored schema or table mapping into root JSON documents.
+
+        :raises DltToJSONSchemaError: if the operation cannot be completed
+        """
         reader = DltReader(
             include_dlt_columns=self.include_dlt_columns,
             include_variant_columns=self.include_variant_columns,

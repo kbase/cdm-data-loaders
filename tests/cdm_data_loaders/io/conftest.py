@@ -16,10 +16,8 @@ from tests.cdm_data_loaders.io._helpers import DownloaderAdapter
 def downloader_adapter(request: pytest.FixtureRequest) -> DownloaderAdapter:
     """Return a ``DownloaderAdapter`` wrapping either ``FileDownloader`` or ``AsyncFileDownloader``.
 
-    :param request: Active pytest fixture request.
-    :type request: pytest.FixtureRequest
-    :return: Configured ``DownloaderAdapter``.
-    :rtype: DownloaderAdapter
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return DownloaderAdapter: Configured ``DownloaderAdapter``.
     """
 
     def make_sync(handler: Callable[[httpx.Request], httpx.Response], **kwargs: object) -> FileDownloader:

@@ -30,10 +30,8 @@ class AsyncFileDownloader(BaseFileDownloader[httpx.AsyncClient]):
     ) -> None:
         """Initialize an asynchronous download client.
 
-        :param client: optional pre-configured :class:`httpx.AsyncClient`
-        :type client: httpx.AsyncClient | None
-        :param options: optional ``max_attempts``, ``min_backoff``, ``max_backoff``, ``chunk_size``, and ``max_concurrency``
-        :type options: Unpack[AsyncDownloaderOptions]
+        :param httpx.AsyncClient | None client: optional pre-configured :class:`httpx.AsyncClient`
+        :param Unpack[AsyncDownloaderOptions] options: optional ``max_attempts``, ``min_backoff``, ``max_backoff``, ``chunk_size``, and ``max_concurrency``
         """
         super().__init__(
             client or httpx.AsyncClient(**HTTP_CLIENT_DEFAULTS),
@@ -55,18 +53,12 @@ class AsyncFileDownloader(BaseFileDownloader[httpx.AsyncClient]):
 
         Returns the saved file path on 2xx responses, or ``None`` on HTTP 304 Not Modified.
 
-        :param url: URL to download from
-        :type url: str
-        :param destination: local destination path
-        :type destination: str | Path
-        :param expected_checksum: expected checksum if known
-        :type expected_checksum: str | None
-        :param checksum_fn: checksum algorithm name (defaults to ``"sha256"`` when omitted)
-        :type checksum_fn: str | None
-        :param extra_headers: optional extra request headers
-        :type extra_headers: dict[str, Any] | None
-        :return: saved file path, or ``None`` on HTTP 304
-        :rtype: Path | None
+        :param str url: URL to download from
+        :param str | Path destination: local destination path
+        :param str | None expected_checksum: expected checksum if known
+        :param str | None checksum_fn: checksum algorithm name (defaults to ``"sha256"`` when omitted)
+        :param dict[str, Any] | None extra_headers: optional extra request headers
+        :return Path | None: saved file path, or ``None`` on HTTP 304
         """
         dest_path, validated_fn, headers = DownloadCore.validate_args(destination, checksum_fn, extra_headers)
 
@@ -89,18 +81,12 @@ class AsyncFileDownloader(BaseFileDownloader[httpx.AsyncClient]):
     ) -> Path | None:
         """Run :meth:`_download_once` inside the configured ``AsyncRetrying`` loop.
 
-        :param url: URL to download from
-        :type url: str
-        :param destination: local destination path
-        :type destination: Path
-        :param expected_checksum: expected checksum if known
-        :type expected_checksum: str | None
-        :param checksum_fn: validated checksum algorithm name
-        :type checksum_fn: str
-        :param extra_headers: request headers
-        :type extra_headers: dict[str, Any]
-        :return: saved file path, or ``None`` on HTTP 304
-        :rtype: Path | None
+        :param str url: URL to download from
+        :param Path destination: local destination path
+        :param str | None expected_checksum: expected checksum if known
+        :param str checksum_fn: validated checksum algorithm name
+        :param dict[str, Any] extra_headers: request headers
+        :return Path | None: saved file path, or ``None`` on HTTP 304
         :raises RuntimeError: if the retry iterator yields zero attempts
         """
         async for attempt in self._retry:
@@ -119,18 +105,12 @@ class AsyncFileDownloader(BaseFileDownloader[httpx.AsyncClient]):
     ) -> Path | None:
         """Execute a single asynchronous download attempt.
 
-        :param url: URL to download from
-        :type url: str
-        :param destination: local destination path
-        :type destination: Path
-        :param expected_checksum: expected checksum if known
-        :type expected_checksum: str | None
-        :param checksum_fn: validated checksum algorithm name
-        :type checksum_fn: str
-        :param extra_headers: request headers
-        :type extra_headers: dict[str, Any]
-        :return: saved file path, or ``None`` on HTTP 304
-        :rtype: Path | None
+        :param str url: URL to download from
+        :param Path destination: local destination path
+        :param str | None expected_checksum: expected checksum if known
+        :param str checksum_fn: validated checksum algorithm name
+        :param dict[str, Any] extra_headers: request headers
+        :return Path | None: saved file path, or ``None`` on HTTP 304
         """
         with DownloadCore.capture_download_errors(url, logger):
             async with self.client.stream("GET", url, headers=extra_headers) as response:

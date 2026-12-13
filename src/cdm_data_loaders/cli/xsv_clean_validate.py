@@ -80,8 +80,8 @@ class XsvCleanValidateSettings(InputLocalOutputSettings):
     def _load_validated_schema(self) -> Self:
         """Load and validate ``schema_file`` as a :class:`ValidatedXsvSchema`.
 
-        :return: Validated settings instance.
-        :rtype: Self
+        :return Self: Validated settings instance.
+        :raises ValueError: if the operation cannot be completed
         """
         try:
             self._validated_schema = ValidatedXsvSchema.from_file(self.schema_file)
@@ -94,8 +94,7 @@ class XsvCleanValidateSettings(InputLocalOutputSettings):
     def validated_schema(self) -> ValidatedXsvSchema:
         """Return the parsed and validated XSV JSON Schema.
 
-        :return: Validated XSV JSON Schema instance.
-        :rtype: ValidatedXsvSchema
+        :return ValidatedXsvSchema: Validated XSV JSON Schema instance.
         """
         return self._validated_schema
 
@@ -126,12 +125,9 @@ class CleanValidateReport(BaseModel):
 def write_errors_report(output_dir: Path, errors: Sequence[ErrorRecord]) -> Path:
     """Write accumulated :class:`ErrorRecord` items to ``output_dir/errors.json``.
 
-    :param output_dir: Output root directory.
-    :type output_dir: Path
-    :param errors: Error records collected during execution.
-    :type errors: Sequence[ErrorRecord]
-    :return: Path to the written JSON report file.
-    :rtype: Path
+    :param Path output_dir: Output root directory.
+    :param Sequence[ErrorRecord] errors: Error records collected during execution.
+    :return Path: Path to the written JSON report file.
     """
     report_path = output_dir / ERRORS_REPORT_FILE_NAME
     payload = [err.model_dump() for err in errors]
@@ -143,10 +139,8 @@ def write_errors_report(output_dir: Path, errors: Sequence[ErrorRecord]) -> Path
 def clean_validate_files(settings: XsvCleanValidateSettings) -> CleanValidateReport:
     """Clean and validate all matching files in ``settings.input_dir``.
 
-    :param settings: Validated CLI settings.
-    :type settings: XsvCleanValidateSettings
-    :return: Aggregate execution report across all matched files.
-    :rtype: CleanValidateReport
+    :param XsvCleanValidateSettings settings: Validated CLI settings.
+    :return CleanValidateReport: Aggregate execution report across all matched files.
     """
     validated_root = settings.output_dir / VALIDATED_SUBDIR
     qsv_output_root = settings.output_dir / QSV_OUTPUT_SUBDIR
@@ -218,10 +212,8 @@ def clean_validate_files(settings: XsvCleanValidateSettings) -> CleanValidateRep
 def run_xsv_clean_validate(settings: XsvCleanValidateSettings) -> CleanValidateReport:
     """Execute XSV cleaning and validation and exit non-zero on errors or empty matches.
 
-    :param settings: Validated CLI settings.
-    :type settings: XsvCleanValidateSettings
-    :return: Aggregate execution report when all matched files pass without error.
-    :rtype: CleanValidateReport
+    :param XsvCleanValidateSettings settings: Validated CLI settings.
+    :return CleanValidateReport: Aggregate execution report when all matched files pass without error.
     :raises SystemExit: If zero files match ``settings.file_glob`` or any validation error occurs.
     """
     report = clean_validate_files(settings)

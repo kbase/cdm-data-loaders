@@ -39,12 +39,9 @@ def _keep_dlt_extension(key: str, value: object) -> bool:
 def emit_dlt_node(node: TypedNode, *, preserve_unknown_hints: bool = True) -> dict[str, Any]:
     """Render a dlt-sourced IR node to a JSON Schema dictionary.
 
-    :param node: dlt IR node to emit.
-    :type node: TypedNode
-    :param preserve_unknown_hints: Whether to retain unknown ``x-dlt`` column hints.
-    :type preserve_unknown_hints: bool
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param TypedNode node: dlt IR node to emit.
+    :param bool preserve_unknown_hints: Whether to retain unknown ``x-dlt`` column hints.
+    :return dict[str, Any]: Rendered JSON Schema dictionary.
     """
     if node.type == "object":
         result = closed_object_schema(
@@ -71,12 +68,9 @@ def emit_dlt_node(node: TypedNode, *, preserve_unknown_hints: bool = True) -> di
 def emit_dlt_scalar(node: TypedNode, *, preserve_unknown_hints: bool = True) -> dict[str, Any]:
     """Select logical templates and keep column metadata inside null unions.
 
-    :param node: Scalar dlt IR node.
-    :type node: TypedNode
-    :param preserve_unknown_hints: Whether to retain unknown ``x-dlt`` column hints.
-    :type preserve_unknown_hints: bool
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param TypedNode node: Scalar dlt IR node.
+    :param bool preserve_unknown_hints: Whether to retain unknown ``x-dlt`` column hints.
+    :return dict[str, Any]: Rendered JSON Schema dictionary.
     :raises ConversionError: If the node has an unknown dlt ``data_type``.
     """
     logical = node.hints.logical_type

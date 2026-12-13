@@ -137,10 +137,8 @@ class XsdToPyArrowCliSettings(BundledCodegenSettings):
 def render_schema_module(config: SchemaCodegenConfig) -> str:
     """Render a formatted Python schema module from ``config``.
 
-    :param config: Code generation configuration.
-    :type config: SchemaCodegenConfig
-    :return: Formatted Python module source code.
-    :rtype: str
+    :param SchemaCodegenConfig config: Code generation configuration.
+    :return str: Formatted Python module source code.
     """
     converter = XsdToPyArrow(
         xml_tag=config.xml_tag,
@@ -195,8 +193,8 @@ def render_schema_source(config: SchemaCodegenConfig) -> str:
 def generate_python_schema(settings: XsdToPyArrowCliSettings) -> None:
     """Generate and write or check static Python PyArrow schema module(s) from XSD file(s).
 
-    :param settings: XSD-to-PyArrow CLI settings.
-    :type settings: XsdToPyArrowCliSettings
+    :param XsdToPyArrowCliSettings settings: XSD-to-PyArrow CLI settings.
+    :return None: None.
     :raises SystemExit: If ``settings.check`` is ``True`` and one or more target files are stale.
     :raises ValueError: If ``xsd_file`` or ``output`` is ``None`` outside ``bundled`` mode.
     """

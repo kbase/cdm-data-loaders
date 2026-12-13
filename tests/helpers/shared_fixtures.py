@@ -26,8 +26,7 @@ from tests.helpers.fixtures_xsv import write_xsv_input_file
 def widget_model() -> type[BaseModel]:
     """Return the sample ``Widget`` Pydantic entity model.
 
-    :return: ``Widget`` model class.
-    :rtype: type[BaseModel]
+    :return type[BaseModel]: ``Widget`` model class.
     """
     return Widget
 
@@ -38,10 +37,8 @@ def entity_models_factory(
 ) -> Callable[[dict[str, type[BaseModel]]], str]:
     """Return a factory registering synthetic ``ENTITY_MODELS`` modules in ``sys.modules``.
 
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Module-registration callable.
-    :rtype: Callable[[dict[str, type[BaseModel]]], str]
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return Callable[[dict[str, type[BaseModel]]], str]: Module-registration callable.
     """
     return make_entity_models_factory(monkeypatch)
 
@@ -53,12 +50,9 @@ def entity_models(
 ) -> str:
     """Register a single-entity ``ENTITY_MODELS = {'widget': Widget}`` module.
 
-    :param entity_models_factory: Module-registration factory fixture.
-    :type entity_models_factory: Callable[[dict[str, type[BaseModel]]], str]
-    :param widget_model: Sample ``Widget`` model class fixture.
-    :type widget_model: type[BaseModel]
-    :return: Registered module name.
-    :rtype: str
+    :param Callable[[dict[str, type[BaseModel]]], str] entity_models_factory: Module-registration factory fixture.
+    :param type[BaseModel] widget_model: Sample ``Widget`` model class fixture.
+    :return str: Registered module name.
     """
     return entity_models_factory({"widget": widget_model})
 
@@ -67,10 +61,8 @@ def entity_models(
 def scenario_input_dir(test_data_dir: Path) -> Callable[[str], str]:
     """Return a resolver mapping JSONL scenario names to directories under ``tests/data/jsonlines``.
 
-    :param test_data_dir: Root ``tests/data`` directory fixture.
-    :type test_data_dir: Path
-    :return: Scenario path resolver callable.
-    :rtype: Callable[[str], str]
+    :param Path test_data_dir: Root ``tests/data`` directory fixture.
+    :return Callable[[str], str]: Scenario path resolver callable.
     """
     return make_scenario_input_dir(test_data_dir)
 
@@ -79,8 +71,7 @@ def scenario_input_dir(test_data_dir: Path) -> Callable[[str], str]:
 def widget_schema() -> dict[str, Any]:
     """Return a fresh ``widget`` JSON Schema dictionary.
 
-    :return: JSON Schema mapping.
-    :rtype: dict[str, Any]
+    :return dict[str, Any]: JSON Schema mapping.
     """
     return build_widget_schema()
 
@@ -89,10 +80,8 @@ def widget_schema() -> dict[str, Any]:
 def entity_schemas_factory(monkeypatch: pytest.MonkeyPatch) -> Callable[[object], str]:
     """Return a factory registering synthetic ``ENTITY_SCHEMAS`` modules in ``sys.modules``.
 
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Module-registration callable.
-    :rtype: Callable[[object], str]
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return Callable[[object], str]: Module-registration callable.
     """
     return make_entity_schemas_factory(monkeypatch)
 
@@ -104,12 +93,9 @@ def entity_schemas(
 ) -> str:
     """Register an ``ENTITY_SCHEMAS`` module with ``widget``, ``gadget``, and ``missing`` tables.
 
-    :param entity_schemas_factory: Schema module-registration factory fixture.
-    :type entity_schemas_factory: Callable[[object], str]
-    :param widget_schema: Sample ``widget`` JSON Schema fixture.
-    :type widget_schema: dict[str, Any]
-    :return: Registered module name.
-    :rtype: str
+    :param Callable[[object], str] entity_schemas_factory: Schema module-registration factory fixture.
+    :param dict[str, Any] widget_schema: Sample ``widget`` JSON Schema fixture.
+    :return str: Registered module name.
     """
     return entity_schemas_factory({"widget": widget_schema, "gadget": widget_schema, "missing": widget_schema})
 
@@ -122,14 +108,10 @@ def schema_settings_factory(
 ) -> Callable[..., JsonlJsonschemaIngestSettings]:
     """Return a factory building ``JsonlJsonschemaIngestSettings`` with fresh output directories.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Active destination name fixture.
-    :type dlt_destination_config: str
-    :param entity_schemas: Default ``ENTITY_SCHEMAS`` module path fixture.
-    :type entity_schemas: str
-    :return: Settings factory callable.
-    :rtype: Callable[..., JsonlJsonschemaIngestSettings]
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :param str entity_schemas: Default ``ENTITY_SCHEMAS`` module path fixture.
+    :return Callable[..., JsonlJsonschemaIngestSettings]: Settings factory callable.
     """
     return make_schema_settings_factory(tmp_path, dlt_destination_config, entity_schemas)
 
@@ -138,7 +120,6 @@ def schema_settings_factory(
 def write_xsv_file() -> Callable[[XsvIngestSettings, str, str], Path]:
     """Return a helper writing text content into ``settings.input_dir``.
 
-    :return: Writer callable ``(settings, file_name, content) -> Path``.
-    :rtype: Callable[[XsvIngestSettings, str, str], Path]
+    :return Callable[[XsvIngestSettings, str, str], Path]: Writer callable ``(settings, file_name, content) -> Path``.
     """
     return write_xsv_input_file

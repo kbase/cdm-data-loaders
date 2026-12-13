@@ -86,10 +86,8 @@ FIXED_SCALAR_SPEC: Final[frozendict[pa.DataType, tuple[NodeType, NodeHints, str]
 def _format_path(path: tuple[str | int, ...]) -> str:
     """Render a structural path tuple as a dotted diagnostic string.
 
-    :param path: Path segments from the root schema.
-    :type path: tuple[str | int, ...]
-    :return: Human-readable dotted path string.
-    :rtype: str
+    :param tuple[str | int, ...] path: Path segments from the root schema.
+    :return str: Human-readable dotted path string.
     """
     return ".".join(str(part) for part in path) if path else "<root>"
 
@@ -108,10 +106,8 @@ class PyArrowReader(BaseModel):
     def _x_pyarrow(self, payload: Mapping[str, Any]) -> Mapping[str, Value]:
         """Build validated ``x-pyarrow`` extensions when metadata emission is enabled.
 
-        :param payload: Candidate ``x-pyarrow`` payload dictionary.
-        :type payload: Mapping[str, Any]
-        :return: Validated ``Extensions`` mapping or empty ``frozendict``.
-        :rtype: Mapping[str, Value]
+        :param Mapping[str, Any] payload: Candidate ``x-pyarrow`` payload dictionary.
+        :return Mapping[str, Value]: Validated ``Extensions`` mapping or empty ``frozendict``.
         """
         if not self.include_pyarrow_metadata or not payload:
             return frozendict()
@@ -125,12 +121,9 @@ class PyArrowReader(BaseModel):
     ) -> None:
         """Reject empty field lists and duplicate sibling field names.
 
-        :param fields: Sequence of Arrow fields to validate.
-        :type fields: Sequence[pa.Field]
-        :param container_label: Diagnostic container label (``"schema"`` or ``"struct"``).
-        :type container_label: str
-        :param path: Structural path tuple for diagnostics.
-        :type path: tuple[str | int, ...]
+        :param Sequence[pa.Field] fields: Sequence of Arrow fields to validate.
+        :param str container_label: Diagnostic container label (``"schema"`` or ``"struct"``).
+        :param tuple[str | int, ...] path: Structural path tuple for diagnostics.
         :raises ConversionError: On empty ``fields`` (``E2``) or duplicate field names (``E3``).
         """
         loc = f" at '{_format_path(path)}'" if path else ""
@@ -161,14 +154,10 @@ class PyArrowReader(BaseModel):
     ) -> SchemaDocument:
         """Read a PyArrow ``pa.Schema`` into a ``SchemaDocument``.
 
-        :param source: Input PyArrow schema.
-        :type source: pa.Schema
-        :param schema_name: Optional explicit document / root class name overriding ``metadata["title"]``.
-        :type schema_name: str | None
-        :param schema_id: Optional explicit document identifier URI overriding ``metadata["$id"]``.
-        :type schema_id: str | None
-        :return: Structural IR document.
-        :rtype: SchemaDocument
+        :param pa.Schema source: Input PyArrow schema.
+        :param str | None schema_name: Optional explicit document / root class name overriding ``metadata["title"]``.
+        :param str | None schema_id: Optional explicit document identifier URI overriding ``metadata["$id"]``.
+        :return SchemaDocument: Structural IR document.
         :raises ConversionError: If ``source`` is not a valid non-empty ``pa.Schema``.
         """
         if not isinstance(source, pa.Schema):
@@ -206,10 +195,8 @@ class PyArrowReader(BaseModel):
     def read_field(self, source: pa.Field) -> SchemaField:
         """Read a PyArrow field into an IR ``Field``.
 
-        :param source: PyArrow field.
-        :type source: pa.Field
-        :return: Structural IR field.
-        :rtype: SchemaField
+        :param pa.Field source: PyArrow field.
+        :return SchemaField: Structural IR field.
         :raises ConversionError: If ``source`` is not a ``pa.Field`` or contains an unsupported type.
         """
         if not isinstance(source, pa.Field):
@@ -231,16 +218,11 @@ class PyArrowReader(BaseModel):
     ) -> TypedNode:
         """Read a PyArrow data type into an IR ``TypedNode``.
 
-        :param dtype: PyArrow data type to convert.
-        :type dtype: pa.DataType
-        :param nullable: Whether the node allows ``None`` values.
-        :type nullable: bool
-        :param metadata: Optional raw Arrow field metadata bytes.
-        :type metadata: dict[bytes, bytes] | None
-        :param path: Structural provenance path tuple.
-        :type path: tuple[str | int, ...]
-        :return: Structural IR node.
-        :rtype: TypedNode
+        :param pa.DataType dtype: PyArrow data type to convert.
+        :param bool nullable: Whether the node allows ``None`` values.
+        :param dict[bytes, bytes] | None metadata: Optional raw Arrow field metadata bytes.
+        :param tuple[str | int, ...] path: Structural provenance path tuple.
+        :return TypedNode: Structural IR node.
         :raises ConversionError: If ``dtype`` is not a supported ``pa.DataType``.
         """
         if not isinstance(dtype, pa.DataType):
@@ -255,12 +237,9 @@ class PyArrowReader(BaseModel):
     def _field(self, pa_field: pa.Field, path: tuple[str | int, ...]) -> SchemaField:
         """Convert a PyArrow field into an IR ``Field`` with separated presence and description.
 
-        :param pa_field: Input PyArrow field.
-        :type pa_field: pa.Field
-        :param path: Structural provenance path tuple.
-        :type path: tuple[str | int, ...]
-        :return: Structural IR field.
-        :rtype: SchemaField
+        :param pa.Field pa_field: Input PyArrow field.
+        :param tuple[str | int, ...] path: Structural provenance path tuple.
+        :return SchemaField: Structural IR field.
         """
         meta = decode_field_metadata(pa_field.metadata)
         annotations: dict[str, Value] = {"description": meta["comment"]} if meta.get("comment") else {}
@@ -291,14 +270,10 @@ class PyArrowReader(BaseModel):
     ) -> TypedNode:
         """Convert a list element or map key/value ``pa.Field`` into an annotated ``TypedNode``.
 
-        :param child_field: Inner Arrow element, key, or value field.
-        :type child_field: pa.Field
-        :param nullable: Effective nullability of the element node.
-        :type nullable: bool
-        :param path: Structural provenance path tuple.
-        :type path: tuple[str | int, ...]
-        :return: Converted IR ``TypedNode`` carrying any element-level description and metadata.
-        :rtype: TypedNode
+        :param pa.Field child_field: Inner Arrow element, key, or value field.
+        :param bool nullable: Effective nullability of the element node.
+        :param tuple[str | int, ...] path: Structural provenance path tuple.
+        :return TypedNode: Converted IR ``TypedNode`` carrying any element-level description and metadata.
         """
         node = self._type(
             child_field.type,
@@ -327,16 +302,11 @@ class PyArrowReader(BaseModel):
     ) -> TypedNode:
         """Convert any supported Arrow list variant into an ``array`` ``TypedNode``.
 
-        :param dtype: Arrow list, large_list, list_view, large_list_view, or fixed_size_list type.
-        :type dtype: pa.DataType
-        :param nullable: Whether the outer list column is nullable.
-        :type nullable: bool
-        :param provenance: Node provenance record.
-        :type provenance: Provenance
-        :param path: Structural provenance path tuple.
-        :type path: tuple[str | int, ...]
-        :return: Array IR ``TypedNode``.
-        :rtype: TypedNode
+        :param pa.DataType dtype: Arrow list, large_list, list_view, large_list_view, or fixed_size_list type.
+        :param bool nullable: Whether the outer list column is nullable.
+        :param Provenance provenance: Node provenance record.
+        :param tuple[str | int, ...] path: Structural provenance path tuple.
+        :return TypedNode: Array IR ``TypedNode``.
         """
         val_field: pa.Field = dtype.value_field
         item_node = self._item_node(
@@ -378,16 +348,11 @@ class PyArrowReader(BaseModel):
     ) -> TypedNode:
         """Convert a PyArrow ``DataType`` into a structural IR ``TypedNode``.
 
-        :param dtype: Input PyArrow data type.
-        :type dtype: pa.DataType
-        :param nullable: Whether the node is nullable.
-        :type nullable: bool
-        :param metadata: Optional raw Arrow field metadata bytes.
-        :type metadata: dict[bytes, bytes] | None
-        :param path: Structural provenance path tuple.
-        :type path: tuple[str | int, ...]
-        :return: Structural IR node.
-        :rtype: TypedNode
+        :param pa.DataType dtype: Input PyArrow data type.
+        :param bool nullable: Whether the node is nullable.
+        :param dict[bytes, bytes] | None metadata: Optional raw Arrow field metadata bytes.
+        :param tuple[str | int, ...] path: Structural provenance path tuple.
+        :return TypedNode: Structural IR node.
         :raises ConversionError: If ``dtype`` uses an unsupported or invalid Arrow construct.
         """
         meta = decode_field_metadata(metadata)
@@ -482,14 +447,10 @@ class PyArrowReader(BaseModel):
     ) -> TypedNode:
         """Convert a scalar PyArrow type into a ``TypedNode`` with ``NodeHints`` and ``x-pyarrow``.
 
-        :param dtype: Scalar PyArrow data type.
-        :type dtype: pa.DataType
-        :param provenance: Provenance record for the node.
-        :type provenance: Provenance
-        :param path: Structural provenance path tuple.
-        :type path: tuple[str | int, ...]
-        :return: Scalar IR ``TypedNode``.
-        :rtype: TypedNode
+        :param pa.DataType dtype: Scalar PyArrow data type.
+        :param Provenance provenance: Provenance record for the node.
+        :param tuple[str | int, ...] path: Structural provenance path tuple.
+        :return TypedNode: Scalar IR ``TypedNode``.
         :raises ConversionError: If ``dtype`` is an invalid decimal (``E5``) or unsupported scalar (``E8``).
         """
         if dtype in FIXED_SCALAR_SPEC:

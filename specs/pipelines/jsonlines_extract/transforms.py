@@ -34,10 +34,8 @@ EVENT_TAGS_SCHEMA: Final[pa.Schema] = pa.schema(
 def transform_event(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Drop ignored events, normalize service names, compute ``is_slow``, and fan out tags to ``event_tags``.
 
-    :param row: Raw parsed JSONL event dictionary.
-    :type row: dict[str, Any]
-    :return: Mapping of target table names to lists of output row dictionaries.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] row: Raw parsed JSONL event dictionary.
+    :return dict[str, list[dict[str, Any]]]: Mapping of target table names to lists of output row dictionaries.
     """
     if row.get("drop") is True:
         return {}

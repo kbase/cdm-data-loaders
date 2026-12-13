@@ -19,8 +19,7 @@ from cdm_data_loaders.validation.jsonschema.xsv.qsv import (
 class XsvWorkPaths(XsvBatchResources):
     """Scratch resources shared across all files processed in one XSV batch run.
 
-    :param download_dir: directory non-local input files are downloaded to before validation
-    :type download_dir: Path
+    :param Path download_dir: directory non-local input files are downloaded to before validation
     """
 
     download_dir: Path
@@ -35,16 +34,11 @@ class XsvWorkPaths(XsvBatchResources):
     ) -> Self:
         """Create ``dirs`` and ``download_dir`` and materialize shared header, schema files, and ``qsv_env``.
 
-        :param qsv_cmd: Resolved ``qsv`` executable path.
-        :type qsv_cmd: str
-        :param validated_schema: Validated XSV JSON Schema for the run.
-        :type validated_schema: ValidatedXsvSchema
-        :param dirs: Batch ``tmp``, ``qsv_output``, ``validated``, and ``qsv_cache`` directory layout.
-        :type dirs: XsvBatchDirs
-        :param download_dir: Directory for staging remote file downloads.
-        :type download_dir: Path
-        :return: Populated :class:`XsvWorkPaths` instance.
-        :rtype: Self
+        :param str qsv_cmd: Resolved ``qsv`` executable path.
+        :param ValidatedXsvSchema validated_schema: Validated XSV JSON Schema for the run.
+        :param XsvBatchDirs dirs: Batch ``tmp``, ``qsv_output``, ``validated``, and ``qsv_cache`` directory layout.
+        :param Path download_dir: Directory for staging remote file downloads.
+        :return Self: Populated :class:`XsvWorkPaths` instance.
         """
         download_dir.mkdir(exist_ok=True, parents=True)
         base = XsvBatchResources.from_dirs(qsv_cmd, validated_schema, dirs)
@@ -70,14 +64,10 @@ class XsvWorkPaths(XsvBatchResources):
     ) -> Self:
         """Create scratch subdirectories and materialize shared header, schema files, and ``qsv_env``.
 
-        :param qsv_cmd: Resolved ``qsv`` executable path.
-        :type qsv_cmd: str
-        :param validated_schema: Validated XSV JSON Schema for the run.
-        :type validated_schema: ValidatedXsvSchema
-        :param work_dir: Parent directory under which scratch subdirectories are created.
-        :type work_dir: Path
-        :return: Populated :class:`XsvWorkPaths` instance.
-        :rtype: Self
+        :param str qsv_cmd: Resolved ``qsv`` executable path.
+        :param ValidatedXsvSchema validated_schema: Validated XSV JSON Schema for the run.
+        :param Path work_dir: Parent directory under which scratch subdirectories are created.
+        :return Self: Populated :class:`XsvWorkPaths` instance.
         """
         return cls.from_batch_dirs(
             qsv_cmd=qsv_cmd,
@@ -90,10 +80,8 @@ class XsvWorkPaths(XsvBatchResources):
 def _prune_if_empty(directory: Path) -> Path | None:
     """Return ``directory`` when populated, or remove it when empty and return ``None``.
 
-    :param directory: Directory to inspect.
-    :type directory: Path
-    :return: ``directory`` if non-empty, else ``None``.
-    :rtype: Path | None
+    :param Path directory: Directory to inspect.
+    :return Path | None: ``directory`` if non-empty, else ``None``.
     """
     if directory.is_dir() and not any(directory.iterdir()):
         directory.rmdir()
@@ -111,18 +99,12 @@ def stage_and_validate_local_xsv(
 ) -> LocalCleanValidateOutcome:
     """Allocate per-file scratch dirs, decompress if ``.gz``, clean, and validate a local XSV file.
 
-    :param file_path: Local path to the XSV or ``.gz`` XSV file.
-    :type file_path: Path
-    :param file_source_id: Identifier recorded for the file in error records.
-    :type file_source_id: str
-    :param work_paths: Shared schemas, header bytes, ``qsv_env``, and batch output directories.
-    :type work_paths: XsvBatchResources
-    :param prefix: Optional prefix prepended to per-file directory names.
-    :type prefix: str | None
-    :param keep_intermediate_files: When ``True``, retain per-file intermediate files under ``work_paths.tmp_dir``.
-    :type keep_intermediate_files: bool
-    :return: Outcome holding validated file path, args, errors, ``qsv_output_dir``, and ``tmp_dir``.
-    :rtype: LocalCleanValidateOutcome
+    :param Path file_path: Local path to the XSV or ``.gz`` XSV file.
+    :param str file_source_id: Identifier recorded for the file in error records.
+    :param XsvBatchResources work_paths: Shared schemas, header bytes, ``qsv_env``, and batch output directories.
+    :param str | None prefix: Optional prefix prepended to per-file directory names.
+    :param bool keep_intermediate_files: When ``True``, retain per-file intermediate files under ``work_paths.tmp_dir``.
+    :return LocalCleanValidateOutcome: Outcome holding validated file path, args, errors, ``qsv_output_dir``, and ``tmp_dir``.
     """
     dir_prefix = f"{prefix}_{file_path.stem}_" if prefix else f"{file_path.stem}_"
     file_validated_dir = Path(mkdtemp(prefix=dir_prefix, dir=work_paths.validated_dir))
@@ -166,16 +148,11 @@ def stage_and_validate_xsv_item(
 ) -> LocalCleanValidateOutcome:
     """Download ``file_item`` if remote, then clean and validate via :func:`stage_and_validate_local_xsv`.
 
-    :param file_item: Raw XSV file as a ``FileItemDict``.
-    :type file_item: FileItemDict
-    :param work_paths: Scratch resources shared across files.
-    :type work_paths: XsvWorkPaths
-    :param prefix: Optional prefix prepended to per-file directory names.
-    :type prefix: str | None
-    :param keep_intermediate_files: When ``True``, retain per-file intermediate files under ``work_paths.tmp_dir``.
-    :type keep_intermediate_files: bool
-    :return: Outcome holding validated file path, args, errors, ``qsv_output_dir``, and ``tmp_dir``.
-    :rtype: LocalCleanValidateOutcome
+    :param FileItemDict file_item: Raw XSV file as a ``FileItemDict``.
+    :param XsvWorkPaths work_paths: Scratch resources shared across files.
+    :param str | None prefix: Optional prefix prepended to per-file directory names.
+    :param bool keep_intermediate_files: When ``True``, retain per-file intermediate files under ``work_paths.tmp_dir``.
+    :return LocalCleanValidateOutcome: Outcome holding validated file path, args, errors, ``qsv_output_dir``, and ``tmp_dir``.
     """
     with (
         TemporaryDirectory(dir=work_paths.download_dir) as file_download_dir,

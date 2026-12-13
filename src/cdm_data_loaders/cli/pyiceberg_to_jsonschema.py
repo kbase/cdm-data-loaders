@@ -40,10 +40,8 @@ class IcebergToJsonSchemaSettings(IcebergCatalogDumpSettings):
 def _make_namespace_schema(namespace_name: str) -> dict[str, Any]:
     """Build an empty namespace-scoped JSON Schema dictionary.
 
-    :param namespace_name: Dot-joined Iceberg namespace name.
-    :type namespace_name: str
-    :return: Empty namespace JSON Schema document.
-    :rtype: dict[str, Any]
+    :param str namespace_name: Dot-joined Iceberg namespace name.
+    :return dict[str, Any]: Empty namespace JSON Schema document.
     """
     return {
         "$schema": JSON_SCHEMA_DIALECT,
@@ -55,12 +53,9 @@ def _make_namespace_schema(namespace_name: str) -> dict[str, Any]:
 def _write_schema(schema_doc: dict[str, Any], out_file: Path, generated_at: str) -> None:
     """Write a timestamped schema, warning before replacing an existing file.
 
-    :param schema_doc: JSON Schema dictionary to serialize.
-    :type schema_doc: dict[str, Any]
-    :param out_file: Destination file path.
-    :type out_file: Path
-    :param generated_at: ISO-8601 timestamp string.
-    :type generated_at: str
+    :param dict[str, Any] schema_doc: JSON Schema dictionary to serialize.
+    :param Path out_file: Destination file path.
+    :param str generated_at: ISO-8601 timestamp string.
     """
     schema_doc.setdefault("x-iceberg", {})["generated_at"] = generated_at
     write_schema_text(json.dumps(schema_doc, indent=2), out_file, logger)
@@ -83,8 +78,7 @@ def dump_catalog_schemas(settings: IcebergToJsonSchemaSettings) -> None:
     emitted schemas. With ``group_by_namespace``, each non-empty namespace writes
     one file whose ``$defs`` holds its table schemas.
 
-    :param settings: Catalog name and output directory.
-    :type settings: IcebergToJsonSchemaSettings
+    :param IcebergToJsonSchemaSettings settings: Catalog name and output directory.
     """
     dump_catalog(settings, JSON_SCHEMA_DUMP_DRIVER, logger)
 

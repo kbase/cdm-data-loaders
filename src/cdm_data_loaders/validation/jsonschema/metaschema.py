@@ -35,10 +35,8 @@ UNSUPPORTED_DRAFT_MSG_PREFIX: Final[str] = "Unsupported JSON Schema draft:"
 def is_unsupported_dialect_error(exc: Exception) -> bool:
     """Return ``True`` if ``exc`` reports a missing or unsupported JSON Schema ``$schema`` dialect.
 
-    :param exc: Exception raised while resolving or validating a JSON Schema document.
-    :type exc: Exception
-    :return: ``True`` if ``exc`` indicates a missing ``$schema`` keyword or unsupported draft URI.
-    :rtype: bool
+    :param Exception exc: Exception raised while resolving or validating a JSON Schema document.
+    :return bool: ``True`` if ``exc`` indicates a missing ``$schema`` keyword or unsupported draft URI.
     """
     msg = str(exc)
     return MISSING_SCHEMA_KEYWORD_MSG in msg or UNSUPPORTED_DRAFT_MSG_PREFIX in msg
@@ -70,12 +68,9 @@ def _read_raw_xsv_meta_schema(
     Loads from the xsv_config schema dir when present locally, falling back
     to fetching ``remote_url`` over HTTP when unavailable locally.
 
-    :param local_schema_path: optional local schema path or ``Traversable`` override
-    :type local_schema_path: Path | Traversable | None
-    :param remote_url: fallback URL to fetch the metaschema from when unavailable locally
-    :type remote_url: str
-    :return: parsed JSON value of the custom metaschema
-    :rtype: object
+    :param Path | Traversable | None local_schema_path: optional local schema path or ``Traversable`` override
+    :param str remote_url: fallback URL to fetch the metaschema from when unavailable locally
+    :return object: parsed JSON value of the custom metaschema
     :raises DownloadError: if the fallback HTTP request fails after retries
     :raises NonRetryableDownloadError: if the fallback HTTP request returns a 4xx client error
     :raises json.JSONDecodeError: if the schema content is not valid JSON
@@ -109,12 +104,9 @@ def resolve_jsonschema_validator(
 ) -> type:
     """Resolve the ``jsonschema`` validator class for ``schema``'s declared ``$schema`` keyword.
 
-    :param schema: Candidate JSON Schema mapping.
-    :type schema: Mapping[str, Any]
-    :param allow_custom_xsv: Whether to register and allow ``CUSTOM_META_SCHEMA_URI``.
-    :type allow_custom_xsv: bool
-    :return: Resolved ``jsonschema`` validator class.
-    :rtype: type
+    :param Mapping[str, Any] schema: Candidate JSON Schema mapping.
+    :param bool allow_custom_xsv: Whether to register and allow ``CUSTOM_META_SCHEMA_URI``.
+    :return type: Resolved ``jsonschema`` validator class.
     :raises ValueError: If ``$schema`` is missing, not a string, or names an unsupported draft.
     """
     if "$schema" not in schema or not isinstance(schema["$schema"], str):
@@ -144,12 +136,9 @@ def check_jsonschema_document(
 ) -> type:
     """Resolve the validator for ``schema`` and validate ``schema`` against its metaschema.
 
-    :param schema: Candidate JSON Schema mapping.
-    :type schema: Mapping[str, Any]
-    :param allow_custom_xsv: Whether to register and allow ``CUSTOM_META_SCHEMA_URI``.
-    :type allow_custom_xsv: bool
-    :return: Resolved ``jsonschema`` validator class.
-    :rtype: type
+    :param Mapping[str, Any] schema: Candidate JSON Schema mapping.
+    :param bool allow_custom_xsv: Whether to register and allow ``CUSTOM_META_SCHEMA_URI``.
+    :return type: Resolved ``jsonschema`` validator class.
     :raises ValueError: If ``$schema`` is missing, not a string, or names an unsupported draft.
     :raises jsonschema.exceptions.SchemaError: If ``schema`` fails metaschema validation.
     """
@@ -164,12 +153,9 @@ def load_xsv_meta_schema(
 ) -> frozendict[str, Any]:
     """Load the custom XSV metaschema and validate it against its declared metaschema.
 
-    :param local_schema_path: optional local schema path or ``Traversable`` override
-    :type local_schema_path: Path | Traversable | None
-    :param remote_url: fallback URL to fetch the metaschema from when unavailable locally
-    :type remote_url: str
-    :return: validated custom metaschema as an immutable mapping
-    :rtype: frozendict[str, Any]
+    :param Path | Traversable | None local_schema_path: optional local schema path or ``Traversable`` override
+    :param str remote_url: fallback URL to fetch the metaschema from when unavailable locally
+    :return frozendict[str, Any]: validated custom metaschema as an immutable mapping
     :raises TypeError: if the document is not a JSON object
     :raises ValueError: if the document omits ``$schema``, declares itself as its own metaschema,
         or uses an unsupported JSON Schema draft
@@ -196,8 +182,7 @@ def load_xsv_meta_schema(
 def get_xsv_meta_schema() -> frozendict[str, Any]:
     """Load, validate, and cache the custom KBase XSV metaschema on first call.
 
-    :return: validated custom metaschema mapping
-    :rtype: frozendict[str, Any]
+    :return frozendict[str, Any]: validated custom metaschema mapping
     """
     return load_xsv_meta_schema()
 
@@ -205,8 +190,7 @@ def get_xsv_meta_schema() -> frozendict[str, Any]:
 def get_xsv_config_schema() -> frozendict[str, Any]:
     """Extract the ``x-xsv-config`` extension schema from the custom XSV metaschema.
 
-    :return: immutable ``x-xsv-config`` JSON Schema mapping
-    :rtype: frozendict[str, Any]
+    :return frozendict[str, Any]: immutable ``x-xsv-config`` JSON Schema mapping
     :raises ValueError: if the custom metaschema does not define ``properties['x-xsv-config']``
     :raises TypeError: if ``properties['x-xsv-config']`` is not a mapping
     """

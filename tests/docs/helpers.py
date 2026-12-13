@@ -25,12 +25,9 @@ FRONT_MATTER_RE: Final[re.Pattern[str]] = re.compile(r"\A---\n(.*?)\n---\n?(.*)\
 def _matches_docs_marker(name: str, **_kwargs: str | int | bool | None) -> bool:
     """Evaluate a marker identifier as ``True`` iff it equals ``docs``.
 
-    :param name: Marker identifier passed by ``Expression.evaluate``.
-    :type name: str
-    :param _kwargs: Optional marker keyword arguments passed by ``Expression.evaluate``.
-    :type _kwargs: str | int | bool | None
-    :return: ``True`` when ``name == "docs"``.
-    :rtype: bool
+    :param str name: Marker identifier passed by ``Expression.evaluate``.
+    :param str | int | bool | None _kwargs: Optional marker keyword arguments passed by ``Expression.evaluate``.
+    :return bool: ``True`` when ``name == "docs"``.
     """
     return name == "docs"
 
@@ -38,10 +35,8 @@ def _matches_docs_marker(name: str, **_kwargs: str | int | bool | None) -> bool:
 def should_ignore_docs_collect(markexpr: str) -> bool | None:
     """Return ``True`` when ``markexpr`` excludes ``docs``-marked tests, else ``None``.
 
-    :param markexpr: Raw ``-m`` marker expression string from pytest config.
-    :type markexpr: str
-    :return: ``True`` to skip ``tests/docs`` collection, or ``None`` to collect.
-    :rtype: bool | None
+    :param str markexpr: Raw ``-m`` marker expression string from pytest config.
+    :return bool | None: ``True`` to skip ``tests/docs`` collection, or ``None`` to collect.
     """
     stripped = markexpr.strip()
     if not stripped:
@@ -58,10 +53,8 @@ def should_ignore_docs_collect(markexpr: str) -> bool | None:
 def excluded_doc_names(zensical_path: Path = ZENSICAL_PATH) -> set[str]:
     """Return the set of excluded entries listed under ``[project].exclude_docs`` in ``zensical.toml``.
 
-    :param zensical_path: Path to ``zensical.toml``.
-    :type zensical_path: Path
-    :return: Normalized set of excluded file or directory names.
-    :rtype: set[str]
+    :param Path zensical_path: Path to ``zensical.toml``.
+    :return set[str]: Normalized set of excluded file or directory names.
     """
     if not zensical_path.exists():
         return set()
@@ -75,8 +68,7 @@ def excluded_doc_names(zensical_path: Path = ZENSICAL_PATH) -> set[str]:
 def macro_jinja_env() -> jinja2.Environment:
     """Load ``docs_macros`` via Zensical's ``_load_module`` into a strict Jinja2 macro environment.
 
-    :return: Configured Jinja2 environment with ``docs_macros`` variables, macros, and filters registered.
-    :rtype: jinja2.Environment
+    :return jinja2.Environment: Configured Jinja2 environment with ``docs_macros`` variables, macros, and filters registered.
     """
     macro_env = MacroEnv(conf={"root_dir": str(REPO_ROOT), "docs_dir": "docs"})
     _load_module(macro_env, "docs_macros", REPO_ROOT)
@@ -94,10 +86,8 @@ def macro_jinja_env() -> jinja2.Environment:
 def materialize_markdown_text(raw_text: str) -> str:
     """Expand Zensical ``render_macros: true`` front-matter Markdown text via ``docs_macros``.
 
-    :param raw_text: Raw Markdown document text (with or without YAML front matter).
-    :type raw_text: str
-    :return: Rendered Markdown body when ``render_macros: true``, otherwise ``raw_text`` unchanged.
-    :rtype: str
+    :param str raw_text: Raw Markdown document text (with or without YAML front matter).
+    :return str: Rendered Markdown body when ``render_macros: true``, otherwise ``raw_text`` unchanged.
     """
     fm_match = FRONT_MATTER_RE.match(raw_text)
     if fm_match is None:
@@ -112,10 +102,8 @@ def materialize_markdown_text(raw_text: str) -> str:
 def materialize_markdown_file(md_path: Path) -> str:
     """Read ``md_path`` and expand Zensical ``render_macros: true`` front-matter pages via ``docs_macros``.
 
-    :param md_path: Path to the Markdown file on disk.
-    :type md_path: Path
-    :return: Rendered Markdown string.
-    :rtype: str
+    :param Path md_path: Path to the Markdown file on disk.
+    :return str: Rendered Markdown string.
     """
     return materialize_markdown_text(md_path.read_text(encoding="utf-8"))
 
@@ -124,8 +112,7 @@ def materialize_markdown_file(md_path: Path) -> str:
 def materialized_default_corpus() -> tuple[tuple[str, str], ...]:
     """Build and cache ``(label, rendered_markdown)`` pairs for ``README.md``, ``docs/*.md``, and generated stubs.
 
-    :return: Immutable sequence of ``(relative_label, materialized_markdown)`` pairs.
-    :rtype: tuple[tuple[str, str], ...]
+    :return tuple[tuple[str, str], ...]: Immutable sequence of ``(relative_label, materialized_markdown)`` pairs.
     """
     excluded = excluded_doc_names()
     by_label: dict[str, str] = {"README.md": materialize_markdown_file(README_PATH)}
@@ -144,12 +131,9 @@ def resolve_markdown_sources(
 ) -> Sequence[tuple[str, str]]:
     """Return ``(label, markdown_text)`` pairs from explicit ``md_paths`` or the cached materialized corpus.
 
-    :param md_paths: Optional explicit sequence of Markdown file paths to read and materialize.
-    :type md_paths: Sequence[Path] | None
-    :param repo_root: Repository root used to compute relative labels for explicit paths.
-    :type repo_root: Path
-    :return: Sequence of ``(label, rendered_markdown)`` pairs.
-    :rtype: Sequence[tuple[str, str]]
+    :param Sequence[Path] | None md_paths: Optional explicit sequence of Markdown file paths to read and materialize.
+    :param Path repo_root: Repository root used to compute relative labels for explicit paths.
+    :return Sequence[tuple[str, str]]: Sequence of ``(label, rendered_markdown)`` pairs.
     """
     if md_paths is None:
         return materialized_default_corpus()

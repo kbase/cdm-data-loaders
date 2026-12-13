@@ -105,16 +105,11 @@ def _assert_jsonl_process_xsv_output(
 ) -> None:
     """Assert ``_process_xsv_file`` yields ``list[dict[str, Any]]`` batches matching ``run`` in ``jsonl`` mode.
 
-    :param file_items: Sorted input file items to process.
-    :type file_items: list[FileItemDict]
-    :param settings: Configured ``XsvIngestSettings`` with ``use_pyarrow=False``.
-    :type settings: XsvIngestSettings
-    :param work_paths: Shared ``qsv`` scratch paths.
-    :type work_paths: XsvWorkPaths
-    :param run: Converter/pipeline run specification.
-    :type run: Run
-    :param primary_table: Primary target table name.
-    :type primary_table: str
+    :param list[FileItemDict] file_items: Sorted input file items to process.
+    :param XsvIngestSettings settings: Configured ``XsvIngestSettings`` with ``use_pyarrow=False``.
+    :param XsvWorkPaths work_paths: Shared ``qsv`` scratch paths.
+    :param Run run: Converter/pipeline run specification.
+    :param str primary_table: Primary target table name.
     """
     rows_by_table: dict[str, list[dict[str, Any]]] = {}
     for item in file_items:

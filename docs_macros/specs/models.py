@@ -60,10 +60,9 @@ class PipelineSpecConfig(FrozenDocModel):
 def _coerce_indented_statement(value: object) -> str:
     """Indent continuation lines of a rule statement by two spaces for Markdown list items.
 
-    :param value: Raw rule statement string.
-    :type value: object
-    :return: Statement with continuation lines indented by two spaces.
-    :rtype: str
+    :param object value: Raw rule statement string.
+    :return str: Statement with continuation lines indented by two spaces.
+    :raises TypeError: if the operation cannot be completed
     """
     if isinstance(value, str):
         return value.replace("\n", "\n  ")
@@ -84,8 +83,7 @@ class _RuleAnchorModel(FrozenDocModel):
     def anchor(self) -> str:
         """Lowercase HTML anchor identifier derived from ``id``.
 
-        :return: Lowercase rule anchor ID.
-        :rtype: str
+        :return str: Lowercase rule anchor ID.
         """
         return self.id.lower()
 
@@ -164,8 +162,7 @@ class _CaseRunsModel[R](FrozenDocModel):
     def run_ids_csv(self) -> str:
         """Comma-separated run IDs for the case.
 
-        :return: Comma-separated run identifier string.
-        :rtype: str
+        :return str: Comma-separated run identifier string.
         """
         return ", ".join(str(getattr(r, "id", "")) for r in self.runs)
 
@@ -223,10 +220,8 @@ class ErrorRowContext(FrozenDocModel):
     def _populate_default_anchor(cls, data: object) -> object:
         """Populate ``anchor`` from ``code.lower()`` when omitted or empty.
 
-        :param data: Raw input mapping or model data.
-        :type data: object
-        :return: Input data with ``anchor`` populated when empty or omitted.
-        :rtype: object
+        :param object data: Raw input mapping or model data.
+        :return object: Input data with ``anchor`` populated when empty or omitted.
         """
         if isinstance(data, dict) and not data.get("anchor"):
             return {**data, "anchor": str(data.get("code", "")).lower()}
@@ -319,8 +314,7 @@ class PipelineCaseContext(_CaseRunsModel[PipelineRunContext]):
     def run_ids_csv(self) -> str:
         """Comma-separated run IDs, falling back to ``run_count_entries`` when detailed run contexts are omitted.
 
-        :return: Comma-separated run identifier string.
-        :rtype: str
+        :return str: Comma-separated run identifier string.
         """
         if self.runs:
             return ", ".join(str(r.id) for r in self.runs)
@@ -354,8 +348,7 @@ class ConverterSpecPageContext(FrozenDocModel):
     def spec_cases(self) -> tuple[ConverterCaseContext, ...]:
         """Cases belonging to the ``spec`` suite.
 
-        :return: Tuple of ``spec`` suite cases.
-        :rtype: tuple[ConverterCaseContext, ...]
+        :return tuple[ConverterCaseContext, ...]: Tuple of ``spec`` suite cases.
         """
         return tuple(c for c in self.cases if c.suite == "spec")
 
@@ -364,8 +357,7 @@ class ConverterSpecPageContext(FrozenDocModel):
     def example_cases(self) -> tuple[ConverterCaseContext, ...]:
         """Cases belonging to the ``examples`` suite.
 
-        :return: Tuple of ``examples`` suite cases.
-        :rtype: tuple[ConverterCaseContext, ...]
+        :return tuple[ConverterCaseContext, ...]: Tuple of ``examples`` suite cases.
         """
         return tuple(c for c in self.cases if c.suite == "examples")
 
@@ -373,8 +365,7 @@ class ConverterSpecPageContext(FrozenDocModel):
     def fixture_index_table(self) -> TableRenderContext:
         """Build the unified fixture index table context for ``partials/fixture_index.md.j2``.
 
-        :return: ``TableRenderContext`` for the converter fixture index.
-        :rtype: TableRenderContext
+        :return TableRenderContext: ``TableRenderContext`` for the converter fixture index.
         """
         headers = (
             ("Case", f"`{self.target_label}`", "Schema", "Runs") if self.target_label else ("Case", "Schema", "Runs")
@@ -421,8 +412,7 @@ class PipelineSpecPageContext(FrozenDocModel):
     def fixture_index_table(self) -> TableRenderContext:
         """Build the unified fixture index table context for ``partials/fixture_index.md.j2``.
 
-        :return: ``TableRenderContext`` for the pipeline fixture index.
-        :rtype: TableRenderContext
+        :return TableRenderContext: ``TableRenderContext`` for the pipeline fixture index.
         """
         rows = tuple(
             SimpleTableRow(
@@ -490,8 +480,7 @@ class TransformSpecPageContext(FrozenDocModel):
     def fixture_index_table(self) -> TableRenderContext:
         """Build the transform fixture index.
 
-        :return: Fixture index table context.
-        :rtype: TableRenderContext
+        :return TableRenderContext: Fixture index table context.
         """
         return TableRenderContext(
             table_id="fixture_index",

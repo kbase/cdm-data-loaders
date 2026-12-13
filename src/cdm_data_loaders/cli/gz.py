@@ -42,8 +42,7 @@ class GzSettings(LoggerSettings):
 def run_gz(settings: GzSettings) -> None:
     """Compress a file or directory according to ``settings``.
 
-    :param settings: validated CLI settings
-    :type settings: GzSettings
+    :param GzSettings settings: validated CLI settings
     :raises RuntimeError: if ``settings.source`` does not exist
     """
     if not settings.source.exists():

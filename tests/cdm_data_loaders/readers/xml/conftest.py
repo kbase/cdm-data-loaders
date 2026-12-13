@@ -12,10 +12,8 @@ from tests.helpers.xml_samples import write_xml_file
 def xml_path_factory(tmp_path: Path) -> Callable[..., Path]:
     """Return a factory writing XML content to a temporary file, with optional gzip compression.
 
-    :param tmp_path: Pytest temporary directory.
-    :type tmp_path: Path
-    :return: Factory writing XML files.
-    :rtype: Callable[..., Path]
+    :param Path tmp_path: Pytest temporary directory.
+    :return Callable[..., Path]: Factory writing XML files.
     """
 
     def _make(content: str, *, gzip_compress: bool = False, filename: str = "data.xml") -> Path:

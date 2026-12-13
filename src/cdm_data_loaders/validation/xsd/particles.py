@@ -16,12 +16,9 @@ from cdm_data_loaders.utils.spec_errors import raise_spec_error
 def group_min_occurs_by_name(group: XsdGroup, local_name: str) -> int:
     """Compute minimum occurrences of elements with ``local_name`` across a model group.
 
-    :param group: XSD model group (``sequence``, ``choice``, or ``all``)
-    :type group: XsdGroup
-    :param local_name: target child element local name
-    :type local_name: str
-    :return: minimum number of occurrences across ``group``
-    :rtype: int
+    :param XsdGroup group: XSD model group (``sequence``, ``choice``, or ``all``)
+    :param str local_name: target child element local name
+    :return int: minimum number of occurrences across ``group``
     """
     if group.min_occurs == 0 or group.max_occurs == 0:
         return 0
@@ -43,12 +40,9 @@ def group_min_occurs_by_name(group: XsdGroup, local_name: str) -> int:
 def particle_max_occurs_by_name(item: object, local_name: str) -> int | None:
     """Compute maximum occurrences (``None`` for unbounded) of ``local_name`` for a single particle.
 
-    :param item: group particle (``XsdGroup``, ``XsdElement``, or wildcard)
-    :type item: object
-    :param local_name: target child element local name
-    :type local_name: str
-    :return: maximum occurrences, or ``None`` if unbounded
-    :rtype: int | None
+    :param object item: group particle (``XsdGroup``, ``XsdElement``, or wildcard)
+    :param str local_name: target child element local name
+    :return int | None: maximum occurrences, or ``None`` if unbounded
     """
     if isinstance(item, XsdGroup):
         return group_max_occurs_by_name(item, local_name)
@@ -60,12 +54,9 @@ def particle_max_occurs_by_name(item: object, local_name: str) -> int | None:
 def group_max_occurs_by_name(group: XsdGroup, local_name: str) -> int | None:
     """Compute maximum occurrences (``None`` for unbounded) of elements with ``local_name`` across a model group.
 
-    :param group: XSD model group
-    :type group: XsdGroup
-    :param local_name: target child element local name
-    :type local_name: str
-    :return: maximum occurrences across ``group``, or ``None`` if unbounded
-    :rtype: int | None
+    :param XsdGroup group: XSD model group
+    :param str local_name: target child element local name
+    :return int | None: maximum occurrences across ``group``, or ``None`` if unbounded
     """
     if group.max_occurs == 0:
         return 0
@@ -96,16 +87,11 @@ def validate_element_constraints(
 ) -> None:
     """Validate that ``element`` is not abstract and does not belong to a substitutionGroup.
 
-    :param element: XSD element declaration to validate.
-    :type element: XsdElement
-    :param elem_label: Element name label used in error messages.
-    :type elem_label: str
-    :param schema: Loaded ``XMLSchema`` instance when checking particle-level substitution groups and named abstract types.
-    :type schema: xmlschema.XMLSchema | None
-    :param error_type: Fallback exception class.
-    :type error_type: type[Exception]
-    :param error_by_code: Mapping of specification error codes to exception classes.
-    :type error_by_code: Mapping[str, type[Exception]]
+    :param XsdElement element: XSD element declaration to validate.
+    :param str elem_label: Element name label used in error messages.
+    :param xmlschema.XMLSchema | None schema: Loaded ``XMLSchema`` instance when checking particle-level substitution groups and named abstract types.
+    :param type[Exception] error_type: Fallback exception class.
+    :param Mapping[str, type[Exception]] error_by_code: Mapping of specification error codes to exception classes.
     """
     target_el = element.ref if element.ref is not None else element
     if getattr(element, "abstract", False) or getattr(target_el, "abstract", False):
@@ -136,14 +122,10 @@ def validate_group_particles(
 ) -> None:
     """Validate that a model group contains no wildcards, abstract elements/types, or substitution groups.
 
-    :param schema: loaded ``XMLSchema`` instance
-    :type schema: xmlschema.XMLSchema
-    :param group: XSD model group to validate
-    :type group: XsdGroup
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
+    :param xmlschema.XMLSchema schema: loaded ``XMLSchema`` instance
+    :param XsdGroup group: XSD model group to validate
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
     """
     target_group = group.ref if group.ref is not None else group
     for item in target_group.content:
@@ -170,14 +152,10 @@ def resolve_child_cardinality(
 ) -> tuple[bool, bool]:
     """Return ``(is_list, nullable)`` for ``child_decl`` within ``model_group``.
 
-    :param model_group: parent XSD model group
-    :type model_group: XsdGroup
-    :param child_decl: child XSD element declaration
-    :type child_decl: XsdElement
-    :param parent_nillable: whether an enclosing nillable parent forces child fields nullable
-    :type parent_nillable: bool
-    :return: tuple ``(is_list, nullable)``
-    :rtype: tuple[bool, bool]
+    :param XsdGroup model_group: parent XSD model group
+    :param XsdElement child_decl: child XSD element declaration
+    :param bool parent_nillable: whether an enclosing nillable parent forces child fields nullable
+    :return tuple[bool, bool]: tuple ``(is_list, nullable)``
     """
     child_name = child_decl.local_name or ""
     max_occurs = group_max_occurs_by_name(model_group, child_name)

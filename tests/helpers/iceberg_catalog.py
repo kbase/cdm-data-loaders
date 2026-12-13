@@ -70,16 +70,11 @@ def make_iceberg_table(
 ) -> Table:
     """Build a PyIceberg ``Table`` backed by in-memory metadata without catalog IO.
 
-    :param identifier: Qualified table identifier tuple.
-    :type identifier: tuple[str, ...]
-    :param schema: Iceberg schema for the table.
-    :type schema: Schema
-    :param partition_spec: Optional partition spec.
-    :type partition_spec: PartitionSpec | None
-    :param properties: Optional table properties dict.
-    :type properties: dict[str, str] | None
-    :return: Constructed ``Table`` object.
-    :rtype: Table
+    :param tuple[str, ...] identifier: Qualified table identifier tuple.
+    :param Schema schema: Iceberg schema for the table.
+    :param PartitionSpec | None partition_spec: Optional partition spec.
+    :param dict[str, str] | None properties: Optional table properties dict.
+    :return Table: Constructed ``Table`` object.
     """
     metadata = new_table_metadata(
         schema,
@@ -100,16 +95,11 @@ def configure_sqlite_catalog_env(
 ) -> Path:
     """Configure environment variables for a file-backed SQLite PyIceberg SQL catalog under ``tmp_path``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :param catalog_name: PyIceberg catalog name.
-    :type catalog_name: str
-    :param db_filename: SQLite database filename inside ``tmp_path``.
-    :type db_filename: str
-    :return: ``tmp_path``.
-    :rtype: Path
+    :param Path tmp_path: Per-test temporary directory.
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :param str catalog_name: PyIceberg catalog name.
+    :param str db_filename: SQLite database filename inside ``tmp_path``.
+    :return Path: ``tmp_path``.
     """
     db_path = tmp_path / db_filename
     warehouse = tmp_path / "warehouse"
@@ -133,18 +123,12 @@ def open_sqlite_catalog(
 ) -> Generator[Catalog]:
     """Configure and yield a SQLite-backed PyIceberg ``Catalog``, closing its engine on exit.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :param catalog_name: PyIceberg catalog name.
-    :type catalog_name: str
-    :param db_filename: SQLite database filename inside ``tmp_path``.
-    :type db_filename: str
-    :param namespace: Optional namespace to create before yielding.
-    :type namespace: str | None
-    :return: Context manager yielding ``Catalog``.
-    :rtype: Generator[Catalog]
+    :param Path tmp_path: Per-test temporary directory.
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :param str catalog_name: PyIceberg catalog name.
+    :param str db_filename: SQLite database filename inside ``tmp_path``.
+    :param str | None namespace: Optional namespace to create before yielding.
+    :return Generator[Catalog]: Context manager yielding ``Catalog``.
     """
     configure_sqlite_catalog_env(tmp_path, monkeypatch, catalog_name=catalog_name, db_filename=db_filename)
     with load_catalog(catalog_name) as catalog:
@@ -162,16 +146,11 @@ def configure_pyiceberg_home_sqlite_catalog(
 ) -> tuple[Path, dict[str, str]]:
     """Write a ``.pyiceberg.yaml`` SQLite catalog config under an isolated ``PYICEBERG_HOME`` and initialize DDL.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :param catalog_name: Catalog entry name in ``.pyiceberg.yaml``.
-    :type catalog_name: str
-    :param db_filename: SQLite database filename inside ``tmp_path``.
-    :type db_filename: str
-    :return: Pair of ``(warehouse_dir, catalog_cfg)``.
-    :rtype: tuple[Path, dict[str, str]]
+    :param Path tmp_path: Per-test temporary directory.
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :param str catalog_name: Catalog entry name in ``.pyiceberg.yaml``.
+    :param str db_filename: SQLite database filename inside ``tmp_path``.
+    :return tuple[Path, dict[str, str]]: Pair of ``(warehouse_dir, catalog_cfg)``.
     """
     fake_home = tmp_path / "pyiceberg_home"
     fake_home.mkdir(exist_ok=True)

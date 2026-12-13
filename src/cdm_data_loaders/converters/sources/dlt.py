@@ -49,7 +49,10 @@ class DltReader(BaseModel):
     extension_registry: InstanceOf[ExtensionRegistry] = PydanticField(default_factory=default_extension_registry)
 
     def read(self, source: Mapping[str, Any]) -> dict[str, SchemaDocument]:
-        """Return ordered root documents from stored-schema or plain-table input."""
+        """Return ordered root documents from stored-schema or plain-table input.
+
+        :raises ConversionError: if not tables
+        """
         if not isinstance(source, Mapping):
             msg = "Expected a dlt stored schema or tables mapping"
             raise ConversionError(msg)

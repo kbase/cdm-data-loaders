@@ -71,10 +71,8 @@ def infer_implicit_type(schema: dict[str, Any]) -> str | None:
     Precedence is object, array, string, number. These keywords constrain
     values of their own type but do not exclude other JSON types.
 
-    :param schema: JSON Schema fragment dictionary.
-    :type schema: dict[str, Any]
-    :return: Inferred JSON Schema type name or ``None``.
-    :rtype: str | None
+    :param dict[str, Any] schema: JSON Schema fragment dictionary.
+    :return str | None: Inferred JSON Schema type name or ``None``.
     """
     if schema.keys() & IMPLICIT_OBJECT_KEYWORDS:
         return "object"
@@ -90,12 +88,9 @@ def infer_implicit_type(schema: dict[str, Any]) -> str | None:
 def integer_bit_bounds(bit_width: int, *, unsigned: bool = False) -> tuple[int, int]:
     """Compute inclusive ``(minimum, maximum)`` integer bounds for ``bit_width``.
 
-    :param bit_width: Integer width in bits.
-    :type bit_width: int
-    :param unsigned: Whether the integer range is unsigned.
-    :type unsigned: bool
-    :return: Inclusive ``(minimum, maximum)`` integer bounds.
-    :rtype: tuple[int, int]
+    :param int bit_width: Integer width in bits.
+    :param bool unsigned: Whether the integer range is unsigned.
+    :return tuple[int, int]: Inclusive ``(minimum, maximum)`` integer bounds.
     """
     if unsigned:
         return 0, (2**bit_width) - 1
@@ -110,12 +105,9 @@ def scalar_spec_from_literal(
 ) -> tuple[NodeType, NodeHints, str] | None:
     """Map a runtime scalar literal to ``(NodeType, NodeHints, type_name)``, or ``None`` if unsupported.
 
-    :param value: Runtime literal value.
-    :type value: object
-    :param allow_bytes: Whether ``bytes`` literals map to ``SPEC_BINARY`` / ``"binary"``.
-    :type allow_bytes: bool
-    :return: Tuple of ``(NodeType, NodeHints, type_name)`` or ``None``.
-    :rtype: tuple[NodeType, NodeHints, str] | None
+    :param object value: Runtime literal value.
+    :param bool allow_bytes: Whether ``bytes`` literals map to ``SPEC_BINARY`` / ``"binary"``.
+    :return tuple[NodeType, NodeHints, str] | None: Tuple of ``(NodeType, NodeHints, type_name)`` or ``None``.
     """
     if isinstance(value, bool):
         return *SPEC_BOOL, "boolean"
@@ -139,16 +131,11 @@ def build_synthesized_value_field(
 ) -> Field:
     """Build the nullable ``_value`` ``Field`` for a mixed scalar + object union struct.
 
-    :param resolved_scalars: Sequence of scalar ``(NodeType, NodeHints, label)`` tuples.
-    :type resolved_scalars: Sequence[tuple[NodeType, NodeHints, str]]
-    :param source: Source provenance label.
-    :type source: Source
-    :param parent_path: Parent object provenance path.
-    :type parent_path: tuple[str | int, ...]
-    :param type_metadata_key: Provenance metadata key recording unified scalar labels.
-    :type type_metadata_key: str
-    :return: Synthesized nullable ``_value`` ``Field``.
-    :rtype: Field
+    :param Sequence[tuple[NodeType, NodeHints, str]] resolved_scalars: Sequence of scalar ``(NodeType, NodeHints, label)`` tuples.
+    :param Source source: Source provenance label.
+    :param tuple[str | int, ...] parent_path: Parent object provenance path.
+    :param str type_metadata_key: Provenance metadata key recording unified scalar labels.
+    :return Field: Synthesized nullable ``_value`` ``Field``.
     """
     val_type, val_hints, val_label = unify_scalar_specs(resolved_scalars)
     val_path = (*parent_path, "_value")
@@ -160,10 +147,8 @@ def build_synthesized_value_field(
 def json_type_from_enum(values: list[Any]) -> Literal["boolean", "integer", "number", "string"]:
     """Infer a scalar JSON type, using string for empty or heterogeneous enums.
 
-    :param values: Enum member values.
-    :type values: list[Any]
-    :return: Inferred JSON scalar type name.
-    :rtype: Literal["boolean", "integer", "number", "string"]
+    :param list[Any] values: Enum member values.
+    :return Literal["boolean", "integer", "number", "string"]: Inferred JSON scalar type name.
     """
     if not values:
         return "string"
@@ -179,10 +164,8 @@ def json_type_from_enum(values: list[Any]) -> Literal["boolean", "integer", "num
 def is_unconstrained_node(node: TypedNode) -> bool:
     """Identify false or empty JSON schemas that carry no type information.
 
-    :param node: the schema node to inspect
-    :type node: TypedNode
-    :return: True for a ``never`` node or an unknown node with no keywords, metadata or combiners
-    :rtype: bool
+    :param TypedNode node: the schema node to inspect
+    :return bool: True for a ``never`` node or an unknown node with no keywords, metadata or combiners
     """
     if node.type == "never":
         return True
@@ -204,10 +187,8 @@ def is_unconstrained_node(node: TypedNode) -> bool:
 def decimal_places(value: float | Decimal) -> int:
     """Count fractional digits in the decimal representation; non-finite values return zero.
 
-    :param value: Numeric ``multipleOf`` factor.
-    :type value: float | Decimal
-    :return: Count of fractional decimal digits.
-    :rtype: int
+    :param float | Decimal value: Numeric ``multipleOf`` factor.
+    :return int: Count of fractional decimal digits.
     """
     exponent = Decimal(str(value)).as_tuple().exponent
     if isinstance(exponent, int):
@@ -218,12 +199,9 @@ def decimal_places(value: float | Decimal) -> int:
 def decimal_pattern(precision: int, scale: int) -> str:
     """Build the decimal string pattern from integer precision and scale.
 
-    :param precision: Total decimal digits.
-    :type precision: int
-    :param scale: Fractional decimal digits.
-    :type scale: int
-    :return: Regular expression pattern matching decimal strings within ``(precision, scale)``.
-    :rtype: str
+    :param int precision: Total decimal digits.
+    :param int scale: Fractional decimal digits.
+    :return str: Regular expression pattern matching decimal strings within ``(precision, scale)``.
     """
     digits_before = precision - scale
     if scale > 0:
@@ -238,10 +216,8 @@ def unify_scalar_specs(
 ) -> tuple[NodeType, NodeHints, str]:
     """Unify multiple scalar ``(NodeType, NodeHints, type_label)`` tuples under ``R-UNION-SCALAR``.
 
-    :param resolved: Sequence of resolved scalar branch ``(NodeType, NodeHints, label)`` tuples.
-    :type resolved: Sequence[tuple[NodeType, NodeHints, str]]
-    :return: Unified ``(NodeType, NodeHints, joined_label)`` tuple.
-    :rtype: tuple[NodeType, NodeHints, str]
+    :param Sequence[tuple[NodeType, NodeHints, str]] resolved: Sequence of resolved scalar branch ``(NodeType, NodeHints, label)`` tuples.
+    :return tuple[NodeType, NodeHints, str]: Unified ``(NodeType, NodeHints, joined_label)`` tuple.
     """
     unique_labels = list(dict.fromkeys(label for _, _, label in resolved))
     joined_label = " | ".join(unique_labels)
@@ -274,12 +250,9 @@ def unify_scalar_specs(
 def nodes_same_shape(a: TypedNode, b: TypedNode) -> bool:
     """Return ``True`` when two IR nodes emit identical structural and scalar shapes.
 
-    :param a: First IR node.
-    :type a: TypedNode
-    :param b: Second IR node.
-    :type b: TypedNode
-    :return: ``True`` if both nodes have identical recursive shape and hints.
-    :rtype: bool
+    :param TypedNode a: First IR node.
+    :param TypedNode b: Second IR node.
+    :return bool: ``True`` if both nodes have identical recursive shape and hints.
     """
     if a.type != b.type or a.hints != b.hints:
         return False

@@ -14,10 +14,8 @@ type BytesJsonEncoding = Literal["utf-8", "utf-8-replace", "base64", "disallow"]
 def load_json_mapping(path: Path) -> dict[str, Any]:
     """Read UTF-8 JSON from ``path`` and verify that the parsed root is a JSON object.
 
-    :param path: Filesystem path to the JSON file.
-    :type path: Path
-    :return: Parsed JSON object dictionary.
-    :rtype: dict[str, Any]
+    :param Path path: Filesystem path to the JSON file.
+    :return dict[str, Any]: Parsed JSON object dictionary.
     :raises TypeError: If the parsed JSON root value is not a dictionary.
     """
     loaded = json.loads(path.read_text(encoding="utf-8"))
@@ -34,12 +32,9 @@ def json_default_scalar(
 ) -> str:
     """Serialize non-JSON-native Python scalar objects into strings for ``json.dumps``.
 
-    :param value: Candidate scalar object not supported by default in ``json.dumps``.
-    :type value: object
-    :param bytes_encoding: Strategy for ``bytes`` and ``bytearray`` values.
-    :type bytes_encoding: BytesJsonEncoding
-    :return: JSON-compatible string representation of ``value``.
-    :rtype: str
+    :param object value: Candidate scalar object not supported by default in ``json.dumps``.
+    :param BytesJsonEncoding bytes_encoding: Strategy for ``bytes`` and ``bytearray`` values.
+    :return str: JSON-compatible string representation of ``value``.
     :raises TypeError: If ``value`` is not a supported scalar type (or ``bytes`` when disallowed).
     """
     if isinstance(value, date | datetime | time):
