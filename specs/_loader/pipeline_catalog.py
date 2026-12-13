@@ -14,7 +14,7 @@ from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.settings import LoggerSettings
 
 PACKAGE_DIST_NAME: Final[str] = "cdm-data-loaders"
-DEFAULT_PYPROJECT_PATH: Final[Path] = Path(__file__).resolve().parents[3] / "pyproject.toml"
+DEFAULT_PYPROJECT_PATH: Final[Path] = Path(__file__).resolve().parents[2] / "pyproject.toml"
 
 
 @dataclass(frozen=True, slots=True)

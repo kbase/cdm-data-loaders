@@ -22,15 +22,15 @@ from dlt.destinations import filesystem
 
 from cdm_data_loaders.core import cli as core_cli
 from cdm_data_loaders.core.fields import PIPELINE_DIR_NAME
-from cdm_data_loaders.core.pipeline_catalog import (
+from cdm_data_loaders.core.registry import split_module_attr_spec
+from cdm_data_loaders.core.reporting import LOAD_INFO_TABLE_NAME
+from cdm_data_loaders.core.settings import CtsSettings, LoggerSettings
+from specs._loader.pipeline_catalog import (
     PipelineIdentifier,
     PipelineSpec,
     discover_pipeline_targets,
     resolve_pipeline,
 )
-from cdm_data_loaders.core.registry import split_module_attr_spec
-from cdm_data_loaders.core.reporting import LOAD_INFO_TABLE_NAME
-from cdm_data_loaders.core.settings import CtsSettings, LoggerSettings
 from tests.helpers.cli_assertions import settings_to_argv
 from tests.helpers.paths_and_constants import BASE_DIR, CONFIG_BUCKET, LOCAL_FS, preserve_logging_state
 from tests.helpers.table_readers import read_jsonl_file

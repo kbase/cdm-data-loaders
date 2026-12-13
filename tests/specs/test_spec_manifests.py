@@ -8,10 +8,10 @@ from typing import Final
 import pytest
 
 from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.core.pipeline_catalog import PipelineSpec, resolve_pipeline
 from cdm_data_loaders.utils.spec_errors import SpecError
 from docs_macros.specs.discovery import discover_converter_specs, discover_pipeline_specs
 from specs._loader.converter_spec import load_cases, load_error_cases, load_rules
+from specs._loader.pipeline_catalog import PipelineSpec, resolve_pipeline
 from specs._loader.pipeline_spec import PipelineCase, PipelineRun, load_pipeline_cases
 from specs._loader.yaml_io import discover_pipeline_presets, iter_spec_dirs
 from tests.helpers.paths_and_constants import PIPELINE_SPECS_DIR

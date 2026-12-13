@@ -11,11 +11,6 @@ import pytest
 from pydantic import BaseModel
 
 import specs.pipelines.jsonlines_pydantic.transforms as jsonl_pydantic_spec_transforms
-from cdm_data_loaders.core.pipeline_catalog import (
-    PipelineSpec,
-    discover_pipeline_targets,
-    resolve_pipeline,
-)
 from cdm_data_loaders.core.settings import CtsSettings
 from cdm_data_loaders.pipelines.jsonlines.extract import (
     cli as jsonl_extract_cli,
@@ -27,6 +22,11 @@ from cdm_data_loaders.pipelines.jsonlines.settings import JsonlExtractSettings, 
 from cdm_data_loaders.pipelines.presets import uniprot_cdm
 from cdm_data_loaders.pipelines.xmltodict.settings import XmlToDictSettings
 from cdm_data_loaders.pipelines.xmltopyarrow.pipeline import run_xmltopyarrow_pipeline
+from specs._loader.pipeline_catalog import (
+    PipelineSpec,
+    discover_pipeline_targets,
+    resolve_pipeline,
+)
 from tests.e2e import framework
 from tests.e2e.framework import (
     CONTAINER_AUX_DIR,

@@ -2,7 +2,6 @@
 
 from typing import Any, Final
 
-from cdm_data_loaders.core.pipeline_catalog import resolve_pipeline
 from docs_macros.formatting import format_value_code
 from docs_macros.specs.models import (
     PipelineSpecConfig,
@@ -10,6 +9,7 @@ from docs_macros.specs.models import (
     PresetOverrideRowContext,
     SettingsHierarchyContext,
 )
+from specs._loader.pipeline_catalog import resolve_pipeline
 
 PRESET_EXTRA_ATTRS: Final[tuple[str, ...]] = (
     "PRECOMPUTED_SCHEMAS",

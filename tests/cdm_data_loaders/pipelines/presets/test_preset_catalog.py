@@ -2,7 +2,7 @@
 
 import pytest
 
-from cdm_data_loaders.core.pipeline_catalog import load_project_scripts, resolve_pipeline
+from specs._loader.pipeline_catalog import load_project_scripts, resolve_pipeline
 from tests.helpers.cli_assertions import assert_no_cli_clashes
 
 SCRIPT_NAMES = tuple(load_project_scripts())

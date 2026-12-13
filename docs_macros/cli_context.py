@@ -10,10 +10,10 @@ from typing import Annotated, Literal, get_args, get_origin
 from pydantic import AliasChoices, BeforeValidator, computed_field, model_validator
 from pydantic.fields import FieldInfo
 
-from cdm_data_loaders.core.pipeline_catalog import load_project_scripts
 from cdm_data_loaders.core.settings import CdmDataLoadersBase
 from docs_macros.constants import GITHUB_BLOB_BASE, PYPROJECT_PATH, REPO_ROOT, SRC_ROOT
 from docs_macros.formatting import FrozenDocModel, ModuleApiUrl, format_value_code
+from specs._loader.pipeline_catalog import load_project_scripts
 
 
 def _format_origin_annotation(origin: object, args: tuple[object, ...]) -> str:

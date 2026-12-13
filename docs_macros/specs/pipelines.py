@@ -5,7 +5,6 @@ from pathlib import Path
 
 import yaml
 
-from cdm_data_loaders.core.pipeline_catalog import resolve_pipeline
 from docs_macros.formatting import CodeBlockContext, read_code_block, rel_posix, repo_blob_url
 from docs_macros.specs.converters import (
     build_converter_case_context,
@@ -30,6 +29,7 @@ from docs_macros.specs.models import (
     SharedFileContext,
 )
 from specs._loader.converter_spec import RuleCatalogue, load_cases, load_error_cases, load_rules
+from specs._loader.pipeline_catalog import resolve_pipeline
 from specs._loader.pipeline_spec import PipelineCase, PipelineRun, load_pipeline_cases
 
 
