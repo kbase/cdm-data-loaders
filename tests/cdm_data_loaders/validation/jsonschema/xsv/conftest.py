@@ -39,16 +39,11 @@ def make_args_factory(
 ) -> Callable[..., CleanerValidatorArgs]:
     """Build a ``CleanerValidatorArgs`` factory closed over a fixed ``qsv_cmd``.
 
-    :param qsv_cmd: Path or command name for ``qsv``.
-    :type qsv_cmd: str
-    :param tmp_dir_path: Working directory for intermediate validator files.
-    :type tmp_dir_path: Path
-    :param output_dir_path_derivatives: Mapping containing ``qsv_output_dir_path`` and ``validated_file_dir_path``.
-    :type output_dir_path_derivatives: dict[str, Path]
-    :param xsv_schema: Default XSV schema.
-    :type xsv_schema: ValidatedXsvSchema
-    :return: Factory constructing ``CleanerValidatorArgs`` instances.
-    :rtype: Callable[..., CleanerValidatorArgs]
+    :param str qsv_cmd: Path or command name for ``qsv``.
+    :param Path tmp_dir_path: Working directory for intermediate validator files.
+    :param dict[str, Path] output_dir_path_derivatives: Mapping containing ``qsv_output_dir_path`` and ``validated_file_dir_path``.
+    :param ValidatedXsvSchema xsv_schema: Default XSV schema.
+    :return Callable[..., CleanerValidatorArgs]: Factory constructing ``CleanerValidatorArgs`` instances.
     """
 
     def _make_args(
@@ -109,8 +104,7 @@ def make_args_factory(
 def post_norm_schema_path() -> Path:
     """Return the path to the XSV JSON Schema fixture.
 
-    :return: Fixture JSON Schema path.
-    :rtype: Path
+    :return Path: Fixture JSON Schema path.
     """
     return SCHEMAS_DIR / "post_norm_schema.json"
 
@@ -119,10 +113,8 @@ def post_norm_schema_path() -> Path:
 def post_norm_validated_schema(post_norm_schema_path: Path) -> ValidatedXsvSchema:
     """Return a ``ValidatedXsvSchema`` for the XSV JSON Schema fixture.
 
-    :param post_norm_schema_path: XSV schema file path.
-    :type post_norm_schema_path: Path
-    :return: Validated XSV schema.
-    :rtype: ValidatedXsvSchema
+    :param Path post_norm_schema_path: XSV schema file path.
+    :return ValidatedXsvSchema: Validated XSV schema.
     """
     return ValidatedXsvSchema(jsonschema=json.loads(post_norm_schema_path.read_bytes()))  # pyright: ignore[reportCallIssue]
 
@@ -131,10 +123,8 @@ def post_norm_validated_schema(post_norm_schema_path: Path) -> ValidatedXsvSchem
 def make_schema_file(tmp_path: Path) -> Callable[..., Path]:
     """Return a factory writing a JSON-serializable schema object to a temporary file.
 
-    :param tmp_path: Pytest temporary directory.
-    :type tmp_path: Path
-    :return: Factory writing schema JSON files.
-    :rtype: Callable[..., Path]
+    :param Path tmp_path: Pytest temporary directory.
+    :return Callable[..., Path]: Factory writing schema JSON files.
     """
 
     def _make(schema: list[Any] | dict[str, Any], file_name: str = "schema.json") -> Path:
@@ -149,10 +139,8 @@ def make_schema_file(tmp_path: Path) -> Callable[..., Path]:
 def tmp_dir_path(tmp_path: Path) -> Path:
     """Create and return a temporary working directory for ``CleanerValidatorArgs.tmp_dir_path``.
 
-    :param tmp_path: Pytest temporary directory.
-    :type tmp_path: Path
-    :return: Working directory path.
-    :rtype: Path
+    :param Path tmp_path: Pytest temporary directory.
+    :return Path: Working directory path.
     """
     work_dir = tmp_path / "tmp"
     work_dir.mkdir()
@@ -163,10 +151,8 @@ def tmp_dir_path(tmp_path: Path) -> Path:
 def output_dir_path(tmp_path: Path) -> Path:
     """Create and return the base temporary output directory.
 
-    :param tmp_path: Pytest temporary directory.
-    :type tmp_path: Path
-    :return: Output directory path.
-    :rtype: Path
+    :param Path tmp_path: Pytest temporary directory.
+    :return Path: Output directory path.
     """
     out_dir = tmp_path / "output"
     out_dir.mkdir()
@@ -177,10 +163,8 @@ def output_dir_path(tmp_path: Path) -> Path:
 def output_dir_path_derivatives(output_dir_path: Path) -> dict[str, Path]:
     """Create ``qsv_output`` and ``validated`` subdirectories under ``output_dir_path``.
 
-    :param output_dir_path: Base output directory.
-    :type output_dir_path: Path
-    :return: Mapping of derivative output directory paths.
-    :rtype: dict[str, Path]
+    :param Path output_dir_path: Base output directory.
+    :return dict[str, Path]: Mapping of derivative output directory paths.
     """
     (output_dir_path / "qsv_output").mkdir(exist_ok=True, parents=True)
     (output_dir_path / "validated").mkdir(exist_ok=True, parents=True)
@@ -194,10 +178,8 @@ def output_dir_path_derivatives(output_dir_path: Path) -> dict[str, Path]:
 def source_dir_path(tmp_path: Path) -> Path:
     """Create and return a source directory for incoming XSV files.
 
-    :param tmp_path: Pytest temporary directory.
-    :type tmp_path: Path
-    :return: Source directory path.
-    :rtype: Path
+    :param Path tmp_path: Pytest temporary directory.
+    :return Path: Source directory path.
     """
     src_dir = tmp_path / "source"
     src_dir.mkdir()
@@ -208,10 +190,8 @@ def source_dir_path(tmp_path: Path) -> Path:
 def write_source_file(source_dir_path: Path) -> WriteFile:
     """Return a file writer bound to ``source_dir_path``.
 
-    :param source_dir_path: Incoming source directory.
-    :type source_dir_path: Path
-    :return: XSV file writer callable.
-    :rtype: WriteFile
+    :param Path source_dir_path: Incoming source directory.
+    :return WriteFile: XSV file writer callable.
     """
     return partial(write_xsv, source_dir_path)
 
@@ -220,10 +200,8 @@ def write_source_file(source_dir_path: Path) -> WriteFile:
 def write_working_file(tmp_dir_path: Path) -> WriteFile:
     """Return a file writer bound to ``tmp_dir_path``.
 
-    :param tmp_dir_path: Temporary working directory.
-    :type tmp_dir_path: Path
-    :return: XSV file writer callable.
-    :rtype: WriteFile
+    :param Path tmp_dir_path: Temporary working directory.
+    :return WriteFile: XSV file writer callable.
     """
     return partial(write_xsv, tmp_dir_path)
 
@@ -232,8 +210,7 @@ def write_working_file(tmp_dir_path: Path) -> WriteFile:
 def with_invalid_flag_injected(monkeypatch: pytest.MonkeyPatch) -> None:
     """Inject an unrecognized CLI flag into ``qsv`` subcommand invocations before running them.
 
-    :param monkeypatch: Pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
+    :param pytest.MonkeyPatch monkeypatch: Pytest monkeypatch fixture.
     """
     real_subprocess_run = qsv.subprocess.run
 
@@ -248,10 +225,8 @@ def with_invalid_flag_injected(monkeypatch: pytest.MonkeyPatch) -> None:
 def mock_qsv_run(monkeypatch: pytest.MonkeyPatch) -> Callable[..., MagicMock]:
     """Return a factory replacing ``qsv.subprocess.run`` with a configurable fake.
 
-    :param monkeypatch: Pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Installer returning the configured ``MagicMock``.
-    :rtype: Callable[..., MagicMock]
+    :param pytest.MonkeyPatch monkeypatch: Pytest monkeypatch fixture.
+    :return Callable[..., MagicMock]: Installer returning the configured ``MagicMock``.
     """
 
     def _install(
@@ -287,18 +262,12 @@ def make_args(
 ) -> Callable[..., CleanerValidatorArgs]:
     """Return a ``CleanerValidatorArgs`` factory bound to the real ``qsv_cmd``.
 
-    :param tmp_dir_path: Temporary working directory.
-    :type tmp_dir_path: Path
-    :param output_dir_path_derivatives: Derivative output directories.
-    :type output_dir_path_derivatives: dict[str, Path]
-    :param post_norm_validated_schema: Default validated XSV schema.
-    :type post_norm_validated_schema: ValidatedXsvSchema
-    :param qsv_cmd: Resolved ``qsv`` binary path.
-    :type qsv_cmd: str
-    :param monkeypatch: Pytest monkeypatch fixture isolating ``QSV_CACHE_DIR``.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Factory building ``CleanerValidatorArgs``.
-    :rtype: Callable[..., CleanerValidatorArgs]
+    :param Path tmp_dir_path: Temporary working directory.
+    :param dict[str, Path] output_dir_path_derivatives: Derivative output directories.
+    :param ValidatedXsvSchema post_norm_validated_schema: Default validated XSV schema.
+    :param str qsv_cmd: Resolved ``qsv`` binary path.
+    :param pytest.MonkeyPatch monkeypatch: Pytest monkeypatch fixture isolating ``QSV_CACHE_DIR``.
+    :return Callable[..., CleanerValidatorArgs]: Factory building ``CleanerValidatorArgs``.
     """
     cache_dir = tmp_dir_path / ".qsv-cache"
     cache_dir.mkdir(exist_ok=True)
@@ -319,14 +288,10 @@ def make_mock_args(
 ) -> Callable[..., CleanerValidatorArgs]:
     """Return a ``CleanerValidatorArgs`` factory bound to ``FAKE_QSV_CMD``.
 
-    :param tmp_dir_path: Temporary working directory.
-    :type tmp_dir_path: Path
-    :param output_dir_path_derivatives: Derivative output directories.
-    :type output_dir_path_derivatives: dict[str, Path]
-    :param post_norm_validated_schema: Default validated XSV schema.
-    :type post_norm_validated_schema: ValidatedXsvSchema
-    :return: Factory building mock ``CleanerValidatorArgs``.
-    :rtype: Callable[..., CleanerValidatorArgs]
+    :param Path tmp_dir_path: Temporary working directory.
+    :param dict[str, Path] output_dir_path_derivatives: Derivative output directories.
+    :param ValidatedXsvSchema post_norm_validated_schema: Default validated XSV schema.
+    :return Callable[..., CleanerValidatorArgs]: Factory building mock ``CleanerValidatorArgs``.
     """
     return make_args_factory(
         FAKE_QSV_CMD,

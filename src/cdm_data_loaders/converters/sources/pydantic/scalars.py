@@ -116,14 +116,10 @@ def scalar_spec_for_runtime_value(
 ) -> tuple[NodeType, NodeHints, str]:
     """Map a runtime ``Literal`` or ``Enum`` member value to ``(NodeType, NodeHints, pydantic_type)``.
 
-    :param val: Runtime scalar value.
-    :type val: object
-    :param error_msg: Diagnostic message if ``val`` is not a supported scalar primitive.
-    :type error_msg: str
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Tuple of ``(NodeType, NodeHints, pydantic_type)``.
-    :rtype: tuple[NodeType, NodeHints, str]
+    :param object val: Runtime scalar value.
+    :param str error_msg: Diagnostic message if ``val`` is not a supported scalar primitive.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return tuple[NodeType, NodeHints, str]: Tuple of ``(NodeType, NodeHints, pydantic_type)``.
     :raises ConversionError: If ``val`` is not ``bool``, ``int``, ``float``, ``str``, or ``bytes``.
     """
     spec = scalar_spec_from_literal(val, allow_bytes=True)
@@ -135,12 +131,9 @@ def scalar_spec_for_runtime_value(
 def resolve_literal_scalar(tp: object, ctx: SchemaBuildContext) -> tuple[NodeType, NodeHints, str]:
     """Resolve a ``Literal[...]`` type to ``(NodeType, NodeHints, pydantic_type)``.
 
-    :param tp: ``Literal[...]`` type annotation.
-    :type tp: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Tuple of ``(NodeType, NodeHints, pydantic_type)``.
-    :rtype: tuple[NodeType, NodeHints, str]
+    :param object tp: ``Literal[...]`` type annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return tuple[NodeType, NodeHints, str]: Tuple of ``(NodeType, NodeHints, pydantic_type)``.
     """
     raw_values: list[object] = []
 
@@ -171,12 +164,9 @@ def resolve_literal_scalar(tp: object, ctx: SchemaBuildContext) -> tuple[NodeTyp
 def resolve_enum_scalar(enum_cls: type[Enum], ctx: SchemaBuildContext) -> tuple[NodeType, NodeHints, str]:
     """Resolve an ``Enum`` subclass to ``(NodeType, NodeHints, pydantic_type)``.
 
-    :param enum_cls: ``Enum`` subclass to resolve.
-    :type enum_cls: type[Enum]
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Tuple of ``(NodeType, NodeHints, pydantic_type)``.
-    :rtype: tuple[NodeType, NodeHints, str]
+    :param type[Enum] enum_cls: ``Enum`` subclass to resolve.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return tuple[NodeType, NodeHints, str]: Tuple of ``(NodeType, NodeHints, pydantic_type)``.
     """
     if issubclass(enum_cls, StrEnum) or issubclass(enum_cls, str):
         return *SPEC_STRING, "string"
@@ -207,12 +197,9 @@ def resolve_decimal_scalar(
 ) -> tuple[NodeType, NodeHints, str]:
     """Resolve a ``Decimal`` annotation and its ``max_digits`` / ``decimal_places`` metadata.
 
-    :param parsed: Unwrapped ``Decimal`` annotation with constraint metadata.
-    :type parsed: ParsedAnnotation
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Tuple of ``(NodeType, NodeHints, pydantic_type)``.
-    :rtype: tuple[NodeType, NodeHints, str]
+    :param ParsedAnnotation parsed: Unwrapped ``Decimal`` annotation with constraint metadata.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return tuple[NodeType, NodeHints, str]: Tuple of ``(NodeType, NodeHints, pydantic_type)``.
     """
     if parsed.max_digits is not None and not (1 <= parsed.max_digits <= DECIMAL128_MAX_PRECISION):
         msg = f"Unsupported Arrow decimal128 precision: max_digits={parsed.max_digits} (must be 1..38)"
@@ -241,14 +228,10 @@ def resolve_class_scalar(
 ) -> tuple[NodeType, NodeHints, str] | None:
     """Resolve a class-based scalar ``tp`` to ``(NodeType, NodeHints, pydantic_type)`` or ``None``.
 
-    :param tp: Python class annotation.
-    :type tp: type[Any]
-    :param parsed: Unwrapped annotation carrying metadata markers.
-    :type parsed: ParsedAnnotation
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Tuple of ``(NodeType, NodeHints, pydantic_type)`` or ``None``.
-    :rtype: tuple[NodeType, NodeHints, str] | None
+    :param type[Any] tp: Python class annotation.
+    :param ParsedAnnotation parsed: Unwrapped annotation carrying metadata markers.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return tuple[NodeType, NodeHints, str] | None: Tuple of ``(NodeType, NodeHints, pydantic_type)`` or ``None``.
     """
     if issubclass(tp, Enum):
         return resolve_enum_scalar(tp, ctx)
@@ -270,12 +253,9 @@ def resolve_parsed_scalar(
 ) -> tuple[NodeType, NodeHints, str]:
     """Resolve an unwrapped scalar ``ParsedAnnotation`` to ``(NodeType, NodeHints, pydantic_type)``.
 
-    :param parsed: Unwrapped scalar annotation.
-    :type parsed: ParsedAnnotation
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :return: Tuple of ``(NodeType, NodeHints, pydantic_type)``.
-    :rtype: tuple[NodeType, NodeHints, str]
+    :param ParsedAnnotation parsed: Unwrapped scalar annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :return tuple[NodeType, NodeHints, str]: Tuple of ``(NodeType, NodeHints, pydantic_type)``.
     """
     tp = parsed.annotation
     if is_none_type(tp):
@@ -311,12 +291,9 @@ def check_no_forbidden_types_in_recursive_model(
 ) -> None:
     """Raise ``E10`` if a recursive model cycle contains non-JSON-native scalar types.
 
-    :param model: Recursive ``BaseModel`` subclass to inspect.
-    :type model: type[BaseModel]
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param visited: Visited model set preventing infinite traversal.
-    :type visited: set[type[BaseModel]] | None
+    :param type[BaseModel] model: Recursive ``BaseModel`` subclass to inspect.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param set[type[BaseModel]] | None visited: Visited model set preventing infinite traversal.
     """
     if visited is None:
         visited = set()
@@ -334,12 +311,9 @@ def check_no_forbidden_types_in_annotation(
 ) -> None:
     """Inspect an annotation inside a recursive model cycle for non-JSON-native scalar types.
 
-    :param ann: Field or container element annotation.
-    :type ann: object
-    :param ctx: Active schema build context.
-    :type ctx: SchemaBuildContext
-    :param visited: Visited model set preventing infinite traversal.
-    :type visited: set[type[BaseModel]]
+    :param object ann: Field or container element annotation.
+    :param SchemaBuildContext ctx: Active schema build context.
+    :param set[type[BaseModel]] visited: Visited model set preventing infinite traversal.
     """
     parsed, next_ctx = unwrap_annotation(ann, ctx)
     tp = parsed.annotation

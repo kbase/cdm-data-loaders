@@ -34,12 +34,9 @@ from cdm_data_loaders.converters.sources.pyarrow import PyArrowReader
 def serialize_record_for_jsonschema(record: dict[str, Any], schema: pa.Schema) -> dict[str, Any]:
     """Serialize a Python row for JSON Schema validation.
 
-    :param record: Python row matching ``schema``.
-    :type record: dict[str, Any]
-    :param schema: PyArrow schema describing ``record``.
-    :type schema: pa.Schema
-    :return: JSON-compatible row dictionary.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] record: Python row matching ``schema``.
+    :param pa.Schema schema: PyArrow schema describing ``record``.
+    :return dict[str, Any]: JSON-compatible row dictionary.
     """
     return serialize_table_for_jsonschema(_build_single_row_table(record, schema))[0]
 
@@ -51,12 +48,9 @@ def _reader(
 ) -> PyArrowReader:
     """Construct a configured ``PyArrowReader`` bound to ``PyArrowToJSONSchemaError`` codes.
 
-    :param include_pyarrow_metadata: Whether to attach ``x-pyarrow`` extension blocks.
-    :type include_pyarrow_metadata: bool
-    :param extension_registry: Extension namespace contract registry.
-    :type extension_registry: ExtensionRegistry
-    :return: Configured ``PyArrowReader`` instance.
-    :rtype: PyArrowReader
+    :param bool include_pyarrow_metadata: Whether to attach ``x-pyarrow`` extension blocks.
+    :param ExtensionRegistry extension_registry: Extension namespace contract registry.
+    :return PyArrowReader: Configured ``PyArrowReader`` instance.
     """
     return PyArrowReader(
         extension_registry=extension_registry,
@@ -75,16 +69,11 @@ def convert_type(
 ) -> dict[str, Any]:
     """Convert a standalone PyArrow ``DataType`` into a Draft 2020-12 JSON Schema subschema.
 
-    :param dtype: PyArrow data type to convert.
-    :type dtype: pa.DataType
-    :param nullable: Whether to wrap the subschema in a nullable ``anyOf`` union.
-    :type nullable: bool
-    :param include_pyarrow_metadata: Whether to include ``x-pyarrow`` type metadata.
-    :type include_pyarrow_metadata: bool
-    :param extension_registry: Registry for extension validation.
-    :type extension_registry: ExtensionRegistry
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param pa.DataType dtype: PyArrow data type to convert.
+    :param bool nullable: Whether to wrap the subschema in a nullable ``anyOf`` union.
+    :param bool include_pyarrow_metadata: Whether to include ``x-pyarrow`` type metadata.
+    :param ExtensionRegistry extension_registry: Registry for extension validation.
+    :return dict[str, Any]: Rendered JSON Schema dictionary.
     :raises PyArrowToJSONSchemaError: If ``dtype`` is invalid or unsupported.
     """
     with translate_conversion_error(PyArrowToJSONSchemaError):
@@ -103,14 +92,10 @@ def resolve_scalar_type(
 ) -> dict[str, Any]:
     """Resolve a scalar (or dictionary-encoded scalar) PyArrow ``DataType`` to its JSON Schema fragment.
 
-    :param dtype: Scalar PyArrow data type.
-    :type dtype: pa.DataType
-    :param include_pyarrow_metadata: Whether to include ``x-pyarrow`` type metadata.
-    :type include_pyarrow_metadata: bool
-    :param extension_registry: Registry for extension validation.
-    :type extension_registry: ExtensionRegistry
-    :return: Rendered JSON Schema dictionary for ``dtype``.
-    :rtype: dict[str, Any]
+    :param pa.DataType dtype: Scalar PyArrow data type.
+    :param bool include_pyarrow_metadata: Whether to include ``x-pyarrow`` type metadata.
+    :param ExtensionRegistry extension_registry: Registry for extension validation.
+    :return dict[str, Any]: Rendered JSON Schema dictionary for ``dtype``.
     :raises PyArrowToJSONSchemaError: If ``dtype`` is not a supported scalar or dictionary type.
     """
     reject_container_arrow_type(dtype, InvalidPyArrowSchemaError)
@@ -130,14 +115,10 @@ def convert_field(
 ) -> dict[str, Any]:
     """Convert a PyArrow ``Field`` into a JSON Schema property subschema with nullability and field metadata.
 
-    :param pa_field: PyArrow field to convert.
-    :type pa_field: pa.Field
-    :param include_pyarrow_metadata: Whether to include ``x-pyarrow`` metadata.
-    :type include_pyarrow_metadata: bool
-    :param extension_registry: Registry for extension validation.
-    :type extension_registry: ExtensionRegistry
-    :return: Rendered JSON Schema property dictionary.
-    :rtype: dict[str, Any]
+    :param pa.Field pa_field: PyArrow field to convert.
+    :param bool include_pyarrow_metadata: Whether to include ``x-pyarrow`` metadata.
+    :param ExtensionRegistry extension_registry: Registry for extension validation.
+    :return dict[str, Any]: Rendered JSON Schema property dictionary.
     :raises PyArrowToJSONSchemaError: If ``pa_field`` is invalid or uses an unsupported type.
     """
     with translate_conversion_error(PyArrowToJSONSchemaError):
@@ -158,18 +139,12 @@ def generate_json_schema(
 ) -> dict[str, Any]:
     """Generate a Draft 2020-12 JSON Schema document from a PyArrow ``pa.Schema``.
 
-    :param schema: Input PyArrow table schema.
-    :type schema: pa.Schema
-    :param schema_name: Optional schema ``title`` (and ``$defs`` key when ``destination`` is provided).
-    :type schema_name: str | None
-    :param schema_id: Optional schema ``$id`` URI.
-    :type schema_id: str | None
-    :param include_pyarrow_metadata: Whether to emit ``x-pyarrow`` extension blocks.
-    :type include_pyarrow_metadata: bool
-    :param destination: Optional namespace JSON Schema document to populate under ``$defs``.
-    :type destination: dict[str, Any] | None
-    :return: Draft 2020-12 JSON Schema dictionary, or ``destination`` when provided.
-    :rtype: dict[str, Any]
+    :param pa.Schema schema: Input PyArrow table schema.
+    :param str | None schema_name: Optional schema ``title`` (and ``$defs`` key when ``destination`` is provided).
+    :param str | None schema_id: Optional schema ``$id`` URI.
+    :param bool include_pyarrow_metadata: Whether to emit ``x-pyarrow`` extension blocks.
+    :param dict[str, Any] | None destination: Optional namespace JSON Schema document to populate under ``$defs``.
+    :return dict[str, Any]: Draft 2020-12 JSON Schema dictionary, or ``destination`` when provided.
     :raises PyArrowToJSONSchemaError: If ``schema`` is invalid or contains unsupported Arrow types.
     """
     converter = PyArrowToJSONSchema(
@@ -198,12 +173,9 @@ class PyArrowToJSONSchema(BaseModel):
     ) -> dict[str, Any]:
         """Read ``schema`` and emit either a standalone JSON Schema or a ``$defs`` entry in ``destination``.
 
-        :param schema: Input PyArrow schema.
-        :type schema: pa.Schema
-        :param destination: Optional namespace JSON Schema dictionary to populate.
-        :type destination: dict[str, Any] | None
-        :return: Rendered JSON Schema dictionary, or ``destination`` when provided.
-        :rtype: dict[str, Any]
+        :param pa.Schema schema: Input PyArrow schema.
+        :param dict[str, Any] | None destination: Optional namespace JSON Schema dictionary to populate.
+        :return dict[str, Any]: Rendered JSON Schema dictionary, or ``destination`` when provided.
         :raises PyArrowToJSONSchemaError: If ``schema`` is invalid or extension validation fails.
         """
         with translate_conversion_error(PyArrowToJSONSchemaError):
@@ -216,47 +188,35 @@ class PyArrowToJSONSchema(BaseModel):
     def convert(self, schema: pa.Schema) -> dict[str, Any]:
         """Convert a PyArrow ``pa.Schema`` into a Draft 2020-12 JSON Schema dictionary.
 
-        :param schema: Input PyArrow schema.
-        :type schema: pa.Schema
-        :return: Rendered JSON Schema dictionary.
-        :rtype: dict[str, Any]
+        :param pa.Schema schema: Input PyArrow schema.
+        :return dict[str, Any]: Rendered JSON Schema dictionary.
         """
         return self._emit_schema(schema)
 
     def convert_into(self, schema: pa.Schema, destination: dict[str, Any]) -> dict[str, Any]:
         """Convert ``schema`` and insert it under ``destination["$defs"][<name>]``.
 
-        :param schema: Input PyArrow schema.
-        :type schema: pa.Schema
-        :param destination: Namespace JSON Schema dictionary to populate.
-        :type destination: dict[str, Any]
-        :return: Updated ``destination`` dictionary.
-        :rtype: dict[str, Any]
+        :param pa.Schema schema: Input PyArrow schema.
+        :param dict[str, Any] destination: Namespace JSON Schema dictionary to populate.
+        :return dict[str, Any]: Updated ``destination`` dictionary.
         """
         return self._emit_schema(schema, destination=destination)
 
     def convert_to_json(self, schema: pa.Schema, *, indent: int = 2) -> str:
         """Convert a PyArrow ``pa.Schema`` into a formatted JSON Schema string.
 
-        :param schema: Input PyArrow schema.
-        :type schema: pa.Schema
-        :param indent: JSON indentation spaces (default ``2``).
-        :type indent: int
-        :return: Formatted JSON string with trailing newline.
-        :rtype: str
+        :param pa.Schema schema: Input PyArrow schema.
+        :param int indent: JSON indentation spaces (default ``2``).
+        :return str: Formatted JSON string with trailing newline.
         """
         return json.dumps(self.convert(schema), indent=indent) + "\n"
 
     def convert_to_json_file(self, schema: pa.Schema, output: str | Path, *, indent: int = 2) -> Path:
         """Convert a PyArrow ``pa.Schema`` and write the resulting JSON Schema to ``output``.
 
-        :param schema: Input PyArrow schema.
-        :type schema: pa.Schema
-        :param output: Destination file path.
-        :type output: str | Path
-        :param indent: JSON indentation spaces (default ``2``).
-        :type indent: int
-        :return: Resolved output ``Path``.
-        :rtype: Path
+        :param pa.Schema schema: Input PyArrow schema.
+        :param str | Path output: Destination file path.
+        :param int indent: JSON indentation spaces (default ``2``).
+        :return Path: Resolved output ``Path``.
         """
         return write_output_text(output, self.convert_to_json(schema, indent=indent))

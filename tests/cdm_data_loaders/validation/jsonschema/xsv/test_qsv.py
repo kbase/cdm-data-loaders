@@ -2198,16 +2198,11 @@ def _make_header_divergence_schema(
 ) -> ValidatedXsvSchema:
     """Build a TSV ``ValidatedXsvSchema`` for header-divergence tests.
 
-    :param has_header_line: Value for ``x-xsv-config.x-has-header-line``.
-    :type has_header_line: bool
-    :param required: Optional list of required column names.
-    :type required: list[str] | None
-    :param additional_properties: Optional ``additionalProperties`` setting.
-    :type additional_properties: bool | None
-    :param comment_char: Optional ``x-comment-char`` setting.
-    :type comment_char: str | None
-    :return: Validated XSV schema instance.
-    :rtype: ValidatedXsvSchema
+    :param bool has_header_line: Value for ``x-xsv-config.x-has-header-line``.
+    :param list[str] | None required: Optional list of required column names.
+    :param bool | None additional_properties: Optional ``additionalProperties`` setting.
+    :param str | None comment_char: Optional ``x-comment-char`` setting.
+    :return ValidatedXsvSchema: Validated XSV schema instance.
     """
     xsv_config: dict[str, Any] = {
         "x-has-header-line": has_header_line,

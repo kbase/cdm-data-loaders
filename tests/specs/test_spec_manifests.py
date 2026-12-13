@@ -52,8 +52,7 @@ ERROR_GLOB_BY_SPEC_NAME: Final[MappingProxyType[str, str]] = MappingProxyType(
 def _build_schema_spec_targets() -> tuple[SchemaSpecTarget, ...]:
     """Derive converter and schema-backed pipeline targets from ``docs_macros.specs.discovery``.
 
-    :return: Ordered tuple of ``SchemaSpecTarget`` entries for converter and hybrid pipeline specs.
-    :rtype: tuple[SchemaSpecTarget, ...]
+    :return tuple[SchemaSpecTarget, ...]: Ordered tuple of ``SchemaSpecTarget`` entries for converter and hybrid pipeline specs.
     """
     targets: list[SchemaSpecTarget] = [
         SchemaSpecTarget(
@@ -152,10 +151,8 @@ def test_schema_spec_manifests_rules_files_and_error_codes(target: SchemaSpecTar
 def base_pipeline_spec(family_name: str) -> PipelineSpec:
     """Resolve the base ``PipelineSpec`` for ``family_name``.
 
-    :param family_name: Pipeline family command name.
-    :type family_name: str
-    :return: Resolved base ``PipelineSpec``.
-    :rtype: PipelineSpec
+    :param str family_name: Pipeline family command name.
+    :return PipelineSpec: Resolved base ``PipelineSpec``.
     """
     return resolve_pipeline(family_name)
 

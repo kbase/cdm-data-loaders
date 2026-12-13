@@ -47,12 +47,9 @@ rebuild_dataclass(DltTableNode)
 def child_key(parent_name: str, child_name: str) -> str:
     """Remove exactly one declared-parent prefix, or return the full child name.
 
-    :param parent_name: declared parent table name
-    :type parent_name: str
-    :param child_name: full child table name
-    :type child_name: str
-    :return: property key relative to ``parent_name``
-    :rtype: str
+    :param str parent_name: declared parent table name
+    :param str child_name: full child table name
+    :return str: property key relative to ``parent_name``
     """
     return child_name.removeprefix(f"{parent_name}{NESTED_TABLE_SEPARATOR}")
 
@@ -60,12 +57,9 @@ def child_key(parent_name: str, child_name: str) -> str:
 def child_table_name(parent_name: str, key: str) -> str:
     """Join a parent table name and property key without interpreting either path.
 
-    :param parent_name: declared parent table name
-    :type parent_name: str
-    :param key: child property key
-    :type key: str
-    :return: joined child table name
-    :rtype: str
+    :param str parent_name: declared parent table name
+    :param str key: child property key
+    :return str: joined child table name
     """
     return f"{parent_name}{NESTED_TABLE_SEPARATOR}{key}"
 
@@ -73,12 +67,9 @@ def child_table_name(parent_name: str, key: str) -> str:
 def _copy_table(name: str, table: TTableSchema) -> TTableSchema:
     """Validate structural fields and copy all raw metadata without interpretation.
 
-    :param name: table mapping key
-    :type name: str
-    :param table: raw dlt table schema mapping
-    :type table: TTableSchema
-    :return: deep-copied table schema mapping
-    :rtype: TTableSchema
+    :param str name: table mapping key
+    :param TTableSchema table: raw dlt table schema mapping
+    :return TTableSchema: deep-copied table schema mapping
     :raises DltNormalizationError: if structural table or column fields are invalid
     """
     if not isinstance(name, str) or not name:
@@ -112,10 +103,8 @@ def unflatten_tables(tables: Mapping[str, TTableSchema]) -> dict[str, DltTableNo
     columns stay missing. Empty input yields an empty forest. Dangling parents,
     cycles (including disconnected cycles), and ambiguous child keys are errors.
 
-    :param tables: mapping of table name to dlt table schema
-    :type tables: Mapping[str, TTableSchema]
-    :return: ordered mapping of root table names to ``DltTableNode`` trees
-    :rtype: dict[str, DltTableNode]
+    :param Mapping[str, TTableSchema] tables: mapping of table name to dlt table schema
+    :return dict[str, DltTableNode]: ordered mapping of root table names to ``DltTableNode`` trees
     :raises DltNormalizationError: if ``tables`` is not a mapping, has dangling parents, cycles, or duplicate child keys
     """
     if not isinstance(tables, Mapping):
@@ -163,10 +152,8 @@ def flatten_nodes(roots: Mapping[str, DltTableNode]) -> dict[str, TTableSchema]:
     Node identity, mapping keys, and raw parent links must agree with the tree.
     Duplicate table names and repeated nodes (including cycles) are rejected.
 
-    :param roots: ordered mapping of root table names to ``DltTableNode`` trees
-    :type roots: Mapping[str, DltTableNode]
-    :return: ordered mapping of table names to dlt table schemas
-    :rtype: dict[str, TTableSchema]
+    :param Mapping[str, DltTableNode] roots: ordered mapping of root table names to ``DltTableNode`` trees
+    :return dict[str, TTableSchema]: ordered mapping of table names to dlt table schemas
     :raises DltNormalizationError: if a cycle, duplicate name, or parent/key mismatch is detected
     """
     tables: dict[str, TTableSchema] = {}
@@ -194,9 +181,7 @@ def flatten_nodes(roots: Mapping[str, DltTableNode]) -> dict[str, TTableSchema]:
 def tables_parents_first(tables: Mapping[str, TTableSchema]) -> list[TTableSchema]:
     """Return isolated table definitions with each parent before its descendants.
 
-    :param tables: mapping of table name to dlt table schema
-    :type tables: Mapping[str, TTableSchema]
-    :return: list of table schemas ordered with parents before children
-    :rtype: list[TTableSchema]
+    :param Mapping[str, TTableSchema] tables: mapping of table name to dlt table schema
+    :return list[TTableSchema]: list of table schemas ordered with parents before children
     """
     return list(flatten_nodes(unflatten_tables(tables)).values())

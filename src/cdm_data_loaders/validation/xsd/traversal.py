@@ -57,10 +57,8 @@ class TraversalContext:
     def with_type(self, type_id: int) -> "TraversalContext":
         """Return a child context incrementing the recursion count for ``type_id`` while preserving error classes.
 
-        :param type_id: ``id(complex_type)`` of the ``XsdComplexType`` being entered.
-        :type type_id: int
-        :return: Updated ``TraversalContext``.
-        :rtype: TraversalContext
+        :param int type_id: ``id(complex_type)`` of the ``XsdComplexType`` being entered.
+        :return TraversalContext: Updated ``TraversalContext``.
         """
         next_count = self.type_counts.get(type_id, 0) + 1
         return replace(self, type_counts={**self.type_counts, type_id: next_count})
@@ -68,8 +66,7 @@ class TraversalContext:
     def unbounded(self) -> "TraversalContext":
         """Return a context with recursion cutoff disabled for JSON-serialized tail subtrees.
 
-        :return: Unbounded ``TraversalContext`` preserving ``error_type`` and ``error_by_code``.
-        :rtype: TraversalContext
+        :return TraversalContext: Unbounded ``TraversalContext`` preserving ``error_type`` and ``error_by_code``.
         """
         return replace(self, type_counts={}, max_recursion_depth=None)
 
@@ -81,14 +78,10 @@ def _check_complex_type_forbidden_recursion(
 ) -> list[XsdType]:
     """Validate attributes on ``current`` and return child ``XsdType``s to inspect for forbidden recursive scalars.
 
-    :param root_type: recursive ancestor ``XsdType`` for error reporting
-    :type root_type: XsdType
-    :param current: complex type being inspected
-    :type current: XsdComplexType
-    :param ctx: active traversal context
-    :type ctx: TraversalContext
-    :return: child ``XsdType`` objects reachable from ``current``
-    :rtype: list[XsdType]
+    :param XsdType root_type: recursive ancestor ``XsdType`` for error reporting
+    :param XsdComplexType current: complex type being inspected
+    :param TraversalContext ctx: active traversal context
+    :return list[XsdType]: child ``XsdType`` objects reachable from ``current``
     """
     for attr in current.attributes.values():
         if isinstance(attr, XsdAttribute) and attr.type is not None:
@@ -114,10 +107,8 @@ def _check_complex_type_forbidden_recursion(
 def check_no_forbidden_types_under_recursion(root_type: XsdType, ctx: TraversalContext) -> None:
     """Raise ``E9`` if a recursive type or any descendant type uses date, dateTime, or binary scalars.
 
-    :param root_type: recursive ``XsdType`` to inspect
-    :type root_type: XsdType
-    :param ctx: active traversal context
-    :type ctx: TraversalContext
+    :param XsdType root_type: recursive ``XsdType`` to inspect
+    :param TraversalContext ctx: active traversal context
     """
     visited: set[int] = set()
     stack: list[XsdType] = [root_type]
@@ -151,18 +142,12 @@ def collect_unique_children(
 ) -> list[XsdElement]:
     """Validate and return unique child ``XsdElement`` declarations in content-model order.
 
-    :param schema: loaded ``XMLSchema`` instance
-    :type schema: xmlschema.XMLSchema
-    :param complex_type: XSD complex type whose content model is inspected
-    :type complex_type: XsdComplexType
-    :param attr_field_names: attribute field names (for example ``_id``) to check against child names for E8 collisions
-    :type attr_field_names: AbstractSet[str]
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: unique child ``XsdElement`` declarations with non-zero maxOccurs
-    :rtype: list[XsdElement]
+    :param xmlschema.XMLSchema schema: loaded ``XMLSchema`` instance
+    :param XsdComplexType complex_type: XSD complex type whose content model is inspected
+    :param AbstractSet[str] attr_field_names: attribute field names (for example ``_id``) to check against child names for E8 collisions
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    :return list[XsdElement]: unique child ``XsdElement`` declarations with non-zero maxOccurs
     """
     model_group = complex_type.model_group
     if model_group is None:
@@ -196,14 +181,10 @@ def collect_attributes(
 ) -> list[XsdAttribute]:
     """Validate and return declared non-prohibited attributes on ``complex_type`` in declaration order.
 
-    :param complex_type: XSD complex type whose attributes are inspected
-    :type complex_type: XsdComplexType
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: list of declared ``XsdAttribute`` objects
-    :rtype: list[XsdAttribute]
+    :param XsdComplexType complex_type: XSD complex type whose attributes are inspected
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    :return list[XsdAttribute]: list of declared ``XsdAttribute`` objects
     """
     attrs: list[XsdAttribute] = []
     for attr in complex_type.attributes.values():
@@ -220,10 +201,8 @@ def collect_attributes(
 def is_empty_marker_complex_type(complex_type: XsdComplexType) -> bool:
     """Return ``True`` if ``complex_type`` has no attributes, no child elements, not simpleContent, and not mixed.
 
-    :param complex_type: XSD complex type to inspect
-    :type complex_type: XsdComplexType
-    :return: ``True`` when ``complex_type`` is an empty marker type
-    :rtype: bool
+    :param XsdComplexType complex_type: XSD complex type to inspect
+    :return bool: ``True`` when ``complex_type`` is an empty marker type
     """
     if complex_type.has_simple_content() or complex_type.mixed:
         return False
@@ -248,14 +227,10 @@ def classify_leaf_element_type(
 ) -> tuple[LeafKind, XsdType | None] | None:
     """Classify ``elem_type`` as a non-struct leaf ``(kind, simple_type)`` or ``None`` if it maps to a struct.
 
-    :param elem_type: XSD element type to classify
-    :type elem_type: XsdType | None
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: ``(kind, simple_type)`` for leaf elements, or ``None`` for struct elements
-    :rtype: tuple[LeafKind, XsdType | None] | None
+    :param XsdType | None elem_type: XSD element type to classify
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    :return tuple[LeafKind, XsdType | None] | None: ``(kind, simple_type)`` for leaf elements, or ``None`` for struct elements
     """
     if not isinstance(elem_type, XsdComplexType):
         return "simple", elem_type
@@ -277,12 +252,9 @@ def classify_leaf_element_type(
 def can_reach_any_type(start_type: XsdComplexType, target_type_ids: Mapping[int, int]) -> bool:
     """Return ``True`` if ``start_type`` or any descendant complexType has its ``id`` in ``target_type_ids``.
 
-    :param start_type: starting ``XsdComplexType`` to inspect
-    :type start_type: XsdComplexType
-    :param target_type_ids: mapping of active ancestor complexType object IDs
-    :type target_type_ids: Mapping[int, int]
-    :return: ``True`` if any complexType in the subtree is in ``target_type_ids``
-    :rtype: bool
+    :param XsdComplexType start_type: starting ``XsdComplexType`` to inspect
+    :param Mapping[int, int] target_type_ids: mapping of active ancestor complexType object IDs
+    :return bool: ``True`` if any complexType in the subtree is in ``target_type_ids``
     """
     if not target_type_ids:
         return False
@@ -314,16 +286,11 @@ def _deduplicate_target_elements(
 ) -> XsdElement:
     """Verify all matching ``XsdElement`` declarations at the resolution depth share a single ``XsdType``.
 
-    :param matches: matching ``XsdElement`` declarations
-    :type matches: list[XsdElement]
-    :param xml_tag: element tag name for error diagnostics
-    :type xml_tag: str
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: deduplicated ``XsdElement``
-    :rtype: XsdElement
+    :param list[XsdElement] matches: matching ``XsdElement`` declarations
+    :param str xml_tag: element tag name for error diagnostics
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    :return XsdElement: deduplicated ``XsdElement``
     """
     by_type: dict[int, XsdElement] = {id(el.type): el for el in matches}
     if len(by_type) > 1:
@@ -343,16 +310,11 @@ def resolve_target_element(
 ) -> XsdElement:
     """Resolve ``xml_tag`` (local name or Clark notation) to a unique ``XsdElement`` declaration.
 
-    :param schema: loaded ``XMLSchema`` instance
-    :type schema: xmlschema.XMLSchema
-    :param xml_tag: target XML element name (local name or Clark notation)
-    :type xml_tag: str
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: resolved ``XsdElement`` declaration
-    :rtype: XsdElement
+    :param xmlschema.XMLSchema schema: loaded ``XMLSchema`` instance
+    :param str xml_tag: target XML element name (local name or Clark notation)
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    :return XsdElement: resolved ``XsdElement`` declaration
     """
     if xml_tag.startswith("{") and "}" in xml_tag:
         ns_filter: str | None = xml_tag
@@ -405,16 +367,11 @@ def require_complex_type(
 ) -> XsdComplexType:
     """Validate that the resolved target element has an ``XsdComplexType``.
 
-    :param elem_type: XSD type to validate
-    :type elem_type: XsdType | None
-    :param xml_tag: XML element tag name for error reporting
-    :type xml_tag: str
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: validated ``XsdComplexType``
-    :rtype: XsdComplexType
+    :param XsdType | None elem_type: XSD type to validate
+    :param str xml_tag: XML element tag name for error reporting
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    :return XsdComplexType: validated ``XsdComplexType``
     """
     if not isinstance(elem_type, XsdComplexType):
         msg = f"Top-level xml_tag {xml_tag!r} must have a complex type with attributes or child elements"
@@ -432,18 +389,12 @@ def prepare_target_traversal(
 ) -> tuple[XsdElement, XsdComplexType, TraversalContext]:
     """Resolve ``xml_tag`` to its ``XsdElement``, validated ``XsdComplexType``, and initial ``TraversalContext``.
 
-    :param schema: loaded ``XMLSchema`` instance
-    :type schema: xmlschema.XMLSchema
-    :param xml_tag: target XML element name
-    :type xml_tag: str
-    :param max_recursion_depth: maximum structural recursion depth
-    :type max_recursion_depth: int
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: tuple of ``(target_elem, elem_type, traversal_context)``
-    :rtype: tuple[XsdElement, XsdComplexType, TraversalContext]
+    :param xmlschema.XMLSchema schema: loaded ``XMLSchema`` instance
+    :param str xml_tag: target XML element name
+    :param int max_recursion_depth: maximum structural recursion depth
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    :return tuple[XsdElement, XsdComplexType, TraversalContext]: tuple of ``(target_elem, elem_type, traversal_context)``
     """
     validate_positive_int_param(max_recursion_depth)
     target_elem = resolve_target_element(schema, xml_tag, error_type=error_type, error_by_code=error_by_code)
@@ -465,12 +416,9 @@ def validate_complex_subtree(
 ) -> None:
     """Validate attributes, particles, field-name collisions, and recursion rules across ``complex_type``.
 
-    :param complex_type: ``XsdComplexType`` subtree root to validate.
-    :type complex_type: XsdComplexType
-    :param ctx: Active traversal context carrying ``error_type`` and ``error_by_code``.
-    :type ctx: TraversalContext
-    :param visited: Optional set of validated non-recursive ``id(complex_type)`` values.
-    :type visited: set[int] | None
+    :param XsdComplexType complex_type: ``XsdComplexType`` subtree root to validate.
+    :param TraversalContext ctx: Active traversal context carrying ``error_type`` and ``error_by_code``.
+    :param set[int] | None visited: Optional set of validated non-recursive ``id(complex_type)`` values.
     """
     visited_set = visited if visited is not None else set()
     attrs = collect_attributes(complex_type, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
@@ -522,16 +470,11 @@ def require_struct_complex_type(
 ) -> XsdComplexType:
     """Validate that ``elem_type`` is a non-empty struct ``XsdComplexType`` suitable for a target element.
 
-    :param elem_type: XSD type to inspect.
-    :type elem_type: XsdType | None
-    :param xml_tag: XML element tag name for error diagnostics.
-    :type xml_tag: str
-    :param error_type: Fallback exception class.
-    :type error_type: type[Exception]
-    :param error_by_code: Mapping of specification error codes to exception classes.
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: Validated ``XsdComplexType``.
-    :rtype: XsdComplexType
+    :param XsdType | None elem_type: XSD type to inspect.
+    :param str xml_tag: XML element tag name for error diagnostics.
+    :param type[Exception] error_type: Fallback exception class.
+    :param Mapping[str, type[Exception]] error_by_code: Mapping of specification error codes to exception classes.
+    :return XsdComplexType: Validated ``XsdComplexType``.
     """
     complex_type = require_complex_type(elem_type, xml_tag, error_type=error_type, error_by_code=error_by_code)
     if is_empty_marker_complex_type(complex_type):
@@ -552,12 +495,9 @@ def validate_target_struct_element(
 ) -> None:
     """Validate that ``elem_type`` is a non-empty struct complexType and validate its descendant subtree.
 
-    :param elem_type: Target ``XsdComplexType`` to validate.
-    :type elem_type: XsdComplexType
-    :param xml_tag: XML element tag name for error diagnostics.
-    :type xml_tag: str
-    :param ctx: Active traversal context carrying ``error_type`` and ``error_by_code``.
-    :type ctx: TraversalContext
+    :param XsdComplexType elem_type: Target ``XsdComplexType`` to validate.
+    :param str xml_tag: XML element tag name for error diagnostics.
+    :param TraversalContext ctx: Active traversal context carrying ``error_type`` and ``error_by_code``.
     """
     validated_type = require_struct_complex_type(
         elem_type,
@@ -571,10 +511,8 @@ def validate_target_struct_element(
 def _collect_referenced_global_element_names(schema: xmlschema.XMLSchema) -> set[str]:
     """Return qualified names of global ``XsdElement``s referenced as children inside other complex types.
 
-    :param schema: loaded ``XMLSchema`` instance
-    :type schema: xmlschema.XMLSchema
-    :return: set of qualified element names referenced as non-self child elements
-    :rtype: set[str]
+    :param xmlschema.XMLSchema schema: loaded ``XMLSchema`` instance
+    :return set[str]: set of qualified element names referenced as non-self child elements
     """
     global_elements = [el for el in schema.elements.values() if isinstance(el, XsdElement)]
     global_element_names = {el.name for el in global_elements if el.name is not None}
@@ -621,16 +559,11 @@ def resolve_root_elements(
     not referenced as child elements inside any other complex type's content model (falling back to
     all global elements if all global elements participate in a mutual reference cycle).
 
-    :param schema: loaded ``XMLSchema`` instance
-    :type schema: xmlschema.XMLSchema
-    :param root_tag: optional explicit root element name (local name or Clark notation)
-    :type root_tag: str | None
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: list of root ``XsdElement`` declarations in schema order
-    :rtype: list[XsdElement]
+    :param xmlschema.XMLSchema schema: loaded ``XMLSchema`` instance
+    :param str | None root_tag: optional explicit root element name (local name or Clark notation)
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    :return list[XsdElement]: list of root ``XsdElement`` declarations in schema order
     """
     if root_tag is not None:
         return [resolve_target_element(schema, root_tag, error_type=error_type, error_by_code=error_by_code)]
@@ -654,16 +587,11 @@ def _advance_elements_one_level(
 ) -> list[XsdElement]:
     """Return child ``XsdElement`` declarations reachable in one step from ``elements``.
 
-    :param schema: loaded ``XMLSchema`` instance
-    :type schema: xmlschema.XMLSchema
-    :param elements: parent XSD element declarations at current depth
-    :type elements: Sequence[XsdElement]
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: child XSD element declarations at the next depth
-    :rtype: list[XsdElement]
+    :param xmlschema.XMLSchema schema: loaded ``XMLSchema`` instance
+    :param Sequence[XsdElement] elements: parent XSD element declarations at current depth
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    :return list[XsdElement]: child XSD element declarations at the next depth
     """
     next_elements: list[XsdElement] = []
     visited_types: set[int] = set()
@@ -688,14 +616,10 @@ def _group_and_deduplicate_elements(
 ) -> dict[str, XsdElement]:
     """Group ``elements`` by local name and deduplicate matching declarations.
 
-    :param elements: XSD element declarations at a given depth
-    :type elements: Sequence[XsdElement]
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: mapping of element local name to its deduplicated ``XsdElement``
-    :rtype: dict[str, XsdElement]
+    :param Sequence[XsdElement] elements: XSD element declarations at a given depth
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    :return dict[str, XsdElement]: mapping of element local name to its deduplicated ``XsdElement``
     """
     by_name: dict[str, list[XsdElement]] = {}
     for el in elements:
@@ -717,18 +641,13 @@ def resolve_elements_at_level(
 ) -> dict[str, XsdElement]:
     """Deduce all ``XsdElement`` declarations that can appear at depth ``level`` in an XSD schema.
 
-    :param schema: loaded ``XMLSchema`` instance
-    :type schema: xmlschema.XMLSchema
-    :param level: non-negative depth relative to the root element(s)
-    :type level: int
-    :param root_tag: optional explicit root element name to anchor the traversal
-    :type root_tag: str | None
-    :param error_type: fallback exception class
-    :type error_type: type[Exception]
-    :param error_by_code: mapping of specification error codes to exception classes
-    :type error_by_code: Mapping[str, type[Exception]]
-    :return: mapping of element local tag name to its validated ``XsdElement`` declaration at ``level``
-    :rtype: dict[str, XsdElement]
+    :param xmlschema.XMLSchema schema: loaded ``XMLSchema`` instance
+    :param int level: non-negative depth relative to the root element(s)
+    :param str | None root_tag: optional explicit root element name to anchor the traversal
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    :return dict[str, XsdElement]: mapping of element local tag name to its validated ``XsdElement`` declaration at ``level``
+    :raises ValueError: if level < 0
     """
     if level < 0:
         msg = f"level must be >= 0, got {level}"

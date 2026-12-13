@@ -13,11 +13,8 @@ from tests.helpers.fixtures_xsv import make_xsv_settings_factory
 def settings_factory(tmp_path: Path, dlt_destination_config: str) -> Callable[..., XsvIngestSettings]:
     """Return a factory building ``XsvIngestSettings`` staged under ``tmp_path``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Active destination name fixture.
-    :type dlt_destination_config: str
-    :return: Settings factory callable.
-    :rtype: Callable[..., XsvIngestSettings]
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :return Callable[..., XsvIngestSettings]: Settings factory callable.
     """
     return make_xsv_settings_factory(tmp_path, dlt_destination_config)

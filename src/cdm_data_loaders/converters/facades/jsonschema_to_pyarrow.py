@@ -66,8 +66,7 @@ class JSONSchemaToPyArrow(
     def _reader(self) -> StrictJsonSchemaReader:
         """Configure strict Draft 2020-12 IR reader with specification error codes.
 
-        :return: Configured ``StrictJsonSchemaReader``.
-        :rtype: StrictJsonSchemaReader
+        :return StrictJsonSchemaReader: Configured ``StrictJsonSchemaReader``.
         """
         forbidden_formats = frozenset(fmt for fmt, dtype in self.format_map.items() if is_non_json_arrow_type(dtype))
         return StrictJsonSchemaReader(
@@ -82,8 +81,7 @@ class JSONSchemaToPyArrow(
     def _emitter(self) -> PyArrowEmitter:
         """Pass target policy to the emitter.
 
-        :return: Configured ``PyArrowEmitter``.
-        :rtype: PyArrowEmitter
+        :return PyArrowEmitter: Configured ``PyArrowEmitter``.
         """
         return PyArrowEmitter(
             format_map=self.format_map,
@@ -97,10 +95,8 @@ class JSONSchemaToPyArrow(
 def resolve_scalar_type(node: Mapping[str, Any]) -> tuple[pa.DataType, str]:
     """Map a scalar JSON Schema node to its PyArrow type and ``jsonschema_type`` label.
 
-    :param node: scalar schema node (``type``, ``format``, ``contentEncoding``, ``enum`` or ``const``)
-    :type node: Mapping[str, Any]
-    :return: ``(pa.DataType, jsonschema_type)``
-    :rtype: tuple[pa.DataType, str]
+    :param Mapping[str, Any] node: scalar schema node (``type``, ``format``, ``contentEncoding``, ``enum`` or ``const``)
+    :return tuple[pa.DataType, str]: ``(pa.DataType, jsonschema_type)``
     :raises JSONSchemaToPyArrowError: if ``node`` is not a convertible scalar schema
     """
     reader = StrictJsonSchemaReader(
@@ -123,12 +119,9 @@ def generate_pyarrow_schema(
 ) -> pa.Schema:
     """Generate a deterministic PyArrow Schema from a Draft 2020-12 JSON Schema.
 
-    :param schema: JSON Schema Draft 2020-12 wrapper or dictionary.
-    :type schema: ValidatedSchema | Mapping[str, Any]
-    :param max_recursion_depth: Maximum expansion depth for recursive ``$defs`` references.
-    :type max_recursion_depth: int
-    :return: PyArrow schema with top-level fields corresponding to root object properties.
-    :rtype: pa.Schema
+    :param ValidatedSchema | Mapping[str, Any] schema: JSON Schema Draft 2020-12 wrapper or dictionary.
+    :param int max_recursion_depth: Maximum expansion depth for recursive ``$defs`` references.
+    :return pa.Schema: PyArrow schema with top-level fields corresponding to root object properties.
     :raises JSONSchemaToPyArrowError: If ``schema`` uses an unsupported dialect or construct.
     """
     return JSONSchemaToPyArrow(max_recursion_depth=max_recursion_depth).convert(schema)
@@ -137,12 +130,12 @@ def generate_pyarrow_schema(
 def convert_schema_to_pyarrow(schema: ValidatedSchema) -> pa.Schema:
     """Dereference a validated JSON Schema and convert it to a PyArrow schema.
 
-    :param schema: Validated JSON Schema wrapper.
-    :type schema: ValidatedSchema
-    :return: Target PyArrow schema for the entity table.
-    :rtype: pa.Schema
+    :param ValidatedSchema schema: Validated JSON Schema wrapper.
+    :return pa.Schema: Target PyArrow schema for the entity table.
     :raises DereferencingError: If ``$ref`` or ``allOf`` cannot be dereferenced.
     :raises JSONSchemaToPyArrowError: If the dereferenced schema cannot be converted to a PyArrow schema.
+    :raises UnsupportedDialectError: if the operation cannot be completed
+    :raises inner: if isinstance(inner, DereferencingError)
     """
     try:
         dereferenced = DereferencedSchema.from_validated(schema)
@@ -163,10 +156,8 @@ def convert_xsv_schema_to_pyarrow(validated_schema: "ValidatedXsvSchema") -> pa.
     unlisted columns default to nullable strings, and any column whose
     schema permits ``null`` is nullable in PyArrow.
 
-    :param validated_schema: Validated, dereferenced XSV JSON Schema.
-    :type validated_schema: ValidatedXsvSchema
-    :return: PyArrow schema for the XSV table.
-    :rtype: pa.Schema
+    :param ValidatedXsvSchema validated_schema: Validated, dereferenced XSV JSON Schema.
+    :return pa.Schema: PyArrow schema for the XSV table.
     """
     dereferenced = validated_schema.jsonschema
 

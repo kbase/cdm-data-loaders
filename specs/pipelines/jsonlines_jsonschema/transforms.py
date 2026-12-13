@@ -37,10 +37,8 @@ SAMPLE_MEASUREMENT_SCHEMA = pa.schema(
 def transform_sample(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Drop excluded samples, bucket pH values, and fan out metrics to ``sample_measurements``.
 
-    :param row: Validated input sample dictionary.
-    :type row: dict[str, Any]
-    :return: Mapping of target table names to lists of output row dictionaries.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] row: Validated input sample dictionary.
+    :return dict[str, list[dict[str, Any]]]: Mapping of target table names to lists of output row dictionaries.
     """
     if row.get("exclude") is True:
         return {}

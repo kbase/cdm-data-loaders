@@ -9,10 +9,8 @@ from tests.helpers.table_readers import DLT_TO_XML_NAMES, strip_metadata_columns
 def strip_xsd_arrow_row(row: dict[str, Any]) -> dict[str, Any]:
     """Strip dlt metadata columns, unmangle top-level column names, and drop ``None`` struct fields.
 
-    :param row: Raw Arrow-converted dictionary row.
-    :type row: dict[str, Any]
-    :return: Cleaned row dictionary.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] row: Raw Arrow-converted dictionary row.
+    :return dict[str, Any]: Cleaned row dictionary.
     """
     unmangled = {DLT_TO_XML_NAMES.get(k, k): v for k, v in strip_metadata_columns(row).items()}
     return strip_none_values(unmangled)
@@ -21,10 +19,8 @@ def strip_xsd_arrow_row(row: dict[str, Any]) -> dict[str, Any]:
 def _normalize_xsd_reference_member(member: dict[str, Any]) -> dict[str, Any]:
     """Normalize an ``xmltodict`` member dict to match XSD-typed cardinality and scalar types.
 
-    :param member: Raw ``xmltodict`` member dictionary.
-    :type member: dict[str, Any]
-    :return: Normalized member dictionary.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] member: Raw ``xmltodict`` member dictionary.
+    :return dict[str, Any]: Normalized member dictionary.
     """
     normalized = dict(member)
     db_ref = dict(normalized["dbReference"])
@@ -42,10 +38,8 @@ def _normalize_xsd_reference_member(member: dict[str, Any]) -> dict[str, Any]:
 def normalize_uniref_entry_for_xsd(raw_entry: dict[str, Any]) -> dict[str, Any]:
     """Normalize a raw ``xmltodict`` UniRef entry dict to match XSD-backed Arrow output.
 
-    :param raw_entry: Raw ``xmltodict`` UniRef entry dictionary.
-    :type raw_entry: dict[str, Any]
-    :return: Normalized UniRef entry dictionary.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] raw_entry: Raw ``xmltodict`` UniRef entry dictionary.
+    :return dict[str, Any]: Normalized UniRef entry dictionary.
     """
     entry = dict(raw_entry.get("entry", raw_entry))
     if "property" in entry and isinstance(entry["property"], dict):
@@ -60,9 +54,7 @@ def normalize_uniref_entry_for_xsd(raw_entry: dict[str, Any]) -> dict[str, Any]:
 def reconstruct_xsd_entries(tables: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
     """Extract normalized XSD entry dicts from the single Arrow-backed ``entry`` table.
 
-    :param tables: Mapping of table names to loaded row lists.
-    :type tables: dict[str, list[dict[str, Any]]]
-    :return: Normalized entry dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param dict[str, list[dict[str, Any]]] tables: Mapping of table names to loaded row lists.
+    :return list[dict[str, Any]]: Normalized entry dictionaries.
     """
     return [strip_xsd_arrow_row(row) for row in tables.get("entry", [])]

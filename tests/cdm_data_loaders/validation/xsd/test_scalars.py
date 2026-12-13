@@ -198,8 +198,7 @@ def test_builtin_xsd_name_pass_missing_attributes() -> None:
 def _return_false() -> bool:
     """Return False for stub XSD type predicates.
 
-    :return: Always ``False``.
-    :rtype: bool
+    :return bool: Always ``False``.
     """
     return False
 
@@ -207,8 +206,7 @@ def _return_false() -> bool:
 def _return_true() -> bool:
     """Return True for stub XSD type predicates.
 
-    :return: Always ``True``.
-    :rtype: bool
+    :return bool: Always ``True``.
     """
     return True
 

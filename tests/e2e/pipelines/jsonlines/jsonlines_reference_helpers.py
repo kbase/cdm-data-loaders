@@ -38,6 +38,8 @@ def reconstructed_entries(
     The main table is named after the dataset (e.g. ``dataset``); child tables are
     prefixed with it. The xmltodict reconstruction walk expects a top-level
     ``entry`` table, so the shared root prefix is remapped before delegating.
+
+    :raises ValueError: if len(top_tables) != 1
     """
     tables = {
         name: rows

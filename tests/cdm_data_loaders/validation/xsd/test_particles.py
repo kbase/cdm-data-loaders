@@ -39,8 +39,7 @@ class CustomE4Error(ValueError):
 def _choice_and_sequence_group() -> XsdGroup:
     """Compile ``CHOICE_AND_SEQUENCE_XSD`` and return the root ``XsdGroup``.
 
-    :return: Root model group from ``CHOICE_AND_SEQUENCE_XSD``.
-    :rtype: XsdGroup
+    :return XsdGroup: Root model group from ``CHOICE_AND_SEQUENCE_XSD``.
     """
     schema = xmlschema.XMLSchema(CHOICE_AND_SEQUENCE_XSD)
     group = schema.elements["root"].type.model_group  # type: ignore[union-attr]

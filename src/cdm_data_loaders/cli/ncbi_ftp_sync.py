@@ -60,8 +60,7 @@ def run_download(config: DownloadSettings) -> None:
     Returns exit code 0 after writing ``download_report.json`` so KBase CTS containers
     preserve output directory artefacts when individual assembly downloads fail.
 
-    :param config: validated download settings
-    :type config: DownloadSettings
+    :param DownloadSettings config: validated download settings
     """
     report = download_batch(
         manifest_path=config.manifest,

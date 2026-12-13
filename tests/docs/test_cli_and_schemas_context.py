@@ -199,10 +199,8 @@ def test_code_fence_for_text_cases(text: str, min_backticks: int, expected: str)
 def _populate_synthetic_schemas_pkg(tmp_path: Path) -> Path:
     """Create a synthetic package tree containing valid, hidden, cache, and Python schema files.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Synthetic package root directory path.
-    :rtype: Path
+    :param Path tmp_path: Per-test temporary directory.
+    :return Path: Synthetic package root directory path.
     """
     pkg_root = tmp_path / "src" / "cdm_data_loaders"
     schemas_dir = pkg_root / "schemas"

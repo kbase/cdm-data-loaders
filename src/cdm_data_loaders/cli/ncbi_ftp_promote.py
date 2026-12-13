@@ -32,10 +32,8 @@ NCBI_FTP_PROMOTE_CLI_SHORTCUTS: Final[dict[str, str]] = {
 def _default_transfer_manifest_path(validated_data: dict[str, Any]) -> PurePosixPath | None:
     """Derive the default S3 transfer manifest path from ``staging_path``.
 
-    :param validated_data: dictionary of already-validated sibling field values
-    :type validated_data: dict[str, Any]
-    :return: ``staging_path / DEFAULT_TRANSFER_MANIFEST_FILE`` when ``staging_path`` is present, else ``None``
-    :rtype: PurePosixPath | None
+    :param dict[str, Any] validated_data: dictionary of already-validated sibling field values
+    :return PurePosixPath | None: ``staging_path / DEFAULT_TRANSFER_MANIFEST_FILE`` when ``staging_path`` is present, else ``None``
     """
     staging_path = validated_data.get("staging_path")
     if isinstance(staging_path, PurePosixPath):
@@ -87,8 +85,7 @@ def run_promote(config: PromoteSettings) -> None:
     Returns exit code 0 after writing the promotion report so KBase CTS containers
     preserve output artefacts when individual file promotions fail.
 
-    :param config: validated promote settings
-    :type config: PromoteSettings
+    :param PromoteSettings config: validated promote settings
     """
     report = promote_from_s3(
         staging_bucket=config.staging_bucket,

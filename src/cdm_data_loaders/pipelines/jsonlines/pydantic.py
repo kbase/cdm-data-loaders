@@ -35,14 +35,10 @@ def _make_validator_callbacks(
 ) -> tuple[ParseErrorResolver, Callable[[dict[str, Any]], BaseModel | dict[str, Any]]]:
     """Build paired validation and coercion-input callbacks that validate each record once.
 
-    :param model: Pydantic ``BaseModel`` subclass used to validate incoming JSONL records
-    :type model: type[BaseModel]
-    :param dump_to_dict: when ``True``, return ``model_dump(mode="python", by_alias=by_alias)`` instead of the ``BaseModel`` instance
-    :type dump_to_dict: bool
-    :param by_alias: when ``True`` and ``dump_to_dict`` is ``True``, serialize dumped dictionary keys using field aliases
-    :type by_alias: bool
-    :return: tuple ``(resolve_error, extract_validated)``
-    :rtype: tuple[ParseErrorResolver, Callable[[dict[str, Any]], BaseModel | dict[str, Any]]]
+    :param type[BaseModel] model: Pydantic ``BaseModel`` subclass used to validate incoming JSONL records
+    :param bool dump_to_dict: when ``True``, return ``model_dump(mode="python", by_alias=by_alias)`` instead of the ``BaseModel`` instance
+    :param bool by_alias: when ``True`` and ``dump_to_dict`` is ``True``, serialize dumped dictionary keys using field aliases
+    :return tuple[ParseErrorResolver, Callable[[dict[str, Any]], BaseModel | dict[str, Any]]]: tuple ``(resolve_error, extract_validated)``
     """
     state = threading.local()
 
@@ -76,14 +72,10 @@ def build_entity_resource(
 ) -> DltResource:
     """Build the resource that reads, validates, and routes one entity's records.
 
-    :param table_name: entity name and ``input_dir`` subdirectory name
-    :type table_name: str
-    :param model: Pydantic model used to validate this entity's records
-    :type model: type[BaseModel]
-    :param settings: pipeline settings
-    :type settings: JsonlPydanticIngestSettings
-    :return: resource yielding validated and rejected records for this entity
-    :rtype: DltResource
+    :param str table_name: entity name and ``input_dir`` subdirectory name
+    :param type[BaseModel] model: Pydantic model used to validate this entity's records
+    :param JsonlPydanticIngestSettings settings: pipeline settings
+    :return DltResource: resource yielding validated and rejected records for this entity
     """
     has_pyarrow_schema = (
         settings.use_pyarrow
@@ -114,10 +106,8 @@ def build_entity_resource(
 def run_jsonlines_with_validation_pipeline(settings: JsonlPydanticIngestSettings) -> LoadInfo | None:
     """Run the JSONL Pydantic validate-and-load pipeline for every configured entity table.
 
-    :param settings: pipeline configuration
-    :type settings: JsonlPydanticIngestSettings
-    :return: load information for the pipeline
-    :rtype: LoadInfo | None
+    :param JsonlPydanticIngestSettings settings: pipeline configuration
+    :return LoadInfo | None: load information for the pipeline
     """
     return run_registry_ingest(
         settings,

@@ -23,10 +23,8 @@ from cdm_data_loaders.pipelines.runner import run_pipeline
 def run_jsonlines_pipeline(settings: JsonlExtractSettings) -> LoadInfo | None:
     """Run the JSONL extraction pipeline.
 
-    :param settings: pipeline configuration
-    :type settings: JsonlExtractSettings
-    :return: load information for the pipeline
-    :rtype: LoadInfo | None
+    :param JsonlExtractSettings settings: pipeline configuration
+    :return LoadInfo | None: load information for the pipeline
     """
     jsonl_resource = build_filesystem_resource(settings, route_jsonl_lines, name="jsonl_reader")
 

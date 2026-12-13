@@ -63,10 +63,9 @@ class StrictJsonSchemaReader(BaseModel):
     def read(self, source: LocalDefsSchema) -> SchemaDocument:
         """Read and lower a validated Draft 2020-12 JSON Schema under the strict specification.
 
-        :param source: Validated ``LocalDefsSchema`` wrapper.
-        :type source: LocalDefsSchema
-        :return: Lowered ``SchemaDocument``.
-        :rtype: SchemaDocument
+        :param LocalDefsSchema source: Validated ``LocalDefsSchema`` wrapper.
+        :return SchemaDocument: Lowered ``SchemaDocument``.
+        :raises ConversionError: If ``source`` is invalid, the root is not a fixed-property object, or ``$defs`` is not a mapping.
         """
         if not isinstance(source, LocalDefsSchema):
             msg = f"{self.converter_name} requires a LocalDefsSchema input, got {type(source).__name__}"
@@ -128,10 +127,8 @@ class StrictJsonSchemaReader(BaseModel):
     def read_node(self, source: object) -> TypedNode:
         """Read a standalone schema fragment under strict rules without root-object guards.
 
-        :param source: JSON Schema fragment mapping or boolean schema.
-        :type source: object
-        :return: Lowered ``TypedNode``.
-        :rtype: TypedNode
+        :param object source: JSON Schema fragment mapping or boolean schema.
+        :return TypedNode: Lowered ``TypedNode``.
         """
         ctx = StrictBuildContext(
             defs={},
@@ -155,18 +152,12 @@ class StrictJsonSchemaReader(BaseModel):
     ) -> StrictNodeMeta:
         """Build a ``StrictNodeMeta`` with inherited description, extensions, and constraints.
 
-        :param node: Validated JSON Schema node used for description inheritance.
-        :type node: Mapping[str, Any]
-        :param defs: Root ``$defs`` mapping.
-        :type defs: Mapping[str, Any]
-        :param path: JSON pointer path tuple.
-        :type path: tuple[str | int, ...]
-        :param nullable: Whether the node is nullable.
-        :type nullable: bool
-        :param facet_source: Optional mapping from which to extract extensions and constraints.
-        :type facet_source: Mapping[str, Any] | None
-        :return: Populated ``StrictNodeMeta``.
-        :rtype: StrictNodeMeta
+        :param Mapping[str, Any] node: Validated JSON Schema node used for description inheritance.
+        :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+        :param tuple[str | int, ...] path: JSON pointer path tuple.
+        :param bool nullable: Whether the node is nullable.
+        :param Mapping[str, Any] | None facet_source: Optional mapping from which to extract extensions and constraints.
+        :return StrictNodeMeta: Populated ``StrictNodeMeta``.
         """
         source = facet_source if facet_source is not None else node
         desc = get_inherited_description(node, defs, error_type=self.error_type, error_by_code=self.error_by_code)
@@ -186,14 +177,11 @@ class StrictJsonSchemaReader(BaseModel):
     ) -> list[tuple[NodeType, NodeHints, str]]:
         """Build each scalar branch node and collect its ``(NodeType, NodeHints, jsonschema_type)`` tuple.
 
-        :param scalar_branches: List of scalar branch schema dictionaries.
-        :type scalar_branches: list[dict[str, Any]]
-        :param ctx: Active strict build context.
-        :type ctx: StrictBuildContext
-        :param path: Provenance path for scalar branch evaluation.
-        :type path: tuple[str | int, ...]
-        :return: Sequence of resolved scalar ``(NodeType, NodeHints, jsonschema_type)`` tuples.
-        :rtype: list[tuple[NodeType, NodeHints, str]]
+        :param list[dict[str, Any]] scalar_branches: List of scalar branch schema dictionaries.
+        :param StrictBuildContext ctx: Active strict build context.
+        :param tuple[str | int, ...] path: Provenance path for scalar branch evaluation.
+        :return list[tuple[NodeType, NodeHints, str]]: Sequence of resolved scalar ``(NodeType, NodeHints, jsonschema_type)`` tuples.
+        :raises ConversionError: If a scalar branch lacks a ``jsonschema_type`` label.
         """
         resolved_scalars: list[tuple[NodeType, NodeHints, str]] = []
         branch_meta = StrictNodeMeta(path=path)
@@ -217,18 +205,12 @@ class StrictJsonSchemaReader(BaseModel):
     ) -> TypedNode:
         """Build an object ``TypedNode`` from an object schema and its combinator branches.
 
-        :param node: Object JSON Schema node dictionary.
-        :type node: dict[str, Any]
-        :param ctx: Active strict build context.
-        :type ctx: StrictBuildContext
-        :param meta: Node metadata payload.
-        :type meta: StrictNodeMeta
-        :param force_all_nullable: Whether to force all properties to be nullable.
-        :type force_all_nullable: bool
-        :param scalar_branches: Optional scalar union branches to synthesize into ``_value``.
-        :type scalar_branches: list[dict[str, Any]] | None
-        :return: Object ``TypedNode``.
-        :rtype: TypedNode
+        :param dict[str, Any] node: Object JSON Schema node dictionary.
+        :param StrictBuildContext ctx: Active strict build context.
+        :param StrictNodeMeta meta: Node metadata payload.
+        :param bool force_all_nullable: Whether to force all properties to be nullable.
+        :param list[dict[str, Any]] | None scalar_branches: Optional scalar union branches to synthesize into ``_value``.
+        :return TypedNode: Object ``TypedNode``.
         """
         props_by_name, required, extracted_scalars = extract_object_parts_with_refs(node, ctx)
         all_scalars = list(scalar_branches or [])
@@ -289,14 +271,10 @@ class StrictJsonSchemaReader(BaseModel):
     ) -> TypedNode:
         """Build a map ``TypedNode`` from a dynamic map object schema.
 
-        :param node: Map JSON Schema node dictionary.
-        :type node: dict[str, Any]
-        :param ctx: Active strict build context.
-        :type ctx: StrictBuildContext
-        :param meta: Node metadata payload.
-        :type meta: StrictNodeMeta
-        :return: Map ``TypedNode``.
-        :rtype: TypedNode
+        :param dict[str, Any] node: Map JSON Schema node dictionary.
+        :param StrictBuildContext ctx: Active strict build context.
+        :param StrictNodeMeta meta: Node metadata payload.
+        :return TypedNode: Map ``TypedNode``.
         """
         val_schemas: list[dict[str, Any]] = []
         if isinstance(node.get("additionalProperties"), dict):
@@ -342,14 +320,10 @@ class StrictJsonSchemaReader(BaseModel):
     ) -> TypedNode:
         """Build a list ``TypedNode`` or closed tuple-struct ``TypedNode`` (``prefixItems``).
 
-        :param node: Array JSON Schema node dictionary.
-        :type node: dict[str, Any]
-        :param ctx: Active strict build context.
-        :type ctx: StrictBuildContext
-        :param meta: Node metadata payload.
-        :type meta: StrictNodeMeta
-        :return: Array or tuple-struct ``TypedNode``.
-        :rtype: TypedNode
+        :param dict[str, Any] node: Array JSON Schema node dictionary.
+        :param StrictBuildContext ctx: Active strict build context.
+        :param StrictNodeMeta meta: Node metadata payload.
+        :return TypedNode: Array or tuple-struct ``TypedNode``.
         """
         if "prefixItems" in node:
             if node.get("items") not in (False, None):
@@ -408,14 +382,10 @@ class StrictJsonSchemaReader(BaseModel):
     ) -> TypedNode:
         """Resolve an ``anyOf`` or ``oneOf`` combinator node into a ``TypedNode``.
 
-        :param node: Union JSON Schema node dictionary.
-        :type node: dict[str, Any]
-        :param ctx: Active strict build context.
-        :type ctx: StrictBuildContext
-        :param meta: Node metadata payload.
-        :type meta: StrictNodeMeta
-        :return: Unified ``TypedNode``.
-        :rtype: TypedNode
+        :param dict[str, Any] node: Union JSON Schema node dictionary.
+        :param StrictBuildContext ctx: Active strict build context.
+        :param StrictNodeMeta meta: Node metadata payload.
+        :return TypedNode: Unified ``TypedNode``.
         """
         kw = "anyOf" if "anyOf" in node else "oneOf"
         non_null = [
@@ -485,14 +455,10 @@ class StrictJsonSchemaReader(BaseModel):
     ) -> TypedNode:
         """Resolve and build a ``$ref`` schema node with recursion depth tracking.
 
-        :param validated: Validated schema dictionary containing ``$ref``.
-        :type validated: dict[str, Any]
-        :param ctx: Active strict build context.
-        :type ctx: StrictBuildContext
-        :param meta: Node metadata payload.
-        :type meta: StrictNodeMeta
-        :return: Resolved ``TypedNode``.
-        :rtype: TypedNode
+        :param dict[str, Any] validated: Validated schema dictionary containing ``$ref``.
+        :param StrictBuildContext ctx: Active strict build context.
+        :param StrictNodeMeta meta: Node metadata payload.
+        :return TypedNode: Resolved ``TypedNode``.
         """
         ref_name, target = resolve_ref(
             validated["$ref"], ctx.defs, error_type=self.error_type, error_by_code=self.error_by_code
@@ -554,14 +520,10 @@ class StrictJsonSchemaReader(BaseModel):
     ) -> TypedNode:
         """Convert any JSON Schema node into a strict ``TypedNode``.
 
-        :param node: Raw JSON Schema node.
-        :type node: object
-        :param ctx: Active strict build context.
-        :type ctx: StrictBuildContext
-        :param meta: Node metadata payload.
-        :type meta: StrictNodeMeta
-        :return: Lowered ``TypedNode``.
-        :rtype: TypedNode
+        :param object node: Raw JSON Schema node.
+        :param StrictBuildContext ctx: Active strict build context.
+        :param StrictNodeMeta meta: Node metadata payload.
+        :return TypedNode: Lowered ``TypedNode``.
         """
         validated = validate_node(
             node,
@@ -626,16 +588,11 @@ class StrictJsonSchemaReader(BaseModel):
     ) -> TypedNode:
         """Build a ``TypedNode`` with nullability, description, extensions, and constraints for a field or item.
 
-        :param node: Raw field or item JSON Schema node.
-        :type node: object
-        :param ctx: Active strict build context.
-        :type ctx: StrictBuildContext
-        :param path: JSON pointer path tuple.
-        :type path: tuple[str | int, ...]
-        :param required_in_parent: Whether the field is required in its parent object.
-        :type required_in_parent: bool
-        :return: Lowered ``TypedNode``.
-        :rtype: TypedNode
+        :param object node: Raw field or item JSON Schema node.
+        :param StrictBuildContext ctx: Active strict build context.
+        :param tuple[str | int, ...] path: JSON pointer path tuple.
+        :param bool required_in_parent: Whether the field is required in its parent object.
+        :return TypedNode: Lowered ``TypedNode``.
         """
         validated = validate_node(
             node,

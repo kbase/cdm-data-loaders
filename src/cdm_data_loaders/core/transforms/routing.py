@@ -27,12 +27,9 @@ type RecordCoercerFn = Callable[[Any, pa.Schema], dict[str, Any]]
 def align_and_cast_table(table: pa.Table, target_schema: pa.Schema) -> pa.Table:
     """Align columns of ``table`` to ``target_schema``, cast types, and attach ``target_schema`` metadata.
 
-    :param table: input PyArrow table
-    :type table: pa.Table
-    :param target_schema: target PyArrow schema
-    :type target_schema: pa.Schema
-    :return: aligned and cast PyArrow table matching ``target_schema``
-    :rtype: pa.Table
+    :param pa.Table table: input PyArrow table
+    :param pa.Schema target_schema: target PyArrow schema
+    :return pa.Table: aligned and cast PyArrow table matching ``target_schema``
     """
     if table.schema.equals(target_schema, check_metadata=True):
         return table
@@ -51,15 +48,11 @@ def emit_raw_table(
 ) -> dict[str, pa.Table | list[dict[str, Any]]]:
     """Emit ``data`` unchanged to a destination table named ``f"{prefix}{ctx.table_name}"``.
 
-    :param data: validated PyArrow table batch or single record dictionary
-    :type data: pa.Table | dict[str, Any]
-    :param ctx: transform context identifying the input table name and source file
-    :type ctx: TransformContext
-    :param prefix: prefix prepended to ``ctx.table_name``, defaults to ``"raw_"``
-    :type prefix: str
+    :param pa.Table | dict[str, Any] data: validated PyArrow table batch or single record dictionary
+    :param TransformContext ctx: transform context identifying the input table name and source file
+    :param str prefix: prefix prepended to ``ctx.table_name``, defaults to ``"raw_"``
     :raises ValueError: if ``prefix`` is empty
-    :return: mapping routing ``data`` unchanged to ``<prefix><ctx.table_name>``
-    :rtype: dict[str, pa.Table | list[dict[str, Any]]]
+    :return dict[str, pa.Table | list[dict[str, Any]]]: mapping routing ``data`` unchanged to ``<prefix><ctx.table_name>``
     """
     if not prefix:
         err_msg = "prefix must be a non-empty string"
@@ -73,12 +66,10 @@ def emit_raw_table(
 def validate_routed_output(raw_routed: object) -> dict[str, list[dict[str, Any]] | pa.Table]:
     """Validate the return value of a table transform and strip empty row sequences and 0-row tables.
 
-    :param raw_routed: raw output from ``transform_fn`` for a record or batch
-    :type raw_routed: object
+    :param object raw_routed: raw output from ``transform_fn`` for a record or batch
     :raises ValueError: if ``raw_routed`` is not a mapping, any table name is empty,
         or values are neither a sequence of non-empty dicts nor a valid :class:`pyarrow.Table`
-    :return: validated dictionary mapping destination table names to non-empty row lists or ``pyarrow.Table`` objects
-    :rtype: dict[str, list[dict[str, Any]] | pa.Table]
+    :return dict[str, list[dict[str, Any]] | pa.Table]: validated dictionary mapping destination table names to non-empty row lists or ``pyarrow.Table`` objects
     """
     routed: dict[str, list[dict[str, Any]] | pa.Table] = {}
     errors: list[str] = []
@@ -122,12 +113,9 @@ def merge_routed_outputs(
 ) -> None:
     """Merge validated routed table outputs from ``addition`` into ``target`` in place.
 
-    :param target: accumulator mapping destination table names to row lists or ``pyarrow.Table`` batches
-    :type target: dict[str, list[dict[str, Any]] | pa.Table]
-    :param addition: validated routed output mapping to append
-    :type addition: Mapping[str, list[dict[str, Any]] | pa.Table]
-    :return: ``None``
-    :rtype: None
+    :param dict[str, list[dict[str, Any]] | pa.Table] target: accumulator mapping destination table names to row lists or ``pyarrow.Table`` batches
+    :param Mapping[str, list[dict[str, Any]] | pa.Table] addition: validated routed output mapping to append
+    :return None: ``None``
     """
     for out_table, out_val in addition.items():
         existing = target.get(out_table)
@@ -152,16 +140,11 @@ def _call_transform(
 ) -> object:
     """Call ``transform`` with ``(item, ctx)`` when ``takes_ctx`` is ``True``, else ``(item,)``.
 
-    :param transform: table transform callable
-    :type transform: TableTransformFn
-    :param item: single ``pyarrow.Table`` batch or ``dict[str, Any]`` record
-    :type item: pa.Table | dict[str, Any]
-    :param ctx: transform context for the input table and source file
-    :type ctx: TransformContext
-    :param takes_ctx: whether ``transform`` accepts ``ctx`` as its second positional argument
-    :type takes_ctx: bool
-    :return: raw unvalidated return value from ``transform``
-    :rtype: object
+    :param TableTransformFn transform: table transform callable
+    :param pa.Table | dict[str, Any] item: single ``pyarrow.Table`` batch or ``dict[str, Any]`` record
+    :param TransformContext ctx: transform context for the input table and source file
+    :param bool takes_ctx: whether ``transform`` accepts ``ctx`` as its second positional argument
+    :return object: raw unvalidated return value from ``transform``
     """
     if takes_ctx:
         return transform(item, ctx)  # type: ignore[call-arg, arg-type]
@@ -177,16 +160,11 @@ def invoke_transform(
 ) -> dict[str, list[dict[str, Any]] | pa.Table]:
     """Invoke ``transform`` on ``data`` (adapting ``dict``/``pa.Table`` and optional ``ctx``) and validate output.
 
-    :param transform: table transform callable
-    :type transform: TableTransformFn
-    :param data: input ``pyarrow.Table`` batch or ``dict[str, Any]`` record
-    :type data: pa.Table | dict[str, Any]
-    :param ctx: transform context for the input table and source file
-    :type ctx: TransformContext
-    :param input_schema: optional PyArrow schema used when wrapping a single dict into a 1-row ``pa.Table``
-    :type input_schema: pa.Schema | None
-    :return: validated dictionary of routed table outputs
-    :rtype: dict[str, list[dict[str, Any]] | pa.Table]
+    :param TableTransformFn transform: table transform callable
+    :param pa.Table | dict[str, Any] data: input ``pyarrow.Table`` batch or ``dict[str, Any]`` record
+    :param TransformContext ctx: transform context for the input table and source file
+    :param pa.Schema | None input_schema: optional PyArrow schema used when wrapping a single dict into a 1-row ``pa.Table``
+    :return dict[str, list[dict[str, Any]] | pa.Table]: validated dictionary of routed table outputs
     """
     accepts_arrow, accepts_dict, takes_ctx = inspect_transform_signature(transform)
 
@@ -213,10 +191,8 @@ def invoke_transform(
 class ComposedTransform:
     """Callable composition of two or more ``TableTransformFn`` steps.
 
-    :param steps: ordered tuple of transform callables
-    :type steps: tuple[TableTransformFn, ...]
-    :param accepts_pyarrow: whether every step accepts ``pyarrow.Table`` inputs
-    :type accepts_pyarrow: bool
+    :param tuple[TableTransformFn, ...] steps: ordered tuple of transform callables
+    :param bool accepts_pyarrow: whether every step accepts ``pyarrow.Table`` inputs
     """
 
     steps: tuple[TableTransformFn, ...]
@@ -229,12 +205,9 @@ class ComposedTransform:
     ) -> dict[str, list[dict[str, Any]] | pa.Table]:
         """Execute every transform in ``self.steps`` in order and merge their routed outputs.
 
-        :param data: input ``pyarrow.Table`` batch or ``dict[str, Any]`` record
-        :type data: pa.Table | dict[str, Any]
-        :param ctx: transform context for the input table and source file
-        :type ctx: TransformContext
-        :return: merged dictionary of routed table outputs
-        :rtype: dict[str, list[dict[str, Any]] | pa.Table]
+        :param pa.Table | dict[str, Any] data: input ``pyarrow.Table`` batch or ``dict[str, Any]`` record
+        :param TransformContext ctx: transform context for the input table and source file
+        :return dict[str, list[dict[str, Any]] | pa.Table]: merged dictionary of routed table outputs
         """
         merged: dict[str, list[dict[str, Any]] | pa.Table] = {}
         for step in self.steps:
@@ -245,11 +218,9 @@ class ComposedTransform:
 def compose_transforms(transforms: Sequence[TableTransformFn]) -> TableTransformFn:
     """Compose one or more table transforms so their routed outputs are merged in order.
 
-    :param transforms: non-empty sequence of table transform callables
-    :type transforms: Sequence[TableTransformFn]
+    :param Sequence[TableTransformFn] transforms: non-empty sequence of table transform callables
     :raises ValueError: if ``transforms`` is empty
-    :return: single transform when ``len(transforms) == 1``, else a composed ``TableTransformFn``
-    :rtype: TableTransformFn
+    :return TableTransformFn: single transform when ``len(transforms) == 1``, else a composed ``TableTransformFn``
     """
     step_tuple = tuple(transforms)
     if not step_tuple:
@@ -272,16 +243,12 @@ def resolve_schema_map(
 ) -> ArrowSchemaRegistry | None:
     """Resolve the active table-to-PyArrow-schema registry for a reader.
 
-    :param default_table: default target table name for the pipeline or entity
-    :type default_table: str
-    :param transform: optional ``TableTransformFn`` configured for ``default_table``
-    :type transform: TableTransformFn | None
-    :param unreconciled_output_schemas: optional ``ArrowSchemaRegistry``
-    :type unreconciled_output_schemas: ArrowSchemaRegistry | None
-    :param default_pyarrow_schema: default PyArrow schema when no override is configured
-    :type default_pyarrow_schema: pa.Schema | None
-    :return: ``ArrowSchemaRegistry`` mapping destination table names to ``pa.Schema`` objects, or ``None``
-    :rtype: ArrowSchemaRegistry | None
+    :param str default_table: default target table name for the pipeline or entity
+    :param TableTransformFn | None transform: optional ``TableTransformFn`` configured for ``default_table``
+    :param ArrowSchemaRegistry | None unreconciled_output_schemas: optional ``ArrowSchemaRegistry``
+    :param pa.Schema | None default_pyarrow_schema: default PyArrow schema when no override is configured
+    :return ArrowSchemaRegistry | None: ``ArrowSchemaRegistry`` mapping destination table names to ``pa.Schema`` objects, or ``None``
+    :raises ValueError: if unreconciled_output_schemas is not None or transform is None and default_table not in unreconciled_output_schemas.registry
     """
     if unreconciled_output_schemas is not None:
         if transform is None and default_table not in unreconciled_output_schemas.registry:
@@ -306,12 +273,9 @@ def _resolve_transform_context(
 ) -> TransformContext:
     """Normalize ``default_table`` (and optional ``source_file``) into a :class:`TransformContext`.
 
-    :param default_table: destination table name or pre-built :class:`TransformContext`
-    :type default_table: str | TransformContext
-    :param source_file: optional relative path or identifier of the input file being parsed
-    :type source_file: str | None
-    :return: normalized :class:`TransformContext`
-    :rtype: TransformContext
+    :param str | TransformContext default_table: destination table name or pre-built :class:`TransformContext`
+    :param str | None source_file: optional relative path or identifier of the input file being parsed
+    :return TransformContext: normalized :class:`TransformContext`
     """
     if isinstance(default_table, TransformContext):
         return (
@@ -382,16 +346,13 @@ def make_record_router(
 ) -> Callable[[BaseModel | dict[str, Any], str | None], dict[str, list[dict[str, Any]]]]:
     """Build a reusable per-record router and PyArrow coercer for ``default_table``.
 
-    :param default_table: destination table name or :class:`TransformContext` when ``transform`` is ``None``
-    :type default_table: str | TransformContext
-    :param transform: optional ``TableTransformFn`` for ``default_table``
-    :type transform: TableTransformFn | None
-    :param schema_map: active destination ``ArrowSchemaRegistry``, if any
-    :type schema_map: ArrowSchemaRegistry | None
-    :param record_coercer: callable coercing a record or model against a target ``pa.Schema``
-    :type record_coercer: RecordCoercerFn
-    :return: callable accepting ``(record, source_file)`` and returning routed per-table row lists
-    :rtype: Callable[[BaseModel | dict[str, Any], str | None], dict[str, list[dict[str, Any]]]]
+    :param str | TransformContext default_table: destination table name or :class:`TransformContext` when ``transform`` is ``None``
+    :param TableTransformFn | None transform: optional ``TableTransformFn`` for ``default_table``
+    :param ArrowSchemaRegistry | None schema_map: active destination ``ArrowSchemaRegistry``, if any
+    :param RecordCoercerFn record_coercer: callable coercing a record or model against a target ``pa.Schema``
+    :return Callable[[BaseModel | dict[str, Any], str | None], dict[str, list[dict[str, Any]]]]: callable accepting ``(record, source_file)`` and returning routed per-table row lists
+
+    The returned callable raises ``TypeError`` if ``transform`` is set and its input record is a ``BaseModel``.
     """
 
     def _route_record(
@@ -428,18 +389,12 @@ def route_and_coerce_record(
 ) -> dict[str, list[dict[str, Any]]]:
     """Route a validated record through ``transform`` and coerce rows for PyArrow when schematized.
 
-    :param record: parsed and validated input record dictionary or ``BaseModel`` instance
-    :type record: BaseModel | dict[str, Any]
-    :param default_table: destination table name or :class:`TransformContext` when ``transform`` is ``None``
-    :type default_table: str | TransformContext
-    :param transform: optional ``TableTransformFn`` for ``default_table``
-    :type transform: TableTransformFn | None
-    :param schema_map: active destination ``ArrowSchemaRegistry``, if any
-    :type schema_map: ArrowSchemaRegistry | None
-    :param source_file: relative path or identifier of the input file being parsed, if any
-    :type source_file: str | None
-    :return: dictionary mapping destination table names to non-empty lists of row dictionaries
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param BaseModel | dict[str, Any] record: parsed and validated input record dictionary or ``BaseModel`` instance
+    :param str | TransformContext default_table: destination table name or :class:`TransformContext` when ``transform`` is ``None``
+    :param TableTransformFn | None transform: optional ``TableTransformFn`` for ``default_table``
+    :param ArrowSchemaRegistry | None schema_map: active destination ``ArrowSchemaRegistry``, if any
+    :param str | None source_file: relative path or identifier of the input file being parsed, if any
+    :return dict[str, list[dict[str, Any]]]: dictionary mapping destination table names to non-empty lists of row dictionaries
     """
     return make_record_router(
         default_table,
@@ -458,18 +413,12 @@ def route_and_coerce_table(
 ) -> dict[str, pa.Table | list[dict[str, Any]]]:
     """Route a validated :class:`pyarrow.Table` batch through ``transform`` and cast outputs against ``schema_map``.
 
-    :param table: validated input PyArrow table batch
-    :type table: pa.Table
-    :param default_table: destination table name or :class:`TransformContext` carrying ``source_file``
-    :type default_table: str | TransformContext
-    :param transform: optional ``TableTransformFn`` for ``default_table``
-    :type transform: TableTransformFn | None
-    :param schema_map: active destination ``ArrowSchemaRegistry``, if any
-    :type schema_map: ArrowSchemaRegistry | None
-    :param use_pyarrow: whether mapped destination tables are emitted as ``pyarrow.Table`` objects
-    :type use_pyarrow: bool
-    :return: dictionary mapping destination table names to non-empty ``pyarrow.Table`` or ``list[dict[str, Any]]`` pages
-    :rtype: dict[str, pa.Table | list[dict[str, Any]]]
+    :param pa.Table table: validated input PyArrow table batch
+    :param str | TransformContext default_table: destination table name or :class:`TransformContext` carrying ``source_file``
+    :param TableTransformFn | None transform: optional ``TableTransformFn`` for ``default_table``
+    :param ArrowSchemaRegistry | None schema_map: active destination ``ArrowSchemaRegistry``, if any
+    :param bool use_pyarrow: whether mapped destination tables are emitted as ``pyarrow.Table`` objects
+    :return dict[str, pa.Table | list[dict[str, Any]]]: dictionary mapping destination table names to non-empty ``pyarrow.Table`` or ``list[dict[str, Any]]`` pages
     """
     ctx = _resolve_transform_context(default_table)
     if table.num_rows == 0 and transform is None:

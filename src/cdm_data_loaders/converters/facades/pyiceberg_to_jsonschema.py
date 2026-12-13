@@ -28,14 +28,10 @@ def table_to_json_schema(
 ) -> dict[str, Any]:
     """Read loaded table metadata and emit a JSON Schema document without I/O.
 
-    :param table: Loaded Iceberg table.
-    :type table: Table
-    :param identifier: Namespace and table name.
-    :type identifier: tuple[str, ...]
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :param schema: Optional namespace document to add the table's schema into, preserving existing entries.
-    :type schema: dict[str, Any] | None
+    :param Table table: Loaded Iceberg table.
+    :param tuple[str, ...] identifier: Namespace and table name.
+    :param ExtensionRegistry extension_registry: Registry for Iceberg extensions.
+    :param dict[str, Any] | None schema: Optional namespace document to add the table's schema into, preserving existing entries.
     :returns: JSON Schema document, or the destination namespace document when ``schema`` is given.
     """
     document = IcebergReader(extension_registry=extension_registry, mapping_target="JSON Schema").read_table(

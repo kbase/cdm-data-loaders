@@ -36,10 +36,8 @@ type NonNegativeStrictInt = Annotated[StrictInt, PydanticField(ge=0)]
 def _validate_frozen_mapping(values: Mapping[str, Value]) -> Mapping[str, Value]:
     """Validate and deep-freeze a JSON-shaped metadata mapping.
 
-    :param values: Candidate metadata mapping.
-    :type values: Mapping[str, Value]
-    :return: Deep-frozen schema mapping.
-    :rtype: Mapping[str, Value]
+    :param Mapping[str, Value] values: Candidate metadata mapping.
+    :return Mapping[str, Value]: Deep-frozen schema mapping.
     :raises ValueError: If ``values`` contains non-string keys or unsupported values.
     """
     try:
@@ -51,10 +49,8 @@ def _validate_frozen_mapping(values: Mapping[str, Value]) -> Mapping[str, Value]
 def _schema_metadata(values: Mapping[str, Value]) -> Mapping[str, Value]:
     """Own schema metadata without accepting alternate extension declarations.
 
-    :param values: Candidate schema metadata mapping.
-    :type values: Mapping[str, Value]
-    :return: Deep-frozen schema metadata mapping.
-    :rtype: Mapping[str, Value]
+    :param Mapping[str, Value] values: Candidate schema metadata mapping.
+    :return Mapping[str, Value]: Deep-frozen schema metadata mapping.
     :raises ConversionError: If a top-level key starts with ``x-``.
     """
     owned = _validate_frozen_mapping(values)
@@ -68,10 +64,8 @@ def _schema_metadata(values: Mapping[str, Value]) -> Mapping[str, Value]:
 def _validate_extensions_map(values: Mapping[str, Value]) -> Extensions:
     """Validate an extension mapping or preserve an already-validated ``Extensions`` object.
 
-    :param values: Candidate extension mapping or ``Extensions`` instance.
-    :type values: Mapping[str, Value]
-    :return: Validated immutable ``Extensions`` mapping.
-    :rtype: Extensions
+    :param Mapping[str, Value] values: Candidate extension mapping or ``Extensions`` instance.
+    :return Extensions: Validated immutable ``Extensions`` mapping.
     :raises ValueError: If ``values`` contains non-string keys or unsupported values.
     :raises ExtensionError: If any namespace or payload violates its contract.
     """
@@ -86,10 +80,8 @@ def _mapping_validator_schema(
 ) -> GetPydanticSchema:
     """Build a Pydantic schema checking ``Mapping`` first and then applying ``validator``.
 
-    :param validator: Mapping validator returning an immutable mapping.
-    :type validator: Callable[[Mapping[str, Value]], Mapping[str, Value]]
-    :return: ``GetPydanticSchema`` annotation metadata.
-    :rtype: GetPydanticSchema
+    :param Callable[[Mapping[str, Value]], Mapping[str, Value]] validator: Mapping validator returning an immutable mapping.
+    :return GetPydanticSchema: ``GetPydanticSchema`` annotation metadata.
     """
     return GetPydanticSchema(
         lambda _tp, _handler: core_schema.chain_schema(
@@ -104,10 +96,8 @@ def _mapping_validator_schema(
 def _unique_fields(fields: tuple["Field", ...]) -> tuple["Field", ...]:
     """Reject duplicate property names in an object node.
 
-    :param fields: Validated property ``Field`` tuple.
-    :type fields: tuple[Field, ...]
-    :return: Validated property ``Field`` tuple.
-    :rtype: tuple[Field, ...]
+    :param tuple[Field, ...] fields: Validated property ``Field`` tuple.
+    :return tuple[Field, ...]: Validated property ``Field`` tuple.
     :raises ValueError: If two ``Field`` entries share the same ``name``.
     """
     if len({prop.name for prop in fields}) != len(fields):
@@ -203,10 +193,8 @@ class TypedNode:
     def aggregate_metadata(self, field: "Field | None" = None) -> Mapping[str, Value]:
         """Merge constraints, annotations, and extensions into a single mapping.
 
-        :param field: Optional enclosing property ``Field`` whose metadata overrides node metadata.
-        :type field: Field | None
-        :return: Merged metadata mapping.
-        :rtype: Mapping[str, Value]
+        :param Field | None field: Optional enclosing property ``Field`` whose metadata overrides node metadata.
+        :return Mapping[str, Value]: Merged metadata mapping.
         """
         all_meta = {**self.constraints, **self.annotations, **self.extensions}
         if field is not None:
@@ -275,16 +263,11 @@ def closed_object_node(
 ) -> TypedNode:
     """Create a closed ``object`` ``TypedNode`` with ``additional_properties=NEVER_NODE``.
 
-    :param properties: Ordered object property ``Field`` sequence.
-    :type properties: Sequence[Field]
-    :param nullable: Whether the object node is nullable.
-    :type nullable: bool
-    :param required_names: Explicit required property names, or derived from ``f.required`` when ``None``.
-    :type required_names: tuple[str, ...] | None
-    :param options: Optional hints, annotations, extensions, constraints, and provenance.
-    :type options: Unpack[NodeMetadataOptions]
-    :return: Closed object ``TypedNode``.
-    :rtype: TypedNode
+    :param Sequence[Field] properties: Ordered object property ``Field`` sequence.
+    :param bool nullable: Whether the object node is nullable.
+    :param tuple[str, ...] | None required_names: Explicit required property names, or derived from ``f.required`` when ``None``.
+    :param Unpack[NodeMetadataOptions] options: Optional hints, annotations, extensions, constraints, and provenance.
+    :return TypedNode: Closed object ``TypedNode``.
     """
     props = tuple(properties)
     resolved_required = tuple(f.name for f in props if f.required) if required_names is None else required_names
@@ -312,18 +295,12 @@ def string_ir_node(
 ) -> TypedNode:
     """Create a string IR ``TypedNode`` with ``NodeHints(logical_type="string")``.
 
-    :param source: IR provenance source label.
-    :type source: Source
-    :param path: IR provenance path.
-    :type path: tuple[str | int, ...]
-    :param nullable: Whether the node is nullable.
-    :type nullable: bool
-    :param metadata: Optional provenance metadata mapping.
-    :type metadata: Mapping[str, Value] | None
-    :param options: Optional annotations, extensions, and constraints mappings.
-    :type options: Unpack[NodeMetadataOptions]
-    :return: String IR ``TypedNode``.
-    :rtype: TypedNode
+    :param Source source: IR provenance source label.
+    :param tuple[str | int, ...] path: IR provenance path.
+    :param bool nullable: Whether the node is nullable.
+    :param Mapping[str, Value] | None metadata: Optional provenance metadata mapping.
+    :param Unpack[NodeMetadataOptions] options: Optional annotations, extensions, and constraints mappings.
+    :return TypedNode: String IR ``TypedNode``.
     """
     return TypedNode(
         type="string",

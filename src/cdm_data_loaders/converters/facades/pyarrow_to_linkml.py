@@ -35,12 +35,9 @@ from cdm_data_loaders.converters.sources.pyarrow import PyArrowReader
 def serialize_record_for_linkml(record: Mapping[str, Any], schema: pa.Schema) -> dict[str, Any]:
     """Serialize a Python row for LinkML validation.
 
-    :param record: Python row matching ``schema``.
-    :type record: Mapping[str, Any]
-    :param schema: PyArrow schema describing ``record``.
-    :type schema: pa.Schema
-    :return: LinkML-compatible row dictionary.
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] record: Python row matching ``schema``.
+    :param pa.Schema schema: PyArrow schema describing ``record``.
+    :return dict[str, Any]: LinkML-compatible row dictionary.
     """
     return serialize_table_for_linkml(_build_single_row_table(record, schema))[0]
 
@@ -48,8 +45,7 @@ def serialize_record_for_linkml(record: Mapping[str, Any], schema: pa.Schema) ->
 def _reader() -> PyArrowReader:
     """Construct a ``PyArrowReader`` bound to ``PyArrowToLinkMLError`` codes.
 
-    :return: Configured ``PyArrowReader`` instance.
-    :rtype: PyArrowReader
+    :return PyArrowReader: Configured ``PyArrowReader`` instance.
     """
     return PyArrowReader(
         include_pyarrow_metadata=False,
@@ -61,10 +57,8 @@ def _reader() -> PyArrowReader:
 def _translate_linkml_error(exc: ConversionError) -> PyArrowToLinkMLError:
     """Translate ``LinkMLEmitterError`` and ``ConversionError`` instances into numbered ``PyArrowToLinkMLError``s.
 
-    :param exc: Source conversion or emitter error.
-    :type exc: ConversionError
-    :return: Mapped ``PyArrowToLinkMLError`` instance.
-    :rtype: PyArrowToLinkMLError
+    :param ConversionError exc: Source conversion or emitter error.
+    :return PyArrowToLinkMLError: Mapped ``PyArrowToLinkMLError`` instance.
     """
     if isinstance(exc, PyArrowToLinkMLError):
         return exc
@@ -78,10 +72,8 @@ def _translate_linkml_error(exc: ConversionError) -> PyArrowToLinkMLError:
 def convert_type(dtype: pa.DataType) -> SlotDefinition:
     """Convert a standalone PyArrow ``DataType`` into a LinkML ``SlotDefinition``.
 
-    :param dtype: PyArrow data type to convert.
-    :type dtype: pa.DataType
-    :return: Emitted LinkML ``SlotDefinition`` named ``node``.
-    :rtype: SlotDefinition
+    :param pa.DataType dtype: PyArrow data type to convert.
+    :return SlotDefinition: Emitted LinkML ``SlotDefinition`` named ``node``.
     :raises PyArrowToLinkMLError: If ``dtype`` is invalid or has no faithful LinkML representation.
     """
     with translate_conversion_error(PyArrowToLinkMLError, _translate_linkml_error):
@@ -92,10 +84,8 @@ def convert_type(dtype: pa.DataType) -> SlotDefinition:
 def resolve_scalar_type(dtype: pa.DataType) -> SlotDefinition:
     """Resolve a scalar (or dictionary-encoded scalar) PyArrow ``DataType`` to its LinkML ``SlotDefinition``.
 
-    :param dtype: Scalar PyArrow data type.
-    :type dtype: pa.DataType
-    :return: Emitted LinkML ``SlotDefinition`` for ``dtype``.
-    :rtype: SlotDefinition
+    :param pa.DataType dtype: Scalar PyArrow data type.
+    :return SlotDefinition: Emitted LinkML ``SlotDefinition`` for ``dtype``.
     :raises PyArrowToLinkMLError: If ``dtype`` is not a supported scalar or dictionary type.
     """
     reject_container_arrow_type(dtype, InvalidPyArrowSchemaError)
@@ -105,10 +95,8 @@ def resolve_scalar_type(dtype: pa.DataType) -> SlotDefinition:
 def convert_field(pa_field: pa.Field) -> SlotDefinition:
     """Convert a PyArrow ``Field`` into a LinkML ``SlotDefinition`` with cardinality and description.
 
-    :param pa_field: PyArrow field to convert.
-    :type pa_field: pa.Field
-    :return: Named LinkML ``SlotDefinition``.
-    :rtype: SlotDefinition
+    :param pa.Field pa_field: PyArrow field to convert.
+    :return SlotDefinition: Named LinkML ``SlotDefinition``.
     :raises PyArrowToLinkMLError: If ``pa_field`` is invalid or has no faithful LinkML representation.
     """
     with translate_conversion_error(PyArrowToLinkMLError, _translate_linkml_error):
@@ -125,16 +113,11 @@ def generate_linkml_schema(
 ) -> SchemaDefinition:
     """Generate an official LinkML ``SchemaDefinition`` from a PyArrow ``pa.Schema``.
 
-    :param schema: Input PyArrow table schema.
-    :type schema: pa.Schema
-    :param schema_name: Optional LinkML schema and root class name (defaults to ``metadata["title"]`` or ``"schema"`` / ``"Root"``).
-    :type schema_name: str | None
-    :param schema_id: Optional LinkML schema ``id`` URI (defaults to ``metadata["$id"]`` or ``urn:linkml:<name>``).
-    :type schema_id: str | None
-    :param destination: Optional existing ``SchemaDefinition`` to append generated classes into.
-    :type destination: SchemaDefinition | None
-    :return: Emitted LinkML ``SchemaDefinition``, or ``destination`` when provided.
-    :rtype: SchemaDefinition
+    :param pa.Schema schema: Input PyArrow table schema.
+    :param str | None schema_name: Optional LinkML schema and root class name (defaults to ``metadata["title"]`` or ``"schema"`` / ``"Root"``).
+    :param str | None schema_id: Optional LinkML schema ``id`` URI (defaults to ``metadata["$id"]`` or ``urn:linkml:<name>``).
+    :param SchemaDefinition | None destination: Optional existing ``SchemaDefinition`` to append generated classes into.
+    :return SchemaDefinition: Emitted LinkML ``SchemaDefinition``, or ``destination`` when provided.
     :raises PyArrowToLinkMLError: If ``schema`` is invalid or uses constructs unsupported by LinkML.
     """
     with translate_conversion_error(PyArrowToLinkMLError, _translate_linkml_error):
@@ -154,10 +137,8 @@ class PyArrowToLinkML(BaseModel):
     def convert(self, schema: pa.Schema) -> SchemaDefinition:
         """Convert a PyArrow ``pa.Schema`` into a LinkML ``SchemaDefinition``.
 
-        :param schema: Input PyArrow schema.
-        :type schema: pa.Schema
-        :return: Emitted LinkML ``SchemaDefinition``.
-        :rtype: SchemaDefinition
+        :param pa.Schema schema: Input PyArrow schema.
+        :return SchemaDefinition: Emitted LinkML ``SchemaDefinition``.
         """
         return generate_linkml_schema(
             schema,
@@ -168,21 +149,16 @@ class PyArrowToLinkML(BaseModel):
     def convert_to_yaml(self, schema: pa.Schema) -> str:
         """Convert a PyArrow ``pa.Schema`` into a LinkML YAML string.
 
-        :param schema: Input PyArrow schema.
-        :type schema: pa.Schema
-        :return: Serialized LinkML YAML string.
-        :rtype: str
+        :param pa.Schema schema: Input PyArrow schema.
+        :return str: Serialized LinkML YAML string.
         """
         return yaml_dumper.dumps(self.convert(schema))
 
     def convert_to_yaml_file(self, schema: pa.Schema, output: str | Path) -> Path:
         """Convert a PyArrow ``pa.Schema`` and write the LinkML YAML schema to ``output``.
 
-        :param schema: Input PyArrow schema.
-        :type schema: pa.Schema
-        :param output: Destination YAML file path.
-        :type output: str | Path
-        :return: Resolved output ``Path``.
-        :rtype: Path
+        :param pa.Schema schema: Input PyArrow schema.
+        :param str | Path output: Destination YAML file path.
+        :return Path: Resolved output ``Path``.
         """
         return write_output_text(output, self.convert_to_yaml(schema))

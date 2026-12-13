@@ -22,10 +22,8 @@ PARAM_VALUES: Final[dict[str, Any]] = load_spec_attr(FIXTURES_PATH, "PARAM_VALUE
 def resolve_params(params: Mapping[str, Any]) -> dict[str, Any]:
     """Resolve named Python objects in manifest parameters.
 
-    :param params: Raw manifest transform arguments.
-    :type params: Mapping[str, Any]
-    :return: Arguments with named schema objects resolved.
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] params: Raw manifest transform arguments.
+    :return dict[str, Any]: Arguments with named schema objects resolved.
     """
     resolved = dict(params)
     if isinstance(resolved.get("schema"), str):
@@ -38,10 +36,8 @@ def resolve_params(params: Mapping[str, Any]) -> dict[str, Any]:
 def chained_parse_prefix(table: pa.Table) -> pa.Table:
     """Parse nested GTDB taxa and prefix the resulting names.
 
-    :param table: Input list-of-struct table.
-    :type table: pa.Table
-    :return: Table with parsed and prefixed nested taxa.
-    :rtype: pa.Table
+    :param pa.Table table: Input list-of-struct table.
+    :return pa.Table: Table with parsed and prefixed nested taxa.
     """
     split = TRANSFORMS["split_column_to_list"](
         table,
@@ -61,12 +57,9 @@ def chained_parse_prefix(table: pa.Table) -> pa.Table:
 def execute_transform_run(case: TransformCase, run: TransformRun) -> pa.Table:
     """Execute one manifest run and return its Arrow table.
 
-    :param case: Case identifying the transform.
-    :type case: TransformCase
-    :param run: Run identifying input and arguments.
-    :type run: TransformRun
-    :return: Transform output table.
-    :rtype: pa.Table
+    :param TransformCase case: Case identifying the transform.
+    :param TransformRun run: Run identifying input and arguments.
+    :return pa.Table: Transform output table.
     """
     table = INPUTS[run.input]
     if case.transform == "chained_parse_prefix":
@@ -80,10 +73,9 @@ def execute_transform_run(case: TransformCase, run: TransformRun) -> pa.Table:
 def expected_table(run: TransformRun) -> pa.Table:
     """Resolve the expected table for a passing run.
 
-    :param run: Passing transform run.
-    :type run: TransformRun
-    :return: Expected Arrow table.
-    :rtype: pa.Table
+    :param TransformRun run: Passing transform run.
+    :return pa.Table: Expected Arrow table.
+    :raises ValueError: if run.expected is None
     """
     if run.expected is None:
         msg = f"Run {run.id!r} has no expected table"
@@ -94,10 +86,9 @@ def expected_table(run: TransformRun) -> pa.Table:
 def resolve_error_type(name: str) -> type[Exception]:
     """Resolve a manifest exception name from builtins or PyArrow.
 
-    :param name: Built-in or dotted exception class name.
-    :type name: str
-    :return: Exception class.
-    :rtype: type[Exception]
+    :param str name: Built-in or dotted exception class name.
+    :return type[Exception]: Exception class.
+    :raises TypeError: if not isinstance(value, type) or not issubclass(value, Exception)
     """
     if "." not in name:
         value = getattr(builtins, name)

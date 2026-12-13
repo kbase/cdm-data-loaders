@@ -41,20 +41,14 @@ def run_pipeline(
 ) -> LoadInfo | None:
     """Execute a dlt pipeline.
 
-    :param settings: pipeline settings
-    :type settings: CtsSettings
-    :param resource: dlt resource to run
-    :type resource: DltResource | list[DltResource]
-    :param destination_kwargs: keyword arguments for the dlt destination
-    :type destination_kwargs: dict[str, Any] | None
-    :param pipeline_kwargs: keyword arguments for the dlt pipeline
-    :type pipeline_kwargs: dict[str, Any] | None
-    :param pipeline_run_kwargs: keyword arguments for the dlt pipeline run
-    :type pipeline_run_kwargs: dict[str, Any] | None
+    :param CtsSettings settings: pipeline settings
+    :param DltResource | list[DltResource] resource: dlt resource to run
+    :param dict[str, Any] | None destination_kwargs: keyword arguments for the dlt destination
+    :param dict[str, Any] | None pipeline_kwargs: keyword arguments for the dlt pipeline
+    :param dict[str, Any] | None pipeline_run_kwargs: keyword arguments for the dlt pipeline run
     :raises ValueError: if ``settings.use_destination`` is invalid in ``dlt`` config, or if
         ``loader_file_format`` is ``'file_listing'`` without a ``dlt`` ``filesystem`` resource
-    :return: a load info object, if run; else ``None``
-    :rtype: LoadInfo | None
+    :return LoadInfo | None: a load info object, if run; else ``None``
     """
     if (
         isinstance(settings, FileFormatIngestSettings)

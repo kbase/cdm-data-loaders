@@ -15,10 +15,8 @@ from cdm_data_loaders.converters.emitters.json_schema.common import (
 def emit_json_document(document: SchemaDocument) -> dict[str, Any]:
     """Emit structural JSON facts while keeping the source dialect.
 
-    :param document: IR schema document to emit.
-    :type document: SchemaDocument
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param SchemaDocument document: IR schema document to emit.
+    :return dict[str, Any]: Rendered JSON Schema dictionary.
     """
     result = schema_object(schema=emit_json_node(document.root))
     merge_annotations_and_extensions(result, annotations=document.annotations, extensions=document.extensions)
@@ -34,10 +32,8 @@ def emit_json_document(document: SchemaDocument) -> dict[str, Any]:
 def emit_json_node(node: TypedNode) -> dict[str, Any] | bool:
     """Emit a generic or JSON-Schema-sourced IR node.
 
-    :param node: IR node to emit.
-    :type node: TypedNode
-    :return: Rendered JSON Schema dictionary or boolean schema.
-    :rtype: dict[str, Any] | bool
+    :param TypedNode node: IR node to emit.
+    :return dict[str, Any] | bool: Rendered JSON Schema dictionary or boolean schema.
     :raises ConversionError: If ``node.type`` is ``unknown`` without a declaration.
     """
     from_json = node.provenance is not None and node.provenance.source == "json-schema"
@@ -75,10 +71,8 @@ def emit_json_node(node: TypedNode) -> dict[str, Any] | bool:
 def emit_json_children(node: TypedNode, result: dict[str, Any]) -> None:
     """Render child schema positions without interpreting literal keyword payloads.
 
-    :param node: IR node whose child schemas are being rendered.
-    :type node: TypedNode
-    :param result: Target JSON Schema dictionary to populate in place.
-    :type result: dict[str, Any]
+    :param TypedNode node: IR node whose child schemas are being rendered.
+    :param dict[str, Any] result: Target JSON Schema dictionary to populate in place.
     """
     if node.properties or "properties" in node.source_keywords:
         result["properties"] = {field.name: emit_json_field(field) for field in node.properties}
@@ -109,10 +103,8 @@ def emit_json_children(node: TypedNode, result: dict[str, Any]) -> None:
 def emit_json_field(field: Field) -> dict[str, Any] | bool:
     """Attach field metadata without altering an unannotated boolean schema.
 
-    :param field: IR field to emit.
-    :type field: Field
-    :return: Rendered JSON Schema dictionary or boolean schema.
-    :rtype: dict[str, Any] | bool
+    :param Field field: IR field to emit.
+    :return dict[str, Any] | bool: Rendered JSON Schema dictionary or boolean schema.
     """
     schema = emit_json_node(field.node)
     if not field.annotations and not field.extensions:
@@ -128,10 +120,8 @@ def emit_json_field(field: Field) -> dict[str, Any] | bool:
 def emit_json_map(node: TypedNode) -> dict[str, Any]:
     """Represent map nodes with typed keys as key/value entry arrays.
 
-    :param node: Map IR node.
-    :type node: TypedNode
-    :return: Array-of-entries JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param TypedNode node: Map IR node.
+    :return dict[str, Any]: Array-of-entries JSON Schema dictionary.
     :raises ConversionError: If ``node.key_type`` or ``node.value_type`` is ``None``.
     """
     if node.key_type is None or node.value_type is None:

@@ -73,8 +73,7 @@ class UniProtIdMappingSettings(LockedTransformHooksMixin, XsvIngestSettings):
     def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:
         """Bind the UniProt ID mapping table transforms and output PyArrow schemas.
 
-        :param default_pyarrow_schema: optional override for the XSV reader PyArrow schema
-        :type default_pyarrow_schema: pa.Schema | None
+        :param pa.Schema | None default_pyarrow_schema: optional override for the XSV reader PyArrow schema
         """
         self._table_transforms = TransformRegistry(
             registry={

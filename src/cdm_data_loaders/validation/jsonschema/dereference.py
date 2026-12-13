@@ -96,6 +96,8 @@ def _make_local_file_retriever(base_dir: Path, *, root_id: object = None) -> Cal
     :param Path base_dir: Base directory used to resolve relative ``$ref`` file paths.
     :param object root_id: Optional root schema ``$id`` used to map base-URI-resolved references back to ``base_dir``.
     :return Callable[[str], Resource[Any]]: Retrieve callback returning a ``referencing.Resource`` for a relative or ``$id``-prefixed URI.
+
+    The callback raises ``NoSuchResource`` if a URI cannot be resolved to a valid JSON Schema object.
     """
     resolved_base = base_dir.resolve()
     uri_dir_map: dict[str, Path] = {}

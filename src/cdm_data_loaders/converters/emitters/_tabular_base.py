@@ -41,7 +41,10 @@ def merge_format_map_with_defaults[DataTypeT](
     data_type_cls: type[DataTypeT],
     target_label: str,
 ) -> object:
-    """Validate format overrides and merge them into the built-in mapping."""
+    """Validate format overrides and merge them into the built-in mapping.
+
+    :raises ValueError: if isinstance(value, Mapping) or any((not isinstance(key, str) or not isinstance(item, data_type_cls) for key, item in value.items()))
+    """
     if isinstance(value, Mapping):
         if any(not isinstance(key, str) or not isinstance(item, data_type_cls) for key, item in value.items()):
             msg = f"format_map must map strings to {target_label} DataType instances"
@@ -57,14 +60,10 @@ def make_format_map_validator[DataTypeT](
 ) -> Callable[[object], object]:
     """Create a Pydantic ``BeforeValidator`` merging non-empty ``format_map`` overrides with ``default_map``.
 
-    :param default_map: Built-in format mapping used as fallback defaults.
-    :type default_map: Mapping[str, DataTypeT]
-    :param data_type_cls: Required target data type base class.
-    :type data_type_cls: type[DataTypeT]
-    :param target_label: Target backend label for validation diagnostics.
-    :type target_label: str
-    :return: Validator function merging non-empty overrides into ``default_map``.
-    :rtype: Callable[[object], object]
+    :param Mapping[str, DataTypeT] default_map: Built-in format mapping used as fallback defaults.
+    :param type[DataTypeT] data_type_cls: Required target data type base class.
+    :param str target_label: Target backend label for validation diagnostics.
+    :return Callable[[object], object]: Validator function merging non-empty overrides into ``default_map``.
     """
 
     def _validate(value: object) -> object:
@@ -106,7 +105,10 @@ def resolve_logical_decimal(
     target_label: str,
     error_cls: type[ConversionError],
 ) -> tuple[int, int]:
-    """Validate and resolve decimal precision and scale from logical hints."""
+    """Validate and resolve decimal precision and scale from logical hints.
+
+    :raises ConversionError: If precision or scale is unsupported; ``error_cls`` selects the concrete class.
+    """
     precision = hints.precision if hints.precision is not None else default_precision
     scale = hints.scale if hints.scale is not None else 0
     if not 1 <= precision <= max_precision or scale > precision:
@@ -230,7 +232,10 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
         return values, jsonschema, original_union
 
     def _type_name(self, node: TypedNode) -> str:
-        """Select declared, enum or inferred types without flattening the IR."""
+        """Select declared, enum or inferred types without flattening the IR.
+
+        :raises ConversionError: If a multi-type union is unsupported and ``treat_unknown_as_string`` is false.
+        """
         declaration = node.declared_type
         if isinstance(declaration, tuple):
             non_null = [kind for kind in declaration if kind != "null"]
@@ -255,7 +260,10 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
         return node.inferred_type or node.type
 
     def _emit_unknown(self, node: TypedNode, ctx: ConversionContext) -> DataTypeT:
-        """Approximate combiners or apply strict unsupported-type handling."""
+        """Approximate combiners or apply strict unsupported-type handling.
+
+        :raises ConversionError: If the node type is unsupported and ``treat_unknown_as_string`` is false.
+        """
         if node.type in {"any", "never"} and (node.provenance is None or node.provenance.source == "json-schema"):
             message = (
                 f"Boolean JSON Schema `{node.type == 'any'}` has no {self._target_name} equivalent "
@@ -352,7 +360,10 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
         return self._struct_type((), ctx, depth)
 
     def _emit_map(self, node: TypedNode, ctx: ConversionContext, depth: int = 0) -> DataTypeT:
-        """Emit a map with independently typed keys and values."""
+        """Emit a map with independently typed keys and values.
+
+        :raises ConversionError: If ``node.key_type`` or ``node.value_type`` is ``None``.
+        """
         if node.key_type is None or node.value_type is None:
             msg = "Map nodes require both key_type and value_type"
             raise self._error_cls(msg)
@@ -383,7 +394,10 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
         return self._int32_type() if fits_int32_bounds(node) else self._int64_type()
 
     def _emit_number(self, node: TypedNode) -> DataTypeT:
-        """Derive decimal scale from numeric JSON multipleOf values."""
+        """Derive decimal scale from numeric JSON multipleOf values.
+
+        :raises ConversionError: If ``multipleOf`` has more than ``DECIMAL128_MAX_PRECISION`` decimal places.
+        """
         multiple = node.constraints.get("multipleOf")
         if isinstance(multiple, (int, float, Decimal)):
             scale = decimal_places(multiple)
@@ -399,55 +413,77 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
     def _string_type(self) -> DataTypeT:
         """Return the target string type.
 
-        :return: Target string data type.
-        :rtype: DataTypeT
+        :return DataTypeT: Target string data type.
         """
         return self._scalar_type_map["string"]
 
     def _int32_type(self) -> DataTypeT:
         """Return the target 32-bit integer type.
 
-        :return: Target 32-bit integer data type.
-        :rtype: DataTypeT
+        :return DataTypeT: Target 32-bit integer data type.
         """
         return self._scalar_type_map["int32"]
 
     def _int64_type(self) -> DataTypeT:
         """Return the target 64-bit integer type.
 
-        :return: Target 64-bit integer data type.
-        :rtype: DataTypeT
+        :return DataTypeT: Target 64-bit integer data type.
         """
         return self._scalar_type_map["int64"]
 
     def _float64_type(self) -> DataTypeT:
         """Return the target 64-bit floating-point type.
 
-        :return: Target 64-bit floating-point data type.
-        :rtype: DataTypeT
+        :return DataTypeT: Target 64-bit floating-point data type.
         """
         return self._scalar_type_map["float64"]
 
     def _decimal128_type(self, precision: int, scale: int) -> DataTypeT:
         """Construct the target decimal type.
 
-        :param precision: Decimal precision.
-        :type precision: int
-        :param scale: Decimal scale.
-        :type scale: int
-        :return: Target decimal data type.
-        :rtype: DataTypeT
+        :param int precision: Decimal precision.
+        :param int scale: Decimal scale.
+        :return DataTypeT: Target decimal data type.
         """
         return self._decimal_type_factory(precision, scale)
 
     def _struct_type(self, properties: tuple[SchemaField, ...], ctx: ConversionContext, depth: int) -> DataTypeT:
+        """Build a target struct type.
+
+        :param tuple[SchemaField, ...] properties: Fields to include in the struct.
+        :param ConversionContext ctx: Draft-specific metadata context.
+        :param int depth: Current nesting depth.
+        :return DataTypeT: Target struct type.
+        :raises NotImplementedError: Always; concrete emitters must override this method.
+        """
         raise NotImplementedError
 
     def _map_type(self, key_type: DataTypeT, value_type: DataTypeT, *, value_nullable: bool) -> DataTypeT:
+        """Build a target map type.
+
+        :param DataTypeT key_type: Type of map keys.
+        :param DataTypeT value_type: Type of map values.
+        :param bool value_nullable: Whether map values can be null.
+        :return DataTypeT: Target map type.
+        :raises NotImplementedError: Always; concrete emitters must override this method.
+        """
         raise NotImplementedError
 
     def _array_type(self, element_type: DataTypeT, *, element_nullable: bool) -> DataTypeT:
+        """Build a target array type.
+
+        :param DataTypeT element_type: Type of array elements.
+        :param bool element_nullable: Whether array elements can be null.
+        :return DataTypeT: Target array type.
+        :raises NotImplementedError: Always; concrete emitters must override this method.
+        """
         raise NotImplementedError
 
     def _emit_logical(self, node: TypedNode) -> DataTypeT | None:
+        """Map logical type hints to a target type.
+
+        :param TypedNode node: Node with logical type hints.
+        :return DataTypeT | None: Target type, or ``None`` if no mapping applies.
+        :raises NotImplementedError: Always; concrete emitters must override this method.
+        """
         raise NotImplementedError

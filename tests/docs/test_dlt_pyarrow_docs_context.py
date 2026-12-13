@@ -293,8 +293,7 @@ def test_build_dlt_pyarrow_nested_path_rows_covers_all_deep_nested_nodes() -> No
 def _synthetic_large_list_and_map_schemas() -> tuple[pa.Schema, pa.Schema, pa.Schema]:
     """Construct input, dlt-normalized, and Parquet-compliant Arrow schemas with large_list and map columns.
 
-    :return: Tuple of ``(in_schema, dlt_schema, pq_schema)``.
-    :rtype: tuple[pa.Schema, pa.Schema, pa.Schema]
+    :return tuple[pa.Schema, pa.Schema, pa.Schema]: Tuple of ``(in_schema, dlt_schema, pq_schema)``.
     """
     big_items_field = pa.field(
         "bigItems",

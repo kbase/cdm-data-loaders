@@ -27,14 +27,10 @@ def table_to_linkml(
 ) -> SchemaDefinition:
     """Read loaded table metadata and emit a LinkML schema model without I/O.
 
-    :param table: Loaded Iceberg table.
-    :type table: Table
-    :param identifier: Namespace and table name.
-    :type identifier: tuple[str, ...]
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :param schema: Optional schema to append table classes to, preserving existing definitions.
-    :type schema: SchemaDefinition | None
+    :param Table table: Loaded Iceberg table.
+    :param tuple[str, ...] identifier: Namespace and table name.
+    :param ExtensionRegistry extension_registry: Registry for Iceberg extensions.
+    :param SchemaDefinition | None schema: Optional schema to append table classes to, preserving existing definitions.
     :returns: Schema model suitable for LinkML's YAML dumper.
     """
     document = IcebergReader(extension_registry=extension_registry, mapping_target="LinkML").read_table(

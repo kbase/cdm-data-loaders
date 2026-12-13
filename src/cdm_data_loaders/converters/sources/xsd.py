@@ -93,10 +93,8 @@ XSD_SCALAR_SPEC: Final[Mapping[str, tuple[NodeType, NodeHints]]] = frozendict(
 def _resolve_scalar_ir_spec(simple_type: XsdType) -> tuple[NodeType, NodeHints, str]:
     """Map a non-list XSD simpleType (atomic or union) to ``(NodeType, NodeHints, xsd_type_str)``.
 
-    :param simple_type: atomic or union XSD simpleType
-    :type simple_type: XsdType
-    :return: tuple of ``(node_type, hints, xsd_type_str)``
-    :rtype: tuple[NodeType, NodeHints, str]
+    :param XsdType simple_type: atomic or union XSD simpleType
+    :return tuple[NodeType, NodeHints, str]: tuple of ``(node_type, hints, xsd_type_str)``
     """
     scalar_kind, xsd_type_str = resolve_xsd_scalar_kind(simple_type)
     node_type, hints = SCALAR_KIND_TO_IR_SPEC[scalar_kind]
@@ -111,14 +109,10 @@ def simple_type_to_ir_node(
 ) -> TypedNode:
     """Map any XSD simpleType (atomic, union, or list) to an IR ``TypedNode``.
 
-    :param simple_type: XSD simpleType to lower
-    :type simple_type: XsdType
-    :param path: IR provenance path
-    :type path: tuple[str | int, ...]
-    :param nullable: whether the node is nullable
-    :type nullable: bool
-    :return: lowered IR ``TypedNode``
-    :rtype: TypedNode
+    :param XsdType simple_type: XSD simpleType to lower
+    :param tuple[str | int, ...] path: IR provenance path
+    :param bool nullable: whether the node is nullable
+    :return TypedNode: lowered IR ``TypedNode``
     """
     builtin_name = builtin_xsd_name(simple_type)
     if builtin_name in BUILTIN_LIST_ITEM_TYPES or simple_type.is_list():
@@ -160,16 +154,11 @@ def _resolve_non_struct_element_node(
 ) -> TypedNode | None:
     """Return an IR ``TypedNode`` if ``elem_type`` maps to a leaf scalar rather than a struct.
 
-    :param ctx: active traversal context
-    :type ctx: TraversalContext
-    :param elem_type: XSD element type to inspect
-    :type elem_type: XsdType | None
-    :param path: IR provenance path
-    :type path: tuple[str | int, ...]
-    :param nullable: whether the leaf node is nullable
-    :type nullable: bool
-    :return: leaf ``TypedNode``, or ``None`` if ``elem_type`` maps to a struct
-    :rtype: TypedNode | None
+    :param TraversalContext ctx: active traversal context
+    :param XsdType | None elem_type: XSD element type to inspect
+    :param tuple[str | int, ...] path: IR provenance path
+    :param bool nullable: whether the leaf node is nullable
+    :return TypedNode | None: leaf ``TypedNode``, or ``None`` if ``elem_type`` maps to a struct
     """
     leaf_info = classify_leaf_element_type(elem_type, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
     if leaf_info is None:
@@ -194,18 +183,12 @@ def _wrap_leaf_ir_field(
 ) -> SchemaField:
     """Create a non-truncated scalar or list IR ``Field`` for ``element`` using ``path[-1]`` as field name.
 
-    :param ctx: active traversal context
-    :type ctx: TraversalContext
-    :param element: XSD element declaration
-    :type element: XsdElement
-    :param path: IR provenance path ending in the emitted field name
-    :type path: tuple[str | int, ...]
-    :param is_list: whether the field repeats as an array
-    :type is_list: bool
-    :param nullable: whether the field is nullable
-    :type nullable: bool
-    :return: lowered IR ``Field``
-    :rtype: SchemaField
+    :param TraversalContext ctx: active traversal context
+    :param XsdElement element: XSD element declaration
+    :param tuple[str | int, ...] path: IR provenance path ending in the emitted field name
+    :param bool is_list: whether the field repeats as an array
+    :param bool nullable: whether the field is nullable
+    :return SchemaField: lowered IR ``Field``
     """
     field_name = str(path[-1])
     elem_type = element.type
@@ -247,16 +230,11 @@ def _wrap_truncated_leaf_ir_field(
 ) -> SchemaField:
     """Create a recursion-truncated JSON-string scalar or list IR ``Field`` for ``element``.
 
-    :param element: recursive XSD element declaration at the depth cutoff
-    :type element: XsdElement
-    :param path: IR provenance path ending in the emitted field name
-    :type path: tuple[str | int, ...]
-    :param is_list: whether the field repeats as an array
-    :type is_list: bool
-    :param nullable: whether the field is nullable
-    :type nullable: bool
-    :return: lowered recursion-truncated IR ``Field``
-    :rtype: SchemaField
+    :param XsdElement element: recursive XSD element declaration at the depth cutoff
+    :param tuple[str | int, ...] path: IR provenance path ending in the emitted field name
+    :param bool is_list: whether the field repeats as an array
+    :param bool nullable: whether the field is nullable
+    :return SchemaField: lowered recursion-truncated IR ``Field``
     """
     field_name = str(path[-1])
     elem_type = element.type
@@ -295,16 +273,11 @@ def _build_complex_struct_fields(
 ) -> tuple[SchemaField, ...]:
     """Build the ordered tuple of IR ``Field``s for a struct-mapped ``XsdComplexType``.
 
-    :param ctx: active traversal context
-    :type ctx: TraversalContext
-    :param complex_type: XSD complex type to lower
-    :type complex_type: XsdComplexType
-    :param path: IR provenance path
-    :type path: tuple[str | int, ...]
-    :param parent_nillable: whether an enclosing nillable element forces child fields nullable
-    :type parent_nillable: bool
-    :return: ordered tuple of lowered IR ``Field``s
-    :rtype: tuple[SchemaField, ...]
+    :param TraversalContext ctx: active traversal context
+    :param XsdComplexType complex_type: XSD complex type to lower
+    :param tuple[str | int, ...] path: IR provenance path
+    :param bool parent_nillable: whether an enclosing nillable element forces child fields nullable
+    :return tuple[SchemaField, ...]: ordered tuple of lowered IR ``Field``s
     """
     fields: list[SchemaField] = []
     attr_field_names: set[str] = set()
@@ -381,18 +354,12 @@ def _build_element_ir_field(
 ) -> SchemaField:
     """Build an IR ``Field`` for a child ``XsdElement`` given its cardinality and nullability.
 
-    :param ctx: active traversal context
-    :type ctx: TraversalContext
-    :param element: child XSD element declaration
-    :type element: XsdElement
-    :param path: IR provenance path ending in the child element name
-    :type path: tuple[str | int, ...]
-    :param is_list: whether the child element repeats as an array
-    :type is_list: bool
-    :param nullable: whether the child element is nullable
-    :type nullable: bool
-    :return: lowered IR ``Field``
-    :rtype: SchemaField
+    :param TraversalContext ctx: active traversal context
+    :param XsdElement element: child XSD element declaration
+    :param tuple[str | int, ...] path: IR provenance path ending in the child element name
+    :param bool is_list: whether the child element repeats as an array
+    :param bool nullable: whether the child element is nullable
+    :return SchemaField: lowered IR ``Field``
     """
     elem_type = element.type
     field_name = element.local_name or ""
@@ -462,14 +429,10 @@ def _build_element_struct_node(
 ) -> TypedNode:
     """Validate that ``target_elem`` maps to a struct and return its root object ``TypedNode``.
 
-    :param target_elem: resolved root/target ``XsdElement``
-    :type target_elem: XsdElement
-    :param xml_tag: XML element tag name for error diagnostics
-    :type xml_tag: str
-    :param ctx: active traversal context
-    :type ctx: TraversalContext
-    :return: root object ``TypedNode``
-    :rtype: TypedNode
+    :param XsdElement target_elem: resolved root/target ``XsdElement``
+    :param str xml_tag: XML element tag name for error diagnostics
+    :param TraversalContext ctx: active traversal context
+    :return TypedNode: root object ``TypedNode``
     """
     elem_type = require_struct_complex_type(
         target_elem.type,
@@ -500,16 +463,11 @@ def _finish_element_doc(
 ) -> SchemaDocument:
     """Attach element documentation annotations to ``root_node`` and wrap in a ``SchemaDocument``.
 
-    :param schema: loaded ``XMLSchema`` instance
-    :type schema: xmlschema.XMLSchema
-    :param target_elem: resolved ``XsdElement``
-    :type target_elem: XsdElement
-    :param tag_name: element tag name
-    :type tag_name: str
-    :param root_node: lowered root ``TypedNode``
-    :type root_node: TypedNode
-    :return: wrapped ``SchemaDocument``
-    :rtype: SchemaDocument
+    :param xmlschema.XMLSchema schema: loaded ``XMLSchema`` instance
+    :param XsdElement target_elem: resolved ``XsdElement``
+    :param str tag_name: element tag name
+    :param TypedNode root_node: lowered root ``TypedNode``
+    :return SchemaDocument: wrapped ``SchemaDocument``
     """
     comment = extract_doc_comment(target_elem, target_elem.type)
     annotations = {"description": comment} if comment is not None else {}
@@ -529,14 +487,10 @@ def _build_element_table_doc(
 ) -> SchemaDocument:
     """Build a ``SchemaDocument`` for ``target_elem`` (struct or single-column ``#text`` scalar).
 
-    :param base_ctx: base traversal context carrying ``schema``, ``struct_cache``, and error handlers
-    :type base_ctx: TraversalContext
-    :param target_elem: resolved ``XsdElement`` at the target level
-    :type target_elem: XsdElement
-    :param tag_name: element local tag name
-    :type tag_name: str
-    :return: lowered ``SchemaDocument``
-    :rtype: SchemaDocument
+    :param TraversalContext base_ctx: base traversal context carrying ``schema``, ``struct_cache``, and error handlers
+    :param XsdElement target_elem: resolved ``XsdElement`` at the target level
+    :param str tag_name: element local tag name
+    :return SchemaDocument: lowered ``SchemaDocument``
     """
     if isinstance(target_elem.type, XsdComplexType) and is_empty_marker_complex_type(target_elem.type):
         msg = f"Top-level xml_tag {tag_name!r} has an empty complex type with no attributes or child elements"
@@ -572,14 +526,10 @@ def _build_element_table_doc(
 class XsdReader(BaseModel):
     """Build typed converter IR documents from XML Schema Definition (XSD) files.
 
-    :param xml_tag: Default target XML element tag name when not supplied to :meth:`read`.
-    :type xml_tag: str | None
-    :param max_recursion_depth: Maximum times a recursive ``XsdComplexType`` may be expanded along an ancestor path.
-    :type max_recursion_depth: int
-    :param error_type: Base exception class raised when a construct cannot be converted.
-    :type error_type: type[ConversionError]
-    :param error_by_code: Mapping from specification error code (``E1``-``E9``) to exception class.
-    :type error_by_code: ErrorCodeMap
+    :param str | None xml_tag: Default target XML element tag name when not supplied to :meth:`read`.
+    :param int max_recursion_depth: Maximum times a recursive ``XsdComplexType`` may be expanded along an ancestor path.
+    :param type[ConversionError] error_type: Base exception class raised when a construct cannot be converted.
+    :param ErrorCodeMap error_by_code: Mapping from specification error code (``E1``-``E9``) to exception class.
     """
 
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True)
@@ -598,14 +548,10 @@ class XsdReader(BaseModel):
     ) -> SchemaDocument:
         """Read an ``xmlschema.XMLSchema`` element into a ``SchemaDocument``.
 
-        :param source: Loaded ``XMLSchema`` instance or filesystem path to an XSD file.
-        :type source: xmlschema.XMLSchema | str | Path
-        :param xml_tag: Target XML element name (local name or Clark notation). Defaults to ``self.xml_tag`` or the sole root element.
-        :type xml_tag: str | None
-        :param struct_cache: Optional cache sharing IR struct ``TypedNode``s across calls.
-        :type struct_cache: dict[tuple[int, bool], Any] | None
-        :return: Structural IR document with ``source="xsd"`` provenance.
-        :rtype: SchemaDocument
+        :param xmlschema.XMLSchema | str | Path source: Loaded ``XMLSchema`` instance or filesystem path to an XSD file.
+        :param str | None xml_tag: Target XML element name (local name or Clark notation). Defaults to ``self.xml_tag`` or the sole root element.
+        :param dict[tuple[int, bool], Any] | None struct_cache: Optional cache sharing IR struct ``TypedNode``s across calls.
+        :return SchemaDocument: Structural IR document with ``source="xsd"`` provenance.
         :raises ConversionError: If the schema or ``xml_tag`` violates ``E1``-``E9``.
         """
         schema = xmlschema.XMLSchema(source) if isinstance(source, str | Path) else source
@@ -638,14 +584,10 @@ class XsdReader(BaseModel):
     ) -> dict[str, SchemaDocument]:
         """Read all XML element types at depth ``level`` in an XSD schema into ``SchemaDocument``s.
 
-        :param source: Loaded ``XMLSchema`` instance or filesystem path to an XSD file.
-        :type source: xmlschema.XMLSchema | str | Path
-        :param level: Non-negative depth relative to the root element(s).
-        :type level: int
-        :param root_tag: Optional explicit root element name to anchor the traversal.
-        :type root_tag: str | None
-        :return: Mapping of element local tag name to its ``SchemaDocument``.
-        :rtype: dict[str, SchemaDocument]
+        :param xmlschema.XMLSchema | str | Path source: Loaded ``XMLSchema`` instance or filesystem path to an XSD file.
+        :param int level: Non-negative depth relative to the root element(s).
+        :param str | None root_tag: Optional explicit root element name to anchor the traversal.
+        :return dict[str, SchemaDocument]: Mapping of element local tag name to its ``SchemaDocument``.
         """
         schema = xmlschema.XMLSchema(source) if isinstance(source, str | Path) else source
         elements_at_level = resolve_elements_at_level(

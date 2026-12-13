@@ -110,10 +110,8 @@ logger: Logger = getLogger(__name__)
 def _extract_accessions(entry: Mapping[str, Any]) -> list[str]:
     """Extract non-empty stripped accession strings from an entry dictionary.
 
-    :param entry: XSD-converted entry dictionary
-    :type entry: Mapping[str, Any]
-    :return: list of stripped accession strings
-    :rtype: list[str]
+    :param Mapping[str, Any] entry: XSD-converted entry dictionary
+    :return list[str]: list of stripped accession strings
     """
     return [acc.strip() for acc in entry.get("accession") or [] if isinstance(acc, str) and acc.strip()]
 
@@ -121,10 +119,8 @@ def _extract_accessions(entry: Mapping[str, Any]) -> list[str]:
 def parse_identifiers(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Parse UniProt accessions from an XSD-converted entry dictionary.
 
-    :param entry: XSD-converted entry dictionary
-    :type entry: Mapping[str, Any]
-    :return: list of identifiers in ``db`` / ``xref`` / ``description`` format
-    :rtype: list[dict[str, Any]]
+    :param Mapping[str, Any] entry: XSD-converted entry dictionary
+    :return list[dict[str, Any]]: list of identifiers in ``db`` / ``xref`` / ``description`` format
     """
     return [{DB: "UniProt", XREF: acc, DESCRIPTION: "UniProt accession"} for acc in _extract_accessions(entry)]
 
@@ -132,10 +128,8 @@ def parse_identifiers(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
 def parse_names(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Parse entry, protein, and gene names from an XSD-converted entry dictionary.
 
-    :param entry: XSD-converted entry dictionary
-    :type entry: Mapping[str, Any]
-    :return: list of name records with name type descriptions
-    :rtype: list[dict[str, Any]]
+    :param Mapping[str, Any] entry: XSD-converted entry dictionary
+    :return list[dict[str, Any]]: list of name records with name type descriptions
     """
     name_list: list[dict[str, Any]] = [
         {NAME: n.strip(), DESCRIPTION: "UniProt entry name"}
@@ -173,10 +167,8 @@ def parse_names(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
 def parse_cross_references(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Parse ``dbReference`` elements from an XSD-converted entry dictionary.
 
-    :param entry: XSD-converted entry dictionary
-    :type entry: Mapping[str, Any]
-    :return: list of cross-reference records
-    :rtype: list[dict[str, Any]]
+    :param Mapping[str, Any] entry: XSD-converted entry dictionary
+    :return list[dict[str, Any]]: list of cross-reference records
     """
     refs: list[dict[str, Any]] = []
     entry_acc: str | None = None
@@ -229,16 +221,11 @@ def _parse_typed_dbxref(
 ) -> list[dict[str, str]]:
     """Parse a dbxref with a primary typed ID and property cross-references.
 
-    :param db_info: tuple of ``(db, label, id_type)``
-    :type db_info: tuple[str, str, str]
-    :param xref: primary cross-reference value
-    :type xref: str
-    :param prop_list: list of property type/value mappings
-    :type prop_list: list[dict[str, str]]
-    :param description_suffix: optional molecule suffix
-    :type description_suffix: str
-    :return: list of cross-reference records
-    :rtype: list[dict[str, str]]
+    :param tuple[str, str, str] db_info: tuple of ``(db, label, id_type)``
+    :param str xref: primary cross-reference value
+    :param list[dict[str, str]] prop_list: list of property type/value mappings
+    :param str description_suffix: optional molecule suffix
+    :return list[dict[str, str]]: list of cross-reference records
     """
     db, label, id_type = db_info
     return [
@@ -257,14 +244,10 @@ def _parse_typed_dbxref(
 def parse_ensembl_dbxref(xref: str, prop_list: list[dict[str, str]], description_suffix: str) -> list[dict[str, str]]:
     """Parse an Ensembl dbxref.
 
-    :param xref: primary Ensembl cross-reference
-    :type xref: str
-    :param prop_list: property dicts attached to the dbReference
-    :type prop_list: list[dict[str, str]]
-    :param description_suffix: optional molecule suffix
-    :type description_suffix: str
-    :return: list of parsed Ensembl cross-reference dicts
-    :rtype: list[dict[str, str]]
+    :param str xref: primary Ensembl cross-reference
+    :param list[dict[str, str]] prop_list: property dicts attached to the dbReference
+    :param str description_suffix: optional molecule suffix
+    :return list[dict[str, str]]: list of parsed Ensembl cross-reference dicts
     """
     return _parse_typed_dbxref(("ensembl", "Ensembl", ensembl_type(xref)), xref, prop_list, description_suffix)
 
@@ -272,14 +255,10 @@ def parse_ensembl_dbxref(xref: str, prop_list: list[dict[str, str]], description
 def parse_embl_dbxref(xref: str, prop_list: list[dict[str, str]], description_suffix: str) -> list[dict[str, str]]:
     """Parse an EMBL / GenBank dbxref.
 
-    :param xref: primary EMBL cross-reference
-    :type xref: str
-    :param prop_list: property dicts attached to the dbReference
-    :type prop_list: list[dict[str, str]]
-    :param description_suffix: optional molecule suffix
-    :type description_suffix: str
-    :return: list of parsed EMBL/GenBank cross-reference dicts
-    :rtype: list[dict[str, str]]
+    :param str xref: primary EMBL cross-reference
+    :param list[dict[str, str]] prop_list: property dicts attached to the dbReference
+    :param str description_suffix: optional molecule suffix
+    :return list[dict[str, str]]: list of parsed EMBL/GenBank cross-reference dicts
     """
     mol_types = [p["value"] for p in prop_list if p["type"] == "molecule type"]
     description = f"EMBL/GenBank {mol_types[0]} ID" if len(mol_types) == 1 else "EMBL/GenBank ID"
@@ -300,14 +279,10 @@ def parse_embl_dbxref(xref: str, prop_list: list[dict[str, str]], description_su
 def parse_mane_dbxref(xref: str, prop_list: list[dict[str, str]], description_suffix: str) -> list[dict[str, str]]:
     """Parse a MANE-Select dbxref.
 
-    :param xref: primary MANE-Select cross-reference
-    :type xref: str
-    :param prop_list: property dicts attached to the dbReference
-    :type prop_list: list[dict[str, str]]
-    :param description_suffix: optional molecule suffix
-    :type description_suffix: str
-    :return: list of parsed MANE-Select cross-reference dicts
-    :rtype: list[dict[str, str]]
+    :param str xref: primary MANE-Select cross-reference
+    :param list[dict[str, str]] prop_list: property dicts attached to the dbReference
+    :param str description_suffix: optional molecule suffix
+    :return list[dict[str, str]]: list of parsed MANE-Select cross-reference dicts
     """
     likely_type = ensembl_type(xref)
     refs = [
@@ -340,10 +315,8 @@ def parse_mane_dbxref(xref: str, prop_list: list[dict[str, str]], description_su
 def parse_protein_info(entry: Mapping[str, Any]) -> dict[str, Any]:
     """Extract protein existence and sequence properties from an XSD-converted entry dictionary.
 
-    :param entry: XSD-converted entry dictionary
-    :type entry: Mapping[str, Any]
-    :return: dictionary of protein properties
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] entry: XSD-converted entry dictionary
+    :return dict[str, Any]: dictionary of protein properties
     """
     protein: dict[str, Any] = {}
     protein_existence = entry.get("proteinExistence")
@@ -367,10 +340,8 @@ def parse_protein_info(entry: Mapping[str, Any]) -> dict[str, Any]:
 def parse_organism(entry: Mapping[str, Any]) -> list[dict[str, str]]:
     """Parse the organism taxon designation from an XSD-converted entry dictionary.
 
-    :param entry: XSD-converted entry dictionary
-    :type entry: Mapping[str, Any]
-    :return: list of organism taxon cross-reference dicts
-    :rtype: list[dict[str, str]]
+    :param Mapping[str, Any] entry: XSD-converted entry dictionary
+    :return list[dict[str, str]]: list of organism taxon cross-reference dicts
     """
     organism = entry.get("organism")
     if isinstance(organism, Mapping):
@@ -390,10 +361,8 @@ def parse_organism(entry: Mapping[str, Any]) -> list[dict[str, str]]:
 def parse_references(entry: Mapping[str, Any]) -> list[dict[str, str]]:
     """Parse publications for an entry and extract prioritized database identifiers.
 
-    :param entry: XSD-converted UniProt entry dictionary
-    :type entry: Mapping[str, Any]
-    :return: list of publication records associated with the entry
-    :rtype: list[dict[str, str]]
+    :param Mapping[str, Any] entry: XSD-converted UniProt entry dictionary
+    :return list[dict[str, str]]: list of publication records associated with the entry
     """
     publications: set[str] = set()
     for reference in iter_mappings(entry.get("reference")):
@@ -438,14 +407,10 @@ def parse_uniprot_entry(
 ) -> dict[str, list[dict[str, Any]]]:
     """Parse an XSD-converted UniProt entry dictionary into CDM schema tables.
 
-    :param entry: XSD-converted entry dictionary from a UniProt XML file
-    :type entry: Mapping[str, Any]
-    :param timestamp: UTC timestamp assigned to ``entity.updated``
-    :type timestamp: dt.datetime
-    :param ctx: optional transform context carrying table name and source file
-    :type ctx: TransformContext | None
-    :return: dictionary of parsed table rows keyed by destination table name
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param Mapping[str, Any] entry: XSD-converted entry dictionary from a UniProt XML file
+    :param dt.datetime timestamp: UTC timestamp assigned to ``entity.updated``
+    :param TransformContext | None ctx: optional transform context carrying table name and source file
+    :return dict[str, list[dict[str, Any]]]: dictionary of parsed table rows keyed by destination table name
     """
 
     def _parse() -> dict[str, list[dict[str, Any]]]:
@@ -499,10 +464,8 @@ def make_uniprot_cdm_transform(
 ) -> RecordTransformFn:
     """Create a ``RecordTransformFn`` that transforms XSD-parsed UniProt ``entry`` dicts into CDM tables.
 
-    :param timestamp: UTC timestamp assigned to ``entity.updated`` (defaults to ``datetime.now(UTC)``)
-    :type timestamp: dt.datetime | None
-    :return: ``RecordTransformFn`` transforming ``entry`` records into CDM table rows
-    :rtype: RecordTransformFn
+    :param dt.datetime | None timestamp: UTC timestamp assigned to ``entity.updated`` (defaults to ``datetime.now(UTC)``)
+    :return RecordTransformFn: ``RecordTransformFn`` transforming ``entry`` records into CDM table rows
     """
     resolved_ts = resolve_timestamp(timestamp)
 

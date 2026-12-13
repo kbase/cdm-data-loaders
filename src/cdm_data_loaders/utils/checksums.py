@@ -27,10 +27,8 @@ logger: Logger = getLogger(__name__)
 class ChecksumEntry(BaseModel):
     """A single expected checksum, tied to a specific algorithm.
 
-    :param algorithm: hashlib algorithm name the checksum was generated with
-    :type algorithm: str
-    :param value: expected digest, as lowercase hex
-    :type value: str
+    :param str algorithm: hashlib algorithm name the checksum was generated with
+    :param str value: expected digest, as lowercase hex
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -55,8 +53,7 @@ class Hasher(Protocol):
 
         The digest is returned as a string object of double length, containing only hexadecimal digits.
 
-        :return: digest of data so far, as a string containing only hexadecimal digits
-        :rtype: str
+        :return str: digest of data so far, as a string containing only hexadecimal digits
         """
         ...
 
@@ -91,10 +88,8 @@ def finalize_digest(hasher: Hasher) -> str:
     Uses the base64 form for ``crc64nvme`` (matching S3's ``ChecksumCRC64NVME``
     representation) and lowercase hex for all other algorithms.
 
-    :param hasher: hasher that has consumed all input bytes
-    :type hasher: Hasher
-    :return: hex digest, or base64 digest for ``crc64nvme``
-    :rtype: str
+    :param Hasher hasher: hasher that has consumed all input bytes
+    :return str: hex digest, or base64 digest for ``crc64nvme``
     """
     if isinstance(hasher, Crc64NvmeHasher):
         return hasher.b64digest()
@@ -114,10 +109,8 @@ class HashingReader:
     def __init__(self, raw: IO[bytes], algorithm: str) -> None:
         """Initialise a hashing wrapper around a readable, file-like object.
 
-        :param raw: the underlying file-like object to wrap; must implement `read`
-        :type raw: IO[bytes]
-        :param algorithm: hashlib algorithm name to use for hashing, e.g. "md5"
-        :type algorithm: str
+        :param IO[bytes] raw: the underlying file-like object to wrap; must implement `read`
+        :param str algorithm: hashlib algorithm name to use for hashing, e.g. "md5"
         :raises ValueError: if `algorithm` is not a supported hashlib algorithm
         """
         self._raw = raw
@@ -126,10 +119,8 @@ class HashingReader:
     def read(self, amt: int = -1) -> bytes:
         """Read up to `amt` bytes from the wrapped object, updating the running hash.
 
-        :param amt: number of bytes to read; -1 reads all remaining data, defaults to -1
-        :type amt: int, optional
-        :return: the bytes read
-        :rtype: bytes
+        :param int, optional amt: number of bytes to read; -1 reads all remaining data, defaults to -1
+        :return bytes: the bytes read
         """
         chunk = self._raw.read(amt)
         if chunk:
@@ -139,10 +130,8 @@ class HashingReader:
     def __getattr__(self, item: str) -> object:
         """Proxy any attribute not defined on this wrapper to the wrapped object.
 
-        :param item: attribute name being accessed
-        :type item: str
-        :return: the attribute value from the wrapped object
-        :rtype: object
+        :param str item: attribute name being accessed
+        :return object: the attribute value from the wrapped object
         :raises AttributeError: if `item` is one of this wrapper's own internal
             attributes (not yet set) or is missing from the wrapped object too
         """
@@ -159,8 +148,7 @@ class HashingReader:
     def hexdigest(self) -> str:
         """Return the hex digest of all bytes read so far.
 
-        :return: hex digest of the accumulated hash
-        :rtype: str
+        :return str: hex digest of the accumulated hash
         """
         return self._hash.hexdigest()
 
@@ -170,8 +158,7 @@ class HashingReader:
         Only supported for algorithms whose hasher implements `b64digest`
         (currently crc64nvme), matching S3's ChecksumCRC64NVME representation.
 
-        :return: base64-encoded digest of the accumulated hash
-        :rtype: str
+        :return str: base64-encoded digest of the accumulated hash
         :raises AttributeError: if the underlying algorithm's hasher does not
             support base64 digests
         """
@@ -185,14 +172,10 @@ def compute_stream_checksum(
 ) -> str:
     """Compute a checksum from an open binary stream using any algorithm ``new_hasher`` supports.
 
-    :param stream: readable binary stream
-    :type stream: IO[bytes]
-    :param algorithm: hashlib algorithm name, or "crc64nvme"
-    :type algorithm: str
-    :param chunk_size: read chunk size in bytes
-    :type chunk_size: int
-    :return: hex digest, or base64 digest for crc64nvme (matching S3's format)
-    :rtype: str
+    :param IO[bytes] stream: readable binary stream
+    :param str algorithm: hashlib algorithm name, or "crc64nvme"
+    :param int chunk_size: read chunk size in bytes
+    :return str: hex digest, or base64 digest for crc64nvme (matching S3's format)
     """
     hasher: Hasher = new_hasher(algorithm)
     for chunk in iter(partial(stream.read, chunk_size), b""):
@@ -213,18 +196,12 @@ def verify_hasher_digest(
     Hex digests (all ``hashlib`` algorithms) are compared without case sensitivity and normalized
     to lowercase; ``crc64nvme`` digests use exact base64 comparison.
 
-    :param hasher: Hasher that has consumed all payload bytes.
-    :type hasher: Hasher
-    :param algorithm: Checksum algorithm name (hashlib name or ``"crc64nvme"``).
-    :type algorithm: str
-    :param expected: Expected digest string.
-    :type expected: str
-    :param source_file: Optional source path or URL included in mismatch diagnostics.
-    :type source_file: str | None
-    :param error_cls: Exception class to raise on mismatch.
-    :type error_cls: type[Exception]
-    :return: Verified canonical digest string.
-    :rtype: str
+    :param Hasher hasher: Hasher that has consumed all payload bytes.
+    :param str algorithm: Checksum algorithm name (hashlib name or ``"crc64nvme"``).
+    :param str expected: Expected digest string.
+    :param str | None source_file: Optional source path or URL included in mismatch diagnostics.
+    :param type[Exception] error_cls: Exception class to raise on mismatch.
+    :return str: Verified canonical digest string.
     :raises ValueError: If ``algorithm`` is not supported.
     :raises Exception: Instance of ``error_cls`` on digest mismatch.
     """
@@ -247,14 +224,10 @@ def open_hashing_writer(
 ) -> Generator[tuple[Callable[[bytes], None], Hasher | None]]:
     """Open ``destination`` for binary writing and yield ``(write_chunk, hasher)``.
 
-    :param destination: Local file path to write.
-    :type destination: Path
-    :param algorithm: Optional checksum algorithm name; when ``None``, hashing is disabled.
-    :type algorithm: str | None
-    :param include_extras: Whether non-hashlib algorithms such as ``crc64nvme`` are accepted.
-    :type include_extras: bool
-    :yield: Tuple of chunk writer callback and active ``Hasher`` (or ``None``).
-    :rtype: Generator[tuple[Callable[[bytes], None], Hasher | None]]
+    :param Path destination: Local file path to write.
+    :param str | None algorithm: Optional checksum algorithm name; when ``None``, hashing is disabled.
+    :param bool include_extras: Whether non-hashlib algorithms such as ``crc64nvme`` are accepted.
+    :yield Generator[tuple[Callable[[bytes], None], Hasher | None]]: Tuple of chunk writer callback and active ``Hasher`` (or ``None``).
     """
     hasher = new_hasher(algorithm, include_extras=include_extras) if algorithm is not None else None
     with destination.open("wb") as fh:
@@ -280,18 +253,12 @@ def verify_stream_checksum(
     Hex digests (all ``hashlib`` algorithms) are compared without case sensitivity and normalized
     to lowercase; ``crc64nvme`` digests use exact base64 comparison.
 
-    :param stream: readable binary stream
-    :type stream: IO[bytes]
-    :param algorithm: hashlib algorithm name, or ``"crc64nvme"``
-    :type algorithm: str
-    :param expected: expected digest string (hex, or base64 for ``crc64nvme``)
-    :type expected: str
-    :param source_file: optional file identifier included in mismatch error messages
-    :type source_file: str | None
-    :param error_cls: exception class to raise when the computed digest does not match ``expected``
-    :type error_cls: type[Exception]
-    :return: verified canonical digest string (lowercase hex, or base64 for ``crc64nvme``)
-    :rtype: str
+    :param IO[bytes] stream: readable binary stream
+    :param str algorithm: hashlib algorithm name, or ``"crc64nvme"``
+    :param str expected: expected digest string (hex, or base64 for ``crc64nvme``)
+    :param str | None source_file: optional file identifier included in mismatch error messages
+    :param type[Exception] error_cls: exception class to raise when the computed digest does not match ``expected``
+    :return str: verified canonical digest string (lowercase hex, or base64 for ``crc64nvme``)
     :raises ValueError: if ``algorithm`` is not supported
     :raises Exception: instance of ``error_cls`` if the computed digest does not match ``expected``
     """
@@ -311,10 +278,8 @@ def verify_stream_checksum(
 def compute_file_checksum(file_path: str | Path, algorithm: str) -> str:
     """Compute a checksum for a local file using any algorithm new_hasher supports.
 
-    :param file_path: path to the file
-    :type file_path: str | Path
-    :param algorithm: hashlib algorithm name, or "crc64nvme"
-    :type algorithm: str
+    :param str | Path file_path: path to the file
+    :param str algorithm: hashlib algorithm name, or "crc64nvme"
     :return: hex digest, or base64 digest for crc64nvme (matching S3's format)
     """
     with Path(file_path).open("rb") as f:
@@ -324,13 +289,10 @@ def compute_file_checksum(file_path: str | Path, algorithm: str) -> str:
 def validate_checksum_fn(checksum_fn: str, *, include_extras: bool = True) -> str:
     """Validate a checksum/hash algorithm name against hashlib + extra algorithms.
 
-    :param checksum_fn: name of the algorithm to validate, e.g. "md5" or "sha256"
-    :type checksum_fn: str
-    :param include_extras: whether to include the non-hashlib algorithms, defaults to True
-    :type include_extras: bool, optional
+    :param str checksum_fn: name of the algorithm to validate, e.g. "md5" or "sha256"
+    :param bool, optional include_extras: whether to include the non-hashlib algorithms, defaults to True
     :raises ValueError: if the algorithm is not supported
-    :return: the validated algorithm name, lowercased
-    :rtype: str
+    :return str: the validated algorithm name, lowercased
     """
     checksum_fn = checksum_fn.lower()
     valid_algorithms = {algo for algo in hashlib.algorithms_available if not algo.startswith("shake")}
@@ -347,12 +309,9 @@ def validate_checksum_fn(checksum_fn: str, *, include_extras: bool = True) -> st
 def new_hasher(algorithm: str, *, include_extras: bool = True) -> Hasher:
     """Construct a Hasher for any supported algorithm (hashlib or crc64nvme).
 
-    :param algorithm: algorithm name
-    :type algorithm: str
-    :param include_extras: whether to include the non-hashlib algorithms, defaults to True
-    :type include_extras: bool, optional
-    :return: initialized hasher instance
-    :rtype: Hasher
+    :param str algorithm: algorithm name
+    :param bool, optional include_extras: whether to include the non-hashlib algorithms, defaults to True
+    :return Hasher: initialized hasher instance
     """
     algorithm = validate_checksum_fn(algorithm, include_extras=include_extras)
     if algorithm == "crc64nvme":
@@ -371,15 +330,11 @@ def parse_md5_sidecar(
     Supports BSD/NCBI format (``MD5(file.xml.gz)= <hex>``), GNU ``md5sum`` format
     (``<hex>  file.xml.gz`` or ``<hex> *file.xml.gz``), and bare 32-character hex digests.
 
-    :param content: raw text content of the ``.md5`` sidecar file
-    :type content: str
-    :param source_file: relative path of the data file being validated
-    :type source_file: str
-    :param error_cls: exception class to raise when ``content`` is empty or malformed
-    :type error_cls: type[Exception]
-    :return: lowercase 32-character hexadecimal MD5 digest
-    :rtype: str
-    :raises Exception: instance of ``error_cls`` if ``content`` is empty or invalid
+    :param str content: raw text content of the ``.md5`` sidecar file
+    :param str source_file: relative path of the data file being validated
+    :param type[Exception] error_cls: exception class to raise when ``content`` is empty or malformed
+    :return str: lowercase 32-character hexadecimal MD5 digest
+    :raises Exception: Instance of ``error_cls`` if ``content`` is empty or invalid.
     """
     for raw_line in content.splitlines():
         line = raw_line.strip()
@@ -400,10 +355,8 @@ def parse_md5_checksums_file(text: str) -> dict[PurePosixPath, str]:
 
     Each entry line uses the two-space GNU format ``<md5>  ./<filename>`` or ``<md5>  <filename>``.
 
-    :param text: raw text of the ``md5checksums.txt`` file
-    :type text: str
-    :return: dictionary mapping ``PurePosixPath`` relative file path to MD5 hex digest
-    :rtype: dict[PurePosixPath, str]
+    :param str text: raw text of the ``md5checksums.txt`` file
+    :return dict[PurePosixPath, str]: dictionary mapping ``PurePosixPath`` relative file path to MD5 hex digest
     """
     expected_columns = 2
     checksums: dict[PurePosixPath, str] = {}

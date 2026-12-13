@@ -45,8 +45,7 @@ class SchemaAssetDoc(FrozenDocModel):
     def anchor_id(self) -> str:
         """Deterministic HTML anchor identifier for the schema asset.
 
-        :return: Hyphen-delimited lowercase HTML anchor ID.
-        :rtype: str
+        :return str: Hyphen-delimited lowercase HTML anchor ID.
         """
         return slugify_anchor("schema", self.short_title)
 
@@ -55,8 +54,7 @@ class SchemaAssetDoc(FrozenDocModel):
     def published_site_url(self) -> str | None:
         """Published documentation site URL when the asset is served under ``/schemas/``.
 
-        :return: Full documentation site URL or ``None``.
-        :rtype: str | None
+        :return str | None: Full documentation site URL or ``None``.
         """
         if self.published_rel_path is None:
             return None
@@ -67,8 +65,7 @@ class SchemaAssetDoc(FrozenDocModel):
     def published_alias_urls(self) -> tuple[tuple[Path, str], ...]:
         """Published documentation site alias paths and full URLs served under ``/schemas/``.
 
-        :return: Tuple of ``(alias_rel_path, full_site_url)`` pairs.
-        :rtype: tuple[tuple[Path, str], ...]
+        :return tuple[tuple[Path, str], ...]: Tuple of ``(alias_rel_path, full_site_url)`` pairs.
         """
         return tuple(
             (alias_path, f"{SITE_URL_BASE}/{alias_path.as_posix()}") for alias_path in self.published_alias_rel_paths
@@ -86,8 +83,7 @@ class SchemaGroupContext(FrozenDocModel):
     def anchor_id(self) -> str:
         """Deterministic HTML anchor identifier for the schema group.
 
-        :return: Hyphen-delimited lowercase HTML anchor ID.
-        :rtype: str
+        :return str: Hyphen-delimited lowercase HTML anchor ID.
         """
         return slugify_anchor("schema-group", self.group_name)
 
@@ -102,10 +98,8 @@ class BundledSchemasPageContext(FrozenDocModel):
 def resolve_schema_file_metadata(path: Path) -> tuple[str, str]:
     """Return ``(kind, highlight_lang)`` metadata for a non-Python schema file.
 
-    :param path: Schema asset file path.
-    :type path: Path
-    :return: Human-readable format label and Pygments highlight language identifier.
-    :rtype: tuple[str, str]
+    :param Path path: Schema asset file path.
+    :return tuple[str, str]: Human-readable format label and Pygments highlight language identifier.
     """
     suffix = path.suffix.lower()
     if suffix in SCHEMA_EXTENSION_METADATA:
@@ -121,12 +115,9 @@ def is_published_jsonschema(
 ) -> bool:
     """Return whether ``rel_to_schemas`` is a JSON Schema served under ``/schemas/`` on the docs site.
 
-    :param rel_to_schemas: Path relative to ``src/cdm_data_loaders/schemas/``.
-    :type rel_to_schemas: Path
-    :param published_subdirs: Top-level schema subdirectories published as static JSON Schemas.
-    :type published_subdirs: Sequence[str]
-    :return: ``True`` if the file is served under ``docs/schemas/``.
-    :rtype: bool
+    :param Path rel_to_schemas: Path relative to ``src/cdm_data_loaders/schemas/``.
+    :param Sequence[str] published_subdirs: Top-level schema subdirectories published as static JSON Schemas.
+    :return bool: ``True`` if the file is served under ``docs/schemas/``.
     """
     return (
         rel_to_schemas.suffix.lower() == ".json"
@@ -142,14 +133,10 @@ def resolve_published_schema_aliases(
 ) -> tuple[Path, ...]:
     """Return ``docs/``-relative alias paths for a published JSON Schema asset.
 
-    :param rel_to_schemas: Path relative to ``src/cdm_data_loaders/schemas/``.
-    :type rel_to_schemas: Path
-    :param published_subdirs: Top-level schema subdirectories published as static JSON Schemas.
-    :type published_subdirs: Sequence[str]
-    :param published_aliases: Mapping from source schema paths to published alias paths under ``schemas/``.
-    :type published_aliases: Mapping[str, Sequence[str]]
-    :return: Tuple of ``docs/``-relative alias paths under ``schemas/``.
-    :rtype: tuple[Path, ...]
+    :param Path rel_to_schemas: Path relative to ``src/cdm_data_loaders/schemas/``.
+    :param Sequence[str] published_subdirs: Top-level schema subdirectories published as static JSON Schemas.
+    :param Mapping[str, Sequence[str]] published_aliases: Mapping from source schema paths to published alias paths under ``schemas/``.
+    :return tuple[Path, ...]: Tuple of ``docs/``-relative alias paths under ``schemas/``.
     """
     if not is_published_jsonschema(rel_to_schemas, published_subdirs):
         return ()
@@ -164,16 +151,11 @@ def discover_schema_assets(
 ) -> list[SchemaAssetDoc]:
     """Discover all bundled non-Python files under ``src_root / "schemas"`` with source blocks.
 
-    :param src_root: Package source root directory.
-    :type src_root: Path
-    :param repo_root: Repository root directory.
-    :type repo_root: Path
-    :param published_subdirs: Top-level schema subdirectories published as static JSON Schemas.
-    :type published_subdirs: Sequence[str]
-    :param published_aliases: Mapping from source schema paths to published alias paths under ``schemas/``.
-    :type published_aliases: Mapping[str, Sequence[str]]
-    :return: Sorted list of discovered non-Python schema asset descriptors.
-    :rtype: list[SchemaAssetDoc]
+    :param Path src_root: Package source root directory.
+    :param Path repo_root: Repository root directory.
+    :param Sequence[str] published_subdirs: Top-level schema subdirectories published as static JSON Schemas.
+    :param Mapping[str, Sequence[str]] published_aliases: Mapping from source schema paths to published alias paths under ``schemas/``.
+    :return list[SchemaAssetDoc]: Sorted list of discovered non-Python schema asset descriptors.
     """
     schemas_dir = src_root / SCHEMAS_SUBDIR
     if not schemas_dir.is_dir():
@@ -236,14 +218,10 @@ def build_bundled_schemas_context(
 ) -> BundledSchemasPageContext:
     """Build the ``BundledSchemasPageContext`` view model for ``pages/bundled_schemas.md.j2``.
 
-    :param assets: Optional pre-discovered schema assets (discovered from ``src_root`` when ``None``).
-    :type assets: Sequence[SchemaAssetDoc] | None
-    :param src_root: Package source root directory.
-    :type src_root: Path
-    :param repo_root: Repository root directory.
-    :type repo_root: Path
-    :return: Populated ``BundledSchemasPageContext``.
-    :rtype: BundledSchemasPageContext
+    :param Sequence[SchemaAssetDoc] | None assets: Optional pre-discovered schema assets (discovered from ``src_root`` when ``None``).
+    :param Path src_root: Package source root directory.
+    :param Path repo_root: Repository root directory.
+    :return BundledSchemasPageContext: Populated ``BundledSchemasPageContext``.
     """
     resolved = tuple(assets) if assets is not None else tuple(discover_schema_assets(src_root, repo_root))
     by_group: dict[str, list[SchemaAssetDoc]] = defaultdict(list)

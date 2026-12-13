@@ -56,8 +56,7 @@ class PolarisCatalogConfig(PolarisCatalogFieldsMixin):
     def to_load_catalog_kwargs(self) -> dict[str, str]:
         """Build keyword overrides for :func:`pyiceberg.catalog.load_catalog`.
 
-        :return: non-empty catalog property overrides
-        :rtype: dict[str, str]
+        :return dict[str, str]: non-empty catalog property overrides
         """
         explicit: dict[str, str | None] = {
             "uri": self.uri,
@@ -80,12 +79,9 @@ def connect_catalog(name: str, **properties: str) -> Catalog:
 
     Use the returned catalog as a context manager (``with connect_catalog(name) as catalog:``).
 
-    :param name: PyIceberg catalog name
-    :type name: str
-    :param properties: optional PyIceberg catalog property overrides
-    :type properties: str
-    :return: initialized PyIceberg ``Catalog`` instance
-    :rtype: Catalog
+    :param str name: PyIceberg catalog name
+    :param str properties: optional PyIceberg catalog property overrides
+    :return Catalog: initialized PyIceberg ``Catalog`` instance
     """
     install_iceberg_catalog_cleanup()
     return load_catalog(name, **properties)
@@ -96,9 +92,7 @@ def connect_polaris_catalog(config: PolarisCatalogConfig) -> Catalog:
 
     Use the returned catalog as a context manager (``with connect_polaris_catalog(cfg) as catalog:``).
 
-    :param config: Polaris catalog connection settings
-    :type config: PolarisCatalogConfig
-    :return: initialized PyIceberg ``Catalog`` instance
-    :rtype: Catalog
+    :param PolarisCatalogConfig config: Polaris catalog connection settings
+    :return Catalog: initialized PyIceberg ``Catalog`` instance
     """
     return connect_catalog(config.catalog, **config.to_load_catalog_kwargs())

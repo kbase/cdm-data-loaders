@@ -102,10 +102,8 @@ class StateSnapshot:
 def fingerprint_value(value: object) -> tuple[Any, ...]:
     """Compute a structural comparison fingerprint for a Python value.
 
-    :param value: Value to fingerprint.
-    :type value: object
-    :return: Equatable tuple representing ``value``.
-    :rtype: tuple[Any, ...]
+    :param object value: Value to fingerprint.
+    :return tuple[Any, ...]: Equatable tuple representing ``value``.
     """
     if value is None or isinstance(value, bool | int | float | str | bytes):
         return (type(value).__name__, value)
@@ -121,12 +119,9 @@ def fingerprint_value(value: object) -> tuple[Any, ...]:
 def is_normal_imported_module(name: str, mod: ModuleType | None) -> bool:
     """Determine whether a ``sys.modules`` entry represents a standard package import rather than a test artifact.
 
-    :param name: Module key in ``sys.modules``.
-    :type name: str
-    :param mod: Bound module object or ``None``.
-    :type mod: ModuleType | None
-    :return: ``True`` if the module is a normal stdlib, third-party, or project import.
-    :rtype: bool
+    :param str name: Module key in ``sys.modules``.
+    :param ModuleType | None mod: Bound module object or ``None``.
+    :return bool: ``True`` if the module is a normal stdlib, third-party, or project import.
     """
     if mod is None or name in NATIVE_SPECLESS_MODULES or name.startswith(NATIVE_SPECLESS_PREFIXES):
         return True
@@ -150,8 +145,7 @@ def is_normal_imported_module(name: str, mod: ModuleType | None) -> bool:
 def snapshot_loggers() -> dict[str, tuple[Any, ...]]:
     """Capture the root logger and all non-default named loggers.
 
-    :return: Mapping from logger name (``"<root>"`` for root) to state tuple.
-    :rtype: dict[str, tuple[Any, ...]]
+    :return dict[str, tuple[Any, ...]]: Mapping from logger name (``"<root>"`` for root) to state tuple.
     """
     snap: dict[str, tuple[Any, ...]] = {}
     root = logging.getLogger()
@@ -182,10 +176,8 @@ def snapshot_module_vars_and_caches(
 ) -> tuple[dict[str, tuple[Any, ...]], dict[str, int]]:
     """Capture module-level value fingerprints and ``functools`` cache sizes across repository modules.
 
-    :param modules: Optional module mapping to inspect; defaults to ``sys.modules``.
-    :type modules: Mapping[str, ModuleType | None] | None
-    :return: Pair of ``(module_var_fingerprints, cache_sizes)``.
-    :rtype: tuple[dict[str, tuple[Any, ...]], dict[str, int]]
+    :param Mapping[str, ModuleType | None] | None modules: Optional module mapping to inspect; defaults to ``sys.modules``.
+    :return tuple[dict[str, tuple[Any, ...]], dict[str, int]]: Pair of ``(module_var_fingerprints, cache_sizes)``.
     """
     target_modules = sys.modules if modules is None else modules
     vars_snap: dict[str, tuple[Any, ...]] = {}
@@ -215,10 +207,8 @@ def snapshot_module_vars_and_caches(
 def snapshot_scoped_fixtures(item: pytest.Item | None) -> dict[str, tuple[Any, ...]]:
     """Capture fingerprints of cached module/class/session fixture containers on ``item``.
 
-    :param item: Active pytest test item, or ``None`` during collection.
-    :type item: pytest.Item | None
-    :return: Mapping of scoped fixture identifier to container fingerprint.
-    :rtype: dict[str, tuple[Any, ...]]
+    :param pytest.Item | None item: Active pytest test item, or ``None`` during collection.
+    :return dict[str, tuple[Any, ...]]: Mapping of scoped fixture identifier to container fingerprint.
     """
     if item is None:
         return {}
@@ -240,10 +230,8 @@ def snapshot_scoped_fixtures(item: pytest.Item | None) -> dict[str, tuple[Any, .
 def take_state_snapshot(item: pytest.Item | None = None) -> StateSnapshot:
     """Record a complete global-state snapshot before or after a collection or test step.
 
-    :param item: Optional pytest item when snapshotting around test execution.
-    :type item: pytest.Item | None
-    :return: Captured ``StateSnapshot``.
-    :rtype: StateSnapshot
+    :param pytest.Item | None item: Optional pytest item when snapshotting around test execution.
+    :return StateSnapshot: Captured ``StateSnapshot``.
     """
     mod_vars, caches = snapshot_module_vars_and_caches()
     validators_map = vars(jsonschema.validators)["_VALIDATORS"]
@@ -273,12 +261,9 @@ def take_state_snapshot(item: pytest.Item | None = None) -> StateSnapshot:
 def _diff_environ(before_env: dict[str, str], after_env: dict[str, str]) -> dict[str, Any]:
     """Compute added, removed, and changed environment variables between two snapshots.
 
-    :param before_env: Environment dictionary before execution.
-    :type before_env: dict[str, str]
-    :param after_env: Environment dictionary after execution.
-    :type after_env: dict[str, str]
-    :return: Non-empty diff dictionary when mutated, otherwise ``{}``.
-    :rtype: dict[str, Any]
+    :param dict[str, str] before_env: Environment dictionary before execution.
+    :param dict[str, str] after_env: Environment dictionary after execution.
+    :return dict[str, Any]: Non-empty diff dictionary when mutated, otherwise ``{}``.
     """
     if before_env == after_env:
         return {}
@@ -295,12 +280,9 @@ def _diff_environ(before_env: dict[str, str], after_env: dict[str, str]) -> dict
 def _is_collected_target_module(mod: ModuleType | None, collected_module_path: Path | None) -> bool:
     """Check whether ``mod`` is the test module being collected or one of its package or conftest ancestors.
 
-    :param mod: Candidate module added to ``sys.modules``.
-    :type mod: ModuleType | None
-    :param collected_module_path: Resolved path of the module being collected, or ``None``.
-    :type collected_module_path: Path | None
-    :return: ``True`` if ``mod`` corresponds to ``collected_module_path`` or an ancestor ``__init__.py``/``conftest.py``.
-    :rtype: bool
+    :param ModuleType | None mod: Candidate module added to ``sys.modules``.
+    :param Path | None collected_module_path: Resolved path of the module being collected, or ``None``.
+    :return bool: ``True`` if ``mod`` corresponds to ``collected_module_path`` or an ancestor ``__init__.py``/``conftest.py``.
     """
     if mod is None or collected_module_path is None:
         return False
@@ -322,14 +304,10 @@ def _is_collection_sys_path_prepend(
 ) -> bool:
     """Check whether a ``sys.path`` change is pytest's standard package-root prepend during collection.
 
-    :param before_path: ``sys.path`` before importing the collected module.
-    :type before_path: list[str]
-    :param after_path: ``sys.path`` after importing the collected module.
-    :type after_path: list[str]
-    :param collected_module_path: Resolved path of the module being collected, or ``None``.
-    :type collected_module_path: Path | None
-    :return: ``True`` if ``after_path`` prepends an ancestor directory of ``collected_module_path``.
-    :rtype: bool
+    :param list[str] before_path: ``sys.path`` before importing the collected module.
+    :param list[str] after_path: ``sys.path`` after importing the collected module.
+    :param Path | None collected_module_path: Resolved path of the module being collected, or ``None``.
+    :return bool: ``True`` if ``after_path`` prepends an ancestor directory of ``collected_module_path``.
     """
     if collected_module_path is None or len(after_path) != len(before_path) + 1:
         return False
@@ -345,14 +323,10 @@ def _diff_sys_modules(
 ) -> dict[str, list[str]]:
     """Compute leaked synthetic additions, replacements, and removals in ``sys.modules``.
 
-    :param before_mods: ``sys.modules`` copy before execution.
-    :type before_mods: dict[str, ModuleType | None]
-    :param after_mods: ``sys.modules`` copy after execution.
-    :type after_mods: dict[str, ModuleType | None]
-    :param collected_module_path: Optional resolved module path when diffing around collection.
-    :type collected_module_path: Path | None
-    :return: Mapping of ``sys.modules`` mutation categories to sorted module names.
-    :rtype: dict[str, list[str]]
+    :param dict[str, ModuleType | None] before_mods: ``sys.modules`` copy before execution.
+    :param dict[str, ModuleType | None] after_mods: ``sys.modules`` copy after execution.
+    :param Path | None collected_module_path: Optional resolved module path when diffing around collection.
+    :return dict[str, list[str]]: Mapping of ``sys.modules`` mutation categories to sorted module names.
     """
     removed = sorted(k for k in before_mods.keys() - after_mods.keys() if not k.startswith("_pytest"))
     replaced = sorted(k for k in before_mods.keys() & after_mods.keys() if before_mods[k] is not after_mods[k])
@@ -379,12 +353,9 @@ def _diff_loggers(
 ) -> dict[str, dict[str, Any]]:
     """Compute logger configuration differences between two snapshots.
 
-    :param before_loggers: Logger states before execution.
-    :type before_loggers: dict[str, tuple[Any, ...]]
-    :param after_loggers: Logger states after execution.
-    :type after_loggers: dict[str, tuple[Any, ...]]
-    :return: Per-logger ``{"before": ..., "after": ...}`` mapping for changed loggers.
-    :rtype: dict[str, dict[str, Any]]
+    :param dict[str, tuple[Any, ...]] before_loggers: Logger states before execution.
+    :param dict[str, tuple[Any, ...]] after_loggers: Logger states after execution.
+    :return dict[str, dict[str, Any]]: Per-logger ``{"before": ..., "after": ...}`` mapping for changed loggers.
     """
     if before_loggers == after_loggers:
         return {}
@@ -398,12 +369,9 @@ def _diff_loggers(
 def _diff_jsonschema_registry(before: StateSnapshot, after: StateSnapshot) -> dict[str, list[str]]:
     """Compute added or removed validator/metaschema URIs in ``jsonschema.validators``.
 
-    :param before: Snapshot before execution.
-    :type before: StateSnapshot
-    :param after: Snapshot after execution.
-    :type after: StateSnapshot
-    :return: Registry diff dictionary if mutated, otherwise ``{}``.
-    :rtype: dict[str, list[str]]
+    :param StateSnapshot before: Snapshot before execution.
+    :param StateSnapshot after: Snapshot after execution.
+    :return dict[str, list[str]]: Registry diff dictionary if mutated, otherwise ``{}``.
     """
     added_validators = sorted(after.jsonschema_validators - before.jsonschema_validators)
     removed_validators = sorted(before.jsonschema_validators - after.jsonschema_validators)
@@ -422,12 +390,9 @@ def _diff_jsonschema_registry(before: StateSnapshot, after: StateSnapshot) -> di
 def _diff_module_vars_and_caches(before: StateSnapshot, after: StateSnapshot) -> dict[str, Any]:
     """Compute mutated module-level globals and non-memoization cache size changes.
 
-    :param before: Snapshot before execution.
-    :type before: StateSnapshot
-    :param after: Snapshot after execution.
-    :type after: StateSnapshot
-    :return: Dictionary containing ``module_vars`` and/or ``caches`` keys when mutated.
-    :rtype: dict[str, Any]
+    :param StateSnapshot before: Snapshot before execution.
+    :param StateSnapshot after: Snapshot after execution.
+    :return dict[str, Any]: Dictionary containing ``module_vars`` and/or ``caches`` keys when mutated.
     """
     result: dict[str, Any] = {}
     var_diffs: list[str] = []
@@ -460,14 +425,10 @@ def diff_state_snapshots(
 ) -> dict[str, Any]:
     """Compare two ``StateSnapshot`` instances and return all unreverted global state mutations.
 
-    :param before: Snapshot captured before module collection or test execution.
-    :type before: StateSnapshot
-    :param after: Snapshot captured after module collection or test teardown.
-    :type after: StateSnapshot
-    :param collected_module_path: Optional resolved module path when auditing module collection.
-    :type collected_module_path: Path | None
-    :return: Dictionary of detected mutations keyed by state category.
-    :rtype: dict[str, Any]
+    :param StateSnapshot before: Snapshot captured before module collection or test execution.
+    :param StateSnapshot after: Snapshot captured after module collection or test teardown.
+    :param Path | None collected_module_path: Optional resolved module path when auditing module collection.
+    :return dict[str, Any]: Dictionary of detected mutations keyed by state category.
     """
     diffs: dict[str, Any] = {}
     scalar_checks: tuple[tuple[str, object, object], ...] = (
@@ -531,12 +492,9 @@ def format_leak_report(
 ) -> str:
     """Format collection-time and test-runtime global state leaks into a human-readable report.
 
-    :param collection_leaks: Sequence of ``(module_rel_path, diffs)`` pairs.
-    :type collection_leaks: Sequence[tuple[str, dict[str, Any]]]
-    :param test_leaks: Sequence of ``(test_nodeid, diffs)`` pairs.
-    :type test_leaks: Sequence[tuple[str, dict[str, Any]]]
-    :return: Formatted multi-line report string, or ``""`` when both sequences are empty.
-    :rtype: str
+    :param Sequence[tuple[str, dict[str, Any]]] collection_leaks: Sequence of ``(module_rel_path, diffs)`` pairs.
+    :param Sequence[tuple[str, dict[str, Any]]] test_leaks: Sequence of ``(test_nodeid, diffs)`` pairs.
+    :return str: Formatted multi-line report string, or ``""`` when both sequences are empty.
     """
     if not collection_leaks and not test_leaks:
         return ""
@@ -567,8 +525,7 @@ class StateAuditPlugin:
     def has_leaks(self) -> bool:
         """Return whether any collection-time or test-runtime leak was recorded.
 
-        :return: ``True`` if at least one leak was detected.
-        :rtype: bool
+        :return bool: ``True`` if at least one leak was detected.
         """
         return bool(self.collection_leaks or self.test_leaks)
 
@@ -581,10 +538,8 @@ class StateAuditPlugin:
     def pytest_make_collect_report(self, collector: pytest.Collector) -> Generator[None]:
         """Audit global state mutations around importing ``conftest.py`` and test modules during collection.
 
-        :param collector: Pytest collector node being evaluated.
-        :type collector: pytest.Collector
-        :return: Hookwrapper generator yielding ``None``.
-        :rtype: Generator[None]
+        :param pytest.Collector collector: Pytest collector node being evaluated.
+        :return Generator[None]: Hookwrapper generator yielding ``None``.
         """
         if not isinstance(collector, pytest.Module | pytest.Directory):
             yield
@@ -603,10 +558,8 @@ class StateAuditPlugin:
     def pytest_runtest_protocol(self, item: pytest.Item) -> Generator[None]:
         """Audit global state mutations across setup, call, and teardown of ``item``.
 
-        :param item: Pytest test item being executed.
-        :type item: pytest.Item
-        :return: Hookwrapper generator yielding ``None``.
-        :rtype: Generator[None]
+        :param pytest.Item item: Pytest test item being executed.
+        :return Generator[None]: Hookwrapper generator yielding ``None``.
         """
         if "state_audit" in item.keywords:
             yield
@@ -622,10 +575,8 @@ class StateAuditPlugin:
     def pytest_sessionfinish(self, session: pytest.Session, exitstatus: int) -> None:
         """Fail the pytest session if any unreverted global state mutation was detected.
 
-        :param session: Finishing pytest session.
-        :type session: pytest.Session
-        :param exitstatus: Current session exit status code.
-        :type exitstatus: int
+        :param pytest.Session session: Finishing pytest session.
+        :param int exitstatus: Current session exit status code.
         """
         if self.has_leaks and exitstatus == 0:
             session.exitstatus = int(pytest.ExitCode.TESTS_FAILED)
@@ -633,8 +584,7 @@ class StateAuditPlugin:
     def pytest_terminal_summary(self, terminalreporter: pytest.TerminalReporter) -> None:
         """Write a summary of global state audit results to the pytest terminal reporter.
 
-        :param terminalreporter: Pytest terminal reporter plugin instance.
-        :type terminalreporter: pytest.TerminalReporter
+        :param pytest.TerminalReporter terminalreporter: Pytest terminal reporter plugin instance.
         """
         terminalreporter.section("global state mutation audit")
         if not self.has_leaks:
@@ -657,12 +607,9 @@ class SubprocessAuditResult:
 async def _exec_pytest_subprocess(args: Sequence[str], cwd: Path) -> SubprocessAuditResult:
     """Spawn a clean ``python -m pytest`` child process without a shell.
 
-    :param args: Command-line arguments forwarded to ``python -m pytest``.
-    :type args: Sequence[str]
-    :param cwd: Working directory for the child process.
-    :type cwd: Path
-    :return: Captured ``SubprocessAuditResult``.
-    :rtype: SubprocessAuditResult
+    :param Sequence[str] args: Command-line arguments forwarded to ``python -m pytest``.
+    :param Path cwd: Working directory for the child process.
+    :return SubprocessAuditResult: Captured ``SubprocessAuditResult``.
     """
     child_env = {k: v for k, v in os.environ.items() if k != "PYTEST_CURRENT_TEST"}
     proc = await asyncio.create_subprocess_exec(
@@ -686,11 +633,8 @@ async def _exec_pytest_subprocess(args: Sequence[str], cwd: Path) -> SubprocessA
 def run_pytest_subprocess(args: Sequence[str], cwd: Path = REPO_ROOT) -> SubprocessAuditResult:
     """Execute ``python -m pytest`` in a fresh child interpreter and return its output.
 
-    :param args: Command-line arguments forwarded to ``python -m pytest``.
-    :type args: Sequence[str]
-    :param cwd: Working directory for the child process (defaults to repository root).
-    :type cwd: Path
-    :return: Captured ``SubprocessAuditResult``.
-    :rtype: SubprocessAuditResult
+    :param Sequence[str] args: Command-line arguments forwarded to ``python -m pytest``.
+    :param Path cwd: Working directory for the child process (defaults to repository root).
+    :return SubprocessAuditResult: Captured ``SubprocessAuditResult``.
     """
     return asyncio.run(_exec_pytest_subprocess(args, cwd))

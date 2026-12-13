@@ -187,8 +187,7 @@ PYARROW_SCALAR_PROBES: Final[tuple[PyArrowScalarProbeSpec, ...]] = (
 def build_xsd_scalar_rows() -> tuple[XsdScalarRow, ...]:
     """Extract XSD built-in scalar and list type rows from ``SCALAR_ARROW_TYPES`` and ``BUILTIN_LIST_ITEM_TYPES``.
 
-    :return: Tuple of ``XsdScalarRow`` records.
-    :rtype: tuple[XsdScalarRow, ...]
+    :return tuple[XsdScalarRow, ...]: Tuple of ``XsdScalarRow`` records.
     """
     grouped: dict[str, list[str]] = {}
     dtypes: dict[str, pa.DataType] = {}
@@ -236,8 +235,7 @@ def build_xsd_scalar_rows() -> tuple[XsdScalarRow, ...]:
 def build_jsonschema_scalar_rows() -> tuple[JsonSchemaScalarRow, ...]:
     """Extract JSON Schema scalar probe rows by calling ``resolve_scalar_type``.
 
-    :return: Tuple of ``JsonSchemaScalarRow`` records.
-    :rtype: tuple[JsonSchemaScalarRow, ...]
+    :return tuple[JsonSchemaScalarRow, ...]: Tuple of ``JsonSchemaScalarRow`` records.
     """
     rows: list[JsonSchemaScalarRow] = []
     for probe in JSONSCHEMA_SCALAR_PROBES:
@@ -258,8 +256,7 @@ def build_jsonschema_scalar_rows() -> tuple[JsonSchemaScalarRow, ...]:
 def build_pydantic_scalar_rows() -> tuple[PydanticScalarRow, ...]:
     """Extract Pydantic scalar probe rows by calling ``resolve_pydantic_scalar_type``.
 
-    :return: Tuple of ``PydanticScalarRow`` records.
-    :rtype: tuple[PydanticScalarRow, ...]
+    :return tuple[PydanticScalarRow, ...]: Tuple of ``PydanticScalarRow`` records.
     """
     rows: list[PydanticScalarRow] = []
     for probe in PYDANTIC_SCALAR_PROBES:
@@ -282,8 +279,7 @@ def build_pydantic_scalar_rows() -> tuple[PydanticScalarRow, ...]:
 def build_pyarrow_to_jsonschema_rows() -> tuple[PyArrowJsonSchemaRow, ...]:
     """Extract PyArrow-to-JSON-Schema scalar probe rows from ``resolve_pyarrow_jsonschema_scalar_type``.
 
-    :return: Tuple of ``PyArrowJsonSchemaRow`` records.
-    :rtype: tuple[PyArrowJsonSchemaRow, ...]
+    :return tuple[PyArrowJsonSchemaRow, ...]: Tuple of ``PyArrowJsonSchemaRow`` records.
     """
     rows: list[PyArrowJsonSchemaRow] = []
     for probe in PYARROW_SCALAR_PROBES:
@@ -307,8 +303,7 @@ def build_pyarrow_to_jsonschema_rows() -> tuple[PyArrowJsonSchemaRow, ...]:
 def build_pyarrow_to_linkml_rows() -> tuple[PyArrowLinkmlRow, ...]:
     """Extract PyArrow-to-LinkML scalar probe rows from ``resolve_pyarrow_linkml_scalar_type``.
 
-    :return: Tuple of ``PyArrowLinkmlRow`` records.
-    :rtype: tuple[PyArrowLinkmlRow, ...]
+    :return tuple[PyArrowLinkmlRow, ...]: Tuple of ``PyArrowLinkmlRow`` records.
     """
     rows: list[PyArrowLinkmlRow] = []
     for probe in PYARROW_SCALAR_PROBES:

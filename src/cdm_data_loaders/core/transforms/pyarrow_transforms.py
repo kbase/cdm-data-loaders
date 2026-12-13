@@ -83,10 +83,8 @@ class RegexParseOptions(TypedDict, total=False):
 class PrefixOptions:
     """Internal options controlling prefix value handling.
 
-    :param preserve_empty: Whether empty strings remain unchanged.
-    :type preserve_empty: bool
-    :param allow_integer: Whether integer leaves are accepted and cast to strings.
-    :type allow_integer: bool
+    :param bool preserve_empty: Whether empty strings remain unchanged.
+    :param bool allow_integer: Whether integer leaves are accepted and cast to strings.
     """
 
     preserve_empty: bool = False
@@ -97,12 +95,9 @@ class PrefixOptions:
 class ColumnOp:
     """Leaf type resolver and chunk array transform for a column operation.
 
-    :param leaf_resolver: Callable validating and mapping the target leaf type.
-    :type leaf_resolver: LeafTypeResolver
-    :param leaf_fn: Callable transforming the target leaf Arrow array chunk.
-    :type leaf_fn: ChunkLeafFn
-    :param unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped before applying ``leaf_fn``.
-    :type unwrap_leaf_lists: bool
+    :param LeafTypeResolver leaf_resolver: Callable validating and mapping the target leaf type.
+    :param ChunkLeafFn leaf_fn: Callable transforming the target leaf Arrow array chunk.
+    :param bool unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped before applying ``leaf_fn``.
     """
 
     leaf_resolver: LeafTypeResolver
@@ -114,14 +109,10 @@ class ColumnOp:
 class AppendTarget:
     """Specification for resolving an appended sibling struct field type.
 
-    :param leaf_name: Existing struct field name providing the source array.
-    :type leaf_name: str
-    :param target_name: Sibling field name appended to the parent struct.
-    :type target_name: str
-    :param leaf_resolver: Callable validating and mapping the target leaf type.
-    :type leaf_resolver: LeafTypeResolver
-    :param unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped.
-    :type unwrap_leaf_lists: bool
+    :param str leaf_name: Existing struct field name providing the source array.
+    :param str target_name: Sibling field name appended to the parent struct.
+    :param LeafTypeResolver leaf_resolver: Callable validating and mapping the target leaf type.
+    :param bool unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped.
     """
 
     leaf_name: str
@@ -134,16 +125,11 @@ class AppendTarget:
 class ResolvedColumnTarget:
     """Validated table column index, path, and resolved output Arrow data type.
 
-    :param col_idx: Root column index inside the input PyArrow table.
-    :type col_idx: int
-    :param path: Normalized root column name and nested field segments.
-    :type path: tuple[str, ...]
-    :param out_col_type: Resolved output PyArrow data type for the modified or appended column.
-    :type out_col_type: pa.DataType
-    :param output_column: Optional target name when appending rather than overwriting.
-    :type output_column: str | None
-    :param unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped.
-    :type unwrap_leaf_lists: bool
+    :param int col_idx: Root column index inside the input PyArrow table.
+    :param tuple[str, ...] path: Normalized root column name and nested field segments.
+    :param pa.DataType out_col_type: Resolved output PyArrow data type for the modified or appended column.
+    :param str | None output_column: Optional target name when appending rather than overwriting.
+    :param bool unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped.
     """
 
     col_idx: int
@@ -157,12 +143,9 @@ class ResolvedColumnTarget:
 class RegexParseSpec:
     """Validated specification for extracting typed struct fields with a regular expression.
 
-    :param pattern: RE2 regular expression applied to each input string.
-    :type pattern: str
-    :param struct_type: Target PyArrow struct type for each parsed value.
-    :type struct_type: pa.StructType
-    :param field_replacements: Ordered pairs of target struct field and RE2 replacement string.
-    :type field_replacements: tuple[tuple[pa.Field, str], ...]
+    :param str pattern: RE2 regular expression applied to each input string.
+    :param pa.StructType struct_type: Target PyArrow struct type for each parsed value.
+    :param tuple[tuple[pa.Field, str], ...] field_replacements: Ordered pairs of target struct field and RE2 replacement string.
     """
 
     pattern: str
@@ -192,10 +175,8 @@ class ToBooleanOptions(TypedDict, total=False):
 def _to_field_path(field_path: FieldPath) -> tuple[str, ...]:
     """Normalize a validated field name or path sequence to a tuple of strings.
 
-    :param field_path: Validated single field name or path sequence.
-    :type field_path: FieldPath
-    :return: Tuple of field path segments.
-    :rtype: tuple[str, ...]
+    :param FieldPath field_path: Validated single field name or path sequence.
+    :return tuple[str, ...]: Tuple of field path segments.
     """
     if isinstance(field_path, str):
         # treat str as a literal field name because Arrow names can contain dots
@@ -206,12 +187,9 @@ def _to_field_path(field_path: FieldPath) -> tuple[str, ...]:
 def _with_list_value_field(dtype: pa.DataType, value_field: pa.Field) -> pa.DataType:
     """Rebuild a list or list-view PyArrow data type with an updated element field.
 
-    :param dtype: Source list or list-view PyArrow data type.
-    :type dtype: pa.DataType
-    :param value_field: Replacement child element field preserving metadata and nullability.
-    :type value_field: pa.Field
-    :return: Target list or list-view PyArrow data type matching the container kind of ``dtype``.
-    :rtype: pa.DataType
+    :param pa.DataType dtype: Source list or list-view PyArrow data type.
+    :param pa.Field value_field: Replacement child element field preserving metadata and nullability.
+    :return pa.DataType: Target list or list-view PyArrow data type matching the container kind of ``dtype``.
     """
     if pa.types.is_list(dtype):
         return pa.list_(value_field)
@@ -227,12 +205,9 @@ def _with_list_value_field(dtype: pa.DataType, value_field: pa.Field) -> pa.Data
 def _resolve_scalar_output_type(dtype: pa.DataType, full_dtype: pa.DataType) -> pa.DataType:
     """Resolve the output scalar Arrow type for ``dtype`` or raise ``TypeError``.
 
-    :param dtype: Scalar or child element PyArrow data type.
-    :type dtype: pa.DataType
-    :param full_dtype: Full column PyArrow data type reported in error messages.
-    :type full_dtype: pa.DataType
-    :return: ``pa.string()`` for integer inputs or ``dtype`` for supported string types.
-    :rtype: pa.DataType
+    :param pa.DataType dtype: Scalar or child element PyArrow data type.
+    :param pa.DataType full_dtype: Full column PyArrow data type reported in error messages.
+    :return pa.DataType: ``pa.string()`` for integer inputs or ``dtype`` for supported string types.
     :raises TypeError: If ``dtype`` is neither an integer type nor a supported string type.
     """
     if pa.types.is_integer(dtype):
@@ -246,12 +221,9 @@ def _resolve_scalar_output_type(dtype: pa.DataType, full_dtype: pa.DataType) -> 
 def _resolve_string_leaf_type(dtype: pa.DataType, full_dtype: pa.DataType) -> pa.DataType:
     """Validate that a leaf PyArrow data type is a supported string type.
 
-    :param dtype: Scalar leaf PyArrow data type.
-    :type dtype: pa.DataType
-    :param full_dtype: Full column PyArrow data type reported in error messages.
-    :type full_dtype: pa.DataType
-    :return: Unchanged ``dtype`` when it is a supported Arrow string type.
-    :rtype: pa.DataType
+    :param pa.DataType dtype: Scalar leaf PyArrow data type.
+    :param pa.DataType full_dtype: Full column PyArrow data type reported in error messages.
+    :return pa.DataType: Unchanged ``dtype`` when it is a supported Arrow string type.
     :raises TypeError: If ``dtype`` is not a supported Arrow string type.
     """
     if is_any_string_type(dtype):
@@ -263,14 +235,10 @@ def _resolve_string_leaf_type(dtype: pa.DataType, full_dtype: pa.DataType) -> pa
 def _fixed_leaf_type(_dtype: pa.DataType, _full_dtype: pa.DataType, *, out_type: pa.DataType) -> pa.DataType:
     """Return a pre-resolved output leaf data type.
 
-    :param _dtype: Input leaf PyArrow data type (unused).
-    :type _dtype: pa.DataType
-    :param _full_dtype: Root column PyArrow data type (unused).
-    :type _full_dtype: pa.DataType
-    :param out_type: Pre-resolved target PyArrow data type.
-    :type out_type: pa.DataType
-    :return: ``out_type``.
-    :rtype: pa.DataType
+    :param pa.DataType _dtype: Input leaf PyArrow data type (unused).
+    :param pa.DataType _full_dtype: Root column PyArrow data type (unused).
+    :param pa.DataType out_type: Pre-resolved target PyArrow data type.
+    :return pa.DataType: ``out_type``.
     """
     return out_type
 
@@ -284,16 +252,11 @@ def _resolve_split_leaf_type(
 ) -> pa.DataType:
     """Validate a split target string leaf and resolve its output list type.
 
-    :param dtype: Leaf PyArrow data type at the target column or struct field.
-    :type dtype: pa.DataType
-    :param full_dtype: Root column PyArrow data type reported in error messages.
-    :type full_dtype: pa.DataType
-    :param out_type: Optional output list type; defaults to ``pa.list_(dtype)``.
-    :type out_type: pa.DataType | None
-    :param label: Optional field or column label used in error messages.
-    :type label: str | None
-    :return: ``out_type`` when supplied, otherwise an Arrow ``list`` wrapping ``dtype``.
-    :rtype: pa.DataType
+    :param pa.DataType dtype: Leaf PyArrow data type at the target column or struct field.
+    :param pa.DataType full_dtype: Root column PyArrow data type reported in error messages.
+    :param pa.DataType | None out_type: Optional output list type; defaults to ``pa.list_(dtype)``.
+    :param str | None label: Optional field or column label used in error messages.
+    :return pa.DataType: ``out_type`` when supplied, otherwise an Arrow ``list`` wrapping ``dtype``.
     :raises TypeError: If ``dtype`` is not a supported Arrow string type.
     """
     if not is_any_string_type(dtype):
@@ -309,12 +272,9 @@ def _resolve_split_leaf_type(
 def _resolve_iso_date_leaf_type(dtype: pa.DataType, full_dtype: pa.DataType) -> pa.DataType:
     """Validate a string leaf and resolve its output type to ``date32``.
 
-    :param dtype: Scalar leaf PyArrow data type.
-    :type dtype: pa.DataType
-    :param full_dtype: Full column PyArrow data type reported in error messages.
-    :type full_dtype: pa.DataType
-    :return: ``pa.date32()`` for supported string inputs.
-    :rtype: pa.DataType
+    :param pa.DataType dtype: Scalar leaf PyArrow data type.
+    :param pa.DataType full_dtype: Full column PyArrow data type reported in error messages.
+    :return pa.DataType: ``pa.date32()`` for supported string inputs.
     :raises TypeError: If ``dtype`` is not a supported Arrow string type.
     """
     _resolve_string_leaf_type(dtype, full_dtype)
@@ -331,18 +291,12 @@ def _resolve_nested_output_type(
 ) -> pa.DataType:
     """Resolve the output Arrow type across nested list, struct, and map containers.
 
-    :param dtype: Current PyArrow data type along the traversal.
-    :type dtype: pa.DataType
-    :param path: Remaining struct or map field path segments.
-    :type path: tuple[str, ...]
-    :param full_dtype: Root column PyArrow data type reported in error messages.
-    :type full_dtype: pa.DataType
-    :param leaf_resolver: Resolver validating and mapping the target leaf type.
-    :type leaf_resolver: LeafTypeResolver
-    :param unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped.
-    :type unwrap_leaf_lists: bool
-    :return: Target PyArrow data type preserving container structure, nullability, and field metadata.
-    :rtype: pa.DataType
+    :param pa.DataType dtype: Current PyArrow data type along the traversal.
+    :param tuple[str, ...] path: Remaining struct or map field path segments.
+    :param pa.DataType full_dtype: Root column PyArrow data type reported in error messages.
+    :param LeafTypeResolver leaf_resolver: Resolver validating and mapping the target leaf type.
+    :param bool unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped.
+    :return pa.DataType: Target PyArrow data type preserving container structure, nullability, and field metadata.
     :raises KeyError: If a struct or map field name in ``path`` does not exist.
     :raises TypeError: If ``path`` traverses into a non-container type or reaches an unsupported leaf type.
     """
@@ -412,18 +366,12 @@ def _apply_chunk_transform(
 ) -> pa.Array:
     """Apply ``leaf_fn`` across nested list, struct, and map arrays inside a chunk.
 
-    :param chunk: Arrow array chunk to traverse.
-    :type chunk: pa.Array
-    :param out_type: Target PyArrow data type for ``chunk``.
-    :type out_type: pa.DataType
-    :param path: Remaining struct or map field path segments.
-    :type path: tuple[str, ...]
-    :param leaf_fn: Callable transforming the target array at the end of traversal.
-    :type leaf_fn: ChunkLeafFn
-    :param unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped.
-    :type unwrap_leaf_lists: bool
-    :return: Reconstructed Arrow array matching ``out_type``.
-    :rtype: pa.Array
+    :param pa.Array chunk: Arrow array chunk to traverse.
+    :param pa.DataType out_type: Target PyArrow data type for ``chunk``.
+    :param tuple[str, ...] path: Remaining struct or map field path segments.
+    :param ChunkLeafFn leaf_fn: Callable transforming the target array at the end of traversal.
+    :param bool unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped.
+    :return pa.Array: Reconstructed Arrow array matching ``out_type``.
     """
     if isinstance(chunk.type, ARROW_LIST_TYPES) and (bool(path) or unwrap_leaf_lists):
         child_out = _apply_chunk_transform(
@@ -497,14 +445,10 @@ def _resolve_struct_append_type(
 ) -> pa.DataType:
     """Validate and build the target ``pa.StructType`` after appending ``spec.target_name``.
 
-    :param dtype: Parent Arrow data type expected to be a ``pa.StructType``.
-    :type dtype: pa.DataType
-    :param full_dtype: Root column PyArrow data type reported in error messages.
-    :type full_dtype: pa.DataType
-    :param spec: Appended sibling field specification.
-    :type spec: AppendTarget
-    :return: Target ``pa.StructType`` with the transformed sibling field appended.
-    :rtype: pa.DataType
+    :param pa.DataType dtype: Parent Arrow data type expected to be a ``pa.StructType``.
+    :param pa.DataType full_dtype: Root column PyArrow data type reported in error messages.
+    :param AppendTarget spec: Appended sibling field specification.
+    :return pa.DataType: Target ``pa.StructType`` with the transformed sibling field appended.
     :raises TypeError: If ``dtype`` is not a struct or the source field type is unsupported.
     :raises KeyError: If ``spec.leaf_name`` is absent from ``dtype``.
     :raises ValueError: If ``spec.target_name`` already exists in ``dtype``.
@@ -539,16 +483,11 @@ def _append_struct_field_chunk(
 ) -> pa.Array:
     """Transform ``leaf_name`` inside ``chunk`` and append ``target_name`` as a struct sibling.
 
-    :param chunk: PyArrow ``StructArray`` chunk containing ``leaf_name``.
-    :type chunk: pa.Array
-    :param leaf_name: Name of the source child field to transform.
-    :type leaf_name: str
-    :param target_name: Appended sibling field name.
-    :type target_name: str
-    :param op: Column operation resolving the output leaf type and transforming the leaf chunk.
-    :type op: ColumnOp
-    :return: Reconstructed ``StructArray`` preserving existing fields, metadata, and parent nulls.
-    :rtype: pa.Array
+    :param pa.Array chunk: PyArrow ``StructArray`` chunk containing ``leaf_name``.
+    :param str leaf_name: Name of the source child field to transform.
+    :param str target_name: Appended sibling field name.
+    :param ColumnOp op: Column operation resolving the output leaf type and transforming the leaf chunk.
+    :return pa.Array: Reconstructed ``StructArray`` preserving existing fields, metadata, and parent nulls.
     """
     leaf_idx = chunk.type.get_field_index(leaf_name)
     leaf_field = chunk.type[leaf_idx]
@@ -582,18 +521,12 @@ def _resolve_column_target(
 ) -> ResolvedColumnTarget:
     """Validate ``path`` and ``output_column`` against ``table`` and resolve the output column type.
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param path: Normalized root column name and nested field segments.
-    :type path: tuple[str, ...]
-    :param leaf_resolver: Callable validating and mapping the target leaf type.
-    :type leaf_resolver: LeafTypeResolver
-    :param output_column: Optional target name when appending a new column or struct field.
-    :type output_column: str | None
-    :param unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped.
-    :type unwrap_leaf_lists: bool
-    :return: Validated target column metadata and resolved PyArrow data type.
-    :rtype: ResolvedColumnTarget
+    :param pa.Table table: Input PyArrow table batch.
+    :param tuple[str, ...] path: Normalized root column name and nested field segments.
+    :param LeafTypeResolver leaf_resolver: Callable validating and mapping the target leaf type.
+    :param str | None output_column: Optional target name when appending a new column or struct field.
+    :param bool unwrap_leaf_lists: Whether list containers at the target leaf are unwrapped.
+    :return ResolvedColumnTarget: Validated target column metadata and resolved PyArrow data type.
     :raises KeyError: If any column or field segment in ``path`` is absent.
     :raises TypeError: If a path traversal or leaf type is invalid.
     :raises ValueError: If ``output_column`` already exists in the table or parent struct.
@@ -651,14 +584,10 @@ def _resolve_column_target(
 def _apply_column_target(table: pa.Table, target: ResolvedColumnTarget, op: ColumnOp) -> pa.Table:
     """Apply ``op`` to ``target`` in ``table`` and return the updated PyArrow table.
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param target: Validated target column metadata and resolved output data type.
-    :type target: ResolvedColumnTarget
-    :param op: Column operation resolving leaf types and transforming leaf chunks.
-    :type op: ColumnOp
-    :return: New PyArrow table with the transformed column or field saved.
-    :rtype: pa.Table
+    :param pa.Table table: Input PyArrow table batch.
+    :param ResolvedColumnTarget target: Validated target column metadata and resolved output data type.
+    :param ColumnOp op: Column operation resolving leaf types and transforming leaf chunks.
+    :return pa.Table: New PyArrow table with the transformed column or field saved.
     """
     root_field = table.schema.field(target.col_idx)
     col = table.column(target.col_idx)
@@ -702,14 +631,10 @@ def _apply_column_target(table: pa.Table, target: ResolvedColumnTarget, op: Colu
 def _prefix_values(values: pa.Array, prefix: str, *, preserve_empty: bool) -> pa.Array:
     """Prepend ``prefix`` to non-null scalar string or integer values.
 
-    :param values: Scalar Arrow array of supported string or integer values.
-    :type values: pa.Array
-    :param prefix: String to prepend to each non-null value.
-    :type prefix: str
-    :param preserve_empty: Whether empty strings remain unchanged instead of receiving ``prefix``.
-    :type preserve_empty: bool
-    :return: Arrow array with prefixed string values.
-    :rtype: pa.Array
+    :param pa.Array values: Scalar Arrow array of supported string or integer values.
+    :param str prefix: String to prepend to each non-null value.
+    :param bool preserve_empty: Whether empty strings remain unchanged instead of receiving ``prefix``.
+    :return pa.Array: Arrow array with prefixed string values.
     """
     dtype = values.type
     if pa.types.is_integer(dtype):
@@ -737,18 +662,12 @@ def _prefix_column(
 ) -> pa.Table:
     """Resolve a column target and prepend a prefix to its leaf values.
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param column_name: Top-level column name or nested field path.
-    :type column_name: FieldPath
-    :param prefix: String to prepend to each non-null value.
-    :type prefix: str
-    :param output_column: Optional name for an appended column or struct field.
-    :type output_column: NonBlankStr | None
-    :param options: Prefix value handling options.
-    :type options: PrefixOptions
-    :return: New PyArrow table with prefixed target values.
-    :rtype: pa.Table
+    :param pa.Table table: Input PyArrow table batch.
+    :param FieldPath column_name: Top-level column name or nested field path.
+    :param str prefix: String to prepend to each non-null value.
+    :param NonBlankStr | None output_column: Optional name for an appended column or struct field.
+    :param PrefixOptions options: Prefix value handling options.
+    :return pa.Table: New PyArrow table with prefixed target values.
     """
     leaf_resolver = _resolve_scalar_output_type if options.allow_integer else _resolve_string_leaf_type
     path = _to_field_path(column_name)
@@ -799,18 +718,12 @@ def prefix_column(
             "qualified_aliases": [["taxon:beta", None], None, []],
         }
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param column_name: Top-level column name or nested path selecting a string, list, struct, or map target.
-    :type column_name: FieldPath
-    :param prefix: String to prepend to each non-null value; may be empty.
-    :type prefix: str
-    :param output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
-    :type output_column: NonBlankStr | None
-    :param options: Optional prefix value handling options; defaults to ``preserve_empty=False`` and ``allow_integer=False``.
-    :type options: PrefixOptions | None
-    :return: New PyArrow table with ``prefix`` prepended to target values.
-    :rtype: pa.Table
+    :param pa.Table table: Input PyArrow table batch.
+    :param FieldPath column_name: Top-level column name or nested path selecting a string, list, struct, or map target.
+    :param str prefix: String to prepend to each non-null value; may be empty.
+    :param NonBlankStr | None output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
+    :param PrefixOptions | None options: Optional prefix value handling options; defaults to ``preserve_empty=False`` and ``allow_integer=False``.
+    :return pa.Table: New PyArrow table with ``prefix`` prepended to target values.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is invalid,
         ``prefix`` is not a ``str``, or ``output_column`` is neither ``None`` nor a non-blank ``str``.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
@@ -833,10 +746,8 @@ def _normalize_preferred_prefix(prefix: str) -> str:
 
     If the prefix is not registered in Bioregistry, logs an error and falls back to the supplied prefix.
 
-    :param prefix: Source prefix or synonym to resolve via Bioregistry.
-    :type prefix: str
-    :return: Preferred prefix with a trailing colon, or the supplied prefix with a colon if unregistered.
-    :rtype: str
+    :param str prefix: Source prefix or synonym to resolve via Bioregistry.
+    :return str: Preferred prefix with a trailing colon, or the supplied prefix with a colon if unregistered.
     """
     resolved_prefix = normalize_prefix(prefix, use_preferred=True)
     if resolved_prefix is None:
@@ -914,18 +825,12 @@ def preferred_prefix(
             "meta": [{"taxids": ["NCBITaxon:9606", None]}, None],
         }
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param column_name: Top-level column name or nested path selecting a scalar, list, struct, or map target.
-    :type column_name: FieldPath
-    :param prefix: Source prefix or synonym to resolve via Bioregistry.
-    :type prefix: NonBlankStr
-    :param output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
-    :type output_column: NonBlankStr | None
-    :param options: Optional prefix value handling options; defaults to ``preserve_empty=True`` and ``allow_integer=True``.
-    :type options: PrefixOptions | None
-    :return: New PyArrow table with ``<preferred_prefix>:`` prepended to target values.
-    :rtype: pa.Table
+    :param pa.Table table: Input PyArrow table batch.
+    :param FieldPath column_name: Top-level column name or nested path selecting a scalar, list, struct, or map target.
+    :param NonBlankStr prefix: Source prefix or synonym to resolve via Bioregistry.
+    :param NonBlankStr | None output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
+    :param PrefixOptions | None options: Optional prefix value handling options; defaults to ``preserve_empty=True`` and ``allow_integer=True``.
+    :return pa.Table: New PyArrow table with ``<preferred_prefix>:`` prepended to target values.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is invalid,
         ``prefix`` is not a non-blank ``str``, or ``output_column`` is neither ``None`` nor a non-blank ``str``.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
@@ -953,16 +858,11 @@ def _regex_replace_scalar_values(
 ) -> pa.Array:
     r"""Replace regex matches across scalar Arrow string values.
 
-    :param values: Scalar Arrow array of supported string values.
-    :type values: pa.Array
-    :param pattern: RE2 regular expression pattern.
-    :type pattern: str
-    :param replacement: Replacement string supporting RE2 ``\1``..``\9`` backreferences.
-    :type replacement: str
-    :param max_replacements: Maximum replacements per string, or ``None`` for all matches.
-    :type max_replacements: int | None
-    :return: Arrow array of the same type with regex replacements applied.
-    :rtype: pa.Array
+    :param pa.Array values: Scalar Arrow array of supported string values.
+    :param str pattern: RE2 regular expression pattern.
+    :param str replacement: Replacement string supporting RE2 ``\1``..``\9`` backreferences.
+    :param int | None max_replacements: Maximum replacements per string, or ``None`` for all matches.
+    :return pa.Array: Arrow array of the same type with regex replacements applied.
     """
     dtype = values.type
     if pa.types.is_string_view(dtype):
@@ -1049,18 +949,12 @@ def regex_replace(
             "xrefs": [[("rep", "GCF_000005845.2")], None],
         }
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param column_name: Top-level column name or nested path selecting a string, list, struct, or map target.
-    :type column_name: FieldPath
-    :param pattern: Non-empty RE2 regular expression pattern to match.
-    :type pattern: NonEmptyStr
-    :param replacement: Replacement string (may be empty and may contain RE2 ``\1``..``\9`` backreferences).
-    :type replacement: str
-    :param options: Optional ``max_replacements`` cap and ``output_column`` target name.
-    :type options: Unpack[RegexReplaceOptions]
-    :return: New PyArrow table with regex replacements applied.
-    :rtype: pa.Table
+    :param pa.Table table: Input PyArrow table batch.
+    :param FieldPath column_name: Top-level column name or nested path selecting a string, list, struct, or map target.
+    :param NonEmptyStr pattern: Non-empty RE2 regular expression pattern to match.
+    :param str replacement: Replacement string (may be empty and may contain RE2 ``\1``..``\9`` backreferences).
+    :param Unpack[RegexReplaceOptions] options: Optional ``max_replacements`` cap and ``output_column`` target name.
+    :return pa.Table: New PyArrow table with regex replacements applied.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is invalid,
         ``pattern`` is not a non-empty ``str``, ``replacement`` is not a ``str``, or ``options`` contains
         invalid or unknown fields.
@@ -1092,10 +986,8 @@ def regex_replace(
 def _iso_date_scalar_values(values: pa.Array) -> pa.Array:
     """Cast scalar Arrow ISO date strings to ``date32`` values.
 
-    :param values: Scalar Arrow array of supported string values.
-    :type values: pa.Array
-    :return: Arrow ``date32`` array with nulls preserved.
-    :rtype: pa.Array
+    :param pa.Array values: Scalar Arrow array of supported string values.
+    :return pa.Array: Arrow ``date32`` array with nulls preserved.
     :raises pyarrow.ArrowInvalid: If a non-null value is not a valid ``YYYY-MM-DD`` date.
     """
     if pa.types.is_string_view(values.type):
@@ -1154,14 +1046,10 @@ def iso_date(
             "parsed_submission_dates": [[date(2024, 2, 29), date(2026, 12, 1)], None],
         }
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param column_name: Top-level column name or nested path selecting a string, list, struct, or map target.
-    :type column_name: FieldPath
-    :param output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
-    :type output_column: NonBlankStr | None
-    :return: New PyArrow table with target values converted to ``pa.date32()``.
-    :rtype: pa.Table
+    :param pa.Table table: Input PyArrow table batch.
+    :param FieldPath column_name: Top-level column name or nested path selecting a string, list, struct, or map target.
+    :param NonBlankStr | None output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
+    :return pa.Table: New PyArrow table with target values converted to ``pa.date32()``.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is invalid,
         or ``output_column`` is neither ``None`` nor a non-blank ``str``.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
@@ -1178,12 +1066,9 @@ def iso_date(
 def _resolve_boolean_leaf_type(dtype: pa.DataType, full_dtype: pa.DataType) -> pa.DataType:
     """Validate a string or boolean leaf and resolve its output type to ``bool``.
 
-    :param dtype: Scalar leaf PyArrow data type.
-    :type dtype: pa.DataType
-    :param full_dtype: Full column PyArrow data type reported in error messages.
-    :type full_dtype: pa.DataType
-    :return: ``pa.bool_()`` for supported string or boolean inputs.
-    :rtype: pa.DataType
+    :param pa.DataType dtype: Scalar leaf PyArrow data type.
+    :param pa.DataType full_dtype: Full column PyArrow data type reported in error messages.
+    :return pa.DataType: ``pa.bool_()`` for supported string or boolean inputs.
     :raises TypeError: If ``dtype`` is neither a supported Arrow string type nor a boolean type.
     """
     if pa.types.is_boolean(dtype):
@@ -1201,14 +1086,10 @@ def _to_boolean_scalar_values(
     that are empty after trimming remain null; the latter covers masked struct slots that hold empty
     strings rather than semantically present values.
 
-    :param values: Scalar Arrow array of supported string or boolean values.
-    :type values: pa.Array
-    :param true_values: Lower-cased tokens interpreted as ``True``.
-    :type true_values: frozenset[str]
-    :param false_values: Lower-cased tokens interpreted as ``False``.
-    :type false_values: frozenset[str]
-    :return: Arrow ``bool`` array with nulls preserved.
-    :rtype: pa.Array
+    :param pa.Array values: Scalar Arrow array of supported string or boolean values.
+    :param frozenset[str] true_values: Lower-cased tokens interpreted as ``True``.
+    :param frozenset[str] false_values: Lower-cased tokens interpreted as ``False``.
+    :return pa.Array: Arrow ``bool`` array with nulls preserved.
     :raises pyarrow.ArrowInvalid: If a non-null, non-empty value matches neither ``true_values`` nor
         ``false_values``.
     """
@@ -1281,16 +1162,12 @@ def to_boolean(
         table = to_boolean(table, "is_ref", true=["reference"], false=["other"])
         assert table.to_pydict() == {"is_ref": [True, False, None]}
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
+    :param pa.Table table: Input PyArrow table batch.
     :param column_name: Top-level column name or nested path selecting a string, boolean, list, struct,
-        or map target.
-    :type column_name: FieldPath
+    :param FieldPath column_name: Top-level column name or nested path selecting a string, boolean, list, struct,
     :param options: Optional ``true`` and ``false`` token sequences overriding the default boolean
-        representations, and ``output_column`` target name.
-    :type options: Unpack[ToBooleanOptions]
-    :return: New PyArrow table with target values converted to ``pa.bool_()``.
-    :rtype: pa.Table
+    :param Unpack[ToBooleanOptions] options: Optional ``true`` and ``false`` token sequences overriding the default boolean
+    :return pa.Table: New PyArrow table with target values converted to ``pa.bool_()``.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is invalid,
         or ``options`` contains invalid or unknown fields.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
@@ -1321,16 +1198,11 @@ def _null_sentinel_scalar_values(
 ) -> pa.Array:
     """Replace scalar Arrow string sentinel values with nulls.
 
-    :param values: Scalar Arrow array of supported string values.
-    :type values: pa.Array
-    :param sentinels: Sentinel strings to replace, pre-normalized when matching is case-insensitive.
-    :type sentinels: frozenset[str]
-    :param case_sensitive: Whether sentinel matching is case-sensitive.
-    :type case_sensitive: bool
-    :param strip: Whether leading and trailing whitespace is ignored when matching.
-    :type strip: bool
-    :return: Arrow array of the same type with sentinel values replaced by nulls.
-    :rtype: pa.Array
+    :param pa.Array values: Scalar Arrow array of supported string values.
+    :param frozenset[str] sentinels: Sentinel strings to replace, pre-normalized when matching is case-insensitive.
+    :param bool case_sensitive: Whether sentinel matching is case-sensitive.
+    :param bool strip: Whether leading and trailing whitespace is ignored when matching.
+    :return pa.Array: Arrow array of the same type with sentinel values replaced by nulls.
     """
     dtype = values.type
     if pa.types.is_string_view(dtype):
@@ -1392,15 +1264,11 @@ def null_sentinel(
         table = null_sentinel(table, "score", sentinels=["missing"], case_sensitive=True)
         assert table.to_pydict() == {"score": ["1.5", None, "Missing"]}
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param column_name: Top-level column name or nested path selecting a string, list, struct, or map target.
-    :type column_name: FieldPath
+    :param pa.Table table: Input PyArrow table batch.
+    :param FieldPath column_name: Top-level column name or nested path selecting a string, list, struct, or map target.
     :param options: Optional ``sentinels`` token sequence overriding the default NULL representations,
-        ``case_sensitive`` and ``strip`` matching flags, and ``output_column`` target name.
-    :type options: Unpack[NullSentinelOptions]
-    :return: New PyArrow table with sentinel values replaced by nulls.
-    :rtype: pa.Table
+    :param Unpack[NullSentinelOptions] options: Optional ``sentinels`` token sequence overriding the default NULL representations,
+    :return pa.Table: New PyArrow table with sentinel values replaced by nulls.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is invalid,
         or ``options`` contains invalid or unknown fields.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
@@ -1429,11 +1297,10 @@ def null_sentinel(
 def _validate_nullable_target(table: pa.Table, target: ResolvedColumnTarget) -> None:
     """Validate that the target column or nested field is nullable in the table schema.
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param target: Validated target column metadata.
-    :type target: ResolvedColumnTarget
+    :param pa.Table table: Input PyArrow table batch.
+    :param ResolvedColumnTarget target: Validated target column metadata.
     :raises ValueError: If the target column or nested field is marked non-nullable.
+    :raises TypeError: if pa.types.is_struct(dtype) or pa.types.is_map(dtype)
     """
     field = table.schema.field(target.col_idx)
     for step in target.path[1:]:
@@ -1455,10 +1322,8 @@ def _validate_nullable_target(table: pa.Table, target: ResolvedColumnTarget) -> 
 def _drop_blank_split_items(split: pa.Array) -> pa.Array:
     """Remove empty and whitespace-only items from a split ``list`` array.
 
-    :param split: Arrow ``list`` array of strings produced by ``pyarrow.compute.split_pattern``.
-    :type split: pa.Array
-    :return: Arrow ``list`` array with blank items removed and null rows preserved.
-    :rtype: pa.Array
+    :param pa.Array split: Arrow ``list`` array of strings produced by ``pyarrow.compute.split_pattern``.
+    :return pa.Array: Arrow ``list`` array with blank items removed and null rows preserved.
     """
     keep = pc.invert(pc.equal(pc.utf8_trim_whitespace(split.values), pa.scalar("", type=split.values.type)))
     filtered_values = pc.filter(split.values, keep)
@@ -1474,12 +1339,9 @@ def _drop_blank_split_items(split: pa.Array) -> pa.Array:
 def _split_string_array_chunk(chunk: pa.Array, delimiter: str) -> pa.Array:
     """Split a string Arrow array chunk on ``delimiter`` into a ``list`` array without blank items.
 
-    :param chunk: Single string, large-string, or string-view Arrow array chunk.
-    :type chunk: pa.Array
-    :param delimiter: Non-empty literal delimiter string.
-    :type delimiter: str
-    :return: Arrow ``list`` array whose element type matches ``chunk.type``.
-    :rtype: pa.Array
+    :param pa.Array chunk: Single string, large-string, or string-view Arrow array chunk.
+    :param str delimiter: Non-empty literal delimiter string.
+    :return pa.Array: Arrow ``list`` array whose element type matches ``chunk.type``.
     """
     work_chunk = pc.cast(chunk, pa.large_string()) if pa.types.is_string_view(chunk.type) else chunk
     split = _drop_blank_split_items(pc.split_pattern(work_chunk, delimiter))
@@ -1506,18 +1368,12 @@ def _apply_split_transform(
 ) -> pa.Table:
     """Apply a split chunk transform to a scalar string column or nested field.
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param column_name: Top-level column name or nested field path.
-    :type column_name: FieldPath
-    :param leaf_fn: Callable transforming each target string array chunk.
-    :type leaf_fn: ChunkLeafFn
-    :param output_column: Optional target name when appending a new column or struct field.
-    :type output_column: str | None
-    :param out_type: Optional output list type; defaults to a list of the input string type.
-    :type out_type: pa.DataType | None
-    :return: New PyArrow table with the split transform applied.
-    :rtype: pa.Table
+    :param pa.Table table: Input PyArrow table batch.
+    :param FieldPath column_name: Top-level column name or nested field path.
+    :param ChunkLeafFn leaf_fn: Callable transforming each target string array chunk.
+    :param str | None output_column: Optional target name when appending a new column or struct field.
+    :param pa.DataType | None out_type: Optional output list type; defaults to a list of the input string type.
+    :return pa.Table: New PyArrow table with the split transform applied.
     """
     path = _to_field_path(column_name)
     label = f"Column {path[0]!r}" if len(path) == 1 else f"Field {path[-1]!r}"
@@ -1581,17 +1437,12 @@ def split_column_to_list(
             ],
         }
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param column_name: Top-level column name or nested path ending at a UTF-8 string struct field.
-    :type column_name: FieldPath
-    :param delimiter: Non-empty literal delimiter string.
-    :type delimiter: NonEmptyStr
+    :param pa.Table table: Input PyArrow table batch.
+    :param FieldPath column_name: Top-level column name or nested path ending at a UTF-8 string struct field.
+    :param NonEmptyStr delimiter: Non-empty literal delimiter string.
     :param output_column: Optional name for an appended list column or sibling struct field; replaces
-        the target when omitted.
-    :type output_column: NonBlankStr | None
-    :return: New PyArrow table with the split list column or struct field.
-    :rtype: pa.Table
+    :param NonBlankStr | None output_column: Optional name for an appended list column or sibling struct field; replaces
+    :return pa.Table: New PyArrow table with the split list column or struct field.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is not
         a valid field path, ``delimiter`` is not a non-empty ``str``, or ``output_column`` is neither
         ``None`` nor a non-blank ``str``.
@@ -1610,8 +1461,7 @@ def split_column_to_list(
 def _validate_parse_field_type(field: pa.Field) -> None:
     """Validate that ``field.type`` is a flat scalar Arrow type castable from string.
 
-    :param field: Target schema field to validate.
-    :type field: pa.Field
+    :param pa.Field field: Target schema field to validate.
     :raises TypeError: If ``field.type`` is nested, null, dictionary, run-end encoded, or not castable from string.
     """
     dtype = field.type
@@ -1633,10 +1483,8 @@ def _validate_parse_field_type(field: pa.Field) -> None:
 def _resolve_parse_struct_type(schema: pa.Schema | pa.StructType) -> pa.StructType:
     """Validate ``schema`` and normalize its fields into a ``pyarrow.StructType``.
 
-    :param schema: Target PyArrow schema or struct type defining output fields.
-    :type schema: pa.Schema | pa.StructType
-    :return: Normalized ``pyarrow.StructType`` preserving field types, nullability, and metadata.
-    :rtype: pa.StructType
+    :param pa.Schema | pa.StructType schema: Target PyArrow schema or struct type defining output fields.
+    :return pa.StructType: Normalized ``pyarrow.StructType`` preserving field types, nullability, and metadata.
     :raises TypeError: If ``schema`` contains an unsupported field type.
     :raises ValueError: If ``schema`` has no fields, blank field names, or duplicate field names.
     """
@@ -1666,14 +1514,10 @@ def _resolve_field_replacements(
 ) -> tuple[tuple[pa.Field, str], ...]:
     r"""Validate ``output_mapping`` and compile RE2 pattern and backreferences upfront.
 
-    :param struct_type: Normalized output struct type.
-    :type struct_type: pa.StructType
-    :param pattern: RE2 regular expression pattern.
-    :type pattern: str
-    :param output_mapping: Optional mapping from schema field names to RE2 replacement strings.
-    :type output_mapping: Mapping[str, str] | None
-    :return: Ordered pairs of ``(field, replacement)`` matching ``struct_type`` field order.
-    :rtype: tuple[tuple[pa.Field, str], ...]
+    :param pa.StructType struct_type: Normalized output struct type.
+    :param str pattern: RE2 regular expression pattern.
+    :param Mapping[str, str] | None output_mapping: Optional mapping from schema field names to RE2 replacement strings.
+    :return tuple[tuple[pa.Field, str], ...]: Ordered pairs of ``(field, replacement)`` matching ``struct_type`` field order.
     :raises ValueError: If ``output_mapping`` omits schema fields, includes unknown fields, or default mapping exceeds 9 fields.
     :raises pyarrow.ArrowInvalid: If RE2 rejects ``pattern`` or any replacement string.
     """
@@ -1715,16 +1559,11 @@ def _cast_extracted_field(
 ) -> tuple[pa.Array, pa.BooleanArray]:
     """Cast extracted string values to ``field.type``, logging and masking per-item cast errors.
 
-    :param flat_items: Flat Arrow string array of split items for error logging.
-    :type flat_items: pa.Array
-    :param extracted: Extracted Arrow string array produced for ``field``.
-    :type extracted: pa.Array
-    :param field: Target PyArrow struct field defining destination data type.
-    :type field: pa.Field
-    :param valid_mask: Boolean mask marking items valid prior to casting ``field``.
-    :type valid_mask: pa.BooleanArray
-    :return: Pair ``(cast_array, updated_valid_mask)`` with failed items masked to null.
-    :rtype: tuple[pa.Array, pa.BooleanArray]
+    :param pa.Array flat_items: Flat Arrow string array of split items for error logging.
+    :param pa.Array extracted: Extracted Arrow string array produced for ``field``.
+    :param pa.Field field: Target PyArrow struct field defining destination data type.
+    :param pa.BooleanArray valid_mask: Boolean mask marking items valid prior to casting ``field``.
+    :return tuple[pa.Array, pa.BooleanArray]: Pair ``(cast_array, updated_valid_mask)`` with failed items masked to null.
     """
     masked = pc.if_else(valid_mask, extracted, pa.scalar(None, type=extracted.type))
     if field.type == masked.type:
@@ -1765,12 +1604,9 @@ def _cast_extracted_field(
 def _clear_non_nullable_child_validity(child_arr: pa.Array, field: pa.Field) -> pa.Array:
     """Drop the validity bitmap on a child array whose field is non-nullable.
 
-    :param child_arr: Child array aligned to a parent ``StructArray``.
-    :type child_arr: pa.Array
-    :param field: Target struct field metadata and nullability declaration.
-    :type field: pa.Field
-    :return: Child array with null count ``0`` when ``field.nullable`` is ``False``.
-    :rtype: pa.Array
+    :param pa.Array child_arr: Child array aligned to a parent ``StructArray``.
+    :param pa.Field field: Target struct field metadata and nullability declaration.
+    :return pa.Array: Child array with null count ``0`` when ``field.nullable`` is ``False``.
     """
     if not field.nullable and child_arr.null_count > 0:
         # parquet writers reject non-nullable child fields with validity bitmaps even under masked struct slots
@@ -1787,12 +1623,9 @@ def _clear_non_nullable_child_validity(child_arr: pa.Array, field: pa.Field) -> 
 def _parse_flat_items(flat_items: pa.Array, spec: RegexParseSpec) -> pa.Array:
     """Parse a flat string array into a ``pyarrow.StructArray``.
 
-    :param flat_items: Flat Arrow string array to parse.
-    :type flat_items: pa.Array
-    :param spec: Validated regex parse specification.
-    :type spec: RegexParseSpec
-    :return: ``pyarrow.StructArray`` with null slots for items failing regex match or cast.
-    :rtype: pa.Array
+    :param pa.Array flat_items: Flat Arrow string array to parse.
+    :param RegexParseSpec spec: Validated regex parse specification.
+    :return pa.Array: ``pyarrow.StructArray`` with null slots for items failing regex match or cast.
     """
     if len(flat_items) == 0:
         return pa.array([], type=spec.struct_type)
@@ -1830,14 +1663,10 @@ def _resolve_regex_parse_spec(
 ) -> RegexParseSpec:
     """Validate regex parse arguments and construct their reusable specification.
 
-    :param pattern: RE2 regular expression applied to each input string.
-    :type pattern: str
-    :param schema: Target schema defining output struct fields.
-    :type schema: pa.Schema | pa.StructType
-    :param output_mapping: Optional mapping from schema fields to RE2 replacement strings.
-    :type output_mapping: Mapping[str, str] | None
-    :return: Validated regex parse specification.
-    :rtype: RegexParseSpec
+    :param str pattern: RE2 regular expression applied to each input string.
+    :param pa.Schema | pa.StructType schema: Target schema defining output struct fields.
+    :param Mapping[str, str] | None output_mapping: Optional mapping from schema fields to RE2 replacement strings.
+    :return RegexParseSpec: Validated regex parse specification.
     """
     struct_type = _resolve_parse_struct_type(schema)
     return RegexParseSpec(
@@ -1884,18 +1713,12 @@ def regex_parse(
             None,
         ]
 
-    :param table: Input PyArrow table batch.
-    :type table: pa.Table
-    :param column_name: Top-level column name or nested path selecting string values or lists of strings.
-    :type column_name: FieldPath
-    :param pattern: Non-empty RE2 regular expression pattern.
-    :type pattern: NonEmptyStr
-    :param schema: Target ``pyarrow.Schema`` or ``pyarrow.StructType`` defining struct fields and types.
-    :type schema: pa.Schema | pa.StructType
-    :param options: Optional ``output_mapping`` field map and ``output_column`` target name.
-    :type options: Unpack[RegexParseOptions]
-    :return: New PyArrow table with parsed struct values saved at the target.
-    :rtype: pa.Table
+    :param pa.Table table: Input PyArrow table batch.
+    :param FieldPath column_name: Top-level column name or nested path selecting string values or lists of strings.
+    :param NonEmptyStr pattern: Non-empty RE2 regular expression pattern.
+    :param pa.Schema | pa.StructType schema: Target ``pyarrow.Schema`` or ``pyarrow.StructType`` defining struct fields and types.
+    :param Unpack[RegexParseOptions] options: Optional ``output_mapping`` field map and ``output_column`` target name.
+    :return pa.Table: New PyArrow table with parsed struct values saved at the target.
     :raises pydantic.ValidationError: If public arguments or ``options`` are invalid.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
     :raises TypeError: If the target Arrow data type or any ``schema`` field type is unsupported.

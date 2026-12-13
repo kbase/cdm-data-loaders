@@ -53,8 +53,7 @@ class RuleCatalogue(BaseModel):
     def rules(self) -> dict[str, Rule]:
         """Map rule ID to rule in catalogue order.
 
-        :return: Mapping of rule IDs to ``Rule`` instances.
-        :rtype: dict[str, Rule]
+        :return dict[str, Rule]: Mapping of rule IDs to ``Rule`` instances.
         """
         return {rule.id: rule for section in self.sections for rule in section.rules}
 
@@ -98,8 +97,7 @@ class Case(BaseModel):
     def schema(self) -> Path:  # type: ignore[override]
         """Return the input schema file path for this converter case.
 
-        :return: Resolved input schema path.
-        :rtype: Path
+        :return Path: Resolved input schema path.
         """
         return self.schema_path
 
@@ -107,8 +105,7 @@ class Case(BaseModel):
     def anchor(self) -> str:
         """Return the stable HTML anchor for the case.
 
-        :return: Lowercase kebab-case HTML anchor string.
-        :rtype: str
+        :return str: Lowercase kebab-case HTML anchor string.
         """
         return format_case_anchor(self.suite, self.name)
 
@@ -129,11 +126,9 @@ class ErrorCase(BaseModel):
 def load_rules(path: Path) -> RuleCatalogue:
     """Load a ``rules.yaml`` catalogue, rejecting duplicate rule IDs.
 
-    :param path: Path to ``rules.yaml``.
-    :type path: Path
+    :param Path path: Path to ``rules.yaml``.
     :raises ValueError: If duplicate rule IDs appear in the catalogue.
-    :return: Parsed ``RuleCatalogue`` including top-level front-matter metadata.
-    :rtype: RuleCatalogue
+    :return RuleCatalogue: Parsed ``RuleCatalogue`` including top-level front-matter metadata.
     """
     raw = load_yaml_dict(path)
     seen: set[str] = set()
@@ -168,14 +163,10 @@ def load_rules(path: Path) -> RuleCatalogue:
 def _load_run(directory: Path, raw: dict[str, Any], case_xml_tag: str | None) -> Run:
     """Parse one run entry inside a converter ``case.yaml`` manifest.
 
-    :param directory: Case directory containing fixture files.
-    :type directory: Path
-    :param raw: Raw YAML mapping for one run.
-    :type raw: dict[str, Any]
-    :param case_xml_tag: Optional case-level default XML tag.
-    :type case_xml_tag: str | None
-    :return: Parsed ``Run`` specification.
-    :rtype: Run
+    :param Path directory: Case directory containing fixture files.
+    :param dict[str, Any] raw: Raw YAML mapping for one run.
+    :param str | None case_xml_tag: Optional case-level default XML tag.
+    :return Run: Parsed ``Run`` specification.
     """
     rejected = raw.get("expected_rejected")
     extra_tables = raw.get("extra_expected_json", {})
@@ -197,12 +188,9 @@ def _load_run(directory: Path, raw: dict[str, Any], case_xml_tag: str | None) ->
 def load_case(manifest: Path, suite: str) -> Case:
     """Load one converter ``case.yaml`` manifest.
 
-    :param manifest: Path to ``case.yaml``.
-    :type manifest: Path
-    :param suite: Suite name (e.g. ``"spec"`` or ``"examples"``).
-    :type suite: str
-    :return: Parsed ``Case`` specification.
-    :rtype: Case
+    :param Path manifest: Path to ``case.yaml``.
+    :param str suite: Suite name (e.g. ``"spec"`` or ``"examples"``).
+    :return Case: Parsed ``Case`` specification.
     """
     raw = load_yaml_dict(manifest)
     directory = manifest.parent
@@ -227,10 +215,8 @@ def load_case(manifest: Path, suite: str) -> Case:
 def load_cases(suite_dir: Path) -> list[Case]:
     """Load every ``<suite_dir>/*/case.yaml`` manifest sorted by directory name.
 
-    :param suite_dir: Suite directory containing case subdirectories.
-    :type suite_dir: Path
-    :return: Ordered list of ``Case`` instances.
-    :rtype: list[Case]
+    :param Path suite_dir: Suite directory containing case subdirectories.
+    :return list[Case]: Ordered list of ``Case`` instances.
     """
     return [load_case(manifest, suite_dir.name) for manifest in sorted(suite_dir.glob(f"*/{CASE_MANIFEST}"))]
 
@@ -238,10 +224,8 @@ def load_cases(suite_dir: Path) -> list[Case]:
 def load_error_cases(manifest: Path) -> list[ErrorCase]:
     """Load an error ``manifest.yaml`` file.
 
-    :param manifest: Path to ``errors/manifest.yaml``.
-    :type manifest: Path
-    :return: Ordered list of ``ErrorCase`` instances.
-    :rtype: list[ErrorCase]
+    :param Path manifest: Path to ``errors/manifest.yaml``.
+    :return list[ErrorCase]: Ordered list of ``ErrorCase`` instances.
     """
     raw = load_yaml_dict(manifest)
     return [

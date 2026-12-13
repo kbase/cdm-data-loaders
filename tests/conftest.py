@@ -82,8 +82,7 @@ DEFAULT_VCR_CONFIG = frozendict(
 def vcr_config() -> dict[str, Any]:
     """Return VCR configuration for recording and replaying HTTP cassettes.
 
-    :return: VCR configuration dictionary.
-    :rtype: dict[str, Any]
+    :return dict[str, Any]: VCR configuration dictionary.
     """
     return {**DEFAULT_VCR_CONFIG}
 
@@ -92,8 +91,7 @@ def vcr_config() -> dict[str, Any]:
 def qsv_cmd() -> str:
     """Resolve and version-check the ``qsv`` binary once per test session, skipping if not installed.
 
-    :return: Path to the validated ``qsv`` executable.
-    :rtype: str
+    :return str: Path to the validated ``qsv`` executable.
     """
     return resolve_qsv_cmd()
 
@@ -102,10 +100,8 @@ def qsv_cmd() -> str:
 def library_xsd(tmp_path: Path) -> Path:
     """Write the minimal library XSD fixture to ``tmp_path``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Path to the written ``library.xsd`` file.
-    :rtype: Path
+    :param Path tmp_path: Per-test temporary directory.
+    :return Path: Path to the written ``library.xsd`` file.
     """
     xsd_path = tmp_path / "library.xsd"
     xsd_path.write_text(LIBRARY_XSD, encoding="utf-8")
@@ -115,8 +111,7 @@ def library_xsd(tmp_path: Path) -> Path:
 def pytest_addoption(parser: pytest.Parser) -> None:
     """Register custom command-line options for Docker, smoke, and state-audit test runs.
 
-    :param parser: Pytest CLI option parser.
-    :type parser: pytest.Parser
+    :param pytest.Parser parser: Pytest CLI option parser.
     """
     parser.addoption(
         "--run-docker",
@@ -171,8 +166,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 def pytest_configure(config: pytest.Config) -> None:
     """Register the passive global state mutation audit plugin when ``--state-audit`` is enabled.
 
-    :param config: Active pytest configuration object.
-    :type config: pytest.Config
+    :param pytest.Config config: Active pytest configuration object.
     """
     if config.getoption("--state-audit") and not config.pluginmanager.has_plugin("cdm_state_audit"):
         config.pluginmanager.register(StateAuditPlugin(), name="cdm_state_audit")
@@ -181,10 +175,8 @@ def pytest_configure(config: pytest.Config) -> None:
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     """Skip opt-in ``docker`` and ``state_audit`` tests unless explicitly requested on the command line.
 
-    :param config: Active pytest configuration object.
-    :type config: pytest.Config
-    :param items: Collected test items to filter or mark in place.
-    :type items: list[pytest.Item]
+    :param pytest.Config config: Active pytest configuration object.
+    :param list[pytest.Item] items: Collected test items to filter or mark in place.
     """
     run_docker = bool(config.getoption("--run-docker"))
     run_state_audit = is_marker_explicitly_selected(config.option.markexpr, "state_audit")
@@ -203,8 +195,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 def _find_notebook_utils() -> bool:
     """Return whether KBase Lakehouse ``berdl_notebook_utils`` is installed in the active environment.
 
-    :return: ``True`` when both spark session and database helpers are importable.
-    :rtype: bool
+    :return bool: ``True`` when both spark session and database helpers are importable.
     """
     try:
         sss = find_spec("berdl_notebook_utils.setup_spark_session")
@@ -218,8 +209,7 @@ def _find_notebook_utils() -> bool:
 def pytest_runtest_setup(item: pytest.Item) -> None:
     """Skip or fail ``requires_spark`` tests when ``berdl_notebook_utils`` is unavailable.
 
-    :param item: Active pytest test item.
-    :type item: pytest.Item
+    :param pytest.Item item: Active pytest test item.
     """
     if "requires_spark" not in item.keywords or _find_notebook_utils():
         return
@@ -236,8 +226,7 @@ def pytest_runtest_setup(item: pytest.Item) -> None:
 def _preserve_transient_sys_modules() -> Generator[None]:
     """Restore or remove any transient test/spec modules added or replaced during a block.
 
-    :return: Context manager yielding ``None``.
-    :rtype: Generator[None]
+    :return Generator[None]: Context manager yielding ``None``.
     """
     saved_modules = dict(sys.modules)
     try:
@@ -262,8 +251,7 @@ def _isolated_cli_and_env() -> Generator[None]:
     Declared before fixtures that depend on ``monkeypatch`` so teardown runs after ``monkeypatch.undo()``,
     ensuring decorators such as ``@mock_aws`` cannot leak credentials through ``monkeypatch``'s undo stack.
 
-    :return: Generator yielding ``None``.
-    :rtype: Generator[None]
+    :return Generator[None]: Generator yielding ``None``.
     """
     clean_env = {
         k: v
@@ -288,10 +276,8 @@ def _isolated_cli_and_env() -> Generator[None]:
 def isolated_logging(_isolated_cli_and_env: None) -> Generator[None]:
     """Reset ``init_logger``'s record of the applied config and undo any logging changes made by the test.
 
-    :param _isolated_cli_and_env: Root CLI/env isolation fixture ordered outside logging isolation.
-    :type _isolated_cli_and_env: None
-    :return: Generator yielding ``None``.
-    :rtype: Generator[None]
+    :param None _isolated_cli_and_env: Root CLI/env isolation fixture ordered outside logging isolation.
+    :return Generator[None]: Generator yielding ``None``.
     """
     with preserve_logging_state():
         yield
@@ -301,10 +287,8 @@ def isolated_logging(_isolated_cli_and_env: None) -> Generator[None]:
 def isolated_xsv_metaschema_state(_isolated_cli_and_env: None) -> Generator[None]:
     """Reset the XSV metaschema cache and validator registration around every test.
 
-    :param _isolated_cli_and_env: Root CLI/env isolation fixture ordered outside metaschema isolation.
-    :type _isolated_cli_and_env: None
-    :return: Generator yielding ``None``.
-    :rtype: Generator[None]
+    :param None _isolated_cli_and_env: Root CLI/env isolation fixture ordered outside metaschema isolation.
+    :return Generator[None]: Generator yielding ``None``.
     """
     with preserve_xsv_metaschema_state():
         yield
@@ -314,10 +298,8 @@ def isolated_xsv_metaschema_state(_isolated_cli_and_env: None) -> Generator[None
 def logging_setup(_isolated_dlt_config: None, caplog: pytest.LogCaptureFixture) -> None:
     """Configure test logger levels and propagation inside ``isolated_logging`` and after dlt runtime setup.
 
-    :param _isolated_dlt_config: Root dlt config isolation fixture.
-    :type _isolated_dlt_config: None
-    :param caplog: Active pytest log capture fixture.
-    :type caplog: pytest.LogCaptureFixture
+    :param None _isolated_dlt_config: Root dlt config isolation fixture.
+    :param pytest.LogCaptureFixture caplog: Active pytest log capture fixture.
     """
     vcr_logger = logging.getLogger("vcr")
     vcr_logger.setLevel(logging.ERROR)
@@ -335,14 +317,10 @@ def isolate_dlt_pipelines_dir(
 ) -> Generator[None]:
     """Set ``DLT_DATA_DIR`` to ``tmp_path`` and deactivate any active ``PipelineContext`` on teardown.
 
-    :param _isolated_dlt_config: Root dlt config isolation fixture.
-    :type _isolated_dlt_config: None
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Generator yielding ``None``.
-    :rtype: Generator[None]
+    :param None _isolated_dlt_config: Root dlt config isolation fixture.
+    :param Path tmp_path: Per-test temporary directory.
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return Generator[None]: Generator yielding ``None``.
     """
     monkeypatch.setenv("DLT_DATA_DIR", str(tmp_path))
     yield
@@ -355,10 +333,9 @@ def isolate_dlt_pipelines_dir(
 def spark(tmp_path: Path) -> Generator[SparkSession]:
     """Generate a local Spark session with ``spark.sql.warehouse.dir`` set to ``tmp_path``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Generator yielding ``SparkSession``.
-    :rtype: Generator[SparkSession]
+    :param Path tmp_path: Per-test temporary directory.
+    :return Generator[SparkSession]: Generator yielding ``SparkSession``.
+    :raises <bare>: if the handled exception cannot be processed
     """
     logger = logging.getLogger(__name__)
     try:
@@ -394,8 +371,7 @@ def spark(tmp_path: Path) -> Generator[SparkSession]:
 def test_data_dir() -> Path:
     """Return the shared ``tests/data`` directory.
 
-    :return: Path to ``tests/data``.
-    :rtype: Path
+    :return Path: Path to ``tests/data``.
     """
     return TEST_DATA_DIR
 
@@ -404,8 +380,7 @@ def test_data_dir() -> Path:
 def write_gzip_file() -> Callable[[Path, str, str], Path]:
     """Return a helper that writes UTF-8 text content to a gzip-compressed file.
 
-    :return: Writer callable ``(directory, filename, content) -> Path``.
-    :rtype: Callable[[Path, str, str], Path]
+    :return Callable[[Path, str, str], Path]: Writer callable ``(directory, filename, content) -> Path``.
     """
 
     def _write(directory: Path, filename: str, content: str) -> Path:
@@ -424,10 +399,8 @@ def write_gzip_jsonl_file(
 ) -> Callable[[Path, str, list[str]], Path]:
     """Return a helper that writes JSON Lines strings to a gzip-compressed file.
 
-    :param write_gzip_file: Gzip file writer fixture.
-    :type write_gzip_file: Callable[[Path, str, str], Path]
-    :return: Writer callable ``(directory, filename, lines) -> Path``.
-    :rtype: Callable[[Path, str, list[str]], Path]
+    :param Callable[[Path, str, str], Path] write_gzip_file: Gzip file writer fixture.
+    :return Callable[[Path, str, list[str]], Path]: Writer callable ``(directory, filename, lines) -> Path``.
     """
 
     def _write(directory: Path, filename: str, lines: list[str]) -> Path:
@@ -440,10 +413,8 @@ def write_gzip_jsonl_file(
 def _isolated_dlt_config(request: pytest.FixtureRequest) -> Generator[None]:
     """Isolate every test's dlt config and secrets provider chain, seeded with standard test destinations.
 
-    :param request: Active pytest fixture request.
-    :type request: pytest.FixtureRequest
-    :return: Generator yielding ``None``.
-    :rtype: Generator[None]
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return Generator[None]: Generator yielding ``None``.
     """
     request.getfixturevalue("isolated_logging")
     request.getfixturevalue("isolated_xsv_metaschema_state")
@@ -455,10 +426,8 @@ def _isolated_dlt_config(request: pytest.FixtureRequest) -> Generator[None]:
 def dlt_destination_config(tmp_path: Path) -> Generator[str]:
     """Point the ``local_fs`` dlt destination at a per-test directory under ``tmp_path``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Generator yielding destination name ``"local_fs"``.
-    :rtype: Generator[str]
+    :param Path tmp_path: Per-test temporary directory.
+    :return Generator[str]: Generator yielding destination name ``"local_fs"``.
     """
     bucket = tmp_path / "bucket"
     bucket.mkdir()
@@ -475,12 +444,9 @@ def dlt_destination_config(tmp_path: Path) -> Generator[str]:
 def destination_bucket(tmp_path: Path, dlt_destination_config: str) -> Path:
     """Return the ``bucket_url`` directory of the ``local_fs`` destination in ``dlt.config``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Active destination name fixture ensuring ``bucket`` exists.
-    :type dlt_destination_config: str
-    :return: Destination bucket directory path.
-    :rtype: Path
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture ensuring ``bucket`` exists.
+    :return Path: Destination bucket directory path.
     """
     _ = dlt_destination_config
     return tmp_path / "bucket"
@@ -490,10 +456,8 @@ def destination_bucket(tmp_path: Path, dlt_destination_config: str) -> Path:
 def mock_s3_client(monkeypatch: pytest.MonkeyPatch) -> Generator[S3Client]:
     """Yield a Moto-backed ``S3Client`` pre-seeded with ``TEST_BUCKET`` and ``ALT_BUCKET``.
 
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Generator yielding ``S3Client``.
-    :rtype: Generator[S3Client]
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return Generator[S3Client]: Generator yielding ``S3Client``.
     """
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")

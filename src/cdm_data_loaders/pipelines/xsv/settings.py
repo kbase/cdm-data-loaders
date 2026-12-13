@@ -62,12 +62,9 @@ SHORTCUTS: Final[dict[str, str]] = {
 class XsvTableConfig:
     """Resolved validation schema and input PyArrow schema for one XSV table.
 
-    :param table_name: Target input table name and subdirectory name in multi-table mode.
-    :type table_name: str
-    :param validated_schema: Parsed, validated XSV JSON Schema.
-    :type validated_schema: ValidatedXsvSchema
-    :param pyarrow_schema: PyArrow schema used to type XSV columns during DuckDB reading.
-    :type pyarrow_schema: pa.Schema
+    :param str table_name: Target input table name and subdirectory name in multi-table mode.
+    :param ValidatedXsvSchema validated_schema: Parsed, validated XSV JSON Schema.
+    :param pa.Schema pyarrow_schema: PyArrow schema used to type XSV columns during DuckDB reading.
     """
 
     table_name: str
@@ -90,8 +87,7 @@ def classify_xsv_schema_error(exc: Exception, err_msg: str) -> XsvSchemaError:
 
     :param Exception exc: Original exception raised while loading or converting the schema.
     :param str err_msg: Formatted error message passed to the classified exception.
-    :return: Classified :class:`XsvSchemaError` instance.
-    :rtype: XsvSchemaError
+    :return XsvSchemaError: Classified :class:`XsvSchemaError` instance.
     """
     if (
         common_err := classify_common_jsonschema_error(
@@ -113,9 +109,9 @@ def load_validated_xsv_schema(schema_file: Path) -> ValidatedXsvSchema:
     """Load and validate an XSV JSON Schema file, raising a classified :class:`XsvSchemaError` on failure.
 
     :param Path schema_file: Path to the XSV JSON Schema file.
-    :return: Validated XSV JSON Schema instance.
-    :rtype: ValidatedXsvSchema
+    :return ValidatedXsvSchema: Validated XSV JSON Schema instance.
     :raises XsvSchemaError: If ``schema_file`` cannot be read, parsed, dereferenced, or validated as XSV.
+    :raises classify_xsv_schema_error: if the operation cannot be completed
     """
     try:
         return ValidatedXsvSchema.from_file(schema_file)
@@ -220,7 +216,10 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
         table_name: str,
         default_pyarrow_schema: pa.Schema | None = None,
     ) -> None:
-        """Load and validate a single XSV schema file and resolve ``_schema_map``."""
+        """Load and validate a single XSV schema file and resolve ``_schema_map``.
+
+        :raises classify_xsv_schema_error: if the operation cannot be completed
+        """
         validated_schema = load_validated_xsv_schema(schema_file)
         try:
             pyarrow_schema = self._resolve_input_pyarrow_schema(
@@ -243,7 +242,11 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
         super()._resolve_settings_schema_map(default_pyarrow_schema=pyarrow_schema)
 
     def _resolve_multi_table_schema_map(self, entity_schemas: str) -> None:
-        """Load ``ENTITY_SCHEMAS`` for multi-table XSV ingestion and resolve ``_schema_map``."""
+        """Load ``ENTITY_SCHEMAS`` for multi-table XSV ingestion and resolve ``_schema_map``.
+
+        :raises classify_xsv_schema_error: if errors
+        :raises _classify_xsv_registry_error: if the operation cannot be completed
+        """
         try:
             self._schema_registry = load_xsv_schema_registry(entity_schemas)
         except Exception as e:
@@ -282,8 +285,7 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
     def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:
         """Load and validate single- or multi-table XSV schemas and resolve ``_schema_map``.
 
-        :param default_pyarrow_schema: Optional PyArrow schema override used when no transform is registered.
-        :type default_pyarrow_schema: pa.Schema | None
+        :param pa.Schema | None default_pyarrow_schema: Optional PyArrow schema override used when no transform is registered.
         :raises ValueError: If schema configuration mode arguments are missing or conflicting.
         """
         entity_schemas = getattr(self, ENTITY_SCHEMAS_MODULE, None)
@@ -321,8 +323,7 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
     def single_table_config(self) -> XsvTableConfig:
         """Return the resolved configuration for single-table mode.
 
-        :return: Single-table configuration.
-        :rtype: XsvTableConfig
+        :return XsvTableConfig: Single-table configuration.
         :raises RuntimeError: If multi-table mode is active or schemas have not been validated.
         """
         if self.is_multi_table:

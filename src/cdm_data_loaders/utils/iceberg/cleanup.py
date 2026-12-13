@@ -40,12 +40,9 @@ def _wrap_catalog_finalizer[C: (SqlCatalog, RestCatalog)](
 ) -> None:
     """Attach a weakref finalizer on catalog initialization and invoke it on ``close()``.
 
-    :param catalog_cls: PyIceberg catalog class whose ``__init__`` and ``close`` methods are wrapped
-    :type catalog_cls: type[C]
-    :param get_cleanup_fn: callback returning a zero-arg resource cleanup callable for an initialized catalog
-    :type get_cleanup_fn: Callable[[C], Callable[[], object] | None]
-    :return: None
-    :rtype: None
+    :param type[C] catalog_cls: PyIceberg catalog class whose ``__init__`` and ``close`` methods are wrapped
+    :param Callable[[C], Callable[[], object] | None] get_cleanup_fn: callback returning a zero-arg resource cleanup callable for an initialized catalog
+    :return None: None
     """
     orig_init = catalog_cls.__init__
     orig_close = catalog_cls.close
@@ -76,8 +73,10 @@ def install_iceberg_catalog_cleanup() -> None:
     which fails with ``sqlite3.ProgrammingError`` unless ``check_same_thread=False`` is set on SQLite
     connections.
 
-    :return: None
-    :rtype: None
+    :return None: None
+
+    The installed ``SqlCatalog.create_namespace`` wrapper raises ``NamespaceAlreadyExistsError``
+    when the database reports a duplicate namespace.
     """
     if _cleanup_state.installed:
         return

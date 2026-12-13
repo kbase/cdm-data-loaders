@@ -62,14 +62,10 @@ def build_xsv_content(
 ) -> str:
     """Build delimited text content from rows, prefixed with ``header`` when supplied.
 
-    :param rows: Sequence of row cell sequences.
-    :type rows: Sequence[Row]
-    :param delimiter: Field delimiter character.
-    :type delimiter: str
-    :param header: Optional header cell sequence.
-    :type header: Sequence[str] | None
-    :return: Newline-terminated delimited text.
-    :rtype: str
+    :param Sequence[Row] rows: Sequence of row cell sequences.
+    :param str delimiter: Field delimiter character.
+    :param Sequence[str] | None header: Optional header cell sequence.
+    :return str: Newline-terminated delimited text.
     """
     lines: list[str] = []
     if header is not None:
@@ -81,14 +77,10 @@ def build_xsv_content(
 def write_xsv(directory: Path, content: str | bytes, file_name: str = "data.tsv") -> Path:
     """Write ``content`` to ``directory / file_name`` and return the written ``Path``.
 
-    :param directory: Target directory.
-    :type directory: Path
-    :param content: Text or raw byte payload.
-    :type content: str | bytes
-    :param file_name: File basename inside ``directory``.
-    :type file_name: str
-    :return: Written file path.
-    :rtype: Path
+    :param Path directory: Target directory.
+    :param str | bytes content: Text or raw byte payload.
+    :param str file_name: File basename inside ``directory``.
+    :return Path: Written file path.
     """
     path = directory / file_name
     if isinstance(content, bytes):
@@ -101,8 +93,7 @@ def write_xsv(directory: Path, content: str | bytes, file_name: str = "data.tsv"
 def resolve_qsv_cmd() -> str:
     """Resolve and version-check the ``qsv`` binary via :func:`qsv_check`, skipping when not installed.
 
-    :return: Path to the validated ``qsv`` executable.
-    :rtype: str
+    :return str: Path to the validated ``qsv`` executable.
     """
     try:
         return qsv_check()
@@ -113,12 +104,9 @@ def resolve_qsv_cmd() -> str:
 def make_xsv_settings_factory(tmp_path: Path, dlt_destination_config: str) -> Callable[..., XsvIngestSettings]:
     """Return a factory building validated ``XsvIngestSettings`` instances staged under ``tmp_path``.
 
-    :param tmp_path: Pytest temporary directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Active ``dlt`` destination name.
-    :type dlt_destination_config: str
-    :return: Factory building ``XsvIngestSettings``.
-    :rtype: Callable[..., XsvIngestSettings]
+    :param Path tmp_path: Pytest temporary directory.
+    :param str dlt_destination_config: Active ``dlt`` destination name.
+    :return Callable[..., XsvIngestSettings]: Factory building ``XsvIngestSettings``.
     """
 
     def _factory(
@@ -155,13 +143,9 @@ def make_xsv_settings_factory(tmp_path: Path, dlt_destination_config: str) -> Ca
 def write_xsv_input_file(settings: XsvIngestSettings, file_name: str, content: str) -> Path:
     """Write ``content`` to ``settings.input_dir / file_name`` and return its ``Path``.
 
-    :param settings: Configured ``XsvIngestSettings``.
-    :type settings: XsvIngestSettings
-    :param file_name: Relative filename inside ``settings.input_dir``.
-    :type file_name: str
-    :param content: Raw XSV text.
-    :type content: str
-    :return: Written file path.
-    :rtype: Path
+    :param XsvIngestSettings settings: Configured ``XsvIngestSettings``.
+    :param str file_name: Relative filename inside ``settings.input_dir``.
+    :param str content: Raw XSV text.
+    :return Path: Written file path.
     """
     return write_xsv(Path(settings.input_dir), content, file_name)

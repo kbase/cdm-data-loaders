@@ -18,14 +18,10 @@ def check_or_write_files(
 ) -> int:
     """Compare each ``(output_path, rendered_text)`` pair against disk and report stale files or write updates.
 
-    :param outputs: Iterable of ``(output_path, rendered_text)`` pairs.
-    :type outputs: Iterable[tuple[Path, str]]
-    :param check: When ``True``, report stale files to ``sys.stderr`` and return ``1`` without writing.
-    :type check: bool
-    :param repo_root: Repository root used to format relative paths on ``stderr``.
-    :type repo_root: Path
-    :return: ``0`` if all files match (or are written), ``1`` if ``check`` is ``True`` and any file is stale.
-    :rtype: int
+    :param Iterable[tuple[Path, str]] outputs: Iterable of ``(output_path, rendered_text)`` pairs.
+    :param bool check: When ``True``, report stale files to ``sys.stderr`` and return ``1`` without writing.
+    :param Path repo_root: Repository root used to format relative paths on ``stderr``.
+    :return int: ``0`` if all files match (or are written), ``1`` if ``check`` is ``True`` and any file is stale.
     """
     stale: list[Path] = []
     for output_path, text in outputs:

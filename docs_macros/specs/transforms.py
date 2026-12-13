@@ -29,12 +29,9 @@ def discover_transform_specs(
 ) -> MappingProxyType[str, TransformSpecConfig]:
     """Discover transform specification directories containing ``rules.yaml``.
 
-    :param specs_root: Root containing transform specification families.
-    :type specs_root: Path
-    :param docs_dir: Documentation output directory.
-    :type docs_dir: Path
-    :return: Read-only mapping of specification names to configurations.
-    :rtype: MappingProxyType[str, TransformSpecConfig]
+    :param Path specs_root: Root containing transform specification families.
+    :param Path docs_dir: Documentation output directory.
+    :return MappingProxyType[str, TransformSpecConfig]: Read-only mapping of specification names to configurations.
     """
     configs: dict[str, TransformSpecConfig] = {}
     for data_dir in iter_spec_dirs(specs_root):
@@ -53,8 +50,7 @@ def discover_transform_specs(
 def _cached_default_transform_specs() -> MappingProxyType[str, TransformSpecConfig]:
     """Return cached repository transform specifications.
 
-    :return: Repository transform specification mapping.
-    :rtype: MappingProxyType[str, TransformSpecConfig]
+    :return MappingProxyType[str, TransformSpecConfig]: Repository transform specification mapping.
     """
     return discover_transform_specs()
 
@@ -62,10 +58,9 @@ def _cached_default_transform_specs() -> MappingProxyType[str, TransformSpecConf
 def resolve_transform_config(name_or_config: str | TransformSpecConfig) -> TransformSpecConfig:
     """Resolve a transform specification name or return a supplied configuration.
 
-    :param name_or_config: Specification name or configuration.
-    :type name_or_config: str | TransformSpecConfig
-    :return: Resolved transform specification configuration.
-    :rtype: TransformSpecConfig
+    :param str | TransformSpecConfig name_or_config: Specification name or configuration.
+    :return TransformSpecConfig: Resolved transform specification configuration.
+    :raises KeyError: if name_or_config not in configs
     """
     if isinstance(name_or_config, TransformSpecConfig):
         return name_or_config
@@ -79,10 +74,8 @@ def resolve_transform_config(name_or_config: str | TransformSpecConfig) -> Trans
 def _format_params(run: TransformRun) -> str:
     """Format transform arguments for a run table cell.
 
-    :param run: Transform run.
-    :type run: TransformRun
-    :return: Comma-separated argument representations.
-    :rtype: str
+    :param TransformRun run: Transform run.
+    :return str: Comma-separated argument representations.
     """
     return ", ".join(f"`{key}={value!r}`" for key, value in run.params.items()) or "—"
 
@@ -95,16 +88,11 @@ def _build_run_context(
 ) -> TransformRunContext:
     """Build a documentation run context with optional before-and-after fixtures.
 
-    :param case: Case containing the run.
-    :type case: TransformCase
-    :param run: Executable transform run.
-    :type run: TransformRun
-    :param inputs: Named input tables.
-    :type inputs: dict[str, pa.Table]
-    :param expected: Named expected output tables.
-    :type expected: dict[str, pa.Table]
-    :return: Renderable run context.
-    :rtype: TransformRunContext
+    :param TransformCase case: Case containing the run.
+    :param TransformRun run: Executable transform run.
+    :param dict[str, pa.Table] inputs: Named input tables.
+    :param dict[str, pa.Table] expected: Named expected output tables.
+    :return TransformRunContext: Renderable run context.
     """
     outcome = f"`{run.output_type}`" if run.error is None else f"raises `{run.error.type}` (`{run.error.match}`)"
     context = TransformRunContext(
@@ -139,16 +127,11 @@ def _build_case_context(
 ) -> TransformCaseContext:
     """Build a transform case context with resolved rule links.
 
-    :param case: Transform case.
-    :type case: TransformCase
-    :param catalogue: Loaded rule catalogue.
-    :type catalogue: RuleCatalogue
-    :param inputs: Named input tables.
-    :type inputs: dict[str, pa.Table]
-    :param expected: Named expected output tables.
-    :type expected: dict[str, pa.Table]
-    :return: Renderable case context.
-    :rtype: TransformCaseContext
+    :param TransformCase case: Transform case.
+    :param RuleCatalogue catalogue: Loaded rule catalogue.
+    :param dict[str, pa.Table] inputs: Named input tables.
+    :param dict[str, pa.Table] expected: Named expected output tables.
+    :return TransformCaseContext: Renderable case context.
     """
     return TransformCaseContext(
         name=case.name,
@@ -165,10 +148,8 @@ def _build_case_context(
 def _build_matrix(cases: tuple[TransformCase, ...]) -> tuple[tuple[str, ...], tuple[SimpleTableRow, ...]]:
     """Build a transform-by-input-type support matrix from manifest runs.
 
-    :param cases: Loaded transform cases.
-    :type cases: tuple[TransformCase, ...]
-    :return: Matrix headers and rows.
-    :rtype: tuple[tuple[str, ...], tuple[SimpleTableRow, ...]]
+    :param tuple[TransformCase, ...] cases: Loaded transform cases.
+    :return tuple[tuple[str, ...], tuple[SimpleTableRow, ...]]: Matrix headers and rows.
     """
     transform_names = tuple(dict.fromkeys(case.transform for case in cases if case.transform != "chained_parse_prefix"))
     input_types = tuple(dict.fromkeys(run.input_type for case in cases for run in case.runs))
@@ -197,10 +178,8 @@ def _build_matrix(cases: tuple[TransformCase, ...]) -> tuple[tuple[str, ...], tu
 def build_transform_spec_context(name_or_config: str | TransformSpecConfig) -> TransformSpecPageContext:
     """Build the complete transform specification page context.
 
-    :param name_or_config: Specification name or configuration.
-    :type name_or_config: str | TransformSpecConfig
-    :return: Transform page context.
-    :rtype: TransformSpecPageContext
+    :param str | TransformSpecConfig name_or_config: Specification name or configuration.
+    :return TransformSpecPageContext: Transform page context.
     """
     config = resolve_transform_config(name_or_config)
     catalogue = load_rules(config.data_dir / "rules.yaml")

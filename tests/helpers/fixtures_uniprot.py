@@ -40,11 +40,8 @@ SAMPLE_RAW_ROWS: Final[tuple[frozendict[str, str], ...]] = (
 def wrap_entry_xml(xml: str, namespace: str) -> str:
     """Wrap XML text in an ``<entry xmlns='...'>`` element.
 
-    :param xml: Inner XML payload.
-    :type xml: str
-    :param namespace: Target XML namespace URI.
-    :type namespace: str
-    :return: Wrapped ``<entry>`` XML document fragment.
-    :rtype: str
+    :param str xml: Inner XML payload.
+    :param str namespace: Target XML namespace URI.
+    :return str: Wrapped ``<entry>`` XML document fragment.
     """
     return f"<entry xmlns='{namespace}'>{xml}</entry>"

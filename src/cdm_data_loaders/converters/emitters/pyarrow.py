@@ -117,7 +117,6 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
         :param SchemaDocument document: the schema document to convert
         :return pa.Schema: the Arrow schema
         :raises PyArrowEmitterError: if the root does not resolve to a struct
-        :raises self._non_struct_root_error: if the operation cannot be completed
         """
         result = self._emit_root_node(document)
         if pa.types.is_struct(result):
@@ -167,6 +166,13 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
         return metadata
 
     def _struct_type(self, properties: tuple[SchemaField, ...], ctx: ConversionContext, depth: int) -> pa.DataType:
+        """Build an Arrow struct from schema fields.
+
+        :param tuple[SchemaField, ...] properties: Fields to include in the struct.
+        :param ConversionContext ctx: Draft-specific metadata context.
+        :param int depth: Current nesting depth.
+        :return pa.DataType: Arrow struct type.
+        """
         return pa.struct(
             [
                 pa.field(
@@ -180,15 +186,32 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
         )
 
     def _map_type(self, key_type: pa.DataType, value_type: pa.DataType, *, value_nullable: bool) -> pa.MapType:
+        """Build an Arrow map type.
+
+        :param pa.DataType key_type: Type of map keys.
+        :param pa.DataType value_type: Type of map values.
+        :param bool value_nullable: Whether map values can be null.
+        :return pa.MapType: Arrow map type.
+        """
         return pa.map_(key_type, pa.field("value", value_type, nullable=value_nullable))
 
     def _array_type(self, element_type: pa.DataType, *, element_nullable: bool) -> pa.ListType:
+        """Build an Arrow list type.
+
+        :param pa.DataType element_type: Type of list elements.
+        :param bool element_nullable: Whether list elements can be null.
+        :return pa.ListType: Arrow list type.
+        """
         return pa.list_(pa.field("item", element_type, nullable=element_nullable))
 
     def _emit_map(self, node: TypedNode, ctx: ConversionContext, depth: int = 0) -> pa.MapType:
         """Emit a map with independently typed keys, values, and value field metadata.
 
-        :raises self._error_cls: if node.key_type is None or node.value_type is None
+        :param TypedNode node: Map node to convert.
+        :param ConversionContext ctx: Draft-specific metadata context.
+        :param int depth: Current nesting depth.
+        :return pa.MapType: Arrow map type.
+        :raises PyArrowEmitterError: If ``node.key_type`` or ``node.value_type`` is ``None``.
         """
         if node.key_type is None or node.value_type is None:
             msg = "Map nodes require both key_type and value_type"
@@ -204,7 +227,13 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
         )
 
     def _emit_array(self, node: TypedNode, ctx: ConversionContext, depth: int = 0) -> pa.ListType:
-        """Emit homogeneous arrays, preserving element field nullability and metadata."""
+        """Emit homogeneous arrays, preserving element field nullability and metadata.
+
+        :param TypedNode node: Array node to convert.
+        :param ConversionContext ctx: Draft-specific metadata context.
+        :param int depth: Current nesting depth.
+        :return pa.ListType: Arrow list type.
+        """
         element = self._resolve_array_element(node)
         if element is None:
             return self._array_type(self._string_type(), element_nullable=True)
@@ -218,7 +247,12 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
         )
 
     def _emit_logical(self, node: TypedNode) -> pa.DataType | None:
-        """Preserve physical widths and logical source types without a JSON encoding."""
+        """Preserve physical widths and logical source types without a JSON encoding.
+
+        :param TypedNode node: Node with logical type hints.
+        :return pa.DataType | None: Arrow type, or ``None`` if no logical mapping applies.
+        :raises PyArrowEmitterError: If decimal precision or scale is unsupported.
+        """
         if node.provenance is not None and node.provenance.source == "json-schema":
             return _emit_jsonschema_logical(node, self.format_map)
         hints = node.hints
@@ -238,7 +272,12 @@ class PyArrowEmitter(_TabularEmitterBase[pa.DataType]):
 
 
 def _emit_jsonschema_logical(node: TypedNode, format_map: Mapping[str, pa.DataType]) -> pa.DataType | None:
-    """Resolve PyArrow scalar type for a strict ``json-schema`` node using ``format_map``."""
+    """Resolve PyArrow scalar type for a strict ``json-schema`` node using ``format_map``.
+
+    :param TypedNode node: JSON Schema node with logical type hints.
+    :param Mapping[str, pa.DataType] format_map: Mapping from string formats to Arrow types.
+    :return pa.DataType | None: Mapped Arrow type, or ``None`` if no mapping applies.
+    """
     logical_key = node.hints.logical_type
     jsonschema_label = node.provenance.metadata.get("jsonschema_type") if node.provenance is not None else None
     if logical_key is None or not isinstance(jsonschema_label, str):
@@ -255,14 +294,24 @@ def _emit_jsonschema_logical(node: TypedNode, format_map: Mapping[str, pa.DataTy
 
 
 def _emit_logical_integer(hints: NodeHints) -> pa.DataType | None:
-    """Resolve signed or unsigned physical integer width from logical hints."""
+    """Resolve signed or unsigned physical integer width from logical hints.
+
+    :param NodeHints hints: Integer logical type and bit-width hints.
+    :return pa.DataType | None: Arrow integer type, or ``None`` if no width is specified.
+    """
     if hints.logical_type is not None and hints.logical_type in UNSIGNED_INT_LOGICAL_TYPE_MAP:
         return UNSIGNED_INT_LOGICAL_TYPE_MAP[hints.logical_type]
     return _integer_type(hints.bit_width) if hints.bit_width is not None else None
 
 
 def _decimal_type(hints: NodeHints, *, wei: bool) -> pa.DataType:
-    """Select decimal128 or decimal256 from precision and scale hints."""
+    """Select decimal128 or decimal256 from precision and scale hints.
+
+    :param NodeHints hints: Decimal precision and scale hints.
+    :param bool wei: Whether to use the default precision for Wei values.
+    :return pa.DataType: Arrow decimal type.
+    :raises PyArrowEmitterError: If precision or scale is unsupported.
+    """
     precision, scale = resolve_logical_decimal(
         hints,
         default_precision=WEI_PRECISION if wei else DECIMAL128_MAX_PRECISION,
@@ -274,7 +323,11 @@ def _decimal_type(hints: NodeHints, *, wei: bool) -> pa.DataType:
 
 
 def _timestamp_unit(precision: int | None) -> str:
-    """Convert a count of fractional second digits to an Arrow time unit."""
+    """Convert a count of fractional second digits to an Arrow time unit.
+
+    :param int | None precision: Number of fractional second digits.
+    :return str: Arrow timestamp unit.
+    """
     if precision is None:
         return "us"
     if precision == 0:
@@ -285,7 +338,11 @@ def _timestamp_unit(precision: int | None) -> str:
 
 
 def _integer_type(bit_width: int) -> pa.DataType:
-    """Select the narrowest signed Arrow integer holding the given bit width."""
+    """Select the narrowest signed Arrow integer holding the given bit width.
+
+    :param int bit_width: Required integer width in bits.
+    :return pa.DataType: Signed Arrow integer type.
+    """
     if bit_width <= INT8_WIDTH:
         return pa.int8()
     if bit_width <= INT16_WIDTH:

@@ -25,12 +25,9 @@ type ArrowListType = pa.ListType | pa.LargeListType | pa.FixedSizeListType | pa.
 def with_schema_description(schema: pa.Schema, description: str) -> pa.Schema:
     """Return a copy of ``schema`` with UTF-8 ``b"comment"`` metadata set to ``description``.
 
-    :param schema: Input PyArrow schema.
-    :type schema: pa.Schema
-    :param description: Table description text stored under ``b"comment"``.
-    :type description: str
-    :return: PyArrow schema with updated ``b"comment"`` metadata.
-    :rtype: pa.Schema
+    :param pa.Schema schema: Input PyArrow schema.
+    :param str description: Table description text stored under ``b"comment"``.
+    :return pa.Schema: PyArrow schema with updated ``b"comment"`` metadata.
     """
     merged_metadata = {
         **(schema.metadata or {}),
@@ -46,12 +43,9 @@ def assemble_pyarrow_schema(
 ) -> pa.Schema:
     """Assemble a PyArrow table schema from a ``pa.StructType`` component or sequence of ``pa.Field`` instances.
 
-    :param component: struct component or sequence of PyArrow fields
-    :type component: pa.StructType | Sequence[pa.Field]
-    :param metadata: optional schema-level metadata
-    :type metadata: Mapping[str, str | bytes] | None
-    :return: assembled PyArrow schema
-    :rtype: pa.Schema
+    :param pa.StructType | Sequence[pa.Field] component: struct component or sequence of PyArrow fields
+    :param Mapping[str, str | bytes] | None metadata: optional schema-level metadata
+    :return pa.Schema: assembled PyArrow schema
     :raises ValueError: if ``component`` contains no fields
     """
     fields = list(component)
@@ -64,10 +58,8 @@ def assemble_pyarrow_schema(
 def unwrap_dictionary_type(dtype: pa.DataType) -> pa.DataType:
     """Unwrap ``pa.DictionaryType`` to its underlying ``value_type``.
 
-    :param dtype: Input PyArrow data type.
-    :type dtype: pa.DataType
-    :return: Underlying ``value_type`` when dictionary-encoded, else ``dtype``.
-    :rtype: pa.DataType
+    :param pa.DataType dtype: Input PyArrow data type.
+    :return pa.DataType: Underlying ``value_type`` when dictionary-encoded, else ``dtype``.
     """
     return dtype.value_type if isinstance(dtype, pa.DictionaryType) else dtype
 
@@ -75,10 +67,8 @@ def unwrap_dictionary_type(dtype: pa.DataType) -> pa.DataType:
 def decode_field_metadata(metadata: Mapping[bytes | str, bytes | str] | None) -> dict[str, str]:
     """Decode PyArrow UTF-8 byte or string key/value metadata into string pairs.
 
-    :param metadata: Optional raw PyArrow field metadata mapping.
-    :type metadata: Mapping[bytes | str, bytes | str] | None
-    :return: Decoded string-to-string metadata dictionary.
-    :rtype: dict[str, str]
+    :param Mapping[bytes | str, bytes | str] | None metadata: Optional raw PyArrow field metadata mapping.
+    :return dict[str, str]: Decoded string-to-string metadata dictionary.
     """
     if not metadata:
         return {}
@@ -91,10 +81,8 @@ def decode_field_metadata(metadata: Mapping[bytes | str, bytes | str] | None) ->
 def is_any_binary_type(dtype: pa.DataType) -> bool:
     """Return ``True`` when ``dtype`` is any raw or fixed-size PyArrow binary type.
 
-    :param dtype: PyArrow data type to inspect.
-    :type dtype: pa.DataType
-    :return: ``True`` for binary, large_binary, binary_view, or fixed_size_binary.
-    :rtype: bool
+    :param pa.DataType dtype: PyArrow data type to inspect.
+    :return bool: ``True`` for binary, large_binary, binary_view, or fixed_size_binary.
     """
     return (
         pa.types.is_binary(dtype)
@@ -107,10 +95,8 @@ def is_any_binary_type(dtype: pa.DataType) -> bool:
 def is_any_string_type(dtype: pa.DataType) -> bool:
     """Return ``True`` when ``dtype`` is any UTF-8 PyArrow string type.
 
-    :param dtype: PyArrow data type to inspect.
-    :type dtype: pa.DataType
-    :return: ``True`` for string, large_string, or string_view.
-    :rtype: bool
+    :param pa.DataType dtype: PyArrow data type to inspect.
+    :return bool: ``True`` for string, large_string, or string_view.
     """
     return pa.types.is_string(dtype) or pa.types.is_large_string(dtype) or pa.types.is_string_view(dtype)
 
@@ -118,10 +104,8 @@ def is_any_string_type(dtype: pa.DataType) -> bool:
 def is_non_json_arrow_type(dtype: pa.DataType) -> bool:
     """Return ``True`` when ``dtype`` cannot be round-tripped directly via ``json.dumps`` at recursion cutoff.
 
-    :param dtype: PyArrow data type to inspect.
-    :type dtype: pa.DataType
-    :return: ``True`` for date, timestamp, time, duration, decimal, or binary types.
-    :rtype: bool
+    :param pa.DataType dtype: PyArrow data type to inspect.
+    :return bool: ``True`` for date, timestamp, time, duration, decimal, or binary types.
     """
     return (
         pa.types.is_date(dtype)

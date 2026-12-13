@@ -46,10 +46,8 @@ type SettingsFactory = Callable[[type[BaseSettings], str, Mapping[str, str]], Ba
 def make_cli_arg(arg: str) -> str:
     """Format a settings field name as its CLI option flag.
 
-    :param arg: Field name or single-character shortcut.
-    :type arg: str
-    :return: ``--kebab-case`` or ``-x`` CLI flag string.
-    :rtype: str
+    :param str arg: Field name or single-character shortcut.
+    :return str: ``--kebab-case`` or ``-x`` CLI flag string.
     """
     return f"{'--' if len(arg) > 1 else '-'}{arg.replace('_', '-')}"
 
@@ -60,10 +58,8 @@ def check_settings(
 ) -> None:
     """Assert that ``settings_object.model_dump()`` equals ``expected``.
 
-    :param settings_object: Instantiated ``BaseSettings`` object.
-    :type settings_object: BaseSettings
-    :param expected: Expected dumped field dictionary.
-    :type expected: dict[str, Any] | frozendict[str, Any]
+    :param BaseSettings settings_object: Instantiated ``BaseSettings`` object.
+    :param dict[str, Any] | frozendict[str, Any] expected: Expected dumped field dictionary.
     """
     assert settings_object.model_dump() == expected
 
@@ -71,12 +67,9 @@ def check_settings(
 def local_io_expected(input_dir: Path | str, output_dir: Path) -> dict[str, Any]:
     """Build expected ``model_dump`` entries for ``InputLocalOutputSettings`` with default logging.
 
-    :param input_dir: Local input directory ``Path`` or remote URL string.
-    :type input_dir: Path | str
-    :param output_dir: Local output directory ``Path``.
-    :type output_dir: Path
-    :return: Expected base IO settings dictionary.
-    :rtype: dict[str, Any]
+    :param Path | str input_dir: Local input directory ``Path`` or remote URL string.
+    :param Path output_dir: Local output directory ``Path``.
+    :return dict[str, Any]: Expected base IO settings dictionary.
     """
     resolved_input = str(input_dir.resolve()) if isinstance(input_dir, Path) else input_dir
     return {
@@ -89,14 +82,10 @@ def local_io_expected(input_dir: Path | str, output_dir: Path) -> dict[str, Any]
 def cts_expected(input_dir: Path | str, output_dir: Path, **overrides: object) -> dict[str, Any]:
     """Build expected ``model_dump`` dictionary for ``CtsSettings`` with optional overrides.
 
-    :param input_dir: Local input directory ``Path`` or remote URL string.
-    :type input_dir: Path | str
-    :param output_dir: Local output directory ``Path``.
-    :type output_dir: Path
-    :param overrides: Field overrides merged into the expected dictionary.
-    :type overrides: object
-    :return: Expected ``CtsSettings`` dictionary.
-    :rtype: dict[str, Any]
+    :param Path | str input_dir: Local input directory ``Path`` or remote URL string.
+    :param Path output_dir: Local output directory ``Path``.
+    :param object overrides: Field overrides merged into the expected dictionary.
+    :return dict[str, Any]: Expected ``CtsSettings`` dictionary.
     """
     resolved_output_dir = output_dir.resolve()
     use_pipeline_dir = bool(
@@ -124,14 +113,10 @@ def make_cts_settings[S: CtsSettings](
 ) -> S:
     """Create standard input/output directories and log config under ``base_dir`` and instantiate ``settings_cls``.
 
-    :param settings_cls: Concrete ``CtsSettings`` subclass to construct.
-    :type settings_cls: type[S]
-    :param base_dir: Parent directory for default ``input/``, ``output/``, and ``logging.json``.
-    :type base_dir: Path
-    :param overrides: Keyword arguments overriding the default settings fields.
-    :type overrides: object
-    :return: Instantiated ``settings_cls`` object.
-    :rtype: S
+    :param type[S] settings_cls: Concrete ``CtsSettings`` subclass to construct.
+    :param Path base_dir: Parent directory for default ``input/``, ``output/``, and ``logging.json``.
+    :param object overrides: Keyword arguments overriding the default settings fields.
+    :return S: Instantiated ``settings_cls`` object.
     """
     input_dir = base_dir / "input"
     input_dir.mkdir(parents=True, exist_ok=True)
@@ -156,12 +141,9 @@ def make_cts_settings[S: CtsSettings](
 def settings_to_argv(settings: BaseSettings, *, exclude: Iterable[str] = ()) -> list[str]:
     """Derive CLI arguments from a settings instance.
 
-    :param settings: ``BaseSettings`` instance to serialize as CLI flags.
-    :type settings: BaseSettings
-    :param exclude: Field names to omit from the resulting argument list.
-    :type exclude: Iterable[str]
-    :return: Command-line argument list reproducing ``settings``.
-    :rtype: list[str]
+    :param BaseSettings settings: ``BaseSettings`` instance to serialize as CLI flags.
+    :param Iterable[str] exclude: Field names to omit from the resulting argument list.
+    :return list[str]: Command-line argument list reproducing ``settings``.
     """
     argv: list[str] = []
     excluded_fields: set[str] = set(getattr(type(settings), "model_computed_fields", {}).keys()) | set(exclude)
@@ -192,10 +174,8 @@ class CliArgSpec:
 def build_cli_arg_specs(settings_cls: type[BaseSettings]) -> dict[str, CliArgSpec]:
     """Introspect the ``argparse`` parser that ``pydantic-settings`` builds for ``settings_cls``.
 
-    :param settings_cls: Settings class to introspect.
-    :type settings_cls: type[BaseSettings]
-    :return: Mapping from field name to ``CliArgSpec``.
-    :rtype: dict[str, CliArgSpec]
+    :param type[BaseSettings] settings_cls: Settings class to introspect.
+    :return dict[str, CliArgSpec]: Mapping from field name to ``CliArgSpec``.
     """
     parser = CliSettingsSource(settings_cls).root_parser
     actions = getattr(parser, "_actions", ())
@@ -218,8 +198,7 @@ def build_cli_arg_specs(settings_cls: type[BaseSettings]) -> dict[str, CliArgSpe
 def assert_no_cli_clashes(settings_cls: type[CdmDataLoadersBase]) -> None:
     """Assert that no two CLI option names on ``settings_cls`` collide.
 
-    :param settings_cls: Settings class to check.
-    :type settings_cls: type[CdmDataLoadersBase]
+    :param type[CdmDataLoadersBase] settings_cls: Settings class to check.
     """
     settings_cls.check_aliases()
     build_cli_arg_specs(settings_cls)
@@ -234,16 +213,11 @@ def assert_cli_field_roundtrips(
 ) -> None:
     """Assert every registered CLI flag for ``field_name`` parses ``raw_value`` to ``expected_value``.
 
-    :param settings_cls: Settings class under test.
-    :type settings_cls: type[BaseSettings]
-    :param field_name: Target model field name.
-    :type field_name: str
-    :param raw_value: Raw string-convertible CLI value.
-    :type raw_value: object
-    :param expected_value: Expected parsed Python value on the model.
-    :type expected_value: object
-    :param required: Optional required field values needed to construct ``settings_cls``.
-    :type required: dict[str, Any] | None
+    :param type[BaseSettings] settings_cls: Settings class under test.
+    :param str field_name: Target model field name.
+    :param object raw_value: Raw string-convertible CLI value.
+    :param object expected_value: Expected parsed Python value on the model.
+    :param dict[str, Any] | None required: Optional required field values needed to construct ``settings_cls``.
     """
     specs = build_cli_arg_specs(settings_cls)
     option_strings = specs[field_name].option_strings
@@ -267,10 +241,8 @@ def assert_cli_field_roundtrips(
 def assert_spark_rows_equal(result_rows: list[Row], expected_rows: list[Row]) -> None:
     """Compare collected PySpark DataFrame rows as dictionaries independent of row order.
 
-    :param result_rows: Actual rows returned by ``df.collect()``.
-    :type result_rows: list[Row]
-    :param expected_rows: Expected rows returned by ``df.collect()``.
-    :type expected_rows: list[Row]
+    :param list[Row] result_rows: Actual rows returned by ``df.collect()``.
+    :param list[Row] expected_rows: Expected rows returned by ``df.collect()``.
     """
     results_dict = [r.asDict() for r in result_rows]
     expected_dict = [r.asDict() for r in expected_rows]
@@ -284,12 +256,9 @@ def assert_spark_rows_equal(result_rows: list[Row], expected_rows: list[Row]) ->
 def write_json_or_yaml(path: Path, data_structure: dict[str, Any]) -> Path:
     """Write ``data_structure`` to ``path`` as JSON or YAML based on the file suffix.
 
-    :param path: Target file path.
-    :type path: Path
-    :param data_structure: Mapping to serialize.
-    :type data_structure: dict[str, Any]
-    :return: Written ``path``.
-    :rtype: Path
+    :param Path path: Target file path.
+    :param dict[str, Any] data_structure: Mapping to serialize.
+    :return Path: Written ``path``.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(data_structure) if path.suffix.lower() == ".json" else yaml.safe_dump(data_structure)
@@ -300,10 +269,8 @@ def write_json_or_yaml(path: Path, data_structure: dict[str, Any]) -> Path:
 def jsonlines_text_to_objects(text: str) -> list[dict[str, Any]]:
     """Parse all non-empty lines of a JSON Lines string.
 
-    :param text: Newline-delimited JSON text.
-    :type text: str
-    :return: Parsed list of JSON dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param str text: Newline-delimited JSON text.
+    :return list[dict[str, Any]]: Parsed list of JSON dictionaries.
     """
     return [json.loads(line) for line in text.splitlines() if line.strip()]
 
@@ -317,16 +284,11 @@ def register_temp_module(
 ) -> str:
     """Create an in-memory module with ``attrs`` and register it in ``sys.modules`` via ``monkeypatch``.
 
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :param prefix: Module name prefix when ``name`` is omitted.
-    :type prefix: str
-    :param name: Optional explicit module name.
-    :type name: str | None
-    :param attrs: Attributes to bind on the synthetic module.
-    :type attrs: object
-    :return: Registered module name.
-    :rtype: str
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :param str prefix: Module name prefix when ``name`` is omitted.
+    :param str | None name: Optional explicit module name.
+    :param object attrs: Attributes to bind on the synthetic module.
+    :return str: Registered module name.
     """
     module_name = name or f"{prefix}_{uuid4().hex}"
     module = ModuleType(module_name)
@@ -339,10 +301,8 @@ def register_temp_module(
 def strip_none_values[T](value: T) -> T:
     """Recursively remove keys with ``None`` values from nested dicts and lists.
 
-    :param value: Input Python value.
-    :type value: T
-    :return: Copy with ``None``-valued dictionary entries removed.
-    :rtype: T
+    :param T value: Input Python value.
+    :return T: Copy with ``None``-valued dictionary entries removed.
     """
     if isinstance(value, dict):
         return cast("T", {k: strip_none_values(v) for k, v in value.items() if v is not None})
@@ -358,12 +318,9 @@ class NestedPathError(ValueError):
 def set_nested(target: dict[str, Any], path: Sequence[str], value: object) -> None:
     """Set a leaf through a nonempty sequence of string keys, creating missing dicts.
 
-    :param target: Dictionary to mutate in place.
-    :type target: dict[str, Any]
-    :param path: Nonempty sequence of string keys leading to the leaf.
-    :type path: Sequence[str]
-    :param value: Value to assign at the leaf key.
-    :type value: object
+    :param dict[str, Any] target: Dictionary to mutate in place.
+    :param Sequence[str] path: Nonempty sequence of string keys leading to the leaf.
+    :param object value: Value to assign at the leaf key.
     :raises NestedPathError: If ``path`` is empty, not a sequence of strings, or collides with a non-dict intermediate.
     """
     if not path or isinstance(path, str | bytes) or not all(isinstance(fragment, str) for fragment in path):

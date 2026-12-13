@@ -30,10 +30,8 @@ ENTITY_SCHEMAS: Final[dict[str, dict[str, Any]]] = {
 def filter_annotation_report(record: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Discard annotation report records without a non-empty top-level ``reports`` list.
 
-    :param record: validated annotation report record
-    :type record: dict[str, Any]
-    :return: mapping with ``annotation_report`` row when ``reports`` is non-empty, or empty dict
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] record: validated annotation report record
+    :return dict[str, list[dict[str, Any]]]: mapping with ``annotation_report`` row when ``reports`` is non-empty, or empty dict
     """
     if not record.get("reports"):
         return {}

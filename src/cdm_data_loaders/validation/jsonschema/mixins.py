@@ -39,8 +39,7 @@ class ExternalRefsCheckedMixin(BaseModel):
     def _check_refs_resolvable(self) -> Self:
         """Verify all ``$ref`` pointers resolve offline without flattening ``$ref`` or ``allOf``.
 
-        :return: Validated schema wrapper with ``_ref_registry`` populated.
-        :rtype: Self
+        :return Self: Validated schema wrapper with ``_ref_registry`` populated.
         :raises DereferencingError: If any ``$ref`` cannot be resolved offline.
         """
         self._ref_registry = check_refs_resolvable(self.jsonschema, self.additional_resources, base_dir=self.base_dir)
@@ -50,8 +49,7 @@ class ExternalRefsCheckedMixin(BaseModel):
     def ref_registry(self) -> Registry[Any]:
         """Return the offline ``referencing.Registry`` populated during validation.
 
-        :return: Offline ``referencing.Registry`` instance.
-        :rtype: Registry[Any]
+        :return Registry[Any]: Offline ``referencing.Registry`` instance.
         :raises RuntimeError: If the registry has not been initialized.
         """
         if self._ref_registry is None:
@@ -62,10 +60,8 @@ class ExternalRefsCheckedMixin(BaseModel):
     def build_validator(self, *, format_checker: FormatChecker | None = None) -> Validator:
         """Construct a ``jsonschema`` validator instance wired with ``self.ref_registry``.
 
-        :param format_checker: Optional ``FormatChecker`` for format validation.
-        :type format_checker: FormatChecker | None
-        :return: Configured ``jsonschema`` validator instance.
-        :rtype: Validator
+        :param FormatChecker | None format_checker: Optional ``FormatChecker`` for format validation.
+        :return Validator: Configured ``jsonschema`` validator instance.
         """
         kwargs: dict[str, Any] = {"registry": self.ref_registry}
         if format_checker is not None:
@@ -89,10 +85,8 @@ class _RefTransformMixin(BaseModel):
     def _apply_ref_transform(self, info: ValidationInfo) -> Self:
         """Transform ``self.jsonschema`` offline while preserving a top-level ``$schema`` keyword.
 
-        :param info: Pydantic validation context.
-        :type info: ValidationInfo
-        :return: Schema wrapper with ``self.jsonschema`` updated.
-        :rtype: Self
+        :param ValidationInfo info: Pydantic validation context.
+        :return Self: Schema wrapper with ``self.jsonschema`` updated.
         :raises DereferencingError: If any reference is unresolvable, circular, or exceeds ``max_ref_depth``.
         """
         if self._skip_when_already_dereferenced and info.context and info.context.get("already_dereferenced"):
@@ -142,10 +136,8 @@ class XsvStructureMixin(BaseModel):
     def _init_xsv_config(self, info: ValidationInfo) -> Self:
         """Initialize ``_xsv_config`` from the top-level ``x-xsv-config`` section of ``jsonschema``.
 
-        :param info: Pydantic validation context (may carry ``validated_xsv_config``).
-        :type info: ValidationInfo
-        :return: Validated schema wrapper with ``_xsv_config`` populated.
-        :rtype: Self
+        :param ValidationInfo info: Pydantic validation context (may carry ``validated_xsv_config``).
+        :return Self: Validated schema wrapper with ``_xsv_config`` populated.
         :raises ValueError: If ``x-xsv-config`` is missing.
         :raises TypeError: If ``x-xsv-config`` is not a mapping.
         :raises pydantic.ValidationError: If ``x-xsv-config`` fails :class:`XsvConfig` validation.
@@ -180,8 +172,7 @@ class XsvStructureMixin(BaseModel):
     def xsv_config(self) -> XsvConfig:
         """Return the validated :class:`XsvConfig` parsed from ``x-xsv-config``.
 
-        :return: Parsed XSV configuration model.
-        :rtype: XsvConfig
+        :return XsvConfig: Parsed XSV configuration model.
         :raises RuntimeError: If ``xsv_config`` has not been initialized.
         """
         if self._xsv_config is None:
@@ -194,16 +185,14 @@ class XsvStructureMixin(BaseModel):
     def headers(self) -> list[str]:
         """Return the ordered column names from the ``x-headers`` field.
 
-        :return: Ordered list of column header names.
-        :rtype: list[str]
+        :return list[str]: Ordered list of column header names.
         """
         return list(self.xsv_config.headers)
 
     def generate_first_pass_schema(self) -> Self:
         """Build a permissive string-or-null first-pass schema.
 
-        :return: Validated first-pass XSV JSON Schema.
-        :rtype: Self
+        :return Self: Validated first-pass XSV JSON Schema.
         """
         first_pass: dict[str, Any] = {
             **{k: v for k, v in self.jsonschema.items() if k in FIRST_PASS_SCHEMA_KEYS},
@@ -224,8 +213,7 @@ class XsvStructureMixin(BaseModel):
     def first_pass_schema(self) -> Self:
         """Build and cache the permissive first-pass validation schema from ``self``.
 
-        :return: Permissive string-or-null XSV schema for first-pass structural validation.
-        :rtype: Self
+        :return Self: Permissive string-or-null XSV schema for first-pass structural validation.
         """
         if self._first_pass_schema is None:
             self._first_pass_schema = self.generate_first_pass_schema()
@@ -235,8 +223,7 @@ class XsvStructureMixin(BaseModel):
     def qsv_schema(self) -> dict[str, Any]:
         """Return a Draft 2020-12 dictionary ready for ``qsv validate``.
 
-        :return: Dereferenced schema dict with custom XSV ``$schema`` rewritten to Draft 2020-12.
-        :rtype: dict[str, Any]
+        :return dict[str, Any]: Dereferenced schema dict with custom XSV ``$schema`` rewritten to Draft 2020-12.
         """
         if self._qsv_schema is None:
             self._qsv_schema = (

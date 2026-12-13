@@ -56,8 +56,7 @@ N_REFERENCE_XML_ENTRIES: Final[int] = 100
 def generate_dlt_config() -> dict[str, Any]:
     """Return a fresh dlt configuration dictionary seeded with ``local_fs`` and ``s3`` destinations.
 
-    :return: Default test ``dlt.config`` mapping.
-    :rtype: dict[str, Any]
+    :return dict[str, Any]: Default test ``dlt.config`` mapping.
     """
     return {
         "destination": {
@@ -75,14 +74,10 @@ def generate_dlt_config() -> dict[str, Any]:
 def _matches_marker(target: str, name: str, **_kwargs: str | int | bool | None) -> bool:
     """Return whether a marker expression identifier matches ``target``.
 
-    :param target: Marker name to match.
-    :type target: str
-    :param name: Candidate identifier passed by ``Expression.evaluate``.
-    :type name: str
-    :param _kwargs: Optional marker keyword arguments passed by ``Expression.evaluate``.
-    :type _kwargs: str | int | bool | None
-    :return: ``True`` when ``name == target``.
-    :rtype: bool
+    :param str target: Marker name to match.
+    :param str name: Candidate identifier passed by ``Expression.evaluate``.
+    :param str | int | bool | None _kwargs: Optional marker keyword arguments passed by ``Expression.evaluate``.
+    :return bool: ``True`` when ``name == target``.
     """
     return name == target
 
@@ -94,12 +89,9 @@ def is_marker_explicitly_selected(markexpr: str, marker: str) -> bool:
     ``not docs``), negates ``marker`` (such as ``not state_audit``), or fails
     to parse.
 
-    :param markexpr: Raw ``-m`` marker expression string from ``config.option.markexpr``.
-    :type markexpr: str
-    :param marker: Marker identifier to check.
-    :type marker: str
-    :return: ``True`` if ``marker`` appears in ``markexpr`` and evaluates to selected.
-    :rtype: bool
+    :param str markexpr: Raw ``-m`` marker expression string from ``config.option.markexpr``.
+    :param str marker: Marker identifier to check.
+    :return bool: ``True`` if ``marker`` appears in ``markexpr`` and evaluates to selected.
     """
     stripped = markexpr.strip()
     if not stripped:
@@ -126,12 +118,9 @@ class LoggerState:
     def capture(cls, lg: logging.Logger, exclude: logging.Handler | None = None) -> Self:
         """Record the state of ``lg``, omitting ``exclude`` and pytest capture handlers.
 
-        :param lg: Logger instance to inspect.
-        :type lg: logging.Logger
-        :param exclude: Optional handler managed outside the snapshot.
-        :type exclude: logging.Handler | None
-        :return: Captured ``LoggerState``.
-        :rtype: Self
+        :param logging.Logger lg: Logger instance to inspect.
+        :param logging.Handler | None exclude: Optional handler managed outside the snapshot.
+        :return Self: Captured ``LoggerState``.
         """
         handlers = tuple(h for h in lg.handlers if h is not exclude and not isinstance(h, LogCaptureHandler))
         return cls(
@@ -146,10 +135,8 @@ class LoggerState:
     def restore(self, lg: logging.Logger, *extra_handlers: logging.Handler) -> None:
         """Restore ``lg`` to the recorded state while keeping live pytest capture handlers.
 
-        :param lg: Logger instance to restore.
-        :type lg: logging.Logger
-        :param extra_handlers: Externally managed handlers to preserve on ``lg``.
-        :type extra_handlers: logging.Handler
+        :param logging.Logger lg: Logger instance to restore.
+        :param logging.Handler extra_handlers: Externally managed handlers to preserve on ``lg``.
         """
         live_capture_handlers = [
             h
@@ -169,10 +156,8 @@ class LoggerState:
 def preserve_logging_state(exclude_handler: logging.Handler | None = None) -> Generator[None]:
     """Snapshot all logger states, ``cdm_logging.logger_state.applied_key``, and ``sys.excepthook``, restoring them on exit.
 
-    :param exclude_handler: Optional handler managed per test phase.
-    :type exclude_handler: logging.Handler | None
-    :return: Context manager yielding ``None``.
-    :rtype: Generator[None]
+    :param logging.Handler | None exclude_handler: Optional handler managed per test phase.
+    :return Generator[None]: Context manager yielding ``None``.
     """
     root = logging.getLogger()
     manager = logging.Logger.manager
@@ -209,8 +194,7 @@ def preserve_logging_state(exclude_handler: logging.Handler | None = None) -> Ge
 def preserve_xsv_metaschema_state() -> Generator[None]:
     """Reset the XSV metaschema cache around a block and restore validator state on exit.
 
-    :return: Context manager yielding ``None``.
-    :rtype: Generator[None]
+    :return Generator[None]: Context manager yielding ``None``.
     """
     original_resources_files = importlib.resources.files
     was_cached = get_xsv_meta_schema.cache_info().currsize > 0
@@ -233,14 +217,10 @@ def preserve_xsv_metaschema_state() -> Generator[None]:
 def copy_test_files(source_dir: Path, file_names: Iterable[str], dest_dir: Path) -> Path:
     """Copy test files into ``dest_dir``, preserving relative paths and gzip-compressing ``.gz`` targets.
 
-    :param source_dir: Directory holding the source test files.
-    :type source_dir: Path
-    :param file_names: Relative file paths to copy.
-    :type file_names: Iterable[str]
-    :param dest_dir: Target directory (created if missing).
-    :type dest_dir: Path
-    :return: Populated ``dest_dir``.
-    :rtype: Path
+    :param Path source_dir: Directory holding the source test files.
+    :param Iterable[str] file_names: Relative file paths to copy.
+    :param Path dest_dir: Target directory (created if missing).
+    :return Path: Populated ``dest_dir``.
     """
     dest_dir.mkdir(parents=True, exist_ok=True)
     for name in file_names:

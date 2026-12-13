@@ -44,12 +44,9 @@ class ArchiveDescriptorOptions(TypedDict, total=False):
 def build_descriptor_key(assembly_dir: PurePosixPath, key_prefix: PurePosixPath) -> PurePosixPath:
     """Return the S3 key for the live descriptor of ``assembly_dir``.
 
-    :param assembly_dir: assembly directory name
-    :type assembly_dir: PurePosixPath
-    :param key_prefix: Lakehouse S3 key prefix
-    :type key_prefix: PurePosixPath
-    :return: S3 key under ``{key_prefix}/metadata/``
-    :rtype: PurePosixPath
+    :param PurePosixPath assembly_dir: assembly directory name
+    :param PurePosixPath key_prefix: Lakehouse S3 key prefix
+    :return PurePosixPath: S3 key under ``{key_prefix}/metadata/``
     """
     return key_prefix / "metadata" / assembly_dir.with_name(f"{assembly_dir.name}_datapackage.json")
 
@@ -62,16 +59,11 @@ def build_archive_descriptor_key(
 ) -> PurePosixPath:
     """Return the S3 key for the archived descriptor of ``assembly_dir``.
 
-    :param assembly_dir: assembly directory name
-    :type assembly_dir: PurePosixPath
-    :param release_tag: NCBI release tag used in the archive path
-    :type release_tag: str
-    :param key_prefix: Lakehouse S3 key prefix
-    :type key_prefix: PurePosixPath
-    :param archive_reason: reason segment for the archive path
-    :type archive_reason: str
-    :return: S3 key under ``{key_prefix}/archive/{release_tag}/{archive_reason}/metadata/``
-    :rtype: PurePosixPath
+    :param PurePosixPath assembly_dir: assembly directory name
+    :param str release_tag: NCBI release tag used in the archive path
+    :param PurePosixPath key_prefix: Lakehouse S3 key prefix
+    :param str archive_reason: reason segment for the archive path
+    :return PurePosixPath: S3 key under ``{key_prefix}/archive/{release_tag}/{archive_reason}/metadata/``
     """
     return (
         key_prefix
@@ -92,16 +84,11 @@ def create_descriptor(
 ) -> dict[str, Any]:
     """Build a KBase credit metadata descriptor for an NCBI assembly.
 
-    :param assembly_dir: assembly directory name
-    :type assembly_dir: PurePosixPath
-    :param accession_full: accession identifier (for example, ``"GCF_000001215.4"``)
-    :type accession_full: str
-    :param resources: list of :class:`DescriptorResource` entries
-    :type resources: list[DescriptorResource]
-    :param timestamp: optional Unix timestamp override (defaults to current UTC epoch seconds)
-    :type timestamp: int | None
-    :return: descriptor dictionary ready for JSON serialization
-    :rtype: dict[str, Any]
+    :param PurePosixPath assembly_dir: assembly directory name
+    :param str accession_full: accession identifier (for example, ``"GCF_000001215.4"``)
+    :param list[DescriptorResource] resources: list of :class:`DescriptorResource` entries
+    :param int | None timestamp: optional Unix timestamp override (defaults to current UTC epoch seconds)
+    :return dict[str, Any]: descriptor dictionary ready for JSON serialization
     :raises ValueError: if any resource omits ``name`` or ``path``
     """
     ts = timestamp if timestamp is not None else int(datetime.now(UTC).timestamp())
@@ -164,18 +151,12 @@ def upload_descriptor(
 ) -> PurePosixPath:
     """Serialize and upload a descriptor to the live ``metadata/`` S3 path.
 
-    :param descriptor: descriptor dictionary from :func:`create_descriptor`
-    :type descriptor: dict[str, Any]
-    :param assembly_dir: assembly directory name
-    :type assembly_dir: PurePosixPath
-    :param bucket: S3 bucket name
-    :type bucket: PurePosixPath
-    :param key_prefix: Lakehouse S3 key prefix
-    :type key_prefix: PurePosixPath
-    :param dry_run: when ``True``, return the target key without uploading
-    :type dry_run: bool
-    :return: S3 key of the uploaded (or planned) descriptor
-    :rtype: PurePosixPath
+    :param dict[str, Any] descriptor: descriptor dictionary from :func:`create_descriptor`
+    :param PurePosixPath assembly_dir: assembly directory name
+    :param PurePosixPath bucket: S3 bucket name
+    :param PurePosixPath key_prefix: Lakehouse S3 key prefix
+    :param bool dry_run: when ``True``, return the target key without uploading
+    :return PurePosixPath: S3 key of the uploaded (or planned) descriptor
     """
     key = build_descriptor_key(assembly_dir, key_prefix)
     if dry_run:
@@ -197,18 +178,12 @@ def archive_descriptor(
 ) -> bool:
     """Copy a live assembly descriptor to the archive path in S3.
 
-    :param assembly_dir: assembly directory name
-    :type assembly_dir: PurePosixPath
-    :param bucket: S3 bucket name
-    :type bucket: PurePosixPath
-    :param key_prefix: Lakehouse S3 key prefix
-    :type key_prefix: PurePosixPath
-    :param release_tag: NCBI release tag for the archive path
-    :type release_tag: str
-    :param options: optional ``archive_reason`` and ``dry_run`` settings
-    :type options: Unpack[ArchiveDescriptorOptions]
-    :return: ``True`` if archived (or dry-run), ``False`` if the live descriptor was absent
-    :rtype: bool
+    :param PurePosixPath assembly_dir: assembly directory name
+    :param PurePosixPath bucket: S3 bucket name
+    :param PurePosixPath key_prefix: Lakehouse S3 key prefix
+    :param str release_tag: NCBI release tag for the archive path
+    :param Unpack[ArchiveDescriptorOptions] options: optional ``archive_reason`` and ``dry_run`` settings
+    :return bool: ``True`` if archived (or dry-run), ``False`` if the live descriptor was absent
     """
     archive_reason = options.get("archive_reason", "unknown")
     dry_run = options.get("dry_run", False)

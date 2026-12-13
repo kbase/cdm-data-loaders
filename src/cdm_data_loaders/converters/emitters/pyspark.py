@@ -93,7 +93,12 @@ class PySparkEmitter(_TabularEmitterBase[DataType]):
     format_map: SkipJsonSchema[frozendict[str, DataType]] = DEFAULT_FORMAT_MAP
 
     def emit(self, document: SchemaDocument) -> StructType:
-        """Emit a table schema, requiring the result to be a struct."""
+        """Emit a table schema, requiring the result to be a struct.
+
+        :param SchemaDocument document: Schema document to convert.
+        :return StructType: Spark table schema.
+        :raises PySparkEmitterError: If the root does not resolve to a struct.
+        """
         result = self._emit_root_node(document)
         if isinstance(result, StructType):
             return result
@@ -114,6 +119,13 @@ class PySparkEmitter(_TabularEmitterBase[DataType]):
         return metadata
 
     def _struct_type(self, properties: tuple[SchemaField, ...], ctx: ConversionContext, depth: int) -> StructType:
+        """Build a Spark struct from schema fields.
+
+        :param tuple[SchemaField, ...] properties: Fields to include in the struct.
+        :param ConversionContext ctx: Draft-specific metadata context.
+        :param int depth: Current nesting depth.
+        :return StructType: Spark struct type.
+        """
         return StructType(
             [
                 StructField(
@@ -133,6 +145,13 @@ class PySparkEmitter(_TabularEmitterBase[DataType]):
         *,
         value_nullable: bool,
     ) -> MapType:
+        """Build a Spark map type with nullable values.
+
+        :param DataType key_type: Type of map keys.
+        :param DataType value_type: Type of map values.
+        :param bool value_nullable: Ignored; Spark map values are nullable.
+        :return MapType: Spark map type.
+        """
         del value_nullable
         return MapType(key_type, value_type, valueContainsNull=True)
 
@@ -142,11 +161,22 @@ class PySparkEmitter(_TabularEmitterBase[DataType]):
         *,
         element_nullable: bool,
     ) -> ArrayType:
+        """Build a Spark array type with nullable elements.
+
+        :param DataType element_type: Type of array elements.
+        :param bool element_nullable: Ignored; Spark array elements are nullable.
+        :return ArrayType: Spark array type.
+        """
         del element_nullable
         return ArrayType(element_type, containsNull=True)
 
     def _emit_logical(self, node: TypedNode) -> DataType | None:
-        """Preserve physical widths and logical source types without a JSON encoding."""
+        """Preserve physical widths and logical source types without a JSON encoding.
+
+        :param TypedNode node: Node with logical type hints.
+        :return DataType | None: Spark type, or ``None`` if no logical mapping applies.
+        :raises PySparkEmitterError: If decimal precision or scale is unsupported.
+        """
         if node.provenance is not None and node.provenance.source == "json-schema":
             return None
         hints = node.hints

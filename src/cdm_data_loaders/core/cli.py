@@ -17,10 +17,8 @@ logger: Logger = getLogger(__name__)
 class CliRunner[S: LoggerSettings, R = None]:
     """Console-script entry point binding a ``LoggerSettings`` subclass to an action callable.
 
-    :param settings_cls: Pydantic settings class instantiated from CLI flags and environment variables
-    :type settings_cls: type[S]
-    :param action_fn: callable invoked with the instantiated settings object
-    :type action_fn: Callable[[S], R]
+    :param type[S] settings_cls: Pydantic settings class instantiated from CLI flags and environment variables
+    :param Callable[[S], R] action_fn: callable invoked with the instantiated settings object
     """
 
     settings_cls: type[S]
@@ -30,28 +28,24 @@ class CliRunner[S: LoggerSettings, R = None]:
     def pipeline_fn(self) -> Callable[[S], R]:
         """Return ``action_fn`` for pipeline runner introspection.
 
-        :return: bound action or pipeline callable
-        :rtype: Callable[[S], R]
+        :return Callable[[S], R]: bound action or pipeline callable
         """
         return self.action_fn
 
     def __call__(self) -> None:
         """Parse ``sys.argv`` and execute ``action_fn``, returning ``None`` so the process exits with code 0.
 
-        :return: ``None``
-        :rtype: None
+        :return None: ``None``
         """
         self.run()
 
     def run(self, cli_args: list[str] | None = None, **settings_kwargs: object) -> R:
         """Parse ``cli_args`` (default ``sys.argv[1:]``), execute ``action_fn``, and return its result.
 
-        :param cli_args: command-line arguments, or ``None`` to read ``sys.argv[1:]``
-        :type cli_args: list[str] | None
-        :param settings_kwargs: additional keyword overrides forwarded to ``CliApp.run``
-        :type settings_kwargs: object
-        :return: return value from ``action_fn``
-        :rtype: R
+        :param list[str] | None cli_args: command-line arguments, or ``None`` to read ``sys.argv[1:]``
+        :param object settings_kwargs: additional keyword overrides forwarded to ``CliApp.run``
+        :return R: return value from ``action_fn``
+        :raises <bare>: if the handled exception cannot be processed
         """
         try:
             settings = CliApp.run(self.settings_cls, cli_args=cli_args, **settings_kwargs)

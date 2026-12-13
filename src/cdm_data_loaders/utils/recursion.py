@@ -10,12 +10,9 @@ DEFAULT_MAX_RECURSION_DEPTH: Final[int] = 2
 def validate_positive_int_param(value: int, name: str = "max_recursion_depth") -> int:
     """Validate that ``value`` is an integer ``>= 1`` and not a ``bool``.
 
-    :param value: Candidate positive integer value.
-    :type value: int
-    :param name: Parameter name included in error messages.
-    :type name: str
-    :return: Validated integer ``>= 1``.
-    :rtype: int
+    :param int value: Candidate positive integer value.
+    :param str name: Parameter name included in error messages.
+    :return int: Validated integer ``>= 1``.
     :raises TypeError: If ``value`` is a ``bool`` or not an ``int``.
     :raises ValueError: If ``value`` is less than ``1``.
     """

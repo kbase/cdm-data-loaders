@@ -14,12 +14,9 @@ from tests.helpers.fixtures_xsv import make_xsv_settings_factory
 def settings_factory(tmp_path: Path, dlt_destination_config: str) -> Callable[..., XsvIngestSettings]:
     """Return a factory building ``XsvIngestSettings`` staged under ``tmp_path``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Active destination name fixture.
-    :type dlt_destination_config: str
-    :return: Settings factory callable.
-    :rtype: Callable[..., XsvIngestSettings]
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :return Callable[..., XsvIngestSettings]: Settings factory callable.
     """
     return make_xsv_settings_factory(tmp_path, dlt_destination_config)
 
@@ -28,12 +25,9 @@ def settings_factory(tmp_path: Path, dlt_destination_config: str) -> Callable[..
 def work_paths_factory(tmp_path: Path, qsv_cmd: str) -> Callable[[XsvIngestSettings], XsvWorkPaths]:
     """Return a factory building ``XsvWorkPaths`` (scratch dirs and header bytes) for one settings object.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param qsv_cmd: Resolved ``qsv`` executable path fixture.
-    :type qsv_cmd: str
-    :return: Work-paths factory callable.
-    :rtype: Callable[[XsvIngestSettings], XsvWorkPaths]
+    :param Path tmp_path: Per-test temporary directory.
+    :param str qsv_cmd: Resolved ``qsv`` executable path fixture.
+    :return Callable[[XsvIngestSettings], XsvWorkPaths]: Work-paths factory callable.
     """
 
     def _factory(settings: XsvIngestSettings) -> XsvWorkPaths:

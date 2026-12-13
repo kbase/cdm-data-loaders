@@ -34,12 +34,9 @@ from tests.helpers.state_audit import (
 def _make_module_with_spec(name: str, origin: str | None) -> ModuleType:
     """Create a synthetic ``ModuleType`` populated with a ``ModuleSpec`` and optional ``__file__``.
 
-    :param name: Module name.
-    :type name: str
-    :param origin: File path string for ``__spec__.origin`` and ``__file__``, or ``None``.
-    :type origin: str | None
-    :return: Configured ``ModuleType`` instance.
-    :rtype: ModuleType
+    :param str name: Module name.
+    :param str | None origin: File path string for ``__spec__.origin`` and ``__file__``, or ``None``.
+    :return ModuleType: Configured ``ModuleType`` instance.
     """
     mod = ModuleType(name)
     mod.__spec__ = ModuleSpec(name=name, loader=None, origin=origin)
@@ -239,8 +236,7 @@ def test_take_state_snapshot_self_diff_is_empty() -> None:
 def _baseline_snapshot() -> StateSnapshot:
     """Construct a minimal deterministic ``StateSnapshot`` for unit-testing ``diff_state_snapshots``.
 
-    :return: Baseline ``StateSnapshot`` instance.
-    :rtype: StateSnapshot
+    :return StateSnapshot: Baseline ``StateSnapshot`` instance.
     """
     existing_mod = _make_module_with_spec("cdm_data_loaders.existing", str(REPO_ROOT / "src" / "existing.py"))
     return StateSnapshot(

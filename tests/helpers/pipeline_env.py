@@ -40,12 +40,9 @@ def discover_env_settings_file(
 ) -> Path | None:
     """Resolve the environment settings configuration file path.
 
-    :param config_dir: Optional directory passed via ``--dlt-config-dir``.
-    :type config_dir: Path | None
-    :param explicit_settings_file: Optional path passed via ``--settings-file``.
-    :type explicit_settings_file: Path | str | None
-    :return: Resolved ``Path`` to the settings file, or ``None`` when absent.
-    :rtype: Path | None
+    :param Path | None config_dir: Optional directory passed via ``--dlt-config-dir``.
+    :param Path | str | None explicit_settings_file: Optional path passed via ``--settings-file``.
+    :return Path | None: Resolved ``Path`` to the settings file, or ``None`` when absent.
     :raises FileNotFoundError: If ``explicit_settings_file`` does not exist.
     """
     if explicit_settings_file is not None:
@@ -67,10 +64,8 @@ def discover_env_settings_file(
 def parse_env_settings_doc(raw: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     """Split a parsed settings config document into global overrides and per-pipeline overrides.
 
-    :param raw: Parsed settings mapping.
-    :type raw: Mapping[str, Any]
-    :return: Pair of ``(global_overrides, pipeline_overrides)``.
-    :rtype: tuple[dict[str, Any], dict[str, dict[str, Any]]]
+    :param Mapping[str, Any] raw: Parsed settings mapping.
+    :return tuple[dict[str, Any], dict[str, dict[str, Any]]]: Pair of ``(global_overrides, pipeline_overrides)``.
     :raises TypeError: If a ``pipelines.<name>`` entry is not a mapping.
     """
     global_overrides: dict[str, Any] = {}
@@ -98,14 +93,10 @@ def _infer_use_destination(
 ) -> str:
     """Infer target ``use_destination`` name from overrides or dlt config sections.
 
-    :param global_overrides: Global settings overrides.
-    :type global_overrides: Mapping[str, Any]
-    :param dlt_config: Parsed ``config.toml``.
-    :type dlt_config: Mapping[str, Any]
-    :param dlt_secrets: Parsed ``secrets.toml``.
-    :type dlt_secrets: Mapping[str, Any]
-    :return: Destination name.
-    :rtype: str
+    :param Mapping[str, Any] global_overrides: Global settings overrides.
+    :param Mapping[str, Any] dlt_config: Parsed ``config.toml``.
+    :param Mapping[str, Any] dlt_secrets: Parsed ``secrets.toml``.
+    :return str: Destination name.
     """
     if global_overrides.get("use_destination"):
         return str(global_overrides["use_destination"])
@@ -129,14 +120,10 @@ def _has_configured_destination_target(
 ) -> bool:
     """Check whether ``use_destination`` defines an explicit bucket or non-filesystem target.
 
-    :param use_destination: Destination name.
-    :type use_destination: str
-    :param dlt_config: Parsed ``config.toml``.
-    :type dlt_config: Mapping[str, Any]
-    :param dlt_secrets: Parsed ``secrets.toml``.
-    :type dlt_secrets: Mapping[str, Any]
-    :return: ``True`` when an explicit destination target is configured.
-    :rtype: bool
+    :param str use_destination: Destination name.
+    :param Mapping[str, Any] dlt_config: Parsed ``config.toml``.
+    :param Mapping[str, Any] dlt_secrets: Parsed ``secrets.toml``.
+    :return bool: ``True`` when an explicit destination target is configured.
     """
     for doc in (dlt_config, dlt_secrets):
         dest_section = doc.get("destination")
@@ -174,14 +161,10 @@ class PipelineEnvSpec:
     def _resolve_bool_option(self, pipeline_name: str, option_key: str, *, default: bool) -> bool:
         """Resolve a boolean per-pipeline test flag with global fallback.
 
-        :param pipeline_name: Pipeline identifier.
-        :type pipeline_name: str
-        :param option_key: Override dictionary key in ``pipeline_settings_overrides``.
-        :type option_key: str
-        :param default: Fallback flag value when absent from ``pipeline_settings_overrides``.
-        :type default: bool
-        :return: Resolved boolean option value.
-        :rtype: bool
+        :param str pipeline_name: Pipeline identifier.
+        :param str option_key: Override dictionary key in ``pipeline_settings_overrides``.
+        :param bool default: Fallback flag value when absent from ``pipeline_settings_overrides``.
+        :return bool: Resolved boolean option value.
         """
         pipe_cfg = self.pipeline_settings_overrides.get(pipeline_name, {})
         if option_key in pipe_cfg:
@@ -191,12 +174,9 @@ class PipelineEnvSpec:
     def should_drop_existing_tables(self, pipeline_name: str, *, cli_flag: bool = False) -> bool:
         """Return whether existing tables for ``pipeline_name`` should be dropped before running.
 
-        :param pipeline_name: Pipeline identifier.
-        :type pipeline_name: str
-        :param cli_flag: Value of ``--drop-existing-tables``.
-        :type cli_flag: bool
-        :return: ``True`` when pre-run table drop is enabled.
-        :rtype: bool
+        :param str pipeline_name: Pipeline identifier.
+        :param bool cli_flag: Value of ``--drop-existing-tables``.
+        :return bool: ``True`` when pre-run table drop is enabled.
         """
         return self._resolve_bool_option(
             pipeline_name,
@@ -207,12 +187,9 @@ class PipelineEnvSpec:
     def should_drop_tables_after(self, pipeline_name: str, *, cli_flag: bool = False) -> bool:
         """Return whether tables added by ``pipeline_name`` should be dropped after the test finishes.
 
-        :param pipeline_name: Pipeline identifier.
-        :type pipeline_name: str
-        :param cli_flag: Value of ``--drop-tables-after``.
-        :type cli_flag: bool
-        :return: ``True`` when post-run table drop is enabled.
-        :rtype: bool
+        :param str pipeline_name: Pipeline identifier.
+        :param bool cli_flag: Value of ``--drop-tables-after``.
+        :return bool: ``True`` when post-run table drop is enabled.
         """
         return self._resolve_bool_option(
             pipeline_name,
@@ -227,12 +204,9 @@ class PipelineEnvSpec:
     ) -> dict[str, Any]:
         """Return merged environment settings overrides for ``pipeline_name``.
 
-        :param pipeline_name: Pipeline identifier.
-        :type pipeline_name: str
-        :param settings_cls: Optional settings class to validate field names against.
-        :type settings_cls: type[BaseSettings] | None
-        :return: Filtered settings dictionary for ``pipeline_name``.
-        :rtype: dict[str, Any]
+        :param str pipeline_name: Pipeline identifier.
+        :param type[BaseSettings] | None settings_cls: Optional settings class to validate field names against.
+        :return dict[str, Any]: Filtered settings dictionary for ``pipeline_name``.
         :raises ValueError: If an unknown field is supplied for ``settings_cls``.
         """
         merged: dict[str, Any] = {
@@ -266,12 +240,9 @@ class PipelineEnvSpec:
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Return deep-copied ``(dlt_config, dlt_secrets)`` with an isolated per-run ``bucket_url``.
 
-        :param run_slug: Unique per-run path suffix.
-        :type run_slug: str
-        :param isolate_bucket_url: Whether to append ``run_slug`` to ``bucket_url``.
-        :type isolate_bucket_url: bool
-        :return: Pair of ``(dlt_config, dlt_secrets)``.
-        :rtype: tuple[dict[str, Any], dict[str, Any]]
+        :param str run_slug: Unique per-run path suffix.
+        :param bool isolate_bucket_url: Whether to append ``run_slug`` to ``bucket_url``.
+        :return tuple[dict[str, Any], dict[str, Any]]: Pair of ``(dlt_config, dlt_secrets)``.
         """
         cfg = deepcopy(self.dlt_config)
         sec = deepcopy(self.dlt_secrets)
@@ -294,12 +265,9 @@ def load_pipeline_env_from_dir(
 ) -> PipelineEnvSpec:
     """Build a ``PipelineEnvSpec`` from ``config.toml``, ``secrets.toml``, and ``settings.toml``/``.yaml``.
 
-    :param config_dir: Optional directory containing ``config.toml`` and ``secrets.toml``.
-    :type config_dir: Path | None
-    :param settings_file: Optional settings override file path.
-    :type settings_file: Path | str | None
-    :return: Populated ``PipelineEnvSpec``.
-    :rtype: PipelineEnvSpec
+    :param Path | None config_dir: Optional directory containing ``config.toml`` and ``secrets.toml``.
+    :param Path | str | None settings_file: Optional settings override file path.
+    :return PipelineEnvSpec: Populated ``PipelineEnvSpec``.
     """
     resolved_dir = Path(config_dir).resolve() if config_dir is not None else None
     dlt_config, dlt_secrets = load_dlt_toml_files(resolved_dir) if resolved_dir is not None else ({}, {})
@@ -329,10 +297,8 @@ def load_pipeline_env_from_dir(
 def list_iceberg_namespace_tables(dataset_name: str) -> set[str]:
     """Return table names registered in ``dataset_name`` in the active Iceberg catalog.
 
-    :param dataset_name: Target Iceberg namespace.
-    :type dataset_name: str
-    :return: Unqualified table names in ``dataset_name``.
-    :rtype: set[str]
+    :param str dataset_name: Target Iceberg namespace.
+    :return set[str]: Unqualified table names in ``dataset_name``.
     """
     install_iceberg_catalog_cleanup()
     catalog = get_catalog()
@@ -358,14 +324,10 @@ def resolve_destination_bucket_url(
 ) -> str | None:
     """Return the configured ``bucket_url`` for ``use_destination`` from dlt config or secrets.
 
-    :param dlt_config: dlt configuration mapping.
-    :type dlt_config: Mapping[str, Any]
-    :param dlt_secrets: dlt secrets mapping.
-    :type dlt_secrets: Mapping[str, Any]
-    :param use_destination: Destination name.
-    :type use_destination: str | None
-    :return: Stripped ``bucket_url`` string or ``None``.
-    :rtype: str | None
+    :param Mapping[str, Any] dlt_config: dlt configuration mapping.
+    :param Mapping[str, Any] dlt_secrets: dlt secrets mapping.
+    :param str | None use_destination: Destination name.
+    :return str | None: Stripped ``bucket_url`` string or ``None``.
     """
     if not use_destination:
         return None
@@ -385,10 +347,8 @@ def _purge_location_files(
 ) -> None:
     """Delete any remaining files under ``location`` on local filesystem or S3.
 
-    :param location: Local path, ``file://`` URI, or ``s3://`` URI.
-    :type location: str
-    :param s3_client: Optional boto3 S3 client for S3 prefixes.
-    :type s3_client: S3Client | None
+    :param str location: Local path, ``file://`` URI, or ``s3://`` URI.
+    :param S3Client | None s3_client: Optional boto3 S3 client for S3 prefixes.
     """
     parsed = urlparse(location)
     if parsed.scheme in {"s3", "s3a"}:
@@ -422,18 +382,12 @@ def _collect_table_locations(
 ) -> list[str]:
     """Return unique filesystem or S3 locations associated with ``table_id``.
 
-    :param catalog: Open PyIceberg catalog.
-    :type catalog: Catalog
-    :param table_id: Qualified table identifier string.
-    :type table_id: str
-    :param dataset_name: Dataset namespace name.
-    :type dataset_name: str
-    :param table_name: Table name.
-    :type table_name: str
-    :param bucket_url: Optional fallback destination bucket URL.
-    :type bucket_url: str | None
-    :return: Ordered unique location strings.
-    :rtype: list[str]
+    :param Catalog catalog: Open PyIceberg catalog.
+    :param str table_id: Qualified table identifier string.
+    :param str dataset_name: Dataset namespace name.
+    :param str table_name: Table name.
+    :param str | None bucket_url: Optional fallback destination bucket URL.
+    :return list[str]: Ordered unique location strings.
     """
     locations: list[str] = []
     try:
@@ -455,12 +409,9 @@ def _build_s3_client_from_secrets(
 ) -> S3Client:
     """Construct a boto3 S3 client from dlt secrets if credentials are present.
 
-    :param dlt_secrets: dlt secrets mapping.
-    :type dlt_secrets: Mapping[str, Any]
-    :param use_destination: Destination block name for fallback credential lookup.
-    :type use_destination: str
-    :return: Configured boto3 ``S3Client``.
-    :rtype: S3Client
+    :param Mapping[str, Any] dlt_secrets: dlt secrets mapping.
+    :param str use_destination: Destination block name for fallback credential lookup.
+    :return S3Client: Configured boto3 ``S3Client``.
     """
     creds: Mapping[str, Any] = {}
     sources_block = dlt_secrets.get("sources")
@@ -496,22 +447,14 @@ def drop_iceberg_tables_for_dataset(
 ) -> list[str]:
     """Drop tables in ``dataset_name`` from the active Iceberg catalog, purge their files, and return dropped names.
 
-    :param dataset_name: Target Iceberg namespace.
-    :type dataset_name: str
-    :param table_names: Optional table names to target.
-    :type table_names: Iterable[str] | None
-    :param include_namespace_tables: Whether to also list all tables in ``dataset_name``.
-    :type include_namespace_tables: bool
-    :param bucket_url: Optional fallback destination bucket URL.
-    :type bucket_url: str | None
-    :param s3_client: Optional pre-built boto3 S3 client.
-    :type s3_client: S3Client | None
-    :param dlt_secrets: Optional dlt secrets dictionary for S3 cleanup.
-    :type dlt_secrets: Mapping[str, Any] | None
-    :param use_destination: Optional destination name for S3 credential lookup.
-    :type use_destination: str | None
-    :return: Sorted list of dropped table names.
-    :rtype: list[str]
+    :param str dataset_name: Target Iceberg namespace.
+    :param Iterable[str] | None table_names: Optional table names to target.
+    :param bool include_namespace_tables: Whether to also list all tables in ``dataset_name``.
+    :param str | None bucket_url: Optional fallback destination bucket URL.
+    :param S3Client | None s3_client: Optional pre-built boto3 S3 client.
+    :param Mapping[str, Any] | None dlt_secrets: Optional dlt secrets dictionary for S3 cleanup.
+    :param str | None use_destination: Optional destination name for S3 credential lookup.
+    :return list[str]: Sorted list of dropped table names.
     """
     install_iceberg_catalog_cleanup()
     catalog = get_catalog()
@@ -565,20 +508,13 @@ def stage_input_directory(
 ) -> str:
     """Copy all files in ``source_dir`` (or a single file) to a local directory or ``s3://`` URL prefix.
 
-    :param source_dir: Source fixture directory or single file.
-    :type source_dir: Path
-    :param target_dir_or_url: Local directory path or ``s3://bucket/prefix`` URL.
-    :type target_dir_or_url: str | Path
-    :param input_subdir: Optional subdirectory name when staging a single file.
-    :type input_subdir: str | None
-    :param s3_client: Optional pre-configured boto3 S3 client.
-    :type s3_client: S3Client | None
-    :param dlt_secrets: Optional dlt secrets dict used to construct an S3 client when ``s3_client`` is ``None``.
-    :type dlt_secrets: Mapping[str, Any] | None
-    :param use_destination: Destination block name for fallback S3 credential lookup.
-    :type use_destination: str
-    :return: Staged ``input_dir`` string suitable for ``Settings(input_dir=...)``.
-    :rtype: str
+    :param Path source_dir: Source fixture directory or single file.
+    :param str | Path target_dir_or_url: Local directory path or ``s3://bucket/prefix`` URL.
+    :param str | None input_subdir: Optional subdirectory name when staging a single file.
+    :param S3Client | None s3_client: Optional pre-configured boto3 S3 client.
+    :param Mapping[str, Any] | None dlt_secrets: Optional dlt secrets dict used to construct an S3 client when ``s3_client`` is ``None``.
+    :param str use_destination: Destination block name for fallback S3 credential lookup.
+    :return str: Staged ``input_dir`` string suitable for ``Settings(input_dir=...)``.
     """
     if source_dir.is_file():
         rel_single = Path(input_subdir) / source_dir.name if input_subdir else Path(source_dir.name)

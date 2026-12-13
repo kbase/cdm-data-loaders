@@ -58,16 +58,11 @@ def fake_xmltodict_settings(
 ) -> XmlToDictSettings:
     """Build a ``MagicMock`` ``XmlToDictSettings`` for ``process_xml_file_to_dict`` unit tests.
 
-    :param table_name: Target table name.
-    :type table_name: str
-    :param xml_tag: XML element tag name to stream.
-    :type xml_tag: str
-    :param buffer_size: Maximum buffered rows per page.
-    :type buffer_size: int
-    :param log_interval: Entry count interval for progress logs.
-    :type log_interval: int
-    :return: Configured ``XmlToDictSettings`` mock.
-    :rtype: XmlToDictSettings
+    :param str table_name: Target table name.
+    :param str xml_tag: XML element tag name to stream.
+    :param int buffer_size: Maximum buffered rows per page.
+    :param int log_interval: Entry count interval for progress logs.
+    :return XmlToDictSettings: Configured ``XmlToDictSettings`` mock.
     """
     settings = MagicMock(spec=XmlToDictSettings)
     settings.buffer_size = buffer_size

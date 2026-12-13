@@ -81,10 +81,8 @@ RUN_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 def _encode_utf8_base64(text: str) -> str:
     """Encode a UTF-8 string into an ASCII Base64 string for ``Base64Str`` validation.
 
-    :param text: Input UTF-8 string.
-    :type text: str
-    :return: Base64-encoded ASCII string.
-    :rtype: str
+    :param str text: Input UTF-8 string.
+    :return str: Base64-encoded ASCII string.
     """
     return base64.b64encode(text.encode("utf-8")).decode("ascii")
 
@@ -92,10 +90,8 @@ def _encode_utf8_base64(text: str) -> str:
 def _extract_constraints(metadata: list[Any]) -> dict[str, Any]:
     """Extract numeric, length, and decimal constraints from Pydantic/annotated-types metadata.
 
-    :param metadata: Sequence of annotation metadata objects.
-    :type metadata: list[Any]
-    :return: Dictionary of extracted constraint bounds.
-    :rtype: dict[str, Any]
+    :param list[Any] metadata: Sequence of annotation metadata objects.
+    :return dict[str, Any]: Dictionary of extracted constraint bounds.
     """
     constraints: dict[str, Any] = {}
     for item in metadata:
@@ -112,12 +108,9 @@ BASE64_STR_MARKERS: Final[tuple[Any, ...]] = get_args(Base64Str)[1:] if get_orig
 def _unwrap_annotation(annotation: Any, extra_meta: list[Any] | None = None) -> tuple[Any, dict[str, Any]]:  # noqa: ANN401
     """Unwrap PEP 695 ``TypeAliasType`` and ``Annotated`` wrappers, collecting constraint metadata.
 
-    :param annotation: Type annotation to unwrap.
-    :type annotation: Any
-    :param extra_meta: Outer field metadata list.
-    :type extra_meta: list[Any] | None
-    :return: Tuple of ``(base_annotation, constraints_dict)``.
-    :rtype: tuple[Any, dict[str, Any]]
+    :param Any annotation: Type annotation to unwrap.
+    :param list[Any] | None extra_meta: Outer field metadata list.
+    :return tuple[Any, dict[str, Any]]: Tuple of ``(base_annotation, constraints_dict)``.
     """
     collected: list[Any] = []
     cur = annotation
@@ -149,10 +142,8 @@ def _unwrap_annotation(annotation: Any, extra_meta: list[Any] | None = None) -> 
 def _decimal_strategy(constraints: Mapping[str, Any]) -> SearchStrategy[Decimal]:
     """Build a Hypothesis strategy for ``Decimal`` values honoring ``max_digits`` and ``decimal_places``.
 
-    :param constraints: Extracted constraint dictionary.
-    :type constraints: Mapping[str, Any]
-    :return: Hypothesis strategy yielding ``Decimal`` values.
-    :rtype: SearchStrategy[Decimal]
+    :param Mapping[str, Any] constraints: Extracted constraint dictionary.
+    :return SearchStrategy[Decimal]: Hypothesis strategy yielding ``Decimal`` values.
     """
     max_digits = constraints.get("max_digits")
     decimal_places = constraints.get("decimal_places")
@@ -167,10 +158,8 @@ def _decimal_strategy(constraints: Mapping[str, Any]) -> SearchStrategy[Decimal]
 def _int_strategy(constraints: Mapping[str, Any]) -> SearchStrategy[int]:
     """Build a Hypothesis strategy for 64-bit signed integers honoring ``gt``/``ge``/``lt``/``le``.
 
-    :param constraints: Extracted constraint dictionary.
-    :type constraints: Mapping[str, Any]
-    :return: Hypothesis strategy yielding bounded integers.
-    :rtype: SearchStrategy[int]
+    :param Mapping[str, Any] constraints: Extracted constraint dictionary.
+    :return SearchStrategy[int]: Hypothesis strategy yielding bounded integers.
     """
     low = INT64_MIN
     high = INT64_MAX
@@ -214,12 +203,10 @@ FIXED_SCALAR_STRATEGIES: Final[dict[Any, SearchStrategy[Any]]] = {
 def _scalar_strategy(base_tp: Any, constraints: Mapping[str, Any]) -> SearchStrategy[Any]:  # noqa: ANN401
     """Build a Hypothesis strategy for scalar Python and Pydantic types.
 
-    :param base_tp: Unwrapped scalar type.
-    :type base_tp: Any
-    :param constraints: Extracted constraint dictionary.
-    :type constraints: Mapping[str, Any]
-    :return: Hypothesis strategy yielding scalar values.
-    :rtype: SearchStrategy[Any]
+    :param Any base_tp: Unwrapped scalar type.
+    :param Mapping[str, Any] constraints: Extracted constraint dictionary.
+    :return SearchStrategy[Any]: Hypothesis strategy yielding scalar values.
+    :raises ValueError: if the operation cannot be completed
     """
     if base_tp in FIXED_SCALAR_STRATEGIES:
         return FIXED_SCALAR_STRATEGIES[base_tp]
@@ -247,14 +234,10 @@ def _model_hits_limit(
 ) -> bool:
     """Return True if ``tp`` references a ``BaseModel`` whose expansion count has reached ``max_depth``.
 
-    :param tp: Type annotation to inspect.
-    :type tp: Any
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: True when expanding ``tp`` would exceed ``max_depth``.
-    :rtype: bool
+    :param Any tp: Type annotation to inspect.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return bool: True when expanding ``tp`` would exceed ``max_depth``.
     """
     base, _ = _unwrap_annotation(tp)
     if isinstance(base, type) and issubclass(base, BaseModel):
@@ -276,16 +259,11 @@ def _sequence_or_set_strategy(
 ) -> SearchStrategy[Any]:
     """Build a Hypothesis strategy for ``list``, ``set``, ``frozenset``, or ``deque`` annotations.
 
-    :param origin: Collection origin type.
-    :type origin: Any
-    :param elem_tp: Element type annotation.
-    :type elem_tp: Any
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding collection instances.
-    :rtype: SearchStrategy[Any]
+    :param Any origin: Collection origin type.
+    :param Any elem_tp: Element type annotation.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return SearchStrategy[Any]: Hypothesis strategy yielding collection instances.
     """
     if _model_hits_limit(elem_tp, model_counts, max_depth):
         return st.just(origin())
@@ -306,14 +284,10 @@ def _structured_type_strategy(
 ) -> SearchStrategy[Any] | None:
     """Build a Hypothesis strategy for ``Enum``, ``TypedDict``, or stdlib ``dataclass`` types.
 
-    :param base_tp: Unwrapped type annotation.
-    :type base_tp: Any
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: Hypothesis strategy or ``None``.
-    :rtype: SearchStrategy[Any] | None
+    :param Any base_tp: Unwrapped type annotation.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return SearchStrategy[Any] | None: Hypothesis strategy or ``None``.
     """
     if isinstance(base_tp, type) and issubclass(base_tp, Enum):
         return st.sampled_from(list(base_tp))
@@ -341,14 +315,10 @@ def _container_or_composite_strategy(
 ) -> SearchStrategy[Any] | None:
     """Build a Hypothesis strategy for unions, literals, enums, containers, dataclasses, or TypedDicts.
 
-    :param base_tp: Unwrapped type annotation.
-    :type base_tp: Any
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: Hypothesis strategy if ``base_tp`` is a composite/container type, otherwise ``None``.
-    :rtype: SearchStrategy[Any] | None
+    :param Any base_tp: Unwrapped type annotation.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return SearchStrategy[Any] | None: Hypothesis strategy if ``base_tp`` is a composite/container type, otherwise ``None``.
     """
     origin = get_origin(base_tp)
     args = get_args(base_tp)
@@ -392,14 +362,10 @@ def _base_model_dict_strategy(
 ) -> SearchStrategy[Any]:
     """Build a Hypothesis strategy yielding raw input dicts valid for ``model_cls.model_validate``.
 
-    :param model_cls: Pydantic ``BaseModel`` or ``RootModel`` subclass.
-    :type model_cls: type[BaseModel]
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding raw dicts (or unwrapped root values).
-    :rtype: SearchStrategy[Any]
+    :param type[BaseModel] model_cls: Pydantic ``BaseModel`` or ``RootModel`` subclass.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return SearchStrategy[Any]: Hypothesis strategy yielding raw dicts (or unwrapped root values).
     """
     ensure_model_complete(model_cls)
     if issubclass(model_cls, RootModel):
@@ -433,16 +399,11 @@ def _annotation_strategy(
 ) -> SearchStrategy[Any]:
     """Build a Hypothesis strategy for any supported Pydantic field type annotation.
 
-    :param annotation: Field type annotation.
-    :type annotation: Any
-    :param field_meta: Optional ``FieldInfo.metadata`` list.
-    :type field_meta: list[Any] | None
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding values matching ``annotation``.
-    :rtype: SearchStrategy[Any]
+    :param Any annotation: Field type annotation.
+    :param list[Any] | None field_meta: Optional ``FieldInfo.metadata`` list.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return SearchStrategy[Any]: Hypothesis strategy yielding values matching ``annotation``.
     """
     base_tp, constraints = _unwrap_annotation(annotation, field_meta)
     if isinstance(base_tp, type) and issubclass(base_tp, BaseModel):

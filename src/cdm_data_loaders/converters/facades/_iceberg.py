@@ -22,14 +22,10 @@ def read_iceberg_node(
 ) -> TypedNode:
     """Read one Iceberg type into the shared IR.
 
-    :param field_type: Iceberg type to read.
-    :type field_type: IcebergType
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :param mapping_target: Target schema language used by the reader.
-    :type mapping_target: str
-    :return: Typed IR node.
-    :rtype: TypedNode
+    :param IcebergType field_type: Iceberg type to read.
+    :param ExtensionRegistry extension_registry: Registry for Iceberg extensions.
+    :param str mapping_target: Target schema language used by the reader.
+    :return TypedNode: Typed IR node.
     """
     return IcebergReader(extension_registry=extension_registry, mapping_target=mapping_target).read_node(field_type)
 
@@ -42,14 +38,10 @@ def read_iceberg_field(
 ) -> Field:
     """Read one Iceberg field into the shared IR.
 
-    :param field: Iceberg field to read.
-    :type field: NestedField
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :param mapping_target: Target schema language used by the reader.
-    :type mapping_target: str
-    :return: IR field with nullability and scoped metadata.
-    :rtype: Field
+    :param NestedField field: Iceberg field to read.
+    :param ExtensionRegistry extension_registry: Registry for Iceberg extensions.
+    :param str mapping_target: Target schema language used by the reader.
+    :return Field: IR field with nullability and scoped metadata.
     """
     return IcebergReader(extension_registry=extension_registry, mapping_target=mapping_target).read_field(field)
 
@@ -63,16 +55,11 @@ def convert_iceberg_type[OutputT](
 ) -> OutputT:
     """Read and emit one Iceberg type.
 
-    :param field_type: Iceberg type to convert.
-    :type field_type: IcebergType
-    :param emit_node: Target emitter's node conversion function.
-    :type emit_node: Callable[[TypedNode], OutputT]
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :param mapping_target: Target schema language used by the reader.
-    :type mapping_target: str
-    :return: Target schema fragment.
-    :rtype: OutputT
+    :param IcebergType field_type: Iceberg type to convert.
+    :param Callable[[TypedNode], OutputT] emit_node: Target emitter's node conversion function.
+    :param ExtensionRegistry extension_registry: Registry for Iceberg extensions.
+    :param str mapping_target: Target schema language used by the reader.
+    :return OutputT: Target schema fragment.
     """
     return emit_node(
         read_iceberg_node(field_type, extension_registry=extension_registry, mapping_target=mapping_target)
@@ -88,16 +75,11 @@ def convert_iceberg_field[OutputT](
 ) -> OutputT:
     """Read and emit one Iceberg field.
 
-    :param field: Iceberg field to convert.
-    :type field: NestedField
-    :param emit_field: Target emitter's field conversion function.
-    :type emit_field: Callable[[Field], OutputT]
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :param mapping_target: Target schema language used by the reader.
-    :type mapping_target: str
-    :return: Target field definition.
-    :rtype: OutputT
+    :param NestedField field: Iceberg field to convert.
+    :param Callable[[Field], OutputT] emit_field: Target emitter's field conversion function.
+    :param ExtensionRegistry extension_registry: Registry for Iceberg extensions.
+    :param str mapping_target: Target schema language used by the reader.
+    :return OutputT: Target field definition.
     """
     return emit_field(read_iceberg_field(field, extension_registry=extension_registry, mapping_target=mapping_target))
 
@@ -110,15 +92,10 @@ def convert_iceberg_struct[OutputT](
 ) -> OutputT:
     """Convert an Iceberg struct without a document envelope.
 
-    :param fields: Iceberg struct fields to convert.
-    :type fields: tuple[NestedField, ...]
-    :type fields: tuple[NestedField, ...]
-    :param convert_type: Target facade's type conversion function.
-    :type convert_type: Callable[..., OutputT]
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :return: Target struct definition.
-    :rtype: OutputT
+    :param tuple[NestedField, ...] fields: Iceberg struct fields to convert.
+    :param Callable[..., OutputT] convert_type: Target facade's type conversion function.
+    :param ExtensionRegistry extension_registry: Registry for Iceberg extensions.
+    :return OutputT: Target struct definition.
     """
     return convert_type(StructType(*fields), extension_registry=extension_registry)
 
@@ -130,12 +107,9 @@ def iceberg_type_to_json_schema(
 ) -> dict[str, Any]:
     """Convert an Iceberg type to a JSON Schema fragment.
 
-    :param field_type: Iceberg type to convert.
-    :type field_type: IcebergType
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :return: JSON Schema fragment.
-    :rtype: dict[str, Any]
+    :param IcebergType field_type: Iceberg type to convert.
+    :param ExtensionRegistry extension_registry: Registry for Iceberg extensions.
+    :return dict[str, Any]: JSON Schema fragment.
     """
     return cast(
         "dict[str, Any]",
@@ -155,12 +129,9 @@ def iceberg_field_to_json_schema(
 ) -> dict[str, Any]:
     """Convert an Iceberg field to a JSON Schema property.
 
-    :param field: Iceberg field to convert.
-    :type field: NestedField
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :return: JSON Schema property.
-    :rtype: dict[str, Any]
+    :param NestedField field: Iceberg field to convert.
+    :param ExtensionRegistry extension_registry: Registry for Iceberg extensions.
+    :return dict[str, Any]: JSON Schema property.
     """
     return cast(
         "dict[str, Any]",
@@ -180,12 +151,9 @@ def iceberg_type_to_linkml(
 ) -> SlotDefinition:
     """Convert an Iceberg type to a LinkML slot.
 
-    :param field_type: Iceberg type to convert.
-    :type field_type: IcebergType
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :return: LinkML slot definition.
-    :rtype: SlotDefinition
+    :param IcebergType field_type: Iceberg type to convert.
+    :param ExtensionRegistry extension_registry: Registry for Iceberg extensions.
+    :return SlotDefinition: LinkML slot definition.
     """
     return convert_iceberg_type(
         field_type,
@@ -206,12 +174,9 @@ def iceberg_field_to_linkml(
 ) -> SlotDefinition:
     """Convert an Iceberg field to a LinkML slot.
 
-    :param field: Iceberg field to convert.
-    :type field: NestedField
-    :param extension_registry: Registry for Iceberg extensions.
-    :type extension_registry: ExtensionRegistry
-    :return: LinkML slot definition.
-    :rtype: SlotDefinition
+    :param NestedField field: Iceberg field to convert.
+    :param ExtensionRegistry extension_registry: Registry for Iceberg extensions.
+    :return SlotDefinition: LinkML slot definition.
     """
     return convert_iceberg_field(
         field,

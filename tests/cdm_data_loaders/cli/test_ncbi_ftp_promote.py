@@ -106,10 +106,8 @@ MOCK_REPORT_SUCCESS: Final[dict[str, Any]] = {
 def make_settings(**kwargs: str | int | bool | Path | PurePosixPath | None) -> PromoteSettings:
     """Build a validated ``PromoteSettings`` instance with a default ``staging_path``.
 
-    :param kwargs: Field overrides for ``PromoteSettings``.
-    :type kwargs: str | int | bool | Path | PurePosixPath | None
-    :return: Instantiated ``PromoteSettings``.
-    :rtype: PromoteSettings
+    :param str | int | bool | Path | PurePosixPath | None kwargs: Field overrides for ``PromoteSettings``.
+    :return PromoteSettings: Instantiated ``PromoteSettings``.
     """
     kwargs.setdefault("staging_path", DEFAULT_STAGING_PATH)
     return PromoteSettings(**kwargs)  # pyright: ignore[reportArgumentType]

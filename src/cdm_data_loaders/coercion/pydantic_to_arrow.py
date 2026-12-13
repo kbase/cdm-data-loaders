@@ -45,12 +45,9 @@ TIMEDELTA_ADAPTER: Final[TypeAdapter[timedelta]] = TypeAdapter(timedelta)
 def _extract_model_dict(instance: BaseModel, *, by_alias: bool = False) -> dict[str, Any]:
     """Extract active fields and computed fields from a ``BaseModel`` instance into a dictionary.
 
-    :param instance: Pydantic ``BaseModel`` instance to extract fields from.
-    :type instance: BaseModel
-    :param by_alias: Whether to use ``serialization_alias`` or ``alias`` for field names.
-    :type by_alias: bool
-    :return: Dictionary of extracted field values.
-    :rtype: dict[str, Any]
+    :param BaseModel instance: Pydantic ``BaseModel`` instance to extract fields from.
+    :param bool by_alias: Whether to use ``serialization_alias`` or ``alias`` for field names.
+    :return dict[str, Any]: Dictionary of extracted field values.
     """
     if isinstance(instance, RootModel):
         inner = instance.root
@@ -80,10 +77,8 @@ def _extract_model_dict(instance: BaseModel, *, by_alias: bool = False) -> dict[
 def _extract_dataclass_dict(instance: object) -> dict[str, Any]:
     """Extract non-None fields from a stdlib dataclass instance into a dictionary.
 
-    :param instance: Dataclass instance to extract fields from.
-    :type instance: object
-    :return: Dictionary of non-None field values.
-    :rtype: dict[str, Any]
+    :param object instance: Dataclass instance to extract fields from.
+    :return dict[str, Any]: Dictionary of non-None field values.
     """
     result: dict[str, Any] = {}
     for dc_f in dc_fields(instance):
@@ -96,10 +91,8 @@ def _extract_dataclass_dict(instance: object) -> dict[str, Any]:
 def _to_jsonable_scalar(value: object) -> object:
     """Convert non-container Python scalar objects to JSON-serializable scalars.
 
-    :param value: Scalar Python object.
-    :type value: object
-    :return: JSON-serializable scalar value.
-    :rtype: object
+    :param object value: Scalar Python object.
+    :return object: JSON-serializable scalar value.
     """
     if isinstance(value, timedelta):
         return TIMEDELTA_ADAPTER.dump_python(value, mode="json")
@@ -113,12 +106,9 @@ def _to_jsonable_scalar(value: object) -> object:
 def to_jsonable_recursive(value: object, *, by_alias: bool = False) -> object:
     """Convert nested ``BaseModel`` instances and Python objects into JSON-serializable structures.
 
-    :param value: Input Python object or nested ``BaseModel``.
-    :type value: object
-    :param by_alias: Whether to use ``serialization_alias`` or ``alias`` when extracting models.
-    :type by_alias: bool
-    :return: JSON-serializable representation of ``value``.
-    :rtype: object
+    :param object value: Input Python object or nested ``BaseModel``.
+    :param bool by_alias: Whether to use ``serialization_alias`` or ``alias`` when extracting models.
+    :return object: JSON-serializable representation of ``value``.
     """
     while isinstance(value, RootModel | Enum | SecretStr | SecretBytes):
         if isinstance(value, RootModel):
@@ -148,12 +138,9 @@ def to_jsonable_recursive(value: object, *, by_alias: bool = False) -> object:
 def _coerce_pydantic_string(value: object, *, by_alias: bool = False) -> str:
     """Coerce a Pydantic or Python value into a string for string Arrow columns.
 
-    :param value: Input Python or Pydantic value.
-    :type value: object
-    :param by_alias: Whether to serialize nested models using field aliases.
-    :type by_alias: bool
-    :return: String representation suitable for string Arrow columns.
-    :rtype: str
+    :param object value: Input Python or Pydantic value.
+    :param bool by_alias: Whether to serialize nested models using field aliases.
+    :return str: String representation suitable for string Arrow columns.
     """
     if isinstance(value, timedelta):
         return str(TIMEDELTA_ADAPTER.dump_python(value, mode="json"))
@@ -172,14 +159,10 @@ def _preprocess_pydantic_value(
 ) -> object:
     """Unwrap ``RootModel``, ``BaseModel``, dataclass, ``Enum``, and secret wrappers before Arrow coercion.
 
-    :param value: Input Python or Pydantic value.
-    :type value: object
-    :param data_type: Target PyArrow data type.
-    :type data_type: pa.DataType
-    :param by_alias: Whether to extract model fields using aliases.
-    :type by_alias: bool
-    :return: Unwrapped value ready for structural or scalar Arrow coercion.
-    :rtype: object
+    :param object value: Input Python or Pydantic value.
+    :param pa.DataType data_type: Target PyArrow data type.
+    :param bool by_alias: Whether to extract model fields using aliases.
+    :return object: Unwrapped value ready for structural or scalar Arrow coercion.
     """
     while isinstance(value, RootModel):
         value = value.root
@@ -224,16 +207,11 @@ def coerce_pydantic_record_for_pyarrow(
     Retains and coerces fields declared in ``schema`` so ``pyarrow.Table.from_pylist``
     can construct a table matching ``schema``.
 
-    :param record: Pydantic ``BaseModel`` instance or record dictionary.
-    :type record: BaseModel | Mapping[str, Any]
-    :param schema: Target PyArrow schema for the record's table.
-    :type schema: pa.Schema
-    :param model: Optional ``BaseModel`` class used to validate ``record`` when ``record`` is a mapping.
-    :type model: type[BaseModel] | None
-    :param by_alias: When ``True``, extract model fields using ``serialization_alias`` or ``alias``.
-    :type by_alias: bool
-    :return: Coerced record dictionary ready for ``DictBuffer`` or ``pa.Table.from_pylist``.
-    :rtype: dict[str, Any]
+    :param BaseModel | Mapping[str, Any] record: Pydantic ``BaseModel`` instance or record dictionary.
+    :param pa.Schema schema: Target PyArrow schema for the record's table.
+    :param type[BaseModel] | None model: Optional ``BaseModel`` class used to validate ``record`` when ``record`` is a mapping.
+    :param bool by_alias: When ``True``, extract model fields using ``serialization_alias`` or ``alias``.
+    :return dict[str, Any]: Coerced record dictionary ready for ``DictBuffer`` or ``pa.Table.from_pylist``.
     """
     if isinstance(record, BaseModel):
         source_map: Mapping[str, Any] = _extract_model_dict(record, by_alias=by_alias)

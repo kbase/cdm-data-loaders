@@ -55,12 +55,9 @@ ERROR_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 def _extract_matching_elements(xml_path: Path, xml_tag: str) -> list[_Element]:
     """Parse ``xml_path`` and return elements matching ``xml_tag`` at the root or as direct children of root.
 
-    :param xml_path: Path to the XML fixture file.
-    :type xml_path: Path
-    :param xml_tag: Target XML element tag name.
-    :type xml_tag: str
-    :return: Matching lxml elements.
-    :rtype: list[_Element]
+    :param Path xml_path: Path to the XML fixture file.
+    :param str xml_tag: Target XML element tag name.
+    :return list[_Element]: Matching lxml elements.
     """
     local_tag = local_name(xml_tag)
     root = parse(str(xml_path)).getroot()
@@ -72,10 +69,8 @@ def _extract_matching_elements(xml_path: Path, xml_tag: str) -> list[_Element]:
 def _max_recursion_depth(run: Run) -> int:
     """Return the configured ``max_recursion_depth`` for ``run`` (default ``2``).
 
-    :param run: Converter specification run.
-    :type run: Run
-    :return: Maximum recursion depth.
-    :rtype: int
+    :param Run run: Converter specification run.
+    :return int: Maximum recursion depth.
     """
     return int(run.params.get("max_recursion_depth", 2))
 
@@ -83,10 +78,8 @@ def _max_recursion_depth(run: Run) -> int:
 def _xml_tag(run: Run) -> str:
     """Return the required ``xml_tag`` declared on ``run``.
 
-    :param run: Converter specification run.
-    :type run: Run
-    :return: XML element tag name.
-    :rtype: str
+    :param Run run: Converter specification run.
+    :return str: XML element tag name.
     """
     assert run.xml_tag is not None
     return run.xml_tag

@@ -102,10 +102,8 @@ class SingleTagXmlSettings(BufferSettings, Protocol):
     def get_table_transform(self, table_name: str) -> TableTransformFn | None:
         """Return configured transform callable for ``table_name``, if any.
 
-        :param table_name: target table name
-        :type table_name: str
-        :return: configured transform callable or ``None``
-        :rtype: TableTransformFn | None
+        :param str table_name: target table name
+        :return TableTransformFn | None: configured transform callable or ``None``
         """
         ...
 
@@ -113,10 +111,8 @@ class SingleTagXmlSettings(BufferSettings, Protocol):
 def _log_interval_progress(n_entries: int, log_interval: int) -> None:
     """Log the processed-entry count every ``log_interval`` elements.
 
-    :param n_entries: Zero-based index of the processed entry.
-    :type n_entries: int
-    :param log_interval: Entry interval at which progress is logged.
-    :type log_interval: int
+    :param int n_entries: Zero-based index of the processed entry.
+    :param int log_interval: Entry interval at which progress is logged.
     """
     if (n_entries + 1) % log_interval == 0:
         logger.debug("Processed %d entries", n_entries + 1)
@@ -125,12 +121,9 @@ def _log_interval_progress(n_entries: int, log_interval: int) -> None:
 def _log_interval_final(n_entries: int, file_path: FileSource, log_interval: int) -> None:
     """Log the trailing entry count if the final checkpoint was not an interval boundary.
 
-    :param n_entries: Zero-based index of the last processed entry (``-1`` if empty).
-    :type n_entries: int
-    :param file_path: Input XML file source.
-    :type file_path: FileSource
-    :param log_interval: Entry interval at which progress is logged.
-    :type log_interval: int
+    :param int n_entries: Zero-based index of the last processed entry (``-1`` if empty).
+    :param FileSource file_path: Input XML file source.
+    :param int log_interval: Entry interval at which progress is logged.
     """
     if n_entries >= 0 and (n_entries + 1) % log_interval != 0:
         logger.debug("Processed %d entries from %s", n_entries + 1, source_id(file_path))
@@ -145,18 +138,12 @@ def stream_and_buffer_element_iter(
 ) -> Generator[DataItemWithMeta]:
     """Iterate over streamed XML ``elements``, buffer parsed items, log progress, and flush.
 
-    :param file_path: Local path or ``dlt`` file item.
-    :type file_path: FileSource
-    :param elements: Iterable of streamed XML elements.
-    :type elements: Iterable[Element]
-    :param log_interval: Entry interval at which progress is logged.
-    :type log_interval: int
-    :param buffer: Dictionary or PyArrow batch buffer.
-    :type buffer: DictBuffer
-    :param buffer_element_fn: Callback converting an element and adding records to ``buffer``.
-    :type buffer_element_fn: Callable[[Element], Iterable[DataItemWithMeta]]
-    :yield: Flushed pages of items or PyArrow tables.
-    :rtype: Generator[DataItemWithMeta]
+    :param FileSource file_path: Local path or ``dlt`` file item.
+    :param Iterable[Element] elements: Iterable of streamed XML elements.
+    :param int log_interval: Entry interval at which progress is logged.
+    :param DictBuffer buffer: Dictionary or PyArrow batch buffer.
+    :param Callable[[Element], Iterable[DataItemWithMeta]] buffer_element_fn: Callback converting an element and adding records to ``buffer``.
+    :yield Generator[DataItemWithMeta]: Flushed pages of items or PyArrow tables.
     """
     logger.info("Reading from %s", source_url(file_path))
     n_entries = -1
@@ -180,18 +167,12 @@ def buffer_single_tag_element(
 ) -> Iterable[DataItemWithMeta]:
     """Convert a single-tag XML element and add the resulting rows to ``buffer``.
 
-    :param element: Streamed XML element matching ``xml_tag``.
-    :type element: Element
-    :param convert_element: Element-to-dict converter (returns ``None`` to skip).
-    :type convert_element: Callable[[Element], dict[str, Any] | None]
-    :param transform: Optional table transform.
-    :type transform: TableTransformFn | None
-    :param buffer: PyArrow or dictionary batch buffer.
-    :type buffer: DictBuffer
-    :param ctx: Transform context carrying target table name and source file identifier.
-    :type ctx: TransformContext
-    :return: Flushed table batches, if any.
-    :rtype: Iterable[DataItemWithMeta]
+    :param Element element: Streamed XML element matching ``xml_tag``.
+    :param Callable[[Element], dict[str, Any] | None] convert_element: Element-to-dict converter (returns ``None`` to skip).
+    :param TableTransformFn | None transform: Optional table transform.
+    :param DictBuffer buffer: PyArrow or dictionary batch buffer.
+    :param TransformContext ctx: Transform context carrying target table name and source file identifier.
+    :return Iterable[DataItemWithMeta]: Flushed table batches, if any.
     """
     parsed_element = convert_element(element)
     if parsed_element is None:
@@ -216,16 +197,12 @@ def process_single_tag_xml_file(
 ) -> Generator[DataItemWithMeta]:
     """Stream single-tag XML elements, convert each with ``convert_element``, and yield buffered pages.
 
-    :param file_path: Local path or ``dlt`` file item.
-    :type file_path: FileSource
-    :param settings: XML pipeline settings carrying ``table_name``, ``xml_tag``, ``log_interval``, and buffer config.
-    :type settings: SingleTagXmlSettings
-    :param convert_element: Function converting an XML element into a record dict (or ``None`` to skip).
-    :type convert_element: Callable[[Element], dict[str, Any] | None]
-    :param resolve_default_ns: Whether to resolve an unprefixed tag against the file's default namespace.
-    :type resolve_default_ns: bool
-    :yield: Buffered pages of rows or PyArrow tables.
-    :rtype: Generator[DataItemWithMeta]
+    :param FileSource file_path: Local path or ``dlt`` file item.
+    :param SingleTagXmlSettings settings: XML pipeline settings carrying ``table_name``, ``xml_tag``, ``log_interval``, and buffer config.
+    :param Callable[[Element], dict[str, Any] | None] convert_element: Function converting an XML element into a record dict (or ``None`` to skip).
+    :param bool resolve_default_ns: Whether to resolve an unprefixed tag against the file's default namespace.
+    :yield Generator[DataItemWithMeta]: Buffered pages of rows or PyArrow tables.
+    :raises RuntimeError: if settings.table_name is None or settings.xml_tag is None
     """
     if settings.table_name is None or settings.xml_tag is None:
         err_msg = "Expected table_name and xml_tag when xml_level is not set"
@@ -258,16 +235,11 @@ def run_xml_file_pipeline[S: XmlIngestSettings](
 ) -> LoadInfo | None:
     """Build a sequential per-file XML resource and run it through ``run_pipeline``.
 
-    :param settings: XML pipeline settings instance
-    :type settings: S
-    :param file_processor: per-file processor callable accepting ``(file_item, settings)``
-    :type file_processor: Callable[[FileItemDict, S], Iterable[Any]]
-    :param reader_name: name assigned to the dlt transformer resource
-    :type reader_name: str
-    :param pipeline_name: default dlt pipeline name when ``cli_prog_name`` is unset
-    :type pipeline_name: str
-    :return: DLT pipeline ``LoadInfo`` or ``None``
-    :rtype: LoadInfo | None
+    :param S settings: XML pipeline settings instance
+    :param Callable[[FileItemDict, S], Iterable[Any]] file_processor: per-file processor callable accepting ``(file_item, settings)``
+    :param str reader_name: name assigned to the dlt transformer resource
+    :param str pipeline_name: default dlt pipeline name when ``cli_prog_name`` is unset
+    :return LoadInfo | None: DLT pipeline ``LoadInfo`` or ``None``
     """
     resource = build_per_file_filesystem_resource(
         settings,

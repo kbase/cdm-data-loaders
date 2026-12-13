@@ -101,14 +101,10 @@ def _read_tsv_slice_table(
 ) -> pa.Table:
     """Read selected data rows (or all rows) from a plain or gzipped GTDB TSV fixture into a ``pa.Table``.
 
-    :param tsv_path: path to ``.tsv`` or ``.tsv.gz`` fixture
-    :type tsv_path: Path
-    :param schema: target PyArrow schema for the table
-    :type schema: pa.Schema
-    :param indices: optional zero-based data row indices to extract without scanning the remainder of the file
-    :type indices: Sequence[int] | None
-    :return: PyArrow table populated with selected fixture rows
-    :rtype: pa.Table
+    :param Path tsv_path: path to ``.tsv`` or ``.tsv.gz`` fixture
+    :param pa.Schema schema: target PyArrow schema for the table
+    :param Sequence[int] | None indices: optional zero-based data row indices to extract without scanning the remainder of the file
+    :return pa.Table: PyArrow table populated with selected fixture rows
     """
     if indices is not None and not indices:
         return schema.empty_table()

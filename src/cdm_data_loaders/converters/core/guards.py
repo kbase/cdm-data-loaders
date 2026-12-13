@@ -26,7 +26,7 @@ def require_object_root(schema: dict[str, Any], error: type[ConversionError], ta
     :param dict[str, Any] schema: the input JSON Schema document
     :param type[ConversionError] error: the direction-specific error class to raise
     :param str target: what the root maps to in the error message (e.g. 'a dlt table')
-    :raises ConversionError: if the root 'type' is declared and is not 'object'
+    :raises ConversionError: If the root ``type`` is declared and is not ``object``; ``error`` selects the concrete class.
     """
     if schema.get("type") not in (None, "object"):
         err_msg = f"Root schema must be of type 'object' to map to {target}, got: {schema.get('type')!r}"
@@ -49,7 +49,7 @@ def reject_unresolved_references(
     :param type[ConversionError] error: the direction-specific error class to raise
     :param str converter_name: converter name used in the diagnostic
     :param str dereference_function: qualified dereferencing function name
-    :raises ConversionError: if the schema contains '$ref' or 'allOf'
+    :raises ConversionError: If the schema contains ``$ref`` or ``allOf``; ``error`` selects the concrete class.
     """
     if "$ref" in schema:
         err_msg = (

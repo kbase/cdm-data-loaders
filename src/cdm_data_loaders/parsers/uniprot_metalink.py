@@ -18,10 +18,8 @@ logger: Logger = getLogger(__name__)
 def parse_metalink(metalink_xml_path: Path | str) -> Element:
     """Parse a metalink XML file and return its root element.
 
-    :param metalink_xml_path: path to the metalink XML file
-    :type metalink_xml_path: Path | str
-    :return: parsed XML root element
-    :rtype: Element
+    :param Path | str metalink_xml_path: path to the metalink XML file
+    :return Element: parsed XML root element
     :raises RuntimeError: if no root element is found in the document
     """
     document = parse(str(metalink_xml_path))
@@ -36,10 +34,8 @@ def parse_metalink(metalink_xml_path: Path | str) -> Element:
 def generate_data_source_table(metalink_xml_path: Path | str) -> dict[str, Any]:
     """Extract publisher, license, and version metadata from a metalink XML file.
 
-    :param metalink_xml_path: path to the metalink XML file
-    :type metalink_xml_path: Path | str
-    :return: dictionary with ``license``, ``publisher``, ``resource_type``, and ``version`` keys
-    :rtype: dict[str, Any]
+    :param Path | str metalink_xml_path: path to the metalink XML file
+    :return dict[str, Any]: dictionary with ``license``, ``publisher``, ``resource_type``, and ``version`` keys
     :raises RuntimeError: if any required element is missing from the metalink document
     """
     root = parse_metalink(metalink_xml_path)
@@ -61,12 +57,9 @@ def generate_data_source_table(metalink_xml_path: Path | str) -> dict[str, Any]:
 def get_files(metalink_xml_path: Path | str, files_to_find: list[str] | None = None) -> dict[str, Any]:
     """Extract file download metadata from a metalink XML file.
 
-    :param metalink_xml_path: path to the metalink XML file
-    :type metalink_xml_path: Path | str
-    :param files_to_find: optional allowlist of file names to extract
-    :type files_to_find: list[str] | None
-    :return: mapping of file name to size, checksum, checksum type, and US mirror URL
-    :rtype: dict[str, Any]
+    :param Path | str metalink_xml_path: path to the metalink XML file
+    :param list[str] | None files_to_find: optional allowlist of file names to extract
+    :return dict[str, Any]: mapping of file name to size, checksum, checksum type, and US mirror URL
     """
     root = parse_metalink(metalink_xml_path)
 

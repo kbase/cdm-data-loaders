@@ -21,16 +21,11 @@ def transfer_safely(
 ) -> bool:
     """Execute a file operation, recording an :class:`ErrorRecord` on ``OSError``.
 
-    :param op: File operation callable accepting ``(src, dst)``.
-    :type  op: Callable[[Path, Path], object]
-    :param src: Source file path.
-    :type  src: Path
-    :param dst: Destination file path.
-    :type  dst: Path
-    :param args: Cleaner/validator arguments recording errors.
-    :type  args: CleanerValidatorArgs
-    :return: ``True`` if the operation succeeded, ``False`` on ``OSError``.
-    :rtype: bool
+    :param Callable[[Path, Path], object] op: File operation callable accepting ``(src, dst)``.
+    :param Path src: Source file path.
+    :param Path dst: Destination file path.
+    :param CleanerValidatorArgs args: Cleaner/validator arguments recording errors.
+    :return bool: ``True`` if the operation succeeded, ``False`` on ``OSError``.
     """
     try:
         op(src, dst)
@@ -53,12 +48,9 @@ def stage_validated_header(
     ``xsv_config.headers``, and writes the canonical header line followed by the remaining raw file
     bytes into ``dest``.
 
-    :param xsv_file_path: Path to the source XSV file.
-    :type  xsv_file_path: Path
-    :param dest: Destination staged file path.
-    :type  dest: Path
-    :param xsv_config: XSV parser configuration declaring expected headers and dialect options.
-    :type  xsv_config: XsvConfig
+    :param Path xsv_file_path: Path to the source XSV file.
+    :param Path dest: Destination staged file path.
+    :param XsvConfig xsv_config: XSV parser configuration declaring expected headers and dialect options.
     :raises ValueError: If no header row is present, header bytes are not valid UTF-8, or headers do not match.
     :raises csv.Error: If the header record cannot be parsed under ``xsv_config``.
     :raises OSError: If reading ``xsv_file_path`` or writing ``dest`` fails.
@@ -111,14 +103,10 @@ def try_stage_validated_header(
 ) -> bool:
     """Validate and stage the header of ``xsv_file_path`` into ``dst``, recording errors on failure.
 
-    :param xsv_file_path: Source XSV file path.
-    :type  xsv_file_path: Path
-    :param dst: Destination staged file path.
-    :type  dst: Path
-    :param args: Arguments for the cleaner/validator.
-    :type  args: CleanerValidatorArgs
-    :return: ``True`` if validation and staging succeeded, ``False`` otherwise.
-    :rtype: bool
+    :param Path xsv_file_path: Source XSV file path.
+    :param Path dst: Destination staged file path.
+    :param CleanerValidatorArgs args: Arguments for the cleaner/validator.
+    :return bool: ``True`` if validation and staging succeeded, ``False`` otherwise.
     """
     try:
         stage_validated_header(xsv_file_path, dst, args.xsv_schema.xsv_config)
@@ -131,12 +119,9 @@ def try_stage_validated_header(
 def prepend_header_bytes(header_bytes: bytes, xsv_file_path: Path, dest: Path) -> None:
     """Write ``dest`` by writing ``header_bytes`` followed by ``xsv_file_path`` bytes.
 
-    :param header_bytes: Pre-serialized UTF-8 header bytes.
-    :type  header_bytes: bytes
-    :param xsv_file_path: Path to the headerless data file.
-    :type  xsv_file_path: Path
-    :param dest: Destination combined file path.
-    :type  dest: Path
+    :param bytes header_bytes: Pre-serialized UTF-8 header bytes.
+    :param Path xsv_file_path: Path to the headerless data file.
+    :param Path dest: Destination combined file path.
     """
     with xsv_file_path.open("rb") as data_in, dest.open("wb") as out:
         out.write(header_bytes)
@@ -150,10 +135,8 @@ def non_header_lines_present(path: Path) -> bool:
     so multiline quoted header records count as a single header record. Stops reading once a second
     non-blank record is found.
 
-    :param path: Path to the standardized CSV file.
-    :type  path: Path
-    :return: ``True`` when at least two non-blank records exist.
-    :rtype: bool
+    :param Path path: Path to the standardized CSV file.
+    :return bool: ``True`` when at least two non-blank records exist.
     """
     seen_header = False
     with path.open(encoding="utf-8", newline="") as f:

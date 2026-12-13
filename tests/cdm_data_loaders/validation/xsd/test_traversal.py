@@ -89,10 +89,8 @@ RECURSIVE_NODE_XSD: Final[str] = """<?xml version="1.0" encoding="UTF-8"?>
 def hierarchy_schema(tmp_path: Path) -> xmlschema.XMLSchema:
     """Write ``HIERARCHY_XSD`` to ``tmp_path`` and load it via ``xmlschema.XMLSchema``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Loaded ``XMLSchema`` instance.
-    :rtype: xmlschema.XMLSchema
+    :param Path tmp_path: Per-test temporary directory.
+    :return xmlschema.XMLSchema: Loaded ``XMLSchema`` instance.
     """
     xsd_file = tmp_path / "hierarchy.xsd"
     xsd_file.write_text(HIERARCHY_XSD, encoding="utf-8")

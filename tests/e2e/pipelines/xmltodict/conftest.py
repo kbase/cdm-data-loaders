@@ -21,12 +21,9 @@ def settings_factory(
 ) -> Callable[..., XmlToDictSettings]:
     """Return a factory building ``XmlToDictSettings`` with overridable fields.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Active destination name fixture.
-    :type dlt_destination_config: str
-    :return: Settings factory callable.
-    :rtype: Callable[..., XmlToDictSettings]
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :return Callable[..., XmlToDictSettings]: Settings factory callable.
     """
 
     def _factory(**overrides: object) -> XmlToDictSettings:
@@ -51,14 +48,10 @@ def run_xmltodict_pipeline_fxt(
 ) -> Callable[..., tuple[LoadInfo | None, Path]]:
     """Return a factory running ``run_xmltodict_pipeline`` on a chunk dir with isolated output directories.
 
-    :param reference_xml_data_dir: UniRef reference directory fixture.
-    :type reference_xml_data_dir: Path
-    :param dlt_destination_config: Active destination name fixture.
-    :type dlt_destination_config: str
-    :param isolated_run_factory: Builder for per-run isolated pipeline factories.
-    :type isolated_run_factory: Callable[..., Callable[..., tuple[LoadInfo | None, Path]]]
-    :return: Chunk-running callable ``(chunk_dir, **overrides) -> (load_info, output_dir)``.
-    :rtype: Callable[..., tuple[LoadInfo | None, Path]]
+    :param Path reference_xml_data_dir: UniRef reference directory fixture.
+    :param str dlt_destination_config: Active destination name fixture.
+    :param Callable[..., Callable[..., tuple[LoadInfo | None, Path]]] isolated_run_factory: Builder for per-run isolated pipeline factories.
+    :return Callable[..., tuple[LoadInfo | None, Path]]: Chunk-running callable ``(chunk_dir, **overrides) -> (load_info, output_dir)``.
     """
     base_kwargs: dict[str, Any] = {
         **DEFAULT_XML_E2E_SETTINGS,

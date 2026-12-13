@@ -14,10 +14,8 @@ from tests.helpers.cli_assertions import make_cts_settings
 def settings_factory(tmp_path: Path) -> Callable[..., XmlToDictSettings]:
     """Return a factory building ``XmlToDictSettings`` with overridable fields.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Settings factory callable.
-    :rtype: Callable[..., XmlToDictSettings]
+    :param Path tmp_path: Per-test temporary directory.
+    :return Callable[..., XmlToDictSettings]: Settings factory callable.
     """
 
     def _factory(**overrides: object) -> XmlToDictSettings:

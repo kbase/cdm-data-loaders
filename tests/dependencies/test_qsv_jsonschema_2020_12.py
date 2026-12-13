@@ -83,10 +83,8 @@ class QsvValidateResult:
 def qsv_bin(qsv_cmd: str) -> str:
     """Return the validated ``qsv`` binary path resolved once per test session.
 
-    :param qsv_cmd: Session-scoped ``qsv`` executable path fixture.
-    :type qsv_cmd: str
-    :return: Path to the ``qsv`` executable.
-    :rtype: str
+    :param str qsv_cmd: Session-scoped ``qsv`` executable path fixture.
+    :return str: Path to the ``qsv`` executable.
     """
     return qsv_cmd
 
@@ -94,10 +92,8 @@ def qsv_bin(qsv_cmd: str) -> str:
 def read_optional_text(path: Path) -> str | None:
     """Read UTF-8 text from ``path`` when it exists.
 
-    :param path: Candidate file path.
-    :type path: Path
-    :return: File contents when present, else ``None``.
-    :rtype: str | None
+    :param Path path: Candidate file path.
+    :return str | None: File contents when present, else ``None``.
     """
     return path.read_text(encoding="utf-8") if path.is_file() else None
 
@@ -105,12 +101,9 @@ def read_optional_text(path: Path) -> str | None:
 def parse_xsv_text(text: str | None, delimiter: str) -> list[list[str]] | None:
     """Parse RFC 4180 delimited ``text`` into rows when present.
 
-    :param text: Raw delimited text or ``None``.
-    :type text: str | None
-    :param delimiter: Field delimiter character.
-    :type delimiter: str
-    :return: Parsed rows including header when present, else ``None``.
-    :rtype: list[list[str]] | None
+    :param str | None text: Raw delimited text or ``None``.
+    :param str delimiter: Field delimiter character.
+    :return list[list[str]] | None: Parsed rows including header when present, else ``None``.
     """
     if text is None:
         return None
@@ -120,12 +113,9 @@ def parse_xsv_text(text: str | None, delimiter: str) -> list[list[str]] | None:
 async def exec_qsv(cmd: Sequence[str], env: dict[str, str]) -> tuple[int, str, str]:
     """Execute a ``qsv`` command without a shell and capture its exit status and streams.
 
-    :param cmd: Argument vector starting with the ``qsv`` executable path.
-    :type cmd: Sequence[str]
-    :param env: Subprocess environment mapping.
-    :type env: dict[str, str]
-    :return: Tuple of ``(returncode, stdout, stderr)``.
-    :rtype: tuple[int, str, str]
+    :param Sequence[str] cmd: Argument vector starting with the ``qsv`` executable path.
+    :param dict[str, str] env: Subprocess environment mapping.
+    :return tuple[int, str, str]: Tuple of ``(returncode, stdout, stderr)``.
     """
     proc = await asyncio.create_subprocess_exec(
         *cmd,
@@ -163,32 +153,19 @@ def run_qsv_validate_raw(
     ``--split-ragged``, ``--trim``, ``--valid``, ``--invalid``, and ``--valid-output``, using
     ``build_qsv_env``, and reading all emitted output files.
 
-    :param qsv_bin: Path to the ``qsv`` executable.
-    :type qsv_bin: str
-    :param tmp_path: Temporary directory for test inputs and outputs.
-    :type tmp_path: Path
-    :param schema: JSON Schema Draft 2020-12 mapping.
-    :type schema: dict[str, Any]
-    :param raw_content: Raw delimited input text written verbatim to the input file.
-    :type raw_content: str
-    :param delimiter: Field delimiter character, defaults to a tab character.
-    :type delimiter: str
-    :param quote: Optional quote character passed via ``--quote``.
-    :type quote: str | None
-    :param escape: Optional escape character passed via ``--escape``.
-    :type escape: str | None
-    :param no_quoting: When ``True``, pass ``--no-quoting`` instead of ``--quote``/``--escape``.
-    :type no_quoting: bool
-    :param comment_char: Optional comment prefix passed via ``build_qsv_env``.
-    :type comment_char: str | None
-    :param first_pass: When ``True``, pass ``--no-format-validation`` and use ``FIRST_STAGE_SUFFIX``.
-    :type first_pass: bool
-    :param index_first: When ``True``, run ``qsv index`` on the input file before ``qsv validate``.
-    :type index_first: bool
-    :param extra_args: Additional CLI flags passed to ``qsv validate``.
-    :type extra_args: Sequence[str]
-    :return: Captured process status, streams, raw text, parsed output rows, and error-report text.
-    :rtype: QsvValidateResult
+    :param str qsv_bin: Path to the ``qsv`` executable.
+    :param Path tmp_path: Temporary directory for test inputs and outputs.
+    :param dict[str, Any] schema: JSON Schema Draft 2020-12 mapping.
+    :param str raw_content: Raw delimited input text written verbatim to the input file.
+    :param str delimiter: Field delimiter character, defaults to a tab character.
+    :param str | None quote: Optional quote character passed via ``--quote``.
+    :param str | None escape: Optional escape character passed via ``--escape``.
+    :param bool no_quoting: When ``True``, pass ``--no-quoting`` instead of ``--quote``/``--escape``.
+    :param str | None comment_char: Optional comment prefix passed via ``build_qsv_env``.
+    :param bool first_pass: When ``True``, pass ``--no-format-validation`` and use ``FIRST_STAGE_SUFFIX``.
+    :param bool index_first: When ``True``, run ``qsv index`` on the input file before ``qsv validate``.
+    :param Sequence[str] extra_args: Additional CLI flags passed to ``qsv validate``.
+    :return QsvValidateResult: Captured process status, streams, raw text, parsed output rows, and error-report text.
     """
     ext = DELIMITER_TO_EXT.get(delimiter, ".tsv")
     valid_suffix = f"valid{ext}"
@@ -276,32 +253,19 @@ def run_qsv_validate_case(
 ) -> QsvValidateResult:
     """Write a schema and structured rows under ``tmp_path`` and run ``qsv validate``.
 
-    :param qsv_bin: Path to the ``qsv`` executable.
-    :type qsv_bin: str
-    :param tmp_path: Temporary directory for test inputs and outputs.
-    :type tmp_path: Path
-    :param schema: JSON Schema Draft 2020-12 mapping.
-    :type schema: dict[str, Any]
-    :param header: Column header names.
-    :type header: Sequence[str]
-    :param rows: Data rows matching ``header``.
-    :type rows: Sequence[Sequence[str]]
-    :param delimiter: Field delimiter character, defaults to a tab character.
-    :type delimiter: str
-    :param quote: Optional quote character passed via ``--quote``.
-    :type quote: str | None
-    :param escape: Optional escape character passed via ``--escape``.
-    :type escape: str | None
-    :param no_quoting: When ``True``, pass ``--no-quoting``.
-    :type no_quoting: bool
-    :param comment_char: Optional comment prefix passed via ``build_qsv_env``.
-    :type comment_char: str | None
-    :param first_pass: When ``True``, pass ``--no-format-validation`` and use ``FIRST_STAGE_SUFFIX``.
-    :type first_pass: bool
-    :param extra_args: Additional CLI flags passed to ``qsv validate``.
-    :type extra_args: Sequence[str]
-    :return: Captured process status, streams, raw text, parsed output rows, and error-report text.
-    :rtype: QsvValidateResult
+    :param str qsv_bin: Path to the ``qsv`` executable.
+    :param Path tmp_path: Temporary directory for test inputs and outputs.
+    :param dict[str, Any] schema: JSON Schema Draft 2020-12 mapping.
+    :param Sequence[str] header: Column header names.
+    :param Sequence[Sequence[str]] rows: Data rows matching ``header``.
+    :param str delimiter: Field delimiter character, defaults to a tab character.
+    :param str | None quote: Optional quote character passed via ``--quote``.
+    :param str | None escape: Optional escape character passed via ``--escape``.
+    :param bool no_quoting: When ``True``, pass ``--no-quoting``.
+    :param str | None comment_char: Optional comment prefix passed via ``build_qsv_env``.
+    :param bool first_pass: When ``True``, pass ``--no-format-validation`` and use ``FIRST_STAGE_SUFFIX``.
+    :param Sequence[str] extra_args: Additional CLI flags passed to ``qsv validate``.
+    :return QsvValidateResult: Captured process status, streams, raw text, parsed output rows, and error-report text.
     """
     raw_content = build_xsv_content(rows, delimiter=delimiter, header=header)
     return run_qsv_validate_raw(
@@ -332,14 +296,10 @@ def assert_qsv_validate_outputs(
     (writing ``--valid-output`` alone and the valid count on stderr) and when any row fails
     (writing ``.valid<ext>``, ``.invalid<ext>``, and ``.validation-errors.tsv``).
 
-    :param result: Captured ``qsv validate`` execution result.
-    :type result: QsvValidateResult
-    :param header: Expected header row columns.
-    :type header: Sequence[str]
-    :param expected_valid: Expected valid rows, or ``None`` when no rows are valid.
-    :type expected_valid: Sequence[Sequence[str]] | None
-    :param expected_invalid: Expected invalid rows, or ``None`` when all rows are valid.
-    :type expected_invalid: Sequence[Sequence[str]] | None
+    :param QsvValidateResult result: Captured ``qsv validate`` execution result.
+    :param Sequence[str] header: Expected header row columns.
+    :param Sequence[Sequence[str]] | None expected_valid: Expected valid rows, or ``None`` when no rows are valid.
+    :param Sequence[Sequence[str]] | None expected_invalid: Expected invalid rows, or ``None`` when all rows are valid.
     """
     assert result.returncode == 1, f"stderr={result.stderr!r}, report={result.error_report!r}"
     header_list = list(header)

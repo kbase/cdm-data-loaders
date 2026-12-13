@@ -972,10 +972,8 @@ EXPECTED_CAMEL_NESTED_ROWS: Final[list[dict[str, Any]]] = [
 def with_parquet_compliant_list_elements(schema: pa.Schema) -> pa.Schema:
     """Return ``schema`` with ``pa.list_`` element fields renamed to ``"element"``, matching Parquet output.
 
-    :param schema: Input PyArrow schema.
-    :type schema: pa.Schema
-    :return: Schema with ``pa.list_`` child field names set to ``"element"``.
-    :rtype: pa.Schema
+    :param pa.Schema schema: Input PyArrow schema.
+    :return pa.Schema: Schema with ``pa.list_`` child field names set to ``"element"``.
     """
 
     def _convert_field(field: pa.Field) -> pa.Field:
@@ -998,10 +996,8 @@ def with_parquet_compliant_list_elements(schema: pa.Schema) -> pa.Schema:
 def extract_arrow_field_metadata(schema: pa.Schema) -> dict[str, dict[str, str]]:
     """Collect decoded ``pa.Field.metadata`` at every path in ``schema``.
 
-    :param schema: PyArrow schema to inspect.
-    :type schema: pa.Schema
-    :return: Mapping from dotted field path to decoded metadata.
-    :rtype: dict[str, dict[str, str]]
+    :param pa.Schema schema: PyArrow schema to inspect.
+    :return dict[str, dict[str, str]]: Mapping from dotted field path to decoded metadata.
     """
     collected: dict[str, dict[str, str]] = {}
 

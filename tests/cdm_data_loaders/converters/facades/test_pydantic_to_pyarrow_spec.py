@@ -67,7 +67,10 @@ ERROR_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 
 
 def _load_pydantic_model_class(path: Path) -> type[BaseModel]:
-    """Load a ``BaseModel`` subclass ``MODEL`` attribute from a ``schema.py`` fixture."""
+    """Load a ``BaseModel`` subclass ``MODEL`` attribute from a ``schema.py`` fixture.
+
+    :raises TypeError: if not issubclass(model_cls, BaseModel)
+    """
     model_cls = load_fixture_attr(path, "MODEL", type)
     if not issubclass(model_cls, BaseModel):
         msg = f"Expected MODEL in {path} to be a BaseModel subclass, got {model_cls!r}"

@@ -28,12 +28,9 @@ def load_and_filter_refseq(
 ) -> tuple[dict[str, AssemblyRecord], dict[str, AssemblyRecord]]:
     """Parse the RefSeq assembly summary fragment from disk and filter to ``prefix``.
 
-    :param prefix: Three-digit accession prefix range bound.
-    :type prefix: str
-    :param summary_path: Path to the RefSeq assembly summary TSV fixture.
-    :type summary_path: Path
-    :return: Pair ``(full_parsed, filtered)`` of accession-to-record dicts.
-    :rtype: tuple[dict[str, AssemblyRecord], dict[str, AssemblyRecord]]
+    :param str prefix: Three-digit accession prefix range bound.
+    :param Path summary_path: Path to the RefSeq assembly summary TSV fixture.
+    :return tuple[dict[str, AssemblyRecord], dict[str, AssemblyRecord]]: Pair ``(full_parsed, filtered)`` of accession-to-record dicts.
     """
     full = parse_assembly_summary(summary_path)
     filtered = filter_by_prefix_range(full, prefix_from=prefix, prefix_to=prefix)
@@ -43,10 +40,8 @@ def load_and_filter_refseq(
 def clone_assemblies(assemblies: dict[str, AssemblyRecord]) -> dict[str, AssemblyRecord]:
     """Return a copy of ``assemblies`` with cloned ``AssemblyRecord`` instances.
 
-    :param assemblies: Source accession-to-record mapping.
-    :type assemblies: dict[str, AssemblyRecord]
-    :return: Cloned mapping safe for in-place test mutation.
-    :rtype: dict[str, AssemblyRecord]
+    :param dict[str, AssemblyRecord] assemblies: Source accession-to-record mapping.
+    :return dict[str, AssemblyRecord]: Cloned mapping safe for in-place test mutation.
     """
     return {acc: replace(rec) for acc, rec in assemblies.items()}
 
@@ -59,16 +54,11 @@ def stage_files_to_s3(
 ) -> list[PurePosixPath]:
     """Upload a local directory tree to ``staging_prefix`` in ``bucket``.
 
-    :param s3: Boto3 ``S3Client`` instance.
-    :type s3: S3Client
-    :param bucket: Target S3 bucket name.
-    :type bucket: PurePosixPath
-    :param local_dir: Local root directory to upload.
-    :type local_dir: Path
-    :param staging_prefix: Target S3 key prefix.
-    :type staging_prefix: PurePosixPath
-    :return: Uploaded S3 keys.
-    :rtype: list[PurePosixPath]
+    :param S3Client s3: Boto3 ``S3Client`` instance.
+    :param PurePosixPath bucket: Target S3 bucket name.
+    :param Path local_dir: Local root directory to upload.
+    :param PurePosixPath staging_prefix: Target S3 key prefix.
+    :return list[PurePosixPath]: Uploaded S3 keys.
     """
     local_root = Path(local_dir)
     keys: list[PurePosixPath] = []
@@ -92,20 +82,13 @@ def seed_lakehouse(
 ) -> list[PurePosixPath]:
     """Seed assembly files with MD5 user metadata at the Lakehouse destination path.
 
-    :param s3: Boto3 ``S3Client`` instance.
-    :type s3: S3Client
-    :param bucket: Target S3 bucket name.
-    :type bucket: PurePosixPath
-    :param accession: Assembly accession identifier.
-    :type accession: str
-    :param files: Mapping of relative file paths to text or byte contents.
-    :type files: dict[PurePosixPath, str | bytes]
-    :param path_prefix: Lakehouse key prefix.
-    :type path_prefix: PurePosixPath
-    :param assembly_dir: Optional full assembly directory name; defaults to ``accession``.
-    :type assembly_dir: PurePosixPath | None
-    :return: Seeded S3 keys.
-    :rtype: list[PurePosixPath]
+    :param S3Client s3: Boto3 ``S3Client`` instance.
+    :param PurePosixPath bucket: Target S3 bucket name.
+    :param str accession: Assembly accession identifier.
+    :param dict[PurePosixPath, str | bytes] files: Mapping of relative file paths to text or byte contents.
+    :param PurePosixPath path_prefix: Lakehouse key prefix.
+    :param PurePosixPath | None assembly_dir: Optional full assembly directory name; defaults to ``accession``.
+    :return list[PurePosixPath]: Seeded S3 keys.
     """
     adir = assembly_dir or PurePosixPath(accession)
     rel = build_accession_path(adir)
@@ -123,14 +106,10 @@ def seed_lakehouse(
 def get_object_metadata(s3: S3Client, bucket: PurePosixPath, key: PurePosixPath) -> dict[str, Any]:
     """Return the user metadata dictionary for an S3 object via ``HeadObject``.
 
-    :param s3: Boto3 ``S3Client`` instance.
-    :type s3: S3Client
-    :param bucket: Bucket name.
-    :type bucket: PurePosixPath
-    :param key: S3 object key.
-    :type key: PurePosixPath
-    :return: User metadata dictionary.
-    :rtype: dict[str, Any]
+    :param S3Client s3: Boto3 ``S3Client`` instance.
+    :param PurePosixPath bucket: Bucket name.
+    :param PurePosixPath key: S3 object key.
+    :return dict[str, Any]: User metadata dictionary.
     """
     resp = s3.head_object(Bucket=str(bucket), Key=str(key))
     return resp.get("Metadata", {})

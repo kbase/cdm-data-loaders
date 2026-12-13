@@ -96,7 +96,10 @@ class IcebergReader(BaseModel):
     mapping_target: str = "IR"
 
     def read(self, source: Schema) -> SchemaDocument:
-        """Build a structural root from an Iceberg Schema."""
+        """Build a structural root from an Iceberg Schema.
+
+        :raises ConversionError: if not isinstance(source, Schema)
+        """
         if not isinstance(source, Schema):
             msg = "IcebergReader.read requires a Schema"
             raise ConversionError(msg)
@@ -117,7 +120,10 @@ class IcebergReader(BaseModel):
         )
 
     def read_table(self, table: Table, identifier: tuple[str, ...]) -> SchemaDocument:
-        """Capture a loaded table envelope using only in-memory metadata accessors."""
+        """Capture a loaded table envelope using only in-memory metadata accessors.
+
+        :raises ConversionError: if not identifier or any((not isinstance(part, str) or not part for part in identifier))
+        """
         if not identifier or any(not isinstance(part, str) or not part for part in identifier):
             msg = "An Iceberg table identifier must contain nonempty strings"
             raise ConversionError(msg)
@@ -173,7 +179,10 @@ class IcebergReader(BaseModel):
         )
 
     def _type(self, source: IcebergType, path: tuple[str | int, ...]) -> TypedNode:
-        """Translate supported Iceberg types into genuine typed child trees."""
+        """Translate supported Iceberg types into genuine typed child trees.
+
+        :raises ConversionError: if the operation cannot be completed
+        """
         provenance = Provenance(source="iceberg", path=path)
         if type(source) in PRIMITIVES:
             kind, logical, width, timezone = PRIMITIVES[type(source)]

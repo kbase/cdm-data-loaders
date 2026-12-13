@@ -53,10 +53,8 @@ class XsvConfigJsonSchemaGenerator(GenerateJsonSchema):
     def field_title_should_be_set(self, schema: CoreSchemaOrField) -> bool:
         """Suppress synthesized field titles on generated property schemas.
 
-        :param schema: Core schema or field definition.
-        :type schema: CoreSchemaOrField
-        :return: ``False`` to omit auto-generated field titles.
-        :rtype: bool
+        :param CoreSchemaOrField schema: Core schema or field definition.
+        :return bool: ``False`` to omit auto-generated field titles.
         """
         del schema
         return False
@@ -64,10 +62,8 @@ class XsvConfigJsonSchemaGenerator(GenerateJsonSchema):
     def model_schema(self, schema: core_schema.ModelSchema) -> JsonSchemaValue:
         """Generate a model JSON Schema while omitting default class-name titles.
 
-        :param schema: Pydantic model core schema.
-        :type schema: core_schema.ModelSchema
-        :return: Model JSON Schema dictionary.
-        :rtype: JsonSchemaValue
+        :param core_schema.ModelSchema schema: Pydantic model core schema.
+        :return JsonSchemaValue: Model JSON Schema dictionary.
         """
         result = super().model_schema(schema)
         config = schema["cls"].model_config
@@ -78,10 +74,8 @@ class XsvConfigJsonSchemaGenerator(GenerateJsonSchema):
     def nullable_schema(self, schema: core_schema.NullableSchema) -> JsonSchemaValue:
         """Render nullable scalar and array fields using ``type`` arrays when possible.
 
-        :param schema: Pydantic nullable core schema.
-        :type schema: core_schema.NullableSchema
-        :return: Nullable JSON Schema dictionary.
-        :rtype: JsonSchemaValue
+        :param core_schema.NullableSchema schema: Pydantic nullable core schema.
+        :return JsonSchemaValue: Nullable JSON Schema dictionary.
         """
         inner = self.generate_inner(schema["schema"])
         inner_type = inner.get("type")
@@ -96,12 +90,9 @@ class XsvConfigJsonSchemaGenerator(GenerateJsonSchema):
     ) -> JsonSchemaValue:
         """Generate and dereference a self-contained JSON Schema with deterministic key order.
 
-        :param schema: Pydantic core schema.
-        :type schema: core_schema.CoreSchema
-        :param mode: Schema generation mode (``'validation'`` or ``'serialization'``).
-        :type mode: JsonSchemaMode
-        :return: Dereferenced and sorted JSON Schema dictionary.
-        :rtype: JsonSchemaValue
+        :param core_schema.CoreSchema schema: Pydantic core schema.
+        :param JsonSchemaMode mode: Schema generation mode (``'validation'`` or ``'serialization'``).
+        :return JsonSchemaValue: Dereferenced and sorted JSON Schema dictionary.
         """
         raw = super().generate(schema, mode=mode)
         raw_defs = raw.get("$defs")
@@ -117,10 +108,8 @@ class XsvConfigJsonSchemaGenerator(GenerateJsonSchema):
 def build_xsv_config_json_schema(model_cls: type[BaseModel] = XsvConfig) -> dict[str, Any]:
     """Generate and validate the ``x-xsv-config`` JSON Schema object from ``model_cls``.
 
-    :param model_cls: Pydantic model class defining ``x-xsv-config`` fields.
-    :type model_cls: type[BaseModel]
-    :return: Validated Draft 2020-12 JSON Schema dictionary for ``x-xsv-config``.
-    :rtype: dict[str, Any]
+    :param type[BaseModel] model_cls: Pydantic model class defining ``x-xsv-config`` fields.
+    :return dict[str, Any]: Validated Draft 2020-12 JSON Schema dictionary for ``x-xsv-config``.
     """
     config_schema = model_cls.model_json_schema(
         by_alias=True,
@@ -141,10 +130,8 @@ def build_xsv_config_json_schema(model_cls: type[BaseModel] = XsvConfig) -> dict
 def build_xsv_meta_schema(*, model_cls: type[BaseModel] = XsvConfig) -> dict[str, Any]:
     """Build and validate the custom XSV metaschema from the metaschema envelope and ``model_cls``.
 
-    :param model_cls: Pydantic model class defining ``x-xsv-config`` fields.
-    :type model_cls: type[BaseModel]
-    :return: Validated custom XSV metaschema dictionary.
-    :rtype: dict[str, Any]
+    :param type[BaseModel] model_cls: Pydantic model class defining ``x-xsv-config`` fields.
+    :return dict[str, Any]: Validated custom XSV metaschema dictionary.
     """
     meta_schema: dict[str, Any] = {
         "$schema": DRAFT_2020_12_SCHEMA_URI,
@@ -162,10 +149,8 @@ def build_xsv_meta_schema(*, model_cls: type[BaseModel] = XsvConfig) -> dict[str
 def render_xsv_meta_schema(*, model_cls: type[BaseModel] = XsvConfig) -> str:
     """Render the formatted JSON text for the ``xsv_config`` metaschema file.
 
-    :param model_cls: Pydantic model class defining ``x-xsv-config`` fields.
-    :type model_cls: type[BaseModel]
-    :return: Pretty-printed JSON text ending with a trailing newline.
-    :rtype: str
+    :param type[BaseModel] model_cls: Pydantic model class defining ``x-xsv-config`` fields.
+    :return str: Pretty-printed JSON text ending with a trailing newline.
     """
     meta_schema = build_xsv_meta_schema(model_cls=model_cls)
     return f"{json.dumps(meta_schema, indent=JSON_INDENT, sort_keys=True)}\n"
@@ -192,8 +177,7 @@ class XsvConfigSchemaCliSettings(LoggerSettings):
 def generate_xsv_config_schema(settings: XsvConfigSchemaCliSettings) -> None:
     """Write or verify the ``xsv_config`` JSON Schema file configured by ``settings``.
 
-    :param settings: CLI settings specifying the target ``output`` path and ``check`` flag.
-    :type settings: XsvConfigSchemaCliSettings
+    :param XsvConfigSchemaCliSettings settings: CLI settings specifying the target ``output`` path and ``check`` flag.
     :raises SystemExit: If ``settings.check`` is ``True`` and ``settings.output`` differs from generated output.
     """
     rendered = render_xsv_meta_schema()

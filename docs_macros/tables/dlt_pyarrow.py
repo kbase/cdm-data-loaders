@@ -72,8 +72,7 @@ class DltPyArrowFlatColumnRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         return (
             f"`{escape_table_cell(self.column_name)}`",
@@ -98,8 +97,7 @@ class DltPyArrowNestedDltColumnRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         return (
             f"`{escape_table_cell(self.column_name)}`",
@@ -124,8 +122,7 @@ class DltPyArrowNestedPathRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         pq_cell = (
             self.parquet_summary
@@ -156,8 +153,7 @@ class DltPyArrowIdentifierRow(FrozenDocModel):
     def cells(self) -> tuple[str, ...]:
         """Return formatted Markdown table cells for this row.
 
-        :return: Tuple of Markdown table cell strings.
-        :rtype: tuple[str, ...]
+        :return tuple[str, ...]: Tuple of Markdown table cell strings.
         """
         return (
             f"`{escape_table_cell(self.fixture_name)}`",
@@ -174,10 +170,8 @@ def build_dlt_pyarrow_flat_column_rows(
 ) -> tuple[DltPyArrowFlatColumnRow, ...]:
     """Extract per-column expectations across all layers for ``TableShape.FLAT``.
 
-    :param spec: Optional flat ``ShapeExpectation`` override.
-    :type spec: ShapeExpectation | None
-    :return: Tuple of ``DltPyArrowFlatColumnRow`` records.
-    :rtype: tuple[DltPyArrowFlatColumnRow, ...]
+    :param ShapeExpectation | None spec: Optional flat ``ShapeExpectation`` override.
+    :return tuple[DltPyArrowFlatColumnRow, ...]: Tuple of ``DltPyArrowFlatColumnRow`` records.
     """
     resolved = spec if spec is not None else SHAPE_EXPECTATIONS[TableShape.FLAT]
     pq_schema = with_parquet_compliant_list_elements(resolved.input_arrow_schema)
@@ -212,10 +206,8 @@ def build_dlt_pyarrow_nested_dlt_column_rows(
 ) -> tuple[DltPyArrowNestedDltColumnRow, ...]:
     """Extract root ``dlt`` column and ``x-nested-type`` expectations for ``TableShape.DEEP_NESTED``.
 
-    :param spec: Optional deep-nested ``ShapeExpectation`` override.
-    :type spec: ShapeExpectation | None
-    :return: Tuple of ``DltPyArrowNestedDltColumnRow`` records.
-    :rtype: tuple[DltPyArrowNestedDltColumnRow, ...]
+    :param ShapeExpectation | None spec: Optional deep-nested ``ShapeExpectation`` override.
+    :return tuple[DltPyArrowNestedDltColumnRow, ...]: Tuple of ``DltPyArrowNestedDltColumnRow`` records.
     """
     resolved = spec if spec is not None else SHAPE_EXPECTATIONS[TableShape.DEEP_NESTED]
     rows: list[DltPyArrowNestedDltColumnRow] = []
@@ -241,10 +233,8 @@ def build_dlt_pyarrow_nested_dlt_column_rows(
 def _iceberg_child_slots(ice_type: IcebergType) -> tuple[tuple[IcebergType, bool, str | None], ...]:
     """Return immediate child ``(iceberg_type, required, doc)`` slots for ``ice_type``.
 
-    :param iceberg_type: Container or scalar Iceberg type.
-    :type ice_type: IcebergType
-    :return: Ordered child slot tuples matching ``iter_parallel_arrow_children``.
-    :rtype: tuple[tuple[IcebergType, bool, str | None], ...]
+    :param IcebergType ice_type: Container or scalar Iceberg type.
+    :return tuple[tuple[IcebergType, bool, str | None], ...]: Ordered child slot tuples matching ``iter_parallel_arrow_children``.
     """
     if isinstance(ice_type, StructType):
         return tuple((child.field_type, child.required, child.doc) for child in ice_type.fields)
@@ -261,12 +251,9 @@ def _iceberg_child_slots(ice_type: IcebergType) -> tuple[tuple[IcebergType, bool
 def collect_nested_slot_rows(cursor: NestedSlotCursor, rows: list[DltPyArrowNestedPathRow]) -> None:
     """Append ``cursor`` and all descendant struct, list, and map slots to ``rows``.
 
-    :param cursor: Current parallel schema node cursor.
-    :type cursor: NestedSlotCursor
-    :param rows: Output accumulator list.
-    :type rows: list[DltPyArrowNestedPathRow]
-    :return: None.
-    :rtype: None
+    :param NestedSlotCursor cursor: Current parallel schema node cursor.
+    :param list[DltPyArrowNestedPathRow] rows: Output accumulator list.
+    :return None: None.
     """
     rows.append(
         DltPyArrowNestedPathRow(
@@ -321,10 +308,8 @@ def build_dlt_pyarrow_nested_path_rows(
 ) -> tuple[DltPyArrowNestedPathRow, ...]:
     """Extract all root and nested field path expectations for ``TableShape.DEEP_NESTED``.
 
-    :param spec: Optional deep-nested ``ShapeExpectation`` override.
-    :type spec: ShapeExpectation | None
-    :return: Tuple of ``DltPyArrowNestedPathRow`` records in depth-first schema order.
-    :rtype: tuple[DltPyArrowNestedPathRow, ...]
+    :param ShapeExpectation | None spec: Optional deep-nested ``ShapeExpectation`` override.
+    :return tuple[DltPyArrowNestedPathRow, ...]: Tuple of ``DltPyArrowNestedPathRow`` records in depth-first schema order.
     """
     resolved = spec if spec is not None else SHAPE_EXPECTATIONS[TableShape.DEEP_NESTED]
     pq_schema = with_parquet_compliant_list_elements(resolved.input_arrow_schema)
@@ -357,12 +342,9 @@ def build_dlt_pyarrow_nested_path_rows(
 def collect_identifier_slot_rows(cursor: IdentifierSlotCursor, rows: list[DltPyArrowIdentifierRow]) -> None:
     """Append ``cursor`` and all descendant slots for identifier normalization checks.
 
-    :param cursor: Current parallel identifier cursor.
-    :type cursor: IdentifierSlotCursor
-    :param rows: Output accumulator list.
-    :type rows: list[DltPyArrowIdentifierRow]
-    :return: None.
-    :rtype: None
+    :param IdentifierSlotCursor cursor: Current parallel identifier cursor.
+    :param list[DltPyArrowIdentifierRow] rows: Output accumulator list.
+    :return None: None.
     """
     escaped_pq = escape_table_cell(cursor.parquet_path)
     if cursor.slot_kind in {SlotKind.ROOT_COLUMN, SlotKind.STRUCT_FIELD}:
@@ -405,8 +387,7 @@ def collect_identifier_slot_rows(cursor: IdentifierSlotCursor, rows: list[DltPyA
 def build_dlt_pyarrow_identifier_rows() -> tuple[DltPyArrowIdentifierRow, ...]:
     """Extract identifier normalization rows from ``CAMEL_FLAT`` and ``CAMEL_NESTED`` fixtures.
 
-    :return: Tuple of ``DltPyArrowIdentifierRow`` records.
-    :rtype: tuple[DltPyArrowIdentifierRow, ...]
+    :return tuple[DltPyArrowIdentifierRow, ...]: Tuple of ``DltPyArrowIdentifierRow`` records.
     """
     fixtures = (
         ("flat", CAMEL_FLAT_ARROW_SCHEMA, EXPECTED_CAMEL_FLAT_PARQUET_SCHEMA),

@@ -614,7 +614,10 @@ SINK_ERROR: Final[str] = "sink refused the data"
 
 
 def failing_sink(items: TDataItems, table: TTableSchema) -> None:  # noqa: ARG001
-    """A dlt custom destination that rejects every batch with a terminal error."""
+    """A dlt custom destination that rejects every batch with a terminal error.
+
+    :raises DestinationTerminalException: if the operation cannot be completed
+    """
     raise DestinationTerminalException(SINK_ERROR)
 
 
