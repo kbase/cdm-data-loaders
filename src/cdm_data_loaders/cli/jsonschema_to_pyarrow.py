@@ -30,6 +30,7 @@ from typing import Annotated, Final
 from pydantic import BaseModel, ConfigDict, Field, FilePath
 from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.renderer import PythonModuleOptions
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.codegen import BundledCodegenSettings, run_bundled_codegen, write_or_check_schema
@@ -141,28 +142,6 @@ def render_schema_module(config: JsonSchemaCodegenConfig) -> str:
         return converter.convert_to_python(schema, docstring=config.docstring)
     sources = {name: LocalDefsSchema.from_file(path) for name, path in config.schemas.items()}
     return converter.convert_mapping_to_python(
-        sources,
-        docstring=config.docstring,
-        options=PythonModuleOptions(
-            module_imports=config.module_imports,
-            module_constants=config.module_constants,
-            table_constants=config.table_constants,
-        ),
-    )
-
-
-def render_schema_source(config: JsonSchemaCodegenConfig) -> str:
-    """Render an unformatted Python schema module from ``config``.
-
-    :param JsonSchemaCodegenConfig config: Code generation configuration.
-    :return str: Unformatted Python module source code.
-    """
-    converter = JSONSchemaToPyArrow(max_recursion_depth=config.max_recursion_depth)
-    if isinstance(config.schemas, Path):
-        schema = LocalDefsSchema.from_file(config.schemas)
-        return converter.convert_to_python_source(schema, docstring=config.docstring)
-    sources = {name: LocalDefsSchema.from_file(path) for name, path in config.schemas.items()}
-    return converter.convert_mapping_to_python_source(
         sources,
         docstring=config.docstring,
         options=PythonModuleOptions(

@@ -199,13 +199,19 @@ def format_schema_exports(
     component_names: Mapping[ComponentKey, str],
     *,
     table_constants: bool = False,
+    *,
+    table_constants: bool = False,
 ) -> list[str]:
     """Format the ``SCHEMA``, ``*_SCHEMA``, and ``SCHEMAS`` export statements for a schema module.
 
-    :param Mapping[str, ComponentKey | RenderedFieldSpec] table_roots: Mapping from table tag name to its root component key or scalar field spec.
-    :param Mapping[ComponentKey, str] component_names: Mapping from ``ComponentKey`` to assigned constant name.
-    :param bool table_constants: Whether ``SCHEMAS`` keys reference ``*_TABLE`` constants.
-    :return list[str]: Lines defining top-level ``pa.Schema`` constants and ``SCHEMAS``.
+    :param table_roots: Mapping from table tag name to its root component key or scalar field spec.
+    :type table_roots: Mapping[str, ComponentKey | RenderedFieldSpec]
+    :param component_names: Mapping from ``ComponentKey`` to assigned constant name.
+    :type component_names: Mapping[ComponentKey, str]
+    :param table_constants: Whether to emit ``*_TABLE`` constants for ``SCHEMAS`` keys.
+    :type table_constants: bool
+    :return: Lines defining top-level ``pa.Schema`` constants and ``SCHEMAS``.
+    :rtype: list[str]
     """
     lines: list[str] = []
     has_entry_table = "entry" in table_roots
@@ -225,11 +231,14 @@ def format_schema_exports(
         only_var = next(iter(schema_var_by_tag.values()))
         lines.append(f"SCHEMA: Final[pa.Schema] = {only_var}")
 
-    entries = []
-    for tag, var in schema_var_by_tag.items():
-        key = f"{to_upper_snake(tag)}_TABLE" if table_constants else repr(tag)
-        entries.append(f"{key}: {var}")
-    lines.append(f"SCHEMAS: Final[dict[str, pa.Schema]] = {{{', '.join(entries)}}}")
+    table_keys = {tag: f"{to_upper_snake(tag)}_TABLE" if table_constants else fmt_str(tag) for tag in table_roots}
+    entries_str = ", ".join(f"{table_keys[tag]}: {var}" for tag, var in schema_var_by_tag.items())
+    schemas_single = f"SCHEMAS: Final[dict[str, pa.Schema]] = {{{entries_str}}}"
+    if len(schemas_single) <= MAX_LINE_LENGTH:
+        lines.append(schemas_single)
+    else:
+        items_block = "\n".join(f"    {table_keys[tag]}: {var}," for tag, var in schema_var_by_tag.items())
+        lines.append(f"SCHEMAS: Final[dict[str, pa.Schema]] = {{\n{items_block}\n}}")
     lines.append("")
     return lines
 

@@ -53,6 +53,7 @@ from cdm_data_loaders.converters.emitters.pyarrow_codegen.options import (
     PythonSchemaFileRequest,
 )
 from cdm_data_loaders.converters.emitters.pyarrow_codegen.renderer import (
+    PythonModuleOptions,
     render_python_schema_module,
     render_python_schema_source,
     write_python_schema_file,
@@ -161,6 +162,23 @@ def test_render_python_schema_module_pass_iceberg_single_document(tmp_path: Path
     iceberg_mod = load_module(iceberg_out)
     assert iceberg_mod.SCHEMA.equals(expected_schema, check_metadata=True)
     assert iceberg_mod.ICEBERG_RECORD_SCHEMA.equals(expected_schema, check_metadata=True)
+
+
+def test_render_python_schema_module_pass_module_options() -> None:
+    """render_python_schema_module emits extra imports, constants, and table-name constants."""
+    document = IcebergReader().read(Schema(iceberg_types.NestedField(1, "id", iceberg_types.LongType(), required=True)))
+    source = render_python_schema_module(
+        PyArrowEmitter(),
+        {"sample_table": document},
+        options=PythonModuleOptions(
+            module_imports=("from pathlib import Path",),
+            module_constants='SAMPLE_TABLE_TABLE: Final[str] = "sample_table"',
+            table_constants=True,
+        ),
+    )
+    assert "from pathlib import Path\nfrom typing import Final" in source
+    assert 'SAMPLE_TABLE_TABLE: Final[str] = "sample_table"' in source
+    assert "SAMPLE_TABLE_TABLE: SAMPLE_TABLE_SCHEMA" in source
 
 
 def test_write_python_schema_file_pass_dlt_multiple_documents(tmp_path: Path) -> None:

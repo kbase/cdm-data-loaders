@@ -4,6 +4,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from pydantic import BaseModel, ConfigDict
+
 from cdm_data_loaders.converters.core.io import write_output_text
 from cdm_data_loaders.converters.core.ir import SchemaDocument
 from cdm_data_loaders.converters.emitters.pyarrow_codegen.collector import IRComponentCollector
@@ -22,24 +24,42 @@ if TYPE_CHECKING:
     from cdm_data_loaders.converters.emitters.pyarrow_codegen.naming import ComponentKey, RenderedFieldSpec
 
 
-def render_python_schema_source(
+class PythonModuleOptions(BaseModel):
+    """Optional imports, constants, and table-name constants for a generated Python module."""
+
+    model_config = ConfigDict(frozen=True)
+
+    module_imports: tuple[str, ...] = ()
+    module_constants: str = ""
+    table_constants: bool = False
+
+
+def render_python_schema_module(
     emitter: "PyArrowEmitter",
     document: SchemaDocument | Mapping[str, SchemaDocument],
     *,
     docstring: str | None = None,
     generation_command: str | None = None,
     options: PythonModuleOptions | None = None,
+    options: PythonModuleOptions | None = None,
 ) -> str:
     """Render an unformatted Python schema module from one or more ``SchemaDocument`` instances.
 
-    :param PyArrowEmitter emitter: ``PyArrowEmitter`` instance used to resolve Arrow types and field metadata.
-    :param SchemaDocument | Mapping[str, SchemaDocument] document: A single ``SchemaDocument`` or a mapping of table names to ``SchemaDocument`` objects.
-    :param str | None docstring: Optional module docstring header.
-    :param str | None generation_command: Optional command that regenerates the module from its source schemas.
-    :param PythonModuleOptions | None options: Additional module imports, statements, and table-key options.
-    :return str: Unformatted Python module source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
+    :param emitter: ``PyArrowEmitter`` instance used to resolve Arrow types and field metadata.
+    :type emitter: PyArrowEmitter
+    :param document: A single ``SchemaDocument`` or a mapping of table names to ``SchemaDocument`` objects.
+    :type document: SchemaDocument | Mapping[str, SchemaDocument]
+    :param docstring: Optional module docstring header.
+    :type docstring: str | None
+    :param generation_command: Optional command that regenerates the module from its source schemas.
+    :type generation_command: str | None
+    :param options: Optional imports, constants, and table-name constants.
+    :type options: PythonModuleOptions | None
+    :return: Formatted Python module source code defining ``*_STRUCT``, ``*_SCHEMA``, ``SCHEMA``, and ``SCHEMAS``.
+    :rtype: str
     :raises ValueError: If ``document`` is an empty mapping.
     """
+    options = options or PythonModuleOptions()
     options = options or PythonModuleOptions()
     if isinstance(document, SchemaDocument):
         tag_name = document.name or "root"
@@ -83,19 +103,21 @@ def render_python_schema_source(
     lines.extend(
         [
             *options.module_imports,
+            *options.module_imports,
             "from typing import Final",
             "import pyarrow as pa",
             "from cdm_data_loaders.utils.arrow_schema import assemble_pyarrow_schema",
         ]
     )
     if options.module_constants:
-        lines.extend([options.module_constants])
+        lines.extend([options.module_constants, ""])
 
     for key in collector.order:
         const_name = component_names[key]
         comp_spec = collector.components[key]
         lines.append(format_struct_assignment(const_name, comp_spec.fields, component_names))
 
+    lines.extend(format_schema_exports(table_roots, component_names, table_constants=options.table_constants))
     lines.extend(format_schema_exports(table_roots, component_names, table_constants=options.table_constants))
     return "\n".join(lines)
 

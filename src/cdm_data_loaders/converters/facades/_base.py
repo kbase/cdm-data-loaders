@@ -19,6 +19,7 @@ from cdm_data_loaders.converters.emitters.pyarrow_codegen.options import (
     PythonSchemaFileRequest,
 )
 from cdm_data_loaders.converters.emitters.pyarrow_codegen.renderer import (
+    PythonModuleOptions,
     render_python_schema_module,
     render_python_schema_source,
     write_python_schema_file,
@@ -238,42 +239,23 @@ class PyArrowCodegenMixin[SourceT](BaseModel):
         docstring: str | None = None,
         generation_command: str | None = None,
         options: PythonModuleOptions | None = None,
+        options: PythonModuleOptions | None = None,
     ) -> str:
         """Convert a mapping of named schemas to a combined static Python schema module.
 
-        :param Mapping[str, SourceT] sources: Mapping of table name to source schema input.
-        :param str | None docstring: Optional module docstring header.
-        :param str | None generation_command: Optional command that regenerates the module from its source schemas.
-        :param PythonModuleOptions | None options: Additional module imports, statements, and table-key options.
-        :return str: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, and ``SCHEMAS``.
+        :param sources: Mapping of table name to source schema input.
+        :type sources: Mapping[str, SourceT]
+        :param docstring: Optional module docstring header.
+        :type docstring: str | None
+        :param generation_command: Optional command that regenerates the module from its source schemas.
+        :type generation_command: str | None
+        :param options: Optional imports, constants, and table-name constants.
+        :type options: PythonModuleOptions | None
+        :return: Formatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, and ``SCHEMAS``.
+        :rtype: str
         """
         documents = {name: self._read(source) for name, source in sources.items()}
         return render_python_schema_module(
-            self._emitter(),
-            documents,
-            docstring=docstring,
-            generation_command=generation_command,
-            options=options,
-        )
-
-    def convert_mapping_to_python_source(
-        self,
-        sources: Mapping[str, SourceT],
-        *,
-        docstring: str | None = None,
-        generation_command: str | None = None,
-        options: PythonModuleOptions | None = None,
-    ) -> str:
-        """Convert named schemas to an unformatted combined Python schema module.
-
-        :param Mapping[str, SourceT] sources: Mapping of table name to source schema input.
-        :param str | None docstring: Optional module docstring header.
-        :param str | None generation_command: Optional command that regenerates the module from its source schemas.
-        :param PythonModuleOptions | None options: Additional module imports, statements, and table-key options.
-        :return str: Unformatted Python source code defining ``*_STRUCT``, ``*_SCHEMA``, and ``SCHEMAS``.
-        """
-        documents = {name: self._read(source) for name, source in sources.items()}
-        return render_python_schema_source(
             self._emitter(),
             documents,
             docstring=docstring,
