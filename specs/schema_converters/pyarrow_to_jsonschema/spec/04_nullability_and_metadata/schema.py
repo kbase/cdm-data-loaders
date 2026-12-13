@@ -1,8 +1,10 @@
 """PyArrow schema for 04_nullability_and_metadata."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field(
             "sample_id",

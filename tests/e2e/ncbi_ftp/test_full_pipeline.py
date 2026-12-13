@@ -8,6 +8,7 @@ Marked ``requires_ceph`` (when a running CEPH test store is required) and
 """
 
 from pathlib import Path, PurePosixPath
+from typing import Final
 
 import pytest
 from types_boto3_s3 import S3Client
@@ -31,7 +32,7 @@ from tests.e2e.ncbi_ftp._helpers import (
 )
 from tests.helpers.fixtures_ncbi_ftp import list_all_keys
 
-STAGING_PREFIX = PurePosixPath("staging") / "run1"
+STAGING_PREFIX: Final = PurePosixPath("staging") / "run1"
 
 
 @pytest.mark.requires_ceph

@@ -3,6 +3,7 @@
 import logging
 import re
 from pathlib import Path
+from typing import Final
 from xml.etree.ElementTree import ElementTree
 
 import pytest
@@ -68,7 +69,7 @@ def test_parse_metalink_missing_root(
     assert caplog.records[0].getMessage() == expected_msg
 
 
-UNIPROT_METALINK_DATA = {
+UNIPROT_METALINK_DATA: Final = {
     "uniprot_trembl.fasta.gz": {
         "name": "uniprot_trembl.fasta.gz",
         "size": "51514683718",

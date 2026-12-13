@@ -1,11 +1,12 @@
 """Expected PyArrow table for 01_single_tag_and_default_namespace."""
 
 import datetime as dt
+from typing import Final
 
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "_id": "itm-1",

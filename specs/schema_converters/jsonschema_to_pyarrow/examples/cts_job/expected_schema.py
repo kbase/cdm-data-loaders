@@ -1,8 +1,10 @@
 """Expected PyArrow schema for real-world example cts_job."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field(
             "outputs",

@@ -25,8 +25,8 @@ from cdm_data_loaders.core.buffer import (
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
 from cdm_data_loaders.core.registry import ArrowSchemaRegistry
 
-PEOPLE = "people"
-EMAILS = "emails"
+PEOPLE: Final = "people"
+EMAILS: Final = "emails"
 PEOPLE_SCHEMA: Final[pa.Schema] = pa.schema([pa.field("name", pa.string())])
 EMAILS_SCHEMA: Final[pa.Schema] = pa.schema([pa.field("n", pa.int64())])
 

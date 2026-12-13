@@ -1,10 +1,12 @@
 """Expected PyArrow tables for jsonlines_extract 01_nested_glob_gzip_and_parse_rejections."""
 
+from typing import Final
+
 import pyarrow as pa
 
 from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 
-EVENTS_SCHEMA = pa.schema(
+EVENTS_SCHEMA: Final = pa.schema(
     [
         pa.field("event_id", pa.string(), nullable=False),
         pa.field("kind", pa.string(), nullable=False),
@@ -12,7 +14,7 @@ EVENTS_SCHEMA = pa.schema(
     ]
 )
 
-EXPECTED_TABLES: dict[str, pa.Table] = {
+EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "events": pa.Table.from_pylist(
         [
             {"event_id": "evt-1", "kind": "login", "latency_ms": 12},

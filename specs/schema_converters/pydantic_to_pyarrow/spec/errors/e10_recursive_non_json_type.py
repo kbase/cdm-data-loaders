@@ -1,6 +1,7 @@
 """E10 fixture: Recursive BaseModel containing a non-JSON-serializable date field."""
 
 import datetime as dt
+from typing import Final
 
 from pydantic import BaseModel
 
@@ -15,4 +16,4 @@ class DatedTreeRoot(BaseModel):
     root: DatedTreeNode
 
 
-MODEL = DatedTreeRoot
+MODEL: Final = DatedTreeRoot

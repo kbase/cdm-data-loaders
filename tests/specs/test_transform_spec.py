@@ -14,7 +14,7 @@ EXECUTOR_PATH: Final[Path] = BASE_DIR / "specs" / "transforms" / "pyarrow" / "sh
 EXECUTOR_SPEC: Final = importlib.util.spec_from_file_location("_fixture_transform_executor_validation", EXECUTOR_PATH)
 assert EXECUTOR_SPEC is not None
 assert EXECUTOR_SPEC.loader is not None
-EXECUTOR = importlib.util.module_from_spec(EXECUTOR_SPEC)
+EXECUTOR: Final = importlib.util.module_from_spec(EXECUTOR_SPEC)
 EXECUTOR_SPEC.loader.exec_module(EXECUTOR)
 
 

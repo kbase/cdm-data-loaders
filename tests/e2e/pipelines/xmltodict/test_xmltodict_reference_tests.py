@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import duckdb
 
@@ -15,7 +15,7 @@ from tests.helpers.table_readers import (
     sorted_json,
 )
 
-EXPECTED_ENTRY_COUNT = 100
+EXPECTED_ENTRY_COUNT: Final = 100
 
 
 # tests for the "reference" data structure

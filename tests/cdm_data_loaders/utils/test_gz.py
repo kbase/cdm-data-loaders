@@ -9,7 +9,7 @@ import pytest
 
 from cdm_data_loaders.utils.gz import compress_file, compress_files, decompress_file, decompress_gzip_to
 
-TEMP_FILE_CONTENT = b"Hello, world!\nThis is a test."
+TEMP_FILE_CONTENT: Final = b"Hello, world!\nThis is a test."
 EXPECTED_COMPRESS_LOG_RECORDS: Final[int] = 3
 
 

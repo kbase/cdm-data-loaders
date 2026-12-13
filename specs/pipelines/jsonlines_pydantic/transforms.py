@@ -10,7 +10,7 @@ from cdm_data_loaders.core.registry import FilePreprocessFn, RecordTransformFn
 
 NEUTRAL_PH: Final[float] = 7.0
 
-FILE_PREPROCESSORS: tuple[FilePreprocessFn, ...] = (validate_md5_sidecar,)
+FILE_PREPROCESSORS: Final[tuple[FilePreprocessFn, ...]] = (validate_md5_sidecar,)
 
 
 class AssayModel(BaseModel):

@@ -1,11 +1,12 @@
 """Sample PyArrow table for UniRef cluster inventory."""
 
 import datetime as dt
+from typing import Final
 
 import pyarrow as pa
 from schema import SCHEMA
 
-TABLE = pa.Table.from_pylist(
+TABLE: Final = pa.Table.from_pylist(
     [
         {
             "cluster_id": "UniRef90_P0A7B8",

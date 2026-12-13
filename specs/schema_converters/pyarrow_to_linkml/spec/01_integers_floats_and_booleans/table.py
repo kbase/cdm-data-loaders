@@ -1,10 +1,12 @@
 """Sample PyArrow table for 01_integers_floats_and_booleans."""
 
+from typing import Final
+
 import numpy as np
 import pyarrow as pa
 from schema import SCHEMA
 
-TABLE = pa.Table.from_pylist(
+TABLE: Final = pa.Table.from_pylist(
     [
         {
             "flag": True,

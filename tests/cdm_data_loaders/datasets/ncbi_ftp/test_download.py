@@ -4,7 +4,7 @@ import json
 from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, Final
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -16,14 +16,14 @@ from cdm_data_loaders.datasets.ncbi_ftp.download import (
 )
 from tests.helpers.paths_and_constants import TEST_BUCKET
 
-MOCK_STATS = {
+MOCK_STATS: Final = {
     "accession": "GCF_000001215.4",
     "assembly_dir": "GCF_000001215.4_Release_6_plus_ISO1_MT",
     "files_downloaded": 0,
     "files_skipped_checksum_mismatch": 0,
     "files_without_checksum": 0,
 }
-EXPECTED_ATTEMPTED = 2
+EXPECTED_ATTEMPTED: Final = 2
 
 
 @contextmanager
@@ -150,12 +150,12 @@ def test_download_batch_pass_callback_and_comments(tmp_path: Path, output_dir: P
 
 # Helpers shared by download_and_stage tests
 
-MANIFEST_CONTENT = (
+MANIFEST_CONTENT: Final = (
     "/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/\n"
     "/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/\n"
 )
-TEST_BUCKET_PATH = PurePosixPath(TEST_BUCKET)
-STAGING_PREFIX = PurePosixPath("staging") / "run1"
+TEST_BUCKET_PATH: Final = PurePosixPath(TEST_BUCKET)
+STAGING_PREFIX: Final = PurePosixPath("staging") / "run1"
 
 
 # download_and_stage — manifest source

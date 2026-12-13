@@ -1,5 +1,7 @@
 """Expected PyArrow tables for xmltodict 03_table_transforms_and_output_schemas."""
 
+from typing import Final
+
 import pyarrow as pa
 
 from specs.pipelines.xmltodict.transforms import (
@@ -7,7 +9,7 @@ from specs.pipelines.xmltodict.transforms import (
     CATALOG_BOOKS_SCHEMA,
 )
 
-EXPECTED_TABLES: dict[str, pa.Table] = {
+EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "books": pa.Table.from_pylist(
         [
             {"book_id": "B-1", "title": "The Left Hand of Darkness", "year": 1969},

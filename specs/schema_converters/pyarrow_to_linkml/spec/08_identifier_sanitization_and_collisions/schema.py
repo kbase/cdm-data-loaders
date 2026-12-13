@@ -1,8 +1,10 @@
 """PyArrow schema for 08_identifier_sanitization_and_collisions."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field(
             "meta_info",

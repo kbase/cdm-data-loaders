@@ -1,10 +1,12 @@
 """Expected PyArrow tables for pubmed 02_invalid_md5_sidecar."""
 
+from typing import Final
+
 import pyarrow as pa
 
 from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 
-EXPECTED_TABLES: dict[str, pa.Table] = {
+EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "_rejected": pa.Table.from_pylist(
         [
             {

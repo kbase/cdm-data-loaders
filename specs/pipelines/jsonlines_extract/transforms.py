@@ -9,7 +9,7 @@ from cdm_data_loaders.core.registry import FilePreprocessFn, RecordTransformFn
 
 HIGH_LATENCY_MS: Final[int] = 100
 
-FILE_PREPROCESSORS: tuple[FilePreprocessFn, ...] = (validate_md5_sidecar,)
+FILE_PREPROCESSORS: Final[tuple[FilePreprocessFn, ...]] = (validate_md5_sidecar,)
 
 EVENTS_SUMMARY_SCHEMA: Final[pa.Schema] = pa.schema(
     [

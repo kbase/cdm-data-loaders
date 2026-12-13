@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 04_recursion_depth (xml_tag='record')."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("_id", pa.string(), nullable=False, metadata={"xsd_type": "xs:string"}),
         pa.field(
@@ -79,7 +81,7 @@ EXPECTED_SCHEMA = pa.schema(
     ]
 )
 
-EXPECTED_SCHEMA_DEPTH_1 = pa.schema(
+EXPECTED_SCHEMA_DEPTH_1: Final = pa.schema(
     [
         pa.field("_id", pa.string(), nullable=False, metadata={"xsd_type": "xs:string"}),
         pa.field(

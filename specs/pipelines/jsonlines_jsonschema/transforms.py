@@ -9,12 +9,12 @@ import pyarrow as pa
 from cdm_data_loaders.core.md5_preprocessor import validate_md5_sidecar
 from cdm_data_loaders.core.registry import FilePreprocessFn, RecordTransformFn
 
-SPEC_DIR = Path(__file__).parent / "spec"
+SPEC_DIR: Final = Path(__file__).parent / "spec"
 NEUTRAL_PH: Final[float] = 7.0
 
-FILE_PREPROCESSORS: tuple[FilePreprocessFn, ...] = (validate_md5_sidecar,)
+FILE_PREPROCESSORS: Final[tuple[FilePreprocessFn, ...]] = (validate_md5_sidecar,)
 
-SAMPLE_SUMMARY_SCHEMA = pa.schema(
+SAMPLE_SUMMARY_SCHEMA: Final = pa.schema(
     [
         pa.field("sample_id", pa.string(), nullable=False),
         pa.field("ph", pa.decimal128(4, 2), nullable=False),
@@ -26,7 +26,7 @@ SAMPLE_SUMMARY_SCHEMA = pa.schema(
     ]
 )
 
-SAMPLE_MEASUREMENT_SCHEMA = pa.schema(
+SAMPLE_MEASUREMENT_SCHEMA: Final = pa.schema(
     [
         pa.field("sample_id", pa.string(), nullable=False),
         pa.field("metric", pa.string(), nullable=False),
@@ -61,15 +61,15 @@ def transform_sample(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     return routed
 
 
-ENTITY_SCHEMAS: dict[str, dict[str, Any]] = {
+ENTITY_SCHEMAS: Final[dict[str, dict[str, Any]]] = {
     "samples": json.loads((SPEC_DIR / "06_table_transforms_and_output_schemas" / "schema.json").read_text("utf-8")),
 }
 
-TABLE_TRANSFORMS: dict[str, RecordTransformFn] = {
+TABLE_TRANSFORMS: Final[dict[str, RecordTransformFn]] = {
     "samples": transform_sample,
 }
 
-OUTPUT_SCHEMAS: dict[str, pa.Schema] = {
+OUTPUT_SCHEMAS: Final[dict[str, pa.Schema]] = {
     "samples": SAMPLE_SUMMARY_SCHEMA,
     "sample_measurements": SAMPLE_MEASUREMENT_SCHEMA,
 }

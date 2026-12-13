@@ -1,8 +1,10 @@
 """NCBI Datasets assembly summary PyArrow schema."""
 
+from typing import Final
+
 import pyarrow as pa
 
-REPLICON_STRUCT = pa.struct(
+REPLICON_STRUCT: Final = pa.struct(
     [
         pa.field("accession", pa.string(), nullable=False),
         pa.field("molecule_type", pa.string(), nullable=False),
@@ -10,7 +12,7 @@ REPLICON_STRUCT = pa.struct(
     ]
 )
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("assembly_accession", pa.string(), nullable=False, metadata={"comment": "RefSeq/GenBank accession."}),
         pa.field("bioproject", pa.string(), nullable=True),

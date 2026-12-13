@@ -1,5 +1,7 @@
 """Expected PyArrow tables for ncbi_datasets 01_valid_and_filtered."""
 
+from typing import Final
+
 import pyarrow as pa
 
 from cdm_data_loaders.schemas.ncbi_datasets.schema import (
@@ -7,7 +9,7 @@ from cdm_data_loaders.schemas.ncbi_datasets.schema import (
     DATASET_REPORT_SCHEMA,
 )
 
-EXPECTED_TABLES: dict[str, pa.Table] = {
+EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "annotation_report": pa.Table.from_pylist(
         [
             {

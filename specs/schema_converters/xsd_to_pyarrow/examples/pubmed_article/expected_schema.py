@@ -1,8 +1,10 @@
 """Expected PyArrow schema for pubmed_article (xml_tag='PubmedArticle')."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field(
             "MedlineCitation",

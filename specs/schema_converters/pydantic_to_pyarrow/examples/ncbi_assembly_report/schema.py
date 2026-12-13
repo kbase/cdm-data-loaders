@@ -2,6 +2,7 @@
 
 import datetime as dt
 from enum import StrEnum
+from typing import Final
 
 from pydantic import AwareDatetime, BaseModel, Field
 
@@ -48,4 +49,4 @@ class NcbiAssemblyDatasetReport(BaseModel):
     bioproject_accessions: list[str] = Field(default_factory=list)
 
 
-MODEL = NcbiAssemblyDatasetReport
+MODEL: Final = NcbiAssemblyDatasetReport

@@ -5,7 +5,7 @@ derived from that fixture. Every test runs once per UniRef CDM variant.
 """
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pytest
 from frozendict import frozendict
@@ -25,11 +25,11 @@ from tests.helpers.table_readers import (
     fetch_all_duckdb,
 )
 
-UNIREF_FIXTURE_DIR = TEST_DATA_DIR / "uniprot" / "uniref" / "integration"
-UNIREF_FIXTURE_FILE = "uniref_chunk_00001.xml"
-UNIREF_CLUSTER_COUNT = 3
+UNIREF_FIXTURE_DIR: Final = TEST_DATA_DIR / "uniprot" / "uniref" / "integration"
+UNIREF_FIXTURE_FILE: Final = "uniref_chunk_00001.xml"
+UNIREF_CLUSTER_COUNT: Final = 3
 
-EXPECTED_ROW_COUNTS = frozendict(
+EXPECTED_ROW_COUNTS: Final = frozendict(
     {
         "entity": UNIREF_CLUSTER_COUNT,
         "cluster": UNIREF_CLUSTER_COUNT,

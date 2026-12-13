@@ -3,7 +3,7 @@
 import datetime as dt
 import json
 import logging
-from typing import Any
+from typing import Any, Final
 
 import pytest
 import xmlschema
@@ -28,12 +28,12 @@ from cdm_data_loaders.readers.xml import stream_xml_file
 from tests.helpers.fixtures_uniprot import wrap_entry_xml
 from tests.helpers.paths_and_constants import TEST_DATA_DIR
 
-NOW = dt.datetime.now(tz=dt.UTC)
-PROTOCOL = "uniref_9000"
+NOW: Final = dt.datetime.now(tz=dt.UTC)
+PROTOCOL: Final = "uniref_9000"
 
-UNIREF_XSD = xmlschema.XMLSchema(UNIREF_XSD_FILE)
-CONVERT_ENTRY = make_xml_element_converter(UNIREF_XSD, "entry")
-CONVERT_DBREF = make_xml_element_converter(UNIREF_XSD, "dbReference")
+UNIREF_XSD: Final = xmlschema.XMLSchema(UNIREF_XSD_FILE)
+CONVERT_ENTRY: Final = make_xml_element_converter(UNIREF_XSD, "entry")
+CONVERT_DBREF: Final = make_xml_element_converter(UNIREF_XSD, "dbReference")
 
 
 def entry_wrap(xml: str) -> str:
@@ -158,14 +158,14 @@ def test_extract_cluster(xml: str, expected: tuple[dict[str, Any], dict[str, Any
     assert (cluster, entity) == expected
 
 
-ENTITY_ID = "uniprot:A2ASS6"
-UNIPROT_NAME_ID = "uniprot_name:TITIN_MOUSE"
-CLUSTER_DATA = {
+ENTITY_ID: Final = "uniprot:A2ASS6"
+UNIPROT_NAME_ID: Final = "uniprot_name:TITIN_MOUSE"
+CLUSTER_DATA: Final = {
     "entity_id": ENTITY_ID,
     "cluster_id": "cluster:id",
     "is_seed": False,
 }
-CLUSTER_SEED_DATA = {**CLUSTER_DATA, "is_seed": True}
+CLUSTER_SEED_DATA: Final = {**CLUSTER_DATA, "is_seed": True}
 
 
 @pytest.mark.parametrize(
@@ -773,7 +773,7 @@ def test_make_uniref_cdm_transform_propagates_source_file_to_rejected(
     ]
 
 
-FIXTURE_CHUNK = TEST_DATA_DIR / "uniprot" / "uniref" / "integration" / "uniref_chunk_00001.xml"
+FIXTURE_CHUNK: Final = TEST_DATA_DIR / "uniprot" / "uniref" / "integration" / "uniref_chunk_00001.xml"
 
 
 def test_parse_uniref_entry_integration() -> None:

@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 01_scalars_nested_types_and_extra_fields."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("genome_id", pa.string(), nullable=False, metadata={"jsonschema_type": "string"}),
         pa.field("contig_count", pa.int64(), nullable=False, metadata={"jsonschema_type": "integer"}),

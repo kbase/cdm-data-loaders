@@ -34,7 +34,7 @@ from cdm_data_loaders.validation.jsonschema.metaschema import CUSTOM_META_SCHEMA
 from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema, ValidatedSchema, ValidatedXsvSchema
 from tests.helpers.cli_assertions import register_temp_module
 
-WIDGET_PA_SCHEMA = pa.schema([pa.field("id", pa.string())])
+WIDGET_PA_SCHEMA: Final = pa.schema([pa.field("id", pa.string())])
 
 
 def _identity_widget_transform(record: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -64,7 +64,7 @@ def test_registry_pass_copies_and_freezes_mapping(
         ArrowSchemaRegistry: WIDGET_PA_SCHEMA,
     }
     expected_by_cls: dict[type[RejectedFreezerMixin], Any] = {
-        SchemaRegistry: RefCheckedSchema(jsonschema=widget_schema),
+        SchemaRegistry: RefCheckedSchema(jsonschema=widget_schema),  # pyright: ignore[reportCallIssue]
         ModelRegistry: widget_model,
         TransformRegistry: _identity_widget_transform,
         ArrowSchemaRegistry: WIDGET_PA_SCHEMA,
@@ -202,7 +202,7 @@ def test_load_registry_dict_pass_returns_mapping(
         "OUTPUT_SCHEMAS": {"  widget  ": pa_schema},
     }
     expected_by_attr = {
-        "ENTITY_SCHEMAS": SchemaRegistry(registry={"widget": ValidatedSchema(jsonschema=widget_schema)}),
+        "ENTITY_SCHEMAS": SchemaRegistry(registry={"widget": ValidatedSchema(jsonschema=widget_schema)}),  # pyright: ignore[reportArgumentType]
         "ENTITY_MODELS": ModelRegistry(registry={"widget": widget_model}),
         "TABLE_TRANSFORMS": TransformRegistry(registry={"widget": _identity_widget_transform}),
         "OUTPUT_SCHEMAS": ArrowSchemaRegistry(registry={"widget": pa_schema}),
@@ -299,8 +299,8 @@ def test_load_registry_dict_pass_entity_schemas(
     }
     expected = SchemaRegistry(
         registry={
-            "widget": RefCheckedSchema(jsonschema=widget_schema),
-            "xsv": RefCheckedSchema(jsonschema=xsv_schema),
+            "widget": RefCheckedSchema(jsonschema=widget_schema),  # pyright: ignore[reportCallIssue]
+            "xsv": RefCheckedSchema(jsonschema=xsv_schema),  # pyright: ignore[reportCallIssue]
         }
     )
 
@@ -629,7 +629,7 @@ def test_xsv_schema_registry_pass_coerces_dict_validated_schema_and_path(tmp_pat
         "x-xsv-config": {"x-has-header-line": True, "x-headers": ["name"]},
     }
     validated_base = ValidatedSchema(jsonschema=raw_dict)
-    validated_xsv = ValidatedXsvSchema(jsonschema=raw_dict)
+    validated_xsv = ValidatedXsvSchema(jsonschema=raw_dict)  # pyright: ignore[reportCallIssue]
 
     reg = XsvSchemaRegistry(
         registry={

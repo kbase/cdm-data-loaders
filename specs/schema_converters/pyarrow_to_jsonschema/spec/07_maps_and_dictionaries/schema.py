@@ -1,15 +1,17 @@
 """PyArrow schema for 07_maps_and_dictionaries."""
 
+from typing import Final
+
 import pyarrow as pa
 
-ANNOTATION_VALUE_STRUCT = pa.struct(
+ANNOTATION_VALUE_STRUCT: Final = pa.struct(
     [
         pa.field("db", pa.string(), nullable=False),
         pa.field("evalue", pa.float64(), nullable=True),
     ]
 )
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("entry_id", pa.string(), nullable=False),
         pa.field(

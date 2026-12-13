@@ -1,7 +1,7 @@
 """Spec 04: Nested BaseModel, TypedDict, stdlib dataclass, and dict[str, V] maps."""
 
 from dataclasses import dataclass
-from typing import TypedDict
+from typing import Final, TypedDict
 
 from pydantic import BaseModel
 
@@ -37,4 +37,4 @@ class NestedModelsAndMapsRecord(BaseModel):
     extra_organisms: dict[str, OrganismInfo]
 
 
-MODEL = NestedModelsAndMapsRecord
+MODEL: Final = NestedModelsAndMapsRecord

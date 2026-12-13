@@ -7,6 +7,7 @@ verification in ``test_prunes_existing_matching_md5``.
 
 from itertools import islice
 from pathlib import Path, PurePosixPath
+from typing import Final
 
 import pytest
 from types_boto3_s3 import S3Client
@@ -33,14 +34,14 @@ from cdm_data_loaders.utils.checksums import parse_md5_checksums_file
 from tests.e2e.ncbi_ftp._helpers import STABLE_PREFIX, clone_assemblies, load_and_filter_refseq, s3_backends
 
 # Max number of files to transfer for partial upload
-MAX_PARTIAL_FILES = 2
+MAX_PARTIAL_FILES: Final = 2
 
 
 # Tests
 
 
-EXPECTED_FULL_FRAGMENT_RECORDS = 5
-EXPECTED_FILTERED_FRAGMENT_RECORDS = 3
+EXPECTED_FULL_FRAGMENT_RECORDS: Final = 5
+EXPECTED_FILTERED_FRAGMENT_RECORDS: Final = 3
 
 
 def test_fresh_sync_no_previous(tmp_path: Path) -> None:

@@ -1,11 +1,12 @@
 """Sample PyArrow table for 02_strings_binary_and_decimals."""
 
 from decimal import Decimal
+from typing import Final
 
 import pyarrow as pa
 from schema import SCHEMA
 
-TABLE = pa.Table.from_pylist(
+TABLE: Final = pa.Table.from_pylist(
     [
         {
             "utf8_str": "contig_0001",

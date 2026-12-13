@@ -1,9 +1,11 @@
 """Expected PyArrow table for 10_combinations (xml_tag='record')."""
 
+from typing import Final
+
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {"_id": "r01"},
         {"_id": "r02", "plain": "a", "plainList": ["x"], "bounded": ["only"]},

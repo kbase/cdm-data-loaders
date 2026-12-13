@@ -1,8 +1,10 @@
 """E7 fixture: pa.dense_union column."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field(
             "value_union",

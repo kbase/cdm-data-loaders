@@ -1,11 +1,12 @@
 """Expected PyArrow table for uniref minimal.xml (xml_tag='entry')."""
 
 import datetime as dt
+from typing import Final
 
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "_id": "UniRef100_P04637",

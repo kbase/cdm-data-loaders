@@ -1,9 +1,11 @@
 """Expected PyArrow table for pubmed_article minimal.xml (xml_tag='PubmedArticle')."""
 
+from typing import Final
+
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "MedlineCitation": {

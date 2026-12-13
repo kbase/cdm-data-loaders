@@ -1,8 +1,10 @@
 """Expected PyArrow tables for xmltodict 01_outermost_elements_gzip_and_xmlns."""
 
+from typing import Final
+
 import pyarrow as pa
 
-BOOKS_SCHEMA = pa.schema(
+BOOKS_SCHEMA: Final = pa.schema(
     [
         pa.field("book___id", pa.string(), nullable=False),
         pa.field("book__title", pa.string(), nullable=False),
@@ -11,7 +13,7 @@ BOOKS_SCHEMA = pa.schema(
     ]
 )
 
-EXPECTED_TABLES: dict[str, pa.Table] = {
+EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "books": pa.Table.from_pylist(
         [
             {

@@ -1,8 +1,10 @@
 """Expected PyArrow schema for ncbi_annotation_report."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field(
             "gene_id",

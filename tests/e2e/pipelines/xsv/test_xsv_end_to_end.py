@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Final
 from uuid import uuid4
 
 import pandas as pd
@@ -29,7 +30,7 @@ from tests.helpers.table_readers import (
 
 pytestmark = pytest.mark.usefixtures("qsv_cmd")
 
-REJECTED_TABLE = "_rejected"
+REJECTED_TABLE: Final = "_rejected"
 
 
 def test_run_xsv_pipeline_pass_writes_expected_output(

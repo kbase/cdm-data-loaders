@@ -1,7 +1,7 @@
 """E11 fixture: Decimal with max_digits > 38."""
 
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Final
 
 from pydantic import BaseModel, Field
 
@@ -11,4 +11,4 @@ class ExcessiveDecimalRecord(BaseModel):
     amount: Annotated[Decimal, Field(max_digits=50, decimal_places=10)]
 
 
-MODEL = ExcessiveDecimalRecord
+MODEL: Final = ExcessiveDecimalRecord

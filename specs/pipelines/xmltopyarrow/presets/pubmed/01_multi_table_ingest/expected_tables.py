@@ -1,5 +1,7 @@
 """Expected PyArrow tables for pubmed 01_multi_table_ingest."""
 
+from typing import Final
+
 import pyarrow as pa
 
 from cdm_data_loaders.schemas.pubmed.schema import (
@@ -8,7 +10,7 @@ from cdm_data_loaders.schemas.pubmed.schema import (
     PUBMED_BOOK_ARTICLE_SCHEMA,
 )
 
-EXPECTED_TABLES: dict[str, pa.Table] = {
+EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "pubmed_article": pa.Table.from_pylist(
         [
             {

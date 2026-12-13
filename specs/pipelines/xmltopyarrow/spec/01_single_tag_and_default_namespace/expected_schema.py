@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 01_single_tag_and_default_namespace (xml_tag='item')."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("_id", pa.string(), nullable=False, metadata={"xsd_type": "xs:string"}),
         pa.field("_active", pa.bool_(), nullable=False, metadata={"xsd_type": "xs:boolean"}),

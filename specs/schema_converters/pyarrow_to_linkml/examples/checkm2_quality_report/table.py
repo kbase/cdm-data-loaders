@@ -1,11 +1,12 @@
 """Sample PyArrow table for CheckM2 quality report."""
 
 from decimal import Decimal
+from typing import Final
 
 import pyarrow as pa
 from schema import SCHEMA
 
-TABLE = pa.Table.from_pylist(
+TABLE: Final = pa.Table.from_pylist(
     [
         {
             "bin_id": "MAG_00042",

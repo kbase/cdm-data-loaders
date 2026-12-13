@@ -158,7 +158,7 @@ def test_xmltopyarrow_settings_fail_xml_tag_not_in_xsd_raises_validation_error(
         settings_factory(xsd_file=xsd_file, xml_tag="nonExistentTag")
 
 
-SUBCLASS_CASES = [
+SUBCLASS_CASES: Final = [
     pytest.param(UniProtXmlToPyArrowSettings, UNIPROT_PIPELINE_NAME, UNIPROT_XSD_FILE, UNIPROT_SCHEMA, id="uniprot"),
     pytest.param(UniRef50XmlToPyArrowSettings, UNIREF_FIFTY, UNIREF_XSD_FILE, UNIREF_SCHEMA, id="uniref50"),
     pytest.param(UniRef90XmlToPyArrowSettings, UNIREF_NINETY, UNIREF_XSD_FILE, UNIREF_SCHEMA, id="uniref90"),

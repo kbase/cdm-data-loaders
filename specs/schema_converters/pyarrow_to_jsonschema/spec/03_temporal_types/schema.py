@@ -1,8 +1,10 @@
 """PyArrow schema for 03_temporal_types."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("d32", pa.date32(), nullable=False),
         pa.field("d64", pa.date64(), nullable=False),

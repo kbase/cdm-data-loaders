@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
+from typing import Final
 
 import dlt
 import pytest
@@ -60,7 +61,7 @@ class _SampleEntityModel(BaseModel):
     record_id: str
 
 
-PIPELINE_TARGETS = discover_pipeline_targets()
+PIPELINE_TARGETS: Final = discover_pipeline_targets()
 
 
 @pytest.mark.parametrize("target_key", sorted(PIPELINE_TARGETS), ids=str)
@@ -75,7 +76,7 @@ def test_resolve_pipeline_pass_all_registered_targets(target_key: str) -> None:
     assert spec.settings_cls.model_config.get("cli_prog_name") == expected_cli
 
 
-PRE_RESOLVED_CLI_SPEC = PipelineSpec(
+PRE_RESOLVED_CLI_SPEC: Final = PipelineSpec(
     cli_command="jsonlines_extract",
     module_path="cdm_data_loaders.pipelines.jsonlines.extract",
     settings_cls=JsonlExtractSettings,
@@ -625,7 +626,7 @@ def test_pipeline_test_runner_fail_docker_mode_nonzero_exit(
         )
 
 
-SPEC_NO_SETTINGS = PipelineSpec(cli_command="custom", module_path="custom.mod")
+SPEC_NO_SETTINGS: Final = PipelineSpec(cli_command="custom", module_path="custom.mod")
 
 
 @pytest.mark.parametrize(

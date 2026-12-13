@@ -45,7 +45,7 @@ from tests.helpers.fixtures_xsv import COLUMNS
 SCHEMAS_DIR: Final[Path] = Path("tests") / "data" / "qsv" / "schemas"
 DELIMITERS: Final[list[str]] = ["\t", ",", ";", "|"]
 VALID_SCHEMA_URI: Final[str] = DRAFT_2020_12_SCHEMA_URI
-SCHEMA_KEY_VALUE: dict[str, str] = {"$schema": VALID_SCHEMA_URI}
+SCHEMA_KEY_VALUE: Final[dict[str, str]] = {"$schema": VALID_SCHEMA_URI}
 
 
 @pytest.fixture(scope="session")
@@ -89,11 +89,11 @@ INVALID_TOP_LEVEL_SCHEMA_LIST: Final[tuple[Any, ...]] = (
     pytest.param(None, id="schema-is-null"),
     pytest.param(True, id="schema-is-bool"),
 )
-MISSING_EMPTY_REQUIRED_LIST = [
+MISSING_EMPTY_REQUIRED_LIST: Final = [
     pytest.param({}, id="missing-required-key"),
     pytest.param({"required": []}, id="empty-required-list"),
 ]
-INVALID_REQUIRED_LIST = [
+INVALID_REQUIRED_LIST: Final = [
     pytest.param({"required": "not-a-list"}, id="required-is-a-string"),
     pytest.param({"required": None}, id="required-is-null"),
     pytest.param({"required": {"a": 1}}, id="required-is-a-dict"),

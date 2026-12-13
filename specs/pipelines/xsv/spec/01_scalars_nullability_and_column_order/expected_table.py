@@ -1,11 +1,12 @@
 """Expected PyArrow table for 01_scalars_nullability_and_column_order."""
 
 import datetime as dt
+from typing import Final
 
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "id": "rec-1",

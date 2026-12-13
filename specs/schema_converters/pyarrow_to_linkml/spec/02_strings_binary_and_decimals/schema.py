@@ -1,8 +1,10 @@
 """PyArrow schema for 02_strings_binary_and_decimals."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("utf8_str", pa.string(), nullable=False),
         pa.field("large_str", pa.large_string(), nullable=False),

@@ -1,8 +1,10 @@
 """PyArrow schema for 01_integers_floats_and_booleans."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("flag", pa.bool_(), nullable=False),
         pa.field("i8", pa.int8(), nullable=False),

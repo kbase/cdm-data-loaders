@@ -1,9 +1,11 @@
 """Sample PyArrow table for 05_nested_structs_and_lists."""
 
+from typing import Final
+
 import pyarrow as pa
 from schema import SCHEMA
 
-TABLE = pa.Table.from_pylist(
+TABLE: Final = pa.Table.from_pylist(
     [
         {
             "protein_id": "WP_000001.1",

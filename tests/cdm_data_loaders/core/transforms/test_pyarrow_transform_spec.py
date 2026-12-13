@@ -17,7 +17,7 @@ EXECUTOR_PATH: Final[Path] = SPEC_DIR / "shared" / "executor.py"
 EXECUTOR_SPEC: Final = importlib.util.spec_from_file_location("_fixture_pyarrow_transform_executor", EXECUTOR_PATH)
 assert EXECUTOR_SPEC is not None
 assert EXECUTOR_SPEC.loader is not None
-EXECUTOR = importlib.util.module_from_spec(EXECUTOR_SPEC)
+EXECUTOR: Final = importlib.util.module_from_spec(EXECUTOR_SPEC)
 EXECUTOR_SPEC.loader.exec_module(EXECUTOR)
 CASES: Final[tuple[TransformCase, ...]] = load_transform_cases(SPEC_DIR)
 RUN_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(

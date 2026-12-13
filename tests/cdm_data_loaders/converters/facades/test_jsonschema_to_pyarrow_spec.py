@@ -41,9 +41,9 @@ from tests.helpers.pyarrow_spec import (
     load_json_records,
 )
 
-JSONSCHEMA_DATA_DIR = (BASE_DIR / "specs" / "schema_converters" / "jsonschema_to_pyarrow").resolve()
-CASES: list[Case] = load_cases(JSONSCHEMA_DATA_DIR / "spec") + load_cases(JSONSCHEMA_DATA_DIR / "examples")
-ERROR_CASES: list[ErrorCase] = load_error_cases(JSONSCHEMA_DATA_DIR / "spec" / "errors" / "manifest.yaml")
+JSONSCHEMA_DATA_DIR: Final = (BASE_DIR / "specs" / "schema_converters" / "jsonschema_to_pyarrow").resolve()
+CASES: Final[list[Case]] = load_cases(JSONSCHEMA_DATA_DIR / "spec") + load_cases(JSONSCHEMA_DATA_DIR / "examples")
+ERROR_CASES: Final[list[ErrorCase]] = load_error_cases(JSONSCHEMA_DATA_DIR / "spec" / "errors" / "manifest.yaml")
 ERRORS_BY_CODE: Final[dict[str, type[JSONSchemaToPyArrowError]]] = {
     cls.code: cls for cls in JSONSCHEMA_TO_PYARROW_ERRORS
 }

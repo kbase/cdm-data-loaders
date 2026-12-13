@@ -2,14 +2,14 @@
 
 import asyncio
 from pathlib import Path
-from typing import NoReturn, Self
+from typing import Final, NoReturn, Self
 
 import httpx
 import pytest
 
 from cdm_data_loaders.io.async_client import AsyncFileDownloader
 
-DOWNLOAD_URL = "https://example.com/file.txt"
+DOWNLOAD_URL: Final = "https://example.com/file.txt"
 
 
 async def _measure_peak_concurrency(tmp_path: Path, max_concurrency: int | None, n_tasks: int = 5) -> int:

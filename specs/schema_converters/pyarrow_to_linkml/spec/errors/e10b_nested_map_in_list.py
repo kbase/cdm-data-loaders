@@ -1,8 +1,10 @@
 """E10 fixture: list containing map elements pa.list_(pa.map_(...))."""
 
+from typing import Final
+
 import pyarrow as pa
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field(
             "map_batches",

@@ -1,5 +1,7 @@
 """Spec 05: Model inheritance, Generic[T] parameterization, and RootModel[T] unwrapping."""
 
+from typing import Final
+
 from pydantic import BaseModel, Field, RootModel
 
 
@@ -27,4 +29,4 @@ class RootEnvelopeModel(RootModel[GenericEnvelope[SamplePayload]]):
     pass
 
 
-MODEL = RootEnvelopeModel
+MODEL: Final = RootEnvelopeModel

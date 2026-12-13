@@ -10,7 +10,7 @@ import os
 import subprocess
 from collections.abc import Callable, Generator
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 from uuid import uuid4
 
 import boto3
@@ -52,16 +52,16 @@ from tests.helpers.pipeline_env import (
 )
 from tests.helpers.table_readers import assert_smoke_run_output
 
-PIPELINE_FAMILY_DIRS: dict[str, Path] = {p.name: p for p in iter_spec_dirs(PIPELINE_SPECS_DIR)}
-CASES_BY_FAMILY: dict[str, list[PipelineCase]] = {
+PIPELINE_FAMILY_DIRS: Final[dict[str, Path]] = {p.name: p for p in iter_spec_dirs(PIPELINE_SPECS_DIR)}
+CASES_BY_FAMILY: Final[dict[str, list[PipelineCase]]] = {
     name: load_pipeline_cases(family_dir) for name, family_dir in PIPELINE_FAMILY_DIRS.items()
 }
-ALL_CASES: list[PipelineCase] = [case for cases in CASES_BY_FAMILY.values() for case in cases]
-CASES_BY_PIPELINE: dict[str, list[PipelineCase]] = {
+ALL_CASES: Final[list[PipelineCase]] = [case for cases in CASES_BY_FAMILY.values() for case in cases]
+CASES_BY_PIPELINE: Final[dict[str, list[PipelineCase]]] = {
     pipeline_name: [c for c in ALL_CASES if c.pipeline == pipeline_name]
     for pipeline_name in {c.pipeline for c in ALL_CASES}
 }
-SMOKE_RUN_PARAMS: list[ParameterSet] = [
+SMOKE_RUN_PARAMS: Final[list[ParameterSet]] = [
     pytest.param(case, run, id=f"{case.pipeline}-{case.name}-{run.id}")
     for case in ALL_CASES
     for run in case.runs
@@ -72,7 +72,7 @@ SMOKE_RUN_PARAMS: list[ParameterSet] = [
 # Built-in and user-supplied smoke test environments
 
 
-BUILTIN_ENV_PARAMS: tuple[ParameterSet, ...] = (
+BUILTIN_ENV_PARAMS: Final[tuple[ParameterSet, ...]] = (
     pytest.param("local_fs", id="env-local_fs"),
     pytest.param("s3_moto", id="env-s3_moto"),
     pytest.param("s3_ceph", id="env-s3_ceph", marks=pytest.mark.requires_ceph),

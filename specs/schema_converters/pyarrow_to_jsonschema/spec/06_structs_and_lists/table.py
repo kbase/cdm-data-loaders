@@ -1,9 +1,11 @@
 """Sample PyArrow table for 06_structs_and_lists."""
 
+from typing import Final
+
 import pyarrow as pa
 from schema import SCHEMA
 
-TABLE = pa.Table.from_pylist(
+TABLE: Final = pa.Table.from_pylist(
     [
         {
             "feature_id": "CDS_0001",

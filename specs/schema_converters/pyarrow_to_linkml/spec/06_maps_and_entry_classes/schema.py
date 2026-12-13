@@ -1,15 +1,17 @@
 """PyArrow schema for 06_maps_and_entry_classes."""
 
+from typing import Final
+
 import pyarrow as pa
 
-HIT_DETAIL_STRUCT = pa.struct(
+HIT_DETAIL_STRUCT: Final = pa.struct(
     [
         pa.field("score", pa.float64(), nullable=False),
         pa.field("note", pa.string(), nullable=True),
     ]
 )
 
-SCHEMA = pa.schema(
+SCHEMA: Final = pa.schema(
     [
         pa.field("sample_id", pa.string(), nullable=False),
         pa.field(

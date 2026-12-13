@@ -2,6 +2,7 @@
 
 import logging
 from pathlib import Path
+from typing import Final
 from unittest.mock import patch
 
 import pytest
@@ -15,18 +16,18 @@ from cdm_data_loaders.cli.ncbi_ftp_sync import (
 from cdm_data_loaders.core.fields import INPUT_MOUNT, OUTPUT_MOUNT
 from cdm_data_loaders.datasets.ncbi_ftp.constants import FTP_HOST
 
-DEFAULT_THREADS = 4
-CUSTOM_THREADS = 8
-ALIAS_THREADS = 16
-BOUNDARY_MIN = 1
-BOUNDARY_MAX = 32
-OVER_MAX = 64
-CUSTOM_LIMIT = 100
-ALIAS_LIMIT = 50
+DEFAULT_THREADS: Final = 4
+CUSTOM_THREADS: Final = 8
+ALIAS_THREADS: Final = 16
+BOUNDARY_MIN: Final = 1
+BOUNDARY_MAX: Final = 32
+OVER_MAX: Final = 64
+CUSTOM_LIMIT: Final = 100
+ALIAS_LIMIT: Final = 50
 
 # Settings defaults / all params / aliases
 
-DEFAULT_SETTINGS = {
+DEFAULT_SETTINGS: Final = {
     "manifest": Path(INPUT_MOUNT) / "transfer_manifest.txt",
     "output_dir": Path(OUTPUT_MOUNT),
     "threads": DEFAULT_THREADS,
@@ -34,7 +35,7 @@ DEFAULT_SETTINGS = {
     "limit": None,
 }
 
-ALL_PARAMS_SETTINGS = {
+ALL_PARAMS_SETTINGS: Final = {
     "manifest": Path("/") / "data" / "my_manifest.txt",
     "output_dir": Path("/") / "data" / "output",
     "threads": CUSTOM_THREADS,
@@ -42,7 +43,7 @@ ALL_PARAMS_SETTINGS = {
     "limit": CUSTOM_LIMIT,
 }
 
-ALIAS_SETTINGS = {
+ALIAS_SETTINGS: Final = {
     "manifest": Path("/") / "data" / "m.txt",
     "output_dir": Path("/") / "data" / "o",
     "threads": ALIAS_THREADS,
@@ -50,7 +51,7 @@ ALIAS_SETTINGS = {
 }
 
 # (kwargs, expected resolved values) — human-readable id per case
-SETTINGS_CASES = [
+SETTINGS_CASES: Final = [
     pytest.param(({}, DEFAULT_SETTINGS), id="defaults"),
     pytest.param((dict(ALL_PARAMS_SETTINGS), ALL_PARAMS_SETTINGS), id="all_params"),
 ]

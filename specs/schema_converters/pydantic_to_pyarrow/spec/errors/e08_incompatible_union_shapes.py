@@ -1,5 +1,7 @@
 """E8 fixture: Union mixing incompatible structural shapes (BaseModel and list)."""
 
+from typing import Final
+
 from pydantic import BaseModel
 
 
@@ -12,4 +14,4 @@ class IncompatibleUnionRecord(BaseModel):
     value: SubItem | list[int]
 
 
-MODEL = IncompatibleUnionRecord
+MODEL: Final = IncompatibleUnionRecord

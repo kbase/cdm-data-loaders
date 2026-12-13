@@ -1,5 +1,7 @@
 """E6 fixture: Model with fixed fields and extra='allow'."""
 
+from typing import Final
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -10,4 +12,4 @@ class OpenExtraRecord(BaseModel):
     count: int
 
 
-MODEL = OpenExtraRecord
+MODEL: Final = OpenExtraRecord

@@ -1,7 +1,7 @@
 """Spec 09: PEP 695 type aliases, nested Annotated metadata precedence, and functional validators."""
 
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Final
 
 from pydantic import AfterValidator, BaseModel, Field
 
@@ -23,4 +23,4 @@ class AnnotatedShowcaseRecord(BaseModel):
     quality_phred: Annotated[int, Field(ge=0, le=60, description="Phred quality score")]
 
 
-MODEL = AnnotatedShowcaseRecord
+MODEL: Final = AnnotatedShowcaseRecord
