@@ -50,6 +50,8 @@ def reject_container_arrow_type(dtype: pa.DataType, error_cls: type[ConversionEr
 
     :param pa.DataType dtype: Candidate PyArrow ``DataType``.
     :param type[ConversionError] error_cls: Target facade error class to raise.
+    :return None: None.
+    :raises ConversionError: If ``dtype`` is a struct, list, or map; ``error_cls`` selects the concrete class.
     """
     if isinstance(dtype, ARROW_CONTAINER_TYPES):
         msg = f"Expected a scalar PyArrow DataType in resolve_scalar_type, got container type {dtype}."
@@ -92,6 +94,8 @@ def translate_conversion_error(
 
     :param type[ConversionError] facade_error_cls: Base facade exception class that passes through unchanged.
     :param Callable[[ConversionError], ConversionError] | None translator: Optional callable translating caught errors; defaults to ``facade_error_cls(str(exc))``.
+    :return Iterator[None]: Context manager iterator.
+    :raises ConversionError: Re-raises facade errors and translates other conversion errors.
     """
     try:
         yield
@@ -116,6 +120,7 @@ class SchemaTextConverterBase[OutputT](BaseModel):
 
         :param object schema: Source schema object or mapping.
         :return OutputT: Converted target schema.
+        :raises NotImplementedError: Always; concrete converters must override this method.
         """
         raise NotImplementedError
 
@@ -365,6 +370,7 @@ class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSc
 
         :param ValidatedSchema | Mapping[str, Any] schema: Input JSON Schema wrapper or raw mapping.
         :return ValidatedSchema: Validated wrapper instance of ``self._schema_wrapper_cls``.
+        :raises ConversionError: If schema validation or coercion fails.
         """
         wrapper_cls = self._schema_wrapper_cls
         if isinstance(schema, wrapper_cls):
@@ -384,6 +390,7 @@ class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSc
 
         :param ValidatedSchema | Mapping[str, Any] schema: Parsed schema mapping or ``ValidatedSchema`` wrapper.
         :return SchemaDocument: Lowered ``SchemaDocument``.
+        :raises ConversionError: If schema coercion, root validation, or reading fails.
         """
         wrapped = self._coerce_schema(schema)
         if self._run_root_guards:
@@ -400,6 +407,7 @@ class JsonSchemaConverterBase[OutputT, SchemaT: ValidatedSchema = DereferencedSc
 
         :param ValidatedSchema | Mapping[str, Any] schema: Parsed schema mapping or ``ValidatedSchema`` wrapper.
         :return OutputT: Converted target schema.
+        :raises ConversionError: If schema reading or emission fails.
         """
         try:
             return self._emitter().emit(self._read(schema))

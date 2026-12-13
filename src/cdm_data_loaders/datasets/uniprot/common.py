@@ -48,10 +48,8 @@ ENSEMBL_PREFIX_TYPES: Final[dict[str, str]] = {
 def iter_mappings(val: object) -> Iterable[Mapping[str, Any]]:
     """Yield mappings from a single ``Mapping``, a ``Sequence`` of ``Mapping`` objects, or ``None``.
 
-    :param val: candidate mapping, sequence of mappings, or ``None``
-    :type val: object
-    :return: iterable of ``Mapping`` instances
-    :rtype: Iterable[Mapping[str, Any]]
+    :param object val: candidate mapping, sequence of mappings, or ``None``
+    :return Iterable[Mapping[str, Any]]: iterable of ``Mapping`` instances
     """
     if isinstance(val, Mapping):
         yield val
@@ -64,10 +62,8 @@ def iter_mappings(val: object) -> Iterable[Mapping[str, Any]]:
 def format_date(val: object) -> str | None:
     """Format a ``datetime.date`` or string value as an ISO 8601 string, or return ``None``.
 
-    :param val: date, string, or ``None`` value
-    :type val: object
-    :return: ISO-formatted date string or ``None``
-    :rtype: str | None
+    :param object val: date, string, or ``None`` value
+    :return str | None: ISO-formatted date string or ``None``
     """
     if isinstance(val, dt.date):
         return val.isoformat()
@@ -79,10 +75,8 @@ def format_date(val: object) -> str | None:
 def ensembl_type(xref: str) -> str:
     """Infer the Ensembl entity category from an Ensembl identifier prefix.
 
-    :param xref: Ensembl cross-reference identifier
-    :type xref: str
-    :return: entity category label
-    :rtype: str
+    :param str xref: Ensembl cross-reference identifier
+    :return str: entity category label
     """
     return ENSEMBL_PREFIX_TYPES.get(xref[0:5], ENSEMBL_PREFIX_TYPES.get(xref[0:4], "sequence"))
 
@@ -90,14 +84,10 @@ def ensembl_type(xref: str) -> str:
 def format_curie(db: str, accession: str, *, fallback_upper: bool = False) -> str:
     """Format ``db`` and ``accession`` into a BioRegistry CURIE string.
 
-    :param db: source database name or reference type
-    :type db: str
-    :param accession: identifier within ``db``
-    :type accession: str
-    :param fallback_upper: when ``True``, uppercase ``db`` if it is absent from ``PREFIX_TRANSLATION``
-    :type fallback_upper: bool
-    :return: CURIE string ``<prefix>:<accession>``
-    :rtype: str
+    :param str db: source database name or reference type
+    :param str accession: identifier within ``db``
+    :param bool fallback_upper: when ``True``, uppercase ``db`` if it is absent from ``PREFIX_TRANSLATION``
+    :return str: CURIE string ``<prefix>:<accession>``
     """
     fallback = db.upper() if fallback_upper else db
     return f"{PREFIX_TRANSLATION.get(db, fallback)}:{accession}"
@@ -106,10 +96,8 @@ def format_curie(db: str, accession: str, *, fallback_upper: bool = False) -> st
 def resolve_timestamp(timestamp: dt.datetime | None) -> dt.datetime:
     """Return ``timestamp`` when provided, else ``datetime.now(UTC)``.
 
-    :param timestamp: explicit UTC timestamp or ``None``
-    :type timestamp: dt.datetime | None
-    :return: resolved UTC timestamp
-    :rtype: dt.datetime
+    :param dt.datetime | None timestamp: explicit UTC timestamp or ``None``
+    :return dt.datetime: resolved UTC timestamp
     """
     return timestamp if timestamp is not None else dt.datetime.now(dt.UTC)
 
@@ -123,16 +111,11 @@ def reject_cdm_entry(
 ) -> dict[str, list[dict[str, Any]]]:
     """Build a ``{_rejected: [row]}`` mapping preserving ``ctx.table_name`` and ``ctx.source_file``.
 
-    :param entry: input XSD-converted entry dictionary
-    :type entry: Mapping[str, Any]
-    :param error_detail: human-readable rejection message
-    :type error_detail: str
-    :param ctx: optional transform context carrying table name and source file
-    :type ctx: TransformContext | None
-    :param default_table: fallback table name when ``ctx`` is ``None``
-    :type default_table: str
-    :return: single-row ``_rejected`` table result mapping
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param Mapping[str, Any] entry: input XSD-converted entry dictionary
+    :param str error_detail: human-readable rejection message
+    :param TransformContext | None ctx: optional transform context carrying table name and source file
+    :param str default_table: fallback table name when ``ctx`` is ``None``
+    :return dict[str, list[dict[str, Any]]]: single-row ``_rejected`` table result mapping
     """
     table_name = ctx.table_name if ctx is not None else default_table
     source_file = ctx.source_file if ctx is not None else None
@@ -154,18 +137,12 @@ def run_cdm_entry_parser(
 ) -> dict[str, list[dict[str, Any]]]:
     """Execute ``parse_fn`` and route unexpected exceptions to ``_rejected`` with ``ctx`` provenance.
 
-    :param entry: input XSD-converted entry dictionary
-    :type entry: Mapping[str, Any]
-    :param parse_fn: zero-argument callable producing routed CDM table rows
-    :type parse_fn: Callable[[], dict[str, list[dict[str, Any]]]]
-    :param ctx: optional transform context carrying table name and source file
-    :type ctx: TransformContext | None
-    :param logger: module logger used to log unexpected exceptions
-    :type logger: Logger
-    :param error_message: log message emitted on unexpected parse errors
-    :type error_message: str
-    :return: routed CDM table rows or a single-row ``_rejected`` mapping
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param Mapping[str, Any] entry: input XSD-converted entry dictionary
+    :param Callable[[], dict[str, list[dict[str, Any]]]] parse_fn: zero-argument callable producing routed CDM table rows
+    :param TransformContext | None ctx: optional transform context carrying table name and source file
+    :param Logger logger: module logger used to log unexpected exceptions
+    :param str error_message: log message emitted on unexpected parse errors
+    :return dict[str, list[dict[str, Any]]]: routed CDM table rows or a single-row ``_rejected`` mapping
     """
     try:
         return parse_fn()

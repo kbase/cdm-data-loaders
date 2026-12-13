@@ -171,7 +171,10 @@ def _single_item(node: TypedNode) -> TypedNode | None:
 
 
 def _scalar_type(node: TypedNode) -> TDataType:
-    """Map the selected type using the outer node's scalar constraints."""
+    """Map the selected type using the outer node's scalar constraints.
+
+    :raises ConversionError: if not _is_json(node) and kind in {'unknown', 'never'}
+    """
     kind = _resolve_type(node)
     logical = node.hints.logical_type
     if not _is_json(node) and logical in LOGICAL:
@@ -188,7 +191,10 @@ def _scalar_type(node: TypedNode) -> TDataType:
 
 
 def validate_non_empty_schema_name(value: str) -> str:
-    """Reject blank schema names."""
+    """Reject blank schema names.
+
+    :raises ValueError: if not value.strip()
+    """
     if not value.strip():
         msg = "schema_name must be a non-empty string"
         raise ValueError(msg)
@@ -207,7 +213,10 @@ class DltEmitter(BaseModel):
     flatten_scalars: bool = True
 
     def emit(self, document: SchemaDocument) -> TStoredSchema:
-        """Emit one document as a stored schema with one root table."""
+        """Emit one document as a stored schema with one root table.
+
+        :raises ConversionError: if not _is_json(root) and root.type != 'object'
+        """
         root = document.root
         if not _is_json(root) and root.type != "object":
             msg = "A dlt table requires an object-compatible root"

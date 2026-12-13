@@ -133,7 +133,10 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin
 
     @model_validator(mode="after")
     def _validate_target(self) -> Self:
-        """Require either ``table`` or ``namespace`` without both."""
+        """Require either ``table`` or ``namespace`` without both.
+
+        :raises ValueError: if (self.table is None) == (self.namespace is None)
+        """
         if (self.table is None) == (self.namespace is None):
             msg = "Specify either 'table' (--table) or 'namespace' (--namespace), not both"
             raise ValueError(msg)
@@ -148,14 +151,10 @@ def _select_schema_from_object(
 ) -> pa.Schema:
     """Extract a ``pa.Schema`` from a schema instance, mapping, or ``ArrowSchemaRegistry``.
 
-    :param obj: candidate object exported by a schema module
-    :type obj: object
-    :param source_label: human-readable label for error messages
-    :type source_label: str
-    :param schema_key: key within a schema mapping or ``ArrowSchemaRegistry``
-    :type schema_key: str | None
-    :return: resolved PyArrow schema
-    :rtype: pa.Schema
+    :param object obj: candidate object exported by a schema module
+    :param str source_label: human-readable label for error messages
+    :param str | None schema_key: key within a schema mapping or ``ArrowSchemaRegistry``
+    :return pa.Schema: resolved PyArrow schema
     :raises TypeError: if ``obj`` is not a ``pa.Schema`` or mapping of schemas
     :raises ValueError: if ``schema_key`` is missing, unexpected, or not found
     """
@@ -198,12 +197,9 @@ def _select_schema_from_object(
 def _load_json_schema_as_pyarrow(json_path: Path, *, schema_key: str | None = None) -> pa.Schema:
     """Convert a JSON Schema file on disk into a ``pa.Schema``, preserving top-level ``description``.
 
-    :param json_path: path to a Draft 2020-12 JSON Schema file
-    :type json_path: Path
-    :param schema_key: disallowed for single-document JSON Schema files
-    :type schema_key: str | None
-    :return: converted PyArrow schema with ``b"comment"`` table metadata when ``description`` is set
-    :rtype: pa.Schema
+    :param Path json_path: path to a Draft 2020-12 JSON Schema file
+    :param str | None schema_key: disallowed for single-document JSON Schema files
+    :return pa.Schema: converted PyArrow schema with ``b"comment"`` table metadata when ``description`` is set
     :raises ValueError: if ``schema_key`` is provided
     :raises TypeError: if the JSON root is not an object
     """
@@ -224,12 +220,9 @@ def _load_json_schema_as_pyarrow(json_path: Path, *, schema_key: str | None = No
 def load_pyarrow_schema(schema_source: str, *, schema_key: str | None = None) -> pa.Schema:
     """Load a ``pa.Schema`` from a Python module/file spec or a JSON Schema file.
 
-    :param schema_source: module path, Python file path (with ``:ATTR`` suffix if needed), or ``.json`` file path
-    :type schema_source: str
-    :param schema_key: key within a schema mapping or ``ArrowSchemaRegistry``
-    :type schema_key: str | None
-    :return: loaded PyArrow schema
-    :rtype: pa.Schema
+    :param str schema_source: module path, Python file path (with ``:ATTR`` suffix if needed), or ``.json`` file path
+    :param str | None schema_key: key within a schema mapping or ``ArrowSchemaRegistry``
+    :return pa.Schema: loaded PyArrow schema
     :raises ValueError: if no matching schema attribute can be resolved
     """
     target, attr_name = split_module_attr_spec(schema_source)
@@ -269,14 +262,10 @@ def _select_schemas_from_object(
 ) -> dict[str, pa.Schema]:
     """Extract a ``dict[str, pa.Schema]`` from a schema mapping or ``ArrowSchemaRegistry``.
 
-    :param obj: candidate object exported by a schema module
-    :type obj: object
-    :param source_label: human-readable label for error messages
-    :type source_label: str
-    :param schema_key: optional single key filter within ``obj``
-    :type schema_key: str | None
-    :return: mapping of unqualified table names to PyArrow schemas
-    :rtype: dict[str, pa.Schema]
+    :param object obj: candidate object exported by a schema module
+    :param str source_label: human-readable label for error messages
+    :param str | None schema_key: optional single key filter within ``obj``
+    :return dict[str, pa.Schema]: mapping of unqualified table names to PyArrow schemas
     :raises TypeError: if ``obj`` is not a mapping or contains a non-schema value
     :raises ValueError: if ``obj`` is a single ``pa.Schema``, empty, has invalid keys, or misses ``schema_key``
     """
@@ -316,12 +305,9 @@ def _select_schemas_from_object(
 def load_pyarrow_schemas(schema_source: str, *, schema_key: str | None = None) -> dict[str, pa.Schema]:
     """Load one or more keyed ``pa.Schema`` definitions from a Python module or file spec.
 
-    :param schema_source: module path or Python file path (with ``:ATTR`` suffix if needed)
-    :type schema_source: str
-    :param schema_key: optional single key filter within the loaded schema mapping
-    :type schema_key: str | None
-    :return: mapping of unqualified table names to PyArrow schemas
-    :rtype: dict[str, pa.Schema]
+    :param str schema_source: module path or Python file path (with ``:ATTR`` suffix if needed)
+    :param str | None schema_key: optional single key filter within the loaded schema mapping
+    :return dict[str, pa.Schema]: mapping of unqualified table names to PyArrow schemas
     :raises ValueError: if ``schema_source`` defines a single schema or no schema mapping
     """
     target, attr_name = split_module_attr_spec(schema_source)
@@ -354,8 +340,7 @@ def load_pyarrow_schemas(schema_source: str, *, schema_key: str | None = None) -
 def _log_report(report: SchemaDefinitionsReport) -> None:
     """Emit a summary log line for a planned or committed table report.
 
-    :param report: table definition sync report
-    :type report: SchemaDefinitionsReport
+    :param SchemaDefinitionsReport report: table definition sync report
     """
     action = "Planned" if report.dry_run else "Applied"
     logger.info(
@@ -374,10 +359,9 @@ def run_from_settings(
 ) -> SchemaDefinitionsReport | tuple[SchemaDefinitionsReport, ...]:
     """Connect to the configured Polaris catalog, load PyArrow schema(s), and create or sync tables.
 
-    :param settings: parsed CLI or programmatic settings
-    :type settings: PolarisSchemaDefinitionsSettings
-    :return: single table report for ``--table`` or tuple of reports for ``--namespace``
-    :rtype: SchemaDefinitionsReport | tuple[SchemaDefinitionsReport, ...]
+    :param PolarisSchemaDefinitionsSettings settings: parsed CLI or programmatic settings
+    :return SchemaDefinitionsReport | tuple[SchemaDefinitionsReport, ...]: single table report for ``--table`` or tuple of reports for ``--namespace``
+    :raises ValueError: if settings.namespace is None
     """
     catalog_cfg = PolarisCatalogConfig.model_validate(settings, from_attributes=True)
     options = DefinitionSyncOptions.model_validate(settings, from_attributes=True)
@@ -405,10 +389,8 @@ def apply_polaris_definitions(
 ) -> SchemaDefinitionsReport | tuple[SchemaDefinitionsReport, ...]:
     """Create or sync Polaris definitions and emit the JSON report to standard output.
 
-    :param settings: parsed CLI settings
-    :type settings: PolarisSchemaDefinitionsSettings
-    :return: single table report or tuple of table reports
-    :rtype: SchemaDefinitionsReport | tuple[SchemaDefinitionsReport, ...]
+    :param PolarisSchemaDefinitionsSettings settings: parsed CLI settings
+    :return SchemaDefinitionsReport | tuple[SchemaDefinitionsReport, ...]: single table report or tuple of table reports
     """
     result = run_from_settings(settings)
     if isinstance(result, SchemaDefinitionsReport):
@@ -425,10 +407,8 @@ cli = CliRunner(PolarisSchemaDefinitionsSettings, apply_polaris_definitions)
 def main(argv: Sequence[str] | None = None) -> int:
     """Parse CLI arguments and apply PyArrow schema definitions to a Polaris table.
 
-    :param argv: CLI argument sequence (defaults to ``sys.argv[1:]`` when ``None``)
-    :type argv: Sequence[str] | None
-    :return: exit code ``0`` on completion
-    :rtype: int
+    :param Sequence[str] | None argv: CLI argument sequence (defaults to ``sys.argv[1:]`` when ``None``)
+    :return int: exit code ``0`` on completion
     """
     cli_args = list(argv) if argv is not None else None
     cli.run(cli_args=cli_args)

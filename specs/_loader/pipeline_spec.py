@@ -70,8 +70,7 @@ class PipelineCase(BaseModel):
     def is_preset(self) -> bool:
         """Return whether this case targets a preset subclass rather than the generic base pipeline.
 
-        :return: ``True`` if ``suite`` begins with ``"presets/"``.
-        :rtype: bool
+        :return bool: ``True`` if ``suite`` begins with ``"presets/"``.
         """
         return self.suite.startswith("presets/")
 
@@ -79,8 +78,7 @@ class PipelineCase(BaseModel):
     def anchor(self) -> str:
         """Return the stable HTML anchor for the case.
 
-        :return: Lowercase kebab-case HTML anchor string.
-        :rtype: str
+        :return str: Lowercase kebab-case HTML anchor string.
         """
         return format_case_anchor(self.suite, self.name)
 
@@ -88,10 +86,8 @@ class PipelineCase(BaseModel):
 def _load_expected_report(raw: dict[str, Any] | None) -> ExpectedReport:
     """Build an ``ExpectedReport`` from an optional YAML mapping.
 
-    :param raw: Optional ``expected_report`` mapping from ``case.yaml``.
-    :type raw: dict[str, Any] | None
-    :return: Parsed ``ExpectedReport``.
-    :rtype: ExpectedReport
+    :param dict[str, Any] | None raw: Optional ``expected_report`` mapping from ``case.yaml``.
+    :return ExpectedReport: Parsed ``ExpectedReport``.
     """
     if not raw:
         return ExpectedReport()
@@ -106,12 +102,9 @@ def _load_expected_report(raw: dict[str, Any] | None) -> ExpectedReport:
 def _resolve_relative_path_settings(directory: Path, settings_dict: dict[str, Any]) -> dict[str, Any]:
     """Resolve relative file path fields against the case directory.
 
-    :param directory: Case directory on disk.
-    :type directory: Path
-    :param settings_dict: Merged settings dictionary.
-    :type settings_dict: dict[str, Any]
-    :return: Settings dictionary with relative file paths resolved when present on disk.
-    :rtype: dict[str, Any]
+    :param Path directory: Case directory on disk.
+    :param dict[str, Any] settings_dict: Merged settings dictionary.
+    :return dict[str, Any]: Settings dictionary with relative file paths resolved when present on disk.
     """
     resolved = dict(settings_dict)
     for key in RELATIVE_PATH_SETTINGS_KEYS:
@@ -133,18 +126,12 @@ def _resolve_entity_schema_routing(
 ) -> tuple[dict[str, Any], str | None, str | None]:
     """Build settings and table routing metadata for multi-entity ``entity_schemas`` runs.
 
-    :param dataset_name: Default destination dataset name.
-    :type dataset_name: str
-    :param case_raw: Raw case-level YAML mapping.
-    :type case_raw: dict[str, Any]
-    :param params: Mutable run parameter dictionary.
-    :type params: dict[str, Any]
-    :param data_path: Resolved input data file or directory path.
-    :type data_path: Path
-    :param default_entity_schemas: Fallback ``entity_schemas`` module path when omitted.
-    :type default_entity_schemas: str | None
-    :return: Tuple of ``(settings_dict, primary_table, input_subdir)``.
-    :rtype: tuple[dict[str, Any], str | None, str | None]
+    :param str dataset_name: Default destination dataset name.
+    :param dict[str, Any] case_raw: Raw case-level YAML mapping.
+    :param dict[str, Any] params: Mutable run parameter dictionary.
+    :param Path data_path: Resolved input data file or directory path.
+    :param str | None default_entity_schemas: Fallback ``entity_schemas`` module path when omitted.
+    :return tuple[dict[str, Any], str | None, str | None]: Tuple of ``(settings_dict, primary_table, input_subdir)``.
     """
     entity_type = params.pop("entity_type", case_raw.get("xml_tag"))
     params.pop("extra_entities", None)
@@ -169,18 +156,12 @@ def _derive_spec_run_settings(
 ) -> tuple[dict[str, Any], str | None, str | None]:
     """Derive ``(settings, primary_table, input_subdir)`` for a ``spec/`` run using ``data`` and ``params``.
 
-    :param pipeline: Pipeline identifier.
-    :type pipeline: str
-    :param directory: Case directory on disk.
-    :type directory: Path
-    :param case_raw: Raw case-level YAML mapping.
-    :type case_raw: dict[str, Any]
-    :param raw_run: Raw run-level YAML mapping.
-    :type raw_run: dict[str, Any]
-    :param data_path: Resolved path to input data file or directory.
-    :type data_path: Path
-    :return: Tuple of ``(derived_settings, primary_table, input_subdir)``.
-    :rtype: tuple[dict[str, Any], str | None, str | None]
+    :param str pipeline: Pipeline identifier.
+    :param Path directory: Case directory on disk.
+    :param dict[str, Any] case_raw: Raw case-level YAML mapping.
+    :param dict[str, Any] raw_run: Raw run-level YAML mapping.
+    :param Path data_path: Resolved path to input data file or directory.
+    :return tuple[dict[str, Any], str | None, str | None]: Tuple of ``(derived_settings, primary_table, input_subdir)``.
     """
     params = dict(raw_run.get("params") or {})
     schema_rel = case_raw.get("schema")
@@ -232,11 +213,9 @@ def _derive_spec_run_settings(
 def load_expected_json_tables(run: PipelineRun) -> dict[str, list[dict[str, Any]]]:
     """Load expected rows keyed by destination table name for ``run``.
 
-    :param run: Pipeline run specification.
-    :type run: PipelineRun
+    :param PipelineRun run: Pipeline run specification.
     :raises TypeError: If the JSON payload is neither a dictionary nor a list.
-    :return: Mapping of table name to expected row dictionaries.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :return dict[str, list[dict[str, Any]]]: Mapping of table name to expected row dictionaries.
     """
     if run.expected_json is None or not run.expected_json.is_file():
         return {}
@@ -279,12 +258,9 @@ def _merge_run_settings_and_paths(
 ) -> tuple[Path | None, dict[str, Any], Path, str | None, str | None, str | None, str, bool]:
     """Resolve merged settings, input path, and expected-tables metadata for one pipeline run.
 
-    :param ctx: Case-level context shared across runs.
-    :type ctx: _CaseRunContext
-    :param raw: Raw run YAML dictionary.
-    :type raw: dict[str, Any]
-    :return: Resolved settings file, settings dict, input path, primary table, input subdir, tables relpath, attr, smoke flag.
-    :rtype: tuple[Path | None, dict[str, Any], Path, str | None, str | None, str | None, str, bool]
+    :param _CaseRunContext ctx: Case-level context shared across runs.
+    :param dict[str, Any] raw: Raw run YAML dictionary.
+    :return tuple[Path | None, dict[str, Any], Path, str | None, str | None, str | None, str, bool]: Resolved settings file, settings dict, input path, primary table, input subdir, tables relpath, attr, smoke flag.
     """
     run_settings_file_rel = raw.get("settings_file")
     resolved_settings_file = (
@@ -336,12 +312,9 @@ def _merge_run_settings_and_paths(
 def _load_pipeline_run(ctx: _CaseRunContext, raw: dict[str, Any]) -> PipelineRun:
     """Build one ``PipelineRun`` from a raw ``case.yaml`` run entry.
 
-    :param ctx: Case-level context shared across runs.
-    :type ctx: _CaseRunContext
-    :param raw: Raw run YAML dictionary.
-    :type raw: dict[str, Any]
-    :return: Parsed ``PipelineRun``.
-    :rtype: PipelineRun
+    :param _CaseRunContext ctx: Case-level context shared across runs.
+    :param dict[str, Any] raw: Raw run YAML dictionary.
+    :return PipelineRun: Parsed ``PipelineRun``.
     """
     (
         resolved_settings_file,
@@ -391,16 +364,11 @@ def load_pipeline_case(
 ) -> PipelineCase:
     """Load one ``case.yaml`` pipeline manifest.
 
-    :param manifest: Path to ``case.yaml``.
-    :type manifest: Path
-    :param pipeline: Optional explicit pipeline name override.
-    :type pipeline: str | None
-    :param family: Pipeline family name.
-    :type family: str
-    :param suite: Suite identifier (e.g. ``"spec"`` or ``"presets/pubmed"``).
-    :type suite: str
-    :return: Parsed ``PipelineCase``.
-    :rtype: PipelineCase
+    :param Path manifest: Path to ``case.yaml``.
+    :param str | None pipeline: Optional explicit pipeline name override.
+    :param str family: Pipeline family name.
+    :param str suite: Suite identifier (e.g. ``"spec"`` or ``"presets/pubmed"``).
+    :return PipelineCase: Parsed ``PipelineCase``.
     """
     raw = load_yaml_dict(manifest)
     directory = manifest.parent
@@ -434,10 +402,8 @@ def load_pipeline_case(
 def load_pipeline_cases(pipeline_spec_dir: Path) -> list[PipelineCase]:
     """Load all ``spec/*/case.yaml``, ``presets/*/*/case.yaml``, and ``*/case.yaml`` manifests under ``pipeline_spec_dir``.
 
-    :param pipeline_spec_dir: Pipeline family specification directory.
-    :type pipeline_spec_dir: Path
-    :return: Ordered list of ``PipelineCase`` instances.
-    :rtype: list[PipelineCase]
+    :param Path pipeline_spec_dir: Pipeline family specification directory.
+    :return list[PipelineCase]: Ordered list of ``PipelineCase`` instances.
     """
     family = pipeline_spec_dir.name
     cases: list[PipelineCase] = []
@@ -475,13 +441,10 @@ def load_pipeline_cases(pipeline_spec_dir: Path) -> list[PipelineCase]:
 def _extract_raw_tables(mod: object, run: PipelineRun) -> dict[str, Any]:
     """Extract the raw table mapping from a loaded expected-tables module.
 
-    :param mod: Imported Python fixture module.
-    :type mod: object
-    :param run: Pipeline run specification.
-    :type run: PipelineRun
+    :param object mod: Imported Python fixture module.
+    :param PipelineRun run: Pipeline run specification.
     :raises TypeError: If the expected attribute is neither a dictionary nor a ``pa.Table``.
-    :return: Raw dictionary mapping table names to PyArrow tables.
-    :rtype: dict[str, Any]
+    :return dict[str, Any]: Raw dictionary mapping table names to PyArrow tables.
     """
     if hasattr(mod, "EXPECTED_TABLES") and isinstance(mod.EXPECTED_TABLES, dict):
         return dict(mod.EXPECTED_TABLES)
@@ -499,11 +462,9 @@ def _extract_raw_tables(mod: object, run: PipelineRun) -> dict[str, Any]:
 def load_expected_tables(run: PipelineRun) -> dict[str, pa.Table]:
     """Load the ``dict[str, pa.Table]`` mapping from ``run.expected_tables`` and ``run.expected_rejected``.
 
-    :param run: Pipeline run specification.
-    :type run: PipelineRun
+    :param PipelineRun run: Pipeline run specification.
     :raises TypeError: If any entry in the loaded mapping is not ``str -> pa.Table``.
-    :return: Mapping of destination table names to expected ``pa.Table`` instances.
-    :rtype: dict[str, pa.Table]
+    :return dict[str, pa.Table]: Mapping of destination table names to expected ``pa.Table`` instances.
     """
     if run.expected_tables is None:
         return {}

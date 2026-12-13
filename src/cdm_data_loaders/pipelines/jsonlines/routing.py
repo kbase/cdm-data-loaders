@@ -43,12 +43,9 @@ class LineRouter:
     def route_into(self, item: dict[str, Any], buffer: DictBuffer) -> Generator[Any, Any, Any]:
         """Validate and route a single parsed line record into ``buffer``.
 
-        :param item: Parsed line record dictionary from :func:`iter_file_jsonl_records`.
-        :type item: dict[str, Any]
-        :param buffer: Target page buffer accumulating valid and rejected rows.
-        :type buffer: DictBuffer
-        :yield: Flushed pages from ``buffer`` when ``buffer.max_items`` is reached.
-        :rtype: Generator[Any, Any, Any]
+        :param dict[str, Any] item: Parsed line record dictionary from :func:`iter_file_jsonl_records`.
+        :param DictBuffer buffer: Target page buffer accumulating valid and rejected rows.
+        :yield Generator[Any, Any, Any]: Flushed pages from ``buffer`` when ``buffer.max_items`` is reached.
         """
         error_detail = item["parse_error"]
         if error_detail is None and self.resolve_error is not None:
@@ -80,16 +77,11 @@ def make_page_router(
     ``transform_valid`` (identity when ``None``) and ``table_transform`` into target table(s); failed records yield a
     provenance row (``table_name``, ``source_file``, ``line_no``, ``raw_record``, ``error_detail``) into ``_rejected``.
 
-    :param table_name: Default table name for valid records.
-    :type table_name: str
-    :param buffer_size: Number of rows to buffer per table before yielding a page.
-    :type buffer_size: int
-    :param resolve_error: Optional function returning ``None`` for valid records or error detail.
-    :type resolve_error: ParseErrorResolver | None
-    :param options: Optional transform, schema map, PyArrow output, and record coercion configuration.
-    :type options: Unpack[PageRouterOptions]
-    :return: Function taking one page (or iterable) of line records and yielding routed pages.
-    :rtype: Callable[[Iterable[dict[str, Any]]], Generator[Any, Any, Any]]
+    :param str table_name: Default table name for valid records.
+    :param int buffer_size: Number of rows to buffer per table before yielding a page.
+    :param ParseErrorResolver | None resolve_error: Optional function returning ``None`` for valid records or error detail.
+    :param Unpack[PageRouterOptions] options: Optional transform, schema map, PyArrow output, and record coercion configuration.
+    :return Callable[[Iterable[dict[str, Any]]], Generator[Any, Any, Any]]: Function taking one page (or iterable) of line records and yielding routed pages.
     """
     transform_valid = options.get("transform_valid")
     table_transform = options.get("table_transform")
@@ -136,12 +128,9 @@ def route_jsonl_lines(
     that fail JSON parsing yield into ``_rejected`` with ``table_name``, ``source_file``, ``line_no``, ``raw_record``,
     and ``error_detail``.
 
-    :param items: File items to read.
-    :type items: Iterator[FileItemDict]
-    :param settings: Pipeline configuration.
-    :type settings: JsonlExtractSettings
-    :yield: Table-tagged rows or PyArrow tables.
-    :rtype: Generator[TDataItems, Any, Any]
+    :param Iterator[FileItemDict] items: File items to read.
+    :param JsonlExtractSettings settings: Pipeline configuration.
+    :yield Generator[TDataItems, Any, Any]: Table-tagged rows or PyArrow tables.
     """
     line_router = LineRouter(
         table_name=settings.table_name,

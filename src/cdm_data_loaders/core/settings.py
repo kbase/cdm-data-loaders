@@ -68,12 +68,9 @@ def default_settings_with_shortcuts(
 ) -> SettingsConfigDict:
     """Build a ``SettingsConfigDict`` with default settings config and optional CLI shortcuts.
 
-    :param cli_prog_name: console-script program name
-    :type cli_prog_name: str | None
-    :param cli_shortcuts: field-to-shortcut flag mapping
-    :type cli_shortcuts: dict[str, str | list[str]] | frozendict[str, str | list[str]] | None
-    :return: configured ``SettingsConfigDict``
-    :rtype: SettingsConfigDict
+    :param str | None cli_prog_name: console-script program name
+    :param dict[str, str | list[str]] | frozendict[str, str | list[str]] | None cli_shortcuts: field-to-shortcut flag mapping
+    :return SettingsConfigDict: configured ``SettingsConfigDict``
     """
     extra_args: dict[str, Any] = {}
     if cli_prog_name is not None:
@@ -92,14 +89,10 @@ def select_cli_shortcuts(
 ) -> dict[str, str]:
     """Merge ``base`` shortcuts with the subset of ``shortcuts`` matching ``keys``.
 
-    :param shortcuts: extra shortcut mapping
-    :type shortcuts: Mapping[str, str]
-    :param keys: field keys selected from ``shortcuts``
-    :type keys: str
-    :param base: base shortcut mapping
-    :type base: Mapping[str, str]
-    :return: merged shortcut mapping
-    :rtype: dict[str, str]
+    :param Mapping[str, str] shortcuts: extra shortcut mapping
+    :param str keys: field keys selected from ``shortcuts``
+    :param Mapping[str, str] base: base shortcut mapping
+    :return dict[str, str]: merged shortcut mapping
     """
     return {**base, **{k: shortcuts[k] for k in keys if k in shortcuts}}
 
@@ -107,10 +100,8 @@ def select_cli_shortcuts(
 def _alias_names(alias: str | AliasChoices | AliasPath | None) -> set[str]:
     """Return top-level names introduced by a field alias or validation alias.
 
-    :param alias: Pydantic alias specification
-    :type alias: str | AliasChoices | AliasPath | None
-    :return: set of top-level string alias names
-    :rtype: set[str]
+    :param str | AliasChoices | AliasPath | None alias: Pydantic alias specification
+    :return set[str]: set of top-level string alias names
     """
     if alias is None:
         return set()
@@ -130,10 +121,8 @@ class CdmDataLoadersBase(BaseSettings):
     def __pydantic_init_subclass__(cls, **kwargs: object) -> None:
         """Validate the subclass's CLI shortcuts and aliases.
 
-        :param kwargs: subclass keyword arguments forwarded to ``BaseSettings``
-        :type kwargs: object
-        :return: ``None``
-        :rtype: None
+        :param object kwargs: subclass keyword arguments forwarded to ``BaseSettings``
+        :return None: ``None``
         """
         super().__pydantic_init_subclass__(**kwargs)  # pyright: ignore[reportArgumentType]
         cls.check_aliases()
@@ -142,10 +131,8 @@ class CdmDataLoadersBase(BaseSettings):
     def _cli_name(cls, name: str) -> str:
         """Return the CLI argument name ``pydantic-settings`` registers for ``name``.
 
-        :param name: field or alias name
-        :type name: str
-        :return: kebab-case or raw CLI argument name
-        :rtype: str
+        :param str name: field or alias name
+        :return str: kebab-case or raw CLI argument name
         """
         return name.replace("_", "-") if cls.model_config.get("cli_kebab_case") else name
 
@@ -153,12 +140,9 @@ class CdmDataLoadersBase(BaseSettings):
     def _field_cli_names(cls, field_name: str, field_info: FieldInfo) -> set[str]:
         """Return CLI argument names a field registers from its name and aliases.
 
-        :param field_name: field attribute name
-        :type field_name: str
-        :param field_info: Pydantic field descriptor
-        :type field_info: FieldInfo
-        :return: set of normalized CLI argument names
-        :rtype: set[str]
+        :param str field_name: field attribute name
+        :param FieldInfo field_info: Pydantic field descriptor
+        :return set[str]: set of normalized CLI argument names
         """
         names = {field_name} | _alias_names(field_info.alias) | _alias_names(field_info.validation_alias)
         return {cls._cli_name(name) for name in names}
@@ -167,8 +151,7 @@ class CdmDataLoadersBase(BaseSettings):
     def check_aliases(cls) -> None:
         """Raise ``SettingsError`` if CLI argument names or shortcuts are invalid or collide.
 
-        :return: ``None``
-        :rtype: None
+        :return None: ``None``
         :raises SettingsError: if any CLI name or shortcut is invalid, reserved, or collides
         """
         owners: dict[str, str] = {}
@@ -251,8 +234,7 @@ class CtsSettings(InputLocalOutputSettings):
     def pipeline_dir(self) -> Path | None:
         """Return custom directory for pipeline metadata, or ``None`` for the ``dlt`` default.
 
-        :return: ``<output_dir>/<PIPELINE_DIR_NAME>`` when enabled, else ``None``
-        :rtype: Path | None
+        :return Path | None: ``<output_dir>/<PIPELINE_DIR_NAME>`` when enabled, else ``None``
         """
         if self.use_output_dir_for_pipeline_metadata:
             return self.output_dir / PIPELINE_DIR_NAME
@@ -263,8 +245,7 @@ class CtsSettings(InputLocalOutputSettings):
     def report_path(self) -> Path:
         """Return path to ``report.txt`` in ``pipeline_dir`` or ``output_dir``.
 
-        :return: path to ``report.txt``
-        :rtype: Path
+        :return Path: path to ``report.txt``
         """
         if self.pipeline_dir:
             return self.pipeline_dir / REPORT_FILE_NAME
@@ -275,8 +256,7 @@ class CtsSettings(InputLocalOutputSettings):
     def file_listing_path(self) -> Path:
         """Return path to ``file_listing.txt`` in ``pipeline_dir`` or ``output_dir``.
 
-        :return: path to ``file_listing.txt``
-        :rtype: Path
+        :return Path: path to ``file_listing.txt``
         """
         if self.pipeline_dir:
             return self.pipeline_dir / FILE_LISTING_FILE_NAME
@@ -295,7 +275,6 @@ class FileFormatIngestSettings(CtsSettings):
     def use_pyarrow(self) -> bool:
         """Return whether this pipeline yields ``pyarrow.Table`` pages instead of row dicts.
 
-        :return: ``True`` when PyArrow page output is enabled
-        :rtype: bool
+        :return bool: ``True`` when PyArrow page output is enabled
         """
         return uses_pyarrow_format(self)

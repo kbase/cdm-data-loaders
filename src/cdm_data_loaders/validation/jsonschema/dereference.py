@@ -45,11 +45,9 @@ class DereferenceContext:
 def _extract_base_uri_dir(schema_id: object) -> str | None:
     """Return the base directory URI prefix for a schema ``$id``, or ``None`` when unsuited for prefix mapping.
 
-    :param schema_id: Candidate ``$id`` keyword value from a JSON Schema mapping.
-    :type schema_id: object
+    :param object schema_id: Candidate ``$id`` keyword value from a JSON Schema mapping.
     :return: Directory-terminated URI prefix string, or ``None`` for non-strings, empty strings, opaque URNs,
-        and bare filenames without directory segments.
-    :rtype: str | None
+    :return str | None: Directory-terminated URI prefix string, or ``None`` for non-strings, empty strings, opaque URNs,
     """
     if not isinstance(schema_id, str) or not schema_id:
         return None
@@ -67,14 +65,10 @@ def _resolve_uri_to_local_target(
 ) -> Path | None:
     """Resolve a relative or ``$id``-prefixed URI to an existing file inside ``resolved_base``.
 
-    :param uri: Target resource URI passed to the ``referencing`` retriever.
-    :type uri: str
-    :param resolved_base: Resolved root directory restricting local file access.
-    :type resolved_base: Path
-    :param uri_dir_map: Mapping of known base URI directory prefixes to resolved local directories.
-    :type uri_dir_map: Mapping[str, Path]
-    :return: Resolved local file path inside ``resolved_base``, or ``None`` when invalid or outside ``resolved_base``.
-    :rtype: Path | None
+    :param str uri: Target resource URI passed to the ``referencing`` retriever.
+    :param Path resolved_base: Resolved root directory restricting local file access.
+    :param Mapping[str, Path] uri_dir_map: Mapping of known base URI directory prefixes to resolved local directories.
+    :return Path | None: Resolved local file path inside ``resolved_base``, or ``None`` when invalid or outside ``resolved_base``.
     """
     parsed = urlsplit(uri)
     if parsed.query or parsed.fragment:
@@ -99,12 +93,11 @@ def _resolve_uri_to_local_target(
 def _make_local_file_retriever(base_dir: Path, *, root_id: object = None) -> Callable[[str], Resource[Any]]:
     """Build a ``referencing`` retrieve callback that loads relative JSON Schema files under ``base_dir``.
 
-    :param base_dir: Base directory used to resolve relative ``$ref`` file paths.
-    :type base_dir: Path
-    :param root_id: Optional root schema ``$id`` used to map base-URI-resolved references back to ``base_dir``.
-    :type root_id: object
-    :return: Retrieve callback returning a ``referencing.Resource`` for a relative or ``$id``-prefixed URI.
-    :rtype: Callable[[str], Resource[Any]]
+    :param Path base_dir: Base directory used to resolve relative ``$ref`` file paths.
+    :param object root_id: Optional root schema ``$id`` used to map base-URI-resolved references back to ``base_dir``.
+    :return Callable[[str], Resource[Any]]: Retrieve callback returning a ``referencing.Resource`` for a relative or ``$id``-prefixed URI.
+
+    The callback raises ``NoSuchResource`` if a URI cannot be resolved to a valid JSON Schema object.
     """
     resolved_base = base_dir.resolve()
     uri_dir_map: dict[str, Path] = {}
@@ -134,14 +127,10 @@ def build_ref_registry(
 ) -> tuple[Registry[Any], Resolver[Any]]:
     """Build an offline Draft 2020-12 ``referencing.Registry`` and root ``Resolver`` for ``schema``.
 
-    :param schema: Root JSON Schema document mapping.
-    :type schema: Mapping[str, Any]
-    :param additional_resources: Mapping of URI to schema mapping for external ``$ref`` targets.
-    :type additional_resources: Mapping[str, Mapping[str, Any]] | None
-    :param base_dir: Optional directory for resolving relative local file ``$ref`` targets at runtime.
-    :type base_dir: Path | None
-    :return: Tuple of ``(registry, root_resolver)``.
-    :rtype: tuple[Registry[Any], Resolver[Any]]
+    :param Mapping[str, Any] schema: Root JSON Schema document mapping.
+    :param Mapping[str, Mapping[str, Any]] | None additional_resources: Mapping of URI to schema mapping for external ``$ref`` targets.
+    :param Path | None base_dir: Optional directory for resolving relative local file ``$ref`` targets at runtime.
+    :return tuple[Registry[Any], Resolver[Any]]: Tuple of ``(registry, root_resolver)``.
     """
     additional_resources = additional_resources or {}
     root_dict = dict(schema)
@@ -175,12 +164,9 @@ def _verify_ref_target(
 ) -> None:
     """Resolve ``ref`` against ``resolver`` and recursively check its target if unvisited.
 
-    :param ref: Raw ``$ref`` keyword value.
-    :type ref: object
-    :param resolver: Active ``referencing.Resolver``.
-    :type resolver: Resolver[Any]
-    :param visited: Visited ``(id(contents), ref)`` pairs.
-    :type visited: set[tuple[int, str]]
+    :param object ref: Raw ``$ref`` keyword value.
+    :param Resolver[Any] resolver: Active ``referencing.Resolver``.
+    :param set[tuple[int, str]] visited: Visited ``(id(contents), ref)`` pairs.
     :raises DereferencingError: If ``ref`` is non-string or unresolvable.
     """
     if not isinstance(ref, str):
@@ -208,12 +194,9 @@ def _walk_and_check_refs(
 ) -> None:
     """Recursively verify that every ``$ref`` reachable from ``node`` resolves offline.
 
-    :param node: Current JSON Schema node or boolean.
-    :type node: object
-    :param resolver: Active ``referencing.Resolver`` for ``node``'s document scope.
-    :type resolver: Resolver[Any]
-    :param visited: Set of ``(id(target_contents), ref)`` pairs already verified to prevent cycles.
-    :type visited: set[tuple[int, str]]
+    :param object node: Current JSON Schema node or boolean.
+    :param Resolver[Any] resolver: Active ``referencing.Resolver`` for ``node``'s document scope.
+    :param set[tuple[int, str]] visited: Set of ``(id(target_contents), ref)`` pairs already verified to prevent cycles.
     :raises DereferencingError: If any ``$ref`` is non-string or unresolvable.
     """
     if isinstance(node, bool) or not isinstance(node, Mapping):
@@ -247,14 +230,10 @@ def check_refs_resolvable(
 
     Preserves recursive ``$ref``s and ``allOf`` without modifying ``schema``.
 
-    :param schema: JSON Schema document to inspect.
-    :type schema: Mapping[str, Any]
-    :param additional_resources: Mapping of URI to schema mapping for external ``$ref`` targets.
-    :type additional_resources: Mapping[str, Mapping[str, Any]] | None
-    :param base_dir: Optional directory for resolving relative local file ``$ref`` targets.
-    :type base_dir: Path | None
-    :return: Populated offline ``referencing.Registry``.
-    :rtype: Registry[Any]
+    :param Mapping[str, Any] schema: JSON Schema document to inspect.
+    :param Mapping[str, Mapping[str, Any]] | None additional_resources: Mapping of URI to schema mapping for external ``$ref`` targets.
+    :param Path | None base_dir: Optional directory for resolving relative local file ``$ref`` targets.
+    :return Registry[Any]: Populated offline ``referencing.Registry``.
     :raises DereferencingError: If any ``$ref`` is unresolvable or invalid.
     """
     registry, resolver = build_ref_registry(schema, additional_resources, base_dir=base_dir)
@@ -271,16 +250,11 @@ def dereference_schema(
 ) -> dict[str, Any]:
     """Resolve every ``$ref`` and merge ``allOf`` branches in a Draft 2020-12 ``schema``.
 
-    :param schema: JSON Schema document to dereference.
-    :type schema: dict[str, Any]
-    :param additional_resources: Mapping of URI to schema dict for external ``$ref`` targets.
-    :type additional_resources: Mapping[str, dict[str, Any]] | None
-    :param max_ref_depth: Maximum depth of a ``$ref`` chain before raising ``DereferencingError``.
-    :type max_ref_depth: int
-    :param base_dir: Optional directory for resolving relative local file ``$ref`` targets.
-    :type base_dir: Path | None
-    :return: ``$ref``-free and ``allOf``-free JSON Schema document.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] schema: JSON Schema document to dereference.
+    :param Mapping[str, dict[str, Any]] | None additional_resources: Mapping of URI to schema dict for external ``$ref`` targets.
+    :param int max_ref_depth: Maximum depth of a ``$ref`` chain before raising ``DereferencingError``.
+    :param Path | None base_dir: Optional directory for resolving relative local file ``$ref`` targets.
+    :return dict[str, Any]: ``$ref``-free and ``allOf``-free JSON Schema document.
     :raises TypeError: If ``max_ref_depth`` is a boolean or not an integer.
     :raises ValueError: If ``max_ref_depth`` is less than ``1``.
     :raises DereferencingError: If a ``$ref`` is unresolvable, circular, or exceeds ``max_ref_depth``.
@@ -307,16 +281,11 @@ def inline_external_and_non_defs_refs(
     Flat root references of the form ``#/$defs/<name>`` (including recursive cycles) are kept intact for
     consumers such as ``StrictJsonSchemaReader`` that handle bounded recursion natively.
 
-    :param schema: Draft 2020-12 JSON Schema document to normalize.
-    :type schema: Mapping[str, Any]
-    :param additional_resources: Mapping of URI to schema mapping for external ``$ref`` targets.
-    :type additional_resources: Mapping[str, Mapping[str, Any]] | None
-    :param max_ref_depth: Maximum depth of an inlined ``$ref`` chain before raising ``DereferencingError``.
-    :type max_ref_depth: int
-    :param base_dir: Optional directory for resolving relative local file ``$ref`` targets.
-    :type base_dir: Path | None
-    :return: Normalized JSON Schema dictionary with only local ``#/$defs/<name>`` references remaining.
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] schema: Draft 2020-12 JSON Schema document to normalize.
+    :param Mapping[str, Mapping[str, Any]] | None additional_resources: Mapping of URI to schema mapping for external ``$ref`` targets.
+    :param int max_ref_depth: Maximum depth of an inlined ``$ref`` chain before raising ``DereferencingError``.
+    :param Path | None base_dir: Optional directory for resolving relative local file ``$ref`` targets.
+    :return dict[str, Any]: Normalized JSON Schema dictionary with only local ``#/$defs/<name>`` references remaining.
     :raises TypeError: If ``max_ref_depth`` is a boolean or not an integer.
     :raises ValueError: If ``max_ref_depth`` is less than ``1``.
     :raises DereferencingError: If any reference is unresolvable, circular (for inlined refs), boolean,
@@ -346,14 +315,10 @@ def merge_schema_pair(
 ) -> dict[str, Any]:
     """Deep-merge ``overlay`` onto ``base`` while preserving nested schema maps and ``required`` sets.
 
-    :param base: Base schema dictionary.
-    :type base: Mapping[str, Any]
-    :param overlay: Overlay schema dictionary taking scalar precedence over ``base``.
-    :type overlay: Mapping[str, Any]
-    :param pair_subschema_merger: Optional combiner for colliding sub-mappings under schema map keywords.
-    :type pair_subschema_merger: Callable[[list[dict[str, Any]]], dict[str, Any]] | None
-    :return: Merged schema dictionary.
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] base: Base schema dictionary.
+    :param Mapping[str, Any] overlay: Overlay schema dictionary taking scalar precedence over ``base``.
+    :param Callable[[list[dict[str, Any]]], dict[str, Any]] | None pair_subschema_merger: Optional combiner for colliding sub-mappings under schema map keywords.
+    :return dict[str, Any]: Merged schema dictionary.
     """
     merged: dict[str, Any] = dict(base)
     for key, value in overlay.items():
@@ -382,12 +347,9 @@ def merge_schema_pair(
 def _lookup_ref_target(ref: object, ctx: DereferenceContext) -> tuple[str, Resolved[Any], int]:
     """Validate and look up ``ref`` against ``ctx.resolver`` while checking cycle and depth limits.
 
-    :param ref: Raw ``$ref`` keyword value.
-    :type ref: object
-    :param ctx: Active dereference context.
-    :type ctx: DereferenceContext
-    :return: Tuple of ``(ref_str, resolved_lookup, target_object_id)``.
-    :rtype: tuple[str, Resolved[Any], int]
+    :param object ref: Raw ``$ref`` keyword value.
+    :param DereferenceContext ctx: Active dereference context.
+    :return tuple[str, Resolved[Any], int]: Tuple of ``(ref_str, resolved_lookup, target_object_id)``.
     :raises DereferencingError: If ``ref`` is non-string, circular, too deep, unresolvable, or non-object.
     """
     if not isinstance(ref, str):
@@ -440,12 +402,9 @@ def _lookup_ref_target(ref: object, ctx: DereferenceContext) -> tuple[str, Resol
 def _merge_all_of(schema: dict[str, Any], ctx: DereferenceContext) -> dict[str, Any]:
     """Merge an ``allOf`` keyword's branches into a single flattened schema.
 
-    :param schema: Schema fragment containing ``allOf``.
-    :type schema: dict[str, Any]
-    :param ctx: Active dereference context.
-    :type ctx: DereferenceContext
-    :return: Schema with ``allOf`` merged and nested ``$ref``/``allOf`` resolved.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] schema: Schema fragment containing ``allOf``.
+    :param DereferenceContext ctx: Active dereference context.
+    :return dict[str, Any]: Schema with ``allOf`` merged and nested ``$ref``/``allOf`` resolved.
     :raises DereferencingError: If any ``allOf`` branch is ``False``, non-mapping, or fails dereferencing.
     """
     branches = schema["allOf"]
@@ -479,14 +438,10 @@ def _merge_all_of(schema: dict[str, Any], ctx: DereferenceContext) -> dict[str, 
 def _dereference_ref_node(schema: dict[str, Any], ctx: DereferenceContext, *, in_root: bool = False) -> dict[str, Any]:
     """Resolve or preserve a ``$ref`` node while keeping cycle state and target resolver scope active.
 
-    :param schema: Schema mapping containing ``$ref``.
-    :type schema: dict[str, Any]
-    :param ctx: Active dereference context.
-    :type ctx: DereferenceContext
-    :param in_root: Whether traversal is currently in the root document scope.
-    :type in_root: bool
-    :return: Dereferenced or preserved-ref schema dictionary.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] schema: Schema mapping containing ``$ref``.
+    :param DereferenceContext ctx: Active dereference context.
+    :param bool in_root: Whether traversal is currently in the root document scope.
+    :return dict[str, Any]: Dereferenced or preserved-ref schema dictionary.
     """
     raw_ref = schema["$ref"]
     sibling_keys = {k: v for k, v in schema.items() if k != "$ref"}
@@ -522,14 +477,10 @@ def _dereference_ref_node(schema: dict[str, Any], ctx: DereferenceContext, *, in
 def _dereference(schema: object, ctx: DereferenceContext, *, in_root: bool = False) -> object:
     """Resolve ``$ref`` (and optionally ``allOf``) across every nested level of ``schema``.
 
-    :param schema: Schema fragment or boolean schema to traverse.
-    :type schema: object
-    :param ctx: Active dereference context.
-    :type ctx: DereferenceContext
-    :param in_root: Whether traversal is currently in the root document scope.
-    :type in_root: bool
-    :return: Normalized schema fragment.
-    :rtype: object
+    :param object schema: Schema fragment or boolean schema to traverse.
+    :param DereferenceContext ctx: Active dereference context.
+    :param bool in_root: Whether traversal is currently in the root document scope.
+    :return object: Normalized schema fragment.
     :raises DereferencingError: If any nested ``$ref`` is unresolvable, circular, or exceeds ``ctx.max_ref_depth``.
     """
     if isinstance(schema, bool) or not isinstance(schema, dict):
@@ -563,14 +514,10 @@ def _dereference(schema: object, ctx: DereferenceContext, *, in_root: bool = Fal
 def _is_preserved_local_def_ref(ref: object, ctx: DereferenceContext, *, in_root: bool) -> bool:
     """Return whether ``ref`` is a flat root ``#/$defs/<name>`` reference that should be preserved.
 
-    :param ref: Raw ``$ref`` value.
-    :type ref: object
-    :param ctx: Active dereference context carrying ``root_defs``.
-    :type ctx: DereferenceContext
-    :param in_root: Whether traversal is currently within the root document scope.
-    :type in_root: bool
-    :return: ``True`` if ``ref`` is a valid flat local ``#/$defs/<name>`` pointer.
-    :rtype: bool
+    :param object ref: Raw ``$ref`` value.
+    :param DereferenceContext ctx: Active dereference context carrying ``root_defs``.
+    :param bool in_root: Whether traversal is currently within the root document scope.
+    :return bool: ``True`` if ``ref`` is a valid flat local ``#/$defs/<name>`` pointer.
     :raises DereferencingError: If ``ref`` is a flat ``#/$defs/<name>`` whose target is missing.
     """
     if not in_root:

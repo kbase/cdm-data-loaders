@@ -21,14 +21,10 @@ def settings_factory(
 ) -> Callable[..., JsonlPydanticIngestSettings]:
     """Return a factory building ``JsonlPydanticIngestSettings`` with overridable fields.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Active destination name fixture.
-    :type dlt_destination_config: str
-    :param entity_models: Default ``ENTITY_MODELS`` module path fixture.
-    :type entity_models: str
-    :return: Settings factory callable.
-    :rtype: Callable[..., JsonlPydanticIngestSettings]
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :param str entity_models: Default ``ENTITY_MODELS`` module path fixture.
+    :return Callable[..., JsonlPydanticIngestSettings]: Settings factory callable.
     """
 
     def _factory(**overrides: object) -> JsonlPydanticIngestSettings:
@@ -51,12 +47,9 @@ def extract_settings_factory(
 ) -> Callable[..., JsonlExtractSettings]:
     """Return a factory building ``JsonlExtractSettings`` with overridable fields.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Active destination name fixture.
-    :type dlt_destination_config: str
-    :return: Settings factory callable.
-    :rtype: Callable[..., JsonlExtractSettings]
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :return Callable[..., JsonlExtractSettings]: Settings factory callable.
     """
 
     def _factory(**overrides: object) -> JsonlExtractSettings:

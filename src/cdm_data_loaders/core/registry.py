@@ -23,12 +23,9 @@ DEFAULT_PREPROCESSORS_ATTR: Final[str] = "FILE_PREPROCESSORS"
 class TransformContext:
     """Metadata describing the input table and source file for a table transform invocation.
 
-    :param table_name: configured input table name
-    :type table_name: str
-    :param source_file: relative path or identifier of the file being parsed, if any
-    :type source_file: str | None
-    :param file_name: basename of ``source_file``, if any
-    :type file_name: str | None
+    :param str table_name: configured input table name
+    :param str | None source_file: relative path or identifier of the file being parsed, if any
+    :param str | None file_name: basename of ``source_file``, if any
     """
 
     table_name: str
@@ -39,12 +36,9 @@ class TransformContext:
     def for_source(cls, table_name: str, source_file: str | None = None) -> Self:
         """Create a transform context with ``file_name`` derived from ``source_file``.
 
-        :param table_name: configured input table name
-        :type table_name: str
-        :param source_file: relative path or identifier of the file being parsed, if any
-        :type source_file: str | None
-        :return: populated transform context
-        :rtype: Self
+        :param str table_name: configured input table name
+        :param str | None source_file: relative path or identifier of the file being parsed, if any
+        :return Self: populated transform context
         """
         file_name = Path(source_file).name if source_file else None
         return cls(table_name=table_name, source_file=source_file, file_name=file_name)
@@ -66,10 +60,8 @@ type FilePreprocessFn = Callable[[FileItemDict], FileItemDict | None]
 def _coerce_validated_schema(v: object) -> object:
     """Wrap raw schema inputs so ``RefCheckedSchema`` validates metaschema and offline ``$ref``s.
 
-    :param v: Raw schema input or ``ValidatedSchema`` instance.
-    :type v: object
-    :return: ``RefCheckedSchema`` instance or ``{"jsonschema": v}`` mapping.
-    :rtype: object
+    :param object v: Raw schema input or ``ValidatedSchema`` instance.
+    :return object: ``RefCheckedSchema`` instance or ``{"jsonschema": v}`` mapping.
     """
     if isinstance(v, RefCheckedSchema):
         return v
@@ -81,10 +73,8 @@ def _coerce_validated_schema(v: object) -> object:
 def _coerce_validated_xsv_schema(v: object) -> object:
     """Wrap raw schema inputs, ``ValidatedSchema``, or file paths as ``ValidatedXsvSchema``.
 
-    :param v: Raw schema dict, ``Path`` to a JSON Schema file, or ``ValidatedSchema`` instance.
-    :type v: object
-    :return: ``ValidatedXsvSchema`` instance or ``{"jsonschema": v}`` mapping.
-    :rtype: object
+    :param object v: Raw schema dict, ``Path`` to a JSON Schema file, or ``ValidatedSchema`` instance.
+    :return object: ``ValidatedXsvSchema`` instance or ``{"jsonschema": v}`` mapping.
     :raises ValueError: If a ``Path`` entry cannot be read from disk.
     """
     if isinstance(v, ValidatedXsvSchema):
@@ -103,10 +93,8 @@ def _coerce_validated_xsv_schema(v: object) -> object:
 def _coerce_preprocessor_seq(v: object) -> object:
     """Coerce a single callable into a one-element tuple, or convert sequences to a tuple.
 
-    :param v: callable or sequence of callables
-    :type v: object
-    :return: normalized tuple of callables or ``v`` unchanged
-    :rtype: object
+    :param object v: callable or sequence of callables
+    :return object: normalized tuple of callables or ``v`` unchanged
     """
     if callable(v):
         return (v,)
@@ -118,10 +106,8 @@ def _coerce_preprocessor_seq(v: object) -> object:
 def _coerce_transform_entry(v: object) -> object:
     """Convert non-string sequences of transform callables into a tuple while preserving single values.
 
-    :param v: raw transform registry value
-    :type v: object
-    :return: tuple when ``v`` is a non-bytes/string sequence, else ``v`` unchanged
-    :rtype: object
+    :param object v: raw transform registry value
+    :return object: tuple when ``v`` is a non-bytes/string sequence, else ``v`` unchanged
     """
     if isinstance(v, Sequence) and not isinstance(v, (str, bytes, bytearray)):
         return tuple(v)
@@ -150,8 +136,7 @@ class RejectedFreezerMixin(BaseModel):
     def _validate_and_freeze(self) -> Self:
         """Forbid ``_rejected`` in registry keys and freeze the registry mapping.
 
-        :return: validated registry instance
-        :rtype: Self
+        :return Self: validated registry instance
         :raises ValueError: if ``_rejected`` is present in ``self.registry``
         """
         if REJECTED_TABLE_NAME in self.registry:  # pyright: ignore[reportAttributeAccessIssue]
@@ -215,10 +200,8 @@ class TransformRegistry(RejectedFreezerMixin, BaseModel):
     def get_tuple(self, table_name: str) -> tuple[TableTransformFn, ...]:
         """Return the configured transform functions for ``table_name`` as an ordered tuple.
 
-        :param table_name: input table name
-        :type table_name: str
-        :return: tuple of configured transform callables (empty if unconfigured)
-        :rtype: tuple[TableTransformFn, ...]
+        :param str table_name: input table name
+        :return tuple[TableTransformFn, ...]: tuple of configured transform callables (empty if unconfigured)
         """
         entry = self.registry.get(table_name)
         if entry is None:
@@ -250,8 +233,7 @@ class PreprocessorRegistry(RejectedFreezerMixin, BaseModel):
     def _validate_mode(self) -> Self:
         """Require either ``default`` or ``registry`` to be populated, not both.
 
-        :return: validated registry instance
-        :rtype: Self
+        :return Self: validated registry instance
         :raises ValueError: if neither or both ``default`` and ``registry`` are populated
         """
         if not self.default and not self.registry:
@@ -265,10 +247,8 @@ class PreprocessorRegistry(RejectedFreezerMixin, BaseModel):
     def get(self, table_name: str | None = None) -> tuple[FilePreprocessFn, ...]:
         """Return the file pre-processors configured for ``table_name`` or pipeline-wide default.
 
-        :param table_name: target table name, or ``None`` for multi-table streams
-        :type table_name: str | None
-        :return: tuple of file pre-processor callables to execute in order
-        :rtype: tuple[FilePreprocessFn, ...]
+        :param str | None table_name: target table name, or ``None`` for multi-table streams
+        :return tuple[FilePreprocessFn, ...]: tuple of file pre-processor callables to execute in order
         """
         if self.default:
             return self.default
@@ -287,10 +267,8 @@ def split_module_attr_spec(spec: str) -> tuple[str, str | None]:
 
     Preserves Windows drive-letter prefixes such as ``C:\path\to\module.py``.
 
-    :param spec: dotted module path or Python file path with optional ``:ATTR`` suffix
-    :type spec: str
-    :return: tuple of ``(target_spec, attr_name_or_none)``
-    :rtype: tuple[str, str | None]
+    :param str spec: dotted module path or Python file path with optional ``:ATTR`` suffix
+    :return tuple[str, str | None]: tuple of ``(target_spec, attr_name_or_none)``
     """
     head, sep, tail = spec.rpartition(":")
     if not sep or not head or not tail:
@@ -308,14 +286,10 @@ def load_python_module(
 ) -> ModuleType:
     """Import ``target`` from a ``.py`` file path or as a dotted Python module path.
 
-    :param target: Python file path or dotted module import path
-    :type target: str | Path
-    :param module_name: explicit synthetic module name when loading from a file path
-    :type module_name: str | None
-    :param register_in_sys_modules: retain loaded file module in ``sys.modules`` after execution
-    :type register_in_sys_modules: bool
-    :return: loaded Python module object
-    :rtype: ModuleType
+    :param str | Path target: Python file path or dotted module import path
+    :param str | None module_name: explicit synthetic module name when loading from a file path
+    :param bool register_in_sys_modules: retain loaded file module in ``sys.modules`` after execution
+    :return ModuleType: loaded Python module object
     :raises ValueError: if a file path cannot be loaded as a Python module
     """
     is_path_obj = isinstance(target, Path)
@@ -355,14 +329,10 @@ def load_module_attr(
 ) -> tuple[str, str, object]:
     """Load ``module_spec`` (with optional ``:ATTR`` suffix) and resolve ``default_attr`` or explicit attr.
 
-    :param module_spec: dotted import path or ``.py`` file path (with optional ``:ATTR`` suffix)
-    :type module_spec: str
-    :param default_attr: attribute name used when ``module_spec`` has no ``:ATTR`` suffix
-    :type default_attr: str
-    :param require_present: raise ``ValueError`` when the resolved attribute is absent on the loaded module
-    :type require_present: bool
-    :return: tuple of ``(target_spec, resolved_attr_name, attribute_value)``
-    :rtype: tuple[str, str, object]
+    :param str module_spec: dotted import path or ``.py`` file path (with optional ``:ATTR`` suffix)
+    :param str default_attr: attribute name used when ``module_spec`` has no ``:ATTR`` suffix
+    :param bool require_present: raise ``ValueError`` when the resolved attribute is absent on the loaded module
+    :return tuple[str, str, object]: tuple of ``(target_spec, resolved_attr_name, attribute_value)``
     :raises ValueError: if ``require_present`` is ``True`` and the attribute does not exist
     """
     target, explicit_attr = split_module_attr_spec(module_spec)
@@ -381,14 +351,10 @@ def _load_dict_registry[R: RejectedFreezerMixin](
 ) -> R:
     """Import ``module_path`` and validate its dictionary attribute with ``registry_cls``.
 
-    :param module_path: dotted import path or ``.py`` file path of the registry module (optionally ``:ATTR``)
-    :type module_path: str
-    :param attribute_name: default dictionary attribute name on the module
-    :type attribute_name: str
-    :param registry_cls: Pydantic registry model class to instantiate
-    :type registry_cls: type[R]
-    :return: validated registry instance
-    :rtype: R
+    :param str module_path: dotted import path or ``.py`` file path of the registry module (optionally ``:ATTR``)
+    :param str attribute_name: default dictionary attribute name on the module
+    :param type[R] registry_cls: Pydantic registry model class to instantiate
+    :return R: validated registry instance
     :raises TypeError: if the resolved attribute is not a dictionary
     """
     target, resolved_attr, raw_registry = load_module_attr(module_path, attribute_name)
@@ -420,13 +386,10 @@ def load_registry_dict(
 ) -> ModelRegistry | SchemaRegistry | TransformRegistry | ArrowSchemaRegistry:
     """Import ``module_path`` and return its validated registry for ``attribute_name``.
 
-    :param module_path: dotted import path or ``.py`` file path of the registry module (optionally ``:ATTR``)
-    :type module_path: str
+    :param str module_path: dotted import path or ``.py`` file path of the registry module (optionally ``:ATTR``)
     :param attribute_name: default dictionary attribute name on the module
-        (``ENTITY_MODELS``, ``ENTITY_SCHEMAS``, ``TABLE_TRANSFORMS``, or ``OUTPUT_SCHEMAS``)
-    :type attribute_name: str
-    :return: validated registry instance
-    :rtype: ModelRegistry | SchemaRegistry | TransformRegistry | ArrowSchemaRegistry
+    :param str attribute_name: default dictionary attribute name on the module
+    :return ModelRegistry | SchemaRegistry | TransformRegistry | ArrowSchemaRegistry: validated registry instance
     :raises ValueError: if ``attribute_name`` is unsupported or uses the reserved ``_rejected`` table name
     :raises TypeError: if the resolved attribute is not a dictionary
     """
@@ -443,12 +406,9 @@ def load_xsv_schema_registry(
 ) -> XsvSchemaRegistry:
     """Import ``module_path`` and return its validated :class:`XsvSchemaRegistry`.
 
-    :param module_path: Dotted import path or ``.py`` file path of the registry module (optionally ``:ATTR``).
-    :type module_path: str
-    :param attribute_name: Default dictionary attribute name on the module (defaults to ``ENTITY_SCHEMAS``).
-    :type attribute_name: str
-    :return: Validated XSV schema registry instance.
-    :rtype: XsvSchemaRegistry
+    :param str module_path: Dotted import path or ``.py`` file path of the registry module (optionally ``:ATTR``).
+    :param str attribute_name: Default dictionary attribute name on the module (defaults to ``ENTITY_SCHEMAS``).
+    :return XsvSchemaRegistry: Validated XSV schema registry instance.
     :raises TypeError: If the resolved attribute is not a dictionary.
     """
     return _load_dict_registry(module_path, attribute_name, XsvSchemaRegistry)
@@ -460,12 +420,9 @@ def load_file_preprocessors(
 ) -> PreprocessorRegistry:
     """Import ``module_path`` and return its validated :class:`PreprocessorRegistry`.
 
-    :param module_path: dotted import path or ``.py`` file path of the pre-processors module
-    :type module_path: str
-    :param attribute_name: name of the attribute on the module (defaults to ``FILE_PREPROCESSORS``)
-    :type attribute_name: str
-    :return: validated file pre-processor registry
-    :rtype: PreprocessorRegistry
+    :param str module_path: dotted import path or ``.py`` file path of the pre-processors module
+    :param str attribute_name: name of the attribute on the module (defaults to ``FILE_PREPROCESSORS``)
+    :return PreprocessorRegistry: validated file pre-processor registry
     :raises TypeError: if the attribute is neither a dictionary nor a sequence of callables
     :raises ValueError: if the registry is empty or uses the reserved ``_rejected`` table name
     """
@@ -488,14 +445,10 @@ def validate_registry_table_names(
 ) -> None:
     """Raise ``ValueError`` if ``registry_keys`` contains table names not in ``valid_tables``.
 
-    :param registry_keys: table names configured in a registry
-    :type registry_keys: Iterable[str]
-    :param valid_tables: valid destination/input table names for the pipeline
-    :type valid_tables: Iterable[str]
-    :param module_label: setting attribute label reported in the error message
-    :type module_label: str
-    :return: ``None``
-    :rtype: None
+    :param Iterable[str] registry_keys: table names configured in a registry
+    :param Iterable[str] valid_tables: valid destination/input table names for the pipeline
+    :param str module_label: setting attribute label reported in the error message
+    :return None: ``None``
     :raises ValueError: if ``registry_keys`` contains unknown table names
     """
     unknown_tables = sorted(set(registry_keys) - set(valid_tables))
@@ -512,16 +465,11 @@ def validate_settings_registry(
 ) -> None:
     """Validate table keys on ``getattr(settings, settings_attr)`` against ``valid_tables``.
 
-    :param settings: pipeline settings instance
-    :type settings: object
-    :param settings_attr: attribute name on ``settings`` holding a registry object
-    :type settings_attr: str
-    :param valid_tables: valid table names for the pipeline
-    :type valid_tables: Iterable[str]
-    :param module_label: setting attribute label reported in validation errors
-    :type module_label: str
-    :return: ``None``
-    :rtype: None
+    :param object settings: pipeline settings instance
+    :param str settings_attr: attribute name on ``settings`` holding a registry object
+    :param Iterable[str] valid_tables: valid table names for the pipeline
+    :param str module_label: setting attribute label reported in validation errors
+    :return None: ``None``
     :raises ValueError: if the registry contains keys missing from ``valid_tables``
     """
     registry_obj = getattr(settings, settings_attr, None)

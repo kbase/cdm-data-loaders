@@ -51,14 +51,11 @@ def scalar_for_type_name(
 ) -> tuple[NodeType, NodeHints, str]:
     """Map a JSON Schema scalar type name and format or encoding facets to IR scalar facts.
 
-    :param type_name: JSON Schema scalar type name.
-    :type type_name: str
-    :param node: JSON Schema node mapping carrying ``format`` or ``contentEncoding``.
-    :type node: Mapping[str, Any]
-    :param error_type: Fallback error class.
-    :type error_type: type[ConversionError]
-    :return: Tuple of ``(NodeType, NodeHints, jsonschema_type)``.
-    :rtype: tuple[NodeType, NodeHints, str]
+    :param str type_name: JSON Schema scalar type name.
+    :param Mapping[str, Any] node: JSON Schema node mapping carrying ``format`` or ``contentEncoding``.
+    :param type[ConversionError] error_type: Fallback error class.
+    :return tuple[NodeType, NodeHints, str]: Tuple of ``(NodeType, NodeHints, jsonschema_type)``.
+    :raises error_type: if the operation cannot be completed
     """
     if type_name in NON_EXTENDABLE_SCALAR_HINTS:
         return NON_EXTENDABLE_SCALAR_HINTS[type_name]
@@ -84,14 +81,11 @@ def resolve_scalar(
 ) -> tuple[NodeType, NodeHints, str]:
     """Resolve a scalar JSON Schema node to ``(NodeType, NodeHints, jsonschema_type)``.
 
-    :param node: Scalar JSON Schema node mapping.
-    :type node: Mapping[str, Any]
-    :param error_type: Fallback error class.
-    :type error_type: type[ConversionError]
-    :param error_by_code: Mapping from specification error code to exception class.
-    :type error_by_code: Mapping[str, type[ConversionError]]
-    :return: Tuple of ``(NodeType, NodeHints, jsonschema_type)``.
-    :rtype: tuple[NodeType, NodeHints, str]
+    :param Mapping[str, Any] node: Scalar JSON Schema node mapping.
+    :param type[ConversionError] error_type: Fallback error class.
+    :param Mapping[str, type[ConversionError]] error_by_code: Mapping from specification error code to exception class.
+    :return tuple[NodeType, NodeHints, str]: Tuple of ``(NodeType, NodeHints, jsonschema_type)``.
+    :raises error_type: if the operation cannot be completed
     """
     if is_null_branch(node):
         msg = "Standalone null-only schema cannot be converted to a PyArrow field"

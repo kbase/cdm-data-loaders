@@ -72,12 +72,9 @@ class HeaderDialect:
     def from_xsv_config(cls, xsv_config: "XsvConfig", *, delimiter: str | None = None) -> Self:
         """Build a :class:`HeaderDialect` from an :class:`XsvConfig` instance.
 
-        :param xsv_config: Source XSV parser configuration.
-        :type xsv_config: XsvConfig
-        :param delimiter: Optional delimiter override; defaults to ``xsv_config.delimiter``.
-        :type delimiter: str | None
-        :return: Populated header dialect.
-        :rtype: Self
+        :param XsvConfig xsv_config: Source XSV parser configuration.
+        :param str | None delimiter: Optional delimiter override; defaults to ``xsv_config.delimiter``.
+        :return Self: Populated header dialect.
         """
         return cls(
             delimiter=xsv_config.delimiter if delimiter is None else delimiter,
@@ -90,8 +87,7 @@ class HeaderDialect:
     def csv_kwargs(self) -> dict[str, Any]:
         """Return ``csv.reader`` / ``csv.writer`` dialect keyword arguments for this dialect.
 
-        :return: Dialect keyword dictionary for Python's ``csv`` module.
-        :rtype: dict[str, Any]
+        :return dict[str, Any]: Dialect keyword dictionary for Python's ``csv`` module.
         """
         if self.no_quoting:
             return {
@@ -117,16 +113,11 @@ def _write_csv_row(
 ) -> str:
     """Format ``cells`` as a single CSV record string.
 
-    :param cells: Cell values to serialize.
-    :type cells: Sequence[str]
-    :param dialect: Header serialization dialect.
-    :type dialect: HeaderDialect
-    :param quoting: Optional ``csv`` module quoting constant overriding ``dialect.csv_kwargs()``.
-    :type quoting: int | None
-    :param lineterminator: Trailing line terminator string.
-    :type lineterminator: str
-    :return: Serialized record string.
-    :rtype: str
+    :param Sequence[str] cells: Cell values to serialize.
+    :param HeaderDialect dialect: Header serialization dialect.
+    :param int | None quoting: Optional ``csv`` module quoting constant overriding ``dialect.csv_kwargs()``.
+    :param str lineterminator: Trailing line terminator string.
+    :return str: Serialized record string.
     """
     kwargs = dialect.csv_kwargs()
     if quoting is not None:
@@ -149,12 +140,9 @@ def serialize_header_line(
 
     When ``dialect.no_quoting`` is ``True``, writes ``headers`` with ``csv.QUOTE_NONE`` and ``quotechar=None``.
 
-    :param headers: Ordered column header names.
-    :type headers: Sequence[str]
-    :param dialect: Dialect options controlling delimiter, quote, escape, no-quoting, and comment prefix.
-    :type dialect: HeaderDialect | None
-    :return: UTF-8 encoded header line.
-    :rtype: bytes
+    :param Sequence[str] headers: Ordered column header names.
+    :param HeaderDialect | None dialect: Dialect options controlling delimiter, quote, escape, no-quoting, and comment prefix.
+    :return bytes: UTF-8 encoded header line.
     :raises ValueError: If ``headers`` is empty.
     :raises csv.Error: If ``headers`` cannot be serialized under ``dialect`` (such as an embedded delimiter or newline when ``dialect.no_quoting`` is ``True``).
     """

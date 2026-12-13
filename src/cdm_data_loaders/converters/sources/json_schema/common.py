@@ -10,12 +10,9 @@ from cdm_data_loaders.validation.jsonschema.keywords import ANNOTATIONS, STRUCTU
 def extract_extensions(schema: Mapping[str, Any], registry: ExtensionRegistry) -> Extensions:
     """Extract and validate ``x-*`` vendor extensions from a JSON Schema mapping.
 
-    :param schema: JSON Schema node mapping.
-    :type schema: Mapping[str, Any]
-    :param registry: Extension registry used for validation.
-    :type registry: ExtensionRegistry
-    :return: Validated ``Extensions`` container.
-    :rtype: Extensions
+    :param Mapping[str, Any] schema: JSON Schema node mapping.
+    :param ExtensionRegistry registry: Extension registry used for validation.
+    :return Extensions: Validated ``Extensions`` container.
     """
     return Extensions(
         payload={key: value for key, value in schema.items() if key.startswith("x-")},
@@ -26,10 +23,8 @@ def extract_extensions(schema: Mapping[str, Any], registry: ExtensionRegistry) -
 def extract_constraints(schema: Mapping[str, Any]) -> dict[str, Any]:
     """Extract non-structural, non-annotation, non-extension constraint keywords from ``schema``.
 
-    :param schema: JSON Schema node mapping.
-    :type schema: Mapping[str, Any]
-    :return: Dictionary of constraint keywords and values.
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] schema: JSON Schema node mapping.
+    :return dict[str, Any]: Dictionary of constraint keywords and values.
     """
     return {
         key: value

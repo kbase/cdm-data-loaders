@@ -15,8 +15,7 @@ from tests.helpers.cli_assertions import make_cts_settings, register_temp_module
 def build_widget_schema() -> dict[str, Any]:
     """Return an object JSON Schema with required, numeric, format, and nested constraints.
 
-    :return: Fresh JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :return dict[str, Any]: Fresh JSON Schema dictionary.
     """
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -40,10 +39,8 @@ def build_widget_schema() -> dict[str, Any]:
 def make_entity_schemas_factory(monkeypatch: pytest.MonkeyPatch) -> Callable[[object], str]:
     """Build a factory registering synthetic ``ENTITY_SCHEMAS`` modules in ``sys.modules``.
 
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Factory accepting a schema registry mapping and returning module name.
-    :rtype: Callable[[object], str]
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return Callable[[object], str]: Factory accepting a schema registry mapping and returning module name.
     """
 
     def _register(registry: object) -> str:
@@ -59,14 +56,10 @@ def make_schema_settings_factory(
 ) -> Callable[..., JsonlJsonschemaIngestSettings]:
     """Build a factory creating ``JsonlJsonschemaIngestSettings`` with fresh per-run output directories.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param dlt_destination_config: Active destination block name.
-    :type dlt_destination_config: str
-    :param entity_schemas: Module path holding ``ENTITY_SCHEMAS``.
-    :type entity_schemas: str
-    :return: Settings factory callable.
-    :rtype: Callable[..., JsonlJsonschemaIngestSettings]
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination block name.
+    :param str entity_schemas: Module path holding ``ENTITY_SCHEMAS``.
+    :return Callable[..., JsonlJsonschemaIngestSettings]: Settings factory callable.
     """
     run_counter = count()
 

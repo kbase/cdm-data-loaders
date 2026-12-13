@@ -26,12 +26,9 @@ def _format_time_scalar(scalar: pa.Scalar, dtype: pa.DataType) -> str:
 
     Preserves 9-digit nanosecond resolution when ``time64('ns')`` has sub-microsecond ticks.
 
-    :param scalar: Non-null PyArrow time scalar.
-    :type scalar: pa.Scalar
-    :param dtype: PyArrow time data type.
-    :type dtype: pa.DataType
-    :return: ISO-8601 time string (``HH:MM:SS`` or ``HH:MM:SS.fffffffff``).
-    :rtype: str
+    :param pa.Scalar scalar: Non-null PyArrow time scalar.
+    :param pa.DataType dtype: PyArrow time data type.
+    :return str: ISO-8601 time string (``HH:MM:SS`` or ``HH:MM:SS.fffffffff``).
     """
     if isinstance(dtype, pa.Time64Type) and dtype.unit == "ns":
         raw_ns = int(scalar.value)
@@ -53,14 +50,10 @@ def _serialize_list_scalar(
 ) -> list[Any] | None:
     """Serialize a PyArrow list scalar into a JSON-compatible Python list.
 
-    :param scalar: Non-null PyArrow list scalar.
-    :type scalar: pa.Scalar
-    :param dtype: List data type variant.
-    :type dtype: pa.ListType | pa.LargeListType | pa.ListViewType | pa.LargeListViewType | pa.FixedSizeListType
-    :param for_linkml: Whether to enforce LinkML non-null and flat-list constraints.
-    :type for_linkml: bool
-    :return: List of serialized items, or ``None`` if the array is null.
-    :rtype: list[Any] | None
+    :param pa.Scalar scalar: Non-null PyArrow list scalar.
+    :param pa.ListType | pa.LargeListType | pa.ListViewType | pa.LargeListViewType | pa.FixedSizeListType dtype: List data type variant.
+    :param bool for_linkml: Whether to enforce LinkML non-null and flat-list constraints.
+    :return list[Any] | None: List of serialized items, or ``None`` if the array is null.
     :raises ValueError: On nested list or map items or null list elements when ``for_linkml`` is ``True``.
     """
     item_type = dtype.value_field.type
@@ -91,14 +84,10 @@ def _serialize_map_scalar(
 ) -> list[dict[str, object]] | None:
     """Serialize a PyArrow ``MapScalar`` into an array of ``{"key": ..., "value": ...}`` objects.
 
-    :param scalar: Non-null PyArrow map scalar.
-    :type scalar: pa.Scalar
-    :param dtype: PyArrow map data type.
-    :type dtype: pa.MapType
-    :param for_linkml: Whether to enforce LinkML constraints inside map values.
-    :type for_linkml: bool
-    :return: List of key/value entry dictionaries, or ``None`` if null.
-    :rtype: list[dict[str, object]] | None
+    :param pa.Scalar scalar: Non-null PyArrow map scalar.
+    :param pa.MapType dtype: PyArrow map data type.
+    :param bool for_linkml: Whether to enforce LinkML constraints inside map values.
+    :return list[dict[str, object]] | None: List of key/value entry dictionaries, or ``None`` if null.
     """
     entries_array = scalar.values
     if entries_array is None:
@@ -117,12 +106,9 @@ def _serialize_map_scalar(
 def _serialize_temporal_or_text_scalar(scalar: pa.Scalar, dtype: pa.DataType) -> str:
     """Serialize a string, binary, or temporal PyArrow scalar to its canonical JSON string.
 
-    :param scalar: Non-null PyArrow scalar.
-    :type scalar: pa.Scalar
-    :param dtype: PyArrow data type.
-    :type dtype: pa.DataType
-    :return: Canonical JSON string representation.
-    :rtype: str
+    :param pa.Scalar scalar: Non-null PyArrow scalar.
+    :param pa.DataType dtype: PyArrow data type.
+    :return str: Canonical JSON string representation.
     :raises TypeError: If ``dtype`` is not a supported string, binary, or temporal type.
     """
     if is_any_string_type(dtype):
@@ -144,12 +130,9 @@ def _serialize_temporal_or_text_scalar(scalar: pa.Scalar, dtype: pa.DataType) ->
 def _serialize_leaf_scalar(scalar: pa.Scalar, dtype: pa.DataType) -> object:
     """Serialize a non-null primitive PyArrow scalar to its JSON-compatible value.
 
-    :param scalar: Non-null primitive PyArrow scalar.
-    :type scalar: pa.Scalar
-    :param dtype: Primitive PyArrow data type.
-    :type dtype: pa.DataType
-    :return: JSON-compatible primitive Python value.
-    :rtype: object
+    :param pa.Scalar scalar: Non-null primitive PyArrow scalar.
+    :param pa.DataType dtype: Primitive PyArrow data type.
+    :return object: JSON-compatible primitive Python value.
     :raises ValueError: If a floating-point scalar is ``NaN`` or ``±Infinity``.
     """
     if pa.types.is_boolean(dtype):
@@ -176,14 +159,10 @@ def _serialize_arrow_scalar(
 ) -> object:
     """Serialize a PyArrow ``Scalar`` to its JSON Schema or LinkML JSON-compatible representation.
 
-    :param scalar: PyArrow scalar value to serialize.
-    :type scalar: pa.Scalar
-    :param dtype: Declared PyArrow data type of ``scalar``.
-    :type dtype: pa.DataType
-    :param for_linkml: When ``True``, enforce LinkML multivalued non-null list item rules.
-    :type for_linkml: bool
-    :return: JSON-compatible Python value.
-    :rtype: object
+    :param pa.Scalar scalar: PyArrow scalar value to serialize.
+    :param pa.DataType dtype: Declared PyArrow data type of ``scalar``.
+    :param bool for_linkml: When ``True``, enforce LinkML multivalued non-null list item rules.
+    :return object: JSON-compatible Python value.
     :raises ValueError: On non-finite floats or null list items in LinkML mode.
     """
     if not scalar.is_valid:
@@ -214,12 +193,9 @@ def _serialize_arrow_scalar(
 def _normalize_map_for_arrow_table(value: object, dtype: pa.MapType) -> object:
     """Normalize a Python dict or sequence of map entries into ``(key, value)`` pairs for PyArrow.
 
-    :param value: Input map value (mapping or sequence of pairs or entry dicts).
-    :type value: object
-    :param dtype: Target PyArrow ``MapType``.
-    :type dtype: pa.MapType
-    :return: List of normalized ``(key, value)`` tuples, or ``value`` unchanged.
-    :rtype: object
+    :param object value: Input map value (mapping or sequence of pairs or entry dicts).
+    :param pa.MapType dtype: Target PyArrow ``MapType``.
+    :return object: List of normalized ``(key, value)`` tuples, or ``value`` unchanged.
     :raises ValueError: If a sequence entry is neither a 2-tuple or 2-list nor a ``{"key", "value"}`` mapping.
     """
     k_type = dtype.key_field.type
@@ -252,12 +228,9 @@ def _normalize_map_for_arrow_table(value: object, dtype: pa.MapType) -> object:
 def _normalize_python_for_arrow_table(value: object, dtype: pa.DataType) -> object:
     """Normalize Python mappings and sequences for ``pa.Table.from_arrays`` construction.
 
-    :param value: Input Python value for an Arrow field.
-    :type value: object
-    :param dtype: Target PyArrow ``DataType``.
-    :type dtype: pa.DataType
-    :return: Normalized Python value.
-    :rtype: object
+    :param object value: Input Python value for an Arrow field.
+    :param pa.DataType dtype: Target PyArrow ``DataType``.
+    :return object: Normalized Python value.
     """
     if value is None:
         return None
@@ -279,12 +252,10 @@ def _normalize_python_for_arrow_table(value: object, dtype: pa.DataType) -> obje
 def _serialize_table(table: pa.Table, *, for_linkml: bool) -> list[dict[str, Any]]:
     """Serialize all rows of a ``pa.Table`` into JSON-compatible dictionaries.
 
-    :param table: Input PyArrow table.
-    :type table: pa.Table
-    :param for_linkml: Whether to enforce LinkML list-element constraints.
-    :type for_linkml: bool
-    :return: List of serialized row dictionaries in schema column order.
-    :rtype: list[dict[str, Any]]
+    :param pa.Table table: Input PyArrow table.
+    :param bool for_linkml: Whether to enforce LinkML list-element constraints.
+    :return list[dict[str, Any]]: List of serialized row dictionaries in schema column order.
+    :raises TypeError: if not isinstance(table, pa.Table)
     """
     if not isinstance(table, pa.Table):
         msg = f"Expected a pyarrow.Table instance, got {type(table).__name__}."
@@ -303,12 +274,9 @@ def _serialize_table(table: pa.Table, *, for_linkml: bool) -> list[dict[str, Any
 def _build_single_row_table(record: Mapping[str, Any], schema: pa.Schema) -> pa.Table:
     """Construct a one-row ``pa.Table`` from a Python mapping matching ``schema``.
 
-    :param record: Input Python row dictionary.
-    :type record: Mapping[str, Any]
-    :param schema: Target PyArrow schema.
-    :type schema: pa.Schema
-    :return: Single-row ``pa.Table``.
-    :rtype: pa.Table
+    :param Mapping[str, Any] record: Input Python row dictionary.
+    :param pa.Schema schema: Target PyArrow schema.
+    :return pa.Table: Single-row ``pa.Table``.
     """
     arrays: list[pa.Array] = []
     for field in schema:
@@ -332,25 +300,10 @@ def serialize_table_for_jsonschema(table: pa.Table) -> list[dict[str, Any]]:
     Encodes ``Decimal`` values as fixed-point strings, binary columns as ASCII Base64 strings,
     temporal columns as ISO-8601 strings, and ``pa.map_`` columns as ``[{"key": ..., "value": ...}]`` arrays.
 
-    :param table: Input PyArrow table.
-    :type table: pa.Table
-    :return: List of JSON-compatible row dictionaries ready for JSON Schema validation.
-    :rtype: list[dict[str, Any]]
+    :param pa.Table table: Input PyArrow table.
+    :return list[dict[str, Any]]: List of JSON-compatible row dictionaries ready for JSON Schema validation.
     """
     return _serialize_table(table, for_linkml=False)
-
-
-def serialize_record_for_jsonschema(record: Mapping[str, Any], schema: pa.Schema) -> dict[str, Any]:
-    """Serialize a single Python row mapping matching ``schema`` for JSON Schema validation.
-
-    :param record: Input Python row dictionary matching ``schema``.
-    :type record: Mapping[str, Any]
-    :param schema: PyArrow schema describing ``record``.
-    :type schema: pa.Schema
-    :return: JSON-compatible dictionary matching ``generate_json_schema(schema)``.
-    :rtype: dict[str, Any]
-    """
-    return serialize_table_for_jsonschema(_build_single_row_table(record, schema))[0]
 
 
 def serialize_table_for_linkml(table: pa.Table) -> list[dict[str, Any]]:
@@ -360,22 +313,7 @@ def serialize_table_for_linkml(table: pa.Table) -> list[dict[str, Any]]:
     temporal columns as ISO-8601 strings, and ``pa.map_`` columns as ``[{"key": ..., "value": ...}]`` entry
     lists while rejecting null list items and nested multivalued list or map items unsupported by LinkML.
 
-    :param table: Input PyArrow table.
-    :type table: pa.Table
-    :return: List of JSON-compatible row dictionaries ready for LinkML validation.
-    :rtype: list[dict[str, Any]]
+    :param pa.Table table: Input PyArrow table.
+    :return list[dict[str, Any]]: List of JSON-compatible row dictionaries ready for LinkML validation.
     """
     return _serialize_table(table, for_linkml=True)
-
-
-def serialize_record_for_linkml(record: Mapping[str, Any], schema: pa.Schema) -> dict[str, Any]:
-    """Serialize a single Python row mapping matching ``schema`` for LinkML validation.
-
-    :param record: Input Python row dictionary matching ``schema``.
-    :type record: Mapping[str, Any]
-    :param schema: PyArrow schema describing ``record``.
-    :type schema: pa.Schema
-    :return: JSON-compatible dictionary matching ``generate_linkml_schema(schema)``.
-    :rtype: dict[str, Any]
-    """
-    return serialize_table_for_linkml(_build_single_row_table(record, schema))[0]

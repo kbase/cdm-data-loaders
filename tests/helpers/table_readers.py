@@ -66,10 +66,8 @@ DLT_TO_XML_NAMES: Final[dict[str, str]] = {
 def is_metadata_table(table_name: str) -> bool:
     """Return whether ``table_name`` contains dlt pipeline metadata rather than loaded records.
 
-    :param table_name: Destination table name.
-    :type table_name: str
-    :return: ``True`` for ``_dlt*`` or ``_load_info`` tables.
-    :rtype: bool
+    :param str table_name: Destination table name.
+    :return bool: ``True`` for ``_dlt*`` or ``_load_info`` tables.
     """
     return table_name.startswith("_dlt") or table_name == LOAD_INFO_TABLE_NAME
 
@@ -77,10 +75,8 @@ def is_metadata_table(table_name: str) -> bool:
 def strip_metadata_columns(row: dict[str, Any]) -> dict[str, Any]:
     """Drop dlt metadata columns (``_dlt*``) from a row dict.
 
-    :param row: Input row dictionary.
-    :type row: dict[str, Any]
-    :return: Copy without ``_dlt*`` keys.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] row: Input row dictionary.
+    :return dict[str, Any]: Copy without ``_dlt*`` keys.
     """
     return {key: value for key, value in row.items() if not key.startswith(DLT_METADATA_PREFIX)}
 
@@ -88,10 +84,8 @@ def strip_metadata_columns(row: dict[str, Any]) -> dict[str, Any]:
 def read_jsonl_file(file_path: Path) -> list[dict[str, Any]]:
     """Read a plain or gzipped JSON Lines file from disk.
 
-    :param file_path: Path to ``.jsonl`` or ``.jsonl.gz`` file.
-    :type file_path: Path
-    :return: Parsed list of row dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param Path file_path: Path to ``.jsonl`` or ``.jsonl.gz`` file.
+    :return list[dict[str, Any]]: Parsed list of row dictionaries.
     """
     rows: list[dict[str, Any]] = []
     with open_binary(file_path) as fh:
@@ -109,10 +103,8 @@ def read_jsonl_file(file_path: Path) -> list[dict[str, Any]]:
 def read_parquet_tables(output_dir: Path) -> dict[str, list[dict[str, Any]]]:
     """Read all Parquet files under a pipeline output dataset dir, grouped by table name.
 
-    :param output_dir: Dataset directory path.
-    :type output_dir: Path
-    :return: Mapping from table name to loaded row dicts.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param Path output_dir: Dataset directory path.
+    :return dict[str, list[dict[str, Any]]]: Mapping from table name to loaded row dicts.
     """
     tables: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for parquet_file in sorted(output_dir.rglob("*.parquet")):
@@ -127,10 +119,8 @@ def read_parquet_tables(output_dir: Path) -> dict[str, list[dict[str, Any]]]:
 def read_parquet_dataset(dataset_dir: Path) -> tuple[dict[str, pa.Schema], dict[str, list[dict[str, Any]]]]:
     """Read all non-metadata single-file Parquet schemas and rows under ``dataset_dir``.
 
-    :param dataset_dir: Dataset directory path (``bucket_dir / dataset_name``).
-    :type dataset_dir: Path
-    :return: Pair of ``({table_name: pa.Schema}, {table_name: rows})``.
-    :rtype: tuple[dict[str, pa.Schema], dict[str, list[dict[str, Any]]]]
+    :param Path dataset_dir: Dataset directory path (``bucket_dir / dataset_name``).
+    :return tuple[dict[str, pa.Schema], dict[str, list[dict[str, Any]]]]: Pair of ``({table_name: pa.Schema}, {table_name: rows})``.
     """
     schemas: dict[str, pa.Schema] = {}
     tables: dict[str, list[dict[str, Any]]] = {}
@@ -145,10 +135,8 @@ def read_parquet_dataset(dataset_dir: Path) -> tuple[dict[str, pa.Schema], dict[
 def read_jsonl_dataset(dataset_dir: Path) -> dict[str, list[dict[str, Any]]]:
     """Read all non-metadata single-file JSONL table rows under ``dataset_dir``.
 
-    :param dataset_dir: Dataset directory path (``bucket_dir / dataset_name``).
-    :type dataset_dir: Path
-    :return: Mapping from table name to rows.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param Path dataset_dir: Dataset directory path (``bucket_dir / dataset_name``).
+    :return dict[str, list[dict[str, Any]]]: Mapping from table name to rows.
     """
     tables: dict[str, list[dict[str, Any]]] = {}
     for table_dir in sorted(p for p in dataset_dir.iterdir() if p.is_dir() and not is_metadata_table(p.name)):
@@ -163,10 +151,8 @@ def read_iceberg_dataset(
 ) -> tuple[dict[str, IcebergSchema], dict[str, pa.Schema], dict[str, list[dict[str, Any]]]]:
     """Read Iceberg schemas, Arrow scan schemas, and rows for all open tables in ``pipeline``.
 
-    :param pipeline: Executed ``dlt.Pipeline``.
-    :type pipeline: dlt.Pipeline
-    :return: Tuple of ``({table: IcebergSchema}, {table: pa.Schema}, {table: rows})``.
-    :rtype: tuple[dict[str, IcebergSchema], dict[str, pa.Schema], dict[str, list[dict[str, Any]]]]
+    :param dlt.Pipeline pipeline: Executed ``dlt.Pipeline``.
+    :return tuple[dict[str, IcebergSchema], dict[str, pa.Schema], dict[str, list[dict[str, Any]]]]: Tuple of ``({table: IcebergSchema}, {table: pa.Schema}, {table: rows})``.
     """
     iceberg_tables = get_iceberg_tables(pipeline)
     iceberg_schemas: dict[str, IcebergSchema] = {}
@@ -187,12 +173,9 @@ def read_iceberg_dataset(
 def read_pipeline_tables(output_dir: Path, output_format: str | None = None) -> dict[str, list[dict[str, Any]]]:
     """Read all data files under a pipeline output dataset dir, grouped by table name.
 
-    :param output_dir: Dataset directory path.
-    :type output_dir: Path
-    :param output_format: Optional format override (``"parquet"``, ``"iceberg"``, or ``"jsonl"``).
-    :type output_format: str | None
-    :return: Mapping from table name to loaded row dicts.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param Path output_dir: Dataset directory path.
+    :param str | None output_format: Optional format override (``"parquet"``, ``"iceberg"``, or ``"jsonl"``).
+    :return dict[str, list[dict[str, Any]]]: Mapping from table name to loaded row dicts.
     """
     if output_format and output_format in {PARQUET, ICEBERG}:
         return read_parquet_tables(output_dir)
@@ -215,14 +198,10 @@ def read_destination_rows(
 ) -> list[dict[str, Any]]:
     """Read rows written by the filesystem destination for ``table_name`` under ``base_dir``.
 
-    :param base_dir: Destination root or dataset directory.
-    :type base_dir: Path
-    :param table_name: Target table name.
-    :type table_name: str
-    :param strip_metadata: Whether to strip ``_dlt*`` columns from returned rows.
-    :type strip_metadata: bool
-    :return: Loaded row dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param Path base_dir: Destination root or dataset directory.
+    :param str table_name: Target table name.
+    :param bool strip_metadata: Whether to strip ``_dlt*`` columns from returned rows.
+    :return list[dict[str, Any]]: Loaded row dictionaries.
     """
     rows: list[dict[str, Any]] = []
     candidate_files = sorted({*base_dir.glob(f"**/{table_name}/*"), *base_dir.glob(f"**/{table_name}/data/*.parquet")})
@@ -241,10 +220,8 @@ def read_destination_rows(
 def assert_iceberg_table_metadata(dataset_dir: Path, table_name: str) -> None:
     """Assert that ``dataset_dir / table_name`` has Iceberg metadata and data subdirectories.
 
-    :param dataset_dir: Dataset directory path.
-    :type dataset_dir: Path
-    :param table_name: Target Iceberg table name.
-    :type table_name: str
+    :param Path dataset_dir: Dataset directory path.
+    :param str table_name: Target Iceberg table name.
     """
     table_dir = dataset_dir / table_name
     metadata_dir = table_dir / "metadata"
@@ -259,16 +236,11 @@ def assert_iceberg_table_metadata(dataset_dir: Path, table_name: str) -> None:
 def duckdb_pipeline(tmp_path: Path, pipeline_name: str, dataset_name: str, db_name: str | None = None) -> dlt.Pipeline:
     """Return a dlt pipeline backed by a DuckDB file in ``tmp_path`` distinct from ``dataset_name``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param pipeline_name: dlt pipeline name.
-    :type pipeline_name: str
-    :param dataset_name: dlt dataset name.
-    :type dataset_name: str
-    :param db_name: Optional DuckDB file stem prefix.
-    :type db_name: str | None
-    :return: Configured ``dlt.Pipeline``.
-    :rtype: dlt.Pipeline
+    :param Path tmp_path: Per-test temporary directory.
+    :param str pipeline_name: dlt pipeline name.
+    :param str dataset_name: dlt dataset name.
+    :param str | None db_name: Optional DuckDB file stem prefix.
+    :return dlt.Pipeline: Configured ``dlt.Pipeline``.
     """
     db_file = f"{db_name or pipeline_name}_db.duckdb"
     return dlt.pipeline(
@@ -287,14 +259,10 @@ def assert_core_run_pipeline_args(
 ) -> None:
     """Assert that a pipeline runner delegates to ``run_pipeline`` with standard ingest kwargs.
 
-    :param pipeline_module: Pipeline module containing ``run_pipeline``.
-    :type pipeline_module: ModuleType
-    :param run_fn: Pipeline entrypoint function accepting ``settings``.
-    :type run_fn: Callable[[Any], Any]
-    :param settings: Pipeline settings instance.
-    :type settings: FileFormatIngestSettings
-    :param pipeline_name: Expected ``pipeline_name`` passed to ``run_pipeline``.
-    :type pipeline_name: str
+    :param ModuleType pipeline_module: Pipeline module containing ``run_pipeline``.
+    :param Callable[[Any], Any] run_fn: Pipeline entrypoint function accepting ``settings``.
+    :param FileFormatIngestSettings settings: Pipeline settings instance.
+    :param str pipeline_name: Expected ``pipeline_name`` passed to ``run_pipeline``.
     """
     with patch.object(pipeline_module, "run_pipeline") as mock_run_pipeline:
         run_fn(settings)
@@ -324,16 +292,11 @@ def assert_binds_filesystem_reader(
 ) -> DltResource:
     """Assert that ``run_fn`` passes a ``DltResource`` piped from ``filesystem`` to ``run_pipeline``.
 
-    :param pipeline_module: Pipeline module containing ``run_pipeline``.
-    :type pipeline_module: ModuleType
-    :param run_fn: Pipeline entrypoint function accepting ``settings``.
-    :type run_fn: Callable[[Any], Any]
-    :param settings: Pipeline settings instance.
-    :type settings: CtsSettings
-    :param expected_reader_name: Optional expected resource name.
-    :type expected_reader_name: str | None
-    :return: Captured ``DltResource``.
-    :rtype: DltResource
+    :param ModuleType pipeline_module: Pipeline module containing ``run_pipeline``.
+    :param Callable[[Any], Any] run_fn: Pipeline entrypoint function accepting ``settings``.
+    :param CtsSettings settings: Pipeline settings instance.
+    :param str | None expected_reader_name: Optional expected resource name.
+    :return DltResource: Captured ``DltResource``.
     """
     with patch.object(pipeline_module, "run_pipeline") as mock_run_pipeline:
         run_fn(settings)
@@ -352,10 +315,8 @@ def assert_binds_filesystem_reader(
 def assert_run_ok(load_info: LoadInfo | None) -> LoadInfo:
     """Assert a pipeline run succeeded without failed jobs and return ``load_info``.
 
-    :param load_info: Returned ``LoadInfo`` from a pipeline run.
-    :type load_info: LoadInfo | None
-    :return: Non-null ``LoadInfo``.
-    :rtype: LoadInfo
+    :param LoadInfo | None load_info: Returned ``LoadInfo`` from a pipeline run.
+    :return LoadInfo: Non-null ``LoadInfo``.
     """
     assert load_info is not None
     assert not load_info.has_failed_jobs
@@ -373,20 +334,13 @@ def run_with_duckdb_pipeline(
 ) -> LoadInfo:
     """Patch ``pipeline_module.run_pipeline`` to run against a DuckDB destination and return ``LoadInfo``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param pipeline_module: Module binding ``run_pipeline``.
-    :type pipeline_module: ModuleType
-    :param invoke_fn: Zero-arg callable invoking the pipeline or CLI.
-    :type invoke_fn: Callable[[], Any]
-    :param expected_pipeline_name: Expected ``pipeline_name`` passed in ``pipeline_kwargs``.
-    :type expected_pipeline_name: str
-    :param expected_dataset_name: Expected ``dataset_name`` passed in ``pipeline_kwargs``.
-    :type expected_dataset_name: str
-    :param pipeline_name_prefix: Prefix for the disposable DuckDB pipeline name.
-    :type pipeline_name_prefix: str
-    :return: Completed ``LoadInfo``.
-    :rtype: LoadInfo
+    :param Path tmp_path: Per-test temporary directory.
+    :param ModuleType pipeline_module: Module binding ``run_pipeline``.
+    :param Callable[[], Any] invoke_fn: Zero-arg callable invoking the pipeline or CLI.
+    :param str expected_pipeline_name: Expected ``pipeline_name`` passed in ``pipeline_kwargs``.
+    :param str expected_dataset_name: Expected ``dataset_name`` passed in ``pipeline_kwargs``.
+    :param str pipeline_name_prefix: Prefix for the disposable DuckDB pipeline name.
+    :return LoadInfo: Completed ``LoadInfo``.
     """
     db_pipeline_name = f"{pipeline_name_prefix}_{uuid4().hex}"
     captured: dict[str, LoadInfo] = {}
@@ -420,14 +374,10 @@ def check_book_list_results(
 ) -> DataFrame:
     """Check the output of parsing ``SIMPLE_LIBRARY_XML`` into a single ``book`` table.
 
-    :param load_info: Pipeline ``LoadInfo``.
-    :type load_info: LoadInfo | None
-    :param table_name: Optional overridden table name (defaults to ``"book"``).
-    :type table_name: str | None
-    :param expected_columns: Optional expected column subset.
-    :type expected_columns: set[str] | None
-    :return: Loaded ``book`` rows as a pandas ``DataFrame``.
-    :rtype: DataFrame
+    :param LoadInfo | None load_info: Pipeline ``LoadInfo``.
+    :param str | None table_name: Optional overridden table name (defaults to ``"book"``).
+    :param set[str] | None expected_columns: Optional expected column subset.
+    :return DataFrame: Loaded ``book`` rows as a pandas ``DataFrame``.
     """
     verified_info = assert_run_ok(load_info)
     with verified_info.pipeline.destination_client() as client:
@@ -449,12 +399,9 @@ def check_book_list_results(
 def fetch_all_duckdb(pipeline: dlt.Pipeline, query: str) -> list[tuple[Any, ...]]:
     """Run ``query`` against ``pipeline``'s DuckDB destination and return all rows.
 
-    :param pipeline: Executed ``dlt.Pipeline``.
-    :type pipeline: dlt.Pipeline
-    :param query: SQL query string.
-    :type query: str
-    :return: Fetched tuple rows.
-    :rtype: list[tuple[Any, ...]]
+    :param dlt.Pipeline pipeline: Executed ``dlt.Pipeline``.
+    :param str query: SQL query string.
+    :return list[tuple[Any, ...]]: Fetched tuple rows.
     """
     with (
         pipeline.sql_client() as client,
@@ -466,10 +413,8 @@ def fetch_all_duckdb(pipeline: dlt.Pipeline, query: str) -> list[tuple[Any, ...]
 def assert_duckdb_table_counts(pipeline: dlt.Pipeline, expected_counts: Mapping[str, int]) -> None:
     """Assert that each table in ``expected_counts`` has the expected row count in DuckDB.
 
-    :param pipeline: Executed ``dlt.Pipeline``.
-    :type pipeline: dlt.Pipeline
-    :param expected_counts: Expected ``{table_name: row_count}`` mapping.
-    :type expected_counts: Mapping[str, int]
+    :param dlt.Pipeline pipeline: Executed ``dlt.Pipeline``.
+    :param Mapping[str, int] expected_counts: Expected ``{table_name: row_count}`` mapping.
     """
     with pipeline.sql_client() as client:
         for table_name, expected_count in expected_counts.items():
@@ -482,10 +427,8 @@ def assert_duckdb_table_counts(pipeline: dlt.Pipeline, expected_counts: Mapping[
 def assert_destination_table_counts(dataset_dir: Path, expected_counts: Mapping[str, int]) -> None:
     """Assert that each table in ``expected_counts`` has the expected row count on the filesystem destination.
 
-    :param dataset_dir: Dataset directory path.
-    :type dataset_dir: Path
-    :param expected_counts: Expected ``{table_name: row_count}`` mapping.
-    :type expected_counts: Mapping[str, int]
+    :param Path dataset_dir: Dataset directory path.
+    :param Mapping[str, int] expected_counts: Expected ``{table_name: row_count}`` mapping.
     """
     for table_name, expected_count in expected_counts.items():
         rows = read_destination_rows(dataset_dir, table_name)
@@ -496,10 +439,8 @@ def assert_destination_table_counts(dataset_dir: Path, expected_counts: Mapping[
 def duckdb_reference_from_jsonl(jsonl_path: Path) -> Generator[duckdb.DuckDBPyConnection]:
     """Load a reference JSONL file into an in-memory DuckDB connection with a ``reference`` table.
 
-    :param jsonl_path: Path to the reference JSONL file.
-    :type jsonl_path: Path
-    :return: Context manager yielding the open ``DuckDBPyConnection``.
-    :rtype: Generator[duckdb.DuckDBPyConnection]
+    :param Path jsonl_path: Path to the reference JSONL file.
+    :return Generator[duckdb.DuckDBPyConnection]: Context manager yielding the open ``DuckDBPyConnection``.
     """
     connection = duckdb.connect()
     connection.execute(
@@ -515,10 +456,8 @@ def duckdb_reference_from_jsonl(jsonl_path: Path) -> Generator[duckdb.DuckDBPyCo
 def sorted_json(entries: list[dict[str, Any]]) -> list[str]:
     """Serialize ``entries`` as sorted canonical JSON strings for order-insensitive comparison.
 
-    :param entries: Row or entity dictionaries.
-    :type entries: list[dict[str, Any]]
-    :return: Sorted JSON string representations.
-    :rtype: list[str]
+    :param list[dict[str, Any]] entries: Row or entity dictionaries.
+    :return list[str]: Sorted JSON string representations.
     """
     return sorted(json.dumps(entry, sort_keys=True, default=str) for entry in entries)
 
@@ -526,12 +465,9 @@ def sorted_json(entries: list[dict[str, Any]]) -> list[str]:
 def read_data_rows(dataset_dir: Path, file_format: str | None = None) -> dict[str, list[dict[str, Any]]]:
     """Read a pipeline output dataset, dropping dlt metadata columns and metadata tables.
 
-    :param dataset_dir: Dataset directory path.
-    :type dataset_dir: Path
-    :param file_format: Optional format override.
-    :type file_format: str | None
-    :return: Mapping from data table name to stripped row dicts.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param Path dataset_dir: Dataset directory path.
+    :param str | None file_format: Optional format override.
+    :return dict[str, list[dict[str, Any]]]: Mapping from data table name to stripped row dicts.
     """
     tables = read_pipeline_tables(dataset_dir, file_format)
     return {
@@ -544,12 +480,9 @@ def read_data_rows(dataset_dir: Path, file_format: str | None = None) -> dict[st
 def check_pipeline_report(path: Path, expected: dict[str, Any]) -> dict[str, Any]:
     """Verify a ``report.txt`` YAML file exists and matches all ``expected`` entries.
 
-    :param path: Path to ``report.txt``.
-    :type path: Path
-    :param expected: Expected key-value subset.
-    :type expected: dict[str, Any]
-    :return: Parsed YAML report dictionary.
-    :rtype: dict[str, Any]
+    :param Path path: Path to ``report.txt``.
+    :param dict[str, Any] expected: Expected key-value subset.
+    :return dict[str, Any]: Parsed YAML report dictionary.
     """
     assert path.is_file()
     with path.open("r", encoding="utf-8") as fh:
@@ -572,14 +505,10 @@ def assert_pipeline_report_written(
 ) -> None:
     """Assert that ``save_pipeline_metadata`` wrote the expected report file in ``output_dir``.
 
-    :param output_dir: Pipeline CTS ``output_dir``.
-    :type output_dir: Path
-    :param load_info: Executed ``LoadInfo``.
-    :type load_info: LoadInfo
-    :param metadata_moved: Whether ``pipeline_metadata/`` subdirectory was used.
-    :type metadata_moved: bool
-    :param ingested_files: Expected ingested file paths or ``None``.
-    :type ingested_files: list[str] | set[str] | None
+    :param Path output_dir: Pipeline CTS ``output_dir``.
+    :param LoadInfo load_info: Executed ``LoadInfo``.
+    :param bool metadata_moved: Whether ``pipeline_metadata/`` subdirectory was used.
+    :param list[str] | set[str] | None ingested_files: Expected ingested file paths or ``None``.
     """
     if metadata_moved:
         assert (output_dir / PIPELINE_DIR_NAME).is_dir()
@@ -632,14 +561,10 @@ def run_and_read(
 ) -> tuple[LoadInfo, Path]:
     """Run ``run_pipeline`` on ``chunk_dir``, verify report output, and return ``(load_info, output_dir)``.
 
-    :param run_pipeline: Isolated pipeline runner callable.
-    :type run_pipeline: Callable[..., tuple[LoadInfo | None, Path]]
-    :param chunk_dir: Input chunk directory name.
-    :type chunk_dir: str
-    :param overrides: Keyword overrides passed to ``run_pipeline``.
-    :type overrides: object
-    :return: Pair of ``(load_info, output_dir)``.
-    :rtype: tuple[LoadInfo, Path]
+    :param Callable[..., tuple[LoadInfo | None, Path]] run_pipeline: Isolated pipeline runner callable.
+    :param str chunk_dir: Input chunk directory name.
+    :param object overrides: Keyword overrides passed to ``run_pipeline``.
+    :return tuple[LoadInfo, Path]: Pair of ``(load_info, output_dir)``.
     """
     load_info, output_dir = run_pipeline(chunk_dir, **overrides)
     assert load_info is not None
@@ -651,10 +576,8 @@ def run_and_read(
 def denormalize_path(path: str) -> list[str]:
     """Split a dlt ``__``-delimited name into unmangled XML key fragments.
 
-    :param path: ``__``-separated column or table name.
-    :type path: str
-    :return: List of restored XML key fragments.
-    :rtype: list[str]
+    :param str path: ``__``-separated column or table name.
+    :return list[str]: List of restored XML key fragments.
     """
     return [DLT_TO_XML_NAMES.get(fragment, fragment) for fragment in path.split("__")]
 
@@ -662,12 +585,9 @@ def denormalize_path(path: str) -> list[str]:
 def rows_as_multiset(tables: dict[str, list[dict[str, Any]]], table_name: str) -> list[str]:
     """Serialize rows of ``table_name`` as sorted canonical JSON strings without metadata columns.
 
-    :param tables: Mapping of table names to row lists.
-    :type tables: dict[str, list[dict[str, Any]]]
-    :param table_name: Target table name.
-    :type table_name: str
-    :return: Sorted JSON row strings.
-    :rtype: list[str]
+    :param dict[str, list[dict[str, Any]]] tables: Mapping of table names to row lists.
+    :param str table_name: Target table name.
+    :return list[str]: Sorted JSON row strings.
     """
     return sorted(
         json.dumps(strip_metadata_columns(row), sort_keys=True, default=str) for row in tables.get(table_name, [])
@@ -677,10 +597,8 @@ def rows_as_multiset(tables: dict[str, list[dict[str, Any]]], table_name: str) -
 def parse_json_string(value: object) -> object:
     """Parse a string holding a JSON object or array; pass any other value through unchanged.
 
-    :param value: Candidate value.
-    :type value: object
-    :return: Parsed JSON container or original ``value``.
-    :rtype: object
+    :param object value: Candidate value.
+    :return object: Parsed JSON container or original ``value``.
     """
     if isinstance(value, str) and value[:1] in ("{", "["):
         try:
@@ -693,12 +611,9 @@ def parse_json_string(value: object) -> object:
 def _child_table_path(table_name: str, top_table: str) -> list[str]:
     """Derive the XML key path for a child table from its dlt name.
 
-    :param table_name: Normalized child table name.
-    :type table_name: str
-    :param top_table: Root table name.
-    :type top_table: str
-    :return: Relative key path fragments from the root entry.
-    :rtype: list[str]
+    :param str table_name: Normalized child table name.
+    :param str top_table: Root table name.
+    :return list[str]: Relative key path fragments from the root entry.
     """
     fragments = denormalize_path(table_name)
     while len(fragments) > 1 and fragments[0] == top_table:
@@ -717,18 +632,12 @@ def _attach_nested_rows(
 ) -> None:
     """Attach child-table rows recursively to ``target``.
 
-    :param target: Parent dictionary to populate.
-    :type target: dict[str, Any]
-    :param parent_id: Parent ``_dlt_id`` value.
-    :type parent_id: str
-    :param parent_index: Index of ``{_dlt_parent_id: [(table_name, row)]}``.
-    :type parent_index: dict[str, list[tuple[str, dict[str, Any]]]]
-    :param parent_root_path: Key path of ``target`` from the root entry.
-    :type parent_root_path: list[str]
-    :param depth_limit: Remaining recursion depth budget.
-    :type depth_limit: int
-    :param top_table: Root table name.
-    :type top_table: str
+    :param dict[str, Any] target: Parent dictionary to populate.
+    :param str parent_id: Parent ``_dlt_id`` value.
+    :param dict[str, list[tuple[str, dict[str, Any]]]] parent_index: Index of ``{_dlt_parent_id: [(table_name, row)]}``.
+    :param list[str] parent_root_path: Key path of ``target`` from the root entry.
+    :param int depth_limit: Remaining recursion depth budget.
+    :param str top_table: Root table name.
     """
     if depth_limit <= 0:
         return
@@ -762,10 +671,8 @@ def _attach_nested_rows(
 def reconstruct_entries(tables: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
     """Rebuild nested dicts from flattened dlt output tables.
 
-    :param tables: Mapping of table names to loaded row lists.
-    :type tables: dict[str, list[dict[str, Any]]]
-    :return: Reconstructed nested entry dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param dict[str, list[dict[str, Any]]] tables: Mapping of table names to loaded row lists.
+    :return list[dict[str, Any]]: Reconstructed nested entry dictionaries.
     :raises ValueError: If a unique top-level table cannot be identified.
     """
     top_tables = [t for t in tables if "__" not in t]
@@ -801,10 +708,8 @@ def reconstruct_entries(tables: dict[str, list[dict[str, Any]]]) -> list[dict[st
 def _normalize_reference_entry(entry: dict[str, Any]) -> dict[str, Any]:
     """Normalize a DuckDB STRUCT entry dict to match reconstructed pipeline entries.
 
-    :param entry: Raw DuckDB STRUCT row dictionary.
-    :type entry: dict[str, Any]
-    :return: Normalized dictionary with ``None`` values stripped and JSON strings parsed.
-    :rtype: dict[str, Any]
+    :param dict[str, Any] entry: Raw DuckDB STRUCT row dictionary.
+    :return dict[str, Any]: Normalized dictionary with ``None`` values stripped and JSON strings parsed.
     """
     normalized: dict[str, Any] = {}
     for key, raw_value in entry.items():
@@ -818,10 +723,8 @@ def _normalize_reference_entry(entry: dict[str, Any]) -> dict[str, Any]:
 def reference_entries_from_duckdb(connection: duckdb.DuckDBPyConnection) -> list[dict[str, Any]]:
     """Extract reference entries from DuckDB as canonical nested Python dicts.
 
-    :param connection: Open DuckDB connection containing ``reference``.
-    :type connection: duckdb.DuckDBPyConnection
-    :return: Canonical nested entry dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param duckdb.DuckDBPyConnection connection: Open DuckDB connection containing ``reference``.
+    :return list[dict[str, Any]]: Canonical nested entry dictionaries.
     """
     rows = connection.execute("SELECT entry FROM reference ORDER BY entry['_id']").fetchall()
     return [_normalize_reference_entry(entry) for (entry,) in rows]
@@ -833,10 +736,8 @@ def assert_datasets_equal(
 ) -> None:
     """Assert that two or more pipeline runs wrote identical table sets, columns, and row multisets.
 
-    :param load_info_and_dir: Mapping of run key to ``(load_info, output_dir)``.
-    :type load_info_and_dir: dict[str, tuple[LoadInfo, Path]]
-    :param output_format: Optional format override.
-    :type output_format: str | None
+    :param dict[str, tuple[LoadInfo, Path]] load_info_and_dir: Mapping of run key to ``(load_info, output_dir)``.
+    :param str | None output_format: Optional format override.
     :raises ValueError: If fewer than ``MIN_DATASETS_TO_COMPARE`` datasets are given.
     """
     if len(load_info_and_dir) < MIN_DATASETS_TO_COMPARE:
@@ -875,16 +776,11 @@ def assert_dataset_matches_reference(
 ) -> None:
     """Assert that every run in ``load_info_and_dir`` reconstructs to ``sorted_reference_json``.
 
-    :param load_info_and_dir: Mapping of run key to ``(load_info, output_dir)``.
-    :type load_info_and_dir: dict[str, tuple[LoadInfo, Path]]
-    :param sorted_reference_json: Expected sorted JSON entry strings.
-    :type sorted_reference_json: list[str]
-    :param output_format: Optional format override.
-    :type output_format: str | None
-    :param reconstruct: Function reconstructing entries from output tables.
-    :type reconstruct: Callable[[dict[str, list[dict[str, Any]]]], list[dict[str, Any]]]
-    :param canonicalize: Optional per-entry canonicalizer.
-    :type canonicalize: Callable[[dict[str, Any]], dict[str, Any]] | None
+    :param dict[str, tuple[LoadInfo, Path]] load_info_and_dir: Mapping of run key to ``(load_info, output_dir)``.
+    :param list[str] sorted_reference_json: Expected sorted JSON entry strings.
+    :param str | None output_format: Optional format override.
+    :param Callable[[dict[str, list[dict[str, Any]]]], list[dict[str, Any]]] reconstruct: Function reconstructing entries from output tables.
+    :param Callable[[dict[str, Any]], dict[str, Any]] | None canonicalize: Optional per-entry canonicalizer.
     """
     for load_info, output_dir in load_info_and_dir.values():
         tables = read_pipeline_tables(output_dir / load_info.dataset_name, output_format)
@@ -905,20 +801,13 @@ def run_and_compare_variations(
 ) -> dict[str, tuple[LoadInfo, Path]]:
     """Run ``run_pipeline`` across named variations, assert equal datasets, and optionally match reference.
 
-    :param run_pipeline: Isolated pipeline runner callable.
-    :type run_pipeline: Callable[..., Any]
-    :param variations: Mapping of variation label to ``(chunk_dir, overrides)``.
-    :type variations: dict[str, tuple[str, dict[str, Any]]]
-    :param sorted_reference_json: Optional expected sorted JSON entry strings.
-    :type sorted_reference_json: list[str] | None
-    :param output_format: Optional format override.
-    :type output_format: str | None
-    :param reconstruct: Function reconstructing entries from output tables.
-    :type reconstruct: Callable[[dict[str, list[dict[str, Any]]]], list[dict[str, Any]]]
-    :param canonicalize: Optional per-entry canonicalizer.
-    :type canonicalize: Callable[[dict[str, Any]], dict[str, Any]] | None
-    :return: Mapping of variation label to ``(load_info, output_dir)``.
-    :rtype: dict[str, tuple[LoadInfo, Path]]
+    :param Callable[..., Any] run_pipeline: Isolated pipeline runner callable.
+    :param dict[str, tuple[str, dict[str, Any]]] variations: Mapping of variation label to ``(chunk_dir, overrides)``.
+    :param list[str] | None sorted_reference_json: Optional expected sorted JSON entry strings.
+    :param str | None output_format: Optional format override.
+    :param Callable[[dict[str, list[dict[str, Any]]]], list[dict[str, Any]]] reconstruct: Function reconstructing entries from output tables.
+    :param Callable[[dict[str, Any]], dict[str, Any]] | None canonicalize: Optional per-entry canonicalizer.
+    :return dict[str, tuple[LoadInfo, Path]]: Mapping of variation label to ``(load_info, output_dir)``.
     """
     load_info_and_dir = {
         key: run_and_read(run_pipeline, chunk_dir, **overrides) for key, (chunk_dir, overrides) in variations.items()
@@ -939,10 +828,8 @@ def run_and_compare_variations(
 def _entry_sort_name(item: Mapping[str, Any]) -> str:
     """Extract ``name`` from an fsspec detail entry as a string for deterministic sorting.
 
-    :param item: fsspec ``ls(..., detail=True)`` entry dictionary.
-    :type item: Mapping[str, Any]
-    :return: Entry ``name`` string.
-    :rtype: str
+    :param Mapping[str, Any] item: fsspec ``ls(..., detail=True)`` entry dictionary.
+    :return str: Entry ``name`` string.
     """
     return str(item.get("name", ""))
 
@@ -950,12 +837,9 @@ def _entry_sort_name(item: Mapping[str, Any]) -> str:
 def _read_fsspec_data_file(fs: AbstractFileSystem, file_path: str) -> list[dict[str, Any]]:
     """Read a Parquet or JSONL (``.jsonl`` / ``.jsonl.gz``) file from an fsspec filesystem.
 
-    :param fs: Source fsspec filesystem.
-    :type fs: AbstractFileSystem
-    :param file_path: Path on ``fs``.
-    :type file_path: str
-    :return: Parsed row dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param AbstractFileSystem fs: Source fsspec filesystem.
+    :param str file_path: Path on ``fs``.
+    :return list[dict[str, Any]]: Parsed row dictionaries.
     """
     base_name = posixpath.basename(file_path)
     with fs.open(file_path, "rb") as fh:
@@ -973,12 +857,9 @@ def _read_fsspec_data_file(fs: AbstractFileSystem, file_path: str) -> list[dict[
 def _read_fsspec_table_rows(fs: AbstractFileSystem, entry_path: str) -> list[dict[str, Any]]:
     """Read all data files from a table directory (or ``data/`` subdirectory) on an fsspec filesystem.
 
-    :param fs: Source fsspec filesystem.
-    :type fs: AbstractFileSystem
-    :param entry_path: Table directory path on ``fs``.
-    :type entry_path: str
-    :return: Concatenated row dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param AbstractFileSystem fs: Source fsspec filesystem.
+    :param str entry_path: Table directory path on ``fs``.
+    :return list[dict[str, Any]]: Concatenated row dictionaries.
     """
     data_subdir = f"{entry_path}/data"
     search_dirs = [data_subdir] if fs.exists(data_subdir) and fs.isdir(data_subdir) else [entry_path]
@@ -995,12 +876,9 @@ def _read_fsspec_table_rows(fs: AbstractFileSystem, entry_path: str) -> list[dic
 def _read_open_iceberg_table_rows(client: object, table_name: str) -> list[dict[str, Any]] | None:
     """Read rows from an Iceberg open table on ``client`` when ``table_name`` exists.
 
-    :param client: Destination client supporting ``get_open_table_catalog``.
-    :type client: object
-    :param table_name: Target table name.
-    :type table_name: str
-    :return: Table row dictionaries, or ``None`` if the table has not been created.
-    :rtype: list[dict[str, Any]] | None
+    :param object client: Destination client supporting ``get_open_table_catalog``.
+    :param str table_name: Target table name.
+    :return list[dict[str, Any]] | None: Table row dictionaries, or ``None`` if the table has not been created.
     """
     catalog = client.get_open_table_catalog("iceberg")  # pyright: ignore[reportAttributeAccessIssue]
     try:
@@ -1021,12 +899,9 @@ def read_destination_tables_from_load_info(
 ) -> dict[str, list[dict[str, Any]]]:
     """Read data tables (and optionally ``_load_info``) from ``load_info`` across local, S3, or SQL destinations.
 
-    :param load_info: Executed ``LoadInfo``.
-    :type load_info: LoadInfo
-    :param include_load_info: Whether to include the ``_load_info`` table.
-    :type include_load_info: bool
-    :return: Mapping from table name to loaded row dictionaries.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param LoadInfo load_info: Executed ``LoadInfo``.
+    :param bool include_load_info: Whether to include the ``_load_info`` table.
+    :return dict[str, list[dict[str, Any]]]: Mapping from table name to loaded row dictionaries.
     """
     with load_info.pipeline.destination_client() as client:
         if hasattr(client, "fs_client") and hasattr(client, "dataset_path"):
@@ -1071,10 +946,8 @@ def read_destination_tables_from_load_info(
 def _strip_none_and_empty_lists(value: object) -> object:
     """Recursively remove keys with ``None`` or empty-list values from nested dicts and lists.
 
-    :param value: Input Python value.
-    :type value: object
-    :return: Cleaned Python value.
-    :rtype: object
+    :param object value: Input Python value.
+    :return object: Cleaned Python value.
     """
     if isinstance(value, dict):
         cleaned: dict[str, object] = {}
@@ -1094,10 +967,8 @@ def _strip_none_and_empty_lists(value: object) -> object:
 def canonicalize_table_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Strip ``None``/empty-list values, normalize top-level column names, parse JSON strings, and sort rows.
 
-    :param rows: Loaded row dictionaries.
-    :type rows: list[dict[str, Any]]
-    :return: Canonicalized sorted row dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param list[dict[str, Any]] rows: Loaded row dictionaries.
+    :return list[dict[str, Any]]: Canonicalized sorted row dictionaries.
     """
     naming = SnakeCaseNamingConvention()
     cleaned: list[dict[str, Any]] = []
@@ -1118,12 +989,9 @@ def normalize_expected_table_rows(
 ) -> list[dict[str, Any]]:
     """Convert an expected ``pa.Table`` to canonical row dicts with dlt-normalized top-level column names.
 
-    :param table: Expected PyArrow table.
-    :type table: pa.Table
-    :param load_info: Optional ``LoadInfo`` supplying the active naming convention.
-    :type load_info: LoadInfo | None
-    :return: Canonicalized row dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param pa.Table table: Expected PyArrow table.
+    :param LoadInfo | None load_info: Optional ``LoadInfo`` supplying the active naming convention.
+    :return list[dict[str, Any]]: Canonicalized row dictionaries.
     """
     naming = None
     if load_info is not None and getattr(load_info.pipeline, "default_schema_name", None):
@@ -1142,12 +1010,9 @@ def assert_smoke_run_output(
 ) -> None:
     """Validate ``LoadInfo``, ``report.txt``, ``_load_info``, row counts, and expected table contents.
 
-    :param load_info: Executed ``LoadInfo``.
-    :type load_info: LoadInfo | None
-    :param settings: Pipeline ``CtsSettings``.
-    :type settings: CtsSettings
-    :param run: Expected ``PipelineRun`` contract.
-    :type run: PipelineRun
+    :param LoadInfo | None load_info: Executed ``LoadInfo``.
+    :param CtsSettings settings: Pipeline ``CtsSettings``.
+    :param PipelineRun run: Expected ``PipelineRun`` contract.
     """
     assert load_info is not None
     if run.expected_report.status == "completed":

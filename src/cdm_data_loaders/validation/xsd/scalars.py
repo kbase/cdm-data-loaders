@@ -102,12 +102,9 @@ INTEGER_SCALAR_KINDS: Final[frozenset[XsdScalarKind]] = frozenset(
 def extract_doc_comment(component: object, fallback_type: object = None) -> str | None:
     """Extract whitespace-normalized ``<xs:documentation>`` text from an XSD component or its type.
 
-    :param component: XSD element or attribute component
-    :type component: object
-    :param fallback_type: fallback XSD type inspected when ``component`` has no documentation
-    :type fallback_type: object
-    :return: normalized documentation string, or ``None`` when absent
-    :rtype: str | None
+    :param object component: XSD element or attribute component
+    :param object fallback_type: fallback XSD type inspected when ``component`` has no documentation
+    :return str | None: normalized documentation string, or ``None`` when absent
     """
     candidates = [component]
     ref = getattr(component, "ref", None)
@@ -130,10 +127,8 @@ def extract_doc_comment(component: object, fallback_type: object = None) -> str 
 def _iter_restriction_chain(simple_type: XsdType) -> Iterator[Any]:
     """Yield ``simple_type`` and each successive ``base_type`` in its restriction chain.
 
-    :param simple_type: Starting XSD simpleType or restriction.
-    :type simple_type: XsdType
-    :return: Iterator over type nodes from most derived to built-in base.
-    :rtype: Iterator[Any]
+    :param XsdType simple_type: Starting XSD simpleType or restriction.
+    :return Iterator[Any]: Iterator over type nodes from most derived to built-in base.
     """
     cur: Any = simple_type
     while cur is not None:
@@ -144,10 +139,8 @@ def _iter_restriction_chain(simple_type: XsdType) -> Iterator[Any]:
 def builtin_xsd_name(simple_type: XsdType) -> str:
     """Resolve an atomic simpleType or restriction to its built-in ``xs:<name>`` identifier.
 
-    :param simple_type: XSD simpleType or restriction
-    :type simple_type: XsdType
-    :return: built-in ``xs:<name>`` identifier, defaulting to ``'xs:string'``
-    :rtype: str
+    :param XsdType simple_type: XSD simpleType or restriction
+    :return str: built-in ``xs:<name>`` identifier, defaulting to ``'xs:string'``
     """
     for cur in _iter_restriction_chain(simple_type):
         name = getattr(cur, "name", None)
@@ -159,10 +152,8 @@ def builtin_xsd_name(simple_type: XsdType) -> str:
 def unwrap_member_types(simple_type: XsdType) -> list[XsdSimpleType]:
     """Return the member types of an ``xs:union`` simpleType, unwrapping restrictions.
 
-    :param simple_type: XSD union simpleType or restriction
-    :type simple_type: XsdType
-    :return: ordered list of union member simpleTypes
-    :rtype: list[XsdSimpleType]
+    :param XsdType simple_type: XSD union simpleType or restriction
+    :return list[XsdSimpleType]: ordered list of union member simpleTypes
     """
     for cur in _iter_restriction_chain(simple_type):
         members = getattr(cur, "member_types", None)
@@ -174,10 +165,8 @@ def unwrap_member_types(simple_type: XsdType) -> list[XsdSimpleType]:
 def unwrap_item_type(simple_type: XsdType) -> XsdSimpleType | None:
     """Return the item type of an ``xs:list`` simpleType, unwrapping restrictions.
 
-    :param simple_type: XSD list simpleType or restriction
-    :type simple_type: XsdType
-    :return: list item simpleType, or ``None`` if unavailable
-    :rtype: XsdSimpleType | None
+    :param XsdType simple_type: XSD list simpleType or restriction
+    :return XsdSimpleType | None: list item simpleType, or ``None`` if unavailable
     """
     for cur in _iter_restriction_chain(simple_type):
         item_type = getattr(cur, "item_type", None)
@@ -189,10 +178,8 @@ def unwrap_item_type(simple_type: XsdType) -> XsdSimpleType | None:
 def resolve_xsd_scalar_kind(simple_type: XsdType) -> tuple[XsdScalarKind, str]:
     """Map a non-list XSD simpleType (atomic or union) to ``(XsdScalarKind, xsd_type_str)``.
 
-    :param simple_type: atomic or union XSD simpleType
-    :type simple_type: XsdType
-    :return: tuple of ``(scalar_kind, xsd_type_str)``
-    :rtype: tuple[XsdScalarKind, str]
+    :param XsdType simple_type: atomic or union XSD simpleType
+    :return tuple[XsdScalarKind, str]: tuple of ``(scalar_kind, xsd_type_str)``
     """
     if simple_type.is_union():
         members = unwrap_member_types(simple_type)
@@ -210,10 +197,8 @@ def resolve_xsd_scalar_kind(simple_type: XsdType) -> tuple[XsdScalarKind, str]:
 def iter_simple_builtin_names(simple_type: XsdType) -> list[str]:
     """Return all constituent built-in ``xs:*`` type names for an atomic, list, or union simpleType.
 
-    :param simple_type: XSD simpleType to inspect
-    :type simple_type: XsdType
-    :return: list of constituent built-in ``xs:*`` names
-    :rtype: list[str]
+    :param XsdType simple_type: XSD simpleType to inspect
+    :return list[str]: list of constituent built-in ``xs:*`` names
     """
     builtin_name = builtin_xsd_name(simple_type)
     if builtin_name in BUILTIN_LIST_ITEM_TYPES:

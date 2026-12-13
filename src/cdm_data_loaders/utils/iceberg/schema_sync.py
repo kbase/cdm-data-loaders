@@ -43,10 +43,8 @@ MIN_QUALIFIED_IDENTIFIER_PARTS: Final[int] = 2
 def _normalize_metadata_key(key: bytes | str) -> bytes:
     """Convert a metadata key to UTF-8 bytes when supplied as ``str``.
 
-    :param key: metadata key as ``bytes`` or ``str``
-    :type key: bytes | str
-    :return: UTF-8 encoded metadata key bytes
-    :rtype: bytes
+    :param bytes | str key: metadata key as ``bytes`` or ``str``
+    :return bytes: UTF-8 encoded metadata key bytes
     :raises ValueError: if the encoded key is empty
     """
     encoded = key if isinstance(key, bytes) else key.encode("utf-8")
@@ -105,10 +103,8 @@ class DefinitionSyncOptions(DefinitionSyncFieldsMixin):
     def _coerce_metadata_keys(cls, value: object) -> object:
         """Coerce sequences of ``str`` or ``bytes`` metadata keys into ``tuple[bytes, ...]``.
 
-        :param value: raw ``metadata_keys`` input
-        :type value: object
-        :return: tuple of non-empty UTF-8 ``bytes`` keys, or raw ``value`` when not a sequence
-        :rtype: object
+        :param object value: raw ``metadata_keys`` input
+        :return object: tuple of non-empty UTF-8 ``bytes`` keys, or raw ``value`` when not a sequence
         :raises ValueError: if ``metadata_keys`` is empty
         """
         if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
@@ -166,8 +162,7 @@ class SupportsSchemaRegistry(Protocol):
     def registry(self) -> Mapping[str, pa.Schema]:
         """Return mapping from table name to PyArrow schema.
 
-        :return: mapping of table names to PyArrow schemas
-        :rtype: Mapping[str, pa.Schema]
+        :return Mapping[str, pa.Schema]: mapping of table names to PyArrow schemas
         """
         ...
 
@@ -188,12 +183,9 @@ def extract_metadata_definition(
 ) -> str | None:
     """Return the first non-blank UTF-8 definition string found in ``metadata``.
 
-    :param metadata: PyArrow schema or field metadata mapping
-    :type metadata: Mapping[bytes, bytes] | None
-    :param metadata_keys: ordered candidate metadata keys to inspect
-    :type metadata_keys: Sequence[bytes | str]
-    :return: decoded definition text, or ``None`` when no candidate key has non-blank text
-    :rtype: str | None
+    :param Mapping[bytes, bytes] | None metadata: PyArrow schema or field metadata mapping
+    :param Sequence[bytes | str] metadata_keys: ordered candidate metadata keys to inspect
+    :return str | None: decoded definition text, or ``None`` when no candidate key has non-blank text
     """
     if not metadata:
         return None
@@ -210,10 +202,8 @@ def extract_metadata_definition(
 def _is_arrow_list_type(pa_type: pa.DataType) -> bool:
     """Return ``True`` if ``pa_type`` is a list-like Arrow container (excluding ``MapType``).
 
-    :param pa_type: input PyArrow data type
-    :type pa_type: pa.DataType
-    :return: ``True`` for ``list``, ``large_list``, ``fixed_size_list``, ``list_view``, or ``large_list_view``
-    :rtype: bool
+    :param pa.DataType pa_type: input PyArrow data type
+    :return bool: ``True`` for ``list``, ``large_list``, ``fixed_size_list``, ``list_view``, or ``large_list_view``
     """
     if pa.types.is_map(pa_type):
         return False
@@ -232,12 +222,9 @@ def _build_root_normalized_lookup(
 ) -> dict[str, NestedField]:
     """Map unmatched root Arrow field names to unambiguous ``dlt`` ``snake_case`` Iceberg fields.
 
-    :param pa_fields: root PyArrow schema fields
-    :type pa_fields: Sequence[pa.Field]
-    :param by_name: root Iceberg fields indexed by exact column name
-    :type by_name: Mapping[str, NestedField]
-    :return: mapping from unmatched root Arrow field name to matched Iceberg ``NestedField``
-    :rtype: dict[str, NestedField]
+    :param Sequence[pa.Field] pa_fields: root PyArrow schema fields
+    :param Mapping[str, NestedField] by_name: root Iceberg fields indexed by exact column name
+    :return dict[str, NestedField]: mapping from unmatched root Arrow field name to matched Iceberg ``NestedField``
     """
     exact_claimed = {field.name for field in pa_fields if field.name in by_name}
     unmatched = [field.name for field in pa_fields if field.name not in by_name]
@@ -259,14 +246,10 @@ def _collect_skipped_subtree_definitions(
 ) -> None:
     """Record definitions on an Arrow field and its descendants that Iceberg cannot annotate.
 
-    :param pa_field: Arrow field whose Iceberg counterpart cannot store ``doc``
-    :type pa_field: pa.Field
-    :param parent_arrow_path: ancestor Arrow path segments
-    :type parent_arrow_path: tuple[str, ...]
-    :param metadata_keys: ordered metadata keys inspected for definitions
-    :type metadata_keys: Sequence[bytes]
-    :param target: output dictionary mapping dot-joined Arrow paths to skipped definitions
-    :type target: dict[str, str]
+    :param pa.Field pa_field: Arrow field whose Iceberg counterpart cannot store ``doc``
+    :param tuple[str, ...] parent_arrow_path: ancestor Arrow path segments
+    :param Sequence[bytes] metadata_keys: ordered metadata keys inspected for definitions
+    :param dict[str, str] target: output dictionary mapping dot-joined Arrow paths to skipped definitions
     """
     field_path = (*parent_arrow_path, pa_field.name)
     if definition := extract_metadata_definition(pa_field.metadata, metadata_keys):
@@ -290,12 +273,9 @@ def _collect_unmatched_arrow_fields(
 ) -> None:
     """Record nested Arrow struct field paths when the target Iceberg column has a non-matching type.
 
-    :param pa_type: nested PyArrow container type
-    :type pa_type: pa.DataType
-    :param arrow_path: ancestor Arrow path segments
-    :type arrow_path: tuple[str, ...]
-    :param unmatched: accumulator of dot-joined unmatched Arrow field paths
-    :type unmatched: list[str]
+    :param pa.DataType pa_type: nested PyArrow container type
+    :param tuple[str, ...] arrow_path: ancestor Arrow path segments
+    :param list[str] unmatched: accumulator of dot-joined unmatched Arrow field paths
     """
     resolved = unwrap_dictionary_type(pa_type)
     if pa.types.is_struct(resolved):
@@ -315,16 +295,11 @@ def _walk_field_types(
 ) -> None:
     """Recurse into paired Arrow and Iceberg container types to collect nested field definitions.
 
-    :param pa_type: PyArrow field type
-    :type pa_type: pa.DataType
-    :param iceberg_type: corresponding Iceberg field type
-    :type iceberg_type: IcebergType
-    :param arrow_path: ancestor Arrow field path segments
-    :type arrow_path: tuple[str, ...]
-    :param iceberg_path: ancestor Iceberg field path segments
-    :type iceberg_path: tuple[str, ...]
-    :param state: mutable planning state
-    :type state: _PlannerState
+    :param pa.DataType pa_type: PyArrow field type
+    :param IcebergType iceberg_type: corresponding Iceberg field type
+    :param tuple[str, ...] arrow_path: ancestor Arrow field path segments
+    :param tuple[str, ...] iceberg_path: ancestor Iceberg field path segments
+    :param _PlannerState state: mutable planning state
     """
     resolved_pa = unwrap_dictionary_type(pa_type)
     if pa.types.is_struct(resolved_pa):
@@ -383,16 +358,11 @@ def _walk_struct_fields(
 ) -> None:
     """Match ``pa_fields`` against ``iceberg_fields`` and recurse into child types.
 
-    :param pa_fields: PyArrow fields at the current struct level
-    :type pa_fields: Sequence[pa.Field]
-    :param iceberg_fields: Iceberg ``NestedField`` entries at the current struct level
-    :type iceberg_fields: Sequence[NestedField]
-    :param arrow_path: ancestor Arrow path segments (empty at schema root)
-    :type arrow_path: tuple[str, ...]
-    :param iceberg_path: ancestor Iceberg path segments (empty at schema root)
-    :type iceberg_path: tuple[str, ...]
-    :param state: mutable planning state
-    :type state: _PlannerState
+    :param Sequence[pa.Field] pa_fields: PyArrow fields at the current struct level
+    :param Sequence[NestedField] iceberg_fields: Iceberg ``NestedField`` entries at the current struct level
+    :param tuple[str, ...] arrow_path: ancestor Arrow path segments (empty at schema root)
+    :param tuple[str, ...] iceberg_path: ancestor Iceberg path segments (empty at schema root)
+    :param _PlannerState state: mutable planning state
     """
     by_name: dict[str, NestedField] = {field.name: field for field in iceberg_fields}
     root_fallback = (
@@ -428,14 +398,10 @@ def plan_schema_definitions(
 ) -> SchemaDefinitionsPlan:
     """Build a :class:`SchemaDefinitionsPlan` mapping ``arrow_schema`` definitions onto ``iceberg_schema``.
 
-    :param arrow_schema: input PyArrow schema carrying table and field metadata
-    :type arrow_schema: pa.Schema
-    :param iceberg_schema: target Iceberg table schema
-    :type iceberg_schema: Schema
-    :param options: optional matching and metadata key settings
-    :type options: DefinitionSyncOptions | None
-    :return: planned table comment, matched field docs, unmatched paths, and skipped slot definitions
-    :rtype: SchemaDefinitionsPlan
+    :param pa.Schema arrow_schema: input PyArrow schema carrying table and field metadata
+    :param Schema iceberg_schema: target Iceberg table schema
+    :param DefinitionSyncOptions | None options: optional matching and metadata key settings
+    :return SchemaDefinitionsPlan: planned table comment, matched field docs, unmatched paths, and skipped slot definitions
     """
     resolved_options = options or DefinitionSyncOptions()
     state = _PlannerState(
@@ -466,12 +432,9 @@ def _partition_field_updates(
 ) -> tuple[dict[tuple[str, ...], str], dict[str, str], tuple[str, ...]]:
     """Split planned field documentation into pending updates and unchanged column names.
 
-    :param iceberg_schema: current Iceberg table schema
-    :type iceberg_schema: Schema
-    :param field_docs: planned ``{field_path_tuple: doc}`` mapping
-    :type field_docs: Mapping[tuple[str, ...], str]
-    :return: tuple of ``(fields_to_update, updated_by_canonical_name, unchanged_canonical_names)``
-    :rtype: tuple[dict[tuple[str, ...], str], dict[str, str], tuple[str, ...]]
+    :param Schema iceberg_schema: current Iceberg table schema
+    :param Mapping[tuple[str, ...], str] field_docs: planned ``{field_path_tuple: doc}`` mapping
+    :return tuple[dict[tuple[str, ...], str], dict[str, str], tuple[str, ...]]: tuple of ``(fields_to_update, updated_by_canonical_name, unchanged_canonical_names)``
     """
     fields_to_update: dict[tuple[str, ...], str] = {}
     updated_fields: dict[str, str] = {}
@@ -493,12 +456,9 @@ def _commit_table_definitions(
 ) -> None:
     """Commit table ``comment`` property and column ``doc`` updates in a single Iceberg transaction.
 
-    :param table: target PyIceberg table handle
-    :type table: Table
-    :param table_comment_applied: new table comment to set, or ``None`` if unchanged
-    :type table_comment_applied: str | None
-    :param fields_to_update: mapping of field path tuples to new ``doc`` strings
-    :type fields_to_update: Mapping[tuple[str, ...], str]
+    :param Table table: target PyIceberg table handle
+    :param str | None table_comment_applied: new table comment to set, or ``None`` if unchanged
+    :param Mapping[tuple[str, ...], str] fields_to_update: mapping of field path tuples to new ``doc`` strings
     """
     if table_comment_applied is None and not fields_to_update:
         return
@@ -514,10 +474,8 @@ def _commit_table_definitions(
 def _to_iceberg_compatible_type(pa_type: pa.DataType) -> pa.DataType:
     """Convert Arrow types unsupported by Iceberg table creation to Iceberg-compatible Arrow types.
 
-    :param pa_type: input PyArrow data type
-    :type pa_type: pa.DataType
-    :return: Iceberg-compatible PyArrow data type
-    :rtype: pa.DataType
+    :param pa.DataType pa_type: input PyArrow data type
+    :return pa.DataType: Iceberg-compatible PyArrow data type
     """
     resolved = pa_type
     while isinstance(resolved, pa.DictionaryType):
@@ -546,10 +504,8 @@ def _to_iceberg_compatible_type(pa_type: pa.DataType) -> pa.DataType:
 def _to_iceberg_compatible_field(pa_field: pa.Field) -> pa.Field:
     """Return ``pa_field`` with an Iceberg-compatible data type while preserving name, nullability, and metadata.
 
-    :param pa_field: input PyArrow field
-    :type pa_field: pa.Field
-    :return: compatible PyArrow field
-    :rtype: pa.Field
+    :param pa.Field pa_field: input PyArrow field
+    :return pa.Field: compatible PyArrow field
     """
     converted_type = _to_iceberg_compatible_type(pa_field.type)
     if converted_type.equals(pa_field.type, check_metadata=True):
@@ -564,12 +520,9 @@ def prepare_arrow_schema_for_iceberg(
 ) -> pa.Schema:
     """Prepare a PyArrow schema for Iceberg table creation with ``dlt``-compatible names and types.
 
-    :param schema: input PyArrow schema
-    :type schema: pa.Schema
-    :param normalize_root_names: normalize root column names with ``dlt`` ``snake_case`` naming
-    :type normalize_root_names: bool
-    :return: PyArrow schema normalized and cast for Iceberg table creation
-    :rtype: pa.Schema
+    :param pa.Schema schema: input PyArrow schema
+    :param bool normalize_root_names: normalize root column names with ``dlt`` ``snake_case`` naming
+    :return pa.Schema: PyArrow schema normalized and cast for Iceberg table creation
     :raises ValueError: if ``schema`` has no fields or produces colliding root column names
     """
     if len(schema) == 0:
@@ -599,10 +552,8 @@ def prepare_arrow_schema_for_iceberg(
 def _build_dry_run_iceberg_schema(iceberg_arrow_schema: pa.Schema) -> Schema:
     """Build the Iceberg ``Schema`` that PyIceberg produces for ``iceberg_arrow_schema`` without catalog IO.
 
-    :param iceberg_arrow_schema: prepared PyArrow schema ready for Iceberg table creation
-    :type iceberg_arrow_schema: pa.Schema
-    :return: simulated Iceberg ``Schema`` with assigned field IDs
-    :rtype: Schema
+    :param pa.Schema iceberg_arrow_schema: prepared PyArrow schema ready for Iceberg table creation
+    :return Schema: simulated Iceberg ``Schema`` with assigned field IDs
     """
     with InMemoryCatalog(DRY_RUN_CATALOG_NAME, warehouse=DRY_RUN_WAREHOUSE_URI) as scratch_catalog:
         txn = scratch_catalog.create_table_transaction(
@@ -620,14 +571,10 @@ def _evaluate_definitions(
 ) -> SchemaDefinitionsReport:
     """Plan, commit when not a dry run, log skipped items, and build a ``SchemaDefinitionsReport``.
 
-    :param target: target table identifier, Iceberg schema, comment state, and optional open table
-    :type target: _TableTarget
-    :param schema: input PyArrow schema carrying table and field definitions
-    :type schema: pa.Schema
-    :param options: matching, strictness, and dry-run options
-    :type options: DefinitionSyncOptions
-    :return: report summarizing applied, unchanged, unmatched, and skipped definitions
-    :rtype: SchemaDefinitionsReport
+    :param _TableTarget target: target table identifier, Iceberg schema, comment state, and optional open table
+    :param pa.Schema schema: input PyArrow schema carrying table and field definitions
+    :param DefinitionSyncOptions options: matching, strictness, and dry-run options
+    :return SchemaDefinitionsReport: report summarizing applied, unchanged, unmatched, and skipped definitions
     :raises ValueError: if ``options.strict`` is ``True`` and ``schema`` has unmatched Arrow fields
     """
     plan = plan_schema_definitions(schema, target.iceberg_schema, options)
@@ -683,14 +630,10 @@ def apply_schema_definitions_to_table(
 ) -> SchemaDefinitionsReport:
     """Apply table and recursive field definitions from ``schema`` to a loaded Iceberg ``table``.
 
-    :param table: target PyIceberg table handle
-    :type table: Table
-    :param schema: input PyArrow schema with table and field definitions in metadata
-    :type schema: pa.Schema
-    :param options: optional matching, strictness, and dry-run settings
-    :type options: DefinitionSyncOptions | None
-    :return: report summarizing applied, unchanged, unmatched, and skipped definitions
-    :rtype: SchemaDefinitionsReport
+    :param Table table: target PyIceberg table handle
+    :param pa.Schema schema: input PyArrow schema with table and field definitions in metadata
+    :param DefinitionSyncOptions | None options: optional matching, strictness, and dry-run settings
+    :return SchemaDefinitionsReport: report summarizing applied, unchanged, unmatched, and skipped definitions
     :raises ValueError: if ``options.strict`` is ``True`` and ``schema`` has unmatched Arrow fields
     """
     resolved_options = options or DefinitionSyncOptions()
@@ -712,16 +655,11 @@ def _create_and_apply_schema_definitions(
 ) -> SchemaDefinitionsReport:
     """Create missing namespaces and table from ``schema`` (or simulate on dry run) and apply definitions.
 
-    :param catalog: open PyIceberg catalog connection
-    :type catalog: Catalog
-    :param identifier_tuple: validated ``(namespace, ..., table)`` tuple
-    :type identifier_tuple: tuple[str, ...]
-    :param schema: input PyArrow schema with table and field definitions in metadata
-    :type schema: pa.Schema
-    :param options: resolved definition sync options
-    :type options: DefinitionSyncOptions
-    :return: report summarizing created table, planned or applied table comment, and field docs
-    :rtype: SchemaDefinitionsReport
+    :param Catalog catalog: open PyIceberg catalog connection
+    :param tuple[str, ...] identifier_tuple: validated ``(namespace, ..., table)`` tuple
+    :param pa.Schema schema: input PyArrow schema with table and field definitions in metadata
+    :param DefinitionSyncOptions options: resolved definition sync options
+    :return SchemaDefinitionsReport: report summarizing created table, planned or applied table comment, and field docs
     """
     namespace = identifier_tuple[:-1]
 
@@ -761,16 +699,13 @@ def apply_schema_definitions(
 ) -> SchemaDefinitionsReport:
     """Load ``table_identifier`` from ``catalog`` (creating it when configured) and apply definitions from ``schema``.
 
-    :param catalog: open PyIceberg catalog connection
-    :type catalog: Catalog
-    :param table_identifier: dot-separated table name or ``(namespace, ..., table)`` tuple
-    :type table_identifier: str | tuple[str, ...]
-    :param schema: input PyArrow schema with table and field definitions in metadata
-    :type schema: pa.Schema
-    :param options: optional matching, creation, strictness, and dry-run settings
-    :type options: DefinitionSyncOptions | None
-    :return: report summarizing applied, unchanged, unmatched, and skipped definitions
-    :rtype: SchemaDefinitionsReport
+    :param Catalog catalog: open PyIceberg catalog connection
+    :param str | tuple[str, ...] table_identifier: dot-separated table name or ``(namespace, ..., table)`` tuple
+    :param pa.Schema schema: input PyArrow schema with table and field definitions in metadata
+    :param DefinitionSyncOptions | None options: optional matching, creation, strictness, and dry-run settings
+    :return SchemaDefinitionsReport: report summarizing applied, unchanged, unmatched, and skipped definitions
+    :raises <bare>: if the handled exception cannot be processed
+    :raises ValueError: if len(raw_parts) < MIN_QUALIFIED_IDENTIFIER_PARTS or any((not part.strip() for part in raw_parts))
     """
     resolved_options = options or DefinitionSyncOptions()
     raw_parts = Catalog.identifier_to_tuple(table_identifier)
@@ -804,16 +739,11 @@ def apply_namespace_schema_definitions(
 ) -> tuple[SchemaDefinitionsReport, ...]:
     """Create or sync every table schema in ``schemas`` under ``namespace``.
 
-    :param catalog: open PyIceberg catalog connection
-    :type catalog: Catalog
-    :param namespace: dot-separated namespace or namespace path tuple
-    :type namespace: str | tuple[str, ...]
-    :param schemas: mapping of unqualified table names to PyArrow schemas, or ``SupportsSchemaRegistry``
-    :type schemas: Mapping[str, pa.Schema] | SupportsSchemaRegistry
-    :param options: optional matching, creation, strictness, and dry-run settings
-    :type options: DefinitionSyncOptions | None
-    :return: tuple of per-table reports in input mapping order
-    :rtype: tuple[SchemaDefinitionsReport, ...]
+    :param Catalog catalog: open PyIceberg catalog connection
+    :param str | tuple[str, ...] namespace: dot-separated namespace or namespace path tuple
+    :param Mapping[str, pa.Schema] | SupportsSchemaRegistry schemas: mapping of unqualified table names to PyArrow schemas, or ``SupportsSchemaRegistry``
+    :param DefinitionSyncOptions | None options: optional matching, creation, strictness, and dry-run settings
+    :return tuple[SchemaDefinitionsReport, ...]: tuple of per-table reports in input mapping order
     :raises ValueError: if ``namespace``, ``schemas``, table names, or ``table_description`` are invalid
     :raises TypeError: if any value in ``schemas`` is not a ``pyarrow.Schema``
     """

@@ -59,12 +59,9 @@ def build_routed_resource(
 ) -> DltResource:
     """Build a ``source -> transformer`` resource pair with ``dlt.mark.with_table_name`` routing.
 
-    :param use_pyarrow: Yield a ``pyarrow.Table`` with ``NESTED_ARROW_SCHEMA`` when ``True``, or ``NESTED_ROWS`` dicts when ``False``.
-    :type use_pyarrow: bool
-    :param placement: Where ``max_table_nesting=0`` is applied.
-    :type placement: NestingPlacement
-    :return: Routed ``DltResource`` transformer.
-    :rtype: DltResource
+    :param bool use_pyarrow: Yield a ``pyarrow.Table`` with ``NESTED_ARROW_SCHEMA`` when ``True``, or ``NESTED_ROWS`` dicts when ``False``.
+    :param NestingPlacement placement: Where ``max_table_nesting=0`` is applied.
+    :return DltResource: Routed ``DltResource`` transformer.
     """
     resource_kwargs: dict[str, Any] = {"name": f"{NESTED_TABLE_NAME}_source", "parallelized": True}
     transformer_kwargs: dict[str, Any] = {"name": f"{NESTED_TABLE_NAME}_routed", "parallelized": True}
@@ -98,18 +95,12 @@ def run_filesystem_pipeline(
 ) -> tuple[dlt.Pipeline, LoadInfo, Path]:
     """Run a ``dlt`` filesystem pipeline for the given input kind, nesting placement, and format.
 
-    :param tmp_path: Temporary directory for pipeline metadata and destination bucket.
-    :type tmp_path: Path
-    :param use_pyarrow: Whether to yield a ``pyarrow.Table`` instead of Python dicts.
-    :type use_pyarrow: bool
-    :param placement: Where ``max_table_nesting=0`` is configured.
-    :type placement: NestingPlacement
-    :param loader_file_format: ``"parquet"`` or ``"jsonl"``.
-    :type loader_file_format: str
-    :param table_format: Optional table format such as ``"iceberg"``.
-    :type table_format: str | None
-    :return: Tuple of ``(pipeline, load_info, bucket_dir)``.
-    :rtype: tuple[dlt.Pipeline, LoadInfo, Path]
+    :param Path tmp_path: Temporary directory for pipeline metadata and destination bucket.
+    :param bool use_pyarrow: Whether to yield a ``pyarrow.Table`` instead of Python dicts.
+    :param NestingPlacement placement: Where ``max_table_nesting=0`` is configured.
+    :param str loader_file_format: ``"parquet"`` or ``"jsonl"``.
+    :param str | None table_format: Optional table format such as ``"iceberg"``.
+    :return tuple[dlt.Pipeline, LoadInfo, Path]: Tuple of ``(pipeline, load_info, bucket_dir)``.
     """
     pipelines_dir = tmp_path / "pipelines"
     bucket_dir = tmp_path / "bucket"
@@ -142,10 +133,8 @@ def run_filesystem_pipeline(
 def extract_dlt_column_types(pipeline: dlt.Pipeline) -> dict[str, dict[str, str | None]]:
     """Extract ``{table_name: {column_name: data_type}}`` for all non-metadata tables in the default schema.
 
-    :param pipeline: Executed ``dlt.Pipeline``.
-    :type pipeline: dlt.Pipeline
-    :return: Mapping of data table names to column ``data_type`` mappings.
-    :rtype: dict[str, dict[str, str | None]]
+    :param dlt.Pipeline pipeline: Executed ``dlt.Pipeline``.
+    :return dict[str, dict[str, str | None]]: Mapping of data table names to column ``data_type`` mappings.
     """
     return {
         table_name: {col_name: col.get("data_type") for col_name, col in table.get("columns", {}).items()}
@@ -157,12 +146,9 @@ def extract_dlt_column_types(pipeline: dlt.Pipeline) -> dict[str, dict[str, str 
 def assert_dlt_metadata_and_strip(rows: list[dict[str, Any]], expected_load_id: str) -> list[dict[str, Any]]:
     """Verify every row carries ``_dlt_load_id`` and a unique ``_dlt_id``, then return rows without metadata.
 
-    :param rows: Loaded rows from the root table.
-    :type rows: list[dict[str, Any]]
-    :param expected_load_id: Load package ID from ``LoadInfo``.
-    :type expected_load_id: str
-    :return: Rows with ``_dlt_*`` keys removed.
-    :rtype: list[dict[str, Any]]
+    :param list[dict[str, Any]] rows: Loaded rows from the root table.
+    :param str expected_load_id: Load package ID from ``LoadInfo``.
+    :return list[dict[str, Any]]: Rows with ``_dlt_*`` keys removed.
     """
     dlt_ids: list[str] = []
     for row in rows:
@@ -180,10 +166,8 @@ def assert_unnested_table_rows(
 ) -> None:
     """Assert the contents and parent-child key links across all six unnested dict tables.
 
-    :param tables: Mapping from table name to loaded row dicts.
-    :type tables: dict[str, list[dict[str, Any]]]
-    :param expected_load_id: Load package ID from ``LoadInfo``.
-    :type expected_load_id: str
+    :param dict[str, list[dict[str, Any]]] tables: Mapping from table name to loaded row dicts.
+    :param str expected_load_id: Load package ID from ``LoadInfo``.
     """
     assert set(tables) == set(EXPECTED_DLT_COLUMNS_DICT_UNNESTED)
 

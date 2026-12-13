@@ -22,10 +22,7 @@ from linkml_runtime.linkml_model.meta import SchemaDefinition, SlotDefinition
 from linkml_runtime.loaders import yaml_loader
 from linkml_runtime.utils.formatutils import camelcase
 
-from cdm_data_loaders.coercion.arrow_to_records import (
-    serialize_record_for_linkml,
-    serialize_table_for_linkml,
-)
+from cdm_data_loaders.coercion.arrow_to_records import serialize_table_for_linkml
 from cdm_data_loaders.converters.exceptions.facades.pyarrow_to_linkml import (
     ERROR_BY_CODE,
     EmptyFieldNameError,
@@ -39,8 +36,8 @@ from cdm_data_loaders.converters.facades.pyarrow_to_linkml import (
     convert_field,
     convert_type,
     generate_linkml_schema,
-    generate_linkml_yaml,
     resolve_scalar_type,
+    serialize_record_for_linkml,
 )
 from specs._loader.converter_spec import Case, ErrorCase, Run, load_cases, load_error_cases
 from tests.helpers.paths_and_constants import BASE_DIR
@@ -88,14 +85,12 @@ def test_generate_linkml_schema_pass_cases(case: Case, run: Run) -> None:
     expected_yaml = case.expected_schema.read_text(encoding="utf-8")
 
     lml_schema = generate_linkml_schema(pa_schema, **run.params)
-    lml_yaml = generate_linkml_yaml(pa_schema, **run.params)
+    converter = PyArrowToLinkML(**run.params)
+    assert converter.convert(pa_schema) == lml_schema
+    lml_yaml = converter.convert_to_yaml(pa_schema)
     assert lml_yaml == expected_yaml
     assert yaml_loader.loads(lml_yaml, target_class=SchemaDefinition) == lml_schema
     assert list(Linter.validate_schema(str(case.expected_schema))) == []
-
-    converter = PyArrowToLinkML(**run.params)
-    assert converter.convert(pa_schema) == lml_schema
-    assert converter.convert_to_yaml(pa_schema) == expected_yaml
 
 
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)

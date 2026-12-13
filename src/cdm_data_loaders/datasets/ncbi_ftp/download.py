@@ -55,16 +55,11 @@ def _upload_assembly_dir(
 ) -> int:
     """Upload all files under ``assembly_dir`` to S3 and delete local copies on completion.
 
-    :param assembly_dir: local directory for one assembly
-    :type assembly_dir: Path
-    :param tmp_root: temporary root directory used to compute relative S3 paths
-    :type tmp_root: Path
-    :param bucket: destination S3 bucket
-    :type bucket: PurePosixPath
-    :param staging_key_prefix: S3 key prefix within ``bucket``
-    :type staging_key_prefix: PurePosixPath
-    :return: number of files uploaded
-    :rtype: int
+    :param Path assembly_dir: local directory for one assembly
+    :param Path tmp_root: temporary root directory used to compute relative S3 paths
+    :param PurePosixPath bucket: destination S3 bucket
+    :param PurePosixPath staging_key_prefix: S3 key prefix within ``bucket``
+    :return int: number of files uploaded
     """
     if not assembly_dir.exists():
         return 0
@@ -86,14 +81,10 @@ def download_batch(
 ) -> dict[str, Any]:
     """Download all assemblies listed in ``manifest_path`` to ``output_dir``.
 
-    :param manifest_path: path to the transfer manifest file
-    :type manifest_path: Path
-    :param output_dir: base local output directory
-    :type output_dir: Path
-    :param options: optional ``threads``, ``ftp_host``, ``limit``, ``on_assembly_downloaded``, and ``progress_desc``
-    :type options: Unpack[DownloadBatchOptions]
-    :return: report dictionary with attempt, success, and failure counts
-    :rtype: dict[str, Any]
+    :param Path manifest_path: path to the transfer manifest file
+    :param Path output_dir: base local output directory
+    :param Unpack[DownloadBatchOptions] options: optional ``threads``, ``ftp_host``, ``limit``, ``on_assembly_downloaded``, and ``progress_desc``
+    :return dict[str, Any]: report dictionary with attempt, success, and failure counts
     """
     threads = options.get("threads", 4)
     ftp_host = options.get("ftp_host", FTP_HOST)
@@ -183,14 +174,10 @@ def download_and_stage(
 ) -> dict[str, Any]:
     """Download assemblies from NCBI FTP and stage them to S3.
 
-    :param bucket: destination S3 bucket name
-    :type bucket: PurePosixPath
-    :param staging_key_prefix: key prefix inside ``bucket``
-    :type staging_key_prefix: PurePosixPath
-    :param options: manifest source (``manifest_s3_key`` or ``manifest_local_path``) and execution options
-    :type options: Unpack[DownloadStageOptions]
-    :return: download report extended with ``staged_objects``, ``staging_key_prefix``, and ``dry_run``
-    :rtype: dict[str, Any]
+    :param PurePosixPath bucket: destination S3 bucket name
+    :param PurePosixPath staging_key_prefix: key prefix inside ``bucket``
+    :param Unpack[DownloadStageOptions] options: manifest source (``manifest_s3_key`` or ``manifest_local_path``) and execution options
+    :return dict[str, Any]: download report extended with ``staged_objects``, ``staging_key_prefix``, and ``dry_run``
     :raises ValueError: if both or neither manifest sources are provided
     """
     manifest_s3_key = options.get("manifest_s3_key")

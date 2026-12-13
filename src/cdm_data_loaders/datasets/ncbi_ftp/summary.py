@@ -62,12 +62,9 @@ class DiffResult(BaseModel):
 def ftp_dir_from_url(ftp_url: str, ftp_host: str = FTP_HOST) -> PurePosixPath:
     """Convert an FTP or HTTPS URL from the assembly summary to an FTP directory path.
 
-    :param ftp_url: FTP or HTTPS URL from an assembly summary row
-    :type ftp_url: str
-    :param ftp_host: expected FTP hostname
-    :type ftp_host: str
-    :return: FTP directory path
-    :rtype: PurePosixPath
+    :param str ftp_url: FTP or HTTPS URL from an assembly summary row
+    :param str ftp_host: expected FTP hostname
+    :return PurePosixPath: FTP directory path
     :raises ValueError: if ``ftp_url`` uses an unexpected scheme or host
     """
     parsed = urlsplit(ftp_url)
@@ -88,14 +85,10 @@ def download_assembly_summary(
 ) -> Path:
     """Download the NCBI assembly summary TSV to ``destination`` over HTTP(S).
 
-    :param destination: local file path where the downloaded summary TSV is saved
-    :type destination: str | Path
-    :param database: ``"refseq"`` or ``"genbank"``
-    :type database: str
-    :param base_url: base HTTP(S) URL hosting ``/genomes/ASSEMBLY_REPORTS/``
-    :type base_url: str
-    :return: path to the saved summary file
-    :rtype: Path
+    :param str | Path destination: local file path where the downloaded summary TSV is saved
+    :param str database: ``"refseq"`` or ``"genbank"``
+    :param str base_url: base HTTP(S) URL hosting ``/genomes/ASSEMBLY_REPORTS/``
+    :return Path: path to the saved summary file
     :raises ValueError: if ``database`` is not ``"refseq"`` or ``"genbank"``
     """
     summary_path = SUMMARY_PATHS.get(database)
@@ -116,10 +109,8 @@ def download_assembly_summary(
 def parse_assembly_summary(source: str | Path | list[str]) -> dict[str, AssemblyRecord]:
     """Parse an NCBI assembly summary from a file path, raw text string, or list of lines.
 
-    :param source: file path, raw TSV text, or list of TSV lines
-    :type source: str | Path | list[str]
-    :return: mapping of accession to :class:`AssemblyRecord`
-    :rtype: dict[str, AssemblyRecord]
+    :param str | Path | list[str] source: file path, raw TSV text, or list of TSV lines
+    :return dict[str, AssemblyRecord]: mapping of accession to :class:`AssemblyRecord`
     """
     assemblies: dict[str, AssemblyRecord] = {}
 
@@ -165,10 +156,8 @@ def parse_assembly_summary(source: str | Path | list[str]) -> dict[str, Assembly
 def accession_prefix(accession: str) -> str:
     """Extract the first 3-digit prefix segment from an accession (for example, ``"000"``).
 
-    :param accession: RefSeq or GenBank assembly accession
-    :type accession: str
-    :return: 3-digit prefix string
-    :rtype: str
+    :param str accession: RefSeq or GenBank assembly accession
+    :return str: 3-digit prefix string
     :raises ValueError: if ``accession`` cannot be parsed
     """
     if m := ACCESSION_PARTS_REGEX.match(accession):
@@ -184,14 +173,10 @@ def filter_by_prefix_range(
 ) -> dict[str, AssemblyRecord]:
     """Filter assemblies to those whose 3-digit accession prefix lies within ``[prefix_from, prefix_to]``.
 
-    :param assemblies: mapping of accession to :class:`AssemblyRecord`
-    :type assemblies: dict[str, AssemblyRecord]
-    :param prefix_from: inclusive lower bound (for example, ``"000"``)
-    :type prefix_from: str | None
-    :param prefix_to: inclusive upper bound (for example, ``"003"``)
-    :type prefix_to: str | None
-    :return: filtered assembly record dictionary
-    :rtype: dict[str, AssemblyRecord]
+    :param dict[str, AssemblyRecord] assemblies: mapping of accession to :class:`AssemblyRecord`
+    :param str | None prefix_from: inclusive lower bound (for example, ``"000"``)
+    :param str | None prefix_to: inclusive upper bound (for example, ``"003"``)
+    :return dict[str, AssemblyRecord]: filtered assembly record dictionary
     """
     if prefix_from is None and prefix_to is None:
         return assemblies
@@ -211,14 +196,10 @@ def compute_diff(
 ) -> DiffResult:
     """Compute new, updated, replaced, and suppressed assemblies between two states.
 
-    :param current: parsed NCBI assembly summary
-    :type current: dict[str, AssemblyRecord]
-    :param previous_assemblies: parsed baseline summary, or ``None`` when using store-scan fallback
-    :type previous_assemblies: dict[str, AssemblyRecord] | None
-    :param previous_accessions: set of known accessions from store scan when ``previous_assemblies`` is ``None``
-    :type previous_accessions: set[str] | None
-    :return: sorted diff lists
-    :rtype: DiffResult
+    :param dict[str, AssemblyRecord] current: parsed NCBI assembly summary
+    :param dict[str, AssemblyRecord] | None previous_assemblies: parsed baseline summary, or ``None`` when using store-scan fallback
+    :param set[str] | None previous_accessions: set of known accessions from store scan when ``previous_assemblies`` is ``None``
+    :return DiffResult: sorted diff lists
     """
     diff = DiffResult()
     known = set(previous_assemblies) if previous_assemblies is not None else (previous_accessions or set())

@@ -80,10 +80,8 @@ def assert_arrow_schemas_equal_with_metadata(actual: pa.Schema, expected: pa.Sch
     than ``pa.map_``'s ``"entries"``, making ``Schema.equals(..., check_metadata=True)`` return
     ``False`` on schemas with ``pa.map_`` even when ``key_field``, ``item_field``, and all metadata match.
 
-    :param actual: Actual ``pa.Schema``.
-    :type actual: pa.Schema
-    :param expected: Expected ``pa.Schema``.
-    :type expected: pa.Schema
+    :param pa.Schema actual: Actual ``pa.Schema``.
+    :param pa.Schema expected: Expected ``pa.Schema``.
     """
     assert actual == expected
     assert decode_field_metadata(actual.metadata) == decode_field_metadata(expected.metadata)
@@ -118,10 +116,8 @@ def assert_arrow_schemas_equal_with_metadata(actual: pa.Schema, expected: pa.Sch
 def extract_iceberg_field_docs(schema: IcebergSchema) -> dict[str, str | None]:
     """Collect ``NestedField.doc`` across root and nested struct fields in ``schema``.
 
-    :param schema: Iceberg table schema.
-    :type schema: IcebergSchema
-    :return: Mapping from dotted field path to ``NestedField.doc``.
-    :rtype: dict[str, str | None]
+    :param IcebergSchema schema: Iceberg table schema.
+    :return dict[str, str | None]: Mapping from dotted field path to ``NestedField.doc``.
     """
     docs: dict[str, str | None] = {}
 
@@ -148,14 +144,10 @@ def build_dict_buffer_resource(
 ) -> DltResource:
     """Build a minimal ``@dlt.resource`` that yields ``pa.Table`` pages via ``DictBuffer``.
 
-    :param rows: Input row dicts matching ``schema``.
-    :type rows: tuple[dict[str, Any], ...]
-    :param schema: Target ``pa.Schema`` registered in ``ArrowSchemaRegistry``.
-    :type schema: pa.Schema
-    :param table_name: Target table name for ``DictBuffer`` routing.
-    :type table_name: str
-    :return: Configured ``DltResource``.
-    :rtype: DltResource
+    :param tuple[dict[str, Any], ...] rows: Input row dicts matching ``schema``.
+    :param pa.Schema schema: Target ``pa.Schema`` registered in ``ArrowSchemaRegistry``.
+    :param str table_name: Target table name for ``DictBuffer`` routing.
+    :return DltResource: Configured ``DltResource``.
     """
 
     @dlt.resource(name=f"{table_name}_buffered")
@@ -186,20 +178,13 @@ def run_simple_pyarrow_pipeline(
 ) -> tuple[dlt.Pipeline, Path]:
     """Run a minimal ``dlt`` filesystem pipeline for a PyArrow schema and format.
 
-    :param tmp_path: Temporary directory for pipeline state and destination bucket.
-    :type tmp_path: Path
-    :param rows: Input rows matching ``schema``.
-    :type rows: tuple[dict[str, Any], ...]
-    :param schema: PyArrow schema with table and field metadata.
-    :type schema: pa.Schema
-    :param input_mode: ``DIRECT_TABLE`` or ``DICT_BUFFER``.
-    :type input_mode: InputMode
-    :param loader_file_format: ``PARQUET`` or ``ICEBERG``.
-    :type loader_file_format: LoaderFileFormatEnum
-    :param table_name: Destination table name.
-    :type table_name: str
-    :return: Tuple of ``(pipeline, bucket_dir)``.
-    :rtype: tuple[dlt.Pipeline, Path]
+    :param Path tmp_path: Temporary directory for pipeline state and destination bucket.
+    :param tuple[dict[str, Any], ...] rows: Input rows matching ``schema``.
+    :param pa.Schema schema: PyArrow schema with table and field metadata.
+    :param InputMode input_mode: ``DIRECT_TABLE`` or ``DICT_BUFFER``.
+    :param LoaderFileFormatEnum loader_file_format: ``PARQUET`` or ``ICEBERG``.
+    :param str table_name: Destination table name.
+    :return tuple[dlt.Pipeline, Path]: Tuple of ``(pipeline, bucket_dir)``.
     """
     pipelines_dir = tmp_path / "pipelines"
     bucket_dir = tmp_path / "bucket"
@@ -241,14 +226,10 @@ def assert_dlt_schema_definitions(
 ) -> None:
     """Assert what ``pipeline.default_schema`` keeps and drops from ``input_schema``.
 
-    :param pipeline: Executed ``dlt.Pipeline``.
-    :type pipeline: dlt.Pipeline
-    :param input_schema: Source ``pa.Schema`` (after any expected top-level name normalization).
-    :type input_schema: pa.Schema
-    :param expected_columns: Expected ``dlt`` column dicts excluding ``x-nested-type``.
-    :type expected_columns: dict[str, dict[str, Any]]
-    :param table_name: Expected ``dlt`` table name.
-    :type table_name: str
+    :param dlt.Pipeline pipeline: Executed ``dlt.Pipeline``.
+    :param pa.Schema input_schema: Source ``pa.Schema`` (after any expected top-level name normalization).
+    :param dict[str, dict[str, Any]] expected_columns: Expected ``dlt`` column dicts excluding ``x-nested-type``.
+    :param str table_name: Expected ``dlt`` table name.
     """
     data_tables = [name for name in pipeline.default_schema.tables if not is_metadata_table(name)]
     assert data_tables == [table_name]
@@ -289,16 +270,11 @@ def assert_parquet_definitions(
 ) -> None:
     """Assert Parquet output preserves schema metadata, recursive field metadata, types, and rows.
 
-    :param bucket_dir: Filesystem destination root directory.
-    :type bucket_dir: Path
-    :param expected_schema: Expected ``pa.Schema`` including table and field metadata.
-    :type expected_schema: pa.Schema
-    :param expected_table_metadata: Expected decoded ``pa.Schema.metadata``.
-    :type expected_table_metadata: dict[str, str]
-    :param expected_rows: Expected table rows.
-    :type expected_rows: list[dict[str, Any]]
-    :param table_name: Target table directory name.
-    :type table_name: str
+    :param Path bucket_dir: Filesystem destination root directory.
+    :param pa.Schema expected_schema: Expected ``pa.Schema`` including table and field metadata.
+    :param dict[str, str] expected_table_metadata: Expected decoded ``pa.Schema.metadata``.
+    :param list[dict[str, Any]] expected_rows: Expected table rows.
+    :param str table_name: Target table directory name.
     """
     dataset_dir = bucket_dir / PYARROW_PROBE_DATASET_NAME
     table_dirs = [p.name for p in sorted(dataset_dir.iterdir()) if p.is_dir() and not is_metadata_table(p.name)]
@@ -329,20 +305,13 @@ def assert_iceberg_definitions(
 ) -> None:
     """Assert what Iceberg output keeps and drops across catalog metadata, Arrow scan, and data files.
 
-    :param pipeline: Executed ``dlt.Pipeline``.
-    :type pipeline: dlt.Pipeline
-    :param bucket_dir: Filesystem destination root directory.
-    :type bucket_dir: Path
-    :param expected_iceberg_schema: Expected ``IcebergSchema`` including ``NestedField.doc``.
-    :type expected_iceberg_schema: IcebergSchema
-    :param expected_iceberg_docs: Expected ``{dotted_path: doc}`` mapping across root and struct fields.
-    :type expected_iceberg_docs: dict[str, str | None]
-    :param expected_scan_arrow_schema: Expected ``table.scan().to_arrow().schema`` with metadata.
-    :type expected_scan_arrow_schema: pa.Schema
-    :param expected_rows: Expected table rows.
-    :type expected_rows: list[dict[str, Any]]
-    :param table_name: Target Iceberg table name.
-    :type table_name: str
+    :param dlt.Pipeline pipeline: Executed ``dlt.Pipeline``.
+    :param Path bucket_dir: Filesystem destination root directory.
+    :param IcebergSchema expected_iceberg_schema: Expected ``IcebergSchema`` including ``NestedField.doc``.
+    :param dict[str, str | None] expected_iceberg_docs: Expected ``{dotted_path: doc}`` mapping across root and struct fields.
+    :param pa.Schema expected_scan_arrow_schema: Expected ``table.scan().to_arrow().schema`` with metadata.
+    :param list[dict[str, Any]] expected_rows: Expected table rows.
+    :param str table_name: Target Iceberg table name.
     """
     iceberg_tables = get_iceberg_tables(pipeline)
     try:

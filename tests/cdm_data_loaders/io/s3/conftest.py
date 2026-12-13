@@ -11,10 +11,8 @@ from tests.cdm_data_loaders.io.s3._helpers import SAMPLE_FILES
 def sample_file(tmp_path: Path) -> Path:
     """Create a small temporary file for upload tests.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Path to ``sample.txt``.
-    :rtype: Path
+    :param Path tmp_path: Per-test temporary directory.
+    :return Path: Path to ``sample.txt``.
     """
     f = tmp_path / "sample.txt"
     f.write_text("hello s3", encoding="utf-8")
@@ -25,10 +23,8 @@ def sample_file(tmp_path: Path) -> Path:
 def sample_dir(tmp_path: Path) -> Path:
     """Create a small temporary directory tree matching ``SAMPLE_FILES`` for directory upload tests.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :return: Root directory containing ``SAMPLE_FILES``.
-    :rtype: Path
+    :param Path tmp_path: Per-test temporary directory.
+    :return Path: Root directory containing ``SAMPLE_FILES``.
     """
     root_dir = tmp_path / "sample_dir"
     for rel_path in SAMPLE_FILES:

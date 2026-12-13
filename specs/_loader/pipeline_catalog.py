@@ -14,23 +14,18 @@ from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.settings import LoggerSettings
 
 PACKAGE_DIST_NAME: Final[str] = "cdm-data-loaders"
-DEFAULT_PYPROJECT_PATH: Final[Path] = Path(__file__).resolve().parents[3] / "pyproject.toml"
+DEFAULT_PYPROJECT_PATH: Final[Path] = Path(__file__).resolve().parents[2] / "pyproject.toml"
 
 
 @dataclass(frozen=True, slots=True)
 class PipelineSpec:
     """Resolved metadata for executing or inspecting a registered CLI or pipeline entry point.
 
-    :param cli_command: console-script command name
-    :type cli_command: str
-    :param module_path: dotted Python module path defining the entry point
-    :type module_path: str
-    :param settings_cls: settings class bound to the entry point, if any
-    :type settings_cls: type[LoggerSettings] | None
-    :param pipeline_fn: underlying pipeline or action callable, if any
-    :type pipeline_fn: Callable[[Any], Any] | None
-    :param cli_callable: console-script callable, if any
-    :type cli_callable: Callable[[], Any] | None
+    :param str cli_command: console-script command name
+    :param str module_path: dotted Python module path defining the entry point
+    :param type[LoggerSettings] | None settings_cls: settings class bound to the entry point, if any
+    :param Callable[[Any], Any] | None pipeline_fn: underlying pipeline or action callable, if any
+    :param Callable[[], Any] | None cli_callable: console-script callable, if any
     """
 
     cli_command: str
@@ -46,10 +41,8 @@ type PipelineIdentifier = str | ModuleType | CliRunner[Any, Any] | PipelineSpec 
 def load_project_scripts(pyproject_path: Path | None = None) -> dict[str, str]:
     """Load ``[project.scripts]`` mappings from ``pyproject.toml`` or installed package metadata.
 
-    :param pyproject_path: optional explicit ``pyproject.toml`` path; defaults to repo root when present
-    :type pyproject_path: Path | None
-    :return: mapping of ``cli_command`` to ``module.path:attr_name``
-    :rtype: dict[str, str]
+    :param Path | None pyproject_path: optional explicit ``pyproject.toml`` path; defaults to repo root when present
+    :return dict[str, str]: mapping of ``cli_command`` to ``module.path:attr_name``
     """
     resolved_toml = pyproject_path if pyproject_path is not None else DEFAULT_PYPROJECT_PATH
     if pyproject_path is not None or resolved_toml.is_file():
@@ -68,10 +61,8 @@ def load_project_scripts(pyproject_path: Path | None = None) -> dict[str, str]:
 def discover_pipeline_targets(pyproject_path: Path | None = None) -> dict[str, tuple[str, str]]:
     """Return ``{cli_command: (cli_command, module_path)}`` for all registered console scripts.
 
-    :param pyproject_path: optional explicit ``pyproject.toml`` path
-    :type pyproject_path: Path | None
-    :return: mapping from command name to ``(cli_command, module_path)``
-    :rtype: dict[str, tuple[str, str]]
+    :param Path | None pyproject_path: optional explicit ``pyproject.toml`` path
+    :return dict[str, tuple[str, str]]: mapping from command name to ``(cli_command, module_path)``
     """
     scripts = load_project_scripts(pyproject_path)
     return {cli_name: (cli_name, spec.split(":", maxsplit=1)[0]) for cli_name, spec in scripts.items()}
@@ -80,10 +71,8 @@ def discover_pipeline_targets(pyproject_path: Path | None = None) -> dict[str, t
 def _build_module_to_cli_map(scripts: Mapping[str, str]) -> dict[str, str]:
     """Map each module path in ``scripts`` to its primary ``cli_command`` (preferring ``:cli``).
 
-    :param scripts: ``cli_command -> module.path:attr_name`` mapping
-    :type scripts: Mapping[str, str]
-    :return: mapping of ``module_path`` to primary ``cli_command``
-    :rtype: dict[str, str]
+    :param Mapping[str, str] scripts: ``cli_command -> module.path:attr_name`` mapping
+    :return dict[str, str]: mapping of ``module_path`` to primary ``cli_command``
     """
     module_to_cli: dict[str, str] = {}
     for cli_name, spec in sorted(scripts.items()):
@@ -100,14 +89,10 @@ def _spec_from_module(
 ) -> PipelineSpec:
     """Build a :class:`PipelineSpec` by inspecting ``module`` for ``cli_command``.
 
-    :param cli_command: console-script command name
-    :type cli_command: str
-    :param module: imported Python module object
-    :type module: ModuleType
-    :param attr_name: explicit attribute name from ``[project.scripts]``, if known
-    :type attr_name: str | None
-    :return: populated :class:`PipelineSpec`
-    :rtype: PipelineSpec
+    :param str cli_command: console-script command name
+    :param ModuleType module: imported Python module object
+    :param str | None attr_name: explicit attribute name from ``[project.scripts]``, if known
+    :return PipelineSpec: populated :class:`PipelineSpec`
     """
     cli_attr = (
         getattr(module, attr_name, None)
@@ -138,14 +123,10 @@ def _resolve_runner_spec(
 ) -> PipelineSpec:
     """Resolve a :class:`CliRunner` instance into a :class:`PipelineSpec`.
 
-    :param runner: ``CliRunner`` entry-point instance
-    :type runner: CliRunner[Any, Any]
-    :param scripts: registered ``[project.scripts]`` mapping
-    :type scripts: Mapping[str, str]
-    :param module_to_cli: module-to-primary-CLI mapping
-    :type module_to_cli: Mapping[str, str]
-    :return: resolved :class:`PipelineSpec`
-    :rtype: PipelineSpec
+    :param CliRunner[Any, Any] runner: ``CliRunner`` entry-point instance
+    :param Mapping[str, str] scripts: registered ``[project.scripts]`` mapping
+    :param Mapping[str, str] module_to_cli: module-to-primary-CLI mapping
+    :return PipelineSpec: resolved :class:`PipelineSpec`
     """
     prog_name = runner.settings_cls.model_config.get("cli_prog_name")
     if prog_name and str(prog_name) in scripts:
@@ -173,14 +154,10 @@ def _spec_from_script_entry(
 ) -> PipelineSpec:
     """Resolve a :class:`PipelineSpec` from ``scripts[cli_command]`` and optional preloaded ``module``.
 
-    :param cli_command: console-script command name present in ``scripts``
-    :type cli_command: str
-    :param scripts: registered ``[project.scripts]`` mapping
-    :type scripts: Mapping[str, str]
-    :param module: optional already-imported Python module matching ``scripts[cli_command]``
-    :type module: ModuleType | None
-    :return: resolved :class:`PipelineSpec`
-    :rtype: PipelineSpec
+    :param str cli_command: console-script command name present in ``scripts``
+    :param Mapping[str, str] scripts: registered ``[project.scripts]`` mapping
+    :param ModuleType | None module: optional already-imported Python module matching ``scripts[cli_command]``
+    :return PipelineSpec: resolved :class:`PipelineSpec`
     """
     module_path, _, attr_name = scripts[cli_command].partition(":")
     resolved_module = module if module is not None else import_module(module_path)
@@ -194,14 +171,10 @@ def _resolve_string_spec(
 ) -> PipelineSpec | None:
     """Resolve a string command name or module path into a :class:`PipelineSpec` when registered.
 
-    :param identifier: command name, short pipeline name, or dotted module path
-    :type identifier: str
-    :param scripts: registered ``[project.scripts]`` mapping
-    :type scripts: Mapping[str, str]
-    :param module_to_cli: module-to-primary-CLI mapping
-    :type module_to_cli: Mapping[str, str]
-    :return: resolved :class:`PipelineSpec` or ``None`` if unknown
-    :rtype: PipelineSpec | None
+    :param str identifier: command name, short pipeline name, or dotted module path
+    :param Mapping[str, str] scripts: registered ``[project.scripts]`` mapping
+    :param Mapping[str, str] module_to_cli: module-to-primary-CLI mapping
+    :return PipelineSpec | None: resolved :class:`PipelineSpec` or ``None`` if unknown
     """
     stripped = identifier.strip()
     if stripped in scripts:
@@ -225,14 +198,10 @@ def _resolve_module_spec(
 ) -> PipelineSpec:
     """Resolve a Python module object into a :class:`PipelineSpec`.
 
-    :param module: imported pipeline or CLI module
-    :type module: ModuleType
-    :param scripts: registered ``[project.scripts]`` mapping
-    :type scripts: Mapping[str, str]
-    :param module_to_cli: module-to-primary-CLI mapping
-    :type module_to_cli: Mapping[str, str]
-    :return: resolved :class:`PipelineSpec`
-    :rtype: PipelineSpec
+    :param ModuleType module: imported pipeline or CLI module
+    :param Mapping[str, str] scripts: registered ``[project.scripts]`` mapping
+    :param Mapping[str, str] module_to_cli: module-to-primary-CLI mapping
+    :return PipelineSpec: resolved :class:`PipelineSpec`
     """
     module_path = module.__name__
     if module_path in module_to_cli:
@@ -251,15 +220,11 @@ def _resolve_callable_spec(
 ) -> PipelineSpec:
     """Resolve an action or pipeline callable into a :class:`PipelineSpec`.
 
-    :param fn: action or pipeline callable
-    :type fn: Callable[..., Any]
-    :param scripts: registered ``[project.scripts]`` mapping
-    :type scripts: Mapping[str, str]
-    :param module_to_cli: module-to-primary-CLI mapping
-    :type module_to_cli: Mapping[str, str]
+    :param Callable[..., Any] fn: action or pipeline callable
+    :param Mapping[str, str] scripts: registered ``[project.scripts]`` mapping
+    :param Mapping[str, str] module_to_cli: module-to-primary-CLI mapping
     :raises ValueError: if ``fn`` cannot be mapped to a registered or module-level entry point
-    :return: resolved :class:`PipelineSpec`
-    :rtype: PipelineSpec
+    :return PipelineSpec: resolved :class:`PipelineSpec`
     """
     module_path = getattr(fn, "__module__", "")
     module = (sys.modules.get(module_path) or import_module(module_path)) if module_path else None
@@ -280,13 +245,10 @@ def resolve_pipeline(
 ) -> PipelineSpec:
     """Resolve a command name, module, ``CliRunner``, ``PipelineSpec``, or callable into a ``PipelineSpec``.
 
-    :param pipeline: pipeline or CLI identifier
-    :type pipeline: PipelineIdentifier
-    :param pyproject_path: optional explicit ``pyproject.toml`` path
-    :type pyproject_path: Path | None
+    :param PipelineIdentifier pipeline: pipeline or CLI identifier
+    :param Path | None pyproject_path: optional explicit ``pyproject.toml`` path
     :raises ValueError: if ``pipeline`` cannot be resolved
-    :return: resolved :class:`PipelineSpec`
-    :rtype: PipelineSpec
+    :return PipelineSpec: resolved :class:`PipelineSpec`
     """
     if isinstance(pipeline, PipelineSpec):
         return pipeline

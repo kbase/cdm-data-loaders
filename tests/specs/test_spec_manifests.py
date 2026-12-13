@@ -8,10 +8,10 @@ from typing import Final
 import pytest
 
 from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.core.pipeline_catalog import PipelineSpec, resolve_pipeline
 from cdm_data_loaders.utils.spec_errors import SpecError
 from docs_macros.specs.discovery import discover_converter_specs, discover_pipeline_specs
 from specs._loader.converter_spec import load_cases, load_error_cases, load_rules
+from specs._loader.pipeline_catalog import PipelineSpec, resolve_pipeline
 from specs._loader.pipeline_spec import PipelineCase, PipelineRun, load_pipeline_cases
 from specs._loader.yaml_io import discover_pipeline_presets, iter_spec_dirs
 from tests.helpers.paths_and_constants import PIPELINE_SPECS_DIR
@@ -52,8 +52,7 @@ ERROR_GLOB_BY_SPEC_NAME: Final[MappingProxyType[str, str]] = MappingProxyType(
 def _build_schema_spec_targets() -> tuple[SchemaSpecTarget, ...]:
     """Derive converter and schema-backed pipeline targets from ``docs_macros.specs.discovery``.
 
-    :return: Ordered tuple of ``SchemaSpecTarget`` entries for converter and hybrid pipeline specs.
-    :rtype: tuple[SchemaSpecTarget, ...]
+    :return tuple[SchemaSpecTarget, ...]: Ordered tuple of ``SchemaSpecTarget`` entries for converter and hybrid pipeline specs.
     """
     targets: list[SchemaSpecTarget] = [
         SchemaSpecTarget(
@@ -152,10 +151,8 @@ def test_schema_spec_manifests_rules_files_and_error_codes(target: SchemaSpecTar
 def base_pipeline_spec(family_name: str) -> PipelineSpec:
     """Resolve the base ``PipelineSpec`` for ``family_name``.
 
-    :param family_name: Pipeline family command name.
-    :type family_name: str
-    :return: Resolved base ``PipelineSpec``.
-    :rtype: PipelineSpec
+    :param str family_name: Pipeline family command name.
+    :return PipelineSpec: Resolved base ``PipelineSpec``.
     """
     return resolve_pipeline(family_name)
 

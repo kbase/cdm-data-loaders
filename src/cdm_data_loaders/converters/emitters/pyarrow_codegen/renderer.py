@@ -89,12 +89,13 @@ def render_python_schema_source(
         ]
     )
     if options.module_constants:
-        lines.extend([options.module_constants])
+        lines.extend([options.module_constants, ""])
 
     for key in collector.order:
         const_name = component_names[key]
         comp_spec = collector.components[key]
         lines.append(format_struct_assignment(const_name, comp_spec.fields, component_names))
+        lines.append("")
 
     lines.extend(format_schema_exports(table_roots, component_names, table_constants=options.table_constants))
     return "\n".join(lines)

@@ -5,12 +5,12 @@ from typing import Final
 import markdown
 import pytest
 
-from cdm_data_loaders.core.pipeline_catalog import discover_pipeline_targets, resolve_pipeline
 from cdm_data_loaders.pipelines.xmltopyarrow.pipeline import run_xmltopyarrow_pipeline
 from cdm_data_loaders.pipelines.xmltopyarrow.settings import XmlToPyArrowSettings
 from docs_macros.render import render_reference_table
 from docs_macros.tables.pipeline_tables import XMLTOPYARROW_SETTINGS_CLASSES
 from docs_macros.tables.registry import TABLE_TEMPLATE_REGISTRY
+from specs._loader.pipeline_catalog import discover_pipeline_targets, resolve_pipeline
 
 pytestmark = pytest.mark.docs
 

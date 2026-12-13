@@ -38,10 +38,8 @@ class JsonSchemaReader(BaseModel):
     def read(self, source: DereferencedSchema) -> SchemaDocument:
         """Read a validated, dereferenced JSON Schema document into a ``SchemaDocument``.
 
-        :param source: Validated and dereferenced JSON Schema wrapper.
-        :type source: DereferencedSchema
-        :return: Parsed ``SchemaDocument``.
-        :rtype: SchemaDocument
+        :param DereferencedSchema source: Validated and dereferenced JSON Schema wrapper.
+        :return SchemaDocument: Parsed ``SchemaDocument``.
         :raises ConversionError: If ``source`` is not a ``DereferencedSchema`` or is not object-compatible.
         """
         if not isinstance(source, DereferencedSchema):
@@ -70,22 +68,18 @@ class JsonSchemaReader(BaseModel):
     def read_node(self, source: object) -> TypedNode:
         """Read a schema fragment without document-level dialect or root guards.
 
-        :param source: JSON Schema fragment mapping or boolean schema.
-        :type source: object
-        :return: Parsed ``TypedNode``.
-        :rtype: TypedNode
+        :param object source: JSON Schema fragment mapping or boolean schema.
+        :return TypedNode: Parsed ``TypedNode``.
         """
         return self._node(source, ())
 
     def _node(self, schema: object, path: tuple[str | int, ...]) -> TypedNode:
         """Traverse schema-valued keywords while leaving literal data untouched.
 
-        :param schema: Schema node or boolean.
-        :type schema: object
-        :param path: JSON pointer path tuple.
-        :type path: tuple[str | int, ...]
-        :return: Lowered ``TypedNode``.
-        :rtype: TypedNode
+        :param object schema: Schema node or boolean.
+        :param tuple[str | int, ...] path: JSON pointer path tuple.
+        :return TypedNode: Lowered ``TypedNode``.
+        :raises ConversionError: If ``schema`` is not a schema object or boolean, or contains unresolved references.
         """
         provenance = Provenance(source="json-schema", path=path)
         if isinstance(schema, bool):
@@ -153,14 +147,10 @@ class JsonSchemaReader(BaseModel):
     ) -> tuple[TypedNode, ...] | None:
         """Retain branch order and distinguish an absent keyword from an empty list.
 
-        :param schema: Parent schema mapping.
-        :type schema: Mapping[str, Any]
-        :param keyword: Array-of-schemas keyword name.
-        :type keyword: str
-        :param path: Parent JSON pointer path tuple.
-        :type path: tuple[str | int, ...]
-        :return: Tuple of lowered branch ``TypedNode`` objects or ``None``.
-        :rtype: tuple[TypedNode, ...] | None
+        :param Mapping[str, Any] schema: Parent schema mapping.
+        :param str keyword: Array-of-schemas keyword name.
+        :param tuple[str | int, ...] path: Parent JSON pointer path tuple.
+        :return tuple[TypedNode, ...] | None: Tuple of lowered branch ``TypedNode`` objects or ``None``.
         """
         if keyword not in schema:
             return None

@@ -5,7 +5,6 @@ from pathlib import Path
 
 import yaml
 
-from cdm_data_loaders.core.pipeline_catalog import resolve_pipeline
 from docs_macros.formatting import CodeBlockContext, read_code_block, rel_posix, repo_blob_url
 from docs_macros.specs.converters import (
     build_converter_case_context,
@@ -30,18 +29,16 @@ from docs_macros.specs.models import (
     SharedFileContext,
 )
 from specs._loader.converter_spec import RuleCatalogue, load_cases, load_error_cases, load_rules
+from specs._loader.pipeline_catalog import resolve_pipeline
 from specs._loader.pipeline_spec import PipelineCase, PipelineRun, load_pipeline_cases
 
 
 def _optional_file_preview(path: Path | None, lang: str | None = None) -> tuple[str | None, CodeBlockContext | None]:
     """Return ``(repo_rel, CodeBlockContext)`` for ``path`` when it exists as a file, else ``(None, None)``.
 
-    :param path: Optional file path to preview.
-    :type path: Path | None
-    :param lang: Optional Pygments language override.
-    :type lang: str | None
-    :return: Pair of repository-relative path and code block context, or ``(None, None)``.
-    :rtype: tuple[str | None, CodeBlockContext | None]
+    :param Path | None path: Optional file path to preview.
+    :param str | None lang: Optional Pygments language override.
+    :return tuple[str | None, CodeBlockContext | None]: Pair of repository-relative path and code block context, or ``(None, None)``.
     """
     if path is None or not path.is_file():
         return (None, None)
@@ -51,12 +48,9 @@ def _optional_file_preview(path: Path | None, lang: str | None = None) -> tuple[
 def build_pipeline_run_context(case: PipelineCase, run: PipelineRun) -> PipelineRunContext:
     """Build ``PipelineRunContext`` for a single ``PipelineRun``.
 
-    :param case: Enclosing pipeline case manifest.
-    :type case: PipelineCase
-    :param run: Pipeline run manifest entry.
-    :type run: PipelineRun
-    :return: Populated ``PipelineRunContext``.
-    :rtype: PipelineRunContext
+    :param PipelineCase case: Enclosing pipeline case manifest.
+    :param PipelineRun run: Pipeline run manifest entry.
+    :return PipelineRunContext: Populated ``PipelineRunContext``.
     """
     settings_rel, settings_block = _optional_file_preview(run.settings_file)
 
@@ -111,14 +105,10 @@ def build_pipeline_case_context(
 ) -> PipelineCaseContext:
     """Build ``PipelineCaseContext`` for a ``PipelineCase`` manifest entry.
 
-    :param case: Pipeline case manifest.
-    :type case: PipelineCase
-    :param catalogue: Parsed rule catalogue.
-    :type catalogue: RuleCatalogue
-    :param include_runs: Whether to load detailed run input and output previews.
-    :type include_runs: bool
-    :return: Populated ``PipelineCaseContext``.
-    :rtype: PipelineCaseContext
+    :param PipelineCase case: Pipeline case manifest.
+    :param RuleCatalogue catalogue: Parsed rule catalogue.
+    :param bool include_runs: Whether to load detailed run input and output previews.
+    :return PipelineCaseContext: Populated ``PipelineCaseContext``.
     """
     resolved = resolve_pipeline(case.pipeline)
     cls_name = resolved.settings_cls.__name__ if resolved.settings_cls else ""
@@ -143,10 +133,8 @@ def build_pipeline_case_context(
 def build_pipeline_spec_context(name_or_config: str | PipelineSpecConfig) -> PipelineSpecPageContext:
     """Build the ``PipelineSpecPageContext`` view model for ``pages/pipeline_spec.md.j2``.
 
-    :param name_or_config: Pipeline spec key or ``PipelineSpecConfig`` instance.
-    :type name_or_config: str | PipelineSpecConfig
-    :return: Populated ``PipelineSpecPageContext``.
-    :rtype: PipelineSpecPageContext
+    :param str | PipelineSpecConfig name_or_config: Pipeline spec key or ``PipelineSpecConfig`` instance.
+    :return PipelineSpecPageContext: Populated ``PipelineSpecPageContext``.
     """
     spec = resolve_pipeline_config(name_or_config)
     catalogue = load_rules(spec.data_dir / "rules.yaml")

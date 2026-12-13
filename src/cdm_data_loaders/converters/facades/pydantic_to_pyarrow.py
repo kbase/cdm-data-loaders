@@ -21,10 +21,8 @@ DEFAULT_EMITTER: Final[PyArrowEmitter] = PyArrowEmitter(max_nesting=100)
 def resolve_scalar_type(annotation: object) -> tuple[pa.DataType, str]:
     """Map a scalar Python / Pydantic type annotation to its PyArrow DataType and ``pydantic_type`` label.
 
-    :param annotation: scalar type annotation (e.g. ``int``, ``AwareDatetime``, ``Annotated[Decimal, Field(...)]``)
-    :type annotation: object
-    :return: ``(pa.DataType, pydantic_type)``
-    :rtype: tuple[pa.DataType, str]
+    :param object annotation: scalar type annotation (e.g. ``int``, ``AwareDatetime``, ``Annotated[Decimal, Field(...)]``)
+    :return tuple[pa.DataType, str]: ``(pa.DataType, pydantic_type)``
     :raises PydanticToPyArrowError: if ``annotation`` is not a supported scalar type
     """
     node = PydanticReader(
@@ -44,14 +42,10 @@ def generate_pyarrow_schema(
 ) -> pa.Schema:
     """Generate a deterministic PyArrow Schema from a Pydantic v2 ``BaseModel`` subclass.
 
-    :param model: concrete Pydantic ``BaseModel`` subclass
-    :type model: type[BaseModel]
-    :param max_recursion_depth: maximum expansion depth for recursive ``BaseModel`` references
-    :type max_recursion_depth: int
-    :param by_alias: when ``True``, use ``serialization_alias`` or ``alias`` for field names
-    :type by_alias: bool
-    :return: PyArrow schema with top-level fields corresponding to model fields
-    :rtype: pa.Schema
+    :param type[BaseModel] model: concrete Pydantic ``BaseModel`` subclass
+    :param int max_recursion_depth: maximum expansion depth for recursive ``BaseModel`` references
+    :param bool by_alias: when ``True``, use ``serialization_alias`` or ``alias`` for field names
+    :return pa.Schema: PyArrow schema with top-level fields corresponding to model fields
     :raises PydanticToPyArrowError: if ``model`` is invalid or uses an unsupported construct
     """
     doc = PydanticReader(
@@ -76,10 +70,8 @@ class PydanticToPyArrow(PyArrowCodegenMixin[type[BaseModel]]):
     def _read(self, model: type[BaseModel]) -> SchemaDocument:
         """Read ``model`` into a converter IR ``SchemaDocument``.
 
-        :param model: Concrete Pydantic ``BaseModel`` subclass.
-        :type model: type[BaseModel]
-        :return: Parsed ``SchemaDocument``.
-        :rtype: SchemaDocument
+        :param type[BaseModel] model: Concrete Pydantic ``BaseModel`` subclass.
+        :return SchemaDocument: Parsed ``SchemaDocument``.
         """
         return PydanticReader(
             max_recursion_depth=self.max_recursion_depth,
@@ -91,9 +83,7 @@ class PydanticToPyArrow(PyArrowCodegenMixin[type[BaseModel]]):
     def convert(self, model: type[BaseModel]) -> pa.Schema:
         """Convert a Pydantic ``BaseModel`` subclass to a ``pa.Schema``.
 
-        :param model: concrete Pydantic ``BaseModel`` subclass
-        :type model: type[BaseModel]
-        :return: converted PyArrow schema
-        :rtype: pa.Schema
+        :param type[BaseModel] model: concrete Pydantic ``BaseModel`` subclass
+        :return pa.Schema: converted PyArrow schema
         """
         return DEFAULT_EMITTER.emit(self._read(model))

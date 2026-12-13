@@ -27,8 +27,7 @@ class InMemoryConfigProvider(BaseDocProvider):
     def __init__(self, initial: dict[str, Any] | None = None) -> None:
         """Initialize the provider with a deep copy of ``initial``.
 
-        :param initial: Optional initial configuration document.
-        :type initial: dict[str, Any] | None
+        :param dict[str, Any] | None initial: Optional initial configuration document.
         """
         super().__init__(deepcopy(initial or {}))
 
@@ -36,8 +35,7 @@ class InMemoryConfigProvider(BaseDocProvider):
     def name(self) -> str:
         """Return provider display name.
 
-        :return: Provider name.
-        :rtype: str
+        :return str: Provider name.
         """
         return "InMemoryConfigProvider"
 
@@ -45,8 +43,7 @@ class InMemoryConfigProvider(BaseDocProvider):
     def supports_secrets(self) -> bool:
         """Return ``False`` so ``dlt.config`` selects this provider as its writable target.
 
-        :return: ``False``.
-        :rtype: bool
+        :return bool: ``False``.
         """
         return False
 
@@ -54,8 +51,7 @@ class InMemoryConfigProvider(BaseDocProvider):
     def supports_sections(self) -> bool:
         """Return whether nested configuration sections are supported.
 
-        :return: ``True``.
-        :rtype: bool
+        :return bool: ``True``.
         """
         return True
 
@@ -63,8 +59,7 @@ class InMemoryConfigProvider(BaseDocProvider):
     def is_writable(self) -> bool:
         """Return whether runtime writes are supported.
 
-        :return: ``True``.
-        :rtype: bool
+        :return bool: ``True``.
         """
         return True
 
@@ -76,8 +71,7 @@ class InMemorySecretsProvider(InMemoryConfigProvider):
     def name(self) -> str:
         """Return provider display name.
 
-        :return: Provider name.
-        :rtype: str
+        :return str: Provider name.
         """
         return "InMemorySecretsProvider"
 
@@ -85,8 +79,7 @@ class InMemorySecretsProvider(InMemoryConfigProvider):
     def supports_secrets(self) -> bool:
         """Return ``True`` for secrets resolution.
 
-        :return: ``True``.
-        :rtype: bool
+        :return bool: ``True``.
         """
         return True
 
@@ -95,8 +88,7 @@ class InMemorySecretsProvider(InMemoryConfigProvider):
 def dlt_config_unset() -> Generator[None]:
     """Set ``dlt.config`` to ``None`` for the duration of a test block.
 
-    :return: Context manager yielding ``None``.
-    :rtype: Generator[None]
+    :return Generator[None]: Context manager yielding ``None``.
     """
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(dlt, "config", None)
@@ -107,8 +99,7 @@ def dlt_config_unset() -> Generator[None]:
 def deactivated_pipeline() -> Generator[None]:
     """Deactivate any active dlt pipeline before and after the wrapped block.
 
-    :return: Context manager yielding ``None``.
-    :rtype: Generator[None]
+    :return Generator[None]: Context manager yielding ``None``.
     """
     container = Container()
     if container[PipelineContext].is_active():
@@ -127,12 +118,9 @@ def isolated_dlt_config(
 ) -> Generator[InMemoryConfigProvider]:
     """Swap dlt's config provider chain for isolated in-memory providers, restored on exit.
 
-    :param config: Optional seeded configuration document.
-    :type config: dict[str, Any] | None
-    :param secrets: Optional seeded secrets document.
-    :type secrets: dict[str, Any] | None
-    :return: Generator yielding the writable ``InMemoryConfigProvider``.
-    :rtype: Generator[InMemoryConfigProvider]
+    :param dict[str, Any] | None config: Optional seeded configuration document.
+    :param dict[str, Any] | None secrets: Optional seeded secrets document.
+    :return Generator[InMemoryConfigProvider]: Generator yielding the writable ``InMemoryConfigProvider``.
     """
     run_ctx: PluggableRunContext = Container()[PluggableRunContext]
     old_providers: ConfigProvidersContainer = run_ctx.providers
@@ -151,10 +139,8 @@ def isolated_dlt_config(
 def load_dlt_toml_files(config_dir: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     """Load ``config.toml`` and ``secrets.toml`` from ``config_dir`` as nested dicts.
 
-    :param config_dir: Directory containing ``config.toml`` and/or ``secrets.toml``.
-    :type config_dir: Path
-    :return: Pair of ``(config_dict, secrets_dict)``.
-    :rtype: tuple[dict[str, Any], dict[str, Any]]
+    :param Path config_dir: Directory containing ``config.toml`` and/or ``secrets.toml``.
+    :return tuple[dict[str, Any], dict[str, Any]]: Pair of ``(config_dict, secrets_dict)``.
     :raises FileNotFoundError: If ``config_dir`` does not exist or is not a directory.
     """
     resolved_dir = Path(config_dir)

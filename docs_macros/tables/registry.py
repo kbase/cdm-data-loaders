@@ -177,10 +177,9 @@ TABLE_TEMPLATE_REGISTRY: Final[MappingProxyType[str, tuple[tuple[str, ...], Call
 def build_table_context(table_id: str) -> TableRenderContext:
     """Resolve ``table_id`` in ``TABLE_TEMPLATE_REGISTRY`` into a ``TableRenderContext``.
 
-    :param table_id: Canonical reference table identifier.
-    :type table_id: str
-    :return: Bound ``TableRenderContext`` with headers and extracted rows.
-    :rtype: TableRenderContext
+    :param str table_id: Canonical reference table identifier.
+    :return TableRenderContext: Bound ``TableRenderContext`` with headers and extracted rows.
+    :raises KeyError: if table_id not in TABLE_TEMPLATE_REGISTRY
     """
     if table_id not in TABLE_TEMPLATE_REGISTRY:
         msg = f"Unknown reference table identifier: {table_id!r}"

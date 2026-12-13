@@ -14,8 +14,7 @@ from tests.helpers.iceberg_catalog import SIMPLE_ICEBERG_SCHEMA, WIDE_ICEBERG_SC
 def dlt_to_jsonschema_converter() -> DltToJSONSchema:
     """Return a ``DltToJSONSchema`` instance configured with default settings.
 
-    :return: Default ``DltToJSONSchema`` converter.
-    :rtype: DltToJSONSchema
+    :return DltToJSONSchema: Default ``DltToJSONSchema`` converter.
     """
     return DltToJSONSchema()
 
@@ -24,8 +23,7 @@ def dlt_to_jsonschema_converter() -> DltToJSONSchema:
 def jsonschema_to_dlt_converter() -> JSONSchemaToDlt:
     """Return a ``JSONSchemaToDlt`` instance configured with default settings.
 
-    :return: Default ``JSONSchemaToDlt`` converter.
-    :rtype: JSONSchemaToDlt
+    :return JSONSchemaToDlt: Default ``JSONSchemaToDlt`` converter.
     """
     return JSONSchemaToDlt(schema_name="test_source")
 
@@ -34,8 +32,7 @@ def jsonschema_to_dlt_converter() -> JSONSchemaToDlt:
 def nested_json_converter() -> JSONSchemaToDlt:
     """Return a ``JSONSchemaToDlt`` instance that preserves nested structures as JSON columns.
 
-    :return: ``JSONSchemaToDlt`` with ``skip_nested_types=True``.
-    :rtype: JSONSchemaToDlt
+    :return JSONSchemaToDlt: ``JSONSchemaToDlt`` with ``skip_nested_types=True``.
     """
     return JSONSchemaToDlt(schema_name="test_source", skip_nested_types=True)
 
@@ -44,8 +41,7 @@ def nested_json_converter() -> JSONSchemaToDlt:
 def jsonschema_to_pyspark_converter() -> JSONSchemaToPySpark:
     """Return a ``JSONSchemaToPySpark`` instance configured with default settings.
 
-    :return: Default ``JSONSchemaToPySpark`` converter.
-    :rtype: JSONSchemaToPySpark
+    :return JSONSchemaToPySpark: Default ``JSONSchemaToPySpark`` converter.
     """
     return JSONSchemaToPySpark()
 
@@ -54,8 +50,7 @@ def jsonschema_to_pyspark_converter() -> JSONSchemaToPySpark:
 def jsonschema_to_pyarrow_converter() -> JSONSchemaToPyArrow:
     """Return a ``JSONSchemaToPyArrow`` instance configured with default settings.
 
-    :return: Default ``JSONSchemaToPyArrow`` converter.
-    :rtype: JSONSchemaToPyArrow
+    :return JSONSchemaToPyArrow: Default ``JSONSchemaToPyArrow`` converter.
     """
     return JSONSchemaToPyArrow()
 
@@ -64,8 +59,7 @@ def jsonschema_to_pyarrow_converter() -> JSONSchemaToPyArrow:
 def simple_schema() -> Schema:
     """Return a minimal two-column PyIceberg ``Schema``.
 
-    :return: Simple PyIceberg schema.
-    :rtype: Schema
+    :return Schema: Simple PyIceberg schema.
     """
     return SIMPLE_ICEBERG_SCHEMA
 
@@ -74,7 +68,6 @@ def simple_schema() -> Schema:
 def wide_schema() -> Schema:
     """Return a PyIceberg ``Schema`` exercising scalars, structs, lists, and maps.
 
-    :return: Wide PyIceberg schema.
-    :rtype: Schema
+    :return Schema: Wide PyIceberg schema.
     """
     return WIDE_ICEBERG_SCHEMA

@@ -37,12 +37,9 @@ def transform_uniprot_id_mapping(
     ``f"{db_reference_type}:{db_reference_id}"``, and ``source`` as the basename of the
     input file being parsed.
 
-    :param table: validated PyArrow table of raw ID mapping records
-    :type table: pa.Table
-    :param ctx: transform context carrying the input table name and source file metadata
-    :type ctx: TransformContext
-    :return: mapping routing the standardised PyArrow table to ``id_mapping`` (or empty dict for 0-row input)
-    :rtype: dict[str, pa.Table]
+    :param pa.Table table: validated PyArrow table of raw ID mapping records
+    :param TransformContext ctx: transform context carrying the input table name and source file metadata
+    :return dict[str, pa.Table]: mapping routing the standardised PyArrow table to ``id_mapping`` (or empty dict for 0-row input)
     """
     if table.num_rows == 0:
         return {}

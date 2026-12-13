@@ -92,20 +92,13 @@ def fake_xmltopyarrow_settings(
 ) -> XmlToPyArrowSettings:
     """Build a ``MagicMock`` ``XmlToPyArrowSettings`` configured for single-tag mode.
 
-    :param table_name: Target table name.
-    :type table_name: str
-    :param xml_tag: XML element tag name to stream.
-    :type xml_tag: str
-    :param xsd_text: Raw XSD document text.
-    :type xsd_text: str
-    :param buffer_size: Maximum buffered rows per page.
-    :type buffer_size: int
-    :param log_interval: Entry count interval for progress logs.
-    :type log_interval: int
-    :param max_recursion_depth: Maximum XSD recursion depth.
-    :type max_recursion_depth: int
-    :return: Configured ``XmlToPyArrowSettings`` mock.
-    :rtype: XmlToPyArrowSettings
+    :param str table_name: Target table name.
+    :param str xml_tag: XML element tag name to stream.
+    :param str xsd_text: Raw XSD document text.
+    :param int buffer_size: Maximum buffered rows per page.
+    :param int log_interval: Entry count interval for progress logs.
+    :param int max_recursion_depth: Maximum XSD recursion depth.
+    :return XmlToPyArrowSettings: Configured ``XmlToPyArrowSettings`` mock.
     """
     settings = MagicMock(spec=XmlToPyArrowSettings)
     settings.buffer_size = buffer_size
@@ -147,20 +140,13 @@ def fake_xmltopyarrow_level_settings(
 ) -> XmlToPyArrowSettings:
     """Build a ``MagicMock`` ``XmlToPyArrowSettings`` configured for level-based multi-table mode.
 
-    :param xml_level: Target XML nesting depth.
-    :type xml_level: int
-    :param root_tag: Optional root XML tag anchor.
-    :type root_tag: str | None
-    :param xsd_text: Raw XSD document text.
-    :type xsd_text: str
-    :param buffer_size: Maximum buffered rows per page.
-    :type buffer_size: int
-    :param log_interval: Entry count interval for progress logs.
-    :type log_interval: int
-    :param max_recursion_depth: Maximum XSD recursion depth.
-    :type max_recursion_depth: int
-    :return: Configured ``XmlToPyArrowSettings`` mock.
-    :rtype: XmlToPyArrowSettings
+    :param int xml_level: Target XML nesting depth.
+    :param str | None root_tag: Optional root XML tag anchor.
+    :param str xsd_text: Raw XSD document text.
+    :param int buffer_size: Maximum buffered rows per page.
+    :param int log_interval: Entry count interval for progress logs.
+    :param int max_recursion_depth: Maximum XSD recursion depth.
+    :return XmlToPyArrowSettings: Configured ``XmlToPyArrowSettings`` mock.
     """
     settings = MagicMock(spec=XmlToPyArrowSettings)
     settings.buffer_size = buffer_size

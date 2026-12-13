@@ -14,10 +14,8 @@ TEST_BUCKET: Final[PurePosixPath] = PurePosixPath(TEST_BUCKET_STR)
 def md5_hex(data: bytes) -> str:
     """Return the lowercase hexadecimal MD5 digest of ``data``.
 
-    :param data: Payload bytes.
-    :type data: bytes
-    :return: Hex-encoded MD5 digest.
-    :rtype: str
+    :param bytes data: Payload bytes.
+    :return str: Hex-encoded MD5 digest.
     """
     return hashlib.md5(data, usedforsecurity=False).hexdigest()
 
@@ -25,14 +23,10 @@ def md5_hex(data: bytes) -> str:
 def write_manifest(tmp_path: Path, accessions: list[str], name: str = "manifest.txt") -> Path:
     """Write a manifest file containing one accession per line.
 
-    :param tmp_path: Target directory.
-    :type tmp_path: Path
-    :param accessions: Accession strings to write.
-    :type accessions: list[str]
-    :param name: Filename inside ``tmp_path``.
-    :type name: str
-    :return: Written manifest file path.
-    :rtype: Path
+    :param Path tmp_path: Target directory.
+    :param list[str] accessions: Accession strings to write.
+    :param str name: Filename inside ``tmp_path``.
+    :return Path: Written manifest file path.
     """
     path = tmp_path / name
     path.write_text("\n".join(accessions) + "\n", encoding="utf-8")
@@ -50,20 +44,13 @@ def stage_files_with_sidecars(
 ) -> list[PurePosixPath]:
     """Stage files under ``staging_base`` in S3 with optional ``.md5`` and ``.crc64nvme`` sidecars.
 
-    :param s3: Boto3 ``S3Client`` instance.
-    :type s3: S3Client
-    :param staging_base: Base S3 key prefix.
-    :type staging_base: PurePosixPath
-    :param files: Mapping of relative file paths to payload bytes.
-    :type files: dict[PurePosixPath, bytes]
-    :param bucket: Target S3 bucket path.
-    :type bucket: PurePosixPath
-    :param with_md5: Whether to upload ``.md5`` sidecar objects.
-    :type with_md5: bool
-    :param with_crc64: Whether to upload ``.crc64nvme`` sidecar objects.
-    :type with_crc64: bool
-    :return: Staged data file keys (excluding sidecar keys).
-    :rtype: list[PurePosixPath]
+    :param S3Client s3: Boto3 ``S3Client`` instance.
+    :param PurePosixPath staging_base: Base S3 key prefix.
+    :param dict[PurePosixPath, bytes] files: Mapping of relative file paths to payload bytes.
+    :param PurePosixPath bucket: Target S3 bucket path.
+    :param bool with_md5: Whether to upload ``.md5`` sidecar objects.
+    :param bool with_crc64: Whether to upload ``.crc64nvme`` sidecar objects.
+    :return list[PurePosixPath]: Staged data file keys (excluding sidecar keys).
     """
     keys: list[PurePosixPath] = []
     for fname, content in files.items():
@@ -92,14 +79,10 @@ def list_all_keys(
 ) -> list[PurePosixPath]:
     """List all object keys in ``bucket`` under an optional ``prefix``.
 
-    :param s3: Boto3 ``S3Client`` instance.
-    :type s3: S3Client
-    :param bucket: Target S3 bucket path.
-    :type bucket: PurePosixPath
-    :param prefix: Optional key prefix filter.
-    :type prefix: PurePosixPath | None
-    :return: Sorted list of S3 object keys.
-    :rtype: list[PurePosixPath]
+    :param S3Client s3: Boto3 ``S3Client`` instance.
+    :param PurePosixPath bucket: Target S3 bucket path.
+    :param PurePosixPath | None prefix: Optional key prefix filter.
+    :return list[PurePosixPath]: Sorted list of S3 object keys.
     """
     keys: list[PurePosixPath] = []
     paginator = s3.get_paginator("list_objects_v2")

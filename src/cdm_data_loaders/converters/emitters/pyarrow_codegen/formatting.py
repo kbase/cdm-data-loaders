@@ -254,7 +254,7 @@ def format_python_source(source: str) -> str:
         check=True,
     ).stdout
     checked = subprocess.run(  # noqa: S603
-        [ruff, "check", "--fix", "--stdin-filename", "schema.py", "-"],
+        [ruff, "check", "--fix", "--stdin-filename", "schema.py", "--extend-ignore", "F401", "-"],
         input=formatted,
         text=True,
         capture_output=True,

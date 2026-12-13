@@ -31,10 +31,8 @@ type Splits = dict[tuple[Source, Period], pd.DataFrame]
 def parse_assembly_dir(assembly_dir: str) -> tuple[str, str]:
     """Split an assembly directory name into ``(accession_id, assembly_name)``.
 
-    :param assembly_dir: assembly directory string (for example, ``"GCF_000123456.1_SomeName"``)
-    :type assembly_dir: str
-    :return: tuple of ``(accession_id, assembly_name)``
-    :rtype: tuple[str, str]
+    :param str assembly_dir: assembly directory string (for example, ``"GCF_000123456.1_SomeName"``)
+    :return tuple[str, str]: tuple of ``(accession_id, assembly_name)``
     :raises ValueError: if ``assembly_dir`` does not match the NCBI directory pattern
     """
     match = ASSEMBLY_DIR_REGEX.match(assembly_dir)
@@ -47,10 +45,8 @@ def parse_assembly_dir(assembly_dir: str) -> tuple[str, str]:
 def infer_source(assembly_id: str) -> Source:
     """Infer whether ``assembly_id`` belongs to RefSeq or GenBank.
 
-    :param assembly_id: assembly accession identifier
-    :type assembly_id: str
-    :return: :class:`Source` enum member
-    :rtype: Source
+    :param str assembly_id: assembly accession identifier
+    :return Source: :class:`Source` enum member
     :raises ValueError: if ``assembly_id`` lacks a ``GCF_`` or ``GCA_`` prefix
     """
     for source_name, prefix in DATABASE_ACC_PREFIX.items():
@@ -63,10 +59,8 @@ def infer_source(assembly_id: str) -> Source:
 def load_ftp_mod_times(path: Path) -> pd.DataFrame:
     """Load and parse ``ftp_mod_times.txt(.gz)`` into a tidy DataFrame.
 
-    :param path: path to the raw TSV modification times file
-    :type path: Path
-    :return: DataFrame with ``assembly_dir``, ``assembly_id``, ``assembly_name``, ``source``, and ``modification_date``
-    :rtype: pd.DataFrame
+    :param Path path: path to the raw TSV modification times file
+    :return pd.DataFrame: DataFrame with ``assembly_dir``, ``assembly_id``, ``assembly_name``, ``source``, and ``modification_date``
     """
     raw = pd.read_csv(
         path,
@@ -88,10 +82,8 @@ def load_ftp_mod_times(path: Path) -> pd.DataFrame:
 def load_interesting_assembly_ids(path: Path) -> set[str]:
     """Read a single-column headerless file of assembly IDs of interest.
 
-    :param path: path to the assembly ID list file
-    :type path: Path
-    :return: set of assembly accession strings
-    :rtype: set[str]
+    :param Path path: path to the assembly ID list file
+    :return set[str]: set of assembly accession strings
     """
     df = pd.read_csv(path, sep="\t", header=None, names=["assembly_id"], dtype=str)
     return set(df["assembly_id"])
@@ -105,14 +97,10 @@ def build_interesting_membership_mask(
 ) -> pd.Series:
     """Build a boolean Series selecting rows to retain from ``parsed_df``.
 
-    :param parsed_df: parsed modification times DataFrame
-    :type parsed_df: pd.DataFrame
-    :param interesting_ids: allowlist of assembly accessions
-    :type interesting_ids: set[str]
-    :param filter_refseq: when ``True``, filter RefSeq rows against ``interesting_ids`` as well as GenBank rows
-    :type filter_refseq: bool
-    :return: boolean selection mask
-    :rtype: pd.Series
+    :param pd.DataFrame parsed_df: parsed modification times DataFrame
+    :param set[str] interesting_ids: allowlist of assembly accessions
+    :param bool filter_refseq: when ``True``, filter RefSeq rows against ``interesting_ids`` as well as GenBank rows
+    :return pd.Series: boolean selection mask
     """
     in_interesting = parsed_df["assembly_id"].isin(interesting_ids)
     if filter_refseq:
@@ -130,14 +118,10 @@ def filter_to_interesting(
 ) -> pd.DataFrame:
     """Filter and deduplicate ``parsed_df`` to the latest modification date per interesting assembly ID.
 
-    :param parsed_df: parsed modification times DataFrame
-    :type parsed_df: pd.DataFrame
-    :param interesting_ids: allowlist of assembly accessions
-    :type interesting_ids: set[str]
-    :param filter_refseq: when ``True``, filter RefSeq rows against ``interesting_ids``
-    :type filter_refseq: bool
-    :return: deduplicated DataFrame sorted by ``assembly_id``
-    :rtype: pd.DataFrame
+    :param pd.DataFrame parsed_df: parsed modification times DataFrame
+    :param set[str] interesting_ids: allowlist of assembly accessions
+    :param bool filter_refseq: when ``True``, filter RefSeq rows against ``interesting_ids``
+    :return pd.DataFrame: deduplicated DataFrame sorted by ``assembly_id``
     """
     mask = build_interesting_membership_mask(parsed_df, interesting_ids, filter_refseq=filter_refseq)
     subset = parsed_df[mask].copy()
@@ -149,12 +133,9 @@ def filter_to_interesting(
 def split_by_period(interesting_df: pd.DataFrame, mod_date: date) -> dict[Period, pd.DataFrame]:
     """Partition ``interesting_df`` into rows on/after ``mod_date`` vs before ``mod_date``.
 
-    :param interesting_df: filtered assemblies DataFrame
-    :type interesting_df: pd.DataFrame
-    :param mod_date: modification date threshold
-    :type mod_date: date
-    :return: dictionary keyed by :class:`Period`
-    :rtype: dict[Period, pd.DataFrame]
+    :param pd.DataFrame interesting_df: filtered assemblies DataFrame
+    :param date mod_date: modification date threshold
+    :return dict[Period, pd.DataFrame]: dictionary keyed by :class:`Period`
     """
     is_after = interesting_df["modification_date"] >= mod_date
     return {
@@ -166,10 +147,8 @@ def split_by_period(interesting_df: pd.DataFrame, mod_date: date) -> dict[Period
 def split_by_source(df: pd.DataFrame) -> dict[Source, pd.DataFrame]:
     """Partition ``df`` by its ``source`` column.
 
-    :param df: assemblies DataFrame
-    :type df: pd.DataFrame
-    :return: dictionary keyed by :class:`Source`
-    :rtype: dict[Source, pd.DataFrame]
+    :param pd.DataFrame df: assemblies DataFrame
+    :return dict[Source, pd.DataFrame]: dictionary keyed by :class:`Source`
     """
     return {source: df[df["source"] == source] for source in Source}
 
@@ -177,12 +156,9 @@ def split_by_source(df: pd.DataFrame) -> dict[Source, pd.DataFrame]:
 def build_splits(interesting_df: pd.DataFrame, mod_date: date) -> Splits:
     """Build the four ``(Source, Period)`` DataFrame partitions.
 
-    :param interesting_df: filtered assemblies DataFrame
-    :type interesting_df: pd.DataFrame
-    :param mod_date: modification date threshold
-    :type mod_date: date
-    :return: dictionary keyed by ``(Source, Period)``
-    :rtype: Splits
+    :param pd.DataFrame interesting_df: filtered assemblies DataFrame
+    :param date mod_date: modification date threshold
+    :return Splits: dictionary keyed by ``(Source, Period)``
     """
     by_period = split_by_period(interesting_df, mod_date)
     splits: Splits = {}
@@ -195,10 +171,8 @@ def build_splits(interesting_df: pd.DataFrame, mod_date: date) -> Splits:
 def save_tsv(df: pd.DataFrame, path: Path) -> None:
     """Write ``df`` as a tab-separated file at ``path``.
 
-    :param df: DataFrame to write
-    :type df: pd.DataFrame
-    :param path: destination TSV file path
-    :type path: Path
+    :param pd.DataFrame df: DataFrame to write
+    :param Path path: destination TSV file path
     """
     df.to_csv(path, sep="\t", index=False)
     logger.info("Wrote %d rows -> %s", len(df), path)
@@ -207,12 +181,9 @@ def save_tsv(df: pd.DataFrame, path: Path) -> None:
 def batch_count(n_items: int, batch_size: int) -> int:
     """Compute the number of batches needed for ``n_items`` at ``batch_size``.
 
-    :param n_items: total item count
-    :type n_items: int
-    :param batch_size: items per batch
-    :type batch_size: int
-    :return: number of batches
-    :rtype: int
+    :param int n_items: total item count
+    :param int batch_size: items per batch
+    :return int: number of batches
     """
     return math.ceil(n_items / batch_size) if n_items else 0
 
@@ -220,12 +191,9 @@ def batch_count(n_items: int, batch_size: int) -> int:
 def compute_batch_width(splits: Splits, batch_size: int) -> int:
     """Compute zero-padding digit width across all ``splits`` for ``batch_size``.
 
-    :param splits: ``(Source, Period)`` DataFrame splits
-    :type splits: Splits
-    :param batch_size: items per batch
-    :type batch_size: int
-    :return: minimum zero-padding width (at least ``1``)
-    :rtype: int
+    :param Splits splits: ``(Source, Period)`` DataFrame splits
+    :param int batch_size: items per batch
+    :return int: minimum zero-padding width (at least ``1``)
     """
     max_batches = max((batch_count(len(df), batch_size) for df in splits.values()), default=0)
     return max(len(str(max_batches)), 1)
@@ -234,18 +202,12 @@ def compute_batch_width(splits: Splits, batch_size: int) -> int:
 def write_id_batches(ids: list[str], out_dir: Path, prefix: str, batch_size: int, width: int) -> int:
     """Write numbered batch text files of assembly IDs under ``out_dir``.
 
-    :param ids: ordered assembly IDs
-    :type ids: list[str]
-    :param out_dir: output directory for batch files
-    :type out_dir: Path
-    :param prefix: file name prefix
-    :type prefix: str
-    :param batch_size: maximum IDs per batch file
-    :type batch_size: int
-    :param width: zero-padding digit width for batch file numbers
-    :type width: int
-    :return: number of batch files written
-    :rtype: int
+    :param list[str] ids: ordered assembly IDs
+    :param Path out_dir: output directory for batch files
+    :param str prefix: file name prefix
+    :param int batch_size: maximum IDs per batch file
+    :param int width: zero-padding digit width for batch file numbers
+    :return int: number of batch files written
     """
     n_written = 0
     for i, chunk in enumerate(itertools.batched(ids, batch_size, strict=False), start=1):

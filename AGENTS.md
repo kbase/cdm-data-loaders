@@ -33,7 +33,8 @@ Every code change that alters CLI flags, settings classes, public APIs, schemas,
 ## Tool Call Loop Guardrail
 
 - Before a tool call, identify the purpose of the call and the decision its result will inform.
-- After the probe returns, record the result in one sentence and act on it.
+- After the tool returns, record the result in one sentence and act on it.
 - Never run an identical call twice unless its inputs or relevant state changed.
-- If repetition seems necessary, stop and state what new information the repeat would provide. If there is none, proceed with implementation or ask the user.
+- If repetition seems necessary, stop and state what new information the repeat would provide. If there is no new information, skip the tool call and proceed with the user-assigned task.
+- When running successive tool calls, check the 10 previous tool calls and ensure you are not looping through the same commands. If you are, stop. Assess whether the task can be completed without the tool call. If not, ask the user how to proceed.
 - Use tests for verification, not repeated exploratory tool calls.

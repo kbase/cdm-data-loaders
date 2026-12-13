@@ -14,12 +14,9 @@ from tests.helpers.xml_samples import make_xmltopyarrow_settings_factory
 def settings_factory(tmp_path: Path, library_xsd: Path) -> Callable[..., Any]:
     """Return a factory building ``XmlToPyArrowSettings`` (or ``CtsSettings``) with overridable fields.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param library_xsd: Minimal library XSD file fixture.
-    :type library_xsd: Path
-    :return: Settings factory callable.
-    :rtype: Callable[..., Any]
+    :param Path tmp_path: Per-test temporary directory.
+    :param Path library_xsd: Minimal library XSD file fixture.
+    :return Callable[..., Any]: Settings factory callable.
     """
     return make_xmltopyarrow_settings_factory(tmp_path, library_xsd, {"dlt_dev_mode": True})
 
@@ -28,12 +25,9 @@ def settings_factory(tmp_path: Path, library_xsd: Path) -> Callable[..., Any]:
 def copy_xsd_fixture(tmp_path: Path, test_data_dir: Path) -> Callable[[str], str]:
     """Return a helper copying an XSD file from ``tests/data/xsd`` into ``tmp_path / 'input'``.
 
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param test_data_dir: Root ``tests/data`` directory fixture.
-    :type test_data_dir: Path
-    :return: Copy callable returning the destination XSD path string.
-    :rtype: Callable[[str], str]
+    :param Path tmp_path: Per-test temporary directory.
+    :param Path test_data_dir: Root ``tests/data`` directory fixture.
+    :return Callable[[str], str]: Copy callable returning the destination XSD path string.
     """
 
     def _copy(filename: str) -> str:

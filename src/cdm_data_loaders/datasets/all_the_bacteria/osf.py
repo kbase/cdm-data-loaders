@@ -27,10 +27,8 @@ REQUIRED_ATB_FIELDNAMES: Final[frozenset[str]] = frozenset({"project", "filename
 def load_patterns(pattern_file: Path) -> re.Pattern[str] | None:
     """Load a pattern file and compile non-empty lines into a combined regular expression.
 
-    :param pattern_file: path to a text file with one literal or trailing-``*`` pattern per line
-    :type pattern_file: Path
-    :return: compiled regular expression, or ``None`` if the file cannot be read or has no non-blank lines
-    :rtype: re.Pattern[str] | None
+    :param Path pattern_file: path to a text file with one literal or trailing-``*`` pattern per line
+    :return re.Pattern[str] | None: compiled regular expression, or ``None`` if the file cannot be read or has no non-blank lines
     """
     patterns: list[str] = []
     try:
@@ -53,10 +51,8 @@ def load_patterns(pattern_file: Path) -> re.Pattern[str] | None:
 def download_osf_index_tsv(raw_data_dir: Path) -> Path:
     """Download the AllTheBacteria file index TSV from OSF into ``raw_data_dir``.
 
-    :param raw_data_dir: local directory to save ``all_atb_files.tsv`` into
-    :type raw_data_dir: Path
-    :return: path to the downloaded TSV file
-    :rtype: Path
+    :param Path raw_data_dir: local directory to save ``all_atb_files.tsv`` into
+    :return Path: path to the downloaded TSV file
     :raises RuntimeError: if the OSF API response omits the download link
     """
     raw_data_dir.mkdir(parents=True, exist_ok=True)
@@ -86,12 +82,9 @@ def iter_atb_download_links(
 ) -> Generator[list[dict[str, Any]]]:
     """Parse an ATB file index TSV and yield rows whose ``project`` matches ``pattern_to_match``.
 
-    :param atb_files_tsv: path to the ATB file index TSV file
-    :type atb_files_tsv: Path
-    :param pattern_to_match: compiled regular expression matched against ``row["project"]``
-    :type pattern_to_match: re.Pattern[str]
-    :yield: list of matching TSV row dictionaries
-    :rtype: Generator[list[dict[str, Any]]]
+    :param Path atb_files_tsv: path to the ATB file index TSV file
+    :param re.Pattern[str] pattern_to_match: compiled regular expression matched against ``row["project"]``
+    :yield Generator[list[dict[str, Any]]]: list of matching TSV row dictionaries
     :raises RuntimeError: if the TSV file is empty or missing required header columns
     """
     with atb_files_tsv.open(encoding="utf-8") as index_file:
@@ -123,12 +116,9 @@ def download_osf_files(
 ) -> list[dict[str, Any]]:
     """Download OSF files into ``raw_data_dir`` and return records that succeeded.
 
-    :param raw_data_dir: base directory for downloaded raw files
-    :type raw_data_dir: Path
-    :param atb_file_list: list of file descriptor dictionaries with ``project``, ``filename``, ``url``, and ``md5``
-    :type atb_file_list: list[dict[str, Any]]
-    :return: list of successfully downloaded file records with ``path`` populated
-    :rtype: list[dict[str, Any]]
+    :param Path raw_data_dir: base directory for downloaded raw files
+    :param list[dict[str, Any]] atb_file_list: list of file descriptor dictionaries with ``project``, ``filename``, ``url``, and ``md5``
+    :return list[dict[str, Any]]: list of successfully downloaded file records with ``path`` populated
     """
     client = FileDownloader()
     successful_downloads: list[dict[str, Any]] = []

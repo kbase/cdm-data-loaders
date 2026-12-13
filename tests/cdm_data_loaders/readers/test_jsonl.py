@@ -24,12 +24,9 @@ BACKEND_FILES: Final[dict[str, bytes]] = {
 def read_items(directory: Path, file_glob: str = "*.jsonl*") -> list[Any]:
     """List the ``dlt`` filesystem items in ``directory``.
 
-    :param directory: Root directory to scan.
-    :type directory: Path
-    :param file_glob: Glob pattern for matching files.
-    :type file_glob: str
-    :return: Materialized file item dictionaries.
-    :rtype: list[Any]
+    :param Path directory: Root directory to scan.
+    :param str file_glob: Glob pattern for matching files.
+    :return list[Any]: Materialized file item dictionaries.
     """
     return list(filesystem(bucket_url=str(directory), file_glob=file_glob))
 
@@ -37,12 +34,9 @@ def read_items(directory: Path, file_glob: str = "*.jsonl*") -> list[Any]:
 def read_records(directory: Path, buffer_size: int = 10) -> list[dict[str, Any]]:
     """Stream every line record in ``directory``, flattened across pages.
 
-    :param directory: Root directory containing JSONL files.
-    :type directory: Path
-    :param buffer_size: Maximum records per page.
-    :type buffer_size: int
-    :return: Flattened list of line record dicts.
-    :rtype: list[dict[str, Any]]
+    :param Path directory: Root directory containing JSONL files.
+    :param int buffer_size: Maximum records per page.
+    :return list[dict[str, Any]]: Flattened list of line record dicts.
     """
     return [
         record for page in stream_jsonl_lines(iter(read_items(directory)), buffer_size=buffer_size) for record in page

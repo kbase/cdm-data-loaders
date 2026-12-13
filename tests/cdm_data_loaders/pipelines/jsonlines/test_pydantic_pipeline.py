@@ -275,18 +275,12 @@ def _make_mixed_dict_and_arrow_settings(
 ) -> JsonlPydanticIngestSettings:
     """Stage mixed dict-transformed and Arrow-schematized entity inputs and build settings.
 
-    :param settings_factory: Settings factory fixture.
-    :type settings_factory: Callable[..., JsonlPydanticIngestSettings]
-    :param entity_models_factory: Entity models module factory fixture.
-    :type entity_models_factory: Callable[[dict[str, type[BaseModel]]], str]
-    :param widget_model: Sample entity model class.
-    :type widget_model: type[BaseModel]
-    :param tmp_path: Per-test temporary directory.
-    :type tmp_path: Path
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Configured ``JsonlPydanticIngestSettings`` instance.
-    :rtype: JsonlPydanticIngestSettings
+    :param Callable[..., JsonlPydanticIngestSettings] settings_factory: Settings factory fixture.
+    :param Callable[[dict[str, type[BaseModel]]], str] entity_models_factory: Entity models module factory fixture.
+    :param type[BaseModel] widget_model: Sample entity model class.
+    :param Path tmp_path: Per-test temporary directory.
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return JsonlPydanticIngestSettings: Configured ``JsonlPydanticIngestSettings`` instance.
     """
     models_mod = entity_models_factory({"widget": widget_model, "gadget": widget_model})
     transforms_mod = register_temp_module(

@@ -38,14 +38,11 @@ def compute_multipart_chunksize(file_size: int | None, requested_chunksize: int 
     since it usually indicates an unusually large file. The result is always
     at least `S3_MIN_PART_SIZE`, since S3 rejects smaller multipart parts.
 
-    :param file_size: size of the file to be uploaded, in bytes, or None if unknown
-    :type file_size: int | None
+    :param int | None file_size: size of the file to be uploaded, in bytes, or None if unknown
     :param requested_chunksize: chunksize to use as a starting point, in
-        bytes, defaults to `DEFAULT_MULTIPART_CHUNKSIZE` if not given
-    :type requested_chunksize: int | None, optional
+    :param int | None, optional requested_chunksize: chunksize to use as a starting point, in
     :return: a chunksize, in bytes, safe to use as `TransferConfig.multipart_chunksize`
-        for a file of `file_size` bytes
-    :rtype: int
+    :return int: a chunksize, in bytes, safe to use as `TransferConfig.multipart_chunksize`
     """
     chunksize = requested_chunksize or DEFAULT_MULTIPART_CHUNKSIZE
 
@@ -74,16 +71,13 @@ def build_transfer_config(file_size: int | None, **overrides: Any) -> TransferCo
     ignoring the caller's preference.
 
     :param file_size: size of the file to be uploaded, in bytes, or None if
-        unknown ahead of time (e.g. no Content-Length header available)
-    :type file_size: int | None
+    :param int | None file_size: size of the file to be uploaded, in bytes, or None if
     :param overrides: any other `TransferConfig` keyword arguments to pass
         through (e.g. `multipart_threshold`, `max_concurrency`); if
         `multipart_chunksize` is included, it is treated as a minimum rather
-        than an absolute value
-    :type overrides: Any
+    :param Any overrides: any other `TransferConfig` keyword arguments to pass
     :return: a TransferConfig with a chunksize guaranteed not to exceed
-        S3's 10,000-part limit for a file of `file_size` bytes
-    :rtype: TransferConfig
+    :return TransferConfig: a TransferConfig with a chunksize guaranteed not to exceed
     """
     requested_chunksize = overrides.pop("multipart_chunksize", None)
     base_chunksize = requested_chunksize if file_size is not None else UNKNOWN_SIZE_CHUNKSIZE

@@ -32,8 +32,7 @@ class SynchronizedCallback:
         """Initialise a thread-safe wrapper around a single-argument callback.
 
         :param callback: callable that accepts the number of bytes
-            transferred since the previous invocation
-        :type callback: Callable[[int], Any]
+        :param Callable[[int], Any] callback: callable that accepts the number of bytes
         """
         self._callback = callback
         self._lock = threading.Lock()
@@ -41,8 +40,7 @@ class SynchronizedCallback:
     def __call__(self, bytes_amount: int) -> None:
         """Invoke the wrapped callback under a lock.
 
-        :param bytes_amount: number of bytes transferred since the previous call
-        :type bytes_amount: int
+        :param int bytes_amount: number of bytes transferred since the previous call
         """
         with self._lock:
             self._callback(bytes_amount)
@@ -62,14 +60,10 @@ def make_progress_bar(
     a context manager and always be updated via `Callback`/`.update()`.
 
     :param total: total number of bytes expected, or None if unknown (e.g.
-        the server did not return a Content-Length header)
-    :type total: int | None
-    :param desc: label shown alongside the progress bar
-    :type desc: str
-    :param options: optional ``disable``, ``unit``, ``unit_scale``, and ``unit_divisor`` settings
-    :type options: Unpack[ProgressBarOptions]
-    :return: a tqdm progress bar instance; intended to be used as a context manager
-    :rtype: tqdm
+    :param int | None total: total number of bytes expected, or None if unknown (e.g.
+    :param str desc: label shown alongside the progress bar
+    :param Unpack[ProgressBarOptions] options: optional ``disable``, ``unit``, ``unit_scale``, and ``unit_divisor`` settings
+    :return tqdm: a tqdm progress bar instance; intended to be used as a context manager
     """
     return tqdm(
         total=total,

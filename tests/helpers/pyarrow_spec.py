@@ -42,8 +42,7 @@ class CustomStringExtensionType(pa.ExtensionType):
     def __arrow_ext_serialize__(self) -> bytes:
         """Serialize extension metadata bytes.
 
-        :return: Empty serialized metadata payload.
-        :rtype: bytes
+        :return bytes: Empty serialized metadata payload.
         """
         return b""
 
@@ -51,12 +50,9 @@ class CustomStringExtensionType(pa.ExtensionType):
     def __arrow_ext_deserialize__(cls, storage_type: pa.DataType, serialized: bytes) -> "CustomStringExtensionType":
         """Deserialize extension metadata bytes into an instance.
 
-        :param storage_type: Underlying Arrow storage type.
-        :type storage_type: pa.DataType
-        :param serialized: Serialized metadata payload.
-        :type serialized: bytes
-        :return: Reconstructed extension type instance.
-        :rtype: CustomStringExtensionType
+        :param pa.DataType storage_type: Underlying Arrow storage type.
+        :param bytes serialized: Serialized metadata payload.
+        :return CustomStringExtensionType: Reconstructed extension type instance.
         """
         _ = (storage_type, serialized)
         return cls()
@@ -65,10 +61,8 @@ class CustomStringExtensionType(pa.ExtensionType):
 def _fixture_module_name(module_file: Path) -> str:
     """Return a deterministic ``_fixture_`` module name accepted by the test state audit.
 
-    :param module_file: Fixture Python file path.
-    :type module_file: Path
-    :return: Synthetic ``_fixture_*`` module identifier.
-    :rtype: str
+    :param Path module_file: Fixture Python file path.
+    :return str: Synthetic ``_fixture_*`` module identifier.
     """
     resolved = module_file.resolve()
     return f"_fixture_{resolved.parent.name}_{resolved.stem}_{abs(hash(resolved)):x}"
@@ -83,16 +77,11 @@ def list_field(
 ) -> pa.Field:
     """Build a PyArrow list field with configurable outer and item nullability.
 
-    :param name: Field name.
-    :type name: str
-    :param item_type: Element ``pa.DataType``.
-    :type item_type: pa.DataType
-    :param nullable: Whether the list column is nullable.
-    :type nullable: bool
-    :param item_nullable: Whether list items are nullable.
-    :type item_nullable: bool
-    :return: Constructed ``pa.Field``.
-    :rtype: pa.Field
+    :param str name: Field name.
+    :param pa.DataType item_type: Element ``pa.DataType``.
+    :param bool nullable: Whether the list column is nullable.
+    :param bool item_nullable: Whether list items are nullable.
+    :return pa.Field: Constructed ``pa.Field``.
     """
     return pa.field(name, pa.list_(pa.field("item", item_type, nullable=item_nullable)), nullable=nullable)
 
@@ -104,12 +93,9 @@ def load_module(
 ) -> ModuleType:
     """Load and execute a Python fixture module using transient ``_fixture_`` registration.
 
-    :param module_file: Path to the Python module file.
-    :type module_file: Path
-    :param sibling_binding: Optional ``(module_name, sibling_filename)`` bound temporarily during import.
-    :type sibling_binding: tuple[str, str] | None
-    :return: Executed module object.
-    :rtype: ModuleType
+    :param Path module_file: Path to the Python module file.
+    :param tuple[str, str] | None sibling_binding: Optional ``(module_name, sibling_filename)`` bound temporarily during import.
+    :return ModuleType: Executed module object.
     """
     return load_spec_module(
         module_file,
@@ -128,16 +114,11 @@ def load_fixture_attr[T](
 ) -> T:
     """Load a typed constant attribute from a fixture Python module.
 
-    :param module_file: Path to the Python fixture module.
-    :type module_file: Path
-    :param attr_name: Module attribute name to retrieve.
-    :type attr_name: str
-    :param expected_type: Expected runtime class of the attribute value.
-    :type expected_type: type[T]
-    :param sibling_binding: Optional ``(module_name, sibling_filename)`` bound temporarily during import.
-    :type sibling_binding: tuple[str, str] | None
-    :return: Loaded attribute value cast to ``T``.
-    :rtype: T
+    :param Path module_file: Path to the Python fixture module.
+    :param str attr_name: Module attribute name to retrieve.
+    :param type[T] expected_type: Expected runtime class of the attribute value.
+    :param tuple[str, str] | None sibling_binding: Optional ``(module_name, sibling_filename)`` bound temporarily during import.
+    :return T: Loaded attribute value cast to ``T``.
     :raises AttributeError: If ``attr_name`` is missing from ``module_file``.
     :raises TypeError: If the attribute does not match ``expected_type``.
     """
@@ -155,12 +136,9 @@ def load_fixture_attr[T](
 def load_input_table(table_file: Path, attr_name: str = "TABLE") -> pa.Table:
     """Load a ``pa.Table`` constant from ``table.py`` with sibling ``schema.py`` bound as ``schema``.
 
-    :param table_file: Path to the Python table fixture file.
-    :type table_file: Path
-    :param attr_name: Module attribute holding the PyArrow table.
-    :type attr_name: str
-    :return: Loaded ``pa.Table`` instance.
-    :rtype: pa.Table
+    :param Path table_file: Path to the Python table fixture file.
+    :param str attr_name: Module attribute holding the PyArrow table.
+    :return pa.Table: Loaded ``pa.Table`` instance.
     """
     return load_fixture_attr(table_file, attr_name, pa.Table, sibling_binding=("schema", "schema.py"))
 
@@ -168,12 +146,9 @@ def load_input_table(table_file: Path, attr_name: str = "TABLE") -> pa.Table:
 def load_expected_table(table_file: Path, attr_name: str = "EXPECTED_TABLE") -> pa.Table:
     """Load a ``pa.Table`` constant from an ``expected_table.py`` fixture file.
 
-    :param table_file: Path to ``expected_table.py``.
-    :type table_file: Path
-    :param attr_name: Attribute holding the expected ``pa.Table``.
-    :type attr_name: str
-    :return: Loaded ``pa.Table``.
-    :rtype: pa.Table
+    :param Path table_file: Path to ``expected_table.py``.
+    :param str attr_name: Attribute holding the expected ``pa.Table``.
+    :return pa.Table: Loaded ``pa.Table``.
     """
     return load_fixture_attr(
         table_file,
@@ -190,14 +165,10 @@ def load_expected_module_attr[T](
 ) -> T:
     """Import ``py_file`` with sibling ``expected_schema.py`` bound and return typed ``attr_name``.
 
-    :param py_file: Path to the Python fixture file.
-    :type py_file: Path
-    :param attr_name: Attribute name on ``py_file``.
-    :type attr_name: str
-    :param expected_type: Expected runtime class of the attribute value.
-    :type expected_type: type[T]
-    :return: Typed attribute value from ``py_file``.
-    :rtype: T
+    :param Path py_file: Path to the Python fixture file.
+    :param str attr_name: Attribute name on ``py_file``.
+    :param type[T] expected_type: Expected runtime class of the attribute value.
+    :return T: Typed attribute value from ``py_file``.
     """
     return load_fixture_attr(
         py_file,
@@ -210,10 +181,8 @@ def load_expected_module_attr[T](
 def ipc_roundtrip_table(table: pa.Table) -> pa.Table:
     """Round-trip ``table`` through an in-memory Arrow IPC stream.
 
-    :param table: Input ``pa.Table``.
-    :type table: pa.Table
-    :return: Reconstructed ``pa.Table``.
-    :rtype: pa.Table
+    :param pa.Table table: Input ``pa.Table``.
+    :return pa.Table: Reconstructed ``pa.Table``.
     """
     sink = pa.BufferOutputStream()
     with pa.ipc.new_stream(sink, table.schema) as writer:
@@ -227,12 +196,9 @@ def assert_parquet_roundtrip(
 ) -> pa.Table:
     """Write ``table`` to an in-memory Parquet buffer, read back, and assert row and value parity.
 
-    :param table: Table to serialize as Parquet.
-    :type table: pa.Table
-    :param expected_table: Expected comparison target; defaults to ``table``.
-    :type expected_table: pa.Table | None
-    :return: Table deserialized from Parquet.
-    :rtype: pa.Table
+    :param pa.Table table: Table to serialize as Parquet.
+    :param pa.Table | None expected_table: Expected comparison target; defaults to ``table``.
+    :return pa.Table: Table deserialized from Parquet.
     """
     target = expected_table if expected_table is not None else table
     buf = io.BytesIO()
@@ -251,10 +217,8 @@ def assert_parquet_roundtrip(
 def load_json_object(path: Path) -> dict[str, Any]:
     """Load a JSON object dictionary from disk.
 
-    :param path: Path to the JSON file.
-    :type path: Path
-    :return: Parsed JSON dictionary.
-    :rtype: dict[str, Any]
+    :param Path path: Path to the JSON file.
+    :return dict[str, Any]: Parsed JSON dictionary.
     :raises TypeError: If the root JSON value is not a dict.
     """
     loaded = json.loads(path.read_text(encoding="utf-8"))
@@ -267,10 +231,8 @@ def load_json_object(path: Path) -> dict[str, Any]:
 def load_json_records(path: Path) -> list[dict[str, Any]]:
     """Load a list of JSON record dictionaries from disk.
 
-    :param path: Path to the JSON file.
-    :type path: Path
-    :return: Parsed list of row dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param Path path: Path to the JSON file.
+    :return list[dict[str, Any]]: Parsed list of row dictionaries.
     :raises TypeError: If the root JSON value is not a list.
     """
     loaded = json.loads(path.read_text(encoding="utf-8"))
@@ -291,18 +253,12 @@ def assert_expected_table_valid(
 ) -> None:
     """Verify input record count, expected JSON, and expected PyArrow table against ``expected_schema.py``.
 
-    :param records: Input records list.
-    :type records: list[Any]
-    :param expected_json_path: Path to ``*_expected.json``.
-    :type expected_json_path: Path
-    :param expected_table_path: Path to ``*_expected_table.py``.
-    :type expected_table_path: Path
-    :param expected_count: Optional expected row count.
-    :type expected_count: int | None
-    :param schema_attr: Attribute name in ``expected_schema.py``.
-    :type schema_attr: str
-    :param table_attr: Attribute name in ``expected_table.py``.
-    :type table_attr: str
+    :param list[Any] records: Input records list.
+    :param Path expected_json_path: Path to ``*_expected.json``.
+    :param Path expected_table_path: Path to ``*_expected_table.py``.
+    :param int | None expected_count: Optional expected row count.
+    :param str schema_attr: Attribute name in ``expected_schema.py``.
+    :param str table_attr: Attribute name in ``expected_table.py``.
     """
     expected = load_json_records(expected_json_path)
     assert len(records) == len(expected)
@@ -323,12 +279,9 @@ def assert_schema_matches_expected(
 ) -> None:
     """Verify a generated PyArrow schema equals the expected schema in ``expected_schema.py``.
 
-    :param pa_schema: Generated ``pa.Schema``.
-    :type pa_schema: pa.Schema
-    :param expected_schema_path: Path to ``expected_schema.py``.
-    :type expected_schema_path: Path
-    :param schema_attr: Attribute name in ``expected_schema.py``.
-    :type schema_attr: str
+    :param pa.Schema pa_schema: Generated ``pa.Schema``.
+    :param Path expected_schema_path: Path to ``expected_schema.py``.
+    :param str schema_attr: Attribute name in ``expected_schema.py``.
     """
     expected_schema = load_fixture_attr(expected_schema_path, schema_attr, pa.Schema)
     assert pa_schema.equals(expected_schema, check_metadata=True)
@@ -344,16 +297,11 @@ def assert_rows_and_table_match_expected(
 ) -> None:
     """Verify converted rows match expected JSON, equal expected PyArrow Table, and round-trip via Parquet.
 
-    :param rows: Converted row dictionaries.
-    :type rows: list[dict[str, Any]]
-    :param pa_schema: Target ``pa.Schema``.
-    :type pa_schema: pa.Schema
-    :param expected_json_path: Path to ``*_expected.json``.
-    :type expected_json_path: Path
-    :param expected_table_path: Path to ``*_expected_table.py``.
-    :type expected_table_path: Path
-    :param table_attr: Attribute name in ``expected_table.py``.
-    :type table_attr: str
+    :param list[dict[str, Any]] rows: Converted row dictionaries.
+    :param pa.Schema pa_schema: Target ``pa.Schema``.
+    :param Path expected_json_path: Path to ``*_expected.json``.
+    :param Path expected_table_path: Path to ``*_expected_table.py``.
+    :param str table_attr: Attribute name in ``expected_table.py``.
     """
     expected = load_json_records(expected_json_path)
     serialized_rows = json.loads(json.dumps(rows, default=partial(json_default_scalar, bytes_encoding="utf-8")))
@@ -369,12 +317,9 @@ def assert_rows_and_table_match_expected(
 def _concat_batches_or_empty(batches: Sequence[pa.Table], schema: pa.Schema) -> pa.Table:
     """Concatenate non-empty Arrow batches or construct an empty table with ``schema``.
 
-    :param batches: Collected ``pa.Table`` batches.
-    :type batches: Sequence[pa.Table]
-    :param schema: Target table schema when ``batches`` is empty.
-    :type schema: pa.Schema
-    :return: Combined ``pa.Table``.
-    :rtype: pa.Table
+    :param Sequence[pa.Table] batches: Collected ``pa.Table`` batches.
+    :param pa.Schema schema: Target table schema when ``batches`` is empty.
+    :return pa.Table: Combined ``pa.Table``.
     """
     return pa.concat_tables(batches) if batches else pa.Table.from_pylist([], schema=schema)
 
@@ -382,10 +327,8 @@ def _concat_batches_or_empty(batches: Sequence[pa.Table], schema: pa.Schema) -> 
 def _serialize_rows_for_spec_json(table: pa.Table) -> list[dict[str, Any]]:
     """Serialize ``table`` rows into JSON-comparable dictionaries via ``json_default_scalar``.
 
-    :param table: Input ``pa.Table``.
-    :type table: pa.Table
-    :return: JSON-normalized list of row dictionaries.
-    :rtype: list[dict[str, Any]]
+    :param pa.Table table: Input ``pa.Table``.
+    :return list[dict[str, Any]]: JSON-normalized list of row dictionaries.
     """
     return json.loads(json.dumps(table.to_pylist(), default=partial(json_default_scalar, bytes_encoding="utf-8")))
 
@@ -397,12 +340,9 @@ def assert_pipeline_spec_batches(
 ) -> None:
     """Assert primary, extra, Parquet round-trip, and ``_rejected`` Arrow batches match a spec ``run``.
 
-    :param batches_by_table: Output batches keyed by destination table name.
-    :type batches_by_table: Mapping[str, Sequence[pa.Table]]
-    :param primary_table: Expected primary entity table name.
-    :type primary_table: str
-    :param run: Pipeline or converter specification run entry.
-    :type run: Run
+    :param Mapping[str, Sequence[pa.Table]] batches_by_table: Output batches keyed by destination table name.
+    :param str primary_table: Expected primary entity table name.
+    :param Run run: Pipeline or converter specification run entry.
     """
     expected_table = load_expected_table(run.expected_table, run.table_attr)
     expected_rows = load_json_records(run.expected_json)
@@ -441,10 +381,8 @@ def assert_pipeline_spec_batches(
 def _rejected_sort_key(item: Mapping[str, Any]) -> tuple[str, int, str]:
     """Return a deterministic sort key for comparing rejected-record mappings.
 
-    :param item: Rejected row dictionary containing ``source_file``, ``line_no``, and ``error_detail``.
-    :type item: Mapping[str, Any]
-    :return: Tuple ``(source_file, line_no or 0, error_detail)``.
-    :rtype: tuple[str, int, str]
+    :param Mapping[str, Any] item: Rejected row dictionary containing ``source_file``, ``line_no``, and ``error_detail``.
+    :return tuple[str, int, str]: Tuple ``(source_file, line_no or 0, error_detail)``.
     """
     return (str(item["source_file"]), int(item.get("line_no") or 0), str(item["error_detail"]))
 
@@ -455,10 +393,8 @@ def assert_duckdb_rejected_rows_match(
 ) -> None:
     """Assert DuckDB ``_rejected`` rows match ``expected_rejected_path`` (or table absent when ``None``).
 
-    :param pipeline: Executed ``dlt.Pipeline`` targeting DuckDB.
-    :type pipeline: dlt.Pipeline
-    :param expected_rejected_path: Path to expected rejected rows JSON or ``None``.
-    :type expected_rejected_path: Path | None
+    :param dlt.Pipeline pipeline: Executed ``dlt.Pipeline`` targeting DuckDB.
+    :param Path | None expected_rejected_path: Path to expected rejected rows JSON or ``None``.
     """
     if expected_rejected_path is None:
         assert REJECTED_TABLE_NAME not in pipeline.default_schema.tables

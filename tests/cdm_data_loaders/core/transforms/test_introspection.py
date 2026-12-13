@@ -24,10 +24,8 @@ from tests.helpers.transforms import identity_items_transform
 def _unannotated_transform(record: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Route a record whose runtime annotations have been cleared to items.
 
-    :param record: input record dictionary
-    :type record: dict[str, Any]
-    :return: routed mapping targeting ``items``
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] record: input record dictionary
+    :return dict[str, list[dict[str, Any]]]: routed mapping targeting ``items``
     """
     return {"items": [record]}
 
@@ -38,12 +36,9 @@ _unannotated_transform.__annotations__.clear()
 def _arrow_only_transform(table: pa.Table, ctx: TransformContext) -> dict[str, pa.Table]:
     """Attach a ``source`` basename column to an Arrow table batch.
 
-    :param table: input PyArrow table batch
-    :type table: pa.Table
-    :param ctx: transform context carrying ``file_name``
-    :type ctx: TransformContext
-    :return: routed mapping targeting ``items``
-    :rtype: dict[str, pa.Table]
+    :param pa.Table table: input PyArrow table batch
+    :param TransformContext ctx: transform context carrying ``file_name``
+    :return dict[str, pa.Table]: routed mapping targeting ``items``
     """
     src_col = pa.repeat(pa.scalar(ctx.file_name or "", type=pa.string()), table.num_rows)
     return {"items": table.append_column("source", src_col)}
@@ -52,10 +47,8 @@ def _arrow_only_transform(table: pa.Table, ctx: TransformContext) -> dict[str, p
 def _annotated_arrow_transform(table: Annotated[pa.Table, "batch"]) -> dict[str, pa.Table]:
     """Route an ``Annotated`` ``pyarrow.Table`` batch to ``items``.
 
-    :param table: input annotated PyArrow table batch
-    :type table: Annotated[pa.Table, "batch"]
-    :return: routed mapping targeting ``items``
-    :rtype: dict[str, pa.Table]
+    :param Annotated[pa.Table, "batch"] table: input annotated PyArrow table batch
+    :return dict[str, pa.Table]: routed mapping targeting ``items``
     """
     return {"items": table}
 
@@ -68,12 +61,9 @@ def _polymorphic_alias_transform(
 ) -> dict[str, pa.Table | list[dict[str, Any]]]:
     """Route either an Arrow table or a record dict using a ``TypeAliasType`` union.
 
-    :param data: input PyArrow table batch or record dictionary
-    :type data: PolymorphicBatch
-    :param ctx: transform context for the input table
-    :type ctx: TransformContext
-    :return: routed raw table mapping
-    :rtype: dict[str, pa.Table | list[dict[str, Any]]]
+    :param PolymorphicBatch data: input PyArrow table batch or record dictionary
+    :param TransformContext ctx: transform context for the input table
+    :return dict[str, pa.Table | list[dict[str, Any]]]: routed raw table mapping
     """
     return emit_raw_table(data, ctx)
 

@@ -64,12 +64,9 @@ def dump_catalog[SchemaT](
 ) -> None:
     """Iterate through an Iceberg catalog and write converted table or namespace schemas.
 
-    :param settings: Catalog dump settings.
-    :type settings: IcebergCatalogDumpSettings
-    :param driver: Format-specific schema conversion and serialization driver.
-    :type driver: CatalogDumpDriver[SchemaT]
-    :param log: Logger instance.
-    :type log: Logger
+    :param IcebergCatalogDumpSettings settings: Catalog dump settings.
+    :param CatalogDumpDriver[SchemaT] driver: Format-specific schema conversion and serialization driver.
+    :param Logger log: Logger instance.
     """
     generated_at = datetime.now(UTC).isoformat()
     failures = 0

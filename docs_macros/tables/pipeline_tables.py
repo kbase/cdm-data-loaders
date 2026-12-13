@@ -71,8 +71,7 @@ NON_CONSTRAINT_SCHEMA_KEYS: Final[frozenset[str]] = frozenset({"description", "d
 def build_xsv_config_rows() -> tuple[XsvConfigRow, ...]:
     """Extract ``x-xsv-config`` metaschema and ``XsvConfig`` field mapping rows.
 
-    :return: Tuple of ``XsvConfigRow`` records.
-    :rtype: tuple[XsvConfigRow, ...]
+    :return tuple[XsvConfigRow, ...]: Tuple of ``XsvConfigRow`` records.
     """
     config_schema = get_xsv_config_schema()
     props: dict[str, Any] = {key: value for key, value in config_schema["properties"].items() if key != "$ref"}
@@ -114,8 +113,7 @@ def build_xsv_config_rows() -> tuple[XsvConfigRow, ...]:
 def _build_xsv_column_probes() -> list[dict[str, Any]]:
     """Derive XSV column probes from scalar type hints and the XSV specification case schemas.
 
-    :return: Ordered list of distinct column JSON Schema dicts.
-    :rtype: list[dict[str, Any]]
+    :return list[dict[str, Any]]: Ordered list of distinct column JSON Schema dicts.
     """
     seen: set[str] = set()
     probes: list[dict[str, Any]] = []
@@ -123,10 +121,8 @@ def _build_xsv_column_probes() -> list[dict[str, Any]]:
     def add_probe(probe: dict[str, Any]) -> None:
         """Record ``probe`` if its canonical JSON key has not been seen.
 
-        :param probe: Column JSON Schema dictionary.
-        :type probe: dict[str, Any]
-        :return: None.
-        :rtype: None
+        :param dict[str, Any] probe: Column JSON Schema dictionary.
+        :return None: None.
         """
         key = json.dumps(probe, sort_keys=True)
         if key not in seen:
@@ -151,8 +147,7 @@ def _build_xsv_column_probes() -> list[dict[str, Any]]:
 def build_xsv_column_type_rows() -> tuple[XsvColumnTypeRow, ...]:
     """Extract XSV column type and nullability rows from ``convert_xsv_schema_to_pyarrow`` and DuckDB config.
 
-    :return: Tuple of ``XsvColumnTypeRow`` records.
-    :rtype: tuple[XsvColumnTypeRow, ...]
+    :return tuple[XsvColumnTypeRow, ...]: Tuple of ``XsvColumnTypeRow`` records.
     """
     rows: list[XsvColumnTypeRow] = []
     for probe in _build_xsv_column_probes():
@@ -185,8 +180,7 @@ def build_xsv_column_type_rows() -> tuple[XsvColumnTypeRow, ...]:
 def build_xmltopyarrow_preset_rows() -> tuple[XmlPresetRow, ...]:
     """Extract XML-to-PyArrow base and preset settings rows from ``XMLTOPYARROW_SETTINGS_CLASSES``.
 
-    :return: Tuple of ``XmlPresetRow`` records.
-    :rtype: tuple[XmlPresetRow, ...]
+    :return tuple[XmlPresetRow, ...]: Tuple of ``XmlPresetRow`` records.
     """
     rows: list[XmlPresetRow] = []
     for cls in XMLTOPYARROW_SETTINGS_CLASSES:
@@ -219,8 +213,7 @@ def build_xmltopyarrow_preset_rows() -> tuple[XmlPresetRow, ...]:
 def build_jsonlines_jsonschema_draft_rows() -> tuple[SupportedDraftRow, ...]:
     """Extract supported JSON Schema draft URI and validator class rows via ``resolve_jsonschema_validator``.
 
-    :return: Tuple of ``SupportedDraftRow`` records.
-    :rtype: tuple[SupportedDraftRow, ...]
+    :return tuple[SupportedDraftRow, ...]: Tuple of ``SupportedDraftRow`` records.
     """
     rows: list[SupportedDraftRow] = []
     for uri in SUPPORTED_JSONSCHEMA_DRAFT_URIS:
@@ -232,8 +225,7 @@ def build_jsonlines_jsonschema_draft_rows() -> tuple[SupportedDraftRow, ...]:
 def build_rejected_schema_rows() -> tuple[RejectedColumnRow, ...]:
     """Extract ``REJECTED_PYARROW_SCHEMA`` column rows for the rejected schema reference table.
 
-    :return: Tuple of ``RejectedColumnRow`` records.
-    :rtype: tuple[RejectedColumnRow, ...]
+    :return tuple[RejectedColumnRow, ...]: Tuple of ``RejectedColumnRow`` records.
     """
     return tuple(
         RejectedColumnRow.model_validate(

@@ -72,12 +72,9 @@ def transform_gtdb_metadata(
 ) -> dict[str, pa.Table]:
     """Post-process a validated GTDB metadata PyArrow batch.
 
-    :param table: validated PyArrow table batch from ``gtdb_metadata``
-    :type table: pa.Table
-    :param ctx: transform context carrying the input table name and source file metadata
-    :type ctx: TransformContext
-    :return: mapping routing processed rows to ``gtdb_metadata`` (or empty dict for 0-row input)
-    :rtype: dict[str, pa.Table]
+    :param pa.Table table: validated PyArrow table batch from ``gtdb_metadata``
+    :param TransformContext ctx: transform context carrying the input table name and source file metadata
+    :return dict[str, pa.Table]: mapping routing processed rows to ``gtdb_metadata`` (or empty dict for 0-row input)
     """
     del ctx
     if table.num_rows == 0:
@@ -92,12 +89,9 @@ def transform_gtdb_taxonomy(
 ) -> dict[str, pa.Table]:
     """Post-process a validated GTDB taxonomy PyArrow batch.
 
-    :param table: validated PyArrow table batch from ``gtdb_taxonomy``
-    :type table: pa.Table
-    :param ctx: transform context carrying the input table name and source file metadata
-    :type ctx: TransformContext
-    :return: mapping routing processed rows to ``gtdb_taxonomy`` (or empty dict for 0-row input)
-    :rtype: dict[str, pa.Table]
+    :param pa.Table table: validated PyArrow table batch from ``gtdb_taxonomy``
+    :param TransformContext ctx: transform context carrying the input table name and source file metadata
+    :return dict[str, pa.Table]: mapping routing processed rows to ``gtdb_taxonomy`` (or empty dict for 0-row input)
     """
     del ctx
     if table.num_rows == 0:
@@ -115,12 +109,9 @@ def transform_gtdb_vs_ncbi(
 ) -> dict[str, pa.Table]:
     """Post-process a validated GTDB-vs-NCBI comparison PyArrow batch.
 
-    :param table: validated PyArrow table batch from ``gtdb_vs_ncbi``
-    :type table: pa.Table
-    :param ctx: transform context carrying the input table name and source file metadata
-    :type ctx: TransformContext
-    :return: mapping routing processed rows to ``gtdb_vs_ncbi`` (or empty dict for 0-row input)
-    :rtype: dict[str, pa.Table]
+    :param pa.Table table: validated PyArrow table batch from ``gtdb_vs_ncbi``
+    :param TransformContext ctx: transform context carrying the input table name and source file metadata
+    :return dict[str, pa.Table]: mapping routing processed rows to ``gtdb_vs_ncbi`` (or empty dict for 0-row input)
     """
     del ctx
     if table.num_rows == 0:
@@ -138,12 +129,9 @@ def transform_ncbi_vs_gtdb(
 ) -> dict[str, pa.Table]:
     """Post-process a validated NCBI-vs-GTDB comparison PyArrow batch.
 
-    :param table: validated PyArrow table batch from ``ncbi_vs_gtdb``
-    :type table: pa.Table
-    :param ctx: transform context carrying the input table name and source file metadata
-    :type ctx: TransformContext
-    :return: mapping routing processed rows to ``ncbi_vs_gtdb`` (or empty dict for 0-row input)
-    :rtype: dict[str, pa.Table]
+    :param pa.Table table: validated PyArrow table batch from ``ncbi_vs_gtdb``
+    :param TransformContext ctx: transform context carrying the input table name and source file metadata
+    :return dict[str, pa.Table]: mapping routing processed rows to ``ncbi_vs_gtdb`` (or empty dict for 0-row input)
     """
     del ctx
     if table.num_rows == 0:

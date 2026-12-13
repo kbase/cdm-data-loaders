@@ -32,10 +32,8 @@ from tests.helpers.fixtures_uniprot import (
 def uniprot_settings(test_defaults: dict[str, Any]) -> UniProtSettings:
     """Provide a minimal valid ``UniProtSettings`` object.
 
-    :param test_defaults: Shared minimal pipeline settings dictionary.
-    :type test_defaults: dict[str, Any]
-    :return: Validated ``UniProtSettings`` instance.
-    :rtype: UniProtSettings
+    :param dict[str, Any] test_defaults: Shared minimal pipeline settings dictionary.
+    :return UniProtSettings: Validated ``UniProtSettings`` instance.
     """
     return UniProtSettings(**test_defaults)
 
@@ -44,10 +42,8 @@ def uniprot_settings(test_defaults: dict[str, Any]) -> UniProtSettings:
 def test_uniprot_settings(test_cts_settings: frozendict[str, Any]) -> frozendict[str, Any]:
     """Return raw ``UniProtSettings`` dictionary extending ``test_cts_settings``.
 
-    :param test_cts_settings: Shared raw CTS settings dictionary.
-    :type test_cts_settings: frozendict[str, Any]
-    :return: Frozen dictionary of raw field values.
-    :rtype: frozendict[str, Any]
+    :param frozendict[str, Any] test_cts_settings: Shared raw CTS settings dictionary.
+    :return frozendict[str, Any]: Frozen dictionary of raw field values.
     """
     return frozendict(
         {
@@ -66,10 +62,8 @@ def test_uniprot_settings(test_cts_settings: frozendict[str, Any]) -> frozendict
 def test_uniprot_settings_reconciled(test_cts_settings_reconciled: frozendict[str, Any]) -> frozendict[str, Any]:
     """Return reconciled ``UniProtSettings`` dictionary extending ``test_cts_settings_reconciled``.
 
-    :param test_cts_settings_reconciled: Shared reconciled CTS settings dictionary.
-    :type test_cts_settings_reconciled: frozendict[str, Any]
-    :return: Frozen dictionary of expected validated field values.
-    :rtype: frozendict[str, Any]
+    :param frozendict[str, Any] test_cts_settings_reconciled: Shared reconciled CTS settings dictionary.
+    :return frozendict[str, Any]: Frozen dictionary of expected validated field values.
     """
     return frozendict(
         {
@@ -88,10 +82,8 @@ def test_uniprot_settings_reconciled(test_cts_settings_reconciled: frozendict[st
 def test_uniref_cdm_settings(test_cts_settings: frozendict[str, Any]) -> frozendict[str, Any]:
     """Return raw ``UniRefCdmSettings`` dictionary extending ``test_cts_settings``.
 
-    :param test_cts_settings: Shared raw CTS settings dictionary.
-    :type test_cts_settings: frozendict[str, Any]
-    :return: Frozen dictionary of raw field values.
-    :rtype: frozendict[str, Any]
+    :param frozendict[str, Any] test_cts_settings: Shared raw CTS settings dictionary.
+    :return frozendict[str, Any]: Frozen dictionary of raw field values.
     """
     return frozendict(
         {
@@ -109,10 +101,8 @@ def test_uniref_cdm_settings(test_cts_settings: frozendict[str, Any]) -> frozend
 def test_uniref_cdm_settings_reconciled(test_cts_settings_reconciled: frozendict[str, Any]) -> frozendict[str, Any]:
     """Return reconciled ``UniRefCdmSettings`` dictionary extending ``test_cts_settings_reconciled``.
 
-    :param test_cts_settings_reconciled: Shared reconciled CTS settings dictionary.
-    :type test_cts_settings_reconciled: frozendict[str, Any]
-    :return: Frozen dictionary of expected validated field values.
-    :rtype: frozendict[str, Any]
+    :param frozendict[str, Any] test_cts_settings_reconciled: Shared reconciled CTS settings dictionary.
+    :return frozendict[str, Any]: Frozen dictionary of expected validated field values.
     """
     return frozendict(
         {
@@ -132,10 +122,8 @@ def uniref_cdm_variant(
 ) -> tuple[type[UniRefCdmSettings], UniRefCliRunner, str, str]:
     """Yield each UniRef CDM variant tuple in turn.
 
-    :param request: Active pytest fixture request.
-    :type request: pytest.FixtureRequest
-    :return: Variant tuple ``(settings_cls, cli_runner, cli_name, protocol)``.
-    :rtype: tuple[type[UniRefCdmSettings], UniRefCliRunner, str, str]
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return tuple[type[UniRefCdmSettings], UniRefCliRunner, str, str]: Variant tuple ``(settings_cls, cli_runner, cli_name, protocol)``.
     """
     return request.param
 
@@ -147,12 +135,9 @@ def uniref_settings(
 ) -> UniRefCdmSettings:
     """Provide a minimal valid ``UniRefCdmSettings`` instance for each UniRef CDM variant.
 
-    :param uniref_cdm_variant: Active UniRef CDM variant tuple.
-    :type uniref_cdm_variant: tuple[type[UniRefCdmSettings], UniRefCliRunner, str, str]
-    :param test_defaults: Shared minimal pipeline settings dictionary.
-    :type test_defaults: dict[str, Any]
-    :return: Validated ``UniRefCdmSettings`` instance.
-    :rtype: UniRefCdmSettings
+    :param tuple[type[UniRefCdmSettings], UniRefCliRunner, str, str] uniref_cdm_variant: Active UniRef CDM variant tuple.
+    :param dict[str, Any] test_defaults: Shared minimal pipeline settings dictionary.
+    :return UniRefCdmSettings: Validated ``UniRefCdmSettings`` instance.
     """
     settings_cls, _, _, _ = uniref_cdm_variant
     return settings_cls(**test_defaults)
@@ -162,10 +147,8 @@ def uniref_settings(
 def test_uniprot_idmapping_settings(test_cts_settings: frozendict[str, Any]) -> frozendict[str, Any]:
     """Provide raw ``UniProtIdMappingSettings`` field values extending ``test_cts_settings``.
 
-    :param test_cts_settings: Shared raw CTS settings dictionary.
-    :type test_cts_settings: frozendict[str, Any]
-    :return: Raw settings mapping covering every field on ``UniProtIdMappingSettings``.
-    :rtype: frozendict[str, Any]
+    :param frozendict[str, Any] test_cts_settings: Shared raw CTS settings dictionary.
+    :return frozendict[str, Any]: Raw settings mapping covering every field on ``UniProtIdMappingSettings``.
     """
     return frozendict(
         {
@@ -184,10 +167,8 @@ def test_uniprot_idmapping_settings_reconciled(
 ) -> frozendict[str, Any]:
     """Provide reconciled ``UniProtIdMappingSettings`` field values extending ``test_cts_settings_reconciled``.
 
-    :param test_cts_settings_reconciled: Shared reconciled CTS settings dictionary.
-    :type test_cts_settings_reconciled: frozendict[str, Any]
-    :return: Expected validated field values on ``UniProtIdMappingSettings``.
-    :rtype: frozendict[str, Any]
+    :param frozendict[str, Any] test_cts_settings_reconciled: Shared reconciled CTS settings dictionary.
+    :return frozendict[str, Any]: Expected validated field values on ``UniProtIdMappingSettings``.
     """
     return frozendict(
         {
@@ -204,10 +185,8 @@ def test_uniprot_idmapping_settings_reconciled(
 def test_gtdb_settings(test_cts_settings: frozendict[str, Any]) -> frozendict[str, Any]:
     """Provide raw ``GtdbSettings`` field values extending ``test_cts_settings``.
 
-    :param test_cts_settings: Shared raw CTS settings dictionary.
-    :type test_cts_settings: frozendict[str, Any]
-    :return: Raw settings mapping covering every field on ``GtdbSettings``.
-    :rtype: frozendict[str, Any]
+    :param frozendict[str, Any] test_cts_settings: Shared raw CTS settings dictionary.
+    :return frozendict[str, Any]: Raw settings mapping covering every field on ``GtdbSettings``.
     """
     return frozendict(
         {
@@ -223,10 +202,8 @@ def test_gtdb_settings(test_cts_settings: frozendict[str, Any]) -> frozendict[st
 def test_gtdb_settings_reconciled(test_cts_settings_reconciled: frozendict[str, Any]) -> frozendict[str, Any]:
     """Provide reconciled ``GtdbSettings`` field values extending ``test_cts_settings_reconciled``.
 
-    :param test_cts_settings_reconciled: Shared reconciled CTS settings dictionary.
-    :type test_cts_settings_reconciled: frozendict[str, Any]
-    :return: Expected validated field values on ``GtdbSettings``.
-    :rtype: frozendict[str, Any]
+    :param frozendict[str, Any] test_cts_settings_reconciled: Shared reconciled CTS settings dictionary.
+    :return frozendict[str, Any]: Expected validated field values on ``GtdbSettings``.
     """
     return frozendict(
         {

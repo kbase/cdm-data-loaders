@@ -41,10 +41,8 @@ ASSAY_METRIC_SCHEMA: Final[pa.Schema] = pa.schema(
 def transform_assay(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Drop excluded assays, classify pH bucket, and fan out metrics to ``assay_metrics``.
 
-    :param row: Validated and dumped ``AssayModel`` dictionary.
-    :type row: dict[str, Any]
-    :return: Mapping of target table names to lists of output row dictionaries.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] row: Validated and dumped ``AssayModel`` dictionary.
+    :return dict[str, list[dict[str, Any]]]: Mapping of target table names to lists of output row dictionaries.
     """
     if row.get("exclude") is True:
         return {}

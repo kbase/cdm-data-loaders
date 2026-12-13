@@ -19,10 +19,7 @@ from frozendict import frozendict
 from jsonschema import Draft202012Validator, FormatChecker
 from pydantic import ValidationError
 
-from cdm_data_loaders.coercion.arrow_to_records import (
-    serialize_record_for_jsonschema,
-    serialize_table_for_jsonschema,
-)
+from cdm_data_loaders.coercion.arrow_to_records import serialize_table_for_jsonschema
 from cdm_data_loaders.converters.core.extensions import ExtensionRegistry
 from cdm_data_loaders.converters.exceptions.facades.pyarrow_to_jsonschema import (
     ERROR_BY_CODE,
@@ -36,6 +33,7 @@ from cdm_data_loaders.converters.facades.pyarrow_to_jsonschema import (
     convert_type,
     generate_json_schema,
     resolve_scalar_type,
+    serialize_record_for_jsonschema,
 )
 from specs._loader.converter_spec import Case, ErrorCase, Run, load_cases, load_error_cases
 from tests.cdm_data_loaders.converters._helpers import (

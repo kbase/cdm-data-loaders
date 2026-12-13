@@ -2,7 +2,6 @@
 
 from typing import Any, Final
 
-from cdm_data_loaders.core.pipeline_catalog import resolve_pipeline
 from docs_macros.formatting import format_value_code
 from docs_macros.specs.models import (
     PipelineSpecConfig,
@@ -10,6 +9,7 @@ from docs_macros.specs.models import (
     PresetOverrideRowContext,
     SettingsHierarchyContext,
 )
+from specs._loader.pipeline_catalog import resolve_pipeline
 
 PRESET_EXTRA_ATTRS: Final[tuple[str, ...]] = (
     "PRECOMPUTED_SCHEMAS",
@@ -24,12 +24,9 @@ def introspect_preset_overrides(
 ) -> tuple[PresetOverrideRowContext, ...]:
     """Compare ``preset_cls`` against ``base_cls`` to extract locked and overridden settings attributes.
 
-    :param base_cls: Base pipeline settings class.
-    :type base_cls: type[Any]
-    :param preset_cls: Preset pipeline settings subclass.
-    :type preset_cls: type[Any]
-    :return: Tuple of ``PresetOverrideRowContext`` rows.
-    :rtype: tuple[PresetOverrideRowContext, ...]
+    :param type[Any] base_cls: Base pipeline settings class.
+    :param type[Any] preset_cls: Preset pipeline settings subclass.
+    :return tuple[PresetOverrideRowContext, ...]: Tuple of ``PresetOverrideRowContext`` rows.
     """
     rows: list[PresetOverrideRowContext] = []
     base_fields = base_cls.model_fields
@@ -85,10 +82,9 @@ def introspect_preset_overrides(
 def build_hierarchy_context(spec: PipelineSpecConfig) -> SettingsHierarchyContext | None:
     """Build ``SettingsHierarchyContext`` when ``spec`` defines preset subclasses.
 
-    :param spec: Pipeline specification configuration.
-    :type spec: PipelineSpecConfig
-    :return: ``SettingsHierarchyContext`` or ``None`` when ``spec.presets`` is empty.
-    :rtype: SettingsHierarchyContext | None
+    :param PipelineSpecConfig spec: Pipeline specification configuration.
+    :return SettingsHierarchyContext | None: ``SettingsHierarchyContext`` or ``None`` when ``spec.presets`` is empty.
+    :raises ValueError: if preset_cls is None or preset_resolved.pipeline_fn is None
     """
     if not spec.presets:
         return None

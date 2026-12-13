@@ -19,10 +19,8 @@ class SpecError(Exception):
 def build_error_by_code[E: SpecError](errors: tuple[type[E], ...]) -> frozendict[str, type[E]]:
     """Build an immutable mapping from specification ``code`` to exception class.
 
-    :param errors: Ordered tuple of numbered ``SpecError`` subclasses.
-    :type errors: tuple[type[E], ...]
-    :return: Read-only mapping from ``cls.code`` to ``cls``.
-    :rtype: frozendict[str, type[E]]
+    :param tuple[type[E], ...] errors: Ordered tuple of numbered ``SpecError`` subclasses.
+    :return frozendict[str, type[E]]: Read-only mapping from ``cls.code`` to ``cls``.
     """
     return frozendict({cls.code: cls for cls in errors})
 
@@ -37,17 +35,12 @@ def raise_spec_error(
 ) -> NoReturn:
     """Raise the configured exception class for ``code`` or fall back to ``error_type``.
 
-    :param code: Specification error code (e.g. ``E1``..``E12``).
-    :type code: str
-    :param msg: Diagnostic error message.
-    :type msg: str
-    :param error_type: Fallback exception class when ``code`` is not in ``error_by_code``.
-    :type error_type: type[Exception]
-    :param error_by_code: Mapping from specification error code to exception class.
-    :type error_by_code: Mapping[str, type[Exception]]
-    :param cause: Optional underlying exception to chain via ``raise ... from cause``.
-    :type cause: BaseException | None
-    :raises Exception: Always raised using the resolved error class.
+    :param str code: Specification error code (e.g. ``E1``..``E12``).
+    :param str msg: Diagnostic error message.
+    :param type[Exception] error_type: Fallback exception class when ``code`` is not in ``error_by_code``.
+    :param Mapping[str, type[Exception]] error_by_code: Mapping from specification error code to exception class.
+    :param BaseException | None cause: Optional underlying exception to chain via ``raise ... from cause``.
+    :raises Exception: Always raised using the class resolved from ``error_by_code`` or ``error_type``.
     """
     cls = error_by_code.get(code, error_type)
     if cause is not None:
@@ -61,12 +54,9 @@ def find_validation_cause[E: BaseException](exc: BaseException, error_type: type
     Checks ``ValidationError`` entry contexts before ``isinstance(current, error_type)``
     because Pydantic ``ValidationError`` inherits from ``ValueError``.
 
-    :param exc: Exception or ``ValidationError`` to inspect.
-    :type exc: BaseException
-    :param error_type: Target exception class to locate.
-    :type error_type: type[E]
-    :return: First matching cause instance, or ``None`` if absent.
-    :rtype: E | None
+    :param BaseException exc: Exception or ``ValidationError`` to inspect.
+    :param type[E] error_type: Target exception class to locate.
+    :return E | None: First matching cause instance, or ``None`` if absent.
     """
     visited: set[int] = set()
 
@@ -100,10 +90,8 @@ def unwrap_validation_causes[ModelT](error_type: type[BaseException]) -> Callabl
     preserves domain exception contracts while keeping ``ValidationError`` for
     standard type and constraint failures.
 
-    :param error_type: Domain exception base class to unwrap from ``ValidationError``.
-    :type error_type: type[BaseException]
-    :return: Class decorator patching ``__init__`` on the decorated Pydantic dataclass.
-    :rtype: Callable[[type[ModelT]], type[ModelT]]
+    :param type[BaseException] error_type: Domain exception base class to unwrap from ``ValidationError``.
+    :return Callable[[type[ModelT]], type[ModelT]]: Class decorator patching ``__init__`` on the decorated Pydantic dataclass.
     """
 
     def _decorator(cls: type[ModelT]) -> type[ModelT]:

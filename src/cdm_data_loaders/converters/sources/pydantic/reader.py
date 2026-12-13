@@ -33,14 +33,10 @@ from cdm_data_loaders.utils.spec_errors import raise_spec_error
 class PydanticReader(BaseModel):
     """Build typed converter IR documents from Pydantic v2 ``BaseModel`` classes.
 
-    :param max_recursion_depth: Maximum times a recursive ``BaseModel`` may be expanded along an ancestor path.
-    :type max_recursion_depth: int
-    :param by_alias: When ``True``, use field aliases rather than Python attribute names.
-    :type by_alias: bool
-    :param error_type: Base exception class raised when a construct cannot be converted.
-    :type error_type: type[ConversionError]
-    :param error_by_code: Mapping from specification error code (``E1``-``E12``) to exception class.
-    :type error_by_code: ErrorCodeMap
+    :param int max_recursion_depth: Maximum times a recursive ``BaseModel`` may be expanded along an ancestor path.
+    :param bool by_alias: When ``True``, use field aliases rather than Python attribute names.
+    :param type[ConversionError] error_type: Base exception class raised when a construct cannot be converted.
+    :param ErrorCodeMap error_by_code: Mapping from specification error code (``E1``-``E12``) to exception class.
     """
 
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True)
@@ -53,10 +49,8 @@ class PydanticReader(BaseModel):
     def read(self, source: type[BaseModel]) -> SchemaDocument:
         """Read a Pydantic ``BaseModel`` subclass into a ``SchemaDocument``.
 
-        :param source: Pydantic v2 ``BaseModel`` subclass.
-        :type source: type[BaseModel]
-        :return: Structural IR document with ``source="pydantic"`` provenance.
-        :rtype: SchemaDocument
+        :param type[BaseModel] source: Pydantic v2 ``BaseModel`` subclass.
+        :return SchemaDocument: Structural IR document with ``source="pydantic"`` provenance.
         :raises ConversionError: If the model or any of its fields violates ``E1``-``E12``.
         """
         init_ctx = SchemaBuildContext(
@@ -120,10 +114,8 @@ class PydanticReader(BaseModel):
     def read_scalar_annotation(self, annotation: object) -> TypedNode:
         """Read a scalar Python or Pydantic type annotation into an IR ``TypedNode``.
 
-        :param annotation: Scalar type annotation.
-        :type annotation: object
-        :return: Structural IR scalar node with ``pydantic_type`` provenance metadata.
-        :rtype: TypedNode
+        :param object annotation: Scalar type annotation.
+        :return TypedNode: Structural IR scalar node with ``pydantic_type`` provenance metadata.
         :raises ConversionError: If ``annotation`` is not a supported scalar type.
         """
         ctx = SchemaBuildContext(

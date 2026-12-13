@@ -24,12 +24,9 @@ DELIMITERS: Final[list[str]] = list(SOURCE_EXTENSIONS)
 def touch(path: Path, content: str = "hello") -> Path:
     """Write ``content`` to ``path`` and return ``path``.
 
-    :param path: Target file path.
-    :type path: Path
-    :param content: UTF-8 text to write.
-    :type content: str
-    :return: Written file path.
-    :rtype: Path
+    :param Path path: Target file path.
+    :param str content: UTF-8 text to write.
+    :return Path: Written file path.
     """
     path.write_text(content, encoding="utf-8")
     return path
@@ -38,12 +35,9 @@ def touch(path: Path, content: str = "hello") -> Path:
 def interleave_comments(content: str, comment_char: str) -> str:
     """Insert a comment line before every line in ``content``.
 
-    :param content: Multiline XSV string.
-    :type content: str
-    :param comment_char: Leading comment character.
-    :type comment_char: str
-    :return: Content with interleaved comment lines.
-    :rtype: str
+    :param str content: Multiline XSV string.
+    :param str comment_char: Leading comment character.
+    :return str: Content with interleaved comment lines.
     """
     lines = content.splitlines()
     commented: list[str] = []
@@ -63,18 +57,12 @@ def write_validator_input_file(
 ) -> str:
     """Write a working file with the given stage suffix inside ``args.tmp_dir_path``.
 
-    :param args: Validator arguments.
-    :type args: CleanerValidatorArgs
-    :param write_working_file: Writer fixture bound to ``args.tmp_dir_path``.
-    :type write_working_file: WriteFile
-    :param rows: Data rows to serialize.
-    :type rows: Sequence[Row]
-    :param suffix: Filename suffix before the extension.
-    :type suffix: str
-    :param delimiter: Optional delimiter override.
-    :type delimiter: str | None
-    :return: Relative filename written inside ``args.tmp_dir_path``.
-    :rtype: str
+    :param CleanerValidatorArgs args: Validator arguments.
+    :param WriteFile write_working_file: Writer fixture bound to ``args.tmp_dir_path``.
+    :param Sequence[Row] rows: Data rows to serialize.
+    :param str suffix: Filename suffix before the extension.
+    :param str | None delimiter: Optional delimiter override.
+    :return str: Relative filename written inside ``args.tmp_dir_path``.
     """
     input_file_name = args.stage_file_name(suffix)
     write_working_file(
@@ -87,10 +75,8 @@ def write_validator_input_file(
 def snapshot_dir(dir_path: Path) -> set[str]:
     """Return the set of entry names present in ``dir_path``.
 
-    :param dir_path: Directory to inspect.
-    :type dir_path: Path
-    :return: Set of entry names.
-    :rtype: set[str]
+    :param Path dir_path: Directory to inspect.
+    :return set[str]: Set of entry names.
     """
     return {p.name for p in dir_path.iterdir()}
 
@@ -98,11 +84,8 @@ def snapshot_dir(dir_path: Path) -> set[str]:
 def parse_xsv(content: str, delimiter: str = ",") -> list[list[str]]:
     """Split simple XSV content into rows of fields.
 
-    :param content: Raw XSV text.
-    :type content: str
-    :param delimiter: Field delimiter.
-    :type delimiter: str
-    :return: Parsed rows of string fields.
-    :rtype: list[list[str]]
+    :param str content: Raw XSV text.
+    :param str delimiter: Field delimiter.
+    :return list[list[str]]: Parsed rows of string fields.
     """
     return [line.split(delimiter) for line in content.splitlines() if line]

@@ -88,18 +88,12 @@ def promote_from_s3(
 ) -> dict[str, Any]:
     """Promote staged S3 files to final Lakehouse paths, archive affected assemblies, and trim manifests.
 
-    :param staging_bucket: S3 bucket containing staged files
-    :type staging_bucket: PurePosixPath
-    :param staging_key_prefix: S3 key prefix where staged output was written
-    :type staging_key_prefix: PurePosixPath
-    :param lakehouse_bucket: destination Lakehouse S3 bucket
-    :type lakehouse_bucket: PurePosixPath
-    :param lakehouse_key_prefix: destination Lakehouse S3 key prefix
-    :type lakehouse_key_prefix: PurePosixPath
-    :param options: optional manifest paths, release tag, and ``dry_run`` flag
-    :type options: Unpack[PromoteOptions]
-    :return: promotion report dictionary
-    :rtype: dict[str, Any]
+    :param PurePosixPath staging_bucket: S3 bucket containing staged files
+    :param PurePosixPath staging_key_prefix: S3 key prefix where staged output was written
+    :param PurePosixPath lakehouse_bucket: destination Lakehouse S3 bucket
+    :param PurePosixPath lakehouse_key_prefix: destination Lakehouse S3 key prefix
+    :param Unpack[PromoteOptions] options: optional manifest paths, release tag, and ``dry_run`` flag
+    :return dict[str, Any]: promotion report dictionary
     """
     removed_manifest_path = options.get("removed_manifest_path")
     updated_manifest_path = options.get("updated_manifest_path")
@@ -187,7 +181,10 @@ def _promote_file(
     staged_key: PurePosixPath,
     targets: _PromoteTargets,
 ) -> tuple[DescriptorResource, PurePosixPath]:
-    """Download one staged file and upload it to Lakehouse S3 with optional MD5 sidecar metadata."""
+    """Download one staged file and upload it to Lakehouse S3 with optional MD5 sidecar metadata.
+
+    :raises RuntimeError: if not upload_succeeded
+    """
     rel_path = staged_key.relative_to(targets.staging_prefix)
     final_key = targets.lakehouse_key_prefix / rel_path
     final_key_path = PurePosixPath(final_key)

@@ -20,7 +20,6 @@ from cdm_data_loaders.cli.generate_xsv_config_schema import (
     generate_xsv_config_schema,
     render_xsv_meta_schema,
 )
-from cdm_data_loaders.core.pipeline_catalog import resolve_pipeline
 from cdm_data_loaders.validation.jsonschema.metaschema import (
     CUSTOM_META_SCHEMA_URI,
     DRAFT_2020_12_SCHEMA_URI,
@@ -28,6 +27,7 @@ from cdm_data_loaders.validation.jsonschema.metaschema import (
     get_xsv_config_schema,
 )
 from cdm_data_loaders.validation.jsonschema.xsv_config import QuoteStyle, XsvConfig
+from specs._loader.pipeline_catalog import resolve_pipeline
 
 
 def test_xsv_config_schema_in_sync_with_xsv_config_class() -> None:

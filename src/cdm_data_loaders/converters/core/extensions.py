@@ -41,10 +41,8 @@ def _validation_value(value: Value) -> object:
 def _freeze_and_validate_extension_schema(raw_schema: object) -> Mapping[str, Value] | bool:
     """Validate and deep-freeze an extension JSON Schema mapping, boolean, or ``ValidatedSubschema``.
 
-    :param raw_schema: Candidate JSON Schema mapping, boolean, or ``ValidatedSubschema``.
-    :type raw_schema: object
-    :return: Deep-frozen schema mapping or boolean.
-    :rtype: Mapping[str, Value] | bool
+    :param object raw_schema: Candidate JSON Schema mapping, boolean, or ``ValidatedSubschema``.
+    :return Mapping[str, Value] | bool: Deep-frozen schema mapping or boolean.
     :raises ExtensionError: If ``raw_schema`` is not a mapping, boolean, or ``ValidatedSubschema``.
     :raises jsonschema.exceptions.SchemaError: If ``raw_schema`` is not a valid Draft 2020-12 schema.
     """
@@ -80,10 +78,8 @@ class ExtensionSpec:
     ) -> None:
         """Validate the namespace and eagerly or lazily own a valid Draft 2020-12 schema.
 
-        :param namespace: ``x-``-prefixed extension namespace key
-        :type namespace: str
-        :param schema: Draft 2020-12 JSON Schema mapping, boolean schema, or zero-arg lazy loader
-        :type schema: Mapping[str, object] | bool | ExtensionSchemaLoader
+        :param str namespace: ``x-``-prefixed extension namespace key
+        :param Mapping[str, object] | bool | ExtensionSchemaLoader schema: Draft 2020-12 JSON Schema mapping, boolean schema, or zero-arg lazy loader
         :raises ExtensionError: if ``namespace`` or an eager ``schema`` is invalid
         """
         if not isinstance(namespace, str) or not namespace.startswith("x-") or namespace == "x-":
@@ -102,8 +98,8 @@ class ExtensionSpec:
     def schema(self) -> Mapping[str, Value] | bool:
         """Return the validated, deep-frozen Draft 2020-12 schema, loading lazily if needed.
 
-        :return: immutable validation schema
-        :rtype: Mapping[str, Value] | bool
+        :return Mapping[str, Value] | bool: immutable validation schema
+        :raises ExtensionError: if self._schema is None or self._schema_loader is None
         """
         if self._schema is None:
             if self._schema_loader is None:
@@ -116,10 +112,8 @@ class ExtensionSpec:
     def __eq__(self, other: object) -> bool:
         """Compare extension specs by namespace and resolved validation schema.
 
-        :param other: object to compare against
-        :type other: object
-        :return: ``True`` when ``other`` is an ``ExtensionSpec`` with equal namespace and schema
-        :rtype: bool
+        :param object other: object to compare against
+        :return bool: ``True`` when ``other`` is an ``ExtensionSpec`` with equal namespace and schema
         """
         if self is other:
             return True
@@ -130,8 +124,7 @@ class ExtensionSpec:
     def __hash__(self) -> int:
         """Hash extension spec by namespace and resolved validation schema.
 
-        :return: hash value
-        :rtype: int
+        :return int: hash value
         """
         return hash((self.namespace, self.schema))
 
@@ -139,10 +132,8 @@ class ExtensionSpec:
 def _unique_extension_specs(specs: tuple[ExtensionSpec, ...]) -> tuple[ExtensionSpec, ...]:
     """Reject duplicate extension namespaces within a registry declaration.
 
-    :param specs: Validated tuple of ``ExtensionSpec`` entries.
-    :type specs: tuple[ExtensionSpec, ...]
-    :return: Validated tuple of ``ExtensionSpec`` entries.
-    :rtype: tuple[ExtensionSpec, ...]
+    :param tuple[ExtensionSpec, ...] specs: Validated tuple of ``ExtensionSpec`` entries.
+    :return tuple[ExtensionSpec, ...]: Validated tuple of ``ExtensionSpec`` entries.
     :raises ExtensionError: If two specs declare the same namespace.
     """
     if len({spec.namespace for spec in specs}) != len(specs):
@@ -165,7 +156,10 @@ class ExtensionRegistry:
     specs: Annotated[tuple[ExtensionSpecEntry, ...], AfterValidator(_unique_extension_specs)] = ()
 
     def register(self, spec: ExtensionSpec, *, replace: bool = False) -> "ExtensionRegistry":
-        """Add a contract, requiring an explicit flag to replace an existing one."""
+        """Add a contract, requiring an explicit flag to replace an existing one.
+
+        :raises ExtensionError: if len(retained) != len(self.specs) and (not replace)
+        """
         retained = tuple(existing for existing in self.specs if existing.namespace != spec.namespace)
         if len(retained) != len(self.specs) and not replace:
             msg = f"Already registered: {spec.namespace}"
@@ -173,7 +167,10 @@ class ExtensionRegistry:
         return ExtensionRegistry((*retained, spec))
 
     def validate(self, values: Mapping[str, object]) -> Mapping[str, Value]:
-        """Validate every namespace and return an isolated immutable payload."""
+        """Validate every namespace and return an isolated immutable payload.
+
+        :raises ExtensionError: if the operation cannot be completed
+        """
         owned = freeze_mapping(values)
         specs = {spec.namespace: spec for spec in self.specs}
         for namespace, value in owned.items():
@@ -188,7 +185,10 @@ class ExtensionRegistry:
         return owned
 
     def extend_payload(self, namespace: str, properties: Mapping[str, object]) -> "ExtensionRegistry":
-        """Register additional exact payload keys on a closed object namespace."""
+        """Register additional exact payload keys on a closed object namespace.
+
+        :raises ExtensionError: if the operation cannot be completed
+        """
         for spec in self.specs:
             if spec.namespace == namespace:
                 schema = mutable_value(spec.schema)
@@ -301,8 +301,7 @@ DEFAULT_EXTENSIONS: Final[ExtensionRegistry] = ExtensionRegistry(
 def default_extension_registry() -> ExtensionRegistry:
     """Return the immutable default ``ExtensionRegistry`` singleton.
 
-    :return: Default extension registry.
-    :rtype: ExtensionRegistry
+    :return ExtensionRegistry: Default extension registry.
     """
     return DEFAULT_EXTENSIONS
 

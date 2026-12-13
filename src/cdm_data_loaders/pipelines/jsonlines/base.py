@@ -58,18 +58,12 @@ def build_entity_resource(
     A missing entity directory produces no rows. Nested values are preserved
     rather than normalized into child tables.
 
-    :param table_name: table name; also the input_dir subdirectory name
-    :type  table_name: str
-    :param settings: pipeline configuration with input_dir, file_glob, buffer_size
-    :type  settings: JsonlIngestSettings
-    :param resolve_error: function returning None for valid records or error detail
-    :type  resolve_error: ParseErrorResolver
-    :param transform_valid: validation function applied to each record before yielding
-    :type  transform_valid: Callable[[Any], Any] | None
-    :param record_coercer: callable coercing a record or model against a target ``pa.Schema``
-    :type  record_coercer: RecordCoercerFn
-    :return: resource yielding validated and rejected records for this entity
-    :rtype: DltResource
+    :param str table_name: table name; also the input_dir subdirectory name
+    :param JsonlIngestSettings settings: pipeline configuration with input_dir, file_glob, buffer_size
+    :param ParseErrorResolver resolve_error: function returning None for valid records or error detail
+    :param Callable[[Any], Any] | None transform_valid: validation function applied to each record before yielding
+    :param RecordCoercerFn record_coercer: callable coercing a record or model against a target ``pa.Schema``
+    :return DltResource: resource yielding validated and rejected records for this entity
     """
     raw = build_filesystem_resource(
         settings,
@@ -108,18 +102,12 @@ def run_registry_ingest[S: JsonlIngestSettings, E: (type[BaseModel], ValidatedSc
 ) -> LoadInfo | None:
     """Load tables using the shared pipeline runner.
 
-    :param settings: pipeline configuration
-    :type  settings: S
-    :param registry: registry of table name to its schema/model entry
-    :type  registry: Mapping[RegistryKey, E]
-    :param build_resource: function building one entity's resource
-    :type  build_resource: Callable[[str, E, S], DltResource]
-    :param pipeline_name: default pipeline name when ``settings.model_config['cli_prog_name']`` is unset
-    :type  pipeline_name: str
-    :param pipeline_run_kwargs: extra kwargs for pipeline.run
-    :type  pipeline_run_kwargs: dict[str, Any] | None
-    :return: load information for the pipeline
-    :rtype:  LoadInfo | None
+    :param S settings: pipeline configuration
+    :param Mapping[RegistryKey, E] registry: registry of table name to its schema/model entry
+    :param Callable[[str, E, S], DltResource] build_resource: function building one entity's resource
+    :param str pipeline_name: default pipeline name when ``settings.model_config['cli_prog_name']`` is unset
+    :param dict[str, Any] | None pipeline_run_kwargs: extra kwargs for pipeline.run
+    :return LoadInfo | None: load information for the pipeline
     """
     resources = [build_resource(table_name, registry[table_name], settings) for table_name in sorted(registry)]
     ingest_kwargs = build_file_ingest_kwargs(settings, pipeline_name, fallback_dataset_name=True)

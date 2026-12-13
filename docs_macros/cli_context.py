@@ -10,21 +10,18 @@ from typing import Annotated, Literal, get_args, get_origin
 from pydantic import AliasChoices, BeforeValidator, computed_field, model_validator
 from pydantic.fields import FieldInfo
 
-from cdm_data_loaders.core.pipeline_catalog import load_project_scripts
 from cdm_data_loaders.core.settings import CdmDataLoadersBase
 from docs_macros.constants import GITHUB_BLOB_BASE, PYPROJECT_PATH, REPO_ROOT, SRC_ROOT
 from docs_macros.formatting import FrozenDocModel, ModuleApiUrl, format_value_code
+from specs._loader.pipeline_catalog import load_project_scripts
 
 
 def _format_origin_annotation(origin: object, args: tuple[object, ...]) -> str:
     """Format a generic or union origin type with its type arguments.
 
-    :param origin: Generic origin object from ``typing.get_origin``.
-    :type origin: object
-    :param args: Type arguments tuple from ``typing.get_args``.
-    :type args: tuple[object, ...]
-    :return: Concise type label string.
-    :rtype: str
+    :param object origin: Generic origin object from ``typing.get_origin``.
+    :param tuple[object, ...] args: Type arguments tuple from ``typing.get_args``.
+    :return str: Concise type label string.
     """
     if origin is Annotated and args:
         return _format_type_annotation(args[0])
@@ -42,10 +39,8 @@ def _format_origin_annotation(origin: object, args: tuple[object, ...]) -> str:
 def _format_type_annotation(annotation: object) -> str:
     """Render a concise human-readable type label for a field annotation.
 
-    :param annotation: Field type annotation object.
-    :type annotation: object
-    :return: Human-readable type label.
-    :rtype: str
+    :param object annotation: Field type annotation object.
+    :return str: Human-readable type label.
     """
     if annotation is None or annotation is type(None):
         return "None"
@@ -65,10 +60,8 @@ def _format_type_annotation(annotation: object) -> str:
 def coerce_type_annotation(value: object) -> str:
     """Coerce a Python type annotation object or string into a human-readable type label.
 
-    :param value: Pre-formatted type label string or Python annotation object.
-    :type value: object
-    :return: Human-readable type label.
-    :rtype: str
+    :param object value: Pre-formatted type label string or Python annotation object.
+    :return str: Human-readable type label.
     """
     if isinstance(value, str):
         return value
@@ -78,10 +71,9 @@ def coerce_type_annotation(value: object) -> str:
 def coerce_field_description(value: object) -> str:
     """Coerce a Pydantic field description (``str | None``) into a single-line string.
 
-    :param value: Raw field description or ``None``.
-    :type value: object
-    :return: Single-line trimmed description string.
-    :rtype: str
+    :param object value: Raw field description or ``None``.
+    :return str: Single-line trimmed description string.
+    :raises TypeError: if the operation cannot be completed
     """
     if value is None:
         return ""
@@ -94,10 +86,9 @@ def coerce_field_description(value: object) -> str:
 def coerce_shortcut_flags(value: object) -> tuple[str, ...]:
     """Coerce raw shortcut names or pre-formatted flags into a deduplicated tuple of CLI flags.
 
-    :param value: Sequence of shortcut names or CLI flags.
-    :type value: object
-    :return: Tuple of deduplicated ``-x`` / ``--xx`` CLI flag strings.
-    :rtype: tuple[str, ...]
+    :param object value: Sequence of shortcut names or CLI flags.
+    :return tuple[str, ...]: Tuple of deduplicated ``-x`` / ``--xx`` CLI flag strings.
+    :raises TypeError: if not isinstance(value, Sequence) or isinstance(value, str | bytes)
     """
     if not isinstance(value, Sequence) or isinstance(value, str | bytes):
         msg = f"Expected sequence of shortcut strings, got {type(value).__name__}"
@@ -132,8 +123,7 @@ class CliFieldDoc(FrozenDocModel):
     def cli_flag(self) -> str:
         """Canonical kebab-case ``--*`` CLI flag derived from ``name``.
 
-        :return: CLI flag string.
-        :rtype: str
+        :return str: CLI flag string.
         """
         return f"--{self.name.replace('_', '-')}"
 
@@ -154,10 +144,8 @@ class CliEntryDoc(FrozenDocModel):
     def _populate_default_entry_api_url(cls, data: object) -> object:
         """Default ``entry_api_url`` from ``entry_point`` when omitted.
 
-        :param data: Raw input mapping or model data.
-        :type data: object
-        :return: Input data with ``entry_api_url`` populated when omitted.
-        :rtype: object
+        :param object data: Raw input mapping or model data.
+        :return object: Input data with ``entry_api_url`` populated when omitted.
         """
         if isinstance(data, dict) and "entry_api_url" not in data and "entry_point" in data:
             return {**data, "entry_api_url": data["entry_point"]}
@@ -168,8 +156,7 @@ class CliEntryDoc(FrozenDocModel):
     def module_name(self) -> str:
         """Dotted Python module path extracted from ``entry_point``.
 
-        :return: Dotted module path.
-        :rtype: str
+        :return str: Dotted module path.
         """
         return self.entry_point.split(":", maxsplit=1)[0]
 
@@ -185,12 +172,9 @@ class CliReferencePageContext(FrozenDocModel):
 def _format_default_value(field_info: FieldInfo, repo_root: Path = REPO_ROOT) -> tuple[str, bool]:
     """Return ``(default_label, required)`` for a Pydantic ``FieldInfo``.
 
-    :param field_info: Pydantic field metadata descriptor.
-    :type field_info: FieldInfo
-    :param repo_root: Repository root used to relativize ``Path`` defaults.
-    :type repo_root: Path
-    :return: Formatted default value label and boolean required flag.
-    :rtype: tuple[str, bool]
+    :param FieldInfo field_info: Pydantic field metadata descriptor.
+    :param Path repo_root: Repository root used to relativize ``Path`` defaults.
+    :return tuple[str, bool]: Formatted default value label and boolean required flag.
     """
     if field_info.is_required():
         return ("*(Required)*", True)
@@ -212,14 +196,10 @@ def _extract_shortcuts(
 ) -> tuple[str, ...]:
     """Extract raw CLI shortcut names (e.g. ``d``, ``dev``) for ``field_name``.
 
-    :param field_name: Python field name on the settings model.
-    :type field_name: str
-    :param field_info: Pydantic field metadata descriptor.
-    :type field_info: FieldInfo
-    :param cli_shortcuts: Shortcut mapping from ``model_config['cli_shortcuts']``.
-    :type cli_shortcuts: dict[str, str | list[str]]
-    :return: Tuple of raw CLI shortcut name strings.
-    :rtype: tuple[str, ...]
+    :param str field_name: Python field name on the settings model.
+    :param FieldInfo field_info: Pydantic field metadata descriptor.
+    :param dict[str, str | list[str]] cli_shortcuts: Shortcut mapping from ``model_config['cli_shortcuts']``.
+    :return tuple[str, ...]: Tuple of raw CLI shortcut name strings.
     """
     raw_shortcuts: list[str] = []
     kebab_name = field_name.replace("_", "-")
@@ -244,12 +224,9 @@ def _extract_shortcuts(
 def first_docstring_line(docstring: str | None, fallback: str) -> str:
     """Return the cleaned first summary line of a module or class docstring.
 
-    :param docstring: Raw docstring or ``None``.
-    :type docstring: str | None
-    :param fallback: Fallback summary when ``docstring`` is empty or blank.
-    :type fallback: str
-    :return: Single-line docstring summary.
-    :rtype: str
+    :param str | None docstring: Raw docstring or ``None``.
+    :param str fallback: Fallback summary when ``docstring`` is empty or blank.
+    :return str: Single-line docstring summary.
     """
     if not docstring:
         return fallback
@@ -269,18 +246,12 @@ def inspect_settings_class(
 ) -> CliEntryDoc:
     """Introspect a ``CdmDataLoadersBase`` subclass into a ``CliEntryDoc``.
 
-    :param cli_name: Console script CLI command name.
-    :type cli_name: str
-    :param entry_point: ``module:attr`` entry point string from ``pyproject.toml``.
-    :type entry_point: str
-    :param settings_cls: Concrete ``CdmDataLoadersBase`` subclass bound to the CLI.
-    :type settings_cls: type[CdmDataLoadersBase]
-    :param summary: One-line summary description for the CLI.
-    :type summary: str
-    :param repo_root: Repository root directory for relativizing ``Path`` defaults.
-    :type repo_root: Path
-    :return: Populated ``CliEntryDoc`` descriptor.
-    :rtype: CliEntryDoc
+    :param str cli_name: Console script CLI command name.
+    :param str entry_point: ``module:attr`` entry point string from ``pyproject.toml``.
+    :param type[CdmDataLoadersBase] settings_cls: Concrete ``CdmDataLoadersBase`` subclass bound to the CLI.
+    :param str summary: One-line summary description for the CLI.
+    :param Path repo_root: Repository root directory for relativizing ``Path`` defaults.
+    :return CliEntryDoc: Populated ``CliEntryDoc`` descriptor.
     """
     env_prefix = str(settings_cls.model_config.get("env_prefix", "CDL_"))
     raw_shortcuts = settings_cls.model_config.get("cli_shortcuts")
@@ -321,12 +292,10 @@ def inspect_settings_class(
 def load_cli_entries(pyproject_path: Path = PYPROJECT_PATH, repo_root: Path = REPO_ROOT) -> list[CliEntryDoc]:
     """Load and introspect all ``[project.scripts]`` CLI entry points from ``pyproject.toml``.
 
-    :param pyproject_path: Path to ``pyproject.toml``.
-    :type pyproject_path: Path
-    :param repo_root: Repository root directory.
-    :type repo_root: Path
-    :return: Sorted list of ``CliEntryDoc`` descriptors.
-    :rtype: list[CliEntryDoc]
+    :param Path pyproject_path: Path to ``pyproject.toml``.
+    :param Path repo_root: Repository root directory.
+    :return list[CliEntryDoc]: Sorted list of ``CliEntryDoc`` descriptors.
+    :raises TypeError: if not isinstance(settings_cls, type) or not issubclass(settings_cls, CdmDataLoadersBase)
     """
     scripts = load_project_scripts(pyproject_path)
     entries: list[CliEntryDoc] = []
@@ -352,10 +321,8 @@ def load_cli_entries(pyproject_path: Path = PYPROJECT_PATH, repo_root: Path = RE
 def build_cli_reference_context(entries: Sequence[CliEntryDoc] | None = None) -> CliReferencePageContext:
     """Build the ``CliReferencePageContext`` view model for ``pages/cli_reference.md.j2``.
 
-    :param entries: Optional pre-loaded CLI entry descriptors (introspected when ``None``).
-    :type entries: Sequence[CliEntryDoc] | None
-    :return: Populated ``CliReferencePageContext``.
-    :rtype: CliReferencePageContext
+    :param Sequence[CliEntryDoc] | None entries: Optional pre-loaded CLI entry descriptors (introspected when ``None``).
+    :return CliReferencePageContext: Populated ``CliReferencePageContext``.
     """
     resolved = tuple(entries) if entries is not None else tuple(load_cli_entries())
     return CliReferencePageContext(entries=resolved)

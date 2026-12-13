@@ -14,10 +14,8 @@ from cdm_data_loaders.pipelines import runner
 def careful_slack_mock(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     """Replace ``send_slack_message_carefully`` as called by ``run_pipeline``.
 
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Installed ``MagicMock``.
-    :rtype: MagicMock
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return MagicMock: Installed ``MagicMock``.
     """
     mock = MagicMock()
     monkeypatch.setattr(runner, "send_slack_message_carefully", mock)
@@ -28,10 +26,8 @@ def careful_slack_mock(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
 def mock_dlt(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     """Replace ``dlt.destination`` and ``dlt.pipeline`` with a single composite ``MagicMock``.
 
-    :param monkeypatch: Active pytest monkeypatch fixture.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Installed ``MagicMock``.
-    :rtype: MagicMock
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return MagicMock: Installed ``MagicMock``.
     """
     mock = MagicMock()
     mock_pipeline = mock.pipeline.return_value

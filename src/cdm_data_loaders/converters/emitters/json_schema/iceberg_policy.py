@@ -47,10 +47,8 @@ def _keep_iceberg_field_extension(key: str, value: object) -> bool:
 def emit_iceberg_node(node: TypedNode) -> dict[str, Any]:
     """Wrap nullable Iceberg types and elements before applying field metadata.
 
-    :param node: Iceberg IR node to emit.
-    :type node: TypedNode
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param TypedNode node: Iceberg IR node to emit.
+    :return dict[str, Any]: Rendered JSON Schema dictionary.
     """
     result = emit_iceberg_type(node)
     merge_annotations_and_extensions(
@@ -67,10 +65,8 @@ def emit_iceberg_node(node: TypedNode) -> dict[str, Any]:
 def emit_iceberg_type(node: TypedNode) -> dict[str, Any]:
     """Render structural and scalar Iceberg nodes from their typed children.
 
-    :param node: Iceberg IR node to emit.
-    :type node: TypedNode
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param TypedNode node: Iceberg IR node to emit.
+    :return dict[str, Any]: Rendered JSON Schema dictionary.
     """
     if node.type == "object":
         return closed_object_schema(
@@ -91,10 +87,8 @@ def emit_iceberg_type(node: TypedNode) -> dict[str, Any]:
 def emit_iceberg_scalar(node: TypedNode) -> dict[str, Any]:
     """Apply physical bounds and source logical encodings to Iceberg scalar nodes.
 
-    :param node: Scalar Iceberg IR node.
-    :type node: TypedNode
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param TypedNode node: Scalar Iceberg IR node.
+    :return dict[str, Any]: Rendered JSON Schema dictionary.
     :raises ConversionError: If the logical type is unsupported or missing required parameters.
     """
     hints = node.hints
@@ -119,10 +113,8 @@ def emit_iceberg_scalar(node: TypedNode) -> dict[str, Any]:
 def emit_iceberg_field(field: Field) -> dict[str, Any]:
     """Place descriptions, IDs, and non-null defaults outside optional types.
 
-    :param field: Iceberg IR field to emit.
-    :type field: Field
-    :return: Rendered JSON Schema dictionary.
-    :rtype: dict[str, Any]
+    :param Field field: Iceberg IR field to emit.
+    :return dict[str, Any]: Rendered JSON Schema dictionary.
     """
     result = emit_iceberg_node(field.node)
     return merge_annotations_and_extensions(

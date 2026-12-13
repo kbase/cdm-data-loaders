@@ -90,16 +90,11 @@ class DownloadCore:
     def retry_kwargs(max_attempts: int, min_backoff: int, max_backoff: int, log: Logger) -> dict[str, Any]:
         """Build tenacity retry configuration shared by sync and async downloaders.
 
-        :param max_attempts: maximum attempts before re-raising
-        :type max_attempts: int
-        :param min_backoff: minimum exponential backoff in seconds
-        :type min_backoff: int
-        :param max_backoff: maximum exponential backoff in seconds
-        :type max_backoff: int
-        :param log: logger used for pre-sleep retry warnings
-        :type log: Logger
-        :return: dictionary of keyword arguments for ``tenacity.retry`` or ``AsyncRetrying``
-        :rtype: dict[str, Any]
+        :param int max_attempts: maximum attempts before re-raising
+        :param int min_backoff: minimum exponential backoff in seconds
+        :param int max_backoff: maximum exponential backoff in seconds
+        :param Logger log: logger used for pre-sleep retry warnings
+        :return dict[str, Any]: dictionary of keyword arguments for ``tenacity.retry`` or ``AsyncRetrying``
         """
         return {
             "retry": retry_if_exception_type(DownloadCore.RETRYABLE_EXCEPTIONS),
@@ -114,14 +109,12 @@ class DownloadCore:
     def capture_download_errors(url: str, log: Logger) -> Generator[None]:
         """Translate transport and HTTP errors into logged :class:`DownloadError` or :class:`NonRetryableDownloadError`.
 
-        :param url: target URL
-        :type url: str
-        :param log: logger instance
-        :type log: Logger
-        :yield: ``None``
-        :rtype: Generator[None]
+        :param str url: target URL
+        :param Logger log: logger instance
+        :yield Generator[None]: ``None``
         :raises NonRetryableDownloadError: when a non-retryable client or checksum error occurs
         :raises DownloadError: when a retryable transport, timeout, or server error occurs
+        :raises <bare>: if the handled exception cannot be processed
         """
         try:
             yield
@@ -142,14 +135,10 @@ class DownloadCore:
     ) -> tuple[Path, str, dict[str, Any]]:
         """Validate download arguments, apply defaults, and ensure parent directories exist.
 
-        :param destination: location to save the downloaded file
-        :type destination: str | Path
-        :param checksum_fn: checksum algorithm name (defaults to ``"sha256"`` when omitted)
-        :type checksum_fn: str | None
-        :param extra_headers: optional extra HTTP request headers
-        :type extra_headers: dict[str, Any] | None
-        :return: tuple of ``(destination_path, validated_checksum_fn, extra_headers)``
-        :rtype: tuple[Path, str, dict[str, Any]]
+        :param str | Path destination: location to save the downloaded file
+        :param str | None checksum_fn: checksum algorithm name (defaults to ``"sha256"`` when omitted)
+        :param dict[str, Any] | None extra_headers: optional extra HTTP request headers
+        :return tuple[Path, str, dict[str, Any]]: tuple of ``(destination_path, validated_checksum_fn, extra_headers)``
         """
         validated_checksum_fn = validate_checksum_fn(checksum_fn or DEFAULT_CHECKSUM_FN, include_extras=False)
         destination_path = Path(destination)
@@ -160,10 +149,8 @@ class DownloadCore:
     def validate_response(response: httpx.Response) -> bool:
         """Validate an HTTP response status code.
 
-        :param response: HTTP response from the server
-        :type response: httpx.Response
-        :return: ``True`` on 2xx, ``False`` on 304 Not Modified
-        :rtype: bool
+        :param httpx.Response response: HTTP response from the server
+        :return bool: ``True`` on 2xx, ``False`` on 304 Not Modified
         :raises NonRetryableDownloadError: on 4xx client errors
         :raises DownloadError: on unexpected 3xx or 5xx responses
         """
@@ -186,14 +173,10 @@ class DownloadCore:
     def check_should_download(response: httpx.Response, url: str, log: Logger) -> bool:
         """Validate ``response`` and log when the resource is unmodified (HTTP 304).
 
-        :param response: HTTP response from the server
-        :type response: httpx.Response
-        :param url: download URL
-        :type url: str
-        :param log: logger instance
-        :type log: Logger
-        :return: ``True`` if the response body should be downloaded, ``False`` on HTTP 304
-        :rtype: bool
+        :param httpx.Response response: HTTP response from the server
+        :param str url: download URL
+        :param Logger log: logger instance
+        :return bool: ``True`` if the response body should be downloaded, ``False`` on HTTP 304
         """
         if not DownloadCore.validate_response(response):
             log.info("%s: resource has not been modified", url, extra={"url": url})
@@ -204,14 +187,10 @@ class DownloadCore:
     def log_download_success(url: str, destination: Path, log: Logger) -> Path:
         """Log a completed download and return ``destination``.
 
-        :param url: download URL
-        :type url: str
-        :param destination: saved file path
-        :type destination: Path
-        :param log: logger instance
-        :type log: Logger
-        :return: ``destination``
-        :rtype: Path
+        :param str url: download URL
+        :param Path destination: saved file path
+        :param Logger log: logger instance
+        :return Path: ``destination``
         """
         log.info("%s: download successful", url, extra={"path": str(destination)})
         return destination
@@ -225,14 +204,10 @@ class DownloadCore:
     ) -> None:
         """Compare the computed digest against ``expected_checksum``.
 
-        :param url: download URL
-        :type url: str
-        :param expected_checksum: expected hexadecimal digest
-        :type expected_checksum: str
-        :param checksum_fn: checksum algorithm name
-        :type checksum_fn: str
-        :param hash_obj: populated hasher instance, or ``None`` when hashing was skipped
-        :type hash_obj: Hasher | None
+        :param str url: download URL
+        :param str expected_checksum: expected hexadecimal digest
+        :param str checksum_fn: checksum algorithm name
+        :param Hasher | None hash_obj: populated hasher instance, or ``None`` when hashing was skipped
         :raises ChecksumMismatchError: if the digest does not match ``expected_checksum``
         """
         if hash_obj is not None:
@@ -255,16 +230,11 @@ class DownloadCore:
     ) -> Generator[Callable[[bytes], None]]:
         """Open ``destination`` for binary writing, update an optional hasher per chunk, and verify on exit.
 
-        :param url: download URL
-        :type url: str
-        :param destination: file path to write to
-        :type destination: Path
-        :param expected_checksum: expected checksum (if known)
-        :type expected_checksum: str | None
-        :param checksum_fn: checksum algorithm name
-        :type checksum_fn: str
-        :yield: callback accepting a ``bytes`` chunk to write and hash
-        :rtype: Generator[Callable[[bytes], None]]
+        :param str url: download URL
+        :param Path destination: file path to write to
+        :param str | None expected_checksum: expected checksum (if known)
+        :param str checksum_fn: checksum algorithm name
+        :yield Generator[Callable[[bytes], None]]: callback accepting a ``bytes`` chunk to write and hash
         """
         with open_hashing_writer(
             destination,
@@ -286,16 +256,11 @@ class DownloadCore:
     ) -> None:
         """Write downloaded byte chunks to ``destination`` and verify ``expected_checksum`` if supplied.
 
-        :param url: URL to download from
-        :type url: str
-        :param destination: file path to save to
-        :type destination: Path
-        :param chunks: iterable chunks of downloaded data
-        :type chunks: Iterable[bytes]
-        :param expected_checksum: expected checksum if known
-        :type expected_checksum: str | None
-        :param checksum_fn: checksum algorithm name
-        :type checksum_fn: str
+        :param str url: URL to download from
+        :param Path destination: file path to save to
+        :param Iterable[bytes] chunks: iterable chunks of downloaded data
+        :param str | None expected_checksum: expected checksum if known
+        :param str checksum_fn: checksum algorithm name
         :raises ChecksumMismatchError: if the computed checksum does not match ``expected_checksum``
         """
         with DownloadCore.open_hash_writer(url, destination, expected_checksum, checksum_fn) as write_chunk:
@@ -312,16 +277,11 @@ class DownloadCore:
     ) -> None:
         """Write async byte chunks to ``destination`` and verify ``expected_checksum`` if supplied.
 
-        :param url: URL to download from
-        :type url: str
-        :param destination: file path to save to
-        :type destination: Path
-        :param chunks: async iterable chunks of downloaded data
-        :type chunks: AsyncIterable[bytes]
-        :param expected_checksum: expected checksum if known
-        :type expected_checksum: str | None
-        :param checksum_fn: checksum algorithm name
-        :type checksum_fn: str
+        :param str url: URL to download from
+        :param Path destination: file path to save to
+        :param AsyncIterable[bytes] chunks: async iterable chunks of downloaded data
+        :param str | None expected_checksum: expected checksum if known
+        :param str checksum_fn: checksum algorithm name
         :raises ChecksumMismatchError: if the computed checksum does not match ``expected_checksum``
         """
         with DownloadCore.open_hash_writer(url, destination, expected_checksum, checksum_fn) as write_chunk:
@@ -337,10 +297,8 @@ class BaseFileDownloader[ClientT: (httpx.Client, httpx.AsyncClient)]:
     def __init__(self, client: ClientT, *, chunk_size: int = DEFAULT_CHUNK_SIZE) -> None:
         """Initialize shared HTTP client and chunk size attributes.
 
-        :param client: configured sync or async httpx client
-        :type client: ClientT
-        :param chunk_size: download stream chunk size in bytes
-        :type chunk_size: int
+        :param ClientT client: configured sync or async httpx client
+        :param int chunk_size: download stream chunk size in bytes
         """
         self.client = client
         self.chunk_size = chunk_size
@@ -349,12 +307,9 @@ class BaseFileDownloader[ClientT: (httpx.Client, httpx.AsyncClient)]:
     def _build_retry_kwargs(options: DownloaderOptions, log: Logger) -> dict[str, Any]:
         """Extract retry configuration from ``options`` with defaults from ``RETRY_DEFAULTS``.
 
-        :param options: downloader option mapping
-        :type options: DownloaderOptions
-        :param log: logger used for pre-sleep retry warnings
-        :type log: Logger
-        :return: keyword arguments for ``tenacity.retry`` or ``AsyncRetrying``
-        :rtype: dict[str, Any]
+        :param DownloaderOptions options: downloader option mapping
+        :param Logger log: logger used for pre-sleep retry warnings
+        :return dict[str, Any]: keyword arguments for ``tenacity.retry`` or ``AsyncRetrying``
         """
         return DownloadCore.retry_kwargs(
             options.get("max_attempts", RETRY_DEFAULTS["max_attempts"]),

@@ -67,10 +67,8 @@ logger: Logger = getLogger(__name__)
 def extract_cluster(entry: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """Extract UniRef cluster and entity metadata from an XSD-converted entry dictionary.
 
-    :param entry: XSD-converted UniRef entry dictionary
-    :type entry: Mapping[str, Any]
-    :return: tuple of ``(cluster_row, entity_row)`` dictionaries
-    :rtype: tuple[dict[str, Any], dict[str, Any]]
+    :param Mapping[str, Any] entry: XSD-converted UniRef entry dictionary
+    :return tuple[dict[str, Any], dict[str, Any]]: tuple of ``(cluster_row, entity_row)`` dictionaries
     """
     entry_id = entry.get("_id")
     if not entry_id:
@@ -102,14 +100,10 @@ def extract_cross_refs(
 ) -> dict[str, Any]:
     """Extract a ``clustermember`` row from a single ``dbReference`` dictionary.
 
-    :param dbref: XSD-converted ``dbReference`` mapping
-    :type dbref: Mapping[str, Any]
-    :param cluster_id: parent cluster CURIE identifier
-    :type cluster_id: str
-    :param is_representative: whether this member is the cluster representative
-    :type is_representative: bool
-    :return: ``clustermember`` row dictionary, or empty dict if ``dbref`` lacks type or ID
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] dbref: XSD-converted ``dbReference`` mapping
+    :param str cluster_id: parent cluster CURIE identifier
+    :param bool is_representative: whether this member is the cluster representative
+    :return dict[str, Any]: ``clustermember`` row dictionary, or empty dict if ``dbref`` lacks type or ID
     """
     entity_db = dbref.get("_type")
     entity_xref = dbref.get("_id")
@@ -153,16 +147,11 @@ def parse_uniref_entry(
 ) -> dict[str, list[dict[str, Any]]]:
     """Parse a single XSD-converted UniRef ``entry`` dictionary into CDM table rows.
 
-    :param entry: XSD-converted UniRef entry dictionary
-    :type entry: Mapping[str, Any]
-    :param timestamp: UTC timestamp assigned to ``entity.updated``
-    :type timestamp: dt.datetime
-    :param uniref_variant: protocol label for the UniRef variant (for example, ``"UniRef 50"``)
-    :type uniref_variant: str
-    :param ctx: optional transform context carrying table name and source file
-    :type ctx: TransformContext | None
-    :return: dictionary of parsed table rows keyed by destination table name
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param Mapping[str, Any] entry: XSD-converted UniRef entry dictionary
+    :param dt.datetime timestamp: UTC timestamp assigned to ``entity.updated``
+    :param str uniref_variant: protocol label for the UniRef variant (for example, ``"UniRef 50"``)
+    :param TransformContext | None ctx: optional transform context carrying table name and source file
+    :return dict[str, list[dict[str, Any]]]: dictionary of parsed table rows keyed by destination table name
     """
 
     def _parse() -> dict[str, list[dict[str, Any]]]:
@@ -209,12 +198,9 @@ def make_uniref_cdm_transform(
 ) -> RecordTransformFn:
     """Create a ``RecordTransformFn`` that transforms XSD-parsed UniRef ``entry`` dicts into CDM tables.
 
-    :param uniref_variant: protocol label for the UniRef variant (for example, ``"UniRef 50"``)
-    :type uniref_variant: str
-    :param timestamp: UTC timestamp assigned to ``entity.updated`` (defaults to ``datetime.now(UTC)``)
-    :type timestamp: dt.datetime | None
-    :return: ``RecordTransformFn`` transforming ``entry`` records into CDM table rows
-    :rtype: RecordTransformFn
+    :param str uniref_variant: protocol label for the UniRef variant (for example, ``"UniRef 50"``)
+    :param dt.datetime | None timestamp: UTC timestamp assigned to ``entity.updated`` (defaults to ``datetime.now(UTC)``)
+    :return RecordTransformFn: ``RecordTransformFn`` transforming ``entry`` records into CDM table rows
     """
     resolved_ts = resolve_timestamp(timestamp)
 

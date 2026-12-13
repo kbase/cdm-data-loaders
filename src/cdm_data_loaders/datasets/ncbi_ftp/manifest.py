@@ -39,10 +39,8 @@ class VerifyCandidatesOptions(TypedDict, total=False):
 def read_manifest_lines(source: Path | Iterable[str]) -> list[str]:
     """Read non-empty, non-comment manifest entries from a file path or line iterable.
 
-    :param source: manifest file path or iterable of raw lines
-    :type source: Path | Iterable[str]
-    :return: stripped manifest lines excluding blank lines and ``#`` comments
-    :rtype: list[str]
+    :param Path | Iterable[str] source: manifest file path or iterable of raw lines
+    :return list[str]: stripped manifest lines excluding blank lines and ``#`` comments
     """
     if isinstance(source, Path):
         with source.open(encoding="utf-8") as fh:
@@ -56,12 +54,9 @@ def filter_unpromoted_manifest_lines(
 ) -> tuple[list[str], int]:
     """Filter raw manifest text, removing entries whose exact accession is in ``promoted_accessions``.
 
-    :param text: raw UTF-8 manifest text
-    :type text: str
-    :param promoted_accessions: set of promoted accession IDs (for example, ``{"GCF_000001215.4"}``)
-    :type promoted_accessions: set[str]
-    :return: tuple of ``(remaining_entries, total_entries)`` after skipping blank and comment lines
-    :rtype: tuple[list[str], int]
+    :param str text: raw UTF-8 manifest text
+    :param set[str] promoted_accessions: set of promoted accession IDs (for example, ``{"GCF_000001215.4"}``)
+    :return tuple[list[str], int]: tuple of ``(remaining_entries, total_entries)`` after skipping blank and comment lines
     """
     entries = read_manifest_lines(text.splitlines())
     remaining: list[str] = []
@@ -79,10 +74,8 @@ def filter_unpromoted_manifest_lines(
 def _extract_accession_dir_and_id_from_s3_key(key: str | PurePosixPath) -> tuple[str, str]:
     """Extract ``(assembly_dir, accession)`` from an S3 object key.
 
-    :param key: S3 object key containing an assembly directory segment
-    :type key: str | PurePosixPath
-    :return: tuple of ``(assembly_dir_name, accession)``
-    :rtype: tuple[str, str]
+    :param str | PurePosixPath key: S3 object key containing an assembly directory segment
+    :return tuple[str, str]: tuple of ``(assembly_dir_name, accession)``
     :raises ValueError: if ``key`` does not contain a valid assembly directory
     """
     try:
@@ -102,19 +95,14 @@ def scan_store_to_synthetic_summary(
 ) -> dict[str, AssemblyRecord]:
     """Scan an S3 store and build a synthetic assembly summary from present objects.
 
-    :param bucket: S3 bucket name
-    :type bucket: PurePosixPath
-    :param key_prefix: S3 key prefix under which objects are scanned
-    :type key_prefix: PurePosixPath
-    :param release_date: synthetic release date string in ``YYYY/MM/DD`` format
-    :type release_date: str
-    :param database: ``"refseq"`` or ``"genbank"``
-    :type database: str
-    :param progress_callback: optional ``(count, accession)`` callback invoked per unique accession
-    :type progress_callback: Callable[[int, str], None] | None
-    :return: mapping of accession to synthetic :class:`AssemblyRecord`
-    :rtype: dict[str, AssemblyRecord]
+    :param PurePosixPath bucket: S3 bucket name
+    :param PurePosixPath key_prefix: S3 key prefix under which objects are scanned
+    :param str release_date: synthetic release date string in ``YYYY/MM/DD`` format
+    :param str database: ``"refseq"`` or ``"genbank"``
+    :param Callable[[int, str], None] | None progress_callback: optional ``(count, accession)`` callback invoked per unique accession
+    :return dict[str, AssemblyRecord]: mapping of accession to synthetic :class:`AssemblyRecord`
     :raises ValueError: if ``release_date`` or ``database`` is invalid
+    :raises <bare>: if the handled exception cannot be processed
     """
     try:
         datetime.strptime(release_date, "%Y/%m/%d").replace(tzinfo=UTC)
@@ -169,16 +157,11 @@ def _fetch_accession_checksums_from_ftp(
 ) -> tuple[dict[PurePosixPath, str], float, FTP]:
     """Fetch and filter ``md5checksums.txt`` for an assembly URL from NCBI FTP.
 
-    :param ftp: active FTP client or ``None`` to connect on demand
-    :type ftp: FTP | None
-    :param ftp_host: NCBI FTP hostname
-    :type ftp_host: str
-    :param last_activity: monotonic timestamp of last FTP activity
-    :type last_activity: float
-    :param current_ftp_url: assembly FTP URL
-    :type current_ftp_url: str
-    :return: tuple of ``(filtered_checksums, last_activity, ftp)``
-    :rtype: tuple[dict[PurePosixPath, str], float, FTP]
+    :param FTP | None ftp: active FTP client or ``None`` to connect on demand
+    :param str ftp_host: NCBI FTP hostname
+    :param float last_activity: monotonic timestamp of last FTP activity
+    :param str current_ftp_url: assembly FTP URL
+    :return tuple[dict[PurePosixPath, str], float, FTP]: tuple of ``(filtered_checksums, last_activity, ftp)``
     """
     if ftp is None:
         ftp = connect_ftp(ftp_host)
@@ -201,14 +184,10 @@ def _does_accession_need_update(
 ) -> bool:
     """Return ``True`` if any filtered file is missing from S3 or has a mismatched ``md5`` metadata tag.
 
-    :param target_checksums: mapping of file names to expected MD5 hex digests
-    :type target_checksums: dict[PurePosixPath, str]
-    :param bucket: S3 bucket name
-    :type bucket: PurePosixPath
-    :param s3_prefix: S3 key prefix for the assembly
-    :type s3_prefix: PurePosixPath
-    :return: ``True`` when at least one file needs transfer, ``False`` when all match
-    :rtype: bool
+    :param dict[PurePosixPath, str] target_checksums: mapping of file names to expected MD5 hex digests
+    :param PurePosixPath bucket: S3 bucket name
+    :param PurePosixPath s3_prefix: S3 key prefix for the assembly
+    :return bool: ``True`` when at least one file needs transfer, ``False`` when all match
     """
     for fname, expected_md5 in target_checksums.items():
         s3_path = bucket / s3_prefix / fname
@@ -234,18 +213,12 @@ def verify_transfer_candidates(
 ) -> list[str]:
     """Filter candidate accessions to those missing from S3 or differing from FTP MD5 checksums.
 
-    :param accessions: candidate accessions (new + updated from diff)
-    :type accessions: list[str]
-    :param current_assemblies: parsed assembly summary
-    :type current_assemblies: dict[str, AssemblyRecord]
-    :param bucket: S3 bucket name
-    :type bucket: PurePosixPath
-    :param key_prefix: S3 key prefix for the Lakehouse dataset root
-    :type key_prefix: PurePosixPath
-    :param options: optional ``ftp_host`` and ``progress_callback`` overrides
-    :type options: Unpack[VerifyCandidatesOptions]
-    :return: confirmed list of accessions requiring download
-    :rtype: list[str]
+    :param list[str] accessions: candidate accessions (new + updated from diff)
+    :param dict[str, AssemblyRecord] current_assemblies: parsed assembly summary
+    :param PurePosixPath bucket: S3 bucket name
+    :param PurePosixPath key_prefix: S3 key prefix for the Lakehouse dataset root
+    :param Unpack[VerifyCandidatesOptions] options: optional ``ftp_host`` and ``progress_callback`` overrides
+    :return list[str]: confirmed list of accessions requiring download
     """
     if not accessions:
         return []
@@ -319,16 +292,11 @@ def write_transfer_manifest(
 ) -> list[PurePosixPath]:
     """Write the transfer manifest (new + updated assemblies) as FTP directory paths.
 
-    :param diff: computed diff result
-    :type diff: DiffResult
-    :param current_assemblies: parsed assembly summary
-    :type current_assemblies: dict[str, AssemblyRecord]
-    :param output_path: destination manifest file path
-    :type output_path: Path
-    :param ftp_host: FTP hostname for URL checks
-    :type ftp_host: str
-    :return: list of FTP paths written
-    :rtype: list[PurePosixPath]
+    :param DiffResult diff: computed diff result
+    :param dict[str, AssemblyRecord] current_assemblies: parsed assembly summary
+    :param Path output_path: destination manifest file path
+    :param str ftp_host: FTP hostname for URL checks
+    :return list[PurePosixPath]: list of FTP paths written
     """
     paths: list[PurePosixPath] = []
     for acc in sorted(diff.new + diff.updated):
@@ -344,12 +312,9 @@ def write_transfer_manifest(
 def write_removed_manifest(diff: DiffResult, output_path: Path) -> list[str]:
     """Write the removed manifest (replaced + suppressed accessions).
 
-    :param diff: computed diff result
-    :type diff: DiffResult
-    :param output_path: destination manifest file path
-    :type output_path: Path
-    :return: sorted list of removed accessions written
-    :rtype: list[str]
+    :param DiffResult diff: computed diff result
+    :param Path output_path: destination manifest file path
+    :return list[str]: sorted list of removed accessions written
     """
     removed = sorted(diff.replaced + diff.suppressed)
     _write_manifest_lines(removed, output_path, "removed")
@@ -359,12 +324,9 @@ def write_removed_manifest(diff: DiffResult, output_path: Path) -> list[str]:
 def write_updated_manifest(diff: DiffResult, output_path: Path) -> list[str]:
     """Write the updated manifest (accessions whose content changed).
 
-    :param diff: computed diff result
-    :type diff: DiffResult
-    :param output_path: destination manifest file path
-    :type output_path: Path
-    :return: sorted list of updated accessions written
-    :rtype: list[str]
+    :param DiffResult diff: computed diff result
+    :param Path output_path: destination manifest file path
+    :return list[str]: sorted list of updated accessions written
     """
     updated = sorted(diff.updated)
     _write_manifest_lines(updated, output_path, "updated")
@@ -380,18 +342,12 @@ def write_diff_summary(
 ) -> dict[str, Any]:
     """Write a JSON diff summary report to ``output_path``.
 
-    :param diff: computed diff result
-    :type diff: DiffResult
-    :param output_path: destination JSON file path
-    :type output_path: Path
-    :param database: database name (``"refseq"`` or ``"genbank"``)
-    :type database: str
-    :param prefix_from: lower bound of prefix filter, if set
-    :type prefix_from: str | None
-    :param prefix_to: upper bound of prefix filter, if set
-    :type prefix_to: str | None
-    :return: summary dictionary written to disk
-    :rtype: dict[str, Any]
+    :param DiffResult diff: computed diff result
+    :param Path output_path: destination JSON file path
+    :param str database: database name (``"refseq"`` or ``"genbank"``)
+    :param str | None prefix_from: lower bound of prefix filter, if set
+    :param str | None prefix_to: upper bound of prefix filter, if set
+    :return dict[str, Any]: summary dictionary written to disk
     """
     summary: dict[str, Any] = {
         "database": database,

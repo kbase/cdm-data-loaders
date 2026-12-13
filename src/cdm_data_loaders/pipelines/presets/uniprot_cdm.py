@@ -41,8 +41,7 @@ class UniProtSettings(LockedTransformHooksMixin, UniProtXmlToPyArrowSettings, cl
     def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:
         """Bind the UniProtKB CDM transform and schemas to the ``entry`` table.
 
-        :param default_pyarrow_schema: optional override for the entry reader PyArrow schema
-        :type default_pyarrow_schema: pa.Schema | None
+        :param pa.Schema | None default_pyarrow_schema: optional override for the entry reader PyArrow schema
         """
         self._bind_cdm_transform_and_schemas(
             make_uniprot_cdm_transform(),
@@ -64,8 +63,7 @@ class UniRefCdmSettings(LockedTransformHooksMixin, UniRefXmlToPyArrowSettings, c
     def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:
         """Bind the variant-specific UniRef CDM transform and schemas to the ``entry`` table.
 
-        :param default_pyarrow_schema: optional override for the entry reader PyArrow schema
-        :type default_pyarrow_schema: pa.Schema | None
+        :param pa.Schema | None default_pyarrow_schema: optional override for the entry reader PyArrow schema
         """
         self._bind_cdm_transform_and_schemas(
             make_uniref_cdm_transform(self.PROTOCOL),

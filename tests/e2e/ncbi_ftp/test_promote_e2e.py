@@ -58,16 +58,11 @@ def _stage_many(
 ) -> None:
     """Stage ``files`` with optional ``.md5`` sidecars under the standard staging prefix.
 
-    :param s3: Boto3 ``S3Client`` instance.
-    :type s3: S3Client
-    :param bucket: Target staging S3 bucket.
-    :type bucket: PurePosixPath
-    :param assembly_dir: Assembly directory name used to derive relative accession path.
-    :type assembly_dir: PurePosixPath
-    :param files: Mapping of relative file paths to byte payloads.
-    :type files: dict[PurePosixPath, bytes]
-    :param with_md5: Whether to upload ``.md5`` sidecar objects.
-    :type with_md5: bool
+    :param S3Client s3: Boto3 ``S3Client`` instance.
+    :param PurePosixPath bucket: Target staging S3 bucket.
+    :param PurePosixPath assembly_dir: Assembly directory name used to derive relative accession path.
+    :param dict[PurePosixPath, bytes] files: Mapping of relative file paths to byte payloads.
+    :param bool with_md5: Whether to upload ``.md5`` sidecar objects.
     """
     stage_files_with_sidecars(
         s3,
@@ -87,16 +82,11 @@ def _stage_assembly(
 ) -> dict[PurePosixPath, bytes]:
     """Stage genomic and protein files for ``assembly_dir`` and return the staged mapping.
 
-    :param s3: Boto3 ``S3Client`` instance.
-    :type s3: S3Client
-    :param bucket: Target staging S3 bucket.
-    :type bucket: PurePosixPath
-    :param assembly_dir: Assembly directory name.
-    :type assembly_dir: PurePosixPath
-    :param with_md5: Whether to upload ``.md5`` sidecar objects.
-    :type with_md5: bool
-    :return: Staged ``relative_path -> payload_bytes`` dictionary.
-    :rtype: dict[PurePosixPath, bytes]
+    :param S3Client s3: Boto3 ``S3Client`` instance.
+    :param PurePosixPath bucket: Target staging S3 bucket.
+    :param PurePosixPath assembly_dir: Assembly directory name.
+    :param bool with_md5: Whether to upload ``.md5`` sidecar objects.
+    :return dict[PurePosixPath, bytes]: Staged ``relative_path -> payload_bytes`` dictionary.
     """
     files = {
         assembly_dir.with_name(f"{assembly_dir.name}_genomic.fna.gz"): FAKE_GENOMIC,

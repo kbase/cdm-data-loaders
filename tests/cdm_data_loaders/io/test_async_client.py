@@ -71,7 +71,10 @@ class EmptyAsyncRetry:
         return self
 
     async def __anext__(self) -> NoReturn:
-        """Next."""
+        """Next.
+
+        :raises StopAsyncIteration: if the operation cannot be completed
+        """
         raise StopAsyncIteration
 
 

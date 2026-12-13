@@ -59,14 +59,10 @@ class GtdbSettings(XsvIngestSettings):
     ) -> pa.Schema:
         """Resolve the PyArrow schema used to read ``table_name`` from GTDB TSV input.
 
-        :param table_name: input table name
-        :type table_name: str
-        :param validated_schema: validated XSV JSON Schema for ``table_name``
-        :type validated_schema: ValidatedXsvSchema
-        :param default_pyarrow_schema: optional PyArrow schema override for reading input rows
-        :type default_pyarrow_schema: pa.Schema | None
-        :return: PyArrow schema used to type XSV columns during DuckDB reading
-        :rtype: pa.Schema
+        :param str table_name: input table name
+        :param ValidatedXsvSchema validated_schema: validated XSV JSON Schema for ``table_name``
+        :param pa.Schema | None default_pyarrow_schema: optional PyArrow schema override for reading input rows
+        :return pa.Schema: PyArrow schema used to type XSV columns during DuckDB reading
         """
         return super()._resolve_input_pyarrow_schema(
             table_name,

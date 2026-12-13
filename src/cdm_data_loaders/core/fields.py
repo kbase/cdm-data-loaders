@@ -164,10 +164,8 @@ DltDevMode = Annotated[
 def _replace_cts_glob_wildcard(match: re.Match[str]) -> str:
     """Return the glob metacharacter for a matched CTS wildcard token.
 
-    :param match: regex match for a CTS wildcard token
-    :type match: re.Match[str]
-    :return: glob metacharacter for the matched token
-    :rtype: str
+    :param re.Match[str] match: regex match for a CTS wildcard token
+    :return str: glob metacharacter for the matched token
     """
     return CTS_GLOB_WILDCARDS[match.group(0)]
 
@@ -175,10 +173,8 @@ def _replace_cts_glob_wildcard(match: re.Match[str]) -> str:
 def file_glob_description(summary: str) -> str:
     """Build a CLI field description for ``file_glob`` including CTS wildcard tokens.
 
-    :param summary: short description of matched input files
-    :type summary: str
-    :return: field description with CTS wildcard token reference
-    :rtype: str
+    :param str summary: short description of matched input files
+    :return str: field description with CTS wildcard token reference
     """
     base = summary.rstrip(".")
     return f"{base}. {CTS_GLOB_WILDCARDS_DESCRIPTION}"
@@ -187,10 +183,8 @@ def file_glob_description(summary: str) -> str:
 def validate_relative_glob(value: str) -> str:
     """Validate and normalize ``value`` as a POSIX relative file glob without ``..`` traversal.
 
-    :param value: Candidate glob pattern.
-    :type value: str
-    :return: Normalized POSIX relative glob pattern compatible with ``Path.glob`` and ``dlt`` ``filesystem``.
-    :rtype: str
+    :param str value: Candidate glob pattern.
+    :return str: Normalized POSIX relative glob pattern compatible with ``Path.glob`` and ``dlt`` ``filesystem``.
     :raises ValueError: If ``value`` is empty, a URL, absolute, ends with ``/``, resolves to ``.``, or contains ``..`` segments.
     """
     stripped = value.strip()
@@ -211,10 +205,8 @@ def validate_relative_glob(value: str) -> str:
 def normalize_relative_file_glob(value: str) -> str:
     """Expand CTS wildcard tokens in ``value`` and validate as a relative POSIX file glob.
 
-    :param value: Raw glob pattern or CTS wildcard-encoded glob string.
-    :type value: str
-    :return: Expanded and normalized POSIX relative glob pattern.
-    :rtype: str
+    :param str value: Raw glob pattern or CTS wildcard-encoded glob string.
+    :return str: Expanded and normalized POSIX relative glob pattern.
     """
     expanded = CTS_GLOB_WILDCARD_PATTERN.sub(_replace_cts_glob_wildcard, value)
     return validate_relative_glob(expanded)
@@ -297,10 +289,8 @@ PreprocessorsModuleSpec = Annotated[
 def _reject_reserved_table_name(value: str) -> str:
     """Reject the reserved ``_rejected`` table name.
 
-    :param value: table name to check
-    :type value: str
-    :return: ``value`` when valid
-    :rtype: str
+    :param str value: table name to check
+    :return str: ``value`` when valid
     :raises ValueError: if ``value`` equals ``_rejected``
     """
     if value == REJECTED_TABLE_NAME:

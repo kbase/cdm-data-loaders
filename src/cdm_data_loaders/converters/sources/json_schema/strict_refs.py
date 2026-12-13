@@ -53,10 +53,8 @@ class StrictBuildContext:
     def with_ref(self, ref_name: str) -> "StrictBuildContext":
         """Return a new context with the recursion counter for ``ref_name`` incremented by 1.
 
-        :param ref_name: ``$defs`` definition name being entered.
-        :type ref_name: str
-        :return: Updated traversal context.
-        :rtype: StrictBuildContext
+        :param str ref_name: ``$defs`` definition name being entered.
+        :return StrictBuildContext: Updated traversal context.
         """
         return replace(
             self,
@@ -78,10 +76,8 @@ class StrictNodeMeta:
 def is_null_branch(node: Mapping[str, Any]) -> bool:
     """Return ``True`` if ``node`` represents a null-only schema.
 
-    :param node: JSON Schema node mapping.
-    :type node: Mapping[str, Any]
-    :return: ``True`` if ``node`` matches ``null`` alone.
-    :rtype: bool
+    :param Mapping[str, Any] node: JSON Schema node mapping.
+    :return bool: ``True`` if ``node`` matches ``null`` alone.
     """
     node_type = node.get("type")
     if node_type in ("null", ["null"]):
@@ -105,16 +101,11 @@ def resolve_ref(
 ) -> tuple[str, dict[str, Any]]:
     """Resolve a local ``#/$defs/<name>`` reference pointer against ``defs``.
 
-    :param ref: Reference URI string.
-    :type ref: object
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :param error_type: Fallback error class.
-    :type error_type: type[ConversionError]
-    :param error_by_code: Mapping from specification error code to exception class.
-    :type error_by_code: Mapping[str, type[ConversionError]]
-    :return: Tuple of ``(definition_name, target_schema_dict)``.
-    :rtype: tuple[str, dict[str, Any]]
+    :param object ref: Reference URI string.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :param type[ConversionError] error_type: Fallback error class.
+    :param Mapping[str, type[ConversionError]] error_by_code: Mapping from specification error code to exception class.
+    :return tuple[str, dict[str, Any]]: Tuple of ``(definition_name, target_schema_dict)``.
     """
     name = extract_local_def_name(ref)
     if name is None:
@@ -135,16 +126,11 @@ def validate_node(
 ) -> dict[str, Any]:
     """Validate that ``node`` is a constrained JSON Schema object without unsupported keywords.
 
-    :param node: Raw JSON Schema node.
-    :type node: object
-    :param extension_registry: Extension registry used for ``x-*`` validation.
-    :type extension_registry: ExtensionRegistry
-    :param error_type: Fallback error class.
-    :type error_type: type[ConversionError]
-    :param error_by_code: Mapping from specification error code to exception class.
-    :type error_by_code: Mapping[str, type[ConversionError]]
-    :return: Validated schema dictionary.
-    :rtype: dict[str, Any]
+    :param object node: Raw JSON Schema node.
+    :param ExtensionRegistry extension_registry: Extension registry used for ``x-*`` validation.
+    :param type[ConversionError] error_type: Fallback error class.
+    :param Mapping[str, type[ConversionError]] error_by_code: Mapping from specification error code to exception class.
+    :return dict[str, Any]: Validated schema dictionary.
     """
     if isinstance(node, bool) or not isinstance(node, dict):
         msg = f"Unconstrained or boolean schema node is not supported: {node!r}"
@@ -181,12 +167,9 @@ def check_no_forbidden_types_in_recursive_cycle(
 ) -> None:
     """Raise ``E10`` if a recursive ``$defs`` cycle contains non-JSON-serializable types.
 
-    :param ref_name: Name of the recursive ``$defs`` entry.
-    :type ref_name: str
-    :param target: Target schema mapping for ``ref_name``.
-    :type target: Mapping[str, Any]
-    :param ctx: Active strict build context carrying ``defs``, ``forbidden_recursive_formats``, and error classes.
-    :type ctx: StrictBuildContext
+    :param str ref_name: Name of the recursive ``$defs`` entry.
+    :param Mapping[str, Any] target: Target schema mapping for ``ref_name``.
+    :param StrictBuildContext ctx: Active strict build context carrying ``defs``, ``forbidden_recursive_formats``, and error classes.
     """
     visited_refs: set[str] = {ref_name}
     stack: list[object] = [target]
@@ -224,20 +207,13 @@ def has_null_possibility(
 ) -> bool:
     """Return ``True`` if ``node`` or any of its referenced or combinator branches allows ``null``.
 
-    :param node: JSON Schema node mapping.
-    :type node: Mapping[str, Any]
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :param error_type: Fallback error class.
-    :type error_type: type[ConversionError]
-    :param error_by_code: Mapping from specification error code to exception class.
-    :type error_by_code: Mapping[str, type[ConversionError]]
-    :param _visited: Visited ``$defs`` names along the active ``$ref`` and combinator chain.
-    :type _visited: frozenset[str]
-    :param _alias_visited: Visited ``$defs`` names along an unbroken ``$ref`` alias chain.
-    :type _alias_visited: frozenset[str]
-    :return: ``True`` if ``null`` is permitted.
-    :rtype: bool
+    :param Mapping[str, Any] node: JSON Schema node mapping.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :param type[ConversionError] error_type: Fallback error class.
+    :param Mapping[str, type[ConversionError]] error_by_code: Mapping from specification error code to exception class.
+    :param frozenset[str] _visited: Visited ``$defs`` names along the active ``$ref`` and combinator chain.
+    :param frozenset[str] _alias_visited: Visited ``$defs`` names along an unbroken ``$ref`` alias chain.
+    :return bool: ``True`` if ``null`` is permitted.
     """
     if "$ref" in node:
         ref_name, target = resolve_ref(node["$ref"], defs, error_type=error_type, error_by_code=error_by_code)
@@ -288,20 +264,13 @@ def get_inherited_description(
 ) -> str | None:
     """Extract the local or ``$ref``-inherited ``description`` string for a schema node.
 
-    :param node: JSON Schema node mapping.
-    :type node: Mapping[str, Any]
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :param error_type: Fallback error class.
-    :type error_type: type[ConversionError]
-    :param error_by_code: Mapping from specification error code to exception class.
-    :type error_by_code: Mapping[str, type[ConversionError]]
-    :param _visited: Visited ``$defs`` names along the active ``$ref`` and combinator chain.
-    :type _visited: frozenset[str]
-    :param _alias_visited: Visited ``$defs`` names along an unbroken ``$ref`` alias chain.
-    :type _alias_visited: frozenset[str]
-    :return: Description string or ``None``.
-    :rtype: str | None
+    :param Mapping[str, Any] node: JSON Schema node mapping.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :param type[ConversionError] error_type: Fallback error class.
+    :param Mapping[str, type[ConversionError]] error_by_code: Mapping from specification error code to exception class.
+    :param frozenset[str] _visited: Visited ``$defs`` names along the active ``$ref`` and combinator chain.
+    :param frozenset[str] _alias_visited: Visited ``$defs`` names along an unbroken ``$ref`` alias chain.
+    :return str | None: Description string or ``None``.
     """
     if isinstance(node.get("description"), str) and node["description"]:
         return node["description"]

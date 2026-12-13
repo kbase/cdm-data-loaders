@@ -36,10 +36,8 @@ MAX_SAFE_NAIVE_DT: Final[dt.datetime] = dt.datetime(2200, 12, 31, 23, 59, 59, tz
 def encode_base64_ascii(raw: bytes) -> str:
     """Encode raw bytes as an ASCII Base64 string.
 
-    :param raw: Input byte string.
-    :type raw: bytes
-    :return: Base64-encoded ASCII string.
-    :rtype: str
+    :param bytes raw: Input byte string.
+    :return str: Base64-encoded ASCII string.
     """
     return base64.b64encode(raw).decode("ascii")
 
@@ -47,12 +45,9 @@ def encode_base64_ascii(raw: bytes) -> str:
 def safe_text_strategy(min_size: int = 0, max_size: int = 24) -> SearchStrategy[str]:
     """Build a strategy for printable Unicode text without control or surrogate characters.
 
-    :param min_size: Minimum character length.
-    :type min_size: int
-    :param max_size: Maximum character length.
-    :type max_size: int
-    :return: Hypothesis strategy yielding strings.
-    :rtype: SearchStrategy[str]
+    :param int min_size: Minimum character length.
+    :param int max_size: Maximum character length.
+    :return SearchStrategy[str]: Hypothesis strategy yielding strings.
     """
     return st.text(
         alphabet=st.characters(blacklist_categories=("Cs", "Cc")),
@@ -64,12 +59,9 @@ def safe_text_strategy(min_size: int = 0, max_size: int = 24) -> SearchStrategy[
 def stripped_text_strategy(min_size: int = 1, max_size: int = 24) -> SearchStrategy[str]:
     """Build a strategy for non-empty printable strings without leading or trailing whitespace.
 
-    :param min_size: Minimum character length before stripping.
-    :type min_size: int
-    :param max_size: Maximum character length.
-    :type max_size: int
-    :return: Hypothesis strategy yielding non-empty stripped strings.
-    :rtype: SearchStrategy[str]
+    :param int min_size: Minimum character length before stripping.
+    :param int max_size: Maximum character length.
+    :return SearchStrategy[str]: Hypothesis strategy yielding non-empty stripped strings.
     """
     eff_min = max(1, min_size)
     eff_max = max(eff_min, max_size)
@@ -80,8 +72,7 @@ def stripped_text_strategy(min_size: int = 1, max_size: int = 24) -> SearchStrat
 def iso_date_str_strategy() -> SearchStrategy[str]:
     """Build a strategy for ISO-8601 calendar date strings in ``[1900-01-01, 2200-12-31]``.
 
-    :return: Hypothesis strategy yielding ``YYYY-MM-DD`` strings.
-    :rtype: SearchStrategy[str]
+    :return SearchStrategy[str]: Hypothesis strategy yielding ``YYYY-MM-DD`` strings.
     """
     return st.dates(min_value=MIN_SAFE_DATE, max_value=MAX_SAFE_DATE).map(dt.date.isoformat)
 
@@ -89,8 +80,7 @@ def iso_date_str_strategy() -> SearchStrategy[str]:
 def iso_datetime_str_strategy() -> SearchStrategy[str]:
     """Build a strategy for timezone-aware ISO-8601 timestamp strings in UTC.
 
-    :return: Hypothesis strategy yielding ISO-8601 datetime strings.
-    :rtype: SearchStrategy[str]
+    :return SearchStrategy[str]: Hypothesis strategy yielding ISO-8601 datetime strings.
     """
     return st.datetimes(
         min_value=MIN_SAFE_NAIVE_DT,
@@ -102,8 +92,7 @@ def iso_datetime_str_strategy() -> SearchStrategy[str]:
 def iso_time_str_strategy() -> SearchStrategy[str]:
     """Build a strategy for naive ISO-8601 time strings.
 
-    :return: Hypothesis strategy yielding ``HH:MM:SS[.ffffff]`` strings.
-    :rtype: SearchStrategy[str]
+    :return SearchStrategy[str]: Hypothesis strategy yielding ``HH:MM:SS[.ffffff]`` strings.
     """
     return st.times().map(dt.time.isoformat)
 
@@ -111,10 +100,8 @@ def iso_time_str_strategy() -> SearchStrategy[str]:
 def base64_str_strategy(max_size: int = 32) -> SearchStrategy[str]:
     """Build a strategy for valid Base64-encoded ASCII strings.
 
-    :param max_size: Maximum unencoded byte length.
-    :type max_size: int
-    :return: Hypothesis strategy yielding Base64 strings.
-    :rtype: SearchStrategy[str]
+    :param int max_size: Maximum unencoded byte length.
+    :return SearchStrategy[str]: Hypothesis strategy yielding Base64 strings.
     """
     return st.binary(max_size=max_size).map(encode_base64_ascii)
 
@@ -122,10 +109,8 @@ def base64_str_strategy(max_size: int = 32) -> SearchStrategy[str]:
 def hex_str_strategy(max_size: int = 32) -> SearchStrategy[str]:
     """Build a strategy for valid hexadecimal (Base16) strings.
 
-    :param max_size: Maximum unencoded byte length.
-    :type max_size: int
-    :return: Hypothesis strategy yielding hex strings.
-    :rtype: SearchStrategy[str]
+    :param int max_size: Maximum unencoded byte length.
+    :return SearchStrategy[str]: Hypothesis strategy yielding hex strings.
     """
     return st.binary(max_size=max_size).map(bytes.hex)
 
@@ -133,12 +118,9 @@ def hex_str_strategy(max_size: int = 32) -> SearchStrategy[str]:
 def assert_coerced_rows_roundtrip(rows: list[dict[str, Any]], pa_schema: pa.Schema) -> pa.Table:
     """Verify coerced rows conform to ``pa_schema``, build a valid Arrow Table, and round-trip via Parquet.
 
-    :param rows: Coerced row dictionaries produced by a record or XML converter.
-    :type rows: list[dict[str, Any]]
-    :param pa_schema: Target PyArrow table schema.
-    :type pa_schema: pa.Schema
-    :return: Validated PyArrow Table constructed from ``rows``.
-    :rtype: pa.Table
+    :param list[dict[str, Any]] rows: Coerced row dictionaries produced by a record or XML converter.
+    :param pa.Schema pa_schema: Target PyArrow table schema.
+    :return pa.Table: Validated PyArrow Table constructed from ``rows``.
     """
     schema_names = set(pa_schema.names)
     for row in rows:

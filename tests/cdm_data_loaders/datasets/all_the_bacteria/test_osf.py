@@ -20,10 +20,8 @@ from cdm_data_loaders.datasets.all_the_bacteria.osf import (
 def pattern_file(tmp_path: Path) -> Path:
     """Create a sample pattern file for ``load_patterns`` tests.
 
-    :param tmp_path: Pytest temporary directory.
-    :type tmp_path: Path
-    :return: Path to the temporary pattern file.
-    :rtype: Path
+    :param Path tmp_path: Pytest temporary directory.
+    :return Path: Path to the temporary pattern file.
     """
     path = tmp_path / "patterns.txt"
     path.write_text("hello world\nfoo.bar\nstarts with*\n2+2=4\n", encoding="utf-8")

@@ -47,8 +47,7 @@ class BufferSettings(Protocol):
     def buffer_size(self) -> int:
         """Maximum rows buffered per table before flushing a page.
 
-        :return: positive buffer size
-        :rtype: int
+        :return int: positive buffer size
         """
         ...
 
@@ -63,18 +62,12 @@ def make_rejected_row(
 ) -> dict[str, Any]:
     """Build a standardized row dictionary for the ``_rejected`` table.
 
-    :param table_name: target table name associated with the rejected record
-    :type table_name: str | None
-    :param error_detail: human-readable error message
-    :type error_detail: str
-    :param source_file: relative path or identifier of the source file
-    :type source_file: str | None
-    :param line_no: 1-based line number within the source file, if applicable
-    :type line_no: int | None
-    :param raw_record: serialized raw record text, if applicable
-    :type raw_record: str | None
-    :return: dictionary matching ``REJECTED_PYARROW_SCHEMA``
-    :rtype: dict[str, Any]
+    :param str | None table_name: target table name associated with the rejected record
+    :param str error_detail: human-readable error message
+    :param str | None source_file: relative path or identifier of the source file
+    :param int | None line_no: 1-based line number within the source file, if applicable
+    :param str | None raw_record: serialized raw record text, if applicable
+    :return dict[str, Any]: dictionary matching ``REJECTED_PYARROW_SCHEMA``
     """
     return {
         "table_name": table_name,
@@ -95,18 +88,12 @@ def make_rejected_table_result(
 ) -> dict[str, list[dict[str, Any]]]:
     """Build a ``{_rejected: [row]}`` result mapping for a record transform failure.
 
-    :param table_name: source table name of the record that failed transformation
-    :type table_name: str
-    :param raw_record_obj: input record mapping to serialize into ``raw_record``
-    :type raw_record_obj: Mapping[str, Any]
-    :param error_detail: human-readable error message
-    :type error_detail: str
-    :param source_file: relative path or identifier of the source file
-    :type source_file: str | None
-    :param line_no: 1-based line number within the source file, if applicable
-    :type line_no: int | None
-    :return: single-row ``_rejected`` table result mapping
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param str table_name: source table name of the record that failed transformation
+    :param Mapping[str, Any] raw_record_obj: input record mapping to serialize into ``raw_record``
+    :param str error_detail: human-readable error message
+    :param str | None source_file: relative path or identifier of the source file
+    :param int | None line_no: 1-based line number within the source file, if applicable
+    :return dict[str, list[dict[str, Any]]]: single-row ``_rejected`` table result mapping
     """
     return {
         REJECTED_TABLE_NAME: [
@@ -127,12 +114,9 @@ def resolve_destination_schema(
 ) -> pa.Schema | None:
     """Resolve the destination ``pyarrow.Schema`` for ``table_name``, including ``_rejected``.
 
-    :param table_name: destination table name
-    :type table_name: str
-    :param schema_map: active ``ArrowSchemaRegistry`` for pipeline output tables, if any
-    :type schema_map: ArrowSchemaRegistry | None
-    :return: ``REJECTED_PYARROW_SCHEMA`` for ``_rejected``, registered table schema when mapped, else ``None``
-    :rtype: pa.Schema | None
+    :param str table_name: destination table name
+    :param ArrowSchemaRegistry | None schema_map: active ``ArrowSchemaRegistry`` for pipeline output tables, if any
+    :return pa.Schema | None: ``REJECTED_PYARROW_SCHEMA`` for ``_rejected``, registered table schema when mapped, else ``None``
     """
     if table_name == REJECTED_TABLE_NAME:
         return REJECTED_PYARROW_SCHEMA
@@ -150,16 +134,11 @@ def make_marked_page(
 ) -> DataItemWithMeta:
     """Format ``rows`` as a ``pyarrow.Table`` when schematized in PyArrow mode and tag with ``table_name``.
 
-    :param table_name: target destination table name
-    :type table_name: str
-    :param rows: row dictionaries for ``table_name``
-    :type rows: list[Any]
-    :param schema_map: active ``ArrowSchemaRegistry`` for pipeline output tables, if any
-    :type schema_map: ArrowSchemaRegistry | None
-    :param use_pyarrow: when ``True``, convert ``rows`` using the resolved destination ``pyarrow.Schema`` if present
-    :type use_pyarrow: bool
-    :return: ``DataItemWithMeta`` carrying a ``pyarrow.Table`` or ``rows`` for ``table_name``
-    :rtype: DataItemWithMeta
+    :param str table_name: target destination table name
+    :param list[Any] rows: row dictionaries for ``table_name``
+    :param ArrowSchemaRegistry | None schema_map: active ``ArrowSchemaRegistry`` for pipeline output tables, if any
+    :param bool use_pyarrow: when ``True``, convert ``rows`` using the resolved destination ``pyarrow.Schema`` if present
+    :return DataItemWithMeta: ``DataItemWithMeta`` carrying a ``pyarrow.Table`` or ``rows`` for ``table_name``
     """
     target_schema = resolve_destination_schema(table_name, schema_map) if use_pyarrow else None
     page: pa.Table | list[Any] = pa.Table.from_pylist(rows, schema=target_schema) if target_schema is not None else rows
@@ -173,12 +152,9 @@ def format_rejected_records(
 ) -> DataItemWithMeta:
     """Format ``_rejected`` row dictionaries and tag the page with ``_rejected`` table metadata.
 
-    :param rows: standardized ``_rejected`` row dictionaries
-    :type rows: list[dict[str, Any]]
-    :param use_pyarrow: when ``True``, convert ``rows`` using ``REJECTED_PYARROW_SCHEMA``
-    :type use_pyarrow: bool
-    :return: ``DataItemWithMeta`` carrying a ``pyarrow.Table`` or ``rows`` for ``_rejected``
-    :rtype: DataItemWithMeta
+    :param list[dict[str, Any]] rows: standardized ``_rejected`` row dictionaries
+    :param bool use_pyarrow: when ``True``, convert ``rows`` using ``REJECTED_PYARROW_SCHEMA``
+    :return DataItemWithMeta: ``DataItemWithMeta`` carrying a ``pyarrow.Table`` or ``rows`` for ``_rejected``
     """
     return make_marked_page(REJECTED_TABLE_NAME, rows, use_pyarrow=use_pyarrow)
 
@@ -203,10 +179,8 @@ class DictBuffer(BaseModel):
     def from_settings(cls, settings: BufferSettings) -> Self:
         """Construct a ``DictBuffer`` from pipeline settings.
 
-        :param settings: pipeline settings with ``buffer_size`` and optional ``schema_map`` and ``use_pyarrow``
-        :type settings: BufferSettings
-        :return: configured ``DictBuffer`` instance
-        :rtype: Self
+        :param BufferSettings settings: pipeline settings with ``buffer_size`` and optional ``schema_map`` and ``use_pyarrow``
+        :return Self: configured ``DictBuffer`` instance
         """
         return cls(
             max_items=settings.buffer_size,
@@ -217,10 +191,8 @@ class DictBuffer(BaseModel):
     def _flush_if_full(self, table_name: str) -> Generator[DataItemWithMeta, Any]:
         """Yield and clear the buffer for ``table_name`` if it has reached ``max_items``.
 
-        :param table_name: target destination table name
-        :type table_name: str
-        :yield: ``DataItemWithMeta`` page when buffer length reaches ``max_items``
-        :rtype: Generator[DataItemWithMeta, Any]
+        :param str table_name: target destination table name
+        :yield Generator[DataItemWithMeta, Any]: ``DataItemWithMeta`` page when buffer length reaches ``max_items``
         """
         if len(self._buffers[table_name]) >= self.max_items:
             yield make_marked_page(
@@ -234,8 +206,7 @@ class DictBuffer(BaseModel):
     def flush(self) -> Generator[DataItemWithMeta, Any]:
         """Yield any remaining buffered rows as final pages and empty the buffers.
 
-        :yield: ``DataItemWithMeta`` pages for non-empty table buffers
-        :rtype: Generator[DataItemWithMeta, Any]
+        :yield Generator[DataItemWithMeta, Any]: ``DataItemWithMeta`` pages for non-empty table buffers
         """
         for table_name, rows in self._buffers.items():
             if rows:
@@ -250,12 +221,9 @@ class DictBuffer(BaseModel):
     def add_item(self, table_name: str, item_to_add: object) -> Generator[DataItemWithMeta, Any]:
         """Add an item to a table and yield a page if the table reaches ``max_items``.
 
-        :param table_name: name of the table to add the item to
-        :type table_name: str
-        :param item_to_add: row item to append
-        :type item_to_add: object
-        :yield: ``DataItemWithMeta`` page when ``table_name`` reaches ``max_items``
-        :rtype: Generator[DataItemWithMeta, Any]
+        :param str table_name: name of the table to add the item to
+        :param object item_to_add: row item to append
+        :yield Generator[DataItemWithMeta, Any]: ``DataItemWithMeta`` page when ``table_name`` reaches ``max_items``
         """
         self._buffers[table_name].append(item_to_add)
         yield from self._flush_if_full(table_name)
@@ -263,10 +231,8 @@ class DictBuffer(BaseModel):
     def add_items(self, items_to_add: dict[str, list[Any]]) -> Generator[DataItemWithMeta, Any]:
         """Add items to per-table buffers and yield a page for any table reaching ``max_items``.
 
-        :param items_to_add: dictionary of row lists indexed by table name
-        :type items_to_add: dict[str, list[Any]]
-        :yield: ``DataItemWithMeta`` pages for tables reaching ``max_items``
-        :rtype: Generator[DataItemWithMeta, Any]
+        :param dict[str, list[Any]] items_to_add: dictionary of row lists indexed by table name
+        :yield Generator[DataItemWithMeta, Any]: ``DataItemWithMeta`` pages for tables reaching ``max_items``
         """
         for table_name, contents in items_to_add.items():
             if not contents:

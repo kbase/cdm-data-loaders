@@ -13,10 +13,8 @@ from cdm_data_loaders.utils.checksums import parse_md5_sidecar, verify_stream_ch
 def validate_md5_sidecar(file_item: FileItemDict) -> FileItemDict:
     """Validate ``file_item`` against its accompanying ``<file>.md5`` sidecar file.
 
-    :param file_item: dlt file item to validate
-    :type file_item: FileItemDict
-    :return: validated ``file_item``
-    :rtype: FileItemDict
+    :param FileItemDict file_item: dlt file item to validate
+    :return FileItemDict: validated ``file_item``
     :raises FilePreprocessError: if the sidecar file is missing, unreadable, malformed,
         or does not match the MD5 digest of the raw file bytes
     """

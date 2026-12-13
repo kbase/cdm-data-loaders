@@ -38,12 +38,9 @@ from specs._loader.converter_spec import (
 def resolve_rule_refs(rule_ids: Sequence[str], catalogue: RuleCatalogue) -> tuple[RuleRefContext, ...]:
     """Filter ``rule_ids`` against ``catalogue`` into ``RuleRefContext`` items.
 
-    :param rule_ids: Candidate rule identifier strings.
-    :type rule_ids: Sequence[str]
-    :param catalogue: Parsed rule catalogue.
-    :type catalogue: RuleCatalogue
-    :return: Tuple of resolved ``RuleRefContext`` objects.
-    :rtype: tuple[RuleRefContext, ...]
+    :param Sequence[str] rule_ids: Candidate rule identifier strings.
+    :param RuleCatalogue catalogue: Parsed rule catalogue.
+    :return tuple[RuleRefContext, ...]: Tuple of resolved ``RuleRefContext`` objects.
     """
     return tuple(RuleRefContext(id=rid) for rid in rule_ids if rid in catalogue.rules)
 
@@ -57,16 +54,11 @@ def build_rule_sections(
 ) -> tuple[RuleSectionContext, ...]:
     """Build numbered ``RuleSectionContext`` objects with resolved covering cases and reference tables.
 
-    :param catalogue: Parsed rule catalogue from ``rules.yaml``.
-    :type catalogue: RuleCatalogue
-    :param covering_map: Mapping of rule ID to covering case link models.
-    :type covering_map: Mapping[str, Sequence[CaseLinkContext]]
-    :param table_key_map: Mapping from ``rules.yaml`` ``generated`` keys to ``TABLE_TEMPLATE_REGISTRY`` IDs.
-    :type table_key_map: Mapping[str, str]
-    :param empty_cases_fallback: Fallback string when a rule has zero covering cases.
-    :type empty_cases_fallback: str
-    :return: Tuple of ``RuleSectionContext`` items.
-    :rtype: tuple[RuleSectionContext, ...]
+    :param RuleCatalogue catalogue: Parsed rule catalogue from ``rules.yaml``.
+    :param Mapping[str, Sequence[CaseLinkContext]] covering_map: Mapping of rule ID to covering case link models.
+    :param Mapping[str, str] table_key_map: Mapping from ``rules.yaml`` ``generated`` keys to ``TABLE_TEMPLATE_REGISTRY`` IDs.
+    :param str empty_cases_fallback: Fallback string when a rule has zero covering cases.
+    :return tuple[RuleSectionContext, ...]: Tuple of ``RuleSectionContext`` items.
     """
     sections: list[RuleSectionContext] = []
     for number, section in enumerate(catalogue.sections, start=1):
@@ -106,18 +98,12 @@ def build_converter_run_context(
 ) -> ConverterRunContext:
     """Build ``ConverterRunContext`` for a single ``Run`` in embedded or linked mode.
 
-    :param run: Converter run manifest entry.
-    :type run: Run
-    :param case: Enclosing converter case manifest.
-    :type case: Case
-    :param config: Converter specification configuration.
-    :type config: ConverterSpecConfig
-    :param embed: Whether source and output files are embedded inline (``spec`` suite).
-    :type embed: bool
-    :param seen_data: Mutable set tracking rendered input data paths across runs in a case.
-    :type seen_data: set[Path]
-    :return: Populated ``ConverterRunContext``.
-    :rtype: ConverterRunContext
+    :param Run run: Converter run manifest entry.
+    :param Case case: Enclosing converter case manifest.
+    :param ConverterSpecConfig config: Converter specification configuration.
+    :param bool embed: Whether source and output files are embedded inline (``spec`` suite).
+    :param set[Path] seen_data: Mutable set tracking rendered input data paths across runs in a case.
+    :return ConverterRunContext: Populated ``ConverterRunContext``.
     """
     xml_override = repr(run.xml_tag) if config.target_label and run.xml_tag != case.xml_tag else None
     param_pairs = tuple(run.params.items())
@@ -182,14 +168,10 @@ def build_converter_case_context(
 ) -> ConverterCaseContext:
     """Build ``ConverterCaseContext`` for a ``Case`` manifest entry.
 
-    :param case: Converter case manifest.
-    :type case: Case
-    :param catalogue: Parsed rule catalogue.
-    :type catalogue: RuleCatalogue
-    :param config: Converter specification configuration.
-    :type config: ConverterSpecConfig
-    :return: Populated ``ConverterCaseContext``.
-    :rtype: ConverterCaseContext
+    :param Case case: Converter case manifest.
+    :param RuleCatalogue catalogue: Parsed rule catalogue.
+    :param ConverterSpecConfig config: Converter specification configuration.
+    :return ConverterCaseContext: Populated ``ConverterCaseContext``.
     """
     embed = case.suite == "spec"
     seen_data: set[Path] = set()
@@ -232,12 +214,9 @@ def build_error_fixture_params(
 ) -> tuple[tuple[str, str], ...]:
     """Extract formatted ``(param_name, repr_value)`` pairs for an ``ErrorCase``.
 
-    :param err: Loaded error manifest entry.
-    :type err: ErrorCase
-    :param config: Converter or pipeline specification configuration.
-    :type config: ConverterSpecConfig
-    :return: Tuple of ``(name, formatted_repr)`` pairs.
-    :rtype: tuple[tuple[str, str], ...]
+    :param ErrorCase err: Loaded error manifest entry.
+    :param ConverterSpecConfig config: Converter or pipeline specification configuration.
+    :return tuple[tuple[str, str], ...]: Tuple of ``(name, formatted_repr)`` pairs.
     """
     pairs: list[tuple[str, str]] = []
     if config.target_label and err.xml_tag is not None and config.target_label not in err.params:
@@ -252,12 +231,9 @@ def build_error_section(
 ) -> ErrorSectionContext:
     """Build ``ErrorSectionContext`` from ``errors`` and ``config.error_classes``.
 
-    :param errors: Loaded error manifest entries.
-    :type errors: Sequence[ErrorCase]
-    :param config: Converter specification configuration.
-    :type config: ConverterSpecConfig
-    :return: Populated ``ErrorSectionContext``.
-    :rtype: ErrorSectionContext
+    :param Sequence[ErrorCase] errors: Loaded error manifest entries.
+    :param ConverterSpecConfig config: Converter specification configuration.
+    :return ErrorSectionContext: Populated ``ErrorSectionContext``.
     """
     by_code: dict[str, list[ErrorCase]] = defaultdict(list)
     for err in errors:
@@ -299,10 +275,8 @@ def build_error_section(
 def build_converter_spec_context(name_or_config: str | ConverterSpecConfig) -> ConverterSpecPageContext:
     """Build the ``ConverterSpecPageContext`` view model for ``pages/converter_spec.md.j2``.
 
-    :param name_or_config: Converter spec key or ``ConverterSpecConfig`` instance.
-    :type name_or_config: str | ConverterSpecConfig
-    :return: Populated ``ConverterSpecPageContext``.
-    :rtype: ConverterSpecPageContext
+    :param str | ConverterSpecConfig name_or_config: Converter spec key or ``ConverterSpecConfig`` instance.
+    :return ConverterSpecPageContext: Populated ``ConverterSpecPageContext``.
     """
     config = resolve_converter_config(name_or_config)
     catalogue = load_rules(config.data_dir / "rules.yaml")

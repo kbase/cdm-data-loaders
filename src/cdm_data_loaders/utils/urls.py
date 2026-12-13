@@ -10,10 +10,8 @@ FILE_PROTOCOL: Final[str] = "file"
 def url_protocol(url: str) -> str:
     """Return the canonical protocol of a path or URL, treating plain paths as ``'file'``.
 
-    :param url: path or URL
-    :type url: str
-    :return: lowercase protocol name
-    :rtype: str
+    :param str url: path or URL
+    :return str: lowercase protocol name
     """
     protocol, _ = split_protocol(url)
     return (protocol or FILE_PROTOCOL).lower()
@@ -22,14 +20,10 @@ def url_protocol(url: str) -> str:
 def format_protocol_url(protocol: str | None, path: str, *, strip_file_protocol: bool = False) -> str:
     """Format ``protocol`` and ``path`` with ``:`` for ``data`` URLs or ``://`` for other protocols.
 
-    :param protocol: URL protocol name or ``None``
-    :type protocol: str | None
-    :param path: URL path component
-    :type path: str
-    :param strip_file_protocol: return plain ``path`` when ``protocol`` is ``'file'``
-    :type strip_file_protocol: bool
-    :return: formatted URL or plain path
-    :rtype: str
+    :param str | None protocol: URL protocol name or ``None``
+    :param str path: URL path component
+    :param bool strip_file_protocol: return plain ``path`` when ``protocol`` is ``'file'``
+    :return str: formatted URL or plain path
     """
     if not protocol or (strip_file_protocol and protocol.lower() == FILE_PROTOCOL):
         return path
@@ -40,10 +34,8 @@ def format_protocol_url(protocol: str | None, path: str, *, strip_file_protocol:
 def is_local_url(url: str) -> bool:
     """Return whether a path or URL uses the local ``'file'`` protocol.
 
-    :param url: path or URL
-    :type url: str
-    :return: ``True`` if ``url`` uses the local filesystem protocol, else ``False``
-    :rtype: bool
+    :param str url: path or URL
+    :return bool: ``True`` if ``url`` uses the local filesystem protocol, else ``False``
     """
     return url_protocol(url) == FILE_PROTOCOL
 
@@ -51,12 +43,9 @@ def is_local_url(url: str) -> bool:
 def split_s3_path(s3_path: str, *, allow_bucket_only: bool = False) -> tuple[str, str]:
     """Split an S3 path (``s3://bucket/key`` or ``bucket/key``) into ``(bucket, key)``.
 
-    :param s3_path: S3 path including the bucket name
-    :type s3_path: str
-    :param allow_bucket_only: whether to permit a bucket-only path with no object key
-    :type allow_bucket_only: bool
-    :return: tuple of ``(bucket, key)``
-    :rtype: tuple[str, str]
+    :param str s3_path: S3 path including the bucket name
+    :param bool allow_bucket_only: whether to permit a bucket-only path with no object key
+    :return tuple[str, str]: tuple of ``(bucket, key)``
     :raises ValueError: if ``s3_path`` is empty, starts with ``/``, or lacks a required key
     """
     if "://" in s3_path:

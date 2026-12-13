@@ -11,11 +11,6 @@ import pytest
 from pydantic import BaseModel
 
 import specs.pipelines.jsonlines_pydantic.transforms as jsonl_pydantic_spec_transforms
-from cdm_data_loaders.core.pipeline_catalog import (
-    PipelineSpec,
-    discover_pipeline_targets,
-    resolve_pipeline,
-)
 from cdm_data_loaders.core.settings import CtsSettings
 from cdm_data_loaders.pipelines.jsonlines.extract import (
     cli as jsonl_extract_cli,
@@ -27,6 +22,11 @@ from cdm_data_loaders.pipelines.jsonlines.settings import JsonlExtractSettings, 
 from cdm_data_loaders.pipelines.presets import uniprot_cdm
 from cdm_data_loaders.pipelines.xmltodict.settings import XmlToDictSettings
 from cdm_data_loaders.pipelines.xmltopyarrow.pipeline import run_xmltopyarrow_pipeline
+from specs._loader.pipeline_catalog import (
+    PipelineSpec,
+    discover_pipeline_targets,
+    resolve_pipeline,
+)
 from tests.e2e import framework
 from tests.e2e.framework import (
     CONTAINER_AUX_DIR,
@@ -746,16 +746,11 @@ def _register_file_fixture_module(
 ) -> ModuleType:
     """Write ``source`` to ``file_path`` and execute it in ``sys.modules`` under ``module_name``.
 
-    :param monkeypatch: Pytest monkeypatch fixture for automatic ``sys.modules`` cleanup.
-    :type monkeypatch: pytest.MonkeyPatch
-    :param module_name: Synthetic dotted module name.
-    :type module_name: str
-    :param file_path: Temporary ``.py`` file path to write and load.
-    :type file_path: Path
-    :param source: Python module source code.
-    :type source: str
-    :return: Loaded module object.
-    :rtype: ModuleType
+    :param pytest.MonkeyPatch monkeypatch: Pytest monkeypatch fixture for automatic ``sys.modules`` cleanup.
+    :param str module_name: Synthetic dotted module name.
+    :param Path file_path: Temporary ``.py`` file path to write and load.
+    :param str source: Python module source code.
+    :return ModuleType: Loaded module object.
     """
     file_path.write_text(source, encoding="utf-8")
     spec = importlib.util.spec_from_file_location(module_name, file_path)
