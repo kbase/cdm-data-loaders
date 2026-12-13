@@ -30,13 +30,13 @@ from typing import Annotated, Final
 from pydantic import BaseModel, ConfigDict, Field, FilePath
 from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 
-from cdm_data_loaders.converters.emitters.pyarrow_codegen.renderer import PythonModuleOptions
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.options import PythonModuleOptions
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.codegen import BundledCodegenSettings, run_bundled_codegen, write_or_check_schema
 from cdm_data_loaders.core.fields import CheckGeneratedFiles, GeneratedOutputPath, MaxRecursionDepth
 from cdm_data_loaders.core.settings import default_settings_with_shortcuts
-from cdm_data_loaders.utils.paths import SCHEMAS_DIR
+from cdm_data_loaders.utils.paths import REPO_ROOT, SCHEMAS_DIR
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
 from cdm_data_loaders.validation.jsonschema.models import LocalDefsSchema
 
@@ -152,6 +152,28 @@ def render_schema_module(config: JsonSchemaCodegenConfig) -> str:
     )
 
 
+def render_schema_source(config: JsonSchemaCodegenConfig) -> str:
+    """Render an unformatted Python schema module from ``config``.
+
+    :param JsonSchemaCodegenConfig config: Code generation configuration.
+    :return str: Unformatted Python module source code.
+    """
+    converter = JSONSchemaToPyArrow(max_recursion_depth=config.max_recursion_depth)
+    if isinstance(config.schemas, Path):
+        schema = LocalDefsSchema.from_file(config.schemas)
+        return converter.convert_to_python_source(schema, docstring=config.docstring)
+    sources = {name: LocalDefsSchema.from_file(path) for name, path in config.schemas.items()}
+    return converter.convert_mapping_to_python_source(
+        sources,
+        docstring=config.docstring,
+        options=PythonModuleOptions(
+            module_imports=config.module_imports,
+            module_constants=config.module_constants,
+            table_constants=config.table_constants,
+        ),
+    )
+
+
 def generate_python_schema(settings: JsonSchemaToPyArrowCliSettings) -> None:
     """Generate and write or check static Python PyArrow schema module(s) from JSON Schema file(s).
 
@@ -160,7 +182,7 @@ def generate_python_schema(settings: JsonSchemaToPyArrowCliSettings) -> None:
     :raises ValueError: If ``schema_file`` or ``output`` is ``None`` outside ``bundled`` mode.
     """
     if settings.bundled:
-        exit_code = run_bundled_codegen(CONFIGS, render_schema_module, check=settings.check)
+        exit_code = run_bundled_codegen(CONFIGS, render_schema_source, check=settings.check, repo_root=REPO_ROOT)
         if exit_code != 0:
             raise SystemExit(exit_code)
         return
@@ -175,7 +197,7 @@ def generate_python_schema(settings: JsonSchemaToPyArrowCliSettings) -> None:
         docstring=f"PyArrow schema and reusable struct components generated from {settings.schema_file.name}.",
         max_recursion_depth=settings.max_recursion_depth,
     )
-    write_or_check_schema(settings.output, render_schema_module(config), check=settings.check)
+    write_or_check_schema(settings.output, render_schema_module(config), check=settings.check, repo_root=REPO_ROOT)
 
 
 cli = CliRunner(JsonSchemaToPyArrowCliSettings, generate_python_schema)

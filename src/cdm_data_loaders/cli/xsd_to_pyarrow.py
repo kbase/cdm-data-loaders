@@ -12,7 +12,7 @@ from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.codegen import BundledCodegenSettings, run_bundled_codegen, write_or_check_schema
 from cdm_data_loaders.core.fields import CheckGeneratedFiles, GeneratedOutputPath, MaxRecursionDepth
 from cdm_data_loaders.core.settings import default_settings_with_shortcuts
-from cdm_data_loaders.utils.paths import SCHEMAS_DIR
+from cdm_data_loaders.utils.paths import REPO_ROOT, SCHEMAS_DIR
 from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
 
@@ -164,6 +164,34 @@ def render_schema_module(config: SchemaCodegenConfig) -> str:
     )
 
 
+def render_schema_source(config: SchemaCodegenConfig) -> str:
+    """Render an unformatted Python schema module from ``config``.
+
+    :param SchemaCodegenConfig config: Code generation configuration.
+    :return str: Unformatted Python module source code.
+    """
+    converter = XsdToPyArrow(
+        xml_tag=config.xml_tag,
+        max_recursion_depth=config.max_recursion_depth,
+        definitions_file=config.definitions_file,
+    )
+    generation_command = f"uv run {PIPELINE_NAME} --bundled"
+    if config.xml_tag is not None:
+        return converter.convert_to_python_source(
+            config.xsd_file,
+            docstring=config.docstring,
+            generation_command=generation_command,
+        )
+    level = config.xml_level if config.xml_level is not None else 1
+    return converter.convert_level_to_python_source(
+        config.xsd_file,
+        level,
+        root_tag=config.root_tag,
+        docstring=config.docstring,
+        generation_command=generation_command,
+    )
+
+
 def generate_python_schema(settings: XsdToPyArrowCliSettings) -> None:
     """Generate and write or check static Python PyArrow schema module(s) from XSD file(s).
 
@@ -173,7 +201,7 @@ def generate_python_schema(settings: XsdToPyArrowCliSettings) -> None:
     :raises ValueError: If ``xsd_file`` or ``output`` is ``None`` outside ``bundled`` mode.
     """
     if settings.bundled:
-        exit_code = run_bundled_codegen(CONFIGS, render_schema_module, check=settings.check)
+        exit_code = run_bundled_codegen(CONFIGS, render_schema_source, check=settings.check, repo_root=REPO_ROOT)
         if exit_code != 0:
             raise SystemExit(exit_code)
         return
@@ -190,8 +218,9 @@ def generate_python_schema(settings: XsdToPyArrowCliSettings) -> None:
         xml_tag=settings.xml_tag,
         root_tag=settings.root_tag,
         max_recursion_depth=settings.max_recursion_depth,
+        definitions_file=settings.definitions_file,
     )
-    write_or_check_schema(settings.output, render_schema_module(config), check=settings.check)
+    write_or_check_schema(settings.output, render_schema_module(config), check=settings.check, repo_root=REPO_ROOT)
 
 
 cli = CliRunner(XsdToPyArrowCliSettings, generate_python_schema)
