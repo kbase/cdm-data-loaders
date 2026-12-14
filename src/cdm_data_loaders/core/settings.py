@@ -10,22 +10,22 @@ from pydantic.fields import FieldInfo
 from pydantic_settings import BaseSettings, SettingsConfigDict, SettingsError
 
 from cdm_data_loaders.core.fields import (
+    DESTINATION,
     FILE_LISTING_FILE_NAME,
     INPUT_DIR,
     LOADER_FILE_FORMAT,
     OUTPUT_DIR,
     PIPELINE_DIR_NAME,
+    PRESERVE_PIPELINE_METADATA,
     REPORT_FILE_NAME,
-    USE_DESTINATION,
-    USE_OUTPUT_DIR_FOR_PIPELINE_METADATA,
     BufferSize,
     DatasetName,
+    Destination,
     DltDevMode,
     LoaderFileFormat,
     LogConfigFile,
     LogInterval,
-    UseDestination,
-    UseOutputDirForPipelineMetadata,
+    PreservePipelineMetadata,
 )
 from cdm_data_loaders.core.path_fields import InputDir, LocalOutputDir
 from cdm_data_loaders.core.transforms.settings_mixin import uses_pyarrow_format
@@ -46,8 +46,8 @@ CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
     {
         INPUT_DIR: "i",
         OUTPUT_DIR: "o",
-        USE_DESTINATION: "d",
-        USE_OUTPUT_DIR_FOR_PIPELINE_METADATA: "p",
+        DESTINATION: "d",
+        PRESERVE_PIPELINE_METADATA: "p",
     }
 )
 FILE_FORMAT_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
@@ -226,8 +226,8 @@ class CtsSettings(InputLocalOutputSettings):
     buffer_size: BufferSize
     dlt_dev_mode: DltDevMode
     log_interval: LogInterval
-    use_destination: UseDestination
-    use_output_dir_for_pipeline_metadata: UseOutputDirForPipelineMetadata
+    destination: Destination
+    preserve_pipeline_metadata: PreservePipelineMetadata
 
     @computed_field
     @property
@@ -236,7 +236,7 @@ class CtsSettings(InputLocalOutputSettings):
 
         :return Path | None: ``<output_dir>/<PIPELINE_DIR_NAME>`` when enabled, else ``None``
         """
-        if self.use_output_dir_for_pipeline_metadata:
+        if self.preserve_pipeline_metadata:
             return self.output_dir / PIPELINE_DIR_NAME
         return None
 

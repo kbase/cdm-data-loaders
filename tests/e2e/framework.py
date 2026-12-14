@@ -67,7 +67,7 @@ MODULE_PATH_FLAGS: Final[frozenset[str]] = frozenset(
 
 INPUT_DIR_FLAGS: Final[frozenset[str]] = frozenset({"--input-dir", "-i"})
 OUTPUT_DIR_FLAGS: Final[frozenset[str]] = frozenset({"--output-dir", "-o"})
-DESTINATION_FLAGS: Final[frozenset[str]] = frozenset({"--use-destination", "-d"})
+DESTINATION_FLAGS: Final[frozenset[str]] = frozenset({"--destination", "-d"})
 
 _built_docker_images: set[str] = set()
 
@@ -166,18 +166,18 @@ def reconstruct_load_info(
     output_dir: Path,
     bucket_dir: Path | None = None,
     *,
-    use_destination: str | None = None,
+    destination: str | None = None,
 ) -> LoadInfo | None:
     """Reconstruct a LoadInfo-compatible object and attached dlt.Pipeline from disk artifacts.
 
     Reads the ``report.txt`` file written by ``save_pipeline_metadata`` in
     ``output_dir / PIPELINE_DIR_NAME`` or ``output_dir`` and attaches a ``dlt.Pipeline``
     pointing at the filesystem destination containing ``<dataset_name>`` (or the named
-    ``use_destination`` from ``dlt.config`` when supplied).
+    ``destination`` from ``dlt.config`` when supplied).
 
     :param Path output_dir: directory containing ``report.txt`` or ``pipeline_metadata/report.txt``
     :param Path | None bucket_dir: optional separate filesystem destination bucket directory
-    :param str | None use_destination: optional configured dlt destination block name
+    :param str | None destination: optional configured dlt destination block name
     :return LoadInfo | None: reconstructed LoadInfo, or None if the report indicates an error or no report exists
     """
     output_dir = Path(output_dir)
@@ -228,9 +228,7 @@ def reconstruct_load_info(
     # without colliding with stale schemas in ~/.dlt/pipelines or adding files to output_dir.
     reconstructed_id = loads_ids[0] if loads_ids else uuid4().hex
     reconstructed_pipelines_dir = output_dir.parent / f".reconstructed_dlt_{reconstructed_id}"
-    destination_arg: Any = (
-        use_destination if use_destination is not None else filesystem(bucket_url=str(actual_bucket_dir))
-    )
+    destination_arg: Any = destination if destination is not None else filesystem(bucket_url=str(actual_bucket_dir))
     pipeline = dlt.pipeline(
         pipeline_name=pipeline_name,
         destination=destination_arg,
@@ -246,7 +244,7 @@ def reconstruct_load_info(
         has_failed_jobs=has_failed_jobs,
         finished_at=finished_at,
         first_run=bool(saved_row.get("first_run", False)),
-        destination_name=str(saved_row.get("destination_name", use_destination or LOCAL_FS)),
+        destination_name=str(saved_row.get("destination_name", destination or LOCAL_FS)),
         destination_type=str(saved_row.get("destination_type", "filesystem")),
         _raw_dict=saved_row,
     )
@@ -475,10 +473,10 @@ def _stage_aux_file(host_file: Path, aux_dir: Path, aux_counter: int) -> str:
     return f"{CONTAINER_AUX_DIR}/{staged_name}"
 
 
-def _write_docker_dlt_config(config_path: Path, use_destination: str) -> None:
+def _write_docker_dlt_config(config_path: Path, destination: str) -> None:
     """Write ``config.toml`` for the container with ``/input_dir`` and ``/output_dir`` buckets."""
     config_path.parent.mkdir(parents=True, exist_ok=True)
-    destinations = {"cts", LOCAL_FS, use_destination}
+    destinations = {"cts", LOCAL_FS, destination}
     blocks: list[str] = []
     for dest in sorted(destinations):
         blocks.append(f'[destination.{dest}]\nbucket_url = "{CONTAINER_OUTPUT_DIR}"\ndestination_type = "filesystem"\n')
@@ -573,21 +571,21 @@ class PipelineTestRunner:
         output_dir = Path(output_dir_str)
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        use_destination = (
+        destination = (
             _extract_flag_value(args, DESTINATION_FLAGS)
-            or (str(getattr(effective_settings, "use_destination", LOCAL_FS)) if effective_settings else None)
+            or (str(getattr(effective_settings, "destination", LOCAL_FS)) if effective_settings else None)
             or LOCAL_FS
         )
 
         if self.mode == ExecutionMode.CORE:
-            return self._run_core(spec, args, output_dir, use_destination)
+            return self._run_core(spec, args, output_dir, destination)
         if self.mode == ExecutionMode.CLI:
-            return self._run_cli(spec, args, output_dir, use_destination)
-        return self._run_docker(spec, args, output_dir, use_destination)
+            return self._run_cli(spec, args, output_dir, destination)
+        return self._run_docker(spec, args, output_dir, destination)
 
-    def _resolve_bucket_dir(self, output_dir: Path, use_destination: str) -> Path:
-        """Determine the active host bucket directory for ``use_destination``."""
-        configured = dlt.config.get(f"destination.{use_destination}.bucket_url")
+    def _resolve_bucket_dir(self, output_dir: Path, destination: str) -> Path:
+        """Determine the active host bucket directory for ``destination``."""
+        configured = dlt.config.get(f"destination.{destination}.bucket_url")
         default_buckets = {CONFIG_BUCKET.get(LOCAL_FS), "/configured/out/", None}
         if configured and configured not in default_buckets and Path(str(configured)).exists():
             return Path(str(configured))
@@ -598,7 +596,7 @@ class PipelineTestRunner:
         spec: PipelineSpec,
         args: list[str],
         output_dir: Path,
-        use_destination: str,
+        destination: str,
     ) -> LoadInfo | None:
         """Execute the pipeline in-process via ``CliRunner.run``.
 
@@ -612,13 +610,13 @@ class PipelineTestRunner:
             with preserve_logging_state():
                 return core_cli.CliRunner(spec.settings_cls, spec.pipeline_fn).run(cli_args=args)
 
-        bucket_dir = self._resolve_bucket_dir(output_dir, use_destination)
+        bucket_dir = self._resolve_bucket_dir(output_dir, destination)
         with (
             preserve_logging_state(),
             dlt.config.values(
                 {
-                    f"destination.{use_destination}.destination_type": "filesystem",
-                    f"destination.{use_destination}.bucket_url": str(bucket_dir),
+                    f"destination.{destination}.destination_type": "filesystem",
+                    f"destination.{destination}.bucket_url": str(bucket_dir),
                 }
             ),
         ):
@@ -629,7 +627,7 @@ class PipelineTestRunner:
         spec: PipelineSpec,
         args: list[str],
         output_dir: Path,
-        use_destination: str,
+        destination: str,
     ) -> LoadInfo | None:
         """Execute the pipeline via ``cdm_data_loaders.pipelines.<pipeline>.cli()`` and reconstruct LoadInfo.
 
@@ -639,22 +637,22 @@ class PipelineTestRunner:
             err_msg = f"Pipeline {spec.cli_command!r} does not expose a cli() entry point"
             raise ValueError(err_msg)
 
-        bucket_dir = self._resolve_bucket_dir(output_dir, use_destination)
+        bucket_dir = self._resolve_bucket_dir(output_dir, destination)
         if self.preserve_dlt_destination:
             with (
                 preserve_logging_state(),
                 patch.object(sys, "argv", [spec.cli_command, *args]),
             ):
                 spec.cli_callable()
-            return reconstruct_load_info(output_dir, bucket_dir=bucket_dir, use_destination=use_destination)
+            return reconstruct_load_info(output_dir, bucket_dir=bucket_dir, destination=destination)
 
         with (
             preserve_logging_state(),
             patch.object(sys, "argv", [spec.cli_command, *args]),
             dlt.config.values(
                 {
-                    f"destination.{use_destination}.destination_type": "filesystem",
-                    f"destination.{use_destination}.bucket_url": str(bucket_dir),
+                    f"destination.{destination}.destination_type": "filesystem",
+                    f"destination.{destination}.bucket_url": str(bucket_dir),
                 }
             ),
         ):
@@ -662,7 +660,7 @@ class PipelineTestRunner:
 
         return reconstruct_load_info(output_dir, bucket_dir=bucket_dir)
 
-    def _stage_docker_dlt_config(self, dlt_conf_dir: Path, use_destination: str) -> None:
+    def _stage_docker_dlt_config(self, dlt_conf_dir: Path, destination: str) -> None:
         """Populate ``dlt_conf_dir`` from ``self.dlt_config_dir`` (and ``$HOME/.pyiceberg.yaml`` if present) or write default config."""
         dlt_conf_dir.mkdir(parents=True, exist_ok=True)
         if self.dlt_config_dir is not None and self.dlt_config_dir.is_dir():
@@ -671,7 +669,7 @@ class PipelineTestRunner:
                 if src_conf.is_file():
                     shutil.copy2(src_conf, dlt_conf_dir / conf_name)
         else:
-            _write_docker_dlt_config(dlt_conf_dir / "config.toml", use_destination)
+            _write_docker_dlt_config(dlt_conf_dir / "config.toml", destination)
 
         home_pyiceberg = Path.home() / ".pyiceberg.yaml"
         if home_pyiceberg.is_file():
@@ -682,7 +680,7 @@ class PipelineTestRunner:
         spec: PipelineSpec,
         args: list[str],
         output_dir: Path,
-        use_destination: str,
+        destination: str,
     ) -> LoadInfo | None:
         """Execute the pipeline inside the Docker container and reconstruct LoadInfo from mounted output.
 
@@ -705,7 +703,7 @@ class PipelineTestRunner:
         if "://" not in input_dir_str and Path(input_dir_str).resolve().is_dir():
             shutil.copytree(Path(input_dir_str).resolve(), staged_input_dir, dirs_exist_ok=True)
 
-        self._stage_docker_dlt_config(staged_input_dir / "dlt_conf", use_destination)
+        self._stage_docker_dlt_config(staged_input_dir / "dlt_conf", destination)
 
         container_args = self._translate_args_for_docker(args, aux_dir, pymodules_dir)
 
@@ -767,7 +765,7 @@ class PipelineTestRunner:
         return reconstruct_load_info(
             host_output_dir,
             bucket_dir=host_output_dir,
-            use_destination=use_destination if self.preserve_dlt_destination else None,
+            destination=destination if self.preserve_dlt_destination else None,
         )
 
     def _translate_args_for_docker(

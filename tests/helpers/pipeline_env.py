@@ -86,20 +86,20 @@ def parse_env_settings_doc(raw: Mapping[str, Any]) -> tuple[dict[str, Any], dict
     return global_overrides, pipeline_overrides
 
 
-def _infer_use_destination(
+def _infer_destination(
     global_overrides: Mapping[str, Any],
     dlt_config: Mapping[str, Any],
     dlt_secrets: Mapping[str, Any],
 ) -> str:
-    """Infer target ``use_destination`` name from overrides or dlt config sections.
+    """Infer target ``destination`` name from overrides or dlt config sections.
 
     :param Mapping[str, Any] global_overrides: Global settings overrides.
     :param Mapping[str, Any] dlt_config: Parsed ``config.toml``.
     :param Mapping[str, Any] dlt_secrets: Parsed ``secrets.toml``.
     :return str: Destination name.
     """
-    if global_overrides.get("use_destination"):
-        return str(global_overrides["use_destination"])
+    if global_overrides.get("destination"):
+        return str(global_overrides["destination"])
 
     dest_keys: list[str] = []
     for doc in (dlt_config, dlt_secrets):
@@ -114,13 +114,13 @@ def _infer_use_destination(
 
 
 def _has_configured_destination_target(
-    use_destination: str,
+    destination: str,
     dlt_config: Mapping[str, Any],
     dlt_secrets: Mapping[str, Any],
 ) -> bool:
-    """Check whether ``use_destination`` defines an explicit bucket or non-filesystem target.
+    """Check whether ``destination`` defines an explicit bucket or non-filesystem target.
 
-    :param str use_destination: Destination name.
+    :param str destination: Destination name.
     :param Mapping[str, Any] dlt_config: Parsed ``config.toml``.
     :param Mapping[str, Any] dlt_secrets: Parsed ``secrets.toml``.
     :return bool: ``True`` when an explicit destination target is configured.
@@ -129,7 +129,7 @@ def _has_configured_destination_target(
         dest_section = doc.get("destination")
         if not isinstance(dest_section, Mapping):
             continue
-        block = dest_section.get(use_destination)
+        block = dest_section.get(destination)
         if not isinstance(block, Mapping):
             continue
         if block.get("bucket_url"):
@@ -145,7 +145,7 @@ class PipelineEnvSpec:
     """Execution environment configuration for a pipeline smoke test."""
 
     name: str
-    use_destination: str
+    destination: str
     dlt_config: dict[str, Any] = field(default_factory=dict)
     dlt_secrets: dict[str, Any] = field(default_factory=dict)
     dlt_config_dir: Path | None = None
@@ -252,7 +252,7 @@ class PipelineEnvSpec:
         for doc in (cfg, sec):
             dest_section = doc.get("destination")
             if isinstance(dest_section, dict):
-                block = dest_section.get(self.use_destination)
+                block = dest_section.get(self.destination)
                 if isinstance(block, dict) and block.get("bucket_url"):
                     base_url = str(block["bucket_url"]).rstrip("/")
                     block["bucket_url"] = f"{base_url}/{run_slug}"
@@ -275,13 +275,13 @@ def load_pipeline_env_from_dir(
     raw_settings = load_settings_file(resolved_settings_file) if resolved_settings_file is not None else {}
     global_overrides, pipeline_overrides = parse_env_settings_doc(raw_settings)
 
-    use_destination = _infer_use_destination(global_overrides, dlt_config, dlt_secrets)
-    preserve_dest = _has_configured_destination_target(use_destination, dlt_config, dlt_secrets)
+    destination = _infer_destination(global_overrides, dlt_config, dlt_secrets)
+    preserve_dest = _has_configured_destination_target(destination, dlt_config, dlt_secrets)
     env_name = resolved_dir.name if resolved_dir is not None else "custom_settings"
 
     return PipelineEnvSpec(
         name=env_name,
-        use_destination=use_destination,
+        destination=destination,
         dlt_config=dlt_config,
         dlt_secrets=dlt_secrets,
         dlt_config_dir=resolved_dir,
@@ -320,21 +320,21 @@ def list_iceberg_namespace_tables(dataset_name: str) -> set[str]:
 def resolve_destination_bucket_url(
     dlt_config: Mapping[str, Any],
     dlt_secrets: Mapping[str, Any],
-    use_destination: str | None,
+    destination: str | None,
 ) -> str | None:
-    """Return the configured ``bucket_url`` for ``use_destination`` from dlt config or secrets.
+    """Return the configured ``bucket_url`` for ``destination`` from dlt config or secrets.
 
     :param Mapping[str, Any] dlt_config: dlt configuration mapping.
     :param Mapping[str, Any] dlt_secrets: dlt secrets mapping.
-    :param str | None use_destination: Destination name.
+    :param str | None destination: Destination name.
     :return str | None: Stripped ``bucket_url`` string or ``None``.
     """
-    if not use_destination:
+    if not destination:
         return None
     for doc in (dlt_config, dlt_secrets):
         dest_section = doc.get("destination")
         if isinstance(dest_section, Mapping):
-            block = dest_section.get(use_destination)
+            block = dest_section.get(destination)
             if isinstance(block, Mapping) and block.get("bucket_url"):
                 return str(block["bucket_url"]).rstrip("/")
     return None
@@ -405,12 +405,12 @@ def _collect_table_locations(
 
 def _build_s3_client_from_secrets(
     dlt_secrets: Mapping[str, Any],
-    use_destination: str,
+    destination: str,
 ) -> S3Client:
     """Construct a boto3 S3 client from dlt secrets if credentials are present.
 
     :param Mapping[str, Any] dlt_secrets: dlt secrets mapping.
-    :param str use_destination: Destination block name for fallback credential lookup.
+    :param str destination: Destination block name for fallback credential lookup.
     :return S3Client: Configured boto3 ``S3Client``.
     """
     creds: Mapping[str, Any] = {}
@@ -424,7 +424,7 @@ def _build_s3_client_from_secrets(
     if not creds:
         dest_block = dlt_secrets.get("destination")
         if isinstance(dest_block, Mapping):
-            named_block = dest_block.get(use_destination)
+            named_block = dest_block.get(destination)
             if isinstance(named_block, Mapping) and isinstance(named_block.get("credentials"), Mapping):
                 creds = named_block["credentials"]
 
@@ -443,7 +443,7 @@ def drop_iceberg_tables_for_dataset(
     bucket_url: str | None = None,
     s3_client: S3Client | None = None,
     dlt_secrets: Mapping[str, Any] | None = None,
-    use_destination: str | None = None,
+    destination: str | None = None,
 ) -> list[str]:
     """Drop tables in ``dataset_name`` from the active Iceberg catalog, purge their files, and return dropped names.
 
@@ -453,7 +453,7 @@ def drop_iceberg_tables_for_dataset(
     :param str | None bucket_url: Optional fallback destination bucket URL.
     :param S3Client | None s3_client: Optional pre-built boto3 S3 client.
     :param Mapping[str, Any] | None dlt_secrets: Optional dlt secrets dictionary for S3 cleanup.
-    :param str | None use_destination: Optional destination name for S3 credential lookup.
+    :param str | None destination: Optional destination name for S3 credential lookup.
     :return list[str]: Sorted list of dropped table names.
     """
     install_iceberg_catalog_cleanup()
@@ -482,13 +482,8 @@ def drop_iceberg_tables_for_dataset(
                 dropped_tables.append(table_name)
 
             for loc in locations:
-                if (
-                    urlparse(loc).scheme in {"s3", "s3a"}
-                    and active_s3_client is None
-                    and dlt_secrets
-                    and use_destination
-                ):
-                    active_s3_client = _build_s3_client_from_secrets(dlt_secrets, use_destination)
+                if urlparse(loc).scheme in {"s3", "s3a"} and active_s3_client is None and dlt_secrets and destination:
+                    active_s3_client = _build_s3_client_from_secrets(dlt_secrets, destination)
                 _purge_location_files(loc, s3_client=active_s3_client)
 
         return dropped_tables
@@ -504,7 +499,7 @@ def stage_input_directory(
     input_subdir: str | None = None,
     s3_client: S3Client | None = None,
     dlt_secrets: Mapping[str, Any] | None = None,
-    use_destination: str = LOCAL_FS,
+    destination: str = LOCAL_FS,
 ) -> str:
     """Copy all files in ``source_dir`` (or a single file) to a local directory or ``s3://`` URL prefix.
 
@@ -513,7 +508,7 @@ def stage_input_directory(
     :param str | None input_subdir: Optional subdirectory name when staging a single file.
     :param S3Client | None s3_client: Optional pre-configured boto3 S3 client.
     :param Mapping[str, Any] | None dlt_secrets: Optional dlt secrets dict used to construct an S3 client when ``s3_client`` is ``None``.
-    :param str use_destination: Destination block name for fallback S3 credential lookup.
+    :param str destination: Destination block name for fallback S3 credential lookup.
     :return str: Staged ``input_dir`` string suitable for ``Settings(input_dir=...)``.
     """
     if source_dir.is_file():
@@ -531,7 +526,7 @@ def stage_input_directory(
         parsed = urlparse(target_str)
         bucket = parsed.netloc
         prefix = parsed.path.strip("/")
-        client = s3_client or _build_s3_client_from_secrets(dlt_secrets or {}, use_destination)
+        client = s3_client or _build_s3_client_from_secrets(dlt_secrets or {}, destination)
         for src_file, rel_path in file_pairs:
             rel_posix = rel_path.as_posix()
             key = f"{prefix}/{rel_posix}" if prefix else rel_posix

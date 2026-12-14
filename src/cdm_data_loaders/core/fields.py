@@ -82,6 +82,7 @@ CTS: Final[str] = "cts"
 BUFFER_SIZE: Final[str] = "buffer_size"
 CATALOG: Final[str] = "catalog"
 CHECK: Final[str] = "check"
+DESTINATION: Final[str] = "destination"
 DLT_DEV_MODE: Final[str] = "dlt_dev_mode"
 DRY_RUN: Final[str] = "dry_run"
 FILE_GLOB: Final[str] = "file_glob"
@@ -91,15 +92,14 @@ LOADER_FILE_FORMAT: Final[str] = "loader_file_format"
 LOG_CONFIG_FILE: Final[str] = "log_config_file"
 LOG_INTERVAL: Final[str] = "log_interval"
 MAX_RECURSION_DEPTH: Final[str] = "max_recursion_depth"
-OUTPUT: Final[str] = "output"
 OUTPUT_DIR: Final[str] = "output_dir"
 OUTPUT_SCHEMAS_MODULE: Final[str] = "output_schemas_module"
+OUTPUT: Final[str] = "output"
 PREPROCESSORS_MODULE: Final[str] = "preprocessors_module"
+PRESERVE_PIPELINE_METADATA: Final[str] = "preserve_pipeline_metadata"
 SCHEMA_FILE: Final[str] = "schema_file"
 TABLE_NAME: Final[str] = "table_name"
 TRANSFORMS_MODULE: Final[str] = "transforms_module"
-USE_DESTINATION: Final[str] = "use_destination"
-USE_OUTPUT_DIR_FOR_PIPELINE_METADATA: Final[str] = "use_output_dir_for_pipeline_metadata"
 
 PIPELINE_DIR_NAME: Final[str] = "pipeline_metadata"
 """Directory where dlt will put run metadata, schemas, etc."""
@@ -114,6 +114,7 @@ DEFAULTS: Final = frozendict(
     {
         BUFFER_SIZE: 1000,
         CHECK: False,
+        DESTINATION: CTS,
         DLT_DEV_MODE: False,
         DRY_RUN: False,
         FILE_GLOB: "*",
@@ -122,12 +123,11 @@ DEFAULTS: Final = frozendict(
         LOG_CONFIG_FILE: None,
         LOG_INTERVAL: 1000,
         MAX_RECURSION_DEPTH: DEFAULT_MAX_RECURSION_DEPTH,
-        OUTPUT: None,
         OUTPUT_SCHEMAS_MODULE: None,
+        OUTPUT: None,
         PREPROCESSORS_MODULE: None,
+        PRESERVE_PIPELINE_METADATA: False,
         TRANSFORMS_MODULE: None,
-        USE_DESTINATION: CTS,
-        USE_OUTPUT_DIR_FOR_PIPELINE_METADATA: False,
     }
 )
 
@@ -151,6 +151,13 @@ DatasetName = Annotated[NonEmptyStr, Field(description="The name of the dataset 
 DryRun = Annotated[
     CliImplicitFlag[bool],
     Field(default=DEFAULTS[DRY_RUN], description="Log actions without making changes"),
+]
+Destination = Annotated[
+    NonEmptyStr,
+    Field(
+        # no default - value must be supplied
+        description="Name of the dlt destination to load data into. The dlt config must set destination.<name>.destination_type; the destination's location and credentials also come from the dlt config.",
+    ),
 ]
 DltDevMode = Annotated[
     bool,
@@ -284,6 +291,13 @@ PreprocessorsModuleSpec = Annotated[
         ),
     ),
 ]
+PreservePipelineMetadata = Annotated[
+    bool,
+    Field(
+        default=DEFAULTS[PRESERVE_PIPELINE_METADATA],
+        description="Store pipeline metadata in `<output_dir>/<PIPELINE_DIR_NAME>`. output_dir must be set and on the local filesystem.",
+    ),
+]
 
 
 def _reject_reserved_table_name(value: str) -> str:
@@ -313,19 +327,5 @@ TransformsModuleSpec = Annotated[
             "(dict[str, RecordTransformFn]) for record filtering, transformation, "
             "and multi-table splitting."
         ),
-    ),
-]
-UseDestination = Annotated[
-    NonEmptyStr,
-    Field(
-        # no default - value must be supplied
-        description="Name of the dlt destination to load data into. The dlt config must set destination.<name>.destination_type; the destination's location and credentials also come from the dlt config.",
-    ),
-]
-UseOutputDirForPipelineMetadata = Annotated[
-    bool,
-    Field(
-        default=DEFAULTS[USE_OUTPUT_DIR_FOR_PIPELINE_METADATA],
-        description="Store pipeline metadata in `<output_dir>/<PIPELINE_DIR_NAME>`. output_dir must be set and on the local filesystem.",
     ),
 ]

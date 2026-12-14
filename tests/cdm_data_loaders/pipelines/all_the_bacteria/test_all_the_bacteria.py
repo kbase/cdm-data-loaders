@@ -106,7 +106,7 @@ def test_download_atv_index_cannot_create_dir(tmp_path: Path) -> None:
     # N.b. error message is OS specific -- may not work on Windows
     with pytest.raises(ValidationError, match=r"(Read-only file system|Permission denied)"):
         download_osf_index_tsv(
-            AtbSettings(input_dir=str(tmp_path), output_dir="/path/to/file", use_destination="local_fs").raw_data_dir  # pyright: ignore[reportCallIssue]
+            AtbSettings(input_dir=str(tmp_path), output_dir="/path/to/file", destination="local_fs").raw_data_dir  # pyright: ignore[reportCallIssue]
         )
 
 
@@ -149,7 +149,7 @@ def test_get_file_download_links_use_pattern_file(tmp_path: Path, pattern_lines:
         input_dir=str(tmp_path),
         output_dir=str(tmp_path),
         pattern_file=str(tmp_path / "patterns.txt"),
-        use_destination="local_fs",
+        destination="local_fs",
     )  # pyright: ignore[reportCallIssue]
     file_path = atb_test_data_dir / "all_atb_files.tsv"
     filtered_files = list(iter_atb_download_links(file_path, settings.pattern_matches))
@@ -249,15 +249,15 @@ FILE_DOWNLOADER_OUTPUT: Final = [
         FILE_DOWNLOADER_OUTPUT,
     ],
 )
-@pytest.mark.parametrize("use_destination", VALID_DESTINATIONS)
+@pytest.mark.parametrize("destination", VALID_DESTINATIONS)
 def test_osf_file_downloader_success(
     request: pytest.FixtureRequest,
     atb_input: list[dict[str, Any]],
-    use_destination: str,
+    destination: str,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Ensure that download_osf_files calls the download client for each file."""
-    settings = request.getfixturevalue("test_s3_settings" if use_destination == S3 else "test_settings")
+    settings = request.getfixturevalue("test_s3_settings" if destination == S3 else "test_settings")
 
     atb_file_list = [{k: v for k, v in f.items() if k != "path"} for f in atb_input]
 
@@ -347,17 +347,17 @@ def test_osf_file_downloader_success(
         ),
     ],
 )
-@pytest.mark.parametrize("use_destination", VALID_DESTINATIONS)
+@pytest.mark.parametrize("destination", VALID_DESTINATIONS)
 def test_osf_file_downloader_error_handling(
     atb_file_list: list[dict[str, Any]],
     expected_exceptions: list[str],
     expected_paths: dict[str, bool],
-    use_destination: str,
+    destination: str,
     caplog: pytest.LogCaptureFixture,
     request: pytest.FixtureRequest,
 ) -> None:
     """Ensure that errors during file download are handled correctly."""
-    settings = request.getfixturevalue("test_s3_settings" if use_destination == S3 else "test_settings")
+    settings = request.getfixturevalue("test_s3_settings" if destination == S3 else "test_settings")
 
     def file_downloader_boom(**args) -> None:  # noqa: ANN003
         if "url" in args:
@@ -450,10 +450,10 @@ def test_run_atb_pipeline_bind_order(
     assert call_order.index("file_downloader.bind") < call_order.index("run_pipeline")
 
 
-@pytest.mark.parametrize("use_output_dir_for_pipeline_metadata", [True, False])
+@pytest.mark.parametrize("preserve_pipeline_metadata", [True, False])
 @pytest.mark.parametrize("dlt_dev_mode", [True, False])
 def test_run_atb_pipeline_pipeline_dir_present_or_absent(
-    use_output_dir_for_pipeline_metadata: bool,
+    preserve_pipeline_metadata: bool,
     dlt_dev_mode: bool,
     mock_dlt: MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -464,12 +464,12 @@ def test_run_atb_pipeline_pipeline_dir_present_or_absent(
     settings = AtbSettings(
         input_dir=str(tmp_path),
         output_dir=str(output_dir),
-        use_destination=VALID_DESTINATIONS[0],
-        use_output_dir_for_pipeline_metadata=use_output_dir_for_pipeline_metadata,
+        destination=VALID_DESTINATIONS[0],
+        preserve_pipeline_metadata=preserve_pipeline_metadata,
         dlt_dev_mode=dlt_dev_mode,
     )  # pyright: ignore[reportCallIssue]
     mock_file_downloader = MagicMock(name="file_downloader")
-    if use_output_dir_for_pipeline_metadata:
+    if preserve_pipeline_metadata:
         assert settings.pipeline_dir == output_dir.resolve() / PIPELINE_DIR_NAME
     else:
         assert settings.pipeline_dir is None
@@ -488,7 +488,7 @@ def test_run_atb_pipeline_pipeline_dir_present_or_absent(
     )
 
     pipeline_kwargs: dict[str, Any] = {"pipeline_name": DATASET_NAME, "dataset_name": DATASET_NAME}
-    if use_output_dir_for_pipeline_metadata:
+    if preserve_pipeline_metadata:
         pipeline_kwargs["pipelines_dir"] = settings.pipeline_dir
     if dlt_dev_mode:
         pipeline_kwargs["dev_mode"] = True

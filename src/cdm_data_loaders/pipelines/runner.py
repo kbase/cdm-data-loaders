@@ -46,7 +46,7 @@ def run_pipeline(
     :param dict[str, Any] | None destination_kwargs: keyword arguments for the dlt destination
     :param dict[str, Any] | None pipeline_kwargs: keyword arguments for the dlt pipeline
     :param dict[str, Any] | None pipeline_run_kwargs: keyword arguments for the dlt pipeline run
-    :raises ValueError: if ``settings.use_destination`` is invalid in ``dlt`` config, or if
+    :raises ValueError: if ``settings.destination`` is invalid in ``dlt`` config, or if
         ``loader_file_format`` is ``'file_listing'`` without a ``dlt`` ``filesystem`` resource
     :return LoadInfo | None: a load info object, if run; else ``None``
     """
@@ -62,7 +62,7 @@ def run_pipeline(
     pipeline_kwargs = dict(pipeline_kwargs or {})
 
     # set the output directory for all the pipeline gubbins
-    if settings.use_output_dir_for_pipeline_metadata:
+    if settings.preserve_pipeline_metadata:
         pipeline_kwargs["pipelines_dir"] = settings.pipeline_dir
 
     # update dev mode
@@ -72,9 +72,9 @@ def run_pipeline(
     pipeline = dlt.pipeline(**pipeline_kwargs)
 
     try:
-        pipeline.destination = dlt.destination(settings.use_destination, **(destination_kwargs or {}))
+        pipeline.destination = dlt.destination(settings.destination, **(destination_kwargs or {}))
     except Exception as e:
-        err_msg = f"Invalid destination configuration for {settings.use_destination}"
+        err_msg = f"Invalid destination configuration for {settings.destination}"
         logger.exception(err_msg)
         raise ValueError(err_msg) from e
 

@@ -112,7 +112,7 @@ def smoke_env(
         local_bucket.mkdir(parents=True, exist_ok=True)
         yield PipelineEnvSpec(
             name="local_fs",
-            use_destination=LOCAL_FS,
+            destination=LOCAL_FS,
             dlt_config={
                 "destination": {
                     LOCAL_FS: {
@@ -167,7 +167,7 @@ def smoke_env(
         }
         yield PipelineEnvSpec(
             name=smoke_env_kind,
-            use_destination=S3,
+            destination=S3,
             dlt_config=s3_cfg,
             dlt_secrets=s3_sec,
             preserve_dlt_destination=True,
@@ -212,9 +212,9 @@ def execute_smoke_case_run(
 
     env_overrides = env.settings_for_pipeline(case.pipeline, spec.settings_cls)
     merged_kwargs: dict[str, Any] = {
-        "use_destination": env.use_destination,
+        "destination": env.destination,
         "dlt_dev_mode": False,
-        "use_output_dir_for_pipeline_metadata": True,
+        "preserve_pipeline_metadata": True,
         "log_config_file": None,
         **run.settings,
         **env_overrides,
@@ -235,7 +235,7 @@ def execute_smoke_case_run(
         input_subdir=run.input_subdir,
         s3_client=env.s3_client,
         dlt_secrets=env.dlt_secrets,
-        use_destination=env.use_destination,
+        destination=env.destination,
     )
 
     if env_overrides.get("output_dir"):
@@ -266,7 +266,7 @@ def execute_smoke_case_run(
     dataset_name = str(getattr(settings, "dataset_name", None) or case.pipeline)
     is_iceberg = str(getattr(settings, "loader_file_format", "")) == "iceberg"
     dlt_cfg, dlt_sec = env.isolated_dlt_configs(run_slug, isolate_bucket_url=not is_iceberg)
-    dest_bucket_url = resolve_destination_bucket_url(dlt_cfg, dlt_sec, env.use_destination)
+    dest_bucket_url = resolve_destination_bucket_url(dlt_cfg, dlt_sec, env.destination)
 
     with isolated_dlt_config(config=dlt_cfg, secrets=dlt_sec):
         if is_iceberg and should_drop_existing:
@@ -277,7 +277,7 @@ def execute_smoke_case_run(
                 bucket_url=dest_bucket_url,
                 s3_client=env.s3_client,
                 dlt_secrets=dlt_sec,
-                use_destination=env.use_destination,
+                destination=env.destination,
             )
         pre_existing_tables = (
             list_iceberg_namespace_tables(dataset_name) if (is_iceberg and should_drop_after) else set()
@@ -296,7 +296,7 @@ def execute_smoke_case_run(
                     bucket_url=dest_bucket_url,
                     s3_client=env.s3_client,
                     dlt_secrets=dlt_sec,
-                    use_destination=env.use_destination,
+                    destination=env.destination,
                 )
 
 
@@ -353,10 +353,10 @@ def test_custom_dlt_config_dir_with_settings_toml_pass_end_to_end(
     )
     (conf_dir / "secrets.toml").write_text("", encoding="utf-8")
     (conf_dir / "settings.toml").write_text(
-        'use_destination = "env_fs"\n'
+        'destination = "env_fs"\n'
         'loader_file_format = "parquet"\n'
         f'output_dir = "{output_root.as_posix()}"\n'
-        "use_output_dir_for_pipeline_metadata = true\n\n"
+        "preserve_pipeline_metadata = true\n\n"
         "[pipelines.pubmed]\n"
         "buffer_size = 50\n\n"
         "[pipelines.ncbi_datasets]\n"
@@ -366,7 +366,7 @@ def test_custom_dlt_config_dir_with_settings_toml_pass_end_to_end(
 
     env = load_pipeline_env_from_dir(conf_dir)
     assert env.name == "env_conf"
-    assert env.use_destination == "env_fs"
+    assert env.destination == "env_fs"
     assert env.preserve_dlt_destination is True
     assert env.settings_file == (conf_dir / "settings.toml").resolve()
 
@@ -380,9 +380,9 @@ def test_custom_dlt_config_dir_with_settings_toml_pass_end_to_end(
     [
         pytest.param(
             "settings.toml",
-            'use_destination = "s3"\ndataset_name = "ignored_on_preset"\n[pipelines.pubmed]\nbuffer_size = 10\n',
+            'destination = "s3"\ndataset_name = "ignored_on_preset"\n[pipelines.pubmed]\nbuffer_size = 10\n',
             {
-                "use_destination": "s3",
+                "destination": "s3",
                 "dataset_name": "ignored_on_preset",
                 "pipelines": {"pubmed": {"buffer_size": 10}},
             },
@@ -423,12 +423,12 @@ def test_load_settings_file_fail_unsupported_extension(tmp_path: Path) -> None:
 def test_parse_env_settings_doc_pass_splits_global_and_pipeline_overrides() -> None:
     """parse_env_settings_doc separates top-level scalar overrides from per-pipeline mappings."""
     raw = {
-        "use_destination": "s3",
+        "destination": "s3",
         "dataset_name": "ignored_on_preset",
         "pipelines": {"pubmed": {"buffer_size": 10}},
     }
     global_ov, pipe_ov = parse_env_settings_doc(raw)
-    assert global_ov == {"use_destination": "s3", "dataset_name": "ignored_on_preset"}
+    assert global_ov == {"destination": "s3", "dataset_name": "ignored_on_preset"}
     assert pipe_ov == {"pubmed": {"buffer_size": 10}}
 
 
@@ -438,13 +438,13 @@ def test_settings_for_pipeline_pass_filters_classvars() -> None:
     assert pubmed_spec.settings_cls is not None
     env = PipelineEnvSpec(
         name="test_env",
-        use_destination="s3",
-        settings_overrides={"use_destination": "s3", "dataset_name": "ignored_on_preset"},
+        destination="s3",
+        settings_overrides={"destination": "s3", "dataset_name": "ignored_on_preset"},
         pipeline_settings_overrides={"pubmed": {"buffer_size": 10}},
     )
     # dataset_name is a ClassVar on PubMedXmlToPyArrowSettings and is filtered out cleanly
     assert env.settings_for_pipeline("pubmed", pubmed_spec.settings_cls) == {
-        "use_destination": "s3",
+        "destination": "s3",
         "buffer_size": 10,
     }
 
@@ -455,7 +455,7 @@ def test_settings_for_pipeline_fail_unknown_field() -> None:
     assert pubmed_spec.settings_cls is not None
     bad_env = PipelineEnvSpec(
         name="bad_env",
-        use_destination="s3",
+        destination="s3",
         settings_overrides={"nonexistent_field": 123},
     )
     with pytest.raises(ValueError, match="Unknown field 'nonexistent_field'"):
@@ -524,7 +524,7 @@ def test_ncbi_datasets_iceberg_with_home_pyiceberg_yaml_and_table_cleanup_pass(
         encoding="utf-8",
     )
     (conf_dir / "settings.toml").write_text(
-        'use_destination = "env_fs"\n'
+        'destination = "env_fs"\n'
         'loader_file_format = "iceberg"\n'
         "drop_existing_tables = true\n"
         "drop_tables_after = false\n",
@@ -615,7 +615,7 @@ def test_pipeline_test_runner_docker_mode_copies_dlt_config_dir_and_preserves_re
                 "s3://remote-bucket/pubmed-in",
                 "--output-dir",
                 str(output_dir),
-                "--use-destination",
+                "--destination",
                 "s3",
             ],
         )

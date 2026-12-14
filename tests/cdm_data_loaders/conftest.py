@@ -12,6 +12,7 @@ from pydantic_settings import BaseSettings, CliApp
 from cdm_data_loaders.core import reporting
 from cdm_data_loaders.core.fields import (
     BUFFER_SIZE,
+    DESTINATION,
     DLT_DEV_MODE,
     FILE_LISTING_FILE_NAME,
     INPUT_DIR,
@@ -19,9 +20,8 @@ from cdm_data_loaders.core.fields import (
     LOG_INTERVAL,
     OUTPUT_DIR,
     PIPELINE_DIR_NAME,
+    PRESERVE_PIPELINE_METADATA,
     REPORT_FILE_NAME,
-    USE_DESTINATION,
-    USE_OUTPUT_DIR_FOR_PIPELINE_METADATA,
 )
 from cdm_data_loaders.core.settings import CtsSettings
 from tests.helpers.cli_assertions import (
@@ -90,7 +90,7 @@ def test_defaults(input_dir: Path, output_dir: Path) -> dict[str, Any]:
     :param Path output_dir: Target output directory fixture.
     :return dict[str, Any]: Dictionary of required field defaults.
     """
-    return {INPUT_DIR: input_dir, OUTPUT_DIR: output_dir, USE_DESTINATION: LOCAL_FS}
+    return {INPUT_DIR: input_dir, OUTPUT_DIR: output_dir, DESTINATION: LOCAL_FS}
 
 
 @pytest.fixture
@@ -107,8 +107,8 @@ def test_cts_settings(input_dir: Path, output_dir: Path) -> frozendict[str, Any]
             LOG_CONFIG_FILE: "some/path",
             INPUT_DIR: input_dir,
             OUTPUT_DIR: output_dir,
-            USE_DESTINATION: LOCAL_FS,
-            USE_OUTPUT_DIR_FOR_PIPELINE_METADATA: "true",
+            DESTINATION: LOCAL_FS,
+            PRESERVE_PIPELINE_METADATA: "true",
             LOG_INTERVAL: "5000",
             BUFFER_SIZE: 25,
         }
@@ -128,7 +128,7 @@ def test_cts_settings_reconciled(test_cts_settings: frozendict[str, Any]) -> fro
             **test_cts_settings,
             INPUT_DIR: str(test_cts_settings[INPUT_DIR].resolve()),
             DLT_DEV_MODE: False,
-            USE_OUTPUT_DIR_FOR_PIPELINE_METADATA: True,
+            PRESERVE_PIPELINE_METADATA: True,
             LOG_INTERVAL: 5000,
             "pipeline_dir": pipeline_dir,
             "report_path": pipeline_dir / REPORT_FILE_NAME,
@@ -149,8 +149,8 @@ def dlt_test_settings(tmp_path: Path, dlt_destination_config: str) -> CtsSetting
         CtsSettings,
         tmp_path,
         log_config_file=None,
-        use_destination=dlt_destination_config,
-        use_output_dir_for_pipeline_metadata=True,
+        destination=dlt_destination_config,
+        preserve_pipeline_metadata=True,
     )
 
 

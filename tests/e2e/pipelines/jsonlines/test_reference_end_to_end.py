@@ -263,11 +263,11 @@ def test_jsonlines_cli_pass_reference_dataset_loads(
         tmp_path,
         input_dir=str(reference_data_dir / "chunk_52"),
         output_dir=str(output_dir),
-        use_destination=dlt_destination_config,
+        destination=dlt_destination_config,
         dataset_name="reference_cli",
         file_glob="**/*.jsonl",
         loader_file_format=loader_file_format,
-        use_output_dir_for_pipeline_metadata=True,
+        preserve_pipeline_metadata=True,
         **registry_kwarg,
     )
     load_info = assert_run_ok(pipeline_runner.run(pipeline_kind, cli_args=settings_to_argv(settings)))

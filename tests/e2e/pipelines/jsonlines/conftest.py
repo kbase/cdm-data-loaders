@@ -52,7 +52,7 @@ def settings_factory(
             "dataset_name": "test_dataset",
             "dlt_dev_mode": False,
             "entity_models": entity_models,
-            "use_destination": dlt_destination_config,
+            "destination": dlt_destination_config,
         }
         defaults.update(overrides)
         return make_cts_settings(JsonlPydanticIngestSettings, tmp_path, **defaults)
@@ -110,8 +110,8 @@ def run_reference_pipeline(
         "dlt_dev_mode": False,
         "file_glob": file_glob,
         "settings_cls": settings_cls,
-        "use_destination": dlt_destination_config,
-        "use_output_dir_for_pipeline_metadata": True,
+        "destination": dlt_destination_config,
+        "preserve_pipeline_metadata": True,
         **registry_kwarg,
     }
     runner = isolated_run_factory(dataset_prefix=dataset_prefix, run_fn=run_fn, base_kwargs=base_kwargs)

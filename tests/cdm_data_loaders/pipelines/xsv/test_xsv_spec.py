@@ -77,7 +77,7 @@ def _stage_run_settings(
         "file_glob": default_glob,
         "input_dir": str(input_dir),
         "loader_file_format": "parquet",
-        "use_destination": dlt_destination_config,
+        "destination": dlt_destination_config,
     }
     if "entity_schemas" not in run_params:
         defaults["schema_file"] = str(case.schema)
@@ -245,6 +245,6 @@ def test_xsv_schema_errors_fail_error_manifest(
             tmp_path,
             dataset_name="xsv_error_dataset",
             input_dir=str(input_dir),
-            use_destination=dlt_destination_config,
+            destination=dlt_destination_config,
             **settings_kwargs,
         )

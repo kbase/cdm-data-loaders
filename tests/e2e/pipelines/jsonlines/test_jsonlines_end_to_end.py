@@ -59,7 +59,7 @@ def test_cli_pass_runs_end_to_end_from_command_line_arguments(
         input_dir=scenario_input_dir("happy_path"),
         dataset_name="some_cool_dataset",
         dlt_dev_mode=False,
-        use_output_dir_for_pipeline_metadata=True,
+        preserve_pipeline_metadata=True,
     )
 
     load_info = assert_run_ok(pipeline_runner.run(PYDANTIC_PIPELINE_NAME, cli_args=settings_to_argv(settings)))

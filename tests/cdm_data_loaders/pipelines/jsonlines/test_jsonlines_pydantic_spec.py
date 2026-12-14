@@ -135,7 +135,7 @@ def test_jsonl_pydantic_settings_fail_converter_error_manifest(
             dataset_name="jsonl_pydantic_error_ds",
             entity_models=mod_name,
             input_dir=str(input_dir),
-            use_destination=dlt_destination_config,
+            destination=dlt_destination_config,
         )
 
 
@@ -217,7 +217,7 @@ def test_build_entity_resource_pass_coerces_pydantic_types_after_table_transform
         output_schemas_module=mod_name,
         by_alias=True,
         loader_file_format="parquet",
-        use_destination=dlt_destination_config,
+        destination=dlt_destination_config,
     )
 
     pages = list(build_entity_resource(ENTITY_TABLE_NAME, SecretMetric, settings))
@@ -272,7 +272,7 @@ def test_build_entity_resource_pass_jsonl_loader_format_respects_by_alias(
         entity_models=mod_name,
         by_alias=by_alias,
         loader_file_format="jsonl",
-        use_destination=dlt_destination_config,
+        destination=dlt_destination_config,
     )
 
     items = list(build_entity_resource(ENTITY_TABLE_NAME, AliasedItem, settings))
@@ -318,7 +318,7 @@ def test_build_entity_resource_pass_pbt_converter_spec_cases(
                 input_dir=str(input_dir),
                 entity_models=mod_name,
                 loader_file_format="parquet",
-                use_destination=LOCAL_FS,
+                destination=LOCAL_FS,
                 **pydantic_run_settings_overrides(run),
             )
             assert settings.schema_map is not None

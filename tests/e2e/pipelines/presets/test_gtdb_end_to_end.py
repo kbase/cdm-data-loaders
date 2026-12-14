@@ -115,7 +115,7 @@ def test_run_xsv_pipeline_gtdb_duckdb_multi_table_and_rejections(
         GtdbSettings,
         tmp_path,
         input_dir=str(input_dir),
-        use_destination=LOCAL_FS,
+        destination=LOCAL_FS,
         loader_file_format=loader_file_format,
     )
 
@@ -250,7 +250,7 @@ def test_run_xsv_pipeline_generic_settings_with_gtdb_hooks_module(tmp_path: Path
         entity_schemas=GTDB_HOOKS_MODULE,
         transforms_module=GTDB_HOOKS_MODULE,
         output_schemas_module=GTDB_HOOKS_MODULE,
-        use_destination=LOCAL_FS,
+        destination=LOCAL_FS,
     )
 
     load_info = run_with_duckdb_pipeline(

@@ -202,7 +202,7 @@ def test_settings_to_argv_pass_excludes_computed_fields_and_expands_lists(
         JsonlJsonschemaIngestSettings,
         tmp_path,
         log_config_file=None,
-        use_output_dir_for_pipeline_metadata=True,
+        preserve_pipeline_metadata=True,
         dlt_dev_mode=False,
         dataset_name="custom_ds",
         loader_file_format="jsonl",
@@ -212,8 +212,8 @@ def test_settings_to_argv_pass_excludes_computed_fields_and_expands_lists(
     assert "--pipeline-dir" not in argv
     assert "--report-path" not in argv
     assert "--log-config-file" not in argv
-    assert "--use-output-dir-for-pipeline-metadata" in argv
-    idx_meta = argv.index("--use-output-dir-for-pipeline-metadata")
+    assert "--preserve-pipeline-metadata" in argv
+    idx_meta = argv.index("--preserve-pipeline-metadata")
     assert argv[idx_meta + 1] == "true"
 
 
@@ -341,7 +341,7 @@ def test_pipeline_test_runner_pass_core_and_cli_modes_end_to_end(
     settings = make_cts_settings(
         JsonlExtractSettings,
         tmp_path,
-        use_output_dir_for_pipeline_metadata=True,
+        preserve_pipeline_metadata=True,
         dlt_dev_mode=False,
         dataset_name="framework_test_ds",
         table_name="items",
@@ -374,7 +374,7 @@ def test_pipeline_test_runner_pass_docker_mode_command_and_staging(
     settings = make_cts_settings(
         XmlToDictSettings,
         tmp_path,
-        use_output_dir_for_pipeline_metadata=True,
+        preserve_pipeline_metadata=True,
         dlt_dev_mode=False,
         dataset_name="xml_docker_ds",
         table_name="entries",
@@ -455,7 +455,7 @@ def test_pipeline_test_runner_pass_docker_mode_stages_fixture_model_deps_and_mod
     settings = make_cts_settings(
         XmlToDictSettings,
         tmp_path,
-        use_output_dir_for_pipeline_metadata=True,
+        preserve_pipeline_metadata=True,
         dlt_dev_mode=False,
         dataset_name="xml_docker_deps_ds",
         table_name="entries",
@@ -537,7 +537,7 @@ def test_pipeline_test_runner_pass_docker_mode_test_pipeline_and_workers(
     ref_settings = make_cts_settings(
         ReferencePipelineSettings,
         tmp_path,
-        use_output_dir_for_pipeline_metadata=True,
+        preserve_pipeline_metadata=True,
         dlt_dev_mode=False,
         dataset_name="ref_docker_ds",
     )
@@ -807,7 +807,7 @@ def test_pipeline_test_runner_pass_real_docker_container(tmp_path: Path, docker_
     settings = make_cts_settings(
         JsonlExtractSettings,
         tmp_path,
-        use_output_dir_for_pipeline_metadata=True,
+        preserve_pipeline_metadata=True,
         dlt_dev_mode=False,
         dataset_name="docker_framework_ds",
         table_name="items",

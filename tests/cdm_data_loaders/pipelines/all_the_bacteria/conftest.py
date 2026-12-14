@@ -7,9 +7,9 @@ import pytest
 from frozendict import frozendict
 
 from cdm_data_loaders.core.fields import (
+    DESTINATION,
     INPUT_DIR,
     OUTPUT_DIR,
-    USE_DESTINATION,
     LoaderFileFormatEnum,
 )
 from cdm_data_loaders.datasets.all_the_bacteria.osf import PROJECT_PART_REGEX, load_patterns
@@ -71,4 +71,4 @@ def test_settings(test_defaults: dict[str, Any]) -> AtbSettings:
 @pytest.fixture
 def test_s3_settings(test_defaults: dict[str, Any]) -> AtbSettings:
     """Generate fake settings that use s3."""
-    return AtbSettings(**{**test_defaults, USE_DESTINATION: S3})
+    return AtbSettings(**{**test_defaults, DESTINATION: S3})

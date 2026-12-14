@@ -66,7 +66,7 @@ def test_run_uniprot_pipeline_sets_core_run_pipeline_args_correctly(
     """``run_xmltopyarrow_pipeline`` configures ``dlt.destination`` and ``dlt.pipeline`` for UniProt CDM."""
     run_xmltopyarrow_pipeline(uniprot_settings)
 
-    mock_dlt.destination.assert_called_once_with(uniprot_settings.use_destination)
+    mock_dlt.destination.assert_called_once_with(uniprot_settings.destination)
     mock_dlt.pipeline.assert_called_once_with(
         pipeline_name=PIPELINE_NAME,
         dataset_name=PIPELINE_NAME,
@@ -191,7 +191,7 @@ def test_run_uniref_pipeline_sets_core_run_pipeline_args_correctly(
     """``run_xmltopyarrow_pipeline`` configures ``dlt.destination`` and ``dlt.pipeline`` for UniRef CDM."""
     run_xmltopyarrow_pipeline(uniref_settings)
 
-    mock_dlt.destination.assert_called_once_with(uniref_settings.use_destination)
+    mock_dlt.destination.assert_called_once_with(uniref_settings.destination)
     mock_dlt.pipeline.assert_called_once_with(
         pipeline_name=uniref_settings.dataset_name,
         dataset_name=uniref_settings.dataset_name,

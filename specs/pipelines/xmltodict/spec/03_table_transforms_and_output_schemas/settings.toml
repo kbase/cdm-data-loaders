@@ -5,4 +5,4 @@ file_glob = "*.xml"
 transforms_module = "specs.pipelines.xmltodict.transforms"
 output_schemas_module = "specs.pipelines.xmltodict.transforms"
 loader_file_format = "parquet"
-use_output_dir_for_pipeline_metadata = true
+preserve_pipeline_metadata = true

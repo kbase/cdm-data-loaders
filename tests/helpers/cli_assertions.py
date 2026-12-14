@@ -23,8 +23,8 @@ from cdm_data_loaders.core.fields import (
     LOG_CONFIG_FILE,
     LOG_INTERVAL,
     PIPELINE_DIR_NAME,
+    PRESERVE_PIPELINE_METADATA,
     REPORT_FILE_NAME,
-    USE_OUTPUT_DIR_FOR_PIPELINE_METADATA,
 )
 from cdm_data_loaders.core.settings import CdmDataLoadersBase, CtsSettings
 from tests.helpers.paths_and_constants import LOCAL_FS
@@ -88,9 +88,7 @@ def cts_expected(input_dir: Path | str, output_dir: Path, **overrides: object) -
     :return dict[str, Any]: Expected ``CtsSettings`` dictionary.
     """
     resolved_output_dir = output_dir.resolve()
-    use_pipeline_dir = bool(
-        overrides.get(USE_OUTPUT_DIR_FOR_PIPELINE_METADATA, DEFAULTS[USE_OUTPUT_DIR_FOR_PIPELINE_METADATA])
-    )
+    use_pipeline_dir = bool(overrides.get(PRESERVE_PIPELINE_METADATA, DEFAULTS[PRESERVE_PIPELINE_METADATA]))
     default_pipeline_dir = resolved_output_dir / PIPELINE_DIR_NAME if use_pipeline_dir else None
     pipeline_dir = cast("Path | None", overrides.get("pipeline_dir", default_pipeline_dir))
     return {
@@ -98,7 +96,7 @@ def cts_expected(input_dir: Path | str, output_dir: Path, **overrides: object) -
         BUFFER_SIZE: DEFAULTS[BUFFER_SIZE],
         DLT_DEV_MODE: DEFAULTS[DLT_DEV_MODE],
         LOG_INTERVAL: DEFAULTS[LOG_INTERVAL],
-        USE_OUTPUT_DIR_FOR_PIPELINE_METADATA: DEFAULTS[USE_OUTPUT_DIR_FOR_PIPELINE_METADATA],
+        PRESERVE_PIPELINE_METADATA: DEFAULTS[PRESERVE_PIPELINE_METADATA],
         "pipeline_dir": pipeline_dir,
         "report_path": (pipeline_dir or resolved_output_dir) / REPORT_FILE_NAME,
         "file_listing_path": (pipeline_dir or resolved_output_dir) / FILE_LISTING_FILE_NAME,
@@ -130,9 +128,9 @@ def make_cts_settings[S: CtsSettings](
         "input_dir": str(input_dir),
         "output_dir": str(output_dir),
         "log_config_file": str(log_config_file),
-        "use_destination": LOCAL_FS,
+        "destination": LOCAL_FS,
         "dlt_dev_mode": False,
-        "use_output_dir_for_pipeline_metadata": False,
+        "preserve_pipeline_metadata": False,
     }
     kwargs.update(overrides)
     return settings_cls(**kwargs)

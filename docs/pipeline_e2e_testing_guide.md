@@ -102,7 +102,7 @@ Create a TOML, YAML, or JSON settings file (for example, `/tmp/my-env/settings.t
 
 ```toml
 # /tmp/my-env/settings.toml
-use_destination = "filesystem"
+destination = "filesystem"
 output_dir = "/tmp/my-env/output"
 loader_file_format = "parquet"
 
@@ -151,7 +151,7 @@ Example `settings.toml` for running `ncbi_datasets` with Iceberg and a Polaris R
 
 ```toml
 # /tmp/my-env/settings.toml
-use_destination = "s3"
+destination = "s3"
 loader_file_format = "iceberg"
 drop_existing_tables = true
 drop_tables_after = true

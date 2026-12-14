@@ -32,7 +32,7 @@ def settings_factory(
             "table_name": "book",
             "xml_tag": "book",
             **DEFAULT_XML_E2E_SETTINGS,
-            "use_destination": dlt_destination_config,
+            "destination": dlt_destination_config,
         }
         defaults.update(overrides)
         return make_cts_settings(XmlToDictSettings, tmp_path, **defaults)
@@ -57,7 +57,7 @@ def run_xmltodict_pipeline_fxt(
         **DEFAULT_XML_E2E_SETTINGS,
         "settings_cls": XmlToDictSettings,
         "table_name": "entry",
-        "use_destination": dlt_destination_config,
+        "destination": dlt_destination_config,
         "xml_tag": REFERENCE_XML_TAG,
     }
     runner = isolated_run_factory(

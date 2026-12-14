@@ -17,7 +17,7 @@ Run any registered pipeline entry point directly via `uv`:
 uv run xsv \
   --input-dir /path/to/input_dir \
   --output-dir /path/to/output_dir \
-  --use-destination local_fs \
+  --destination local_fs \
   --dataset-name my_dataset \
   --table-name sample_rows \
   --file-glob "*.tsv*" \
@@ -27,7 +27,7 @@ uv run xsv \
 uv run xsv \
   --input-dir /path/to/input_dir \
   --output-dir /path/to/output_dir \
-  --use-destination local_fs \
+  --destination local_fs \
   --dataset-name my_dataset \
   --file-glob "*.tsv*" \
   --entity-schemas my_package.xsv_schemas
@@ -55,7 +55,7 @@ docker run --rm \
   pipeline jsonlines_extract \
   --input-dir /input_dir \
   --output-dir /output_dir \
-  --use-destination local_fs \
+  --destination local_fs \
   --dataset-name my_dataset \
   --table-name events \
   --file-glob "*.jsonl.gz"
@@ -72,7 +72,7 @@ from cdm_data_loaders.pipelines.jsonlines.settings import JsonlExtractSettings
 settings = JsonlExtractSettings(
     input_dir="/path/to/input_dir",
     output_dir="/path/to/output_dir",
-    use_destination="local_fs",
+    destination="local_fs",
     dataset_name="my_dataset",
     table_name="events",
     file_glob="*.jsonl*",
@@ -91,7 +91,7 @@ Pipelines in production run on the **KBase CDM Task Service (CTS)**. CTS enforce
 To preserve diagnostic artifacts, `CliRunner` ([`src/cdm_data_loaders/core/cli.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/cli.py)) and `run_pipeline()` ([`src/cdm_data_loaders/pipelines/runner.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/pipelines/runner.py)) separate failures by phase:
 
 - **Pre-execution configuration, CLI, and destination validation errors (non-zero exit)**:
-  Errors raised during CLI settings parsing (missing required flags, invalid file paths, unknown options, or invalid transform/preprocessor modules) or invalid `use_destination` lookup occur before pipeline extraction starts. Because no output artifacts exist yet, these errors raise and terminate the process with a non-zero exit code so CTS flags the task failure and records `STDERR`.
+  Errors raised during CLI settings parsing (missing required flags, invalid file paths, unknown options, or invalid transform/preprocessor modules) or invalid `destination` lookup occur before pipeline extraction starts. Because no output artifacts exist yet, these errors raise and terminate the process with a non-zero exit code so CTS flags the task failure and records `STDERR`.
 - **Runtime pipeline and `dlt` load errors (exit code `0`)**:
   Once `pipeline.run()` begins inside `run_pipeline()`, runtime step failures (`PipelineStepFailed`) and failed jobs (`load_info.has_failed_jobs`) are caught and logged. [`save_pipeline_metadata()`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/reporting.py) writes the `LoadInfo` record to `_load_info` and writes `PipelineReport` YAML to `settings.report_path` (`report.txt`) with `status: error` or `status: completed with errors`, `pipeline_err_msg`, and `load_errors`. `CliRunner.__call__()` returns so the container exits with code `0`, preserving `report.txt`, logs, `_load_info`, and `_rejected` tables in `/output_dir` for CTS to upload.
 
@@ -103,7 +103,7 @@ Pipeline settings models are defined in [`src/cdm_data_loaders/core/settings.py`
 
 - **Environment Variable Prefix (`CDL_`)**: Every CLI option can be supplied via a `CDL_`-prefixed environment variable, such as `CDL_DATASET_NAME=my_dataset` or `CDL_INPUT_DIR=/data/in`.
 - **Kebab-Case CLI Flags**: Field names use `snake_case` in Python and `--kebab-case` on the CLI (for example, `dataset_name` maps to `--dataset-name`).
-- **Pipeline Metadata Location (`-p` / `--use-output-dir-for-pipeline-metadata`)**: Passing `-p` stores `dlt` internal state and schema metadata under `<output_dir>/pipeline_metadata/<pipeline_name>/` and writes `report.txt` (or `file_listing.txt`) under `<output_dir>/pipeline_metadata/`, keeping stateless CTS runs self-contained inside `/output_dir`.
+- **Pipeline Metadata Location (`-p` / `--preserve-pipeline-metadata`)**: Passing `-p` stores `dlt` internal state and schema metadata under `<output_dir>/pipeline_metadata/<pipeline_name>/` and writes `report.txt` (or `file_listing.txt`) under `<output_dir>/pipeline_metadata/`, keeping stateless CTS runs self-contained inside `/output_dir`.
 - **Custom Pre-processors, Transforms, and Output Schemas**: File-format ingestion pipelines accept `--preprocessors-module`, `--transforms-module`, and `--output-schemas-module`; see [Table and Column Transformations](table_transforms.md) for runnable examples.
 - **CTS-Safe Wildcard Tokens (`FileGlob`)**: The CTS `POST /jobs` API restricts `args` and `environment` values to `^[\w\./][\w\.\,+/-]*$` and rejects raw glob metacharacters (`*`, `?`, `[`, `]`, `!`). `FileGlob` (`--file-glob`, `-g`, `CDL_FILE_GLOB`) expands readable wildcard tokens while keeping raw globs intact for local runs, requires a relative file pattern without `..` segments, and normalizes separators to POSIX form:
 
@@ -124,7 +124,7 @@ Example CTS `POST /jobs` `params.args` payload:
   "xsv",
   "--input-dir", "/input_dir",
   "--output-dir", "/output_dir",
-  "--use-destination", "cts",
+  "--destination", "cts",
   "--dataset-name", "my_dataset",
   "--table-name", "sample_rows",
   "--schema-file", "/input_dir/schema.json",
@@ -136,7 +136,7 @@ Example CTS `POST /jobs` `params.args` payload:
 
 ## Configuring `dlt` Destinations and Iceberg Catalogs
 
-Every CTS pipeline requires `--use-destination <name>` (or `CDL_USE_DESTINATION=<name>`), where `<name>` matches a configured `dlt` destination entry (`destination.<name>.destination_type`).
+Every CTS pipeline requires `--destination <name>` (or `CDL_DESTINATION=<name>`), where `<name>` matches a configured `dlt` destination entry (`destination.<name>.destination_type`).
 
 ### Example `.dlt/config.toml`
 

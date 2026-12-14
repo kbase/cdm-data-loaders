@@ -56,7 +56,7 @@ def test_run_xsv_pipeline_uniprot_idmapping_duckdb_multi_file_and_rejections(
         UniProtIdMappingSettings,
         tmp_path,
         input_dir=str(input_dir),
-        use_destination=LOCAL_FS,
+        destination=LOCAL_FS,
         loader_file_format=loader_file_format,
     )
 
@@ -116,7 +116,7 @@ def test_run_xsv_pipeline_generic_settings_with_idmapping_transforms_module(tmp_
         schema_file=str(IDMAPPING_SCHEMA_FILE),
         transforms_module="cdm_data_loaders.datasets.uniprot.idmapping",
         output_schemas_module="cdm_data_loaders.datasets.uniprot.idmapping",
-        use_destination=LOCAL_FS,
+        destination=LOCAL_FS,
     )
 
     load_info = run_with_duckdb_pipeline(
@@ -159,7 +159,7 @@ def test_run_xsv_pipeline_uniprot_idmapping_iceberg_tables(
         tmp_path,
         input_dir=str(input_dir),
         output_dir=str(tmp_path / "cts_out"),
-        use_destination=LOCAL_FS,
+        destination=LOCAL_FS,
         loader_file_format="iceberg",
     )
 

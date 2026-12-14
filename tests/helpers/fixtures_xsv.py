@@ -129,7 +129,7 @@ def make_xsv_settings_factory(tmp_path: Path, dlt_destination_config: str) -> Ca
         defaults: dict[str, object] = {
             "dataset_name": "xsv_test_dataset",
             "file_glob": "*",
-            "use_destination": dlt_destination_config,
+            "destination": dlt_destination_config,
         }
         if overrides.get("entity_schemas") is None:
             defaults["schema_file"] = str(input_dir / "schema.json")
