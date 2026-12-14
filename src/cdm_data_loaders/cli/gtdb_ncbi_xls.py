@@ -1,5 +1,8 @@
 r"""CLI for extracting GTDB/NCBI comparison Excel workbooks to CSV files.
 
+Extracted CSV files are written under ``<output-dir>/gtdb_vs_ncbi/<workbook>.xlsx/<rank>.csv``
+and ``<output-dir>/ncbi_vs_gtdb/<workbook>.xlsx/<rank>.csv``.
+
 Run via the ``gtdb_ncbi_xls`` console script::
 
     uv run gtdb_ncbi_xls \

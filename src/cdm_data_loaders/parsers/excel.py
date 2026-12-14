@@ -66,6 +66,15 @@ class WorkbookProfile(Protocol[ContextT]):
         """
         ...
 
+    def output_subdir(self, file_name: str, context: ContextT) -> str:
+        """Return the relative output subdirectory under ``output_dir`` for one workbook.
+
+        :param str file_name: workbook filename
+        :param ContextT context: context returned by :meth:`workbook_context`
+        :return str: relative POSIX subdirectory path (or ``""`` for the output root)
+        """
+        ...
+
 
 class ExcelExtractSettings(LoggerSettings):
     """Base settings for extracting Excel workbooks to delimiter-separated files."""
@@ -95,6 +104,26 @@ def extract_file_name(path: str | Path) -> str:
     if protocol is None:
         return Path(raw_path).name
     return PurePosixPath(raw_path).name
+
+
+def _normalize_output_subdir(subdir: str) -> str:
+    """Validate and normalize a relative POSIX output subdirectory path.
+
+    :param str subdir: relative POSIX subdirectory path or ``""`` for the output root
+    :raises ValueError: if ``subdir`` is absolute, uses backslashes, contains traversal/whitespace segments,
+        or resolves to no path segments when non-empty
+    :return str: normalized relative POSIX subdirectory path (or ``""`` when ``subdir`` is ``""``)
+    """
+    if subdir == "":
+        return ""
+    if subdir.startswith("/") or "\\" in subdir:
+        msg = f"output_subdir must be a relative POSIX path without backslashes: {subdir!r}"
+        raise ValueError(msg)
+    parts = [part for part in subdir.split("/") if part]
+    if not parts or any(part in {".", ".."} or not part.strip() for part in parts):
+        msg = f"output_subdir contains invalid path segments: {subdir!r}"
+        raise ValueError(msg)
+    return "/".join(parts)
 
 
 def xsv_file_settings(xsv_config: XsvConfig) -> frozendict[str, Any]:
@@ -175,7 +204,9 @@ class ExcelExtractor[ContextT]:
         out_protocol, _ = split_protocol(output_str)
         out_fs, out_base = url_to_fs(output_str, **out_opts)
 
-        derived_base = f"{out_base.rstrip('/')}/{file_name}"
+        output_subdir = _normalize_output_subdir(self._profile.output_subdir(file_name, context))
+        out_root = out_base.rstrip("/")
+        derived_base = f"{out_root}/{output_subdir}" if output_subdir else out_root
         if is_local_url(output_str):
             out_fs.makedirs(derived_base, exist_ok=True)
 
