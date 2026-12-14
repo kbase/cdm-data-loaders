@@ -19,7 +19,7 @@
             1,
             2
           ],
-          "#text": "Cellular tumor antigen p53"
+          "__text": "Cellular tumor antigen p53"
         },
         "shortName": [
           {
@@ -27,14 +27,14 @@
               1,
               3
             ],
-            "#text": "p53"
+            "__text": "p53"
           },
           {
             "_evidence": [
               2,
               3
             ],
-            "#text": "TP53-alpha"
+            "__text": "TP53-alpha"
           }
         ],
         "ecNumber": [
@@ -43,14 +43,14 @@
               1,
               4
             ],
-            "#text": "2.7.11.1"
+            "__text": "2.7.11.1"
           },
           {
             "_evidence": [
               2,
               4
             ],
-            "#text": "3.5.99.7"
+            "__text": "3.5.99.7"
           }
         ]
       },
@@ -61,7 +61,7 @@
               3,
               4
             ],
-            "#text": "Antigen NY-CO-13"
+            "__text": "Antigen NY-CO-13"
           },
           "shortName": [
             {
@@ -70,7 +70,7 @@
                 2,
                 3
               ],
-              "#text": "NY-CO-13"
+              "__text": "NY-CO-13"
             },
             {
               "_evidence": [
@@ -78,7 +78,7 @@
                 2,
                 4
               ],
-              "#text": "Pp53"
+              "__text": "Pp53"
             }
           ],
           "ecNumber": [
@@ -88,14 +88,14 @@
                 3,
                 4
               ],
-              "#text": "3.1.3.16"
+              "__text": "3.1.3.16"
             },
             {
               "_evidence": [
                 1,
                 5
               ],
-              "#text": "3.1.3.48"
+              "__text": "3.1.3.48"
             }
           ]
         },
@@ -105,7 +105,7 @@
               2,
               5
             ],
-            "#text": "Phosphoprotein p53"
+            "__text": "Phosphoprotein p53"
           },
           "shortName": [
             {
@@ -113,7 +113,7 @@
                 3,
                 5
               ],
-              "#text": "TRP53"
+              "__text": "TRP53"
             },
             {
               "_evidence": [
@@ -121,7 +121,7 @@
                 6,
                 9
               ],
-              "#text": "p53-iso1"
+              "__text": "p53-iso1"
             }
           ],
           "ecNumber": [
@@ -131,7 +131,7 @@
                 7,
                 1
               ],
-              "#text": "2.7.10.2"
+              "__text": "2.7.10.2"
             },
             {
               "_evidence": [
@@ -139,7 +139,7 @@
                 8,
                 2
               ],
-              "#text": "2.7.12.1"
+              "__text": "2.7.12.1"
             }
           ]
         }
@@ -152,7 +152,7 @@
               9,
               3
             ],
-            "#text": "Cellular phosphoprotein p53"
+            "__text": "Cellular phosphoprotein p53"
           },
           "ecNumber": [
             {
@@ -161,7 +161,7 @@
                 1,
                 4
               ],
-              "#text": "2.7.11.22"
+              "__text": "2.7.11.22"
             },
             {
               "_evidence": [
@@ -169,7 +169,7 @@
                 2,
                 5
               ],
-              "#text": "2.7.11.24"
+              "__text": "2.7.11.24"
             }
           ]
         },
@@ -180,7 +180,7 @@
               3,
               6
             ],
-            "#text": "Mutant-type p53 antigen"
+            "__text": "Mutant-type p53 antigen"
           },
           "ecNumber": [
             {
@@ -189,7 +189,7 @@
                 4,
                 7
               ],
-              "#text": "3.2.2.6"
+              "__text": "3.2.2.6"
             },
             {
               "_evidence": [
@@ -197,7 +197,7 @@
                 5,
                 8
               ],
-              "#text": "3.2.2.20"
+              "__text": "3.2.2.20"
             }
           ]
         }
@@ -208,7 +208,7 @@
           6,
           9
         ],
-        "#text": "Hom s p53"
+        "__text": "Hom s p53"
       },
       "biotechName": {
         "_evidence": [
@@ -216,7 +216,7 @@
           7,
           1
         ],
-        "#text": "Recombinant human p53 (rHu-p53)"
+        "__text": "Recombinant human p53 (rHu-p53)"
       },
       "cdAntigenName": [
         {
@@ -225,7 +225,7 @@
             8,
             2
           ],
-          "#text": "CD-p53a"
+          "__text": "CD-p53a"
         },
         {
           "_evidence": [
@@ -233,7 +233,7 @@
             9,
             3
           ],
-          "#text": "CD-p53b"
+          "__text": "CD-p53b"
         }
       ],
       "innName": [
@@ -243,7 +243,7 @@
             1,
             4
           ],
-          "#text": "p53-alfa"
+          "__text": "p53-alfa"
         },
         {
           "_evidence": [
@@ -251,7 +251,7 @@
             2,
             5
           ],
-          "#text": "p53-beta"
+          "__text": "p53-beta"
         }
       ],
       "domain": [
@@ -263,7 +263,7 @@
                 3,
                 6
               ],
-              "#text": "DNA-binding core domain"
+              "__text": "DNA-binding core domain"
             },
             "shortName": [
               {
@@ -272,7 +272,7 @@
                   4,
                   7
                 ],
-                "#text": "p53-DBD"
+                "__text": "p53-DBD"
               },
               {
                 "_evidence": [
@@ -280,7 +280,7 @@
                   5,
                   8
                 ],
-                "#text": "DBD-core"
+                "__text": "DBD-core"
               }
             ],
             "ecNumber": [
@@ -290,7 +290,7 @@
                   6,
                   9
                 ],
-                "#text": "3.2.2.-"
+                "__text": "3.2.2.-"
               },
               {
                 "_evidence": [
@@ -298,7 +298,7 @@
                   7,
                   1
                 ],
-                "#text": "3.1.3.16"
+                "__text": "3.1.3.16"
               }
             ]
           },
@@ -310,7 +310,7 @@
                   8,
                   2
                 ],
-                "#text": "Tumor suppressor p53"
+                "__text": "Tumor suppressor p53"
               },
               "shortName": [
                 {
@@ -319,7 +319,7 @@
                     9,
                     3
                   ],
-                  "#text": "CD-A1"
+                  "__text": "CD-A1"
                 },
                 {
                   "_evidence": [
@@ -327,7 +327,7 @@
                     1,
                     4
                   ],
-                  "#text": "CD-A2"
+                  "__text": "CD-A2"
                 }
               ],
               "ecNumber": [
@@ -337,7 +337,7 @@
                     2,
                     5
                   ],
-                  "#text": "3.4.19.12"
+                  "__text": "3.4.19.12"
                 },
                 {
                   "_evidence": [
@@ -345,7 +345,7 @@
                     3,
                     6
                   ],
-                  "#text": "3.4.22.68"
+                  "__text": "3.4.22.68"
                 }
               ]
             },
@@ -356,7 +356,7 @@
                   4,
                   7
                 ],
-                "#text": "Transformation-related protein 53"
+                "__text": "Transformation-related protein 53"
               },
               "shortName": [
                 {
@@ -365,7 +365,7 @@
                     5,
                     8
                   ],
-                  "#text": "CD-B1"
+                  "__text": "CD-B1"
                 },
                 {
                   "_evidence": [
@@ -373,7 +373,7 @@
                     6,
                     9
                   ],
-                  "#text": "CD-B2"
+                  "__text": "CD-B2"
                 }
               ],
               "ecNumber": [
@@ -383,7 +383,7 @@
                     7,
                     1
                   ],
-                  "#text": "2.4.2.30"
+                  "__text": "2.4.2.30"
                 },
                 {
                   "_evidence": [
@@ -391,7 +391,7 @@
                     8,
                     2
                   ],
-                  "#text": "2.1.1.43"
+                  "__text": "2.1.1.43"
                 }
               ]
             }
@@ -404,7 +404,7 @@
                   9,
                   3
                 ],
-                "#text": "Zinc-coordinated DNA binding region"
+                "__text": "Zinc-coordinated DNA binding region"
               },
               "ecNumber": [
                 {
@@ -413,7 +413,7 @@
                     1,
                     4
                   ],
-                  "#text": "3.5.1.98"
+                  "__text": "3.5.1.98"
                 },
                 {
                   "_evidence": [
@@ -421,7 +421,7 @@
                     2,
                     5
                   ],
-                  "#text": "3.5.1.104"
+                  "__text": "3.5.1.104"
                 }
               ]
             },
@@ -432,7 +432,7 @@
                   3,
                   6
                 ],
-                "#text": "Conserved box II-V domain"
+                "__text": "Conserved box II-V domain"
               },
               "ecNumber": [
                 {
@@ -441,7 +441,7 @@
                     4,
                     7
                   ],
-                  "#text": "6.3.2.25"
+                  "__text": "6.3.2.25"
                 },
                 {
                   "_evidence": [
@@ -449,7 +449,7 @@
                     5,
                     8
                   ],
-                  "#text": "6.3.2.27"
+                  "__text": "6.3.2.27"
                 }
               ]
             }
@@ -460,7 +460,7 @@
               6,
               9
             ],
-            "#text": "Hom s p53-DBD"
+            "__text": "Hom s p53-DBD"
           },
           "biotechName": {
             "_evidence": [
@@ -468,7 +468,7 @@
               7,
               1
             ],
-            "#text": "Engineered p53 core domain"
+            "__text": "Engineered p53 core domain"
           },
           "cdAntigenName": [
             {
@@ -477,7 +477,7 @@
                 8,
                 2
               ],
-              "#text": "CD-DBD1"
+              "__text": "CD-DBD1"
             },
             {
               "_evidence": [
@@ -485,7 +485,7 @@
                 9,
                 3
               ],
-              "#text": "CD-DBD2"
+              "__text": "CD-DBD2"
             }
           ],
           "innName": [
@@ -495,7 +495,7 @@
                 1,
                 4
               ],
-              "#text": "p53-gamma"
+              "__text": "p53-gamma"
             },
             {
               "_evidence": [
@@ -503,7 +503,7 @@
                 2,
                 5
               ],
-              "#text": "p53-delta"
+              "__text": "p53-delta"
             }
           ]
         },
@@ -515,7 +515,7 @@
                 3,
                 6
               ],
-              "#text": "Tetramerization domain"
+              "__text": "Tetramerization domain"
             },
             "shortName": [
               {
@@ -524,7 +524,7 @@
                   4,
                   7
                 ],
-                "#text": "p53-TD"
+                "__text": "p53-TD"
               },
               {
                 "_evidence": [
@@ -532,7 +532,7 @@
                   5,
                   8
                 ],
-                "#text": "TD-domain"
+                "__text": "TD-domain"
               }
             ],
             "ecNumber": [
@@ -542,7 +542,7 @@
                   6,
                   9
                 ],
-                "#text": "2.3.1.48"
+                "__text": "2.3.1.48"
               },
               {
                 "_evidence": [
@@ -550,7 +550,7 @@
                   7,
                   1
                 ],
-                "#text": "3.4.21.-"
+                "__text": "3.4.21.-"
               }
             ]
           },
@@ -562,7 +562,7 @@
                   8,
                   2
                 ],
-                "#text": "Core domain isoform A"
+                "__text": "Core domain isoform A"
               },
               "shortName": [
                 {
@@ -571,7 +571,7 @@
                     9,
                     3
                   ],
-                  "#text": "OR-1a"
+                  "__text": "OR-1a"
                 },
                 {
                   "_evidence": [
@@ -579,7 +579,7 @@
                     1,
                     4
                   ],
-                  "#text": "OR-1b"
+                  "__text": "OR-1b"
                 }
               ],
               "ecNumber": [
@@ -589,7 +589,7 @@
                     2,
                     5
                   ],
-                  "#text": "1.1.1.1"
+                  "__text": "1.1.1.1"
                 },
                 {
                   "_evidence": [
@@ -597,7 +597,7 @@
                     3,
                     6
                   ],
-                  "#text": "1.2.1.12"
+                  "__text": "1.2.1.12"
                 }
               ]
             },
@@ -608,7 +608,7 @@
                   4,
                   7
                 ],
-                "#text": "Core domain isoform B"
+                "__text": "Core domain isoform B"
               },
               "shortName": [
                 {
@@ -617,7 +617,7 @@
                     5,
                     8
                   ],
-                  "#text": "OR-2a"
+                  "__text": "OR-2a"
                 },
                 {
                   "_evidence": [
@@ -625,7 +625,7 @@
                     6,
                     9
                   ],
-                  "#text": "OR-2b"
+                  "__text": "OR-2b"
                 }
               ],
               "ecNumber": [
@@ -635,7 +635,7 @@
                     7,
                     1
                   ],
-                  "#text": "3.1.3.16 (11)"
+                  "__text": "3.1.3.16 (11)"
                 },
                 {
                   "_evidence": [
@@ -643,7 +643,7 @@
                     8,
                     2
                   ],
-                  "#text": "3.1.3.48 (12)"
+                  "__text": "3.1.3.48 (12)"
                 }
               ]
             }
@@ -656,7 +656,7 @@
                   9,
                   3
                 ],
-                "#text": "C-terminal tetramerization helix"
+                "__text": "C-terminal tetramerization helix"
               },
               "ecNumber": [
                 {
@@ -665,7 +665,7 @@
                     1,
                     4
                   ],
-                  "#text": "2.7.1.37"
+                  "__text": "2.7.1.37"
                 },
                 {
                   "_evidence": [
@@ -673,7 +673,7 @@
                     2,
                     5
                   ],
-                  "#text": "2.7.4.3"
+                  "__text": "2.7.4.3"
                 }
               ]
             },
@@ -684,7 +684,7 @@
                   3,
                   6
                 ],
-                "#text": "Nuclear export signal region"
+                "__text": "Nuclear export signal region"
               },
               "ecNumber": [
                 {
@@ -693,7 +693,7 @@
                     4,
                     7
                   ],
-                  "#text": "2.7.11.22 (11)"
+                  "__text": "2.7.11.22 (11)"
                 },
                 {
                   "_evidence": [
@@ -701,7 +701,7 @@
                     5,
                     8
                   ],
-                  "#text": "2.7.11.24 (12)"
+                  "__text": "2.7.11.24 (12)"
                 }
               ]
             }
@@ -712,7 +712,7 @@
               6,
               9
             ],
-            "#text": "Hom s p53-TD"
+            "__text": "Hom s p53-TD"
           },
           "biotechName": {
             "_evidence": [
@@ -720,7 +720,7 @@
               7,
               1
             ],
-            "#text": "Stabilized p53 tetramer domain"
+            "__text": "Stabilized p53 tetramer domain"
           },
           "cdAntigenName": [
             {
@@ -729,7 +729,7 @@
                 8,
                 2
               ],
-              "#text": "CD-TD1"
+              "__text": "CD-TD1"
             },
             {
               "_evidence": [
@@ -737,7 +737,7 @@
                 9,
                 3
               ],
-              "#text": "CD-TD2"
+              "__text": "CD-TD2"
             }
           ],
           "innName": [
@@ -747,7 +747,7 @@
                 1,
                 4
               ],
-              "#text": "p53-epsilon"
+              "__text": "p53-epsilon"
             },
             {
               "_evidence": [
@@ -755,7 +755,7 @@
                 2,
                 5
               ],
-              "#text": "p53-zeta"
+              "__text": "p53-zeta"
             }
           ]
         }
@@ -769,7 +769,7 @@
                 3,
                 6
               ],
-              "#text": "Cleaved p53 N-terminal peptide"
+              "__text": "Cleaved p53 N-terminal peptide"
             },
             "shortName": [
               {
@@ -778,7 +778,7 @@
                   4,
                   7
                 ],
-                "#text": "p53-N"
+                "__text": "p53-N"
               },
               {
                 "_evidence": [
@@ -786,7 +786,7 @@
                   5,
                   8
                 ],
-                "#text": "N-pep"
+                "__text": "N-pep"
               }
             ],
             "ecNumber": [
@@ -796,7 +796,7 @@
                   6,
                   9
                 ],
-                "#text": "2.7.7.7"
+                "__text": "2.7.7.7"
               },
               {
                 "_evidence": [
@@ -804,7 +804,7 @@
                   7,
                   1
                 ],
-                "#text": "3.6.4.12"
+                "__text": "3.6.4.12"
               }
             ]
           },
@@ -816,7 +816,7 @@
                   8,
                   2
                 ],
-                "#text": "Oligomerization region 1"
+                "__text": "Oligomerization region 1"
               },
               "shortName": [
                 {
@@ -825,7 +825,7 @@
                     9,
                     3
                   ],
-                  "#text": "TA-1a"
+                  "__text": "TA-1a"
                 },
                 {
                   "_evidence": [
@@ -833,7 +833,7 @@
                     1,
                     4
                   ],
-                  "#text": "TA-1b"
+                  "__text": "TA-1b"
                 }
               ],
               "ecNumber": [
@@ -843,7 +843,7 @@
                     2,
                     5
                   ],
-                  "#text": "2.7.10.2 (13)"
+                  "__text": "2.7.10.2 (13)"
                 },
                 {
                   "_evidence": [
@@ -851,7 +851,7 @@
                     3,
                     6
                   ],
-                  "#text": "2.7.12.1 (14)"
+                  "__text": "2.7.12.1 (14)"
                 }
               ]
             },
@@ -862,7 +862,7 @@
                   4,
                   7
                 ],
-                "#text": "Oligomerization region 2"
+                "__text": "Oligomerization region 2"
               },
               "shortName": [
                 {
@@ -871,7 +871,7 @@
                     5,
                     8
                   ],
-                  "#text": "TA-2a"
+                  "__text": "TA-2a"
                 },
                 {
                   "_evidence": [
@@ -879,7 +879,7 @@
                     6,
                     9
                   ],
-                  "#text": "TA-2b"
+                  "__text": "TA-2b"
                 }
               ],
               "ecNumber": [
@@ -889,7 +889,7 @@
                     7,
                     1
                   ],
-                  "#text": "3.4.19.12 (15)"
+                  "__text": "3.4.19.12 (15)"
                 },
                 {
                   "_evidence": [
@@ -897,7 +897,7 @@
                     8,
                     2
                   ],
-                  "#text": "3.4.22.68 (16)"
+                  "__text": "3.4.22.68 (16)"
                 }
               ]
             }
@@ -910,7 +910,7 @@
                   9,
                   3
                 ],
-                "#text": "N-terminal TAD1 peptide"
+                "__text": "N-terminal TAD1 peptide"
               },
               "ecNumber": [
                 {
@@ -919,7 +919,7 @@
                     1,
                     4
                   ],
-                  "#text": "3.2.2.6 (13)"
+                  "__text": "3.2.2.6 (13)"
                 },
                 {
                   "_evidence": [
@@ -927,7 +927,7 @@
                     2,
                     5
                   ],
-                  "#text": "3.2.2.20 (14)"
+                  "__text": "3.2.2.20 (14)"
                 }
               ]
             },
@@ -938,7 +938,7 @@
                   3,
                   6
                 ],
-                "#text": "N-terminal TAD2 peptide"
+                "__text": "N-terminal TAD2 peptide"
               },
               "ecNumber": [
                 {
@@ -947,7 +947,7 @@
                     4,
                     7
                   ],
-                  "#text": "3.5.1.98 (15)"
+                  "__text": "3.5.1.98 (15)"
                 },
                 {
                   "_evidence": [
@@ -955,7 +955,7 @@
                     5,
                     8
                   ],
-                  "#text": "3.5.1.104 (16)"
+                  "__text": "3.5.1.104 (16)"
                 }
               ]
             }
@@ -966,7 +966,7 @@
               6,
               9
             ],
-            "#text": "Hom s p53-N"
+            "__text": "Hom s p53-N"
           },
           "biotechName": {
             "_evidence": [
@@ -974,7 +974,7 @@
               7,
               1
             ],
-            "#text": "Synthetic TAD peptide"
+            "__text": "Synthetic TAD peptide"
           },
           "cdAntigenName": [
             {
@@ -983,7 +983,7 @@
                 8,
                 2
               ],
-              "#text": "CD-TAD1"
+              "__text": "CD-TAD1"
             },
             {
               "_evidence": [
@@ -991,7 +991,7 @@
                 9,
                 3
               ],
-              "#text": "CD-TAD2"
+              "__text": "CD-TAD2"
             }
           ],
           "innName": [
@@ -1001,7 +1001,7 @@
                 1,
                 4
               ],
-              "#text": "p53-eta"
+              "__text": "p53-eta"
             },
             {
               "_evidence": [
@@ -1009,7 +1009,7 @@
                 2,
                 5
               ],
-              "#text": "p53-theta"
+              "__text": "p53-theta"
             }
           ]
         },
@@ -1021,7 +1021,7 @@
                 3,
                 6
               ],
-              "#text": "Cleaved p53 C-terminal regulatory chain"
+              "__text": "Cleaved p53 C-terminal regulatory chain"
             },
             "shortName": [
               {
@@ -1030,7 +1030,7 @@
                   4,
                   7
                 ],
-                "#text": "p53-C"
+                "__text": "p53-C"
               },
               {
                 "_evidence": [
@@ -1038,7 +1038,7 @@
                   5,
                   8
                 ],
-                "#text": "C-chain"
+                "__text": "C-chain"
               }
             ],
             "ecNumber": [
@@ -1048,7 +1048,7 @@
                   6,
                   9
                 ],
-                "#text": "1.14.11.-"
+                "__text": "1.14.11.-"
               },
               {
                 "_evidence": [
@@ -1056,7 +1056,7 @@
                   7,
                   1
                 ],
-                "#text": "6.3.2.19"
+                "__text": "6.3.2.19"
               }
             ]
           },
@@ -1068,7 +1068,7 @@
                   8,
                   2
                 ],
-                "#text": "Transactivation subunit alpha"
+                "__text": "Transactivation subunit alpha"
               },
               "shortName": [
                 {
@@ -1077,7 +1077,7 @@
                     9,
                     3
                   ],
-                  "#text": "CT-1a"
+                  "__text": "CT-1a"
                 },
                 {
                   "_evidence": [
@@ -1085,7 +1085,7 @@
                     1,
                     4
                   ],
-                  "#text": "CT-1b"
+                  "__text": "CT-1b"
                 }
               ],
               "ecNumber": [
@@ -1095,7 +1095,7 @@
                     2,
                     5
                   ],
-                  "#text": "2.4.2.30 (17)"
+                  "__text": "2.4.2.30 (17)"
                 },
                 {
                   "_evidence": [
@@ -1103,7 +1103,7 @@
                     3,
                     6
                   ],
-                  "#text": "2.1.1.43 (18)"
+                  "__text": "2.1.1.43 (18)"
                 }
               ]
             },
@@ -1114,7 +1114,7 @@
                   4,
                   7
                 ],
-                "#text": "Transactivation subunit beta"
+                "__text": "Transactivation subunit beta"
               },
               "shortName": [
                 {
@@ -1123,7 +1123,7 @@
                     5,
                     8
                   ],
-                  "#text": "CT-2a"
+                  "__text": "CT-2a"
                 },
                 {
                   "_evidence": [
@@ -1131,7 +1131,7 @@
                     6,
                     9
                   ],
-                  "#text": "CT-2b"
+                  "__text": "CT-2b"
                 }
               ],
               "ecNumber": [
@@ -1141,7 +1141,7 @@
                     7,
                     1
                   ],
-                  "#text": "1.1.1.1 (19)"
+                  "__text": "1.1.1.1 (19)"
                 },
                 {
                   "_evidence": [
@@ -1149,7 +1149,7 @@
                     8,
                     2
                   ],
-                  "#text": "1.2.1.12 (20)"
+                  "__text": "1.2.1.12 (20)"
                 }
               ]
             }
@@ -1162,7 +1162,7 @@
                   9,
                   3
                 ],
-                "#text": "Basic regulatory region"
+                "__text": "Basic regulatory region"
               },
               "ecNumber": [
                 {
@@ -1171,7 +1171,7 @@
                     1,
                     4
                   ],
-                  "#text": "6.3.2.25 (17)"
+                  "__text": "6.3.2.25 (17)"
                 },
                 {
                   "_evidence": [
@@ -1179,7 +1179,7 @@
                     2,
                     5
                   ],
-                  "#text": "6.3.2.27 (18)"
+                  "__text": "6.3.2.27 (18)"
                 }
               ]
             },
@@ -1190,7 +1190,7 @@
                   3,
                   6
                 ],
-                "#text": "Apoptosis cofactor peptide"
+                "__text": "Apoptosis cofactor peptide"
               },
               "ecNumber": [
                 {
@@ -1199,7 +1199,7 @@
                     4,
                     7
                   ],
-                  "#text": "2.7.1.37 (19)"
+                  "__text": "2.7.1.37 (19)"
                 },
                 {
                   "_evidence": [
@@ -1207,7 +1207,7 @@
                     5,
                     8
                   ],
-                  "#text": "2.7.4.3 (20)"
+                  "__text": "2.7.4.3 (20)"
                 }
               ]
             }
@@ -1218,7 +1218,7 @@
               6,
               9
             ],
-            "#text": "Hom s p53-C"
+            "__text": "Hom s p53-C"
           },
           "biotechName": {
             "_evidence": [
@@ -1226,7 +1226,7 @@
               7,
               1
             ],
-            "#text": "Fusion C-terminal peptide"
+            "__text": "Fusion C-terminal peptide"
           },
           "cdAntigenName": [
             {
@@ -1235,7 +1235,7 @@
                 8,
                 2
               ],
-              "#text": "CD-REG1"
+              "__text": "CD-REG1"
             },
             {
               "_evidence": [
@@ -1243,7 +1243,7 @@
                 9,
                 3
               ],
-              "#text": "CD-REG2"
+              "__text": "CD-REG2"
             }
           ],
           "innName": [
@@ -1253,7 +1253,7 @@
                 1,
                 4
               ],
-              "#text": "p53-iota"
+              "__text": "p53-iota"
             },
             {
               "_evidence": [
@@ -1261,7 +1261,7 @@
                 2,
                 5
               ],
-              "#text": "p53-kappa"
+              "__text": "p53-kappa"
             }
           ]
         }
@@ -1277,7 +1277,7 @@
               6
             ],
             "_type": "primary",
-            "#text": "TP53"
+            "__text": "TP53"
           },
           {
             "_evidence": [
@@ -1286,7 +1286,7 @@
               7
             ],
             "_type": "synonym",
-            "#text": "P53"
+            "__text": "P53"
           }
         ]
       },
@@ -1299,7 +1299,7 @@
               8
             ],
             "_type": "ordered locus",
-            "#text": "PYRAB00630"
+            "__text": "PYRAB00630"
           },
           {
             "_evidence": [
@@ -1308,7 +1308,7 @@
               9
             ],
             "_type": "ORF",
-            "#text": "PAB2303"
+            "__text": "PAB2303"
           }
         ]
       }
@@ -1320,11 +1320,11 @@
       "name": [
         {
           "_type": "synonym",
-          "#text": "Homo sapiens"
+          "__text": "Homo sapiens"
         },
         {
           "_type": "synonym",
-          "#text": "Human"
+          "__text": "Human"
         }
       ],
       "dbReference": [
@@ -1338,7 +1338,7 @@
           ],
           "molecule": {
             "_id": "P04637-1",
-            "#text": "Isoform 1"
+            "__text": "Isoform 1"
           },
           "property": [
             {
@@ -1361,7 +1361,7 @@
           ],
           "molecule": {
             "_id": "P04637-2",
-            "#text": "Isoform 2"
+            "__text": "Isoform 2"
           },
           "property": [
             {
@@ -1391,11 +1391,11 @@
         "name": [
           {
             "_type": "synonym",
-            "#text": "Pyrococcus abyssi (strain GE5 / Orsay)"
+            "__text": "Pyrococcus abyssi (strain GE5 / Orsay)"
           },
           {
             "_type": "synonym",
-            "#text": "Pyrococcus abyssi"
+            "__text": "Pyrococcus abyssi"
           }
         ],
         "dbReference": [
@@ -1409,7 +1409,7 @@
             ],
             "molecule": {
               "_id": "P04637-3",
-              "#text": "Isoform 3"
+              "__text": "Isoform 3"
             },
             "property": [
               {
@@ -1432,7 +1432,7 @@
             ],
             "molecule": {
               "_id": "Q9V2L2-1",
-              "#text": "Chain A"
+              "__text": "Chain A"
             },
             "property": [
               {
@@ -1461,11 +1461,11 @@
         "name": [
           {
             "_type": "synonym",
-            "#text": "Methanocella arvoryzae (strain DSM 22066 / NBRC 105507 / MRE50)"
+            "__text": "Methanocella arvoryzae (strain DSM 22066 / NBRC 105507 / MRE50)"
           },
           {
             "_type": "synonym",
-            "#text": "Rice cluster I archaeon"
+            "__text": "Rice cluster I archaeon"
           }
         ],
         "dbReference": [
@@ -1479,7 +1479,7 @@
             ],
             "molecule": {
               "_id": "Q0W5C8-1",
-              "#text": "Chain B"
+              "__text": "Chain B"
             },
             "property": [
               {
@@ -1502,7 +1502,7 @@
             ],
             "molecule": {
               "_id": "A3CTY6-1",
-              "#text": "Monomer"
+              "__text": "Monomer"
             },
             "property": [
               {
@@ -1535,11 +1535,11 @@
         "name": [
           {
             "_status": "known",
-            "#text": "17p13.1"
+            "__text": "17p13.1"
           },
           {
             "_status": "known",
-            "#text": "chr17:7668402-7687550"
+            "__text": "chr17:7668402-7687550"
           }
         ]
       },
@@ -1553,11 +1553,11 @@
         "name": [
           {
             "_status": "known",
-            "#text": "pBR322"
+            "__text": "pBR322"
           },
           {
             "_status": "known",
-            "#text": "pMRE50"
+            "__text": "pMRE50"
           }
         ]
       }
@@ -1620,7 +1620,7 @@
               ],
               "molecule": {
                 "_id": "P04637-1 (7)",
-                "#text": "Homotetramer"
+                "__text": "Homotetramer"
               },
               "property": [
                 {
@@ -1643,7 +1643,7 @@
               ],
               "molecule": {
                 "_id": "P04637-2 (8)",
-                "#text": "Core domain"
+                "__text": "Core domain"
               },
               "property": [
                 {
@@ -1670,7 +1670,7 @@
                 9,
                 3
               ],
-              "#text": "GE5 / Orsay"
+              "__text": "GE5 / Orsay"
             }
           ],
           "plasmid": [
@@ -1680,7 +1680,7 @@
                 1,
                 4
               ],
-              "#text": "pAB1"
+              "__text": "pAB1"
             }
           ],
           "transposon": [
@@ -1690,7 +1690,7 @@
                 2,
                 5
               ],
-              "#text": "Tn10"
+              "__text": "Tn10"
             }
           ],
           "tissue": [
@@ -1700,7 +1700,7 @@
                 3,
                 6
               ],
-              "#text": "Liver"
+              "__text": "Liver"
             }
           ]
         }
@@ -1762,7 +1762,7 @@
               ],
               "molecule": {
                 "_id": "P04637-3 (9)",
-                "#text": "Precursor"
+                "__text": "Precursor"
               },
               "property": [
                 {
@@ -1785,7 +1785,7 @@
               ],
               "molecule": {
                 "_id": "Q9V2L2-1 (10)",
-                "#text": "Mature peptide"
+                "__text": "Mature peptide"
               },
               "property": [
                 {
@@ -1812,7 +1812,7 @@
                 7,
                 1
               ],
-              "#text": "DSM 22066 / NBRC 105507 / MRE50"
+              "__text": "DSM 22066 / NBRC 105507 / MRE50"
             }
           ],
           "plasmid": [
@@ -1822,7 +1822,7 @@
                 8,
                 2
               ],
-              "#text": "pMRE50"
+              "__text": "pMRE50"
             }
           ],
           "transposon": [
@@ -1832,7 +1832,7 @@
                 9,
                 3
               ],
-              "#text": "Tn5"
+              "__text": "Tn5"
             }
           ],
           "tissue": [
@@ -1842,7 +1842,7 @@
                 1,
                 4
               ],
-              "#text": "Colon epithelium"
+              "__text": "Colon epithelium"
             }
           ]
         }
@@ -1879,7 +1879,7 @@
         ],
         "molecule": {
           "_id": "Q0W5C8-1 (11)",
-          "#text": "Isoform 1 (11)"
+          "__text": "Isoform 1 (11)"
         },
         "absorption": {
           "max": {
@@ -1888,7 +1888,7 @@
               3,
               6
             ],
-            "#text": "280"
+            "__text": "280"
           },
           "text": [
             {
@@ -1897,7 +1897,7 @@
                 4,
                 7
               ],
-              "#text": "Absorbs UV light with a primary peak at 280 nm."
+              "__text": "Absorbs UV light with a primary peak at 280 nm."
             },
             {
               "_evidence": [
@@ -1905,7 +1905,7 @@
                 5,
                 8
               ],
-              "#text": "Secondary shoulder observed at 292 nm in native buffer."
+              "__text": "Secondary shoulder observed at 292 nm in native buffer."
             }
           ]
         },
@@ -1917,7 +1917,7 @@
                 6,
                 9
               ],
-              "#text": "12.5 uM for ATP"
+              "__text": "12.5 uM for ATP"
             },
             {
               "_evidence": [
@@ -1925,7 +1925,7 @@
                 7,
                 1
               ],
-              "#text": "48.0 uM for 1-aminocyclopropane-1-carboxylate"
+              "__text": "48.0 uM for 1-aminocyclopropane-1-carboxylate"
             }
           ],
           "Vmax": [
@@ -1935,7 +1935,7 @@
                 8,
                 2
               ],
-              "#text": "450 nmol/min/mg enzyme"
+              "__text": "450 nmol/min/mg enzyme"
             },
             {
               "_evidence": [
@@ -1943,7 +1943,7 @@
                 9,
                 3
               ],
-              "#text": "1280 nmol/min/mg in presence of PLP cofactor"
+              "__text": "1280 nmol/min/mg in presence of PLP cofactor"
             }
           ],
           "text": [
@@ -1953,7 +1953,7 @@
                 1,
                 4
               ],
-              "#text": "Follows classical Michaelis-Menten kinetics at pH 7.4."
+              "__text": "Follows classical Michaelis-Menten kinetics at pH 7.4."
             },
             {
               "_evidence": [
@@ -1961,7 +1961,7 @@
                 2,
                 5
               ],
-              "#text": "Shows positive cooperativity upon tetramerization."
+              "__text": "Shows positive cooperativity upon tetramerization."
             }
           ]
         },
@@ -1973,7 +1973,7 @@
                 3,
                 6
               ],
-              "#text": "Optimum pH is 7.4-7.8 in phosphate buffer."
+              "__text": "Optimum pH is 7.4-7.8 in phosphate buffer."
             },
             {
               "_evidence": [
@@ -1981,7 +1981,7 @@
                 4,
                 7
               ],
-              "#text": "Rapidly loses DNA-binding activity below pH 6.0."
+              "__text": "Rapidly loses DNA-binding activity below pH 6.0."
             }
           ]
         },
@@ -1993,7 +1993,7 @@
                 5,
                 8
               ],
-              "#text": "Midpoint potential E0 is -240 mV at pH 7.0."
+              "__text": "Midpoint potential E0 is -240 mV at pH 7.0."
             },
             {
               "_evidence": [
@@ -2001,7 +2001,7 @@
                 6,
                 9
               ],
-              "#text": "Oxidation of Cys-277 abolishes sequence-specific binding."
+              "__text": "Oxidation of Cys-277 abolishes sequence-specific binding."
             }
           ]
         },
@@ -2013,7 +2013,7 @@
                 7,
                 1
               ],
-              "#text": "Optimum temperature is 37 degrees Celsius."
+              "__text": "Optimum temperature is 37 degrees Celsius."
             },
             {
               "_evidence": [
@@ -2021,7 +2021,7 @@
                 8,
                 2
               ],
-              "#text": "Unfolds irreversibly above 44 degrees Celsius (Tm = 42.5 C)."
+              "__text": "Unfolds irreversibly above 44 degrees Celsius (Tm = 42.5 C)."
             }
           ]
         },
@@ -2067,7 +2067,7 @@
               3,
               6
             ],
-            "#text": "Biophysical measurements performed on purified recombinant core domain."
+            "__text": "Biophysical measurements performed on purified recombinant core domain."
           },
           {
             "_evidence": [
@@ -2075,7 +2075,7 @@
               4,
               7
             ],
-            "#text": "Exhibits high-affinity sequence-specific DNA binding."
+            "__text": "Exhibits high-affinity sequence-specific DNA binding."
           }
         ]
       },
@@ -2093,7 +2093,7 @@
         ],
         "molecule": {
           "_id": "A3CTY6-1 (12)",
-          "#text": "Isoform 2 (12)"
+          "__text": "Isoform 2 (12)"
         },
         "reaction": {
           "_evidence": [
@@ -2113,7 +2113,7 @@
               ],
               "molecule": {
                 "_id": "P04637-1 (13)",
-                "#text": "Isoform 3 (13)"
+                "__text": "Isoform 3 (13)"
               },
               "property": [
                 {
@@ -2136,7 +2136,7 @@
               ],
               "molecule": {
                 "_id": "P04637-2 (14)",
-                "#text": "Chain A (14)"
+                "__text": "Chain A (14)"
               },
               "property": [
                 {
@@ -2169,7 +2169,7 @@
               ],
               "molecule": {
                 "_id": "P04637-3 (15)",
-                "#text": "Chain B (15)"
+                "__text": "Chain B (15)"
               },
               "property": [
                 {
@@ -2200,7 +2200,7 @@
               ],
               "molecule": {
                 "_id": "Q9V2L2-1 (16)",
-                "#text": "Monomer (16)"
+                "__text": "Monomer (16)"
               },
               "property": [
                 {
@@ -2257,7 +2257,7 @@
               7,
               1
             ],
-            "#text": "Catalyzes the ring-opening deamination of ACC."
+            "__text": "Catalyzes the ring-opening deamination of ACC."
           },
           {
             "_evidence": [
@@ -2265,7 +2265,7 @@
               8,
               2
             ],
-            "#text": "Activity is strictly dependent on divalent cations."
+            "__text": "Activity is strictly dependent on divalent cations."
           }
         ]
       },
@@ -2283,7 +2283,7 @@
         ],
         "molecule": {
           "_id": "Q0W5C8-1 (17)",
-          "#text": "Homotetramer (17)"
+          "__text": "Homotetramer (17)"
         },
         "cofactor": [
           {
@@ -2303,7 +2303,7 @@
               ],
               "molecule": {
                 "_id": "A3CTY6-1 (18)",
-                "#text": "Core domain (18)"
+                "__text": "Core domain (18)"
               },
               "property": [
                 {
@@ -2334,7 +2334,7 @@
               ],
               "molecule": {
                 "_id": "P04637-1 (19)",
-                "#text": "Precursor (19)"
+                "__text": "Precursor (19)"
               },
               "property": [
                 {
@@ -2391,7 +2391,7 @@
               8,
               2
             ],
-            "#text": "Zinc coordination stabilizes loop-sheet-helix motif."
+            "__text": "Zinc coordination stabilizes loop-sheet-helix motif."
           },
           {
             "_evidence": [
@@ -2399,7 +2399,7 @@
               9,
               3
             ],
-            "#text": "Depletion of zinc induces molten-globule conformation."
+            "__text": "Depletion of zinc induces molten-globule conformation."
           }
         ]
       },
@@ -2417,7 +2417,7 @@
         ],
         "molecule": {
           "_id": "P04637-2 (20)",
-          "#text": "Mature peptide (20)"
+          "__text": "Mature peptide (20)"
         },
         "subcellularLocation": [
           {
@@ -2428,7 +2428,7 @@
                   2,
                   5
                 ],
-                "#text": "Nucleus"
+                "__text": "Nucleus"
               },
               {
                 "_evidence": [
@@ -2436,7 +2436,7 @@
                   3,
                   6
                 ],
-                "#text": "Nucleolus"
+                "__text": "Nucleolus"
               }
             ],
             "topology": [
@@ -2446,7 +2446,7 @@
                   4,
                   7
                 ],
-                "#text": "Peripheral membrane protein"
+                "__text": "Peripheral membrane protein"
               },
               {
                 "_evidence": [
@@ -2454,7 +2454,7 @@
                   5,
                   8
                 ],
-                "#text": "Single-pass membrane protein"
+                "__text": "Single-pass membrane protein"
               }
             ],
             "orientation": [
@@ -2464,7 +2464,7 @@
                   6,
                   9
                 ],
-                "#text": "Cytoplasmic side"
+                "__text": "Cytoplasmic side"
               },
               {
                 "_evidence": [
@@ -2472,7 +2472,7 @@
                   7,
                   1
                 ],
-                "#text": "Extracellular side"
+                "__text": "Extracellular side"
               }
             ]
           },
@@ -2484,7 +2484,7 @@
                   8,
                   2
                 ],
-                "#text": "Cytoplasm"
+                "__text": "Cytoplasm"
               },
               {
                 "_evidence": [
@@ -2492,7 +2492,7 @@
                   9,
                   3
                 ],
-                "#text": "Mitochondrion"
+                "__text": "Mitochondrion"
               }
             ],
             "topology": [
@@ -2502,7 +2502,7 @@
                   1,
                   4
                 ],
-                "#text": "Multi-pass membrane protein"
+                "__text": "Multi-pass membrane protein"
               },
               {
                 "_evidence": [
@@ -2510,7 +2510,7 @@
                   2,
                   5
                 ],
-                "#text": "Lipid-anchor"
+                "__text": "Lipid-anchor"
               }
             ],
             "orientation": [
@@ -2520,7 +2520,7 @@
                   3,
                   6
                 ],
-                "#text": "Matrix side"
+                "__text": "Matrix side"
               },
               {
                 "_evidence": [
@@ -2528,7 +2528,7 @@
                   4,
                   7
                 ],
-                "#text": "Lumenal side"
+                "__text": "Lumenal side"
               }
             ]
           }
@@ -2575,7 +2575,7 @@
               8,
               2
             ],
-            "#text": "Shuttles between nucleus and cytoplasm in a CRM1-dependent manner."
+            "__text": "Shuttles between nucleus and cytoplasm in a CRM1-dependent manner."
           },
           {
             "_evidence": [
@@ -2583,7 +2583,7 @@
               9,
               3
             ],
-            "#text": "Accumulates in the nucleus following ionizing radiation."
+            "__text": "Accumulates in the nucleus following ionizing radiation."
           }
         ]
       },
@@ -2601,7 +2601,7 @@
         ],
         "molecule": {
           "_id": "P04637-3 (21)",
-          "#text": "Isoform 1 (21)"
+          "__text": "Isoform 1 (21)"
         },
         "conflict": {
           "_type": "frameshift",
@@ -2654,7 +2654,7 @@
               5,
               8
             ],
-            "#text": "Sequence differs from genomic reference at codon 112."
+            "__text": "Sequence differs from genomic reference at codon 112."
           },
           {
             "_evidence": [
@@ -2662,7 +2662,7 @@
               6,
               9
             ],
-            "#text": "Verified by mass spectrometry of tryptic peptides."
+            "__text": "Verified by mass spectrometry of tryptic peptides."
           }
         ]
       },
@@ -2680,7 +2680,7 @@
         ],
         "molecule": {
           "_id": "Q9V2L2-1 (22)",
-          "#text": "Isoform 2 (22)"
+          "__text": "Isoform 2 (22)"
         },
         "link": [
           {
@@ -2732,7 +2732,7 @@
               2,
               5
             ],
-            "#text": "Full structural and clinical annotations available online."
+            "__text": "Full structural and clinical annotations available online."
           },
           {
             "_evidence": [
@@ -2740,7 +2740,7 @@
               3,
               6
             ],
-            "#text": "Cross-referenced with PDBe macromolecular database."
+            "__text": "Cross-referenced with PDBe macromolecular database."
           }
         ]
       },
@@ -2758,7 +2758,7 @@
         ],
         "molecule": {
           "_id": "Q0W5C8-1 (23)",
-          "#text": "Isoform 3 (23)"
+          "__text": "Isoform 3 (23)"
         },
         "event": [
           {
@@ -2781,7 +2781,7 @@
                   5,
                   8
                 ],
-                "#text": "Alpha"
+                "__text": "Alpha"
               },
               {
                 "_evidence": [
@@ -2789,7 +2789,7 @@
                   6,
                   9
                 ],
-                "#text": "Canonical"
+                "__text": "Canonical"
               }
             ],
             "sequence": {
@@ -2803,7 +2803,7 @@
                   7,
                   1
                 ],
-                "#text": "Chosen as the canonical sequence."
+                "__text": "Chosen as the canonical sequence."
               },
               {
                 "_evidence": [
@@ -2811,7 +2811,7 @@
                   8,
                   2
                 ],
-                "#text": "Expressed ubiquitously in normal tissues."
+                "__text": "Expressed ubiquitously in normal tissues."
               }
             ]
           },
@@ -2827,7 +2827,7 @@
                   9,
                   3
                 ],
-                "#text": "Beta"
+                "__text": "Beta"
               },
               {
                 "_evidence": [
@@ -2835,7 +2835,7 @@
                   1,
                   4
                 ],
-                "#text": "Alternative"
+                "__text": "Alternative"
               }
             ],
             "sequence": {
@@ -2849,7 +2849,7 @@
                   2,
                   5
                 ],
-                "#text": "Produced by alternative splicing at intron 9."
+                "__text": "Produced by alternative splicing at intron 9."
               },
               {
                 "_evidence": [
@@ -2857,7 +2857,7 @@
                   3,
                   6
                 ],
-                "#text": "Lacks the C-terminal oligomerization domain."
+                "__text": "Lacks the C-terminal oligomerization domain."
               }
             ]
           }
@@ -2904,7 +2904,7 @@
               7,
               1
             ],
-            "#text": "Contains 12 characterized splice isoforms."
+            "__text": "Contains 12 characterized splice isoforms."
           },
           {
             "_evidence": [
@@ -2912,7 +2912,7 @@
               8,
               2
             ],
-            "#text": "Alternative promoter usage produces delta133 isoforms."
+            "__text": "Alternative promoter usage produces delta133 isoforms."
           }
         ]
       },
@@ -2930,7 +2930,7 @@
         ],
         "molecule": {
           "_id": "A3CTY6-1 (24)",
-          "#text": "Chain A (24)"
+          "__text": "Chain A (24)"
         },
         "interactant": [
           {
@@ -2947,7 +2947,7 @@
               ],
               "molecule": {
                 "_id": "P04637-1 (25)",
-                "#text": "Chain B (25)"
+                "__text": "Chain B (25)"
               },
               "property": [
                 {
@@ -2975,7 +2975,7 @@
               ],
               "molecule": {
                 "_id": "P04637-2 (26)",
-                "#text": "Monomer (26)"
+                "__text": "Monomer (26)"
               },
               "property": [
                 {
@@ -3034,7 +3034,7 @@
               6,
               9
             ],
-            "#text": "Forms a tight complex with E3 ubiquitin-protein ligase MDM2."
+            "__text": "Forms a tight complex with E3 ubiquitin-protein ligase MDM2."
           },
           {
             "_evidence": [
@@ -3042,7 +3042,7 @@
               7,
               1
             ],
-            "#text": "Phosphorylation at Ser-15 disrupts MDM2 binding."
+            "__text": "Phosphorylation at Ser-15 disrupts MDM2 binding."
           }
         ]
       },
@@ -3060,7 +3060,7 @@
         ],
         "molecule": {
           "_id": "P04637-3 (27)",
-          "#text": "Homotetramer (27)"
+          "__text": "Homotetramer (27)"
         },
         "disease": {
           "_id": "DI-00682",
@@ -3077,7 +3077,7 @@
             ],
             "molecule": {
               "_id": "Q9V2L2-1 (28)",
-              "#text": "Core domain (28)"
+              "__text": "Core domain (28)"
             },
             "property": [
               {
@@ -3133,7 +3133,7 @@
               4,
               7
             ],
-            "#text": "Mutations in the DNA-binding domain account for 80% of LFS cases."
+            "__text": "Mutations in the DNA-binding domain account for 80% of LFS cases."
           },
           {
             "_evidence": [
@@ -3141,7 +3141,7 @@
               5,
               8
             ],
-            "#text": "Associated with early-onset sarcomas and breast carcinomas."
+            "__text": "Associated with early-onset sarcomas and breast carcinomas."
           }
         ]
       },
@@ -3160,7 +3160,7 @@
         ],
         "molecule": {
           "_id": "Q0W5C8-1 (29)",
-          "#text": "Precursor (29)"
+          "__text": "Precursor (29)"
         },
         "property": [
           {
@@ -3183,7 +3183,7 @@
         ],
         "molecule": {
           "_id": "A3CTY6-1 (30)",
-          "#text": "Mature peptide (30)"
+          "__text": "Mature peptide (30)"
         },
         "property": [
           {
@@ -3208,7 +3208,7 @@
           2
         ],
         "_id": "KW-0002",
-        "#text": "3D-structure"
+        "__text": "3D-structure"
       },
       {
         "_evidence": [
@@ -3217,7 +3217,7 @@
           3
         ],
         "_id": "KW-0227",
-        "#text": "DNA damage"
+        "__text": "DNA damage"
       }
     ],
     "feature": [
@@ -3269,7 +3269,7 @@
             ],
             "molecule": {
               "_id": "P04637-1 (31)",
-              "#text": "Isoform 1 (31)"
+              "__text": "Isoform 1 (31)"
             },
             "property": [
               {
@@ -3297,7 +3297,7 @@
             ],
             "molecule": {
               "_id": "P04637-2 (32)",
-              "#text": "Isoform 2 (32)"
+              "__text": "Isoform 2 (32)"
             },
             "property": [
               {
@@ -3353,7 +3353,7 @@
             ],
             "molecule": {
               "_id": "P04637-3 (33)",
-              "#text": "Isoform 3 (33)"
+              "__text": "Isoform 3 (33)"
             },
             "property": [
               {
@@ -3381,7 +3381,7 @@
             ],
             "molecule": {
               "_id": "Q9V2L2-1 (34)",
-              "#text": "Chain A (34)"
+              "__text": "Chain A (34)"
             },
             "property": [
               {
@@ -3415,7 +3415,7 @@
             ],
             "molecule": {
               "_id": "Q0W5C8-1 (35)",
-              "#text": "Chain B (35)"
+              "__text": "Chain B (35)"
             },
             "property": [
               {
@@ -3440,7 +3440,7 @@
             ],
             "molecule": {
               "_id": "A3CTY6-1 (36)",
-              "#text": "Monomer (36)"
+              "__text": "Monomer (36)"
             },
             "property": [
               {
@@ -3470,7 +3470,7 @@
             ],
             "molecule": {
               "_id": "P04637-1 (37)",
-              "#text": "Homotetramer (37)"
+              "__text": "Homotetramer (37)"
             },
             "property": [
               {
@@ -3495,7 +3495,7 @@
             ],
             "molecule": {
               "_id": "P04637-2 (38)",
-              "#text": "Core domain (38)"
+              "__text": "Core domain (38)"
             },
             "property": [
               {
@@ -3519,7 +3519,7 @@
       "_version": 2,
       "_precursor": true,
       "_fragment": "single",
-      "#text": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGP"
+      "__text": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGP"
     }
   }
 ]

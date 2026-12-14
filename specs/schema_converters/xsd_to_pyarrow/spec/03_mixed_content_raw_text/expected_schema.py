@@ -15,7 +15,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                     pa.struct(
                         [
                             pa.field("_Label", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
-                            pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+                            pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
                         ]
                     ),
                     nullable=True,

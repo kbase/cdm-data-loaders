@@ -4,10 +4,10 @@
         "abstractText": [
             {
                 "_Label": "BACKGROUND",
-                "#text": "Studied <b>bold</b> &amp; <i>italic</i> text where x &lt; y."
+                "__text": "Studied <b>bold</b> &amp; <i>italic</i> text where x &lt; y."
             },
             {
-                "#text": "Unlabelled paragraph with <sub>2</sub>O and empty <sup/> tag."
+                "__text": "Unlabelled paragraph with <sub>2</sub>O and empty <sup/> tag."
             },
             {
                 "_Label": "EMPTY"

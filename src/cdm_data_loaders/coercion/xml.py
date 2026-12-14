@@ -16,7 +16,7 @@ from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
     XsdToPyArrowError,
 )
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, validate_positive_int_param
-from cdm_data_loaders.utils.xml_utils import local_name
+from cdm_data_loaders.utils.xml_utils import TEXT_FIELD_NAME, local_name
 from cdm_data_loaders.validation.xsd.particles import resolve_child_cardinality
 from cdm_data_loaders.validation.xsd.scalars import (
     BUILTIN_LIST_ITEM_TYPES,
@@ -217,13 +217,13 @@ def _convert_complex_struct(
         text_val = (element.text or "").strip()
         if text_val:
             content_type = complex_type.content if isinstance(complex_type.content, XsdType) else None
-            result["#text"] = _coerce_scalar_text(text_val, content_type)
+            result[TEXT_FIELD_NAME] = _coerce_scalar_text(text_val, content_type)
         return result or None
 
     if complex_type.mixed:
         inner_xml = _serialize_inner_xml(element).strip()
         if inner_xml:
-            result["#text"] = inner_xml
+            result[TEXT_FIELD_NAME] = inner_xml
         return result or None
 
     model_group = complex_type.model_group
@@ -336,15 +336,15 @@ def _convert_leaf_element_to_dict(
     ctx: TraversalContext,
     target_elem: XsdElement,
 ) -> dict[str, Any]:
-    """Convert a scalar or mixed-text XML element into a single-key ``#text`` dictionary.
+    """Convert a scalar or mixed-text XML element into a single-key ``__text`` dictionary.
 
     :param Element element: XML element to convert.
     :param TraversalContext ctx: Traversal context.
     :param XsdElement target_elem: Resolved XSD element declaration.
-    :return dict[str, Any]: Dictionary with ``#text`` key if non-null, otherwise empty dictionary.
+    :return dict[str, Any]: Dictionary with ``__text`` key if non-null, otherwise empty dictionary.
     """
     val = _convert_child_occurrence(ctx, element, target_elem, nullable=True)
-    return {"#text": val} if val is not None else {}
+    return {TEXT_FIELD_NAME: val} if val is not None else {}
 
 
 def _convert_struct_element_to_dict(
@@ -370,7 +370,7 @@ def _make_resolved_element_converter(
     *,
     max_recursion_depth: int,
 ) -> Callable[[Element], dict[str, Any]]:
-    """Build a converter function for a pre-resolved ``target_elem`` (struct or ``#text`` leaf).
+    """Build a converter function for a pre-resolved ``target_elem`` (struct or ``__text`` leaf).
 
     :param xmlschema.XMLSchema schema: Loaded XMLSchema instance.
     :param XsdElement target_elem: Resolved XSD element declaration.

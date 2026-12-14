@@ -9,11 +9,11 @@
             "node": {
                 "leaf": [
                     {
-                        "#text": "r1"
+                        "__text": "r1"
                     },
                     {
                         "_lang": "en",
-                        "#text": "r2"
+                        "__text": "r2"
                     }
                 ]
             }

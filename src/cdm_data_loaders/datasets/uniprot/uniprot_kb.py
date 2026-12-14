@@ -24,6 +24,7 @@ from cdm_data_loaders.datasets.uniprot.common import (
     resolve_timestamp,
     run_cdm_entry_parser,
 )
+from cdm_data_loaders.utils.xml_utils import TEXT_FIELD_NAME
 
 DB: Final[str] = "db"
 DESCRIPTION: Final[str] = "description"
@@ -143,7 +144,7 @@ def parse_names(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
             for name_length in ("full", "short"):
                 for group in name_groups:
                     for name_obj in iter_mappings(group.get(f"{name_length}Name")):
-                        text = name_obj.get("#text")
+                        text = name_obj.get(TEXT_FIELD_NAME)
                         if isinstance(text, str) and text.strip():
                             name_list.append(
                                 {
@@ -154,7 +155,7 @@ def parse_names(entry: Mapping[str, Any]) -> list[dict[str, Any]]:
 
     name_list.extend(
         {
-            NAME: gene_name.get("#text"),
+            NAME: gene_name.get(TEXT_FIELD_NAME),
             DESCRIPTION: f"UniProt gene name, {gene_name.get('_type')}",
         }
         for gene in iter_mappings(entry.get("gene"))
@@ -331,7 +332,7 @@ def parse_protein_info(entry: Mapping[str, Any]) -> dict[str, Any]:
                 "hash": seq_elem.get("_checksum"),
             }
         )
-        sequence = seq_elem.get("#text")
+        sequence = seq_elem.get(TEXT_FIELD_NAME)
         if isinstance(sequence, str) and sequence:
             protein["sequence"] = sequence
     return protein

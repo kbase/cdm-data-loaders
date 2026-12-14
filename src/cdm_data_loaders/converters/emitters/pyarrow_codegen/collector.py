@@ -171,7 +171,7 @@ class IRComponentCollector:
         doc: SchemaDocument,
         pa_schema: pa.Schema,
     ) -> ComponentKey | RenderedFieldSpec:
-        """Collect components for ``doc`` and return its root ``ComponentKey`` or scalar ``#text`` field spec.
+        """Collect components for ``doc`` and return its root ``ComponentKey`` or scalar ``__text`` field spec.
 
         :param str tag_name: Table or root element name.
         :param SchemaDocument doc: IR schema document.

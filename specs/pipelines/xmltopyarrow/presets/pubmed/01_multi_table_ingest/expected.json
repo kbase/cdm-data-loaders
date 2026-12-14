@@ -3,7 +3,7 @@
     {
       "pmid": [
         {
-          "#text": "99999999",
+          "__text": "99999999",
           "_Version": "1"
         }
       ]
@@ -14,11 +14,11 @@
       "medline_citation": {
         "Article": {
           "ArticleTitle": {
-            "#text": "Structural basis of <i>TP53</i> tetramerization and Ca<sup>2+</sup> signaling"
+            "__text": "Structural basis of <i>TP53</i> tetramerization and Ca<sup>2+</sup> signaling"
           },
           "ELocationID": [
             {
-              "#text": "10.1038/s41586-024-07123-x",
+              "__text": "10.1038/s41586-024-07123-x",
               "_EIdType": "doi"
             }
           ],
@@ -36,7 +36,7 @@
           "PublicationTypeList": {
             "PublicationType": [
               {
-                "#text": "Journal Article",
+                "__text": "Journal Article",
                 "_UI": "D016428"
               }
             ]
@@ -47,7 +47,7 @@
           "MedlineTA": "Nature"
         },
         "PMID": {
-          "#text": "38123456",
+          "__text": "38123456",
           "_Version": "1"
         },
         "_Status": "MEDLINE"
@@ -60,13 +60,13 @@
         "ArticleIdList": {
           "ArticleId": [
             {
-              "#text": "38123457"
+              "__text": "38123457"
             }
           ]
         },
         "Book": {
           "BookTitle": {
-            "#text": "Molecular Biology of the Cell, <i>7th Edition</i>"
+            "__text": "Molecular Biology of the Cell, <i>7th Edition</i>"
           },
           "PubDate": {
             "MedlineDate": "Sample_MedlineDate_1"
@@ -76,7 +76,7 @@
           }
         },
         "PMID": {
-          "#text": "38123457",
+          "__text": "38123457",
           "_Version": "1"
         }
       }

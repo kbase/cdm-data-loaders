@@ -13,17 +13,17 @@ EXPECTED_TABLE: Final = pa.Table.from_pylist(
         {"_id": "r04", "plain": "a < b & c", "plainList": ["padded", "Tom & Jerry"]},
         {
             "_id": "r05",
-            "label": {"_lang": "en", "#text": "Hello"},
+            "label": {"_lang": "en", "__text": "Hello"},
             "labelList": [
-                {"_lang": "en", "_source": "curated", "#text": "one"},
-                {"#text": "two"},
+                {"_lang": "en", "_source": "curated", "__text": "one"},
+                {"__text": "two"},
                 {"_lang": "fr"},
                 None,
             ],
         },
-        {"_id": "r06", "label": {"#text": "Hello"}, "labelList": [{"#text": "solo"}]},
-        {"_id": "r07", "label": {"_lang": "de"}, "textNoAttr": "t", "measure": {"_unit": "kg", "#text": 3.5}},
-        {"_id": "r08", "measure": {"#text": 7.0}},
+        {"_id": "r06", "label": {"__text": "Hello"}, "labelList": [{"__text": "solo"}]},
+        {"_id": "r07", "label": {"_lang": "de"}, "textNoAttr": "t", "measure": {"_unit": "kg", "__text": 3.5}},
+        {"_id": "r08", "measure": {"__text": 7.0}},
         {"_id": "r09", "flag": {"_on": True}, "flagList": [{"_on": False}, None], "marker": ["", ""]},
         {"_id": "r10", "flagList": [{"_on": True}], "marker": [""]},
         {
@@ -43,22 +43,22 @@ EXPECTED_TABLE: Final = pa.Table.from_pylist(
         {
             "_id": "r13",
             "para": [
-                {"#text": "plain text"},
-                {"#text": "Hello\n            <b>world</b> again"},
-                {"#text": "<b>x</b>"},
+                {"__text": "plain text"},
+                {"__text": "Hello\n            <b>world</b> again"},
+                {"__text": "<b>x</b>"},
                 None,
-                {"#text": "A\n            <b>1</b>B\n            <i>2</i>C\n            <b>3</b>"},
-                {"_style": "em", "#text": "Intro\n            <b>bold</b>"},
+                {"__text": "A\n            <b>1</b>B\n            <i>2</i>C\n            <b>3</b>"},
+                {"_style": "em", "__text": "Intro\n            <b>bold</b>"},
             ],
-            "note": {"_kind": "aside", "#text": "side text"},
+            "note": {"_kind": "aside", "__text": "side text"},
             "remark": "just text",
         },
-        {"_id": "r14", "para": [{"#text": "<i>only italic</i>"}, {"_style": "x"}], "note": {"#text": "bare note"}},
+        {"_id": "r14", "para": [{"__text": "<i>only italic</i>"}, {"_style": "x"}], "note": {"__text": "bare note"}},
         {
             "_id": "r15",
             "note": {"_kind": "empty"},
             "optA": ["a1", "a2"],
-            "optB": [{"_lang": "en", "#text": "b1"}, {"#text": "b2"}],
+            "optB": [{"_lang": "en", "__text": "b1"}, {"__text": "b2"}],
         },
         {"_id": "r16", "optA": ["solo"], "pairs": {"k": ["a"], "v": ["1"]}},
         {"_id": "r17", "optB": [None], "pairs": {"k": ["a", "b"], "v": ["1", "2"]}},
@@ -67,8 +67,8 @@ EXPECTED_TABLE: Final = pa.Table.from_pylist(
             "book": {
                 "title": "Book title",
                 "chapter": [
-                    {"title": [{"#text": "Ch1"}]},
-                    {"title": [{"_lang": "en", "#text": "Ch2"}, {"#text": "Ch2 alt"}]},
+                    {"title": [{"__text": "Ch1"}]},
+                    {"title": [{"_lang": "en", "__text": "Ch2"}, {"__text": "Ch2 alt"}]},
                 ],
             },
         },
@@ -76,9 +76,9 @@ EXPECTED_TABLE: Final = pa.Table.from_pylist(
         {
             "_id": "r20",
             "left": {"node": {"leaf": "l1"}},
-            "right": {"node": {"leaf": [{"#text": "r1"}, {"_lang": "en", "#text": "r2"}]}},
+            "right": {"node": {"leaf": [{"__text": "r1"}, {"_lang": "en", "__text": "r2"}]}},
         },
-        {"_id": "r21", "left": {"node": {"leaf": ""}}, "right": {"node": {"leaf": [{"#text": "r"}]}}},
+        {"_id": "r21", "left": {"node": {"leaf": ""}}, "right": {"node": {"leaf": [{"__text": "r"}]}}},
         {
             "_id": "r22",
             "tree": {

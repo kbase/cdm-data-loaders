@@ -124,10 +124,10 @@ def test_ir_component_collector_collect_document_scalar_leaf_table() -> None:
     collector = IRComponentCollector()
     scalar_doc = SchemaDocument(root=TypedNode("object", provenance=Provenance("xsd", (), {"scalar_leaf_table": True})))
 
-    scalar_spec = collector.collect_document("note", scalar_doc, pa.schema([pa.field("#text", pa.string())]))
+    scalar_spec = collector.collect_document("note", scalar_doc, pa.schema([pa.field("__text", pa.string())]))
 
     assert isinstance(scalar_spec, RenderedFieldSpec)
-    assert scalar_spec.name == "#text"
+    assert scalar_spec.name == "__text"
 
 
 def test_ir_component_collector_scan_collect_and_assign_names() -> None:

@@ -543,7 +543,7 @@ def test_process_xml_file_to_pyarrow_pass_level_mode_routes_elements_to_tables_b
         {"_id": "b2", "title": "Foundation"},
     ]
     assert by_table["magazine"].to_pylist() == [{"_id": "m1", "issue": 42}]
-    assert by_table["copyright"].to_pylist() == [{"#text": "Copyright 2026"}]
+    assert by_table["copyright"].to_pylist() == [{"__text": "Copyright 2026"}]
 
 
 def test_process_xml_file_to_pyarrow_pass_level_2_routes_grandchildren_to_tables(tmp_path: Path) -> None:
@@ -555,8 +555,8 @@ def test_process_xml_file_to_pyarrow_pass_level_2_routes_grandchildren_to_tables
     by_table = dict(tagged)
 
     assert set(by_table.keys()) == {"title", "issue"}
-    assert by_table["title"].to_pylist() == [{"#text": "Dune"}, {"#text": "Foundation"}]
-    assert by_table["issue"].to_pylist() == [{"#text": 42}]
+    assert by_table["title"].to_pylist() == [{"__text": "Dune"}, {"__text": "Foundation"}]
+    assert by_table["issue"].to_pylist() == [{"__text": 42}]
 
 
 def test_process_xml_file_to_pyarrow_fail_level_mode_unexpected_xml_tag(tmp_path: Path) -> None:
@@ -589,7 +589,7 @@ def test_process_xml_file_to_pyarrow_pass_use_pyarrow_false_yields_lists_of_dict
         assert all(isinstance(page, list) for page in by_table.values())
         assert by_table["book"] == [{"_id": "b1", "title": "Dune"}, {"_id": "b2", "title": "Foundation"}]
         assert by_table["magazine"] == [{"_id": "m1", "issue": 42}]
-        assert by_table["copyright"] == [{"#text": "Copyright 2026"}]
+        assert by_table["copyright"] == [{"__text": "Copyright 2026"}]
     else:
         file_path = write_xml_file(tmp_path, "two.xml", PEOPLE_XML_2)
         settings = fake_xmltopyarrow_settings(table_name="people", xml_tag="person")

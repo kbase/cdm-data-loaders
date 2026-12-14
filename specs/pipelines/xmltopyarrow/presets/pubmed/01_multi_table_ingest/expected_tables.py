@@ -16,7 +16,7 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
             {
                 "MedlineCitation": {
                     "_Status": "MEDLINE",
-                    "PMID": {"_Version": "1", "#text": "38123456"},
+                    "PMID": {"_Version": "1", "__text": "38123456"},
                     "Article": {
                         "_PubModel": "Print-Electronic",
                         "Journal": {
@@ -26,11 +26,11 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
                             }
                         },
                         "ArticleTitle": {
-                            "#text": "Structural basis of <i>TP53</i> tetramerization and Ca<sup>2+</sup> signaling"
+                            "__text": "Structural basis of <i>TP53</i> tetramerization and Ca<sup>2+</sup> signaling"
                         },
-                        "ELocationID": [{"_EIdType": "doi", "#text": "10.1038/s41586-024-07123-x"}],
+                        "ELocationID": [{"_EIdType": "doi", "__text": "10.1038/s41586-024-07123-x"}],
                         "Language": ["eng"],
-                        "PublicationTypeList": {"PublicationType": [{"_UI": "D016428", "#text": "Journal Article"}]},
+                        "PublicationTypeList": {"PublicationType": [{"_UI": "D016428", "__text": "Journal Article"}]},
                     },
                     "MedlineJournalInfo": {"MedlineTA": "Nature"},
                 }
@@ -42,11 +42,11 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
         [
             {
                 "BookDocument": {
-                    "PMID": {"_Version": "1", "#text": "38123457"},
-                    "ArticleIdList": {"ArticleId": [{"#text": "38123457"}]},
+                    "PMID": {"_Version": "1", "__text": "38123457"},
+                    "ArticleIdList": {"ArticleId": [{"__text": "38123457"}]},
                     "Book": {
                         "Publisher": {"PublisherName": "Cold Spring Harbor Laboratory Press"},
-                        "BookTitle": {"#text": "Molecular Biology of the Cell, <i>7th Edition</i>"},
+                        "BookTitle": {"__text": "Molecular Biology of the Cell, <i>7th Edition</i>"},
                         "PubDate": {"MedlineDate": "Sample_MedlineDate_1"},
                     },
                 }
@@ -57,7 +57,7 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "delete_citation": pa.Table.from_pylist(
         [
             {
-                "PMID": [{"_Version": "1", "#text": "99999999"}],
+                "PMID": [{"_Version": "1", "__text": "99999999"}],
             }
         ],
         schema=DELETE_CITATION_SCHEMA,

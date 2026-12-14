@@ -21,6 +21,7 @@ from cdm_data_loaders.utils.mappings import freeze_dict
 from cdm_data_loaders.utils.pydantic_utils import instance_pydantic_schema
 from cdm_data_loaders.utils.recursion import StrictPositiveRecursionDepth, validate_positive_int_param
 from cdm_data_loaders.utils.spec_errors import raise_spec_error
+from cdm_data_loaders.utils.xml_utils import TEXT_FIELD_NAME
 from cdm_data_loaders.utils.xml_utils import local_name as _local_name
 from cdm_data_loaders.validation.xsd.particles import (
     group_max_occurs_by_name,
@@ -409,6 +410,28 @@ def prepare_target_traversal(
     return target_elem, elem_type, ctx
 
 
+def check_attr_text_collision(
+    complex_type: XsdComplexType,
+    attr_field_names: AbstractSet[str],
+    *,
+    error_type: type[Exception] = ValueError,
+    error_by_code: Mapping[str, type[Exception]] = frozendict(),
+) -> None:
+    """Raise ``E8`` if a declared attribute's ``_<name>`` field collides with ``TEXT_FIELD_NAME``.
+
+    :param XsdComplexType complex_type: XSD complex type being inspected
+    :param AbstractSet[str] attr_field_names: attribute field names (for example ``_id``) declared on ``complex_type``
+    :param type[Exception] error_type: fallback exception class
+    :param Mapping[str, type[Exception]] error_by_code: mapping of specification error codes to exception classes
+    """
+    if TEXT_FIELD_NAME in attr_field_names:
+        msg = (
+            f"Field name collision in {complex_type.local_name or 'complexType'!r}: "
+            f"attribute and text content both map to {TEXT_FIELD_NAME!r}"
+        )
+        raise_spec_error("E8", msg, error_type=error_type, error_by_code=error_by_code)
+
+
 def validate_complex_subtree(
     complex_type: XsdComplexType,
     ctx: TraversalContext,
@@ -422,10 +445,17 @@ def validate_complex_subtree(
     """
     visited_set = visited if visited is not None else set()
     attrs = collect_attributes(complex_type, error_type=ctx.error_type, error_by_code=ctx.error_by_code)
-    if complex_type.has_simple_content() or complex_type.mixed or complex_type.model_group is None:
-        return
-
     attr_field_names = {f"_{attr.local_name}" for attr in attrs if attr.local_name}
+    if complex_type.has_simple_content() or complex_type.mixed:
+        check_attr_text_collision(
+            complex_type,
+            attr_field_names,
+            error_type=ctx.error_type,
+            error_by_code=ctx.error_by_code,
+        )
+        return
+    if complex_type.model_group is None:
+        return
     for child in collect_unique_children(
         ctx.schema,
         complex_type,

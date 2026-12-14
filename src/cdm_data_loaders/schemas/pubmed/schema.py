@@ -18,7 +18,7 @@ PMID_STRUCT: Final[pa.StructType] = pa.struct(
             nullable=False,
             metadata={"comment": "Contains the version number of the PMID.", "xsd_type": "xs:string"},
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -85,7 +85,7 @@ ISSN_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -233,7 +233,7 @@ ARTICLE_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -289,7 +289,7 @@ E_LOCATION_ID_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -313,7 +313,7 @@ ABSTRACT_TEXT_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -350,7 +350,7 @@ COLLECTIVE_NAME_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:IDREF",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -365,7 +365,7 @@ IDENTIFIER_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -625,7 +625,7 @@ PUBLICATION_TYPE_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -827,7 +827,7 @@ NAME_OF_SUBSTANCE_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -884,7 +884,7 @@ SUPPL_MESH_NAME_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -1000,7 +1000,7 @@ DESCRIPTOR_NAME_STRUCT: Final[pa.StructType] = pa.struct(
             nullable=False,
             metadata={"comment": "Contains the unique MeSH identifier for the descriptor.", "xsd_type": "xs:string"},
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -1030,7 +1030,7 @@ QUALIFIER_NAME_STRUCT: Final[pa.StructType] = pa.struct(
             nullable=False,
             metadata={"comment": "Contains the unique MeSH identifier for the qualifier.", "xsd_type": "xs:string"},
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -1125,7 +1125,7 @@ OTHER_ID_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -1180,7 +1180,7 @@ KEYWORD_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -1302,7 +1302,7 @@ GENERAL_NOTE_STRUCT: Final[pa.StructType] = pa.struct(
             nullable=True,
             metadata={"comment": "Identifies the organization that created the general note.", "xsd_type": "xs:string"},
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -1577,7 +1577,7 @@ ARTICLE_ID_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -1602,7 +1602,7 @@ PARAM_STRUCT: Final[pa.StructType] = pa.struct(
             nullable=False,
             metadata={"comment": "Identifies the kind of content stored in a Param element.", "xsd_type": "xs:string"},
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -1832,7 +1832,7 @@ BOOK_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -1929,7 +1929,7 @@ COLLECTION_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -2060,7 +2060,7 @@ LOCATION_LABEL_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 
@@ -2093,7 +2093,7 @@ SECTION_TITLE_STRUCT: Final[pa.StructType] = pa.struct(
                 "xsd_type": "xs:string",
             },
         ),
-        pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+        pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
     ]
 )
 

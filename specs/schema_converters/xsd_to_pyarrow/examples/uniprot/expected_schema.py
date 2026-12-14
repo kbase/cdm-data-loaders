@@ -49,7 +49,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                 nullable=True,
                                             ),
                                             pa.field(
-                                                "#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
+                                                "__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
                                             ),
                                         ]
                                     ),
@@ -75,7 +75,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                         nullable=True,
                                                     ),
                                                     pa.field(
-                                                        "#text",
+                                                        "__text",
                                                         pa.string(),
                                                         nullable=True,
                                                         metadata={"xsd_type": "xs:string"},
@@ -107,7 +107,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                         nullable=True,
                                                     ),
                                                     pa.field(
-                                                        "#text",
+                                                        "__text",
                                                         pa.string(),
                                                         nullable=True,
                                                         metadata={"xsd_type": "xs:string"},
@@ -147,7 +147,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                         nullable=True,
                                                     ),
                                                     pa.field(
-                                                        "#text",
+                                                        "__text",
                                                         pa.string(),
                                                         nullable=True,
                                                         metadata={"xsd_type": "xs:string"},
@@ -176,7 +176,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -208,7 +208,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -251,7 +251,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                         nullable=True,
                                                     ),
                                                     pa.field(
-                                                        "#text",
+                                                        "__text",
                                                         pa.string(),
                                                         nullable=True,
                                                         metadata={"xsd_type": "xs:string"},
@@ -280,7 +280,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -310,7 +310,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                     ),
                                     nullable=True,
                                 ),
-                                pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+                                pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
                             ]
                         ),
                         nullable=True,
@@ -326,7 +326,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                     ),
                                     nullable=True,
                                 ),
-                                pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+                                pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
                             ]
                         ),
                         nullable=True,
@@ -348,7 +348,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                             nullable=True,
                                         ),
                                         pa.field(
-                                            "#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
+                                            "__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
                                         ),
                                     ]
                                 ),
@@ -374,7 +374,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                             nullable=True,
                                         ),
                                         pa.field(
-                                            "#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
+                                            "__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
                                         ),
                                     ]
                                 ),
@@ -411,7 +411,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                     nullable=True,
                                                                 ),
                                                                 pa.field(
-                                                                    "#text",
+                                                                    "__text",
                                                                     pa.string(),
                                                                     nullable=True,
                                                                     metadata={"xsd_type": "xs:string"},
@@ -440,7 +440,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             nullable=True,
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -472,7 +472,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             nullable=True,
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -512,7 +512,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             nullable=True,
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -543,7 +543,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                                     nullable=True,
                                                                                 ),
                                                                                 pa.field(
-                                                                                    "#text",
+                                                                                    "__text",
                                                                                     pa.string(),
                                                                                     nullable=True,
                                                                                     metadata={"xsd_type": "xs:string"},
@@ -577,7 +577,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                                     nullable=True,
                                                                                 ),
                                                                                 pa.field(
-                                                                                    "#text",
+                                                                                    "__text",
                                                                                     pa.string(),
                                                                                     nullable=True,
                                                                                     metadata={"xsd_type": "xs:string"},
@@ -620,7 +620,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             nullable=True,
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -651,7 +651,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                                     nullable=True,
                                                                                 ),
                                                                                 pa.field(
-                                                                                    "#text",
+                                                                                    "__text",
                                                                                     pa.string(),
                                                                                     nullable=True,
                                                                                     metadata={"xsd_type": "xs:string"},
@@ -687,7 +687,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                         nullable=True,
                                                     ),
                                                     pa.field(
-                                                        "#text",
+                                                        "__text",
                                                         pa.string(),
                                                         nullable=True,
                                                         metadata={"xsd_type": "xs:string"},
@@ -713,7 +713,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                         nullable=True,
                                                     ),
                                                     pa.field(
-                                                        "#text",
+                                                        "__text",
                                                         pa.string(),
                                                         nullable=True,
                                                         metadata={"xsd_type": "xs:string"},
@@ -742,7 +742,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -774,7 +774,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -824,7 +824,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                     nullable=True,
                                                                 ),
                                                                 pa.field(
-                                                                    "#text",
+                                                                    "__text",
                                                                     pa.string(),
                                                                     nullable=True,
                                                                     metadata={"xsd_type": "xs:string"},
@@ -853,7 +853,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             nullable=True,
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -885,7 +885,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             nullable=True,
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -925,7 +925,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             nullable=True,
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -956,7 +956,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                                     nullable=True,
                                                                                 ),
                                                                                 pa.field(
-                                                                                    "#text",
+                                                                                    "__text",
                                                                                     pa.string(),
                                                                                     nullable=True,
                                                                                     metadata={"xsd_type": "xs:string"},
@@ -990,7 +990,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                                     nullable=True,
                                                                                 ),
                                                                                 pa.field(
-                                                                                    "#text",
+                                                                                    "__text",
                                                                                     pa.string(),
                                                                                     nullable=True,
                                                                                     metadata={"xsd_type": "xs:string"},
@@ -1033,7 +1033,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             nullable=True,
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -1064,7 +1064,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                                     nullable=True,
                                                                                 ),
                                                                                 pa.field(
-                                                                                    "#text",
+                                                                                    "__text",
                                                                                     pa.string(),
                                                                                     nullable=True,
                                                                                     metadata={"xsd_type": "xs:string"},
@@ -1100,7 +1100,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                         nullable=True,
                                                     ),
                                                     pa.field(
-                                                        "#text",
+                                                        "__text",
                                                         pa.string(),
                                                         nullable=True,
                                                         metadata={"xsd_type": "xs:string"},
@@ -1126,7 +1126,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                         nullable=True,
                                                     ),
                                                     pa.field(
-                                                        "#text",
+                                                        "__text",
                                                         pa.string(),
                                                         nullable=True,
                                                         metadata={"xsd_type": "xs:string"},
@@ -1155,7 +1155,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -1187,7 +1187,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -1249,7 +1249,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                     metadata={"xsd_type": "xs:string"},
                                                 ),
                                                 pa.field(
-                                                    "#text",
+                                                    "__text",
                                                     pa.string(),
                                                     nullable=True,
                                                     metadata={"xsd_type": "xs:string"},
@@ -1294,7 +1294,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                             "_type", pa.string(), nullable=False, metadata={"xsd_type": "xs:string"}
                                         ),
                                         pa.field(
-                                            "#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
+                                            "__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
                                         ),
                                     ]
                                 ),
@@ -1351,7 +1351,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                         metadata={"xsd_type": "xs:string"},
                                                     ),
                                                     pa.field(
-                                                        "#text",
+                                                        "__text",
                                                         pa.string(),
                                                         nullable=True,
                                                         metadata={"xsd_type": "xs:string"},
@@ -1450,7 +1450,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                     metadata={"xsd_type": "xs:string"},
                                                 ),
                                                 pa.field(
-                                                    "#text",
+                                                    "__text",
                                                     pa.string(),
                                                     nullable=True,
                                                     metadata={"xsd_type": "xs:string"},
@@ -1513,7 +1513,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 metadata={"xsd_type": "xs:string"},
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -1621,7 +1621,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                     metadata={"xsd_type": "xs:string"},
                                                 ),
                                                 pa.field(
-                                                    "#text",
+                                                    "__text",
                                                     pa.string(),
                                                     nullable=True,
                                                     metadata={"xsd_type": "xs:string"},
@@ -1939,7 +1939,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             metadata={"xsd_type": "xs:string"},
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -2028,7 +2028,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -2060,7 +2060,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -2092,7 +2092,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -2124,7 +2124,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -2227,7 +2227,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                     [
                                         pa.field("_id", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
                                         pa.field(
-                                            "#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
+                                            "__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
                                         ),
                                     ]
                                 ),
@@ -2255,7 +2255,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                         nullable=True,
                                                     ),
                                                     pa.field(
-                                                        "#text",
+                                                        "__text",
                                                         pa.string(),
                                                         nullable=True,
                                                         metadata={"xsd_type": "xs:string"},
@@ -2284,7 +2284,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -2324,7 +2324,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -2356,7 +2356,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -2388,7 +2388,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -2428,7 +2428,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -2468,7 +2468,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -2508,7 +2508,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                 nullable=True,
                                                             ),
                                                             pa.field(
-                                                                "#text",
+                                                                "__text",
                                                                 pa.string(),
                                                                 nullable=True,
                                                                 metadata={"xsd_type": "xs:string"},
@@ -2588,7 +2588,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             metadata={"xsd_type": "xs:string"},
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -2711,7 +2711,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             metadata={"xsd_type": "xs:string"},
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -2834,7 +2834,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             metadata={"xsd_type": "xs:string"},
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -2914,7 +2914,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                         nullable=True,
                                                                     ),
                                                                     pa.field(
-                                                                        "#text",
+                                                                        "__text",
                                                                         pa.string(),
                                                                         nullable=True,
                                                                         metadata={"xsd_type": "xs:string"},
@@ -2946,7 +2946,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                         nullable=True,
                                                                     ),
                                                                     pa.field(
-                                                                        "#text",
+                                                                        "__text",
                                                                         pa.string(),
                                                                         nullable=True,
                                                                         metadata={"xsd_type": "xs:string"},
@@ -2978,7 +2978,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                         nullable=True,
                                                                     ),
                                                                     pa.field(
-                                                                        "#text",
+                                                                        "__text",
                                                                         pa.string(),
                                                                         nullable=True,
                                                                         metadata={"xsd_type": "xs:string"},
@@ -3128,7 +3128,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                         nullable=True,
                                                                     ),
                                                                     pa.field(
-                                                                        "#text",
+                                                                        "__text",
                                                                         pa.string(),
                                                                         nullable=True,
                                                                         metadata={"xsd_type": "xs:string"},
@@ -3180,7 +3180,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                         nullable=True,
                                                                     ),
                                                                     pa.field(
-                                                                        "#text",
+                                                                        "__text",
                                                                         pa.string(),
                                                                         nullable=True,
                                                                         metadata={"xsd_type": "xs:string"},
@@ -3267,7 +3267,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                             metadata={"xsd_type": "xs:string"},
                                                                         ),
                                                                         pa.field(
-                                                                            "#text",
+                                                                            "__text",
                                                                             pa.string(),
                                                                             nullable=True,
                                                                             metadata={"xsd_type": "xs:string"},
@@ -3385,7 +3385,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                     metadata={"xsd_type": "xs:string"},
                                                                 ),
                                                                 pa.field(
-                                                                    "#text",
+                                                                    "__text",
                                                                     pa.string(),
                                                                     nullable=True,
                                                                     metadata={"xsd_type": "xs:string"},
@@ -3572,7 +3572,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                     nullable=True,
                                                 ),
                                                 pa.field(
-                                                    "#text",
+                                                    "__text",
                                                     pa.string(),
                                                     nullable=True,
                                                     metadata={"xsd_type": "xs:string"},
@@ -3629,7 +3629,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                     [
                                         pa.field("_id", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
                                         pa.field(
-                                            "#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
+                                            "__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
                                         ),
                                     ]
                                 ),
@@ -3697,7 +3697,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                 nullable=True,
                             ),
                             pa.field("_id", pa.string(), nullable=False, metadata={"xsd_type": "xs:string"}),
-                            pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+                            pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
                         ]
                     ),
                     nullable=True,
@@ -3910,7 +3910,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                     metadata={"xsd_type": "xs:string"},
                                                                 ),
                                                                 pa.field(
-                                                                    "#text",
+                                                                    "__text",
                                                                     pa.string(),
                                                                     nullable=True,
                                                                     metadata={"xsd_type": "xs:string"},
@@ -4020,7 +4020,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                     metadata={"xsd_type": "xs:string"},
                                                                 ),
                                                                 pa.field(
-                                                                    "#text",
+                                                                    "__text",
                                                                     pa.string(),
                                                                     nullable=True,
                                                                     metadata={"xsd_type": "xs:string"},
@@ -4165,7 +4165,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                     metadata={"xsd_type": "xs:string"},
                                                                 ),
                                                                 pa.field(
-                                                                    "#text",
+                                                                    "__text",
                                                                     pa.string(),
                                                                     nullable=True,
                                                                     metadata={"xsd_type": "xs:string"},
@@ -4266,7 +4266,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                                                     metadata={"xsd_type": "xs:string"},
                                                                 ),
                                                                 pa.field(
-                                                                    "#text",
+                                                                    "__text",
                                                                     pa.string(),
                                                                     nullable=True,
                                                                     metadata={"xsd_type": "xs:string"},
@@ -4337,7 +4337,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                     pa.field("_version", pa.int32(), nullable=False, metadata={"xsd_type": "xs:int"}),
                     pa.field("_precursor", pa.bool_(), nullable=True, metadata={"xsd_type": "xs:boolean"}),
                     pa.field("_fragment", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
-                    pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+                    pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
                 ]
             ),
             nullable=False,

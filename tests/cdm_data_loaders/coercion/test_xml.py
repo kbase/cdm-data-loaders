@@ -14,8 +14,10 @@ from cdm_data_loaders.coercion.xml import (
     make_xml_level_converters,
 )
 from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
+    FieldNameCollisionError,
     WildcardAttributeError,
 )
+from cdm_data_loaders.converters.facades.xsd_to_pyarrow import generate_pyarrow_schema
 from cdm_data_loaders.schemas.uniprot.schema import SCHEMAS as UNIPROT_SCHEMAS
 from tests.helpers.paths_and_constants import BASE_DIR
 
@@ -32,9 +34,9 @@ def test_make_xml_level_converters_pass_struct_and_leaf_elements() -> None:
         b'<copyright xmlns="https://uniprot.org/uniprot">Copyrighted by the UniProt Consortium</copyright>'
     )
     converted_copyright = converters["copyright"](copyright_elem)
-    assert converted_copyright == {"#text": "Copyrighted by the UniProt Consortium"}
+    assert converted_copyright == {"__text": "Copyrighted by the UniProt Consortium"}
     table = pa.Table.from_pylist([converted_copyright], schema=UNIPROT_SCHEMAS["copyright"])
-    assert table.to_pylist() == [{"#text": "Copyrighted by the UniProt Consortium"}]
+    assert table.to_pylist() == [{"__text": "Copyrighted by the UniProt Consortium"}]
 
 
 def test_make_xml_level_converters_fail_nested_unsupported_xsd_construct() -> None:
@@ -119,3 +121,36 @@ def test_make_xml_level_converters_pass_nil_leaf_element() -> None:
     )
     note_conv = make_xml_level_converters(leaf_xsd, 1)["note"]
     assert note_conv(fromstring(b'<note xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>')) == {}
+
+
+@pytest.mark.parametrize(
+    "content_block",
+    [
+        pytest.param(
+            '<xs:simpleContent><xs:extension base="xs:string"><xs:attribute name="_text" type="xs:string"/></xs:extension></xs:simpleContent>',
+            id="simple-content",
+        ),
+        pytest.param(
+            '<xs:sequence><xs:element name="inline" type="xs:string" minOccurs="0"/></xs:sequence><xs:attribute name="_text" type="xs:string"/>',
+            id="mixed-content",
+        ),
+    ],
+)
+def test_attr_text_field_collision_fail_raises_e8(content_block: str) -> None:
+    """Reject XSD complex types whose _text attribute collides with the __text content field."""
+    mixed_attr = ' mixed="true"' if "mixed" in content_block or "inline" in content_block else ""
+    xsd = xmlschema.XMLSchema(
+        f"""<?xml version="1.0" encoding="UTF-8"?>
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:element name="entry">
+            <xs:complexType{mixed_attr}>
+              {content_block}
+            </xs:complexType>
+          </xs:element>
+        </xs:schema>
+        """
+    )
+    with pytest.raises(FieldNameCollisionError, match="collision"):
+        generate_pyarrow_schema(xsd, "entry")
+    with pytest.raises(FieldNameCollisionError, match="collision"):
+        make_xml_element_converter(xsd, "entry")

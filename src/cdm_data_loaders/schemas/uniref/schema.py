@@ -106,7 +106,7 @@ SEQUENCE_STRUCT: Final[pa.StructType] = pa.struct(
             metadata={"comment": "CRC64 checksum of the representative sequence.", "xsd_type": "xs:string"},
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={
@@ -270,7 +270,7 @@ ENTRY_STRUCT: Final[pa.StructType] = pa.struct(
                                             },
                                         ),
                                         pa.field(
-                                            "#text",
+                                            "__text",
                                             pa.string(),
                                             nullable=True,
                                             metadata={
