@@ -114,7 +114,7 @@ def test_qsv_accepts_hypothesis_valid_rows(
 ) -> None:
     """Valid Hypothesis-generated rows for every GTDB schema pass Draft 2020-12 and qsv validation."""
     validated = load_gtdb_validated_schema(table_name)
-    rows = data.draw(st.lists(valid_row_strategy(table_name), min_size=1, max_size=3))
+    rows = data.draw(st.lists(valid_row_strategy(table_name, validated_schema=validated), min_size=1, max_size=3))
     validator = Draft202012Validator(validated.qsv_schema, format_checker=FormatChecker())
     for row in rows:
         validator.validate(row)
@@ -148,14 +148,16 @@ def test_qsv_filters_hypothesis_invalid_rows_from_mixed_batch(
     """Mixed batches preserve Hypothesis-generated valid rows while filtering invalid and ragged rows."""
     validated = load_gtdb_validated_schema(table_name)
     id_col = PRIMARY_ID_COLUMN[table_name]
-    valid_rows = data.draw(st.lists(valid_row_strategy(table_name), min_size=1, max_size=2))
+    valid_rows = data.draw(st.lists(valid_row_strategy(table_name, validated_schema=validated), min_size=1, max_size=2))
     expected_ids: list[str] = []
     for idx, row in enumerate(valid_rows):
         marker = _distinct_marker(table_name, idx)
         row[id_col] = marker
         expected_ids.append(marker)
 
-    invalid_pairs = data.draw(st.lists(invalid_row_strategy(table_name), min_size=1, max_size=3))
+    invalid_pairs = data.draw(
+        st.lists(invalid_row_strategy(table_name, validated_schema=validated), min_size=1, max_size=3)
+    )
     invalid_rows = [row for _, row in invalid_pairs]
     delim = validated.xsv_config.delimiter
     ragged_wide = f"ONLY_ONE_COL_ROW{delim}" + delim.join(["x"] * len(validated.headers))
@@ -190,7 +192,9 @@ def test_qsv_rejects_all_invalid_hypothesis_batch(
 ) -> None:
     """Batches containing only Hypothesis-generated invalid rows produce no validated output."""
     validated = load_gtdb_validated_schema(table_name)
-    invalid_pairs = data.draw(st.lists(invalid_row_strategy(table_name), min_size=1, max_size=3))
+    invalid_pairs = data.draw(
+        st.lists(invalid_row_strategy(table_name, validated_schema=validated), min_size=1, max_size=3)
+    )
     invalid_rows = [row for _, row in invalid_pairs]
 
     outcome = _run_qsv_on_rows(tmp_path, qsv_cmd, table_name, validated, invalid_rows)
@@ -250,13 +254,13 @@ def test_qsv_filters_targeted_metadata_and_taxonomy_constraint_violations(
     """Every metadata and taxonomy constraint violation is filtered out by qsv while valid rows survive."""
     validated = load_gtdb_validated_schema(table_name)
     id_col = PRIMARY_ID_COLUMN[table_name]
-    valid_row = data.draw(valid_row_strategy(table_name))
+    valid_row = data.draw(valid_row_strategy(table_name, validated_schema=validated))
     valid_marker = _distinct_marker(table_name, 0)
     valid_row[id_col] = valid_marker
 
     rows: list[dict[str, Any]] = [valid_row]
     if field_updates is not None:
-        bad_row = {**data.draw(valid_row_strategy(table_name)), **field_updates}
+        bad_row = {**data.draw(valid_row_strategy(table_name, validated_schema=validated)), **field_updates}
         if id_col not in field_updates:
             bad_row[id_col] = _distinct_marker(table_name, 1)
         rows.append(bad_row)

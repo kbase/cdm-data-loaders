@@ -29,17 +29,28 @@ ALL_METADATA_CASES_PATH: Final[Path] = (
     GTDB_DATA_DIR / "gtdb_metadata" / "all_metadata_r232.compact.transform_cases.yaml"
 )
 ALL_METADATA_SUITE: Final[TransformCaseSuite] = load_transform_case_suite(ALL_METADATA_CASES_PATH)
-METADATA_VALIDATED_SCHEMA: Final[ValidatedXsvSchema] = ValidatedXsvSchema.from_file(ENTITY_SCHEMAS[GTDB_METADATA_TABLE])
+
+
+@pytest.fixture
+def metadata_validated_schema() -> ValidatedXsvSchema:
+    """Load the validated GTDB metadata XSV JSON Schema inside test isolation.
+
+    :return ValidatedXsvSchema: validated ``gtdb_metadata`` XSV JSON Schema
+    """
+    return ValidatedXsvSchema.from_file(ENTITY_SCHEMAS[GTDB_METADATA_TABLE])
 
 
 @pytest.mark.parametrize("row_case", ALL_METADATA_SUITE.rows, ids=[row.id for row in ALL_METADATA_SUITE.rows])
-def test_transform_gtdb_metadata_paired_stage_cases(row_case: RowTransformCase) -> None:
+def test_transform_gtdb_metadata_paired_stage_cases(
+    row_case: RowTransformCase,
+    metadata_validated_schema: ValidatedXsvSchema,
+) -> None:
     """Verify per-row, per-column ``gtdb_metadata`` expectations across raw, post-``qsv``, and post-transform stages."""
     raw_path = ALL_METADATA_SUITE.raw_path(GTDB_DATA_DIR)
     assert raw_path is not None
     post_qsv_path = ALL_METADATA_SUITE.post_qsv_path(GTDB_DATA_DIR)
 
-    raw_row = read_raw_xsv_rows(raw_path, METADATA_VALIDATED_SCHEMA, indices=(row_case.row_index,))[0]
+    raw_row = read_raw_xsv_rows(raw_path, metadata_validated_schema, indices=(row_case.row_index,))[0]
     post_qsv_csv_row = read_csv_string_rows(post_qsv_path, indices=(row_case.row_index,))[0]
     pre_table = read_validated_csv_slice_table(
         post_qsv_path,
@@ -68,6 +79,7 @@ def test_transform_gtdb_metadata_all_stages_match_case_suite(
     raw_variant: str,
     qsv_cmd: str,
     tmp_path: Path,
+    metadata_validated_schema: ValidatedXsvSchema,
 ) -> None:
     """Verify continuity across raw TSV/TSV.GZ, qsv CSV bytes, stage JSON pairs, selection metadata, and YAML cases."""
     raw_path = (
@@ -88,7 +100,7 @@ def test_transform_gtdb_metadata_all_stages_match_case_suite(
     shutil.copy2(raw_path, staged_raw)
     work_paths = XsvWorkPaths.create(
         qsv_cmd=qsv_cmd,
-        validated_schema=METADATA_VALIDATED_SCHEMA,
+        validated_schema=metadata_validated_schema,
         work_dir=tmp_path / "work",
     )
 

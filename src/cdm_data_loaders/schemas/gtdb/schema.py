@@ -18,6 +18,7 @@ GTDB_METADATA_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "gtdb_metadata.schema.jso
 GTDB_TAXONOMY_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "gtdb_taxonomy.schema.json"
 GTDB_VS_NCBI_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "gtdb_vs_ncbi.schema.json"
 NCBI_VS_GTDB_SCHEMA_FILE: Final[Path] = SCHEMAS_DIR / "ncbi_vs_gtdb.schema.json"
+
 GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -856,6 +857,7 @@ GTDB_METADATA_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 GTDB_TAXONOMY_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -872,6 +874,7 @@ GTDB_TAXONOMY_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 GTDB_VS_NCBI_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -924,6 +927,7 @@ GTDB_VS_NCBI_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 NCBI_VS_GTDB_STRUCT: Final[pa.StructType] = pa.struct(
     [
         pa.field(
@@ -976,6 +980,7 @@ NCBI_VS_GTDB_STRUCT: Final[pa.StructType] = pa.struct(
         ),
     ]
 )
+
 GTDB_METADATA_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(GTDB_METADATA_STRUCT)
 GTDB_TAXONOMY_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(GTDB_TAXONOMY_STRUCT)
 GTDB_VS_NCBI_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(GTDB_VS_NCBI_STRUCT)

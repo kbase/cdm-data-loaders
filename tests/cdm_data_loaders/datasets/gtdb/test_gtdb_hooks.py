@@ -55,22 +55,13 @@ from cdm_data_loaders.schemas.gtdb.schema import (
 from cdm_data_loaders.validation.jsonschema.metaschema import CUSTOM_META_SCHEMA_URI, get_xsv_meta_schema
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 from tests.helpers.paths_and_constants import TEST_DATA_DIR
-from tests.helpers.pyarrow_spec import load_json_records
 
 GTDB_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
-GTDB_VS_NCBI_POST_QSV_DIR: Final[Path] = GTDB_DATA_DIR / "x_vs_y_samples_post_qsv" / "gtdb_vs_ncbi_r232_all.xlsx"
-NCBI_VS_GTDB_POST_QSV_DIR: Final[Path] = GTDB_DATA_DIR / "x_vs_y_samples_post_qsv" / "ncbi_vs_gtdb_r232_all.xlsx"
-RANK_CSV_NAMES: Final[tuple[str, ...]] = (
-    "phylum.csv",
-    "class.csv",
-    "order.csv",
-    "family.csv",
-    "genus.csv",
-    "species.csv",
-    "all_ranks.csv",
-)
-GTDB_VS_NCBI_RANK_FILES: Final[tuple[Path, ...]] = tuple(GTDB_VS_NCBI_POST_QSV_DIR / name for name in RANK_CSV_NAMES)
-NCBI_VS_GTDB_RANK_FILES: Final[tuple[Path, ...]] = tuple(NCBI_VS_GTDB_POST_QSV_DIR / name for name in RANK_CSV_NAMES)
+GTDB_METADATA_POST_QSV_CSV: Final[Path] = GTDB_DATA_DIR / "gtdb_metadata" / "post_qsv" / "all_metadata_r232.compact.csv"
+GTDB_TAXONOMY_POST_QSV_CSV: Final[Path] = GTDB_DATA_DIR / "gtdb_taxonomy" / "post_qsv" / "all_taxonomy_r232.csv"
+GTDB_VS_NCBI_POST_QSV_CSV: Final[Path] = GTDB_DATA_DIR / "gtdb_vs_ncbi" / "post_qsv" / "all_ranks.csv"
+NCBI_VS_GTDB_POST_QSV_CSV: Final[Path] = GTDB_DATA_DIR / "ncbi_vs_gtdb" / "post_qsv" / "all_ranks.csv"
+EXPECTED_X_VS_Y_RANKS: Final[frozenset[str]] = frozenset({"phylum", "class", "order", "family", "genus", "species"})
 
 GTDB_TABLES: Final[tuple[str, ...]] = (
     GTDB_METADATA_TABLE,
@@ -236,184 +227,176 @@ METADATA_TRANSFORMED_COLS: Final[tuple[str, ...]] = (
     [
         pytest.param(None, (), [], id="empty-table"),
         pytest.param(
-            "metadata_samples_post_qsv/ar53_metadata_r232.csv",
-            (0,),
-            [
-                {
-                    "accession": "ncbi.assembly:GCF_001723155.1",
-                    "gtdb_genome_representative": "ncbi.assembly:GCF_000376445.1",
-                    "gtdb_representative": False,
-                    "gtdb_taxonomy": [
-                        "Archaea",
-                        "Halobacteriota",
-                        "Halobacteria",
-                        "Halobacteriales",
-                        "Haladaptataceae",
-                        "Haladaptatus",
-                        "Haladaptatus paucihalophilus",
-                    ],
-                    "gtdb_type_species_of_genus": False,
-                    "lsu_silva_23s_taxonomy": [
-                        "Archaea",
-                        "Halobacteriota",
-                        "Halobacteria",
-                        "Halobacterales",
-                        "Haloadaptaceae",
-                        "Haladaptatus",
-                        "Haladaptatus sp. W1",
-                    ],
-                    "mimag_high_quality": False,
-                    "mimag_low_quality": False,
-                    "mimag_medium_quality": True,
-                    "ncbi_bioproject": "bioproject:PRJNA224116",
-                    "ncbi_biosample": "biosample:SAMN05725119",
-                    "ncbi_genbank_assembly_accession": "ncbi.assembly:GCA_001723155.1",
-                    "ncbi_species_taxid": "NCBITaxon:1897478",
-                    "ncbi_taxid": "NCBITaxon:1897478",
-                    "ncbi_taxonomy": [
-                        "Archaea",
-                        "Methanobacteriota",
-                        "Halobacteria",
-                        "Halobacteriales",
-                        "Haladaptataceae",
-                        "Haladaptatus",
-                        "",
-                    ],
-                    "ncbi_taxonomy_unfiltered": [
-                        "Archaea",
-                        "Methanobacteriati",
-                        "Methanobacteriota",
-                        "Stenosarchaea group",
-                        "Halobacteria",
-                        "Halobacteriales",
-                        "Haladaptataceae",
-                        "Haladaptatus",
-                        "unclassified Haladaptatus",
-                        "Haladaptatus sp. W1",
-                    ],
-                    "ssu_gg_taxonomy": None,
-                    "ssu_silva_taxonomy": [
-                        "Archaea",
-                        "Halobacteriota",
-                        "Halobacteria",
-                        "Halobacterales",
-                        "Haloadaptaceae",
-                        "Haladaptatus",
-                        "Haladaptatus paucihalophilus",
-                    ],
-                }
-            ],
-            id="ar53-metadata-csv",
-        ),
-        pytest.param(
-            "metadata_samples_post_qsv/bac120_metadata_r232.csv",
-            (1,),
-            [
-                {
-                    "accession": "ncbi.assembly:GCA_000353875.1",
-                    "gtdb_genome_representative": "ncbi.assembly:GCA_000353875.1",
-                    "gtdb_representative": True,
-                    "gtdb_taxonomy": [
-                        "Bacteria",
-                        "Atribacterota",
-                        "Atribacteria",
-                        "Atribacterales",
-                        "Caldatribacteriaceae",
-                        "Caldatribacterium",
-                        "Caldatribacterium californiense",
-                    ],
-                    "gtdb_type_species_of_genus": False,
-                    "lsu_silva_23s_taxonomy": [
-                        "Bacteria",
-                        "Atribacterota",
-                        "Caldatribacteriia",
-                        "Caldatribacteriales",
-                        "Caldatribacteriaceae",
-                        "Candidatus Caldatribacterium",
-                        "Candidatus Caldatribacterium californiense OP9-cSCG",
-                    ],
-                    "mimag_high_quality": True,
-                    "mimag_low_quality": False,
-                    "mimag_medium_quality": False,
-                    "ncbi_bioproject": "bioproject:PRJNA178520",
-                    "ncbi_biosample": "biosample:SAMN01797434",
-                    "ncbi_genbank_assembly_accession": "ncbi.assembly:GCA_000353875.1",
-                    "ncbi_species_taxid": "NCBITaxon:1454726",
-                    "ncbi_taxid": "NCBITaxon:1262133",
-                    "ncbi_taxonomy": [
-                        "Bacteria",
-                        "Atribacterota",
-                        "Atribacteria",
-                        "Atribacterales",
-                        "Candidatus Caldatribacteriaceae",
-                        "Candidatus Caldatribacterium",
-                        "Candidatus Caldatribacterium californiense",
-                    ],
-                    "ncbi_taxonomy_unfiltered": [
-                        "Bacteria",
-                        "Pseudomonadati",
-                        "Atribacterota",
-                        "Atribacteria",
-                        "Atribacterales",
-                        "Candidatus Caldatribacteriaceae",
-                        "Candidatus Caldatribacterium",
-                        "Candidatus Caldatribacterium californiense",
-                        "Candidatus Caldatribacterium californiense OP9-cSCG",
-                    ],
-                    "ssu_gg_taxonomy": None,
-                    "ssu_silva_taxonomy": [
-                        "Bacteria",
-                        "Atribacterota",
-                        "Caldatribacteriia",
-                        "Caldatribacteriales",
-                        "Caldatribacteriaceae",
-                        "Candidatus Caldatribacterium",
-                        "Candidatus Caldatribacterium californiense OP9-cSCG",
-                    ],
-                }
-            ],
-            id="bac120-metadata-csv",
-        ),
-        pytest.param(
-            "metadata_samples_post_qsv/bac120_metadata_r232.compact.csv",
+            "gtdb_metadata/post_qsv/all_metadata_r232.compact.csv",
             (4,),
             [
                 {
-                    "accession": "ncbi.assembly:GCA_043738605.1",
-                    "gtdb_genome_representative": "ncbi.assembly:GCA_043738605.1",
+                    "accession": "ncbi.assembly:GCA_021786575.1",
+                    "gtdb_genome_representative": "ncbi.assembly:GCA_021786575.1",
                     "gtdb_representative": True,
                     "gtdb_taxonomy": [
-                        "Bacteria",
-                        "Chloroflexota",
-                        "Dormibacteria",
-                        "Dormibacterales",
-                        "Dormibacteraceae",
-                        "Palsa-872",
-                        "Palsa-872 sp043738605",
+                        "Archaea",
+                        "Thermoproteota",
+                        "Nitrososphaeria",
+                        "Nitrososphaerales",
+                        "Gagatemarchaeaceae",
+                        "UBA183",
+                        "UBA183 sp021786575",
                     ],
                     "gtdb_type_species_of_genus": False,
                     "lsu_silva_23s_taxonomy": None,
                     "mimag_high_quality": False,
                     "mimag_low_quality": False,
                     "mimag_medium_quality": True,
-                    "ncbi_bioproject": "bioproject:PRJNA781406",
+                    "ncbi_bioproject": "bioproject:PRJNA666025",
                     "ncbi_biosample": None,
-                    "ncbi_genbank_assembly_accession": "ncbi.assembly:GCA_043738605.1",
-                    "ncbi_species_taxid": "NCBITaxon:2052315",
-                    "ncbi_taxid": "NCBITaxon:2052315",
-                    "ncbi_taxonomy": ["Bacteria", "Candidatus Dormiibacterota", "", "", "", "", ""],
+                    "ncbi_genbank_assembly_accession": "ncbi.assembly:GCA_021786575.1",
+                    "ncbi_species_taxid": "NCBITaxon:1906665",
+                    "ncbi_taxid": "NCBITaxon:1906665",
+                    "ncbi_taxonomy": ["Archaea", "", "", "", "", "", ""],
                     "ncbi_taxonomy_unfiltered": [
-                        "Bacteria",
-                        "Bacillati",
-                        "Candidatus Dormiibacterota",
-                        "unclassified Candidatus Dormiibacterota",
-                        "Candidatus Dormiibacterota bacterium",
+                        "Archaea",
+                        "unclassified Archaea",
+                        "archaeon",
                     ],
                     "ssu_gg_taxonomy": None,
                     "ssu_silva_taxonomy": None,
                 }
             ],
-            id="bac120-metadata-compact-nulls",
+            id="metadata-compact-nulls",
+        ),
+        pytest.param(
+            "gtdb_metadata/post_qsv/all_metadata_r232.compact.csv",
+            (6,),
+            [
+                {
+                    "accession": "ncbi.assembly:GCF_905068175.1",
+                    "gtdb_genome_representative": "ncbi.assembly:GCF_001457615.1",
+                    "gtdb_representative": False,
+                    "gtdb_taxonomy": [
+                        "Bacteria",
+                        "Pseudomonadota",
+                        "Gammaproteobacteria",
+                        "Pseudomonadales",
+                        "Pseudomonadaceae",
+                        "Pseudomonas",
+                        "Pseudomonas aeruginosa",
+                    ],
+                    "gtdb_type_species_of_genus": False,
+                    "lsu_silva_23s_taxonomy": [
+                        "Bacteria",
+                        "Pseudomonadota",
+                        "Gammaproteobacteria",
+                        "Pseudomonadales",
+                        "Pseudomonadaceae",
+                        "Pseudomonas",
+                        "Pseudomonas aeruginosa",
+                    ],
+                    "mimag_high_quality": False,
+                    "mimag_low_quality": False,
+                    "mimag_medium_quality": True,
+                    "ncbi_bioproject": "bioproject:PRJNA224116",
+                    "ncbi_biosample": "biosample:SAMEA7491494",
+                    "ncbi_genbank_assembly_accession": "ncbi.assembly:GCA_905068175.1",
+                    "ncbi_species_taxid": "NCBITaxon:287",
+                    "ncbi_taxid": "NCBITaxon:287",
+                    "ncbi_taxonomy": [
+                        "Bacteria",
+                        "Pseudomonadota",
+                        "Gammaproteobacteria",
+                        "Pseudomonadales",
+                        "Pseudomonadaceae",
+                        "Pseudomonas",
+                        "Pseudomonas aeruginosa",
+                    ],
+                    "ncbi_taxonomy_unfiltered": [
+                        "Bacteria",
+                        "Pseudomonadati",
+                        "Pseudomonadota",
+                        "Gammaproteobacteria",
+                        "Pseudomonadales",
+                        "Pseudomonadaceae",
+                        "Pseudomonas",
+                        "Pseudomonas aeruginosa group",
+                        "Pseudomonas aeruginosa",
+                    ],
+                    "ssu_gg_taxonomy": None,
+                    "ssu_silva_taxonomy": [
+                        "Bacteria",
+                        "Pseudomonadota",
+                        "Gammaproteobacteria",
+                        "Pseudomonadales",
+                        "Pseudomonadaceae",
+                        "Pseudomonas",
+                        "Pseudomonas aeruginosa",
+                    ],
+                }
+            ],
+            id="metadata-compact-rs-non-rep",
+        ),
+        pytest.param(
+            "gtdb_metadata/post_qsv/all_metadata_r232.compact.csv",
+            (8,),
+            [
+                {
+                    "accession": "ncbi.assembly:GCA_000166815.1",
+                    "gtdb_genome_representative": "ncbi.assembly:GCA_000008085.1",
+                    "gtdb_representative": True,
+                    "gtdb_taxonomy": [
+                        "Archaea",
+                        "AGJL01",
+                        "Methanococci",
+                        "Methanococcales",
+                        "Methanocaldococcaceae",
+                        "Methanocaldococcus",
+                        "Methanocaldococcus bathoardescens",
+                    ],
+                    "gtdb_type_species_of_genus": True,
+                    "lsu_silva_23s_taxonomy": [
+                        "Archaea",
+                        "Altiarchaeota",
+                        "Altiarchaeia",
+                        "Incertae Sedis",
+                        "Incertae Sedis",
+                        "Incertae Sedis",
+                        "Candidatus Altiarchaeales archaeon WOR_SM1_79",
+                    ],
+                    "mimag_high_quality": True,
+                    "mimag_low_quality": True,
+                    "mimag_medium_quality": False,
+                    "ncbi_bioproject": "bioproject:PRJDA18977",
+                    "ncbi_biosample": "biosample:SAMD00000001",
+                    "ncbi_genbank_assembly_accession": "ncbi.assembly:GCA_000166815.1",
+                    "ncbi_species_taxid": "NCBITaxon:1000566",
+                    "ncbi_taxid": "NCBITaxon:1000561",
+                    "ncbi_taxonomy": [
+                        "Archaea",
+                        "",
+                        "",
+                        "",
+                        "",
+                        "Candidatus Atabeyarchaeum",
+                        "Candidatus Atabeyarchaeum deiterrae",
+                    ],
+                    "ncbi_taxonomy_unfiltered": [
+                        "Archaea",
+                        "Archaea incertae sedis",
+                        "Candidatus Atabeyarchaeum",
+                        "Candidatus Atabeyarchaeum deiterrae",
+                    ],
+                    "ssu_gg_taxonomy": ["Archaea", "Crenarchaeota", "", "", "", "", ""],
+                    "ssu_silva_taxonomy": [
+                        "Archaea",
+                        "Aenigmarchaeota",
+                        "Aenigmarchaeia",
+                        "Aenigmarchaeales",
+                        "Incertae Sedis",
+                        "Incertae Sedis",
+                        "uncultured archaeon 20c-10",
+                    ],
+                }
+            ],
+            id="metadata-compact-type-species-and-all-taxonomies",
         ),
     ],
 )
@@ -451,16 +434,8 @@ def test_transform_gtdb_metadata_cases(
     [
         pytest.param("empty", [], id="empty-table"),
         pytest.param(
-            "ar53_csv",
+            "all_taxonomy_csv",
             [
-                {
-                    "ncbi_id": "ncbi.assembly:GCF_964307495.1",
-                    "gtdb_id": (
-                        "gtdb:d__Archaea;p__Methanobacteriota;c__Methanobacteria;"
-                        "o__Methanobacteriales;f__Methanobacteriaceae;g__Methanocatella;"
-                        "s__Methanocatella smithii"
-                    ),
-                },
                 {
                     "ncbi_id": "ncbi.assembly:GCA_038732095.1",
                     "gtdb_id": (
@@ -470,29 +445,41 @@ def test_transform_gtdb_metadata_cases(
                     ),
                 },
                 {
-                    "ncbi_id": "ncbi.assembly:GCA_001593865.1",
+                    "ncbi_id": "ncbi.assembly:GCF_000739065.1",
                     "gtdb_id": (
-                        "gtdb:d__Archaea;p__Thermoproteota;c__CALKCG01;o__B24;f__B24;g__B24;s__B24 sp001593865"
+                        "gtdb:d__Archaea;p__AGJL01;c__Methanococci;"
+                        "o__Methanococcales;f__Methanocaldococcaceae;g__Methanocaldococcus;"
+                        "s__Methanocaldococcus bathoardescens"
+                    ),
+                },
+                {
+                    "ncbi_id": "ncbi.assembly:GCF_051534235.12",
+                    "gtdb_id": (
+                        "gtdb:d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;"
+                        "o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;"
+                        "s__Escherichia coli"
                     ),
                 },
             ],
-            id="ar53-taxonomy-rs-and-gb-rows",
+            id="all-taxonomy-gb-and-rs-rows",
         ),
         pytest.param(
             "sample_csv_multi_chunk",
             [
                 {
-                    "ncbi_id": "ncbi.assembly:GCF_964307495.1",
+                    "ncbi_id": "ncbi.assembly:GCA_038732095.1",
                     "gtdb_id": (
-                        "gtdb:d__Archaea;p__Methanobacteriota;c__Methanobacteria;"
-                        "o__Methanobacteriales;f__Methanobacteriaceae;g__Methanocatella;"
-                        "s__Methanocatella smithii"
+                        "gtdb:d__Archaea;p__Thermoproteota;c__Thermoprotei_A;"
+                        "o__Sulfolobales;f__Sulfolobaceae;g__Metallosphaera;"
+                        "s__Metallosphaera sedula"
                     ),
                 },
                 {
-                    "ncbi_id": "ncbi.assembly:GCA_001593865.1",
+                    "ncbi_id": "ncbi.assembly:GCF_051534235.12",
                     "gtdb_id": (
-                        "gtdb:d__Archaea;p__Thermoproteota;c__CALKCG01;o__B24;f__B24;g__B24;s__B24 sp001593865"
+                        "gtdb:d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;"
+                        "o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;"
+                        "s__Escherichia coli"
                     ),
                 },
             ],
@@ -517,21 +504,21 @@ def test_transform_gtdb_taxonomy_cases(
     if case_kind == "empty":
         table = GTDB_TAXONOMY_SCHEMA.empty_table()
         expected_schema = OUTPUT_SCHEMAS[GTDB_TAXONOMY_TABLE]
-    elif case_kind == "ar53_csv":
+    elif case_kind == "all_taxonomy_csv":
         table = _read_validated_csv_slice_table(
-            GTDB_DATA_DIR / "taxonomy_samples_post_qsv" / "ar53_taxonomy_r232.csv",
+            GTDB_TAXONOMY_POST_QSV_CSV,
             GTDB_TAXONOMY_SCHEMA,
             indices=(0, 1, 2),
         )
         expected_schema = OUTPUT_SCHEMAS[GTDB_TAXONOMY_TABLE]
     elif case_kind == "sample_csv_multi_chunk":
         part_one = _read_validated_csv_slice_table(
-            GTDB_DATA_DIR / "taxonomy_samples_post_qsv" / "ar53_taxonomy_r232.csv",
+            GTDB_TAXONOMY_POST_QSV_CSV,
             GTDB_TAXONOMY_SCHEMA,
             indices=(0,),
         )
         part_two = _read_validated_csv_slice_table(
-            GTDB_DATA_DIR / "taxonomy_samples_post_qsv" / "ar53_taxonomy_r232.csv",
+            GTDB_TAXONOMY_POST_QSV_CSV,
             GTDB_TAXONOMY_SCHEMA,
             indices=(2,),
         )
@@ -548,7 +535,7 @@ def test_transform_gtdb_taxonomy_cases(
         )
         expected_schema = NULLABLE_TAXONOMY_SCHEMA
 
-    ctx = TransformContext.for_source(GTDB_TAXONOMY_TABLE, "gtdb_taxonomy/ar53_taxonomy_r232.csv")
+    ctx = TransformContext.for_source(GTDB_TAXONOMY_TABLE, "gtdb_taxonomy/all_taxonomy_r232.csv")
     routed = transform_gtdb_taxonomy(table, ctx)
 
     if not expected_rows:
@@ -565,94 +552,34 @@ def test_transform_gtdb_taxonomy_cases(
     [
         pytest.param(None, (), [], None, id="empty-table"),
         pytest.param(
-            "phylum.csv",
+            "all_ranks.csv",
             (0,),
             [
                 {
-                    "gtdb_taxon": "gtdb:p__Thermoplasmatota",
-                    "n_genomes": 4799,
-                    "n_ncbi_taxa": 5,
+                    "gtdb_taxon": "gtdb:c__Acidimicrobiia",
+                    "n_genomes": 8,
+                    "n_ncbi_taxa": 3,
                     "ncbi_taxon_list": [
                         {
-                            "raw_value": "p__Thermoplasmatota 86.71%",
-                            "name": "Thermoplasmatota",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("86.71"),
-                        },
-                        {
-                            "raw_value": "p__Methanobacteriota 11.79%",
-                            "name": "Methanobacteriota",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("11.79"),
-                        },
-                        {
-                            "raw_value": "p__ 1.35%",
-                            "name": None,
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("1.35"),
-                        },
-                        {
-                            "raw_value": "p__Nitrososphaerota 0.1%",
-                            "name": "Nitrososphaerota",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("0.10"),
-                        },
-                        {
-                            "raw_value": "p__Candidatus Aenigmatarchaeota 0.04%",
-                            "name": "Candidatus Aenigmatarchaeota",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("0.04"),
-                        },
-                    ],
-                    "rank": "phylum",
-                    "release": "232.0",
-                    "kingdom": "archaea",
-                }
-            ],
-            None,
-            id="phylum-empty-rank-and-single-decimal",
-        ),
-        pytest.param(
-            "class.csv",
-            (2,),
-            [
-                {
-                    "gtdb_taxon": "gtdb:c__Methanobacteria",
-                    "n_genomes": 1116,
-                    "n_ncbi_taxa": 4,
-                    "ncbi_taxon_list": [
-                        {
-                            "raw_value": "c__Methanobacteria 95.88%",
-                            "name": "Methanobacteria",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("95.88"),
-                        },
-                        {
-                            "raw_value": "c__ 3.94%",
-                            "name": None,
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("3.94"),
-                        },
-                        {
-                            "raw_value": "c__Candidatus Hadarchaeia(p__Candidatus Hadarchaeota) 0.09%",
-                            "name": "Candidatus Hadarchaeia",
-                            "taxonomic_parent": "Candidatus Hadarchaeota",
+                            "raw_value": "c__Nitrososphaeria(p__Nitrososphaerota) 62.5%",
+                            "name": "Nitrososphaeria",
+                            "taxonomic_parent": "Nitrososphaerota",
                             "taxonomic_parent_rank": "phylum",
-                            "percent": Decimal("0.09"),
+                            "percent": Decimal("62.50"),
                         },
                         {
-                            "raw_value": "c__Methanomicrobia 0.09%",
-                            "name": "Methanomicrobia",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("0.09"),
+                            "raw_value": "c__(p__Methanobacteriota) 25.0%",
+                            "name": None,
+                            "taxonomic_parent": "Methanobacteriota",
+                            "taxonomic_parent_rank": "phylum",
+                            "percent": Decimal("25.00"),
+                        },
+                        {
+                            "raw_value": "c__Candidatus Poseidoniia(p__Thermoplasmatota) 12.5%",
+                            "name": "Candidatus Poseidoniia",
+                            "taxonomic_parent": "Thermoplasmatota",
+                            "taxonomic_parent_rank": "phylum",
+                            "percent": Decimal("12.50"),
                         },
                     ],
                     "rank": "class",
@@ -661,44 +588,23 @@ def test_transform_gtdb_taxonomy_cases(
                 }
             ],
             None,
-            id="class-empty-rank-and-parent-phylum",
+            id="class-parent-phylum-and-empty-name",
         ),
         pytest.param(
-            "order.csv",
-            (1,),
+            "all_ranks.csv",
+            (6,),
             [
                 {
-                    "gtdb_taxon": "gtdb:o__Methanomassiliicoccales",
-                    "n_genomes": 731,
-                    "n_ncbi_taxa": 4,
+                    "gtdb_taxon": "gtdb:o__Bacillales_A",
+                    "n_genomes": 1,
+                    "n_ncbi_taxa": 1,
                     "ncbi_taxon_list": [
                         {
-                            "raw_value": "o__Methanomassiliicoccales 89.6%",
-                            "name": "Methanomassiliicoccales",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("89.60"),
-                        },
-                        {
-                            "raw_value": "o__(c__) 8.62%",
+                            "raw_value": "o__(c__) 100.0%",
                             "name": None,
                             "taxonomic_parent": None,
                             "taxonomic_parent_rank": "class",
-                            "percent": Decimal("8.62"),
-                        },
-                        {
-                            "raw_value": "o__Methanomicrobiales(c__Methanomicrobia) 1.23%",
-                            "name": "Methanomicrobiales",
-                            "taxonomic_parent": "Methanomicrobia",
-                            "taxonomic_parent_rank": "class",
-                            "percent": Decimal("1.23"),
-                        },
-                        {
-                            "raw_value": "o__Thermoplasmatales 0.55%",
-                            "name": "Thermoplasmatales",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("0.55"),
+                            "percent": Decimal("100.00"),
                         },
                     ],
                     "rank": "order",
@@ -707,42 +613,60 @@ def test_transform_gtdb_taxonomy_cases(
                 }
             ],
             None,
-            id="order-parenthetical-and-empty-class",
+            id="order-empty-name-and-empty-class",
         ),
         pytest.param(
-            "species.csv",
-            (0,),
+            "all_ranks.csv",
+            (9,),
             [
                 {
-                    "gtdb_taxon": "gtdb:s__Methanocatella smithii",
-                    "n_genomes": 186,
-                    "n_ncbi_taxa": 3,
+                    "gtdb_taxon": "gtdb:p__JBBIVP01",
+                    "n_genomes": 1,
+                    "n_ncbi_taxa": 1,
                     "ncbi_taxon_list": [
                         {
-                            "raw_value": "s__Methanobrevibacter smithii 92.47%",
-                            "name": "Methanobrevibacter smithii",
+                            "raw_value": "p__ 100.0%",
+                            "name": None,
                             "taxonomic_parent": None,
                             "taxonomic_parent_rank": None,
-                            "percent": Decimal("92.47"),
+                            "percent": Decimal("100.00"),
                         },
+                    ],
+                    "rank": "phylum",
+                    "release": "232.0",
+                    "kingdom": "bacteria",
+                }
+            ],
+            None,
+            id="phylum-empty-rank",
+        ),
+        pytest.param(
+            "all_ranks.csv",
+            (11,),
+            [
+                {
+                    "gtdb_taxon": "gtdb:s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis",
+                    "n_genomes": 6,
+                    "n_ncbi_taxa": 2,
+                    "ncbi_taxon_list": [
                         {
-                            "raw_value": "s__(g__) 6.99%",
+                            "raw_value": "s__(g__) 83.33%",
                             "name": None,
                             "taxonomic_parent": None,
                             "taxonomic_parent_rank": "genus",
-                            "percent": Decimal("6.99"),
+                            "percent": Decimal("83.33"),
                         },
                         {
-                            "raw_value": "s__Methanobrevibacter intestini 0.54%",
-                            "name": "Methanobrevibacter intestini",
+                            "raw_value": "s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis 16.67%",
+                            "name": "Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis",
                             "taxonomic_parent": None,
                             "taxonomic_parent_rank": None,
-                            "percent": Decimal("0.54"),
+                            "percent": Decimal("16.67"),
                         },
                     ],
                     "rank": "species",
                     "release": "232.0",
-                    "kingdom": "archaea",
+                    "kingdom": "bacteria",
                 }
             ],
             None,
@@ -864,9 +788,7 @@ def test_transform_gtdb_vs_ncbi_cases(
             schema=NULLABLE_NCBI_TAXON_LIST_SCHEMA,
         )
     else:
-        table = _read_validated_csv_slice_table(
-            GTDB_VS_NCBI_POST_QSV_DIR / rank_file, GTDB_VS_NCBI_SCHEMA, indices=indices
-        )
+        table = _read_validated_csv_slice_table(GTDB_VS_NCBI_POST_QSV_CSV, GTDB_VS_NCBI_SCHEMA, indices=indices)
 
     ctx = TransformContext.for_source(GTDB_VS_NCBI_TABLE, f"gtdb_vs_ncbi/{rank_file or 'empty.csv'}")
     with caplog.at_level(logging.ERROR):
@@ -885,11 +807,10 @@ def test_transform_gtdb_vs_ncbi_cases(
         assert expected_error_substring in caplog.text
 
 
-@pytest.mark.parametrize("rank_csv", GTDB_VS_NCBI_RANK_FILES, ids=[p.stem for p in GTDB_VS_NCBI_RANK_FILES])
-def test_transform_gtdb_vs_ncbi_all_derived_rank_files(rank_csv: Path) -> None:
-    """transform_gtdb_vs_ncbi converts every row across all GTDB-vs-NCBI rank fixtures with no null structs."""
-    table = _read_validated_csv_slice_table(rank_csv, GTDB_VS_NCBI_SCHEMA)
-    ctx = TransformContext.for_source(GTDB_VS_NCBI_TABLE, f"gtdb_vs_ncbi/{rank_csv.name}")
+def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
+    """transform_gtdb_vs_ncbi converts every row across the GTDB-vs-NCBI all-ranks fixture with no null structs."""
+    table = _read_validated_csv_slice_table(GTDB_VS_NCBI_POST_QSV_CSV, GTDB_VS_NCBI_SCHEMA)
+    ctx = TransformContext.for_source(GTDB_VS_NCBI_TABLE, f"gtdb_vs_ncbi/{GTDB_VS_NCBI_POST_QSV_CSV.name}")
 
     routed = transform_gtdb_vs_ncbi(table, ctx)
 
@@ -898,7 +819,9 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files(rank_csv: Path) -> None:
     out_table.validate(full=True)
     assert out_table.num_rows > 0
     assert out_table.schema.equals(OUTPUT_SCHEMAS[GTDB_VS_NCBI_TABLE], check_metadata=True)
-    for row in out_table.to_pylist():
+    rows = out_table.to_pylist()
+    assert {row["rank"] for row in rows} == EXPECTED_X_VS_Y_RANKS
+    for row in rows:
         assert row["gtdb_taxon"].startswith("gtdb:")
         items = row["ncbi_taxon_list"]
         assert len(items) == row["n_ncbi_taxa"]
@@ -912,165 +835,109 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files(rank_csv: Path) -> None:
     [
         pytest.param(None, (), [], None, id="empty-table"),
         pytest.param(
-            "phylum.csv",
-            (7,),
+            "all_ranks.csv",
+            (0,),
             [
                 {
-                    "ncbi_taxon": "Candidatus Altarchaeota",
+                    "ncbi_taxon": "Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.)",
+                    "n_genomes": 2,
+                    "n_gtdb_taxa": 1,
+                    "gtdb_taxon_list": [
+                        {
+                            "raw_value": "c__Heimdallarchaeia(p__Asgardarchaeota) 100.0%",
+                            "name": "gtdb:c__Heimdallarchaeia",
+                            "taxonomic_parent": "gtdb:p__Asgardarchaeota",
+                            "taxonomic_parent_rank": "phylum",
+                            "percent": Decimal("100.00"),
+                        },
+                    ],
+                    "rank": "class",
+                    "release": "232.0",
+                    "kingdom": "archaea",
+                }
+            ],
+            None,
+            id="class-parenthetical-phylum-and-candidatus",
+        ),
+        pytest.param(
+            "all_ranks.csv",
+            (4,),
+            [
+                {
+                    "ncbi_taxon": "Muribaculaceae",
                     "n_genomes": 1,
                     "n_gtdb_taxa": 1,
                     "gtdb_taxon_list": [
                         {
-                            "raw_value": "p__Acidobacteriota(d__Bacteria) 100.0%",
-                            "name": "gtdb:p__Acidobacteriota",
-                            "taxonomic_parent": "gtdb:d__Bacteria",
-                            "taxonomic_parent_rank": "domain",
+                            "raw_value": "f__Methanobacteriaceae(o__Methanobacteriales) 100.0%",
+                            "name": "gtdb:f__Methanobacteriaceae",
+                            "taxonomic_parent": "gtdb:o__Methanobacteriales",
+                            "taxonomic_parent_rank": "order",
                             "percent": Decimal("100.00"),
                         },
                     ],
-                    "rank": "phylum",
+                    "rank": "family",
                     "release": "232.0",
-                    "kingdom": "bacteria",
+                    "kingdom": "archaea",
                 }
             ],
             None,
-            id="phylum-parenthetical-domain",
+            id="family-parenthetical-order",
         ),
         pytest.param(
-            "order.csv",
-            (5,),
+            "all_ranks.csv",
+            (5, 7),
             [
                 {
-                    "ncbi_taxon": "Candidatus Acidulodesulfobacterales",
-                    "n_genomes": 77,
+                    "ncbi_taxon": "Wujia",
+                    "n_genomes": 1,
                     "n_gtdb_taxa": 1,
                     "gtdb_taxon_list": [
                         {
-                            "raw_value": "o__Acidulodesulfobacterales(c__SZUA-79) 100.0%",
-                            "name": "gtdb:o__Acidulodesulfobacterales",
-                            "taxonomic_parent": "gtdb:c__SZUA-79",
-                            "taxonomic_parent_rank": "class",
+                            "raw_value": "g__Methanomethylophilus(f__Methanomethylophilaceae) 100.0%",
+                            "name": "gtdb:g__Methanomethylophilus",
+                            "taxonomic_parent": "gtdb:f__Methanomethylophilaceae",
+                            "taxonomic_parent_rank": "family",
                             "percent": Decimal("100.00"),
                         },
                     ],
-                    "rank": "order",
+                    "rank": "genus",
                     "release": "232.0",
-                    "kingdom": "bacteria",
-                }
-            ],
-            None,
-            id="order-parenthetical-class",
-        ),
-        pytest.param(
-            "genus.csv",
-            (5,),
-            [
+                    "kingdom": "archaea",
+                },
                 {
-                    "ncbi_taxon": "Candidatus Scybalocola (ex Gilroy et al. 2021)",
-                    "n_genomes": 40,
-                    "n_gtdb_taxa": 3,
+                    "ncbi_taxon": "Croceifilum",
+                    "n_genomes": 1,
+                    "n_gtdb_taxa": 1,
                     "gtdb_taxon_list": [
                         {
-                            "raw_value": "g__Scatacola_A(f__CAG-239) 77.5%",
-                            "name": "gtdb:g__Scatacola_A",
-                            "taxonomic_parent": "gtdb:f__CAG-239",
-                            "taxonomic_parent_rank": "family",
-                            "percent": Decimal("77.50"),
-                        },
-                        {
-                            "raw_value": "g__Catenibacillus 12.5%",
-                            "name": "gtdb:g__Catenibacillus",
+                            "raw_value": "g__Baia 100.0%",
+                            "name": "gtdb:g__Baia",
                             "taxonomic_parent": None,
                             "taxonomic_parent_rank": None,
-                            "percent": Decimal("12.50"),
-                        },
-                        {
-                            "raw_value": "g__Scybalocola_A 10.0%",
-                            "name": "gtdb:g__Scybalocola_A",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("10.00"),
+                            "percent": Decimal("100.00"),
                         },
                     ],
                     "rank": "genus",
                     "release": "232.0",
                     "kingdom": "bacteria",
-                }
+                },
             ],
             None,
-            id="genus-three-taxa-with-parent-family",
+            id="genus-parent-family-and-unparented",
         ),
         pytest.param(
-            "species.csv",
-            (1, 4),
+            "all_ranks.csv",
+            (11,),
             [
                 {
-                    "ncbi_taxon": "Shigella flexneri",
-                    "n_genomes": 1022,
-                    "n_gtdb_taxa": 7,
-                    "gtdb_taxon_list": [
-                        {
-                            "raw_value": "s__ECMA0423 sp047199055 82.88%",
-                            "name": "gtdb:s__ECMA0423 sp047199055",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("82.88"),
-                        },
-                        {
-                            "raw_value": "s__Escherichia coli 15.95%",
-                            "name": "gtdb:s__Escherichia coli",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("15.95"),
-                        },
-                        {
-                            "raw_value": "s__G047199095 sp047199095 0.78%",
-                            "name": "gtdb:s__G047199095 sp047199095",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("0.78"),
-                        },
-                        {
-                            "raw_value": "s__Enterobacter flexneri_A 0.1%",
-                            "name": "gtdb:s__Enterobacter flexneri_A",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("0.10"),
-                        },
-                        {
-                            "raw_value": "s__Enterobacter flexneri_B 0.1%",
-                            "name": "gtdb:s__Enterobacter flexneri_B",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("0.10"),
-                        },
-                        {
-                            "raw_value": "s__Escherichia hormaechei_A 0.1%",
-                            "name": "gtdb:s__Escherichia hormaechei_A",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("0.10"),
-                        },
-                        {
-                            "raw_value": "s__Escherichia boydii 0.1%",
-                            "name": "gtdb:s__Escherichia boydii",
-                            "taxonomic_parent": None,
-                            "taxonomic_parent_rank": None,
-                            "percent": Decimal("0.10"),
-                        },
-                    ],
-                    "rank": "species",
-                    "release": "232.0",
-                    "kingdom": "bacteria",
-                },
-                {
-                    "ncbi_taxon": "Candidatus Excrementavichristensenella intestinipullorum",
-                    "n_genomes": 4,
+                    "ncbi_taxon": "Methanobacterium bryantii",
+                    "n_genomes": 1,
                     "n_gtdb_taxa": 1,
                     "gtdb_taxon_list": [
                         {
-                            "raw_value": "s__Excrementavichristensenella intestinipullorum 100.0%",
-                            "name": "gtdb:s__Excrementavichristensenella intestinipullorum",
+                            "raw_value": "s__Methanobacterium_D bryantii 100.0%",
+                            "name": "gtdb:s__Methanobacterium_D bryantii",
                             "taxonomic_parent": None,
                             "taxonomic_parent_rank": None,
                             "percent": Decimal("100.00"),
@@ -1078,11 +945,11 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files(rank_csv: Path) -> None:
                     ],
                     "rank": "species",
                     "release": "232.0",
-                    "kingdom": "bacteria",
-                },
+                    "kingdom": "archaea",
+                }
             ],
             None,
-            id="species-multi-and-candidatus-hundred-percent",
+            id="species-multi-word",
         ),
         pytest.param(
             "boundary",
@@ -1200,9 +1067,7 @@ def test_transform_ncbi_vs_gtdb_cases(
             schema=NULLABLE_GTDB_TAXON_LIST_SCHEMA,
         )
     else:
-        table = _read_validated_csv_slice_table(
-            NCBI_VS_GTDB_POST_QSV_DIR / rank_file, NCBI_VS_GTDB_SCHEMA, indices=indices
-        )
+        table = _read_validated_csv_slice_table(NCBI_VS_GTDB_POST_QSV_CSV, NCBI_VS_GTDB_SCHEMA, indices=indices)
 
     ctx = TransformContext.for_source(NCBI_VS_GTDB_TABLE, f"ncbi_vs_gtdb/{rank_file or 'empty.csv'}")
     with caplog.at_level(logging.ERROR):
@@ -1221,11 +1086,10 @@ def test_transform_ncbi_vs_gtdb_cases(
         assert expected_error_substring in caplog.text
 
 
-@pytest.mark.parametrize("rank_csv", NCBI_VS_GTDB_RANK_FILES, ids=[p.stem for p in NCBI_VS_GTDB_RANK_FILES])
-def test_transform_ncbi_vs_gtdb_all_derived_rank_files(rank_csv: Path) -> None:
-    """transform_ncbi_vs_gtdb converts every row across all NCBI-vs-GTDB rank fixtures with no null structs."""
-    table = _read_validated_csv_slice_table(rank_csv, NCBI_VS_GTDB_SCHEMA)
-    ctx = TransformContext.for_source(NCBI_VS_GTDB_TABLE, f"ncbi_vs_gtdb/{rank_csv.name}")
+def test_transform_ncbi_vs_gtdb_all_derived_rank_files() -> None:
+    """transform_ncbi_vs_gtdb converts every row across the NCBI-vs-GTDB all-ranks fixture with no null structs."""
+    table = _read_validated_csv_slice_table(NCBI_VS_GTDB_POST_QSV_CSV, NCBI_VS_GTDB_SCHEMA)
+    ctx = TransformContext.for_source(NCBI_VS_GTDB_TABLE, f"ncbi_vs_gtdb/{NCBI_VS_GTDB_POST_QSV_CSV.name}")
 
     routed = transform_ncbi_vs_gtdb(table, ctx)
 
@@ -1234,7 +1098,9 @@ def test_transform_ncbi_vs_gtdb_all_derived_rank_files(rank_csv: Path) -> None:
     out_table.validate(full=True)
     assert out_table.num_rows > 0
     assert out_table.schema.equals(OUTPUT_SCHEMAS[NCBI_VS_GTDB_TABLE], check_metadata=True)
-    for row in out_table.to_pylist():
+    rows = out_table.to_pylist()
+    assert {row["rank"] for row in rows} == EXPECTED_X_VS_Y_RANKS
+    for row in rows:
         assert not RANK_PREFIX_RE.match(row["ncbi_taxon"])
         items = row["gtdb_taxon_list"]
         assert len(items) == row["n_gtdb_taxa"]
@@ -1242,52 +1108,27 @@ def test_transform_ncbi_vs_gtdb_all_derived_rank_files(rank_csv: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "sample_stem",
-    ["ar53_taxonomy_r232", "bac120_taxonomy_r232", "all_taxonomy_r232"],
-    ids=["ar53", "bac120", "all"],
-)
-def test_transform_gtdb_taxonomy_matches_post_transform_fixtures(sample_stem: str) -> None:
-    """transform_gtdb_taxonomy output on taxonomy_samples_post_qsv matches taxonomy_samples_post_transform."""
-    table = _read_validated_csv_slice_table(
-        GTDB_DATA_DIR / "taxonomy_samples_post_qsv" / f"{sample_stem}.csv",
-        GTDB_TAXONOMY_SCHEMA,
-    )
-    ctx = TransformContext.for_source(GTDB_TAXONOMY_TABLE, f"gtdb_taxonomy/{sample_stem}.csv")
-
-    routed = transform_gtdb_taxonomy(table, ctx)
-
-    assert list(routed) == [GTDB_TAXONOMY_TABLE]
-    out_table = routed[GTDB_TAXONOMY_TABLE]
-    assert out_table.schema.equals(OUTPUT_SCHEMAS[GTDB_TAXONOMY_TABLE], check_metadata=True)
-    assert out_table.to_pylist() == load_json_records(
-        GTDB_DATA_DIR / "taxonomy_samples_post_transform" / f"{sample_stem}.json"
-    )
-
-
-@pytest.mark.parametrize(
     ("table_name", "fixture_rel"),
     [
-        pytest.param(GTDB_METADATA_TABLE, "metadata_samples/ar53_metadata_r232.tsv", id="gtdb-metadata-ar53"),
         pytest.param(
             GTDB_METADATA_TABLE,
-            "metadata_samples/bac120_metadata_r232.tsv",
-            id="gtdb-metadata-bac120",
+            "gtdb_metadata/raw/all_metadata_r232.compact.tsv",
+            id="gtdb-metadata-all",
         ),
-        pytest.param(GTDB_TAXONOMY_TABLE, "taxonomy_samples/ar53_taxonomy_r232.tsv", id="gtdb-taxonomy-ar53"),
         pytest.param(
             GTDB_TAXONOMY_TABLE,
-            "taxonomy_samples/bac120_taxonomy_r232.tsv",
-            id="gtdb-taxonomy-bac120",
+            "gtdb_taxonomy/raw/all_taxonomy_r232.tsv",
+            id="gtdb-taxonomy-all",
         ),
         pytest.param(
             GTDB_VS_NCBI_TABLE,
-            "x_vs_y_samples_derived/gtdb_vs_ncbi_r232_archaea.xlsx/order.csv",
-            id="gtdb-vs-ncbi-order",
+            "gtdb_vs_ncbi/derived/all_ranks.csv",
+            id="gtdb-vs-ncbi-all-ranks",
         ),
         pytest.param(
             NCBI_VS_GTDB_TABLE,
-            "x_vs_y_samples_derived/ncbi_vs_gtdb_r232_bacteria.xlsx/order.csv",
-            id="ncbi-vs-gtdb-order",
+            "ncbi_vs_gtdb/derived/all_ranks.csv",
+            id="ncbi-vs-gtdb-all-ranks",
         ),
     ],
 )

@@ -6,7 +6,6 @@ import copy
 import csv
 import io
 import math
-from functools import cache
 from typing import TYPE_CHECKING, Any, Final
 
 from hypothesis import strategies as st
@@ -27,9 +26,8 @@ TAXONOMY_ID_MIN_LEN: Final[int] = 18
 TAXONOMY_ID_MAX_LEN: Final[int] = 19
 
 
-@cache
 def load_gtdb_validated_schema(table_name: str) -> ValidatedXsvSchema:
-    """Load and cache the validated XSV JSON Schema for a GTDB table.
+    """Load the validated XSV JSON Schema for a GTDB table.
 
     :param str table_name: Target GTDB table name in ``ENTITY_SCHEMAS``.
     :return ValidatedXsvSchema: Loaded and dereferenced XSV JSON Schema.
@@ -95,13 +93,18 @@ def qsv_compatible_schema(schema: Mapping[str, Any]) -> dict[str, Any]:
     return sanitized
 
 
-def valid_row_strategy(table_name: str) -> SearchStrategy[dict[str, Any]]:
+def valid_row_strategy(
+    table_name: str,
+    *,
+    validated_schema: ValidatedXsvSchema | None = None,
+) -> SearchStrategy[dict[str, Any]]:
     """Build a Hypothesis strategy generating valid row dicts for ``table_name``.
 
     :param str table_name: Target GTDB table name.
+    :param ValidatedXsvSchema | None validated_schema: Optional preloaded XSV JSON Schema.
     :return SearchStrategy[dict[str, Any]]: Hypothesis strategy yielding valid GTDB rows.
     """
-    validated = load_gtdb_validated_schema(table_name)
+    validated = validated_schema or load_gtdb_validated_schema(table_name)
     return from_schema(qsv_compatible_schema(validated.qsv_schema))
 
 
@@ -202,17 +205,19 @@ def invalid_value_subschemas(
 def invalid_row_strategy(
     table_name: str,
     *,
+    validated_schema: ValidatedXsvSchema | None = None,
     target_columns: Sequence[str] | None = None,
     allow_float_in_int: bool = True,
 ) -> SearchStrategy[tuple[str, dict[str, Any]]]:
     """Build a Hypothesis strategy yielding ``(violation_label, invalid_row)`` pairs.
 
     :param str table_name: Target GTDB table name.
+    :param ValidatedXsvSchema | None validated_schema: Optional preloaded XSV JSON Schema.
     :param Sequence[str] | None target_columns: Optional subset of columns allowed to carry mutations.
     :param bool allow_float_in_int: Whether integer columns may receive decimal strings.
     :return SearchStrategy[tuple[str, dict[str, Any]]]: Hypothesis strategy yielding labeled invalid rows.
     """
-    validated = load_gtdb_validated_schema(table_name)
+    validated = validated_schema or load_gtdb_validated_schema(table_name)
     props = validated.qsv_schema.get("properties", {})
     null_cols = set(validated.xsv_config.null_cols or ())
     columns = list(target_columns) if target_columns is not None else list(props)
@@ -228,7 +233,7 @@ def invalid_row_strategy(
         ):
             mutations.append((col, label, from_schema(subschema)))
 
-    base_strategy = valid_row_strategy(table_name)
+    base_strategy = valid_row_strategy(table_name, validated_schema=validated)
 
     @st.composite
     def _build(draw: st.DrawFn) -> tuple[str, dict[str, Any]]:

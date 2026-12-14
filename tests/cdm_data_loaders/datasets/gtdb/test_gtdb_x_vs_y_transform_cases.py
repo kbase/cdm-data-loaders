@@ -45,11 +45,17 @@ class XVsYTableConfig:
     table_name: str
     schema: pa.Schema
     output_schema: pa.Schema
-    validated_schema: ValidatedXsvSchema
     transform_fn: ArrowTableTransformFn
     list_col: str
     count_col: str
     suite: TransformCaseSuite
+
+    def load_validated_schema(self) -> ValidatedXsvSchema:
+        """Load the validated XSV JSON Schema for this comparison table inside test isolation.
+
+        :return ValidatedXsvSchema: validated XSV JSON Schema for ``self.table_name``
+        """
+        return ValidatedXsvSchema.from_file(ENTITY_SCHEMAS[self.table_name])
 
 
 GTDB_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
@@ -59,7 +65,6 @@ TABLE_CONFIGS: Final[dict[str, XVsYTableConfig]] = {
         table_name=GTDB_VS_NCBI_TABLE,
         schema=GTDB_VS_NCBI_SCHEMA,
         output_schema=OUTPUT_SCHEMAS[GTDB_VS_NCBI_TABLE],
-        validated_schema=ValidatedXsvSchema.from_file(ENTITY_SCHEMAS[GTDB_VS_NCBI_TABLE]),
         transform_fn=transform_gtdb_vs_ncbi,
         list_col="ncbi_taxon_list",
         count_col="n_ncbi_taxa",
@@ -69,7 +74,6 @@ TABLE_CONFIGS: Final[dict[str, XVsYTableConfig]] = {
         table_name=NCBI_VS_GTDB_TABLE,
         schema=NCBI_VS_GTDB_SCHEMA,
         output_schema=OUTPUT_SCHEMAS[NCBI_VS_GTDB_TABLE],
-        validated_schema=ValidatedXsvSchema.from_file(ENTITY_SCHEMAS[NCBI_VS_GTDB_TABLE]),
         transform_fn=transform_ncbi_vs_gtdb,
         list_col="gtdb_taxon_list",
         count_col="n_gtdb_taxa",
@@ -88,11 +92,12 @@ ROW_CASE_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 def test_transform_gtdb_x_vs_y_paired_stage_cases(table_name: str, row_case: RowTransformCase) -> None:
     """Verify per-row, per-column ``gtdb_vs_ncbi`` and ``ncbi_vs_gtdb`` expectations across all three stages."""
     cfg = TABLE_CONFIGS[table_name]
+    validated_schema = cfg.load_validated_schema()
     raw_path = cfg.suite.raw_path(GTDB_DATA_DIR)
     assert raw_path is not None
     post_qsv_path = cfg.suite.post_qsv_path(GTDB_DATA_DIR)
 
-    raw_row = read_raw_xsv_rows(raw_path, cfg.validated_schema, indices=(row_case.row_index,))[0]
+    raw_row = read_raw_xsv_rows(raw_path, validated_schema, indices=(row_case.row_index,))[0]
     post_qsv_csv_row = read_csv_string_rows(post_qsv_path, indices=(row_case.row_index,))[0]
     pre_table = read_validated_csv_slice_table(post_qsv_path, cfg.schema, indices=(row_case.row_index,))
     ctx = TransformContext.for_source(table_name, cfg.suite.post_qsv_source)
@@ -138,7 +143,7 @@ def test_transform_gtdb_x_vs_y_all_stages_match_case_suite(
     shutil.copy2(raw_path, staged_raw)
     work_paths = XsvWorkPaths.create(
         qsv_cmd=qsv_cmd,
-        validated_schema=cfg.validated_schema,
+        validated_schema=cfg.load_validated_schema(),
         work_dir=tmp_path / "work",
     )
 

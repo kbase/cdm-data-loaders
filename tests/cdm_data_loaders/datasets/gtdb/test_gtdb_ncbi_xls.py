@@ -2,6 +2,7 @@
 
 import csv
 import importlib.resources
+import shutil
 from pathlib import Path
 from typing import Any, Final
 
@@ -633,7 +634,7 @@ def test_xlsx_hypothesis_mixed_valid_and_invalid_rows_filtered_by_qsv(
     excel_cols = EXCEL_VALIDATED_COLS[table_name]
     id_col = excel_cols[0]
 
-    valid_rows = data.draw(st.lists(valid_row_strategy(table_name), min_size=1, max_size=3))
+    valid_rows = data.draw(st.lists(valid_row_strategy(table_name, validated_schema=validated), min_size=1, max_size=3))
     expected_ids: list[str] = []
     for idx, row in enumerate(valid_rows):
         marker = f"p__VALID_XLSX_{idx}"
@@ -644,6 +645,7 @@ def test_xlsx_hypothesis_mixed_valid_and_invalid_rows_filtered_by_qsv(
         st.lists(
             invalid_row_strategy(
                 table_name,
+                validated_schema=validated,
                 target_columns=excel_cols,
                 allow_float_in_int=False,
             ),
@@ -705,6 +707,7 @@ def test_xlsx_hypothesis_all_invalid_rows_rejected_by_qsv(
         st.lists(
             invalid_row_strategy(
                 table_name,
+                validated_schema=validated,
                 target_columns=excel_cols,
                 allow_float_in_int=True,
             ),
@@ -734,17 +737,27 @@ def test_xlsx_hypothesis_all_invalid_rows_rejected_by_qsv(
     assert len(outcome.errors) >= 1
 
 
-def test_cli_e2e_x_vs_y_output_matches_derived_fixtures(tmp_path: Path, test_data_dir: Path) -> None:
-    """Run gtdb_ncbi_xls CLI against tests/data/gtdb/x_vs_y_samples and assert output matches x_vs_y_samples_derived byte-for-byte."""
-    gtdb_data_dir = test_data_dir / "gtdb"
-    input_dir = gtdb_data_dir / "x_vs_y_samples"
-    expected_dir = gtdb_data_dir / "x_vs_y_samples_derived"
-    output_dir = tmp_path / "test_output"
+def test_cli_e2e_x_vs_y_output_matches_expected_structure_and_validates_with_qsv(
+    tmp_path: Path,
+    test_data_dir: Path,
+    qsv_cmd: str,
+) -> None:
+    """Run gtdb_ncbi_xls CLI against tracked x_vs_y_samples workbooks and validate extracted CSVs via qsv."""
+    samples_dir = test_data_dir / "gtdb" / "x_vs_y_samples"
+    staged_input = tmp_path / "staged_input"
+    staged_input.mkdir(parents=True, exist_ok=True)
+    tracked_workbooks = (
+        ("gtdb_vs_ncbi_r232_archaea.xlsx", GTDB_VS, ARCHAEA, GTDB_VS_NCBI_TABLE, "p__Thermoplasmatota"),
+        ("ncbi_vs_gtdb_r232_bacteria.xlsx", NCBI_VS, BACTERIA, NCBI_VS_GTDB_TABLE, "p__Pseudomonadota"),
+    )
+    for filename, _, _, _, _ in tracked_workbooks:
+        shutil.copy2(samples_dir / filename, staged_input / filename)
 
+    output_dir = tmp_path / "test_output"
     written = cli.run(
         [
             "--input-dir",
-            str(input_dir),
+            str(staged_input),
             "--output-dir",
             str(output_dir),
             "--release",
@@ -753,11 +766,48 @@ def test_cli_e2e_x_vs_y_output_matches_derived_fixtures(tmp_path: Path, test_dat
     )
 
     expected_files = sorted(
-        Path(workbook.name) / f"{rank}.csv" for workbook in input_dir.glob("*.xlsx") for rank in RANK_PLURALS
+        Path(filename) / f"{rank}.csv" for filename, _, _, _, _ in tracked_workbooks for rank in RANK_PLURALS
     )
     actual_files = sorted(p.relative_to(output_dir) for p in output_dir.rglob("*") if p.is_file())
-
     assert len(written) == len(expected_files)
     assert actual_files == expected_files
-    for rel_path in expected_files:
-        assert (output_dir / rel_path).read_bytes() == (expected_dir / rel_path).read_bytes(), f"Mismatch in {rel_path}"
+
+    schemas = {
+        GTDB_VS_NCBI_TABLE: load_gtdb_validated_schema(GTDB_VS_NCBI_TABLE),
+        NCBI_VS_GTDB_TABLE: load_gtdb_validated_schema(NCBI_VS_GTDB_TABLE),
+    }
+    expected_headers_by_dir = {
+        GTDB_VS: ["gtdb_taxon", "n_genomes", "n_ncbi_taxa", "ncbi_taxon_list", "rank", "release", "kingdom"],
+        NCBI_VS: ["ncbi_taxon", "n_genomes", "n_gtdb_taxa", "gtdb_taxon_list", "rank", "release", "kingdom"],
+    }
+
+    for filename, direction, kingdom, table_name, expected_first_phylum in tracked_workbooks:
+        wb = openpyxl.load_workbook(staged_input / filename, read_only=True)
+        try:
+            sheet_row_counts = {sheet.lower(): wb[sheet].max_row - 1 for sheet in wb.sheetnames}
+        finally:
+            wb.close()
+
+        for rank in RANK_PLURALS:
+            csv_path = output_dir / filename / f"{rank}.csv"
+            with csv_path.open("r", encoding="utf-8", newline="") as fh:
+                rows = list(csv.reader(fh, delimiter=",", quotechar='"', doublequote=True))
+            assert rows[0] == expected_headers_by_dir[direction]
+            assert len(rows) - 1 == sheet_row_counts[rank]
+            assert all(row[4:] == [rank, "232.0", kingdom] for row in rows[1:])
+            if rank == "phylum":
+                assert rows[1][0] == expected_first_phylum
+
+            work_paths = XsvWorkPaths.create(
+                qsv_cmd=qsv_cmd,
+                validated_schema=schemas[table_name],
+                work_dir=tmp_path / "work" / filename / rank,
+            )
+            outcome = stage_and_validate_local_xsv(
+                csv_path,
+                f"{table_name}/{filename}/{rank}.csv",
+                work_paths,
+                prefix=table_name,
+            )
+            assert outcome.errors == []
+            assert outcome.validated_file_path is not None

@@ -27,17 +27,28 @@ from tests.helpers.transform_cases import (
 GTDB_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
 ALL_TAXONOMY_CASES_PATH: Final[Path] = GTDB_DATA_DIR / "gtdb_taxonomy" / "all_taxonomy_r232.transform_cases.yaml"
 ALL_TAXONOMY_SUITE: Final[TransformCaseSuite] = load_transform_case_suite(ALL_TAXONOMY_CASES_PATH)
-TAXONOMY_VALIDATED_SCHEMA: Final[ValidatedXsvSchema] = ValidatedXsvSchema.from_file(ENTITY_SCHEMAS[GTDB_TAXONOMY_TABLE])
+
+
+@pytest.fixture
+def taxonomy_validated_schema() -> ValidatedXsvSchema:
+    """Load the validated GTDB taxonomy XSV JSON Schema inside test isolation.
+
+    :return ValidatedXsvSchema: validated ``gtdb_taxonomy`` XSV JSON Schema
+    """
+    return ValidatedXsvSchema.from_file(ENTITY_SCHEMAS[GTDB_TAXONOMY_TABLE])
 
 
 @pytest.mark.parametrize("row_case", ALL_TAXONOMY_SUITE.rows, ids=[row.id for row in ALL_TAXONOMY_SUITE.rows])
-def test_transform_gtdb_taxonomy_paired_column_cases(row_case: RowTransformCase) -> None:
+def test_transform_gtdb_taxonomy_paired_column_cases(
+    row_case: RowTransformCase,
+    taxonomy_validated_schema: ValidatedXsvSchema,
+) -> None:
     """Verify per-row, per-column ``gtdb_taxonomy`` expectations across raw, post-``qsv``, and post-transform stages."""
     raw_path = ALL_TAXONOMY_SUITE.raw_path(GTDB_DATA_DIR)
     assert raw_path is not None
     post_qsv_path = ALL_TAXONOMY_SUITE.post_qsv_path(GTDB_DATA_DIR)
 
-    raw_row = read_raw_xsv_rows(raw_path, TAXONOMY_VALIDATED_SCHEMA, indices=(row_case.row_index,))[0]
+    raw_row = read_raw_xsv_rows(raw_path, taxonomy_validated_schema, indices=(row_case.row_index,))[0]
     post_qsv_csv_row = read_csv_string_rows(post_qsv_path, indices=(row_case.row_index,))[0]
     pre_table = read_validated_csv_slice_table(
         post_qsv_path,
@@ -66,6 +77,7 @@ def test_transform_gtdb_taxonomy_all_stages_match_case_suite(
     raw_variant: str,
     qsv_cmd: str,
     tmp_path: Path,
+    taxonomy_validated_schema: ValidatedXsvSchema,
 ) -> None:
     """Verify continuity across raw TSV/TSV.GZ, qsv CSV bytes, stage JSON pairs, selection metadata, and YAML cases."""
     raw_path = (
@@ -86,7 +98,7 @@ def test_transform_gtdb_taxonomy_all_stages_match_case_suite(
     shutil.copy2(raw_path, staged_raw)
     work_paths = XsvWorkPaths.create(
         qsv_cmd=qsv_cmd,
-        validated_schema=TAXONOMY_VALIDATED_SCHEMA,
+        validated_schema=taxonomy_validated_schema,
         work_dir=tmp_path / "work",
     )
 
