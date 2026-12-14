@@ -121,7 +121,7 @@ uv run xsv \
   --dataset-name my_dataset \
   --table-name sample_metadata \
   --schema-file ./sample_metadata.schema.json \
-  --use-destination local_fs
+  --destination local_fs
 
 # or ingest multiple XSV schemas arranged by subdirectory (<input_dir>/<table_name>/)
 uv run xsv \
@@ -129,7 +129,7 @@ uv run xsv \
   --output-dir ./output_data \
   --dataset-name my_dataset \
   --entity-schemas my_package.xsv_schemas \
-  --use-destination local_fs
+  --destination local_fs
 
 # clean and validate XSV files with qsv without loading into a dlt destination
 uv run xsv_clean_validate \
