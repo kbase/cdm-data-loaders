@@ -749,7 +749,7 @@ def test_cli_e2e_x_vs_y_output_matches_expected_structure_and_validates_with_qsv
     staged_input = tmp_path / "staged_input"
     staged_input.mkdir(parents=True, exist_ok=True)
     tracked_workbooks = (
-        ("gtdb_vs_ncbi_r232_archaea.xlsx", GTDB_VS, ARCHAEA, GTDB_VS_NCBI_TABLE, "p__Thermoplasmatota"),
+        ("gtdb_vs_ncbi_r232_archaea.xlsx", GTDB_VS, ARCHAEA, GTDB_VS_NCBI_TABLE, "p__Pseudomonadota"),
         ("ncbi_vs_gtdb_r232_bacteria.xlsx", NCBI_VS, BACTERIA, NCBI_VS_GTDB_TABLE, "p__Pseudomonadota"),
     )
     for filename, _, _, _, _ in tracked_workbooks:

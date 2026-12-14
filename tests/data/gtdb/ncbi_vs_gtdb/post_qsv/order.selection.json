@@ -1,0 +1,12 @@
+[
+  {
+    "output_index": 0,
+    "source_file": "order.csv",
+    "source_row": 4428,
+    "combined_row": 4428,
+    "matched_criteria": [
+      "n_genomes: rare value",
+      "rank: enum:order"
+    ]
+  }
+]

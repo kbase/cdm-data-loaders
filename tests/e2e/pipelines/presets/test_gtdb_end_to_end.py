@@ -76,7 +76,7 @@ def _stage_gtdb_sample_tree(input_dir: Path) -> None:
         gz_fh.write(f"{tax_row}BAD_TAX_ID\tnot_a_gtdb_lineage\n")
 
     gvn_rows = _copy_first_data_row(
-        GTDB_TEST_DATA_DIR / "gtdb_vs_ncbi" / "derived" / "all_ranks.csv",
+        GTDB_TEST_DATA_DIR / "gtdb_vs_ncbi" / "derived" / "class.csv",
         has_header_line=True,
         row_index=0,
     )
@@ -86,7 +86,7 @@ def _stage_gtdb_sample_tree(input_dir: Path) -> None:
     )
 
     nvg_rows = _copy_first_data_row(
-        GTDB_TEST_DATA_DIR / "ncbi_vs_gtdb" / "derived" / "all_ranks.csv",
+        GTDB_TEST_DATA_DIR / "ncbi_vs_gtdb" / "derived" / "class.csv",
         has_header_line=True,
         row_index=0,
     )

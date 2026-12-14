@@ -1,0 +1,21 @@
+[
+  {
+    "output_index": 0,
+    "source_file": "genus.csv",
+    "source_row": 10444,
+    "combined_row": 10444,
+    "matched_criteria": [
+      "n_ncbi_taxa: rare value",
+      "rank: enum:genus"
+    ]
+  },
+  {
+    "output_index": 1,
+    "source_file": "genus.csv",
+    "source_row": 19916,
+    "combined_row": 19916,
+    "matched_criteria": [
+      "gtdb_taxon: shortest nonempty"
+    ]
+  }
+]

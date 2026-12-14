@@ -1,0 +1,82 @@
+[
+  {
+    "gtdb_taxon": "gtdb:f__UBA7541",
+    "kingdom": "bacteria",
+    "n_genomes": 1002,
+    "n_ncbi_taxa": 10,
+    "ncbi_taxon_list": [
+      {
+        "name": null,
+        "percent": "96.41",
+        "raw_value": "f__(o__) 96.41%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": "order"
+      },
+      {
+        "name": "Acidobacteriaceae",
+        "percent": "1.80",
+        "raw_value": "f__Acidobacteriaceae(o__Terriglobales) 1.8%",
+        "taxonomic_parent": "Terriglobales",
+        "taxonomic_parent_rank": "order"
+      },
+      {
+        "name": "Vulcanimicrobiaceae",
+        "percent": "0.70",
+        "raw_value": "f__Vulcanimicrobiaceae(o__Vulcanimicrobiales) 0.7%",
+        "taxonomic_parent": "Vulcanimicrobiales",
+        "taxonomic_parent_rank": "order"
+      },
+      {
+        "name": "Candidatus Korobacteraceae",
+        "percent": "0.40",
+        "raw_value": "f__Candidatus Korobacteraceae(o__Terriglobales) 0.4%",
+        "taxonomic_parent": "Terriglobales",
+        "taxonomic_parent_rank": "order"
+      },
+      {
+        "name": "Dongiaceae",
+        "percent": "0.20",
+        "raw_value": "f__Dongiaceae(o__Rhodospirillales) 0.2%",
+        "taxonomic_parent": "Rhodospirillales",
+        "taxonomic_parent_rank": "order"
+      },
+      {
+        "name": "Solibacteraceae",
+        "percent": "0.10",
+        "raw_value": "f__Solibacteraceae(o__Bryobacterales) 0.1%",
+        "taxonomic_parent": "Bryobacterales",
+        "taxonomic_parent_rank": "order"
+      },
+      {
+        "name": "Micromonosporaceae",
+        "percent": "0.10",
+        "raw_value": "f__Micromonosporaceae(o__Micromonosporales) 0.1%",
+        "taxonomic_parent": "Micromonosporales",
+        "taxonomic_parent_rank": "order"
+      },
+      {
+        "name": "Chthoniobacteraceae",
+        "percent": "0.10",
+        "raw_value": "f__Chthoniobacteraceae(o__Chthoniobacterales) 0.1%",
+        "taxonomic_parent": "Chthoniobacterales",
+        "taxonomic_parent_rank": "order"
+      },
+      {
+        "name": "Candidatus Binataceae",
+        "percent": "0.10",
+        "raw_value": "f__Candidatus Binataceae(o__Candidatus Binatales) 0.1%",
+        "taxonomic_parent": "Candidatus Binatales",
+        "taxonomic_parent_rank": "order"
+      },
+      {
+        "name": "Candidatus Eremiobacteraceae",
+        "percent": "0.10",
+        "raw_value": "f__Candidatus Eremiobacteraceae(o__Candidatus Eremiobacterales) 0.1%",
+        "taxonomic_parent": "Candidatus Eremiobacterales",
+        "taxonomic_parent_rank": "order"
+      }
+    ],
+    "rank": "family",
+    "release": "232.0"
+  }
+]

@@ -1,0 +1,1568 @@
+table: ncbi_vs_gtdb
+raw_source: ncbi_vs_gtdb/derived/genus.csv
+post_qsv_source: ncbi_vs_gtdb/post_qsv/genus.csv
+selection_source: ncbi_vs_gtdb/post_qsv/genus.selection.json
+pre_transform_stage_source: ncbi_vs_gtdb/stages/genus.pre_transform.json
+post_transform_stage_source: ncbi_vs_gtdb/stages/genus.post_transform.json
+rows:
+- id: row05-genus-archaea-wujia
+  row_index: 0
+  source_row: 1301
+  matched_criteria:
+  - 'ncbi_taxon: shortest nonempty'
+  columns:
+    gtdb_taxon_list:
+      raw: g__Methanomethylophilus(f__Methanomethylophilaceae) 100.0%
+      post_qsv: g__Methanomethylophilus(f__Methanomethylophilaceae) 100.0%
+      post_transform:
+      - raw_value: g__Methanomethylophilus(f__Methanomethylophilaceae) 100.0%
+        name: gtdb:g__Methanomethylophilus
+        taxonomic_parent: gtdb:f__Methanomethylophilaceae
+        taxonomic_parent_rank: family
+        percent: '100.00'
+    ncbi_taxon:
+      raw: g__Wujia
+      post_qsv: g__Wujia
+      post_transform: Wujia
+- id: row06-genus-bacteria-clostridium
+  row_index: 1
+  source_row: 1422
+  matched_criteria:
+  - 'gtdb_taxon_list: longest'
+  - 'n_gtdb_taxa: numeric maximum'
+  - 'rank: enum:genus'
+  columns:
+    gtdb_taxon_list:
+      raw: g__Clostridium 22.49%, g__Sarcina 17.36%, g__Clostridium_F 8.28%, g__CAG-269(f__CAG-508) 4.15%, g__Otoolea(f__Lachnospiraceae) 3.61%, g__Clostridium_AQ(f__Erysipelotrichaceae) 2.69%, g__Clostridium_J 2.04%, g__Clostridium_H 1.92%, g__Enterocloster(f__Lachnospiraceae) 1.71%, g__Clostridium_B 1.42%, g__Clostridium_AD 1.23%, g__Clostridium_G 1.11%, g__Eubacterium_F(f__Lachnospiraceae) 1.04%, g__Butyribacter(f__Lachnospiraceae) 0.88%, g__Scatovivens(f__CAG-508) 0.84%, g__Caccovicinus(f__Lachnospiraceae) 0.82%, g__CAG-273(f__CAG-508) 0.82%, g__CAG-245(f__CAG-508) 0.81%, g__Brotaphodocola(f__Lachnospiraceae) 0.75%, g__Merdicola(f__CAG-508) 0.72%, g__Coprococcus(f__Lachnospiraceae) 0.71%, g__Coprococcus_C(f__Lachnospiraceae) 0.66%, g__PeH17(f__CAG-138) 0.65%, g__Pilosibacter(f__Lachnospiraceae) 0.64%, g__Acetatifactor(f__Lachnospiraceae) 0.59%, g__Lawsonibacter(f__Oscillospiraceae) 0.58%, g__CAG-177(f__Acutalibacteraceae) 0.55%, g__Coprocola(f__Anaerotignaceae) 0.55%, g__CAG-465(f__CAG-465) 0.55%, g__CAG-492(f__CAG-508) 0.48%, g__CAG-1000(f__UBA660) 0.48%, g__Clostridium_S 0.43%, g__CAG-590(f__Lachnospiraceae) 0.42%, g__CAG-452(f__CAG-508) 0.36%, g__CAG-632(f__Lachnospiraceae) 0.35%, g__UMGS1994(f__CAG-508) 0.35%, g__Aphodocola(f__UBA660) 0.35%, g__Jutongia(f__Lachnospiraceae) 0.35%, g__RGIG8482(f__CAG-508) 0.35%, g__UMGS1370(f__Lachnospiraceae) 0.33%, g__Negativibacillus(f__Ruminococcaceae) 0.33%, g__CAG-793(f__CAG-508) 0.33%, g__Clostridium_L 0.33%, g__Stercorousia(f__Gastranaerophilaceae) 0.32%, g__CALXVA01(f__CAG-508) 0.32%, g__Clostridium_X 0.27%, g__Alitiscatomonas(f__Lachnospiraceae) 0.27%, g__Clostridium_AM 0.26%, g__Phil1(f__CAG-138) 0.26%, g__DNVW01(f__CAG-508) 0.25%, g__Clostridium_I 0.22%, g__CAG-628(f__UBA660) 0.22%, g__Clostridioides(f__Peptostreptococcaceae) 0.2%, g__Prevotella(f__Bacteroidaceae) 0.2%, g__Suilimivivens(f__Lachnospiraceae) 0.2%, g__CAG-568(f__CAG-288) 0.19%, g__CAG-417(f__UBA660) 0.19%, g__Faecalibacillus(f__Coprobacillaceae) 0.19%, g__UMGS1781(f__CAG-508) 0.19%, g__CAG-710(f__UBA660) 0.19%, g__Clostridium_AB(f__Caloramatoraceae) 0.19%, g__CAKPSH01(f__CAG-508) 0.17%, g__Intestinibacter(f__Peptostreptococcaceae) 0.17%, g__CAG-307(f__Anaeroplasmataceae) 0.17%, g__Lacrimispora(f__Lachnospiraceae) 0.16%, g__CAG-1024(f__CAG-138) 0.16%, g__Onthousia(f__UBA660) 0.16%, g__Onthocola_B(f__UBA660) 0.16%, g__JAAWPK01(f__CAG-508) 0.16%, g__CAG-349(f__CAG-917) 0.16%, g__CAG-964(f__Acutalibacteraceae) 0.16%, g__Eubacterium_R(f__Acutalibacteraceae) 0.14%, g__CAG-533(f__UBA660) 0.14%, g__Clostridium_T 0.14%, g__Limenecus(f__Gastranaerophilaceae) 0.14%, g__CAG-302(f__UBA660) 0.13%, g__CAG-411(f__Lachnospiraceae) 0.13%, g__CANRXD01(f__Lachnospiraceae) 0.12%, g__CAG-1193(f__UBA660) 0.12%, g__CALYAK01(f__CAG-508) 0.12%, g__Faecalispora(f__Acutalibacteraceae) 0.12%, g__Clostridium_AT 0.12%, g__CAG-557(f__Acutalibacteraceae) 0.1%, g__Terrisporobacter(f__Peptostreptococcaceae) 0.1%, g__CAG-217(f__Acutalibacteraceae) 0.1%, g__Paraclostridium(f__Peptostreptococcaceae) 0.1%, g__CAG-762(f__UBA660) 0.1%, g__Clostridium_R(f__Lachnospiraceae) 0.1%, g__Clostridium_AO 0.1%, g__CAG-448(f__CAG-272) 0.1%, g__Aphodomorpha(f__CAG-138) 0.1%, g__Clostridium_AR 0.1%, g__Vescimonas(f__Oscillospiraceae) 0.09%, g__CAG-914(f__UBA660) 0.09%, g__Mediterraneibacter(f__Lachnospiraceae) 0.09%, g__Hungateiclostridium(f__Acetivibrionaceae) 0.09%, g__Clostridium_AU 0.09%, g__Acutalibacter(f__Acutalibacteraceae) 0.09%, g__Clostridium_AP(f__Lachnospiraceae) 0.07%, g__QZDW01(f__Lachnospiraceae) 0.07%, g__Ventrousia(f__Butyricicoccaceae) 0.07%, g__RUG13868(f__UBA660) 0.07%, g__Pseudoclostridium(f__DSM-5807) 0.07%, g__Laedolimicola(f__Lachnospiraceae) 0.07%, g__Colicola(f__Paludibacteraceae) 0.07%, g__Eisenbergiella(f__Lachnospiraceae) 0.07%, g__Clostridium_AK 0.07%, g__UMGS1864(f__CAG-508) 0.07%, g__CAG-433(f__UBA660) 0.07%, g__Romboutsia_E(f__Peptostreptococcaceae) 0.06%, g__CAMEON01(f__CAG-272) 0.06%, g__Schaedlerella(f__Lachnospiraceae) 0.06%, g__Andreesenella(f__Natronincolaceae) 0.06%, g__UMGS1663(f__CAG-508) 0.06%, g__SVTX01(f__CAG-272) 0.06%, g__UMGS1071(f__Acutalibacteraceae) 0.06%, g__Peptacetobacter(f__Peptostreptococcaceae) 0.06%, g__CAMCHB01(f__CAG-508) 0.06%, g__Claveliimonas(f__Lachnospiraceae) 0.06%, g__Treponema_D(f__Treponemataceae) 0.06%, g__Lachnospira(f__Lachnospiraceae) 0.06%, g__Ruminococcoides(f__Acutalibacteraceae) 0.06%, g__SY8519(f__Lachnospiraceae) 0.06%, g__CABSIM01(f__Lachnospiraceae) 0.06%, g__Pseudoruminococcus(f__Acutalibacteraceae) 0.06%, g__Roseburia(f__Lachnospiraceae) 0.06%, g__Clostridium_AA 0.06%, g__Scatosoma(f__Borkfalkiaceae) 0.06%, g__UMGS1901(f__CAG-508) 0.06%, g__Clostridium_AN 0.06%, g__Faecalibacterium(f__Ruminococcaceae) 0.06%, g__Ornithospirochaeta(f__Sphaerochaetaceae) 0.06%, g__Cryptobacteroides(f__UBA932) 0.06%, g__Hominilimicola(f__UBA1381) 0.06%, g__Anaerotardibacter(f__Eggerthellaceae) 0.04%, g__Collinsella(f__Coriobacteriaceae) 0.04%, g__Faecalicatena(f__Lachnospiraceae) 0.04%, g__Pseudoflavonifractor_A(f__Oscillospiraceae) 0.04%, g__CAG-288(f__CAG-288) 0.04%, g__Parabacteroides(f__Tannerellaceae) 0.04%, g__Spyradomonas(f__Gastranaerophilaceae) 0.04%, g__Schnuerera(f__Tepidimicrobiaceae) 0.04%, g__Clostridium_AF 0.04%, g__Bacteroides(f__Bacteroidaceae) 0.04%, g__Hominicoprocola(f__Oscillospiraceae) 0.04%, g__Gemmiger(f__Ruminococcaceae) 0.04%, g__CAJFUH01(f__Acutalibacteraceae) 0.04%, g__Clostridium_Z 0.04%, g__Alistipes(f__Rikenellaceae) 0.04%, g__Luoshenia(f__GCA-900066905) 0.04%, g__Limivivens(f__Lachnospiraceae) 0.04%, g__Romboutsia(f__Peptostreptococcaceae) 0.04%, g__Neoclostridium(f__Pumilibacteraceae) 0.04%, g__Lachnoclostridium(f__Lachnospiraceae) 0.04%, g__Clostridium_AW 0.04%, g__Thermocaproicibacter(f__Acutalibacteraceae) 0.04%, g__Paratractidigestivibacter(f__Atopobiaceae) 0.04%, g__Anaeromassilibacillus(f__Acutalibacteraceae) 0.03%, g__CAG-791(f__Lachnospiraceae) 0.03%, g__RUG11788(f__UBA660) 0.03%, g__UBA3402(f__Lachnospiraceae) 0.03%, g__Longicatena(f__Erysipelotrichaceae) 0.03%, g__Ruminiclostridium(f__DSM-1351) 0.03%, g__UMGS1649(f__CAG-465) 0.03%, g__Clostridium_AV 0.03%, g__Blautia(f__Lachnospiraceae) 0.03%, g__Caproicibacter(f__Acutalibacteraceae) 0.03%, g__UMGS1933(f__CAG-508) 0.03%, g__Zag111(f__Gastranaerophilaceae) 0.03%, g__Porcipelethomonas(f__Ruminococcaceae) 0.03%, g__Marvinbryantia(f__Lachnospiraceae) 0.03%, g__Lachnoclostridium_A(f__Lachnospiraceae) 0.03%, g__Butyricicoccus_A(f__Butyricicoccaceae) 0.03%, g__Clostridium_AH 0.03%, g__Flavonifractor(f__Oscillospiraceae) 0.03%, g__Hominimerdicola(f__Ruminococcaceae) 0.03%, g__Desulfopertinax(f__Desulforudaceae) 0.03%, g__SFEL01(f__CAG-138) 0.03%, g__CAZGUG01(f__Ch29) 0.03%, g__Clostridium_D 0.03%, g__Clostridium_A(f__Acutalibacteraceae) 0.03%, g__CAKUFA01(f__Aristaeellaceae) 0.03%, g__JAEELC01(f__Anaeroplasmataceae) 0.03%, g__Alloprevotella(f__Bacteroidaceae) 0.03%, g__Gallintestinimicrobium(f__Lachnospiraceae) 0.03%, g__CHH4-2(f__Lachnospiraceae) 0.03%, g__JG1575 0.03%, g__Anaerotignum(f__Anaerotignaceae) 0.03%, g__UBA699 0.03%, g__JAENYX01(f__Ch29) 0.03%, g__DLAJ01(f__Lachnospiraceae) 0.03%, g__Extibacter(f__Lachnospiraceae) 0.03%, g__Herbivorax(f__Acetivibrionaceae) 0.03%, g__Egerieisoma(f__UBA1255) 0.03%, g__Clostridium_K 0.03%, g__Allocoprobacillus(f__Coprobacillaceae) 0.03%, g__Clostridium_AS 0.01%, g__Faecalimicrobium(f__Peptostreptococcaceae) 0.01%, g__Hungatella(f__Lachnospiraceae) 0.01%, g__UBA3210(f__CAG-449) 0.01%, g__Ligilactobacillus(f__Lactobacillaceae) 0.01%, g__Caproiciproducens(f__Acutalibacteraceae) 0.01%, g__Diplocloster(f__Lachnospiraceae) 0.01%, g__UMGS1754(f__CAG-508) 0.01%, g__Paramuribaculum(f__Muribaculaceae) 0.01%, g__Clostridium_AX 0.01%, g__CAOJXM01(f__CAG-508) 0.01%, g__Virgibacillus(f__Amphibacillaceae) 0.01%, g__JACTOJ01 0.01%, g__Enterosoma(f__CAG-288) 0.01%, g__SCN-57-10(f__Butyricicoccaceae) 0.01%, g__UBA3567(f__UBA3567) 0.01%, g__UBA6398(f__Bacteroidaceae) 0.01%, g__Paraprevotella(f__Bacteroidaceae) 0.01%, g__Anaerostipes(f__Lachnospiraceae) 0.01%, g__Aminipila(f__Anaerovoracaceae) 0.01%, g__JAISOV01(f__Lachnospiraceae) 0.01%, g__JBJFCE01(f__Lachnospiraceae) 0.01%, g__CAKRJP01(f__Lachnospiraceae) 0.01%, g__Succiniclasticum(f__Acidaminococcaceae) 0.01%, g__Bifidobacterium(f__Bifidobacteriaceae) 0.01%, g__GCA-014931565(f__PWPR01) 0.01%, g__Maccoyibacter(f__Lachnospiraceae) 0.01%, g__UBA3569(f__UBA3569) 0.01%, g__Akkermansia(f__Akkermansiaceae) 0.01%, g__Copromonas(f__Lachnospiraceae) 0.01%, g__Minthosoma(f__Bacteroidaceae) 0.01%, g__UMGS872(f__UBA660) 0.01%, g__Phascolarctobacterium_A(f__Acidaminococcaceae) 0.01%, g__Phocaeicola(f__Bacteroidaceae) 0.01%, g__Anaerocolumna(f__Lachnospiraceae) 0.01%, g__CAG-238(f__Anaerovoracaceae) 0.01%, g__UBA1731(f__UBA1067) 0.01%, g__Ruthenibacterium(f__Ruminococcaceae) 0.01%, g__Angelakisella(f__Ruminococcaceae) 0.01%, g__Thomasclavelia(f__Coprobacillaceae) 0.01%, g__Clostridium_AE 0.01%, g__Eubacterium(f__Eubacteriaceae) 0.01%, g__Clostridium_AC 0.01%, g__Enterococcus_B(f__Enterococcaceae) 0.01%, g__JAZOXB01(f__Oscillospiraceae) 0.01%, g__Clostridium_C 0.01%, g__UBA701 0.01%, g__Bittarella(f__Ruminococcaceae) 0.01%, g__SVQP01(f__CAG-272) 0.01%, g__CAG-170(f__Oscillospiraceae) 0.01%, g__Colivicinus(f__Erysipelotrichaceae) 0.01%, g__Acetocimmeria(f__UBA3575) 0.01%, g__UBA3561(f__UBA3561) 0.01%, g__GPS1B09(f__Dethiobacteraceae) 0.01%, g__JN-9 0.01%, g__Clostridium_AY 0.01%, g__Phocaeicola_A(f__Bacteroidaceae) 0.01%, g__Tidjanibacter(f__Rikenellaceae) 0.01%, g__Oscillibacter(f__Oscillospiraceae) 0.01%, g__JAGHEK01(f__Peptostreptococcaceae) 0.01%, g__Bulleidia(f__Erysipelotrichaceae) 0.01%, g__Dorea(f__Lachnospiraceae) 0.01%, g__Oribacterium(f__Lachnospiraceae) 0.01%, g__Intestinimonas(f__Oscillospiraceae) 0.01%, g__CAG-103(f__Oscillospiraceae) 0.01%, g__PPXY01(f__Tepidimicrobiaceae) 0.01%, g__Limisoma(f__Muribaculaceae) 0.01%, g__Escherichia(f__Enterobacteriaceae) 0.01%, g__UBA1685(f__CAG-138) 0.01%, g__Avelusimicrobium(f__Elusimicrobiaceae) 0.01%, g__Oliverpabstia(f__Lachnospiraceae) 0.01%, g__Anaerotignum_A(f__Anaerotignaceae) 0.01%, g__SUG393(f__Lachnospiraceae) 0.01%, g__JAENYD01(f__Ch29) 0.01%, g__JABCPO02(f__CAG-508) 0.01%, g__WRKY01(f__Acutalibacteraceae) 0.01%, g__Haloimpatiens 0.01%, g__UBA11549(f__CAG-977) 0.01%, g__Muricomes(f__Lachnospiraceae) 0.01%, g__Corynebacterium(f__Mycobacteriaceae) 0.01%, g__UMGS1202(f__Oscillospiraceae) 0.01%, g__UBA737(f__Acutalibacteraceae) 0.01%, g__Massilioclostridium(f__Ruminococcaceae) 0.01%, g__Duodenibacillus(f__Burkholderiaceae_F) 0.01%, g__CAG-873(f__Muribaculaceae) 0.01%, g__CAKQDS01(f__Anaeroplasmataceae) 0.01%, g__Ventrisoma(f__Lachnospiraceae) 0.01%, g__Clostridium_AG 0.01%, g__CANRES01(f__CAG-508) 0.01%, g__UBA4951(f__CAG-826) 0.01%, g__Massiliimalia(f__Ruminococcaceae) 0.01%, g__HGM13634(f__CAG-508) 0.01%, g__UMGS1851(f__UBA1255) 0.01%, g__CAG-488(f__Acutalibacteraceae) 0.01%, g__UBA3282(f__Lachnospiraceae) 0.01%, g__Hydrogeniiclostridium(f__Acutalibacteraceae) 0.01%, g__Succinivibrio(f__Succinivibrionaceae) 0.01%, g__Faecalimonas(f__Lachnospiraceae) 0.01%, g__W3P20-009(f__Marinilabiliaceae) 0.01%, g__Faecalicatena_A(f__Lachnospiraceae) 0.01%, g__JAAZDF01 0.01%, g__Lepagella(f__Muribaculaceae) 0.01%, g__CAMYVO01(f__CAG-508) 0.01%, g__Blautia_A(f__Lachnospiraceae) 0.01%, g__Clostridium_AI(f__Lachnospiraceae) 0.01%
+      post_qsv: g__Clostridium 22.49%, g__Sarcina 17.36%, g__Clostridium_F 8.28%, g__CAG-269(f__CAG-508) 4.15%, g__Otoolea(f__Lachnospiraceae) 3.61%, g__Clostridium_AQ(f__Erysipelotrichaceae) 2.69%, g__Clostridium_J 2.04%, g__Clostridium_H 1.92%, g__Enterocloster(f__Lachnospiraceae) 1.71%, g__Clostridium_B 1.42%, g__Clostridium_AD 1.23%, g__Clostridium_G 1.11%, g__Eubacterium_F(f__Lachnospiraceae) 1.04%, g__Butyribacter(f__Lachnospiraceae) 0.88%, g__Scatovivens(f__CAG-508) 0.84%, g__Caccovicinus(f__Lachnospiraceae) 0.82%, g__CAG-273(f__CAG-508) 0.82%, g__CAG-245(f__CAG-508) 0.81%, g__Brotaphodocola(f__Lachnospiraceae) 0.75%, g__Merdicola(f__CAG-508) 0.72%, g__Coprococcus(f__Lachnospiraceae) 0.71%, g__Coprococcus_C(f__Lachnospiraceae) 0.66%, g__PeH17(f__CAG-138) 0.65%, g__Pilosibacter(f__Lachnospiraceae) 0.64%, g__Acetatifactor(f__Lachnospiraceae) 0.59%, g__Lawsonibacter(f__Oscillospiraceae) 0.58%, g__CAG-177(f__Acutalibacteraceae) 0.55%, g__Coprocola(f__Anaerotignaceae) 0.55%, g__CAG-465(f__CAG-465) 0.55%, g__CAG-492(f__CAG-508) 0.48%, g__CAG-1000(f__UBA660) 0.48%, g__Clostridium_S 0.43%, g__CAG-590(f__Lachnospiraceae) 0.42%, g__CAG-452(f__CAG-508) 0.36%, g__CAG-632(f__Lachnospiraceae) 0.35%, g__UMGS1994(f__CAG-508) 0.35%, g__Aphodocola(f__UBA660) 0.35%, g__Jutongia(f__Lachnospiraceae) 0.35%, g__RGIG8482(f__CAG-508) 0.35%, g__UMGS1370(f__Lachnospiraceae) 0.33%, g__Negativibacillus(f__Ruminococcaceae) 0.33%, g__CAG-793(f__CAG-508) 0.33%, g__Clostridium_L 0.33%, g__Stercorousia(f__Gastranaerophilaceae) 0.32%, g__CALXVA01(f__CAG-508) 0.32%, g__Clostridium_X 0.27%, g__Alitiscatomonas(f__Lachnospiraceae) 0.27%, g__Clostridium_AM 0.26%, g__Phil1(f__CAG-138) 0.26%, g__DNVW01(f__CAG-508) 0.25%, g__Clostridium_I 0.22%, g__CAG-628(f__UBA660) 0.22%, g__Clostridioides(f__Peptostreptococcaceae) 0.2%, g__Prevotella(f__Bacteroidaceae) 0.2%, g__Suilimivivens(f__Lachnospiraceae) 0.2%, g__CAG-568(f__CAG-288) 0.19%, g__CAG-417(f__UBA660) 0.19%, g__Faecalibacillus(f__Coprobacillaceae) 0.19%, g__UMGS1781(f__CAG-508) 0.19%, g__CAG-710(f__UBA660) 0.19%, g__Clostridium_AB(f__Caloramatoraceae) 0.19%, g__CAKPSH01(f__CAG-508) 0.17%, g__Intestinibacter(f__Peptostreptococcaceae) 0.17%, g__CAG-307(f__Anaeroplasmataceae) 0.17%, g__Lacrimispora(f__Lachnospiraceae) 0.16%, g__CAG-1024(f__CAG-138) 0.16%, g__Onthousia(f__UBA660) 0.16%, g__Onthocola_B(f__UBA660) 0.16%, g__JAAWPK01(f__CAG-508) 0.16%, g__CAG-349(f__CAG-917) 0.16%, g__CAG-964(f__Acutalibacteraceae) 0.16%, g__Eubacterium_R(f__Acutalibacteraceae) 0.14%, g__CAG-533(f__UBA660) 0.14%, g__Clostridium_T 0.14%, g__Limenecus(f__Gastranaerophilaceae) 0.14%, g__CAG-302(f__UBA660) 0.13%, g__CAG-411(f__Lachnospiraceae) 0.13%, g__CANRXD01(f__Lachnospiraceae) 0.12%, g__CAG-1193(f__UBA660) 0.12%, g__CALYAK01(f__CAG-508) 0.12%, g__Faecalispora(f__Acutalibacteraceae) 0.12%, g__Clostridium_AT 0.12%, g__CAG-557(f__Acutalibacteraceae) 0.1%, g__Terrisporobacter(f__Peptostreptococcaceae) 0.1%, g__CAG-217(f__Acutalibacteraceae) 0.1%, g__Paraclostridium(f__Peptostreptococcaceae) 0.1%, g__CAG-762(f__UBA660) 0.1%, g__Clostridium_R(f__Lachnospiraceae) 0.1%, g__Clostridium_AO 0.1%, g__CAG-448(f__CAG-272) 0.1%, g__Aphodomorpha(f__CAG-138) 0.1%, g__Clostridium_AR 0.1%, g__Vescimonas(f__Oscillospiraceae) 0.09%, g__CAG-914(f__UBA660) 0.09%, g__Mediterraneibacter(f__Lachnospiraceae) 0.09%, g__Hungateiclostridium(f__Acetivibrionaceae) 0.09%, g__Clostridium_AU 0.09%, g__Acutalibacter(f__Acutalibacteraceae) 0.09%, g__Clostridium_AP(f__Lachnospiraceae) 0.07%, g__QZDW01(f__Lachnospiraceae) 0.07%, g__Ventrousia(f__Butyricicoccaceae) 0.07%, g__RUG13868(f__UBA660) 0.07%, g__Pseudoclostridium(f__DSM-5807) 0.07%, g__Laedolimicola(f__Lachnospiraceae) 0.07%, g__Colicola(f__Paludibacteraceae) 0.07%, g__Eisenbergiella(f__Lachnospiraceae) 0.07%, g__Clostridium_AK 0.07%, g__UMGS1864(f__CAG-508) 0.07%, g__CAG-433(f__UBA660) 0.07%, g__Romboutsia_E(f__Peptostreptococcaceae) 0.06%, g__CAMEON01(f__CAG-272) 0.06%, g__Schaedlerella(f__Lachnospiraceae) 0.06%, g__Andreesenella(f__Natronincolaceae) 0.06%, g__UMGS1663(f__CAG-508) 0.06%, g__SVTX01(f__CAG-272) 0.06%, g__UMGS1071(f__Acutalibacteraceae) 0.06%, g__Peptacetobacter(f__Peptostreptococcaceae) 0.06%, g__CAMCHB01(f__CAG-508) 0.06%, g__Claveliimonas(f__Lachnospiraceae) 0.06%, g__Treponema_D(f__Treponemataceae) 0.06%, g__Lachnospira(f__Lachnospiraceae) 0.06%, g__Ruminococcoides(f__Acutalibacteraceae) 0.06%, g__SY8519(f__Lachnospiraceae) 0.06%, g__CABSIM01(f__Lachnospiraceae) 0.06%, g__Pseudoruminococcus(f__Acutalibacteraceae) 0.06%, g__Roseburia(f__Lachnospiraceae) 0.06%, g__Clostridium_AA 0.06%, g__Scatosoma(f__Borkfalkiaceae) 0.06%, g__UMGS1901(f__CAG-508) 0.06%, g__Clostridium_AN 0.06%, g__Faecalibacterium(f__Ruminococcaceae) 0.06%, g__Ornithospirochaeta(f__Sphaerochaetaceae) 0.06%, g__Cryptobacteroides(f__UBA932) 0.06%, g__Hominilimicola(f__UBA1381) 0.06%, g__Anaerotardibacter(f__Eggerthellaceae) 0.04%, g__Collinsella(f__Coriobacteriaceae) 0.04%, g__Faecalicatena(f__Lachnospiraceae) 0.04%, g__Pseudoflavonifractor_A(f__Oscillospiraceae) 0.04%, g__CAG-288(f__CAG-288) 0.04%, g__Parabacteroides(f__Tannerellaceae) 0.04%, g__Spyradomonas(f__Gastranaerophilaceae) 0.04%, g__Schnuerera(f__Tepidimicrobiaceae) 0.04%, g__Clostridium_AF 0.04%, g__Bacteroides(f__Bacteroidaceae) 0.04%, g__Hominicoprocola(f__Oscillospiraceae) 0.04%, g__Gemmiger(f__Ruminococcaceae) 0.04%, g__CAJFUH01(f__Acutalibacteraceae) 0.04%, g__Clostridium_Z 0.04%, g__Alistipes(f__Rikenellaceae) 0.04%, g__Luoshenia(f__GCA-900066905) 0.04%, g__Limivivens(f__Lachnospiraceae) 0.04%, g__Romboutsia(f__Peptostreptococcaceae) 0.04%, g__Neoclostridium(f__Pumilibacteraceae) 0.04%, g__Lachnoclostridium(f__Lachnospiraceae) 0.04%, g__Clostridium_AW 0.04%, g__Thermocaproicibacter(f__Acutalibacteraceae) 0.04%, g__Paratractidigestivibacter(f__Atopobiaceae) 0.04%, g__Anaeromassilibacillus(f__Acutalibacteraceae) 0.03%, g__CAG-791(f__Lachnospiraceae) 0.03%, g__RUG11788(f__UBA660) 0.03%, g__UBA3402(f__Lachnospiraceae) 0.03%, g__Longicatena(f__Erysipelotrichaceae) 0.03%, g__Ruminiclostridium(f__DSM-1351) 0.03%, g__UMGS1649(f__CAG-465) 0.03%, g__Clostridium_AV 0.03%, g__Blautia(f__Lachnospiraceae) 0.03%, g__Caproicibacter(f__Acutalibacteraceae) 0.03%, g__UMGS1933(f__CAG-508) 0.03%, g__Zag111(f__Gastranaerophilaceae) 0.03%, g__Porcipelethomonas(f__Ruminococcaceae) 0.03%, g__Marvinbryantia(f__Lachnospiraceae) 0.03%, g__Lachnoclostridium_A(f__Lachnospiraceae) 0.03%, g__Butyricicoccus_A(f__Butyricicoccaceae) 0.03%, g__Clostridium_AH 0.03%, g__Flavonifractor(f__Oscillospiraceae) 0.03%, g__Hominimerdicola(f__Ruminococcaceae) 0.03%, g__Desulfopertinax(f__Desulforudaceae) 0.03%, g__SFEL01(f__CAG-138) 0.03%, g__CAZGUG01(f__Ch29) 0.03%, g__Clostridium_D 0.03%, g__Clostridium_A(f__Acutalibacteraceae) 0.03%, g__CAKUFA01(f__Aristaeellaceae) 0.03%, g__JAEELC01(f__Anaeroplasmataceae) 0.03%, g__Alloprevotella(f__Bacteroidaceae) 0.03%, g__Gallintestinimicrobium(f__Lachnospiraceae) 0.03%, g__CHH4-2(f__Lachnospiraceae) 0.03%, g__JG1575 0.03%, g__Anaerotignum(f__Anaerotignaceae) 0.03%, g__UBA699 0.03%, g__JAENYX01(f__Ch29) 0.03%, g__DLAJ01(f__Lachnospiraceae) 0.03%, g__Extibacter(f__Lachnospiraceae) 0.03%, g__Herbivorax(f__Acetivibrionaceae) 0.03%, g__Egerieisoma(f__UBA1255) 0.03%, g__Clostridium_K 0.03%, g__Allocoprobacillus(f__Coprobacillaceae) 0.03%, g__Clostridium_AS 0.01%, g__Faecalimicrobium(f__Peptostreptococcaceae) 0.01%, g__Hungatella(f__Lachnospiraceae) 0.01%, g__UBA3210(f__CAG-449) 0.01%, g__Ligilactobacillus(f__Lactobacillaceae) 0.01%, g__Caproiciproducens(f__Acutalibacteraceae) 0.01%, g__Diplocloster(f__Lachnospiraceae) 0.01%, g__UMGS1754(f__CAG-508) 0.01%, g__Paramuribaculum(f__Muribaculaceae) 0.01%, g__Clostridium_AX 0.01%, g__CAOJXM01(f__CAG-508) 0.01%, g__Virgibacillus(f__Amphibacillaceae) 0.01%, g__JACTOJ01 0.01%, g__Enterosoma(f__CAG-288) 0.01%, g__SCN-57-10(f__Butyricicoccaceae) 0.01%, g__UBA3567(f__UBA3567) 0.01%, g__UBA6398(f__Bacteroidaceae) 0.01%, g__Paraprevotella(f__Bacteroidaceae) 0.01%, g__Anaerostipes(f__Lachnospiraceae) 0.01%, g__Aminipila(f__Anaerovoracaceae) 0.01%, g__JAISOV01(f__Lachnospiraceae) 0.01%, g__JBJFCE01(f__Lachnospiraceae) 0.01%, g__CAKRJP01(f__Lachnospiraceae) 0.01%, g__Succiniclasticum(f__Acidaminococcaceae) 0.01%, g__Bifidobacterium(f__Bifidobacteriaceae) 0.01%, g__GCA-014931565(f__PWPR01) 0.01%, g__Maccoyibacter(f__Lachnospiraceae) 0.01%, g__UBA3569(f__UBA3569) 0.01%, g__Akkermansia(f__Akkermansiaceae) 0.01%, g__Copromonas(f__Lachnospiraceae) 0.01%, g__Minthosoma(f__Bacteroidaceae) 0.01%, g__UMGS872(f__UBA660) 0.01%, g__Phascolarctobacterium_A(f__Acidaminococcaceae) 0.01%, g__Phocaeicola(f__Bacteroidaceae) 0.01%, g__Anaerocolumna(f__Lachnospiraceae) 0.01%, g__CAG-238(f__Anaerovoracaceae) 0.01%, g__UBA1731(f__UBA1067) 0.01%, g__Ruthenibacterium(f__Ruminococcaceae) 0.01%, g__Angelakisella(f__Ruminococcaceae) 0.01%, g__Thomasclavelia(f__Coprobacillaceae) 0.01%, g__Clostridium_AE 0.01%, g__Eubacterium(f__Eubacteriaceae) 0.01%, g__Clostridium_AC 0.01%, g__Enterococcus_B(f__Enterococcaceae) 0.01%, g__JAZOXB01(f__Oscillospiraceae) 0.01%, g__Clostridium_C 0.01%, g__UBA701 0.01%, g__Bittarella(f__Ruminococcaceae) 0.01%, g__SVQP01(f__CAG-272) 0.01%, g__CAG-170(f__Oscillospiraceae) 0.01%, g__Colivicinus(f__Erysipelotrichaceae) 0.01%, g__Acetocimmeria(f__UBA3575) 0.01%, g__UBA3561(f__UBA3561) 0.01%, g__GPS1B09(f__Dethiobacteraceae) 0.01%, g__JN-9 0.01%, g__Clostridium_AY 0.01%, g__Phocaeicola_A(f__Bacteroidaceae) 0.01%, g__Tidjanibacter(f__Rikenellaceae) 0.01%, g__Oscillibacter(f__Oscillospiraceae) 0.01%, g__JAGHEK01(f__Peptostreptococcaceae) 0.01%, g__Bulleidia(f__Erysipelotrichaceae) 0.01%, g__Dorea(f__Lachnospiraceae) 0.01%, g__Oribacterium(f__Lachnospiraceae) 0.01%, g__Intestinimonas(f__Oscillospiraceae) 0.01%, g__CAG-103(f__Oscillospiraceae) 0.01%, g__PPXY01(f__Tepidimicrobiaceae) 0.01%, g__Limisoma(f__Muribaculaceae) 0.01%, g__Escherichia(f__Enterobacteriaceae) 0.01%, g__UBA1685(f__CAG-138) 0.01%, g__Avelusimicrobium(f__Elusimicrobiaceae) 0.01%, g__Oliverpabstia(f__Lachnospiraceae) 0.01%, g__Anaerotignum_A(f__Anaerotignaceae) 0.01%, g__SUG393(f__Lachnospiraceae) 0.01%, g__JAENYD01(f__Ch29) 0.01%, g__JABCPO02(f__CAG-508) 0.01%, g__WRKY01(f__Acutalibacteraceae) 0.01%, g__Haloimpatiens 0.01%, g__UBA11549(f__CAG-977) 0.01%, g__Muricomes(f__Lachnospiraceae) 0.01%, g__Corynebacterium(f__Mycobacteriaceae) 0.01%, g__UMGS1202(f__Oscillospiraceae) 0.01%, g__UBA737(f__Acutalibacteraceae) 0.01%, g__Massilioclostridium(f__Ruminococcaceae) 0.01%, g__Duodenibacillus(f__Burkholderiaceae_F) 0.01%, g__CAG-873(f__Muribaculaceae) 0.01%, g__CAKQDS01(f__Anaeroplasmataceae) 0.01%, g__Ventrisoma(f__Lachnospiraceae) 0.01%, g__Clostridium_AG 0.01%, g__CANRES01(f__CAG-508) 0.01%, g__UBA4951(f__CAG-826) 0.01%, g__Massiliimalia(f__Ruminococcaceae) 0.01%, g__HGM13634(f__CAG-508) 0.01%, g__UMGS1851(f__UBA1255) 0.01%, g__CAG-488(f__Acutalibacteraceae) 0.01%, g__UBA3282(f__Lachnospiraceae) 0.01%, g__Hydrogeniiclostridium(f__Acutalibacteraceae) 0.01%, g__Succinivibrio(f__Succinivibrionaceae) 0.01%, g__Faecalimonas(f__Lachnospiraceae) 0.01%, g__W3P20-009(f__Marinilabiliaceae) 0.01%, g__Faecalicatena_A(f__Lachnospiraceae) 0.01%, g__JAAZDF01 0.01%, g__Lepagella(f__Muribaculaceae) 0.01%, g__CAMYVO01(f__CAG-508) 0.01%, g__Blautia_A(f__Lachnospiraceae) 0.01%, g__Clostridium_AI(f__Lachnospiraceae) 0.01%
+      post_transform:
+      - raw_value: g__Clostridium 22.49%
+        name: gtdb:g__Clostridium
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '22.49'
+      - raw_value: g__Sarcina 17.36%
+        name: gtdb:g__Sarcina
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '17.36'
+      - raw_value: g__Clostridium_F 8.28%
+        name: gtdb:g__Clostridium_F
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '8.28'
+      - raw_value: g__CAG-269(f__CAG-508) 4.15%
+        name: gtdb:g__CAG-269
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '4.15'
+      - raw_value: g__Otoolea(f__Lachnospiraceae) 3.61%
+        name: gtdb:g__Otoolea
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '3.61'
+      - raw_value: g__Clostridium_AQ(f__Erysipelotrichaceae) 2.69%
+        name: gtdb:g__Clostridium_AQ
+        taxonomic_parent: gtdb:f__Erysipelotrichaceae
+        taxonomic_parent_rank: family
+        percent: '2.69'
+      - raw_value: g__Clostridium_J 2.04%
+        name: gtdb:g__Clostridium_J
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '2.04'
+      - raw_value: g__Clostridium_H 1.92%
+        name: gtdb:g__Clostridium_H
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '1.92'
+      - raw_value: g__Enterocloster(f__Lachnospiraceae) 1.71%
+        name: gtdb:g__Enterocloster
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '1.71'
+      - raw_value: g__Clostridium_B 1.42%
+        name: gtdb:g__Clostridium_B
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '1.42'
+      - raw_value: g__Clostridium_AD 1.23%
+        name: gtdb:g__Clostridium_AD
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '1.23'
+      - raw_value: g__Clostridium_G 1.11%
+        name: gtdb:g__Clostridium_G
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '1.11'
+      - raw_value: g__Eubacterium_F(f__Lachnospiraceae) 1.04%
+        name: gtdb:g__Eubacterium_F
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '1.04'
+      - raw_value: g__Butyribacter(f__Lachnospiraceae) 0.88%
+        name: gtdb:g__Butyribacter
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.88'
+      - raw_value: g__Scatovivens(f__CAG-508) 0.84%
+        name: gtdb:g__Scatovivens
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.84'
+      - raw_value: g__Caccovicinus(f__Lachnospiraceae) 0.82%
+        name: gtdb:g__Caccovicinus
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.82'
+      - raw_value: g__CAG-273(f__CAG-508) 0.82%
+        name: gtdb:g__CAG-273
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.82'
+      - raw_value: g__CAG-245(f__CAG-508) 0.81%
+        name: gtdb:g__CAG-245
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.81'
+      - raw_value: g__Brotaphodocola(f__Lachnospiraceae) 0.75%
+        name: gtdb:g__Brotaphodocola
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.75'
+      - raw_value: g__Merdicola(f__CAG-508) 0.72%
+        name: gtdb:g__Merdicola
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.72'
+      - raw_value: g__Coprococcus(f__Lachnospiraceae) 0.71%
+        name: gtdb:g__Coprococcus
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.71'
+      - raw_value: g__Coprococcus_C(f__Lachnospiraceae) 0.66%
+        name: gtdb:g__Coprococcus_C
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.66'
+      - raw_value: g__PeH17(f__CAG-138) 0.65%
+        name: gtdb:g__PeH17
+        taxonomic_parent: gtdb:f__CAG-138
+        taxonomic_parent_rank: family
+        percent: '0.65'
+      - raw_value: g__Pilosibacter(f__Lachnospiraceae) 0.64%
+        name: gtdb:g__Pilosibacter
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.64'
+      - raw_value: g__Acetatifactor(f__Lachnospiraceae) 0.59%
+        name: gtdb:g__Acetatifactor
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.59'
+      - raw_value: g__Lawsonibacter(f__Oscillospiraceae) 0.58%
+        name: gtdb:g__Lawsonibacter
+        taxonomic_parent: gtdb:f__Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.58'
+      - raw_value: g__CAG-177(f__Acutalibacteraceae) 0.55%
+        name: gtdb:g__CAG-177
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.55'
+      - raw_value: g__Coprocola(f__Anaerotignaceae) 0.55%
+        name: gtdb:g__Coprocola
+        taxonomic_parent: gtdb:f__Anaerotignaceae
+        taxonomic_parent_rank: family
+        percent: '0.55'
+      - raw_value: g__CAG-465(f__CAG-465) 0.55%
+        name: gtdb:g__CAG-465
+        taxonomic_parent: gtdb:f__CAG-465
+        taxonomic_parent_rank: family
+        percent: '0.55'
+      - raw_value: g__CAG-492(f__CAG-508) 0.48%
+        name: gtdb:g__CAG-492
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.48'
+      - raw_value: g__CAG-1000(f__UBA660) 0.48%
+        name: gtdb:g__CAG-1000
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.48'
+      - raw_value: g__Clostridium_S 0.43%
+        name: gtdb:g__Clostridium_S
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.43'
+      - raw_value: g__CAG-590(f__Lachnospiraceae) 0.42%
+        name: gtdb:g__CAG-590
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.42'
+      - raw_value: g__CAG-452(f__CAG-508) 0.36%
+        name: gtdb:g__CAG-452
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.36'
+      - raw_value: g__CAG-632(f__Lachnospiraceae) 0.35%
+        name: gtdb:g__CAG-632
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.35'
+      - raw_value: g__UMGS1994(f__CAG-508) 0.35%
+        name: gtdb:g__UMGS1994
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.35'
+      - raw_value: g__Aphodocola(f__UBA660) 0.35%
+        name: gtdb:g__Aphodocola
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.35'
+      - raw_value: g__Jutongia(f__Lachnospiraceae) 0.35%
+        name: gtdb:g__Jutongia
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.35'
+      - raw_value: g__RGIG8482(f__CAG-508) 0.35%
+        name: gtdb:g__RGIG8482
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.35'
+      - raw_value: g__UMGS1370(f__Lachnospiraceae) 0.33%
+        name: gtdb:g__UMGS1370
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.33'
+      - raw_value: g__Negativibacillus(f__Ruminococcaceae) 0.33%
+        name: gtdb:g__Negativibacillus
+        taxonomic_parent: gtdb:f__Ruminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.33'
+      - raw_value: g__CAG-793(f__CAG-508) 0.33%
+        name: gtdb:g__CAG-793
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.33'
+      - raw_value: g__Clostridium_L 0.33%
+        name: gtdb:g__Clostridium_L
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.33'
+      - raw_value: g__Stercorousia(f__Gastranaerophilaceae) 0.32%
+        name: gtdb:g__Stercorousia
+        taxonomic_parent: gtdb:f__Gastranaerophilaceae
+        taxonomic_parent_rank: family
+        percent: '0.32'
+      - raw_value: g__CALXVA01(f__CAG-508) 0.32%
+        name: gtdb:g__CALXVA01
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.32'
+      - raw_value: g__Clostridium_X 0.27%
+        name: gtdb:g__Clostridium_X
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.27'
+      - raw_value: g__Alitiscatomonas(f__Lachnospiraceae) 0.27%
+        name: gtdb:g__Alitiscatomonas
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.27'
+      - raw_value: g__Clostridium_AM 0.26%
+        name: gtdb:g__Clostridium_AM
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.26'
+      - raw_value: g__Phil1(f__CAG-138) 0.26%
+        name: gtdb:g__Phil1
+        taxonomic_parent: gtdb:f__CAG-138
+        taxonomic_parent_rank: family
+        percent: '0.26'
+      - raw_value: g__DNVW01(f__CAG-508) 0.25%
+        name: gtdb:g__DNVW01
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.25'
+      - raw_value: g__Clostridium_I 0.22%
+        name: gtdb:g__Clostridium_I
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.22'
+      - raw_value: g__CAG-628(f__UBA660) 0.22%
+        name: gtdb:g__CAG-628
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.22'
+      - raw_value: g__Clostridioides(f__Peptostreptococcaceae) 0.2%
+        name: gtdb:g__Clostridioides
+        taxonomic_parent: gtdb:f__Peptostreptococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.20'
+      - raw_value: g__Prevotella(f__Bacteroidaceae) 0.2%
+        name: gtdb:g__Prevotella
+        taxonomic_parent: gtdb:f__Bacteroidaceae
+        taxonomic_parent_rank: family
+        percent: '0.20'
+      - raw_value: g__Suilimivivens(f__Lachnospiraceae) 0.2%
+        name: gtdb:g__Suilimivivens
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.20'
+      - raw_value: g__CAG-568(f__CAG-288) 0.19%
+        name: gtdb:g__CAG-568
+        taxonomic_parent: gtdb:f__CAG-288
+        taxonomic_parent_rank: family
+        percent: '0.19'
+      - raw_value: g__CAG-417(f__UBA660) 0.19%
+        name: gtdb:g__CAG-417
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.19'
+      - raw_value: g__Faecalibacillus(f__Coprobacillaceae) 0.19%
+        name: gtdb:g__Faecalibacillus
+        taxonomic_parent: gtdb:f__Coprobacillaceae
+        taxonomic_parent_rank: family
+        percent: '0.19'
+      - raw_value: g__UMGS1781(f__CAG-508) 0.19%
+        name: gtdb:g__UMGS1781
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.19'
+      - raw_value: g__CAG-710(f__UBA660) 0.19%
+        name: gtdb:g__CAG-710
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.19'
+      - raw_value: g__Clostridium_AB(f__Caloramatoraceae) 0.19%
+        name: gtdb:g__Clostridium_AB
+        taxonomic_parent: gtdb:f__Caloramatoraceae
+        taxonomic_parent_rank: family
+        percent: '0.19'
+      - raw_value: g__CAKPSH01(f__CAG-508) 0.17%
+        name: gtdb:g__CAKPSH01
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.17'
+      - raw_value: g__Intestinibacter(f__Peptostreptococcaceae) 0.17%
+        name: gtdb:g__Intestinibacter
+        taxonomic_parent: gtdb:f__Peptostreptococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.17'
+      - raw_value: g__CAG-307(f__Anaeroplasmataceae) 0.17%
+        name: gtdb:g__CAG-307
+        taxonomic_parent: gtdb:f__Anaeroplasmataceae
+        taxonomic_parent_rank: family
+        percent: '0.17'
+      - raw_value: g__Lacrimispora(f__Lachnospiraceae) 0.16%
+        name: gtdb:g__Lacrimispora
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.16'
+      - raw_value: g__CAG-1024(f__CAG-138) 0.16%
+        name: gtdb:g__CAG-1024
+        taxonomic_parent: gtdb:f__CAG-138
+        taxonomic_parent_rank: family
+        percent: '0.16'
+      - raw_value: g__Onthousia(f__UBA660) 0.16%
+        name: gtdb:g__Onthousia
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.16'
+      - raw_value: g__Onthocola_B(f__UBA660) 0.16%
+        name: gtdb:g__Onthocola_B
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.16'
+      - raw_value: g__JAAWPK01(f__CAG-508) 0.16%
+        name: gtdb:g__JAAWPK01
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.16'
+      - raw_value: g__CAG-349(f__CAG-917) 0.16%
+        name: gtdb:g__CAG-349
+        taxonomic_parent: gtdb:f__CAG-917
+        taxonomic_parent_rank: family
+        percent: '0.16'
+      - raw_value: g__CAG-964(f__Acutalibacteraceae) 0.16%
+        name: gtdb:g__CAG-964
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.16'
+      - raw_value: g__Eubacterium_R(f__Acutalibacteraceae) 0.14%
+        name: gtdb:g__Eubacterium_R
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.14'
+      - raw_value: g__CAG-533(f__UBA660) 0.14%
+        name: gtdb:g__CAG-533
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.14'
+      - raw_value: g__Clostridium_T 0.14%
+        name: gtdb:g__Clostridium_T
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.14'
+      - raw_value: g__Limenecus(f__Gastranaerophilaceae) 0.14%
+        name: gtdb:g__Limenecus
+        taxonomic_parent: gtdb:f__Gastranaerophilaceae
+        taxonomic_parent_rank: family
+        percent: '0.14'
+      - raw_value: g__CAG-302(f__UBA660) 0.13%
+        name: gtdb:g__CAG-302
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.13'
+      - raw_value: g__CAG-411(f__Lachnospiraceae) 0.13%
+        name: gtdb:g__CAG-411
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.13'
+      - raw_value: g__CANRXD01(f__Lachnospiraceae) 0.12%
+        name: gtdb:g__CANRXD01
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.12'
+      - raw_value: g__CAG-1193(f__UBA660) 0.12%
+        name: gtdb:g__CAG-1193
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.12'
+      - raw_value: g__CALYAK01(f__CAG-508) 0.12%
+        name: gtdb:g__CALYAK01
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.12'
+      - raw_value: g__Faecalispora(f__Acutalibacteraceae) 0.12%
+        name: gtdb:g__Faecalispora
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.12'
+      - raw_value: g__Clostridium_AT 0.12%
+        name: gtdb:g__Clostridium_AT
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.12'
+      - raw_value: g__CAG-557(f__Acutalibacteraceae) 0.1%
+        name: gtdb:g__CAG-557
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.10'
+      - raw_value: g__Terrisporobacter(f__Peptostreptococcaceae) 0.1%
+        name: gtdb:g__Terrisporobacter
+        taxonomic_parent: gtdb:f__Peptostreptococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.10'
+      - raw_value: g__CAG-217(f__Acutalibacteraceae) 0.1%
+        name: gtdb:g__CAG-217
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.10'
+      - raw_value: g__Paraclostridium(f__Peptostreptococcaceae) 0.1%
+        name: gtdb:g__Paraclostridium
+        taxonomic_parent: gtdb:f__Peptostreptococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.10'
+      - raw_value: g__CAG-762(f__UBA660) 0.1%
+        name: gtdb:g__CAG-762
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.10'
+      - raw_value: g__Clostridium_R(f__Lachnospiraceae) 0.1%
+        name: gtdb:g__Clostridium_R
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.10'
+      - raw_value: g__Clostridium_AO 0.1%
+        name: gtdb:g__Clostridium_AO
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.10'
+      - raw_value: g__CAG-448(f__CAG-272) 0.1%
+        name: gtdb:g__CAG-448
+        taxonomic_parent: gtdb:f__CAG-272
+        taxonomic_parent_rank: family
+        percent: '0.10'
+      - raw_value: g__Aphodomorpha(f__CAG-138) 0.1%
+        name: gtdb:g__Aphodomorpha
+        taxonomic_parent: gtdb:f__CAG-138
+        taxonomic_parent_rank: family
+        percent: '0.10'
+      - raw_value: g__Clostridium_AR 0.1%
+        name: gtdb:g__Clostridium_AR
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.10'
+      - raw_value: g__Vescimonas(f__Oscillospiraceae) 0.09%
+        name: gtdb:g__Vescimonas
+        taxonomic_parent: gtdb:f__Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__CAG-914(f__UBA660) 0.09%
+        name: gtdb:g__CAG-914
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Mediterraneibacter(f__Lachnospiraceae) 0.09%
+        name: gtdb:g__Mediterraneibacter
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Hungateiclostridium(f__Acetivibrionaceae) 0.09%
+        name: gtdb:g__Hungateiclostridium
+        taxonomic_parent: gtdb:f__Acetivibrionaceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Clostridium_AU 0.09%
+        name: gtdb:g__Clostridium_AU
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.09'
+      - raw_value: g__Acutalibacter(f__Acutalibacteraceae) 0.09%
+        name: gtdb:g__Acutalibacter
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Clostridium_AP(f__Lachnospiraceae) 0.07%
+        name: gtdb:g__Clostridium_AP
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.07'
+      - raw_value: g__QZDW01(f__Lachnospiraceae) 0.07%
+        name: gtdb:g__QZDW01
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.07'
+      - raw_value: g__Ventrousia(f__Butyricicoccaceae) 0.07%
+        name: gtdb:g__Ventrousia
+        taxonomic_parent: gtdb:f__Butyricicoccaceae
+        taxonomic_parent_rank: family
+        percent: '0.07'
+      - raw_value: g__RUG13868(f__UBA660) 0.07%
+        name: gtdb:g__RUG13868
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.07'
+      - raw_value: g__Pseudoclostridium(f__DSM-5807) 0.07%
+        name: gtdb:g__Pseudoclostridium
+        taxonomic_parent: gtdb:f__DSM-5807
+        taxonomic_parent_rank: family
+        percent: '0.07'
+      - raw_value: g__Laedolimicola(f__Lachnospiraceae) 0.07%
+        name: gtdb:g__Laedolimicola
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.07'
+      - raw_value: g__Colicola(f__Paludibacteraceae) 0.07%
+        name: gtdb:g__Colicola
+        taxonomic_parent: gtdb:f__Paludibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.07'
+      - raw_value: g__Eisenbergiella(f__Lachnospiraceae) 0.07%
+        name: gtdb:g__Eisenbergiella
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.07'
+      - raw_value: g__Clostridium_AK 0.07%
+        name: gtdb:g__Clostridium_AK
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.07'
+      - raw_value: g__UMGS1864(f__CAG-508) 0.07%
+        name: gtdb:g__UMGS1864
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.07'
+      - raw_value: g__CAG-433(f__UBA660) 0.07%
+        name: gtdb:g__CAG-433
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.07'
+      - raw_value: g__Romboutsia_E(f__Peptostreptococcaceae) 0.06%
+        name: gtdb:g__Romboutsia_E
+        taxonomic_parent: gtdb:f__Peptostreptococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__CAMEON01(f__CAG-272) 0.06%
+        name: gtdb:g__CAMEON01
+        taxonomic_parent: gtdb:f__CAG-272
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Schaedlerella(f__Lachnospiraceae) 0.06%
+        name: gtdb:g__Schaedlerella
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Andreesenella(f__Natronincolaceae) 0.06%
+        name: gtdb:g__Andreesenella
+        taxonomic_parent: gtdb:f__Natronincolaceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__UMGS1663(f__CAG-508) 0.06%
+        name: gtdb:g__UMGS1663
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__SVTX01(f__CAG-272) 0.06%
+        name: gtdb:g__SVTX01
+        taxonomic_parent: gtdb:f__CAG-272
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__UMGS1071(f__Acutalibacteraceae) 0.06%
+        name: gtdb:g__UMGS1071
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Peptacetobacter(f__Peptostreptococcaceae) 0.06%
+        name: gtdb:g__Peptacetobacter
+        taxonomic_parent: gtdb:f__Peptostreptococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__CAMCHB01(f__CAG-508) 0.06%
+        name: gtdb:g__CAMCHB01
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Claveliimonas(f__Lachnospiraceae) 0.06%
+        name: gtdb:g__Claveliimonas
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Treponema_D(f__Treponemataceae) 0.06%
+        name: gtdb:g__Treponema_D
+        taxonomic_parent: gtdb:f__Treponemataceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Lachnospira(f__Lachnospiraceae) 0.06%
+        name: gtdb:g__Lachnospira
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Ruminococcoides(f__Acutalibacteraceae) 0.06%
+        name: gtdb:g__Ruminococcoides
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__SY8519(f__Lachnospiraceae) 0.06%
+        name: gtdb:g__SY8519
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__CABSIM01(f__Lachnospiraceae) 0.06%
+        name: gtdb:g__CABSIM01
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Pseudoruminococcus(f__Acutalibacteraceae) 0.06%
+        name: gtdb:g__Pseudoruminococcus
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Roseburia(f__Lachnospiraceae) 0.06%
+        name: gtdb:g__Roseburia
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Clostridium_AA 0.06%
+        name: gtdb:g__Clostridium_AA
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.06'
+      - raw_value: g__Scatosoma(f__Borkfalkiaceae) 0.06%
+        name: gtdb:g__Scatosoma
+        taxonomic_parent: gtdb:f__Borkfalkiaceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__UMGS1901(f__CAG-508) 0.06%
+        name: gtdb:g__UMGS1901
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Clostridium_AN 0.06%
+        name: gtdb:g__Clostridium_AN
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.06'
+      - raw_value: g__Faecalibacterium(f__Ruminococcaceae) 0.06%
+        name: gtdb:g__Faecalibacterium
+        taxonomic_parent: gtdb:f__Ruminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Ornithospirochaeta(f__Sphaerochaetaceae) 0.06%
+        name: gtdb:g__Ornithospirochaeta
+        taxonomic_parent: gtdb:f__Sphaerochaetaceae
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Cryptobacteroides(f__UBA932) 0.06%
+        name: gtdb:g__Cryptobacteroides
+        taxonomic_parent: gtdb:f__UBA932
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Hominilimicola(f__UBA1381) 0.06%
+        name: gtdb:g__Hominilimicola
+        taxonomic_parent: gtdb:f__UBA1381
+        taxonomic_parent_rank: family
+        percent: '0.06'
+      - raw_value: g__Anaerotardibacter(f__Eggerthellaceae) 0.04%
+        name: gtdb:g__Anaerotardibacter
+        taxonomic_parent: gtdb:f__Eggerthellaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Collinsella(f__Coriobacteriaceae) 0.04%
+        name: gtdb:g__Collinsella
+        taxonomic_parent: gtdb:f__Coriobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Faecalicatena(f__Lachnospiraceae) 0.04%
+        name: gtdb:g__Faecalicatena
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Pseudoflavonifractor_A(f__Oscillospiraceae) 0.04%
+        name: gtdb:g__Pseudoflavonifractor_A
+        taxonomic_parent: gtdb:f__Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__CAG-288(f__CAG-288) 0.04%
+        name: gtdb:g__CAG-288
+        taxonomic_parent: gtdb:f__CAG-288
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Parabacteroides(f__Tannerellaceae) 0.04%
+        name: gtdb:g__Parabacteroides
+        taxonomic_parent: gtdb:f__Tannerellaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Spyradomonas(f__Gastranaerophilaceae) 0.04%
+        name: gtdb:g__Spyradomonas
+        taxonomic_parent: gtdb:f__Gastranaerophilaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Schnuerera(f__Tepidimicrobiaceae) 0.04%
+        name: gtdb:g__Schnuerera
+        taxonomic_parent: gtdb:f__Tepidimicrobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Clostridium_AF 0.04%
+        name: gtdb:g__Clostridium_AF
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+      - raw_value: g__Bacteroides(f__Bacteroidaceae) 0.04%
+        name: gtdb:g__Bacteroides
+        taxonomic_parent: gtdb:f__Bacteroidaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Hominicoprocola(f__Oscillospiraceae) 0.04%
+        name: gtdb:g__Hominicoprocola
+        taxonomic_parent: gtdb:f__Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Gemmiger(f__Ruminococcaceae) 0.04%
+        name: gtdb:g__Gemmiger
+        taxonomic_parent: gtdb:f__Ruminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__CAJFUH01(f__Acutalibacteraceae) 0.04%
+        name: gtdb:g__CAJFUH01
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Clostridium_Z 0.04%
+        name: gtdb:g__Clostridium_Z
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+      - raw_value: g__Alistipes(f__Rikenellaceae) 0.04%
+        name: gtdb:g__Alistipes
+        taxonomic_parent: gtdb:f__Rikenellaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Luoshenia(f__GCA-900066905) 0.04%
+        name: gtdb:g__Luoshenia
+        taxonomic_parent: gtdb:f__GCA-900066905
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Limivivens(f__Lachnospiraceae) 0.04%
+        name: gtdb:g__Limivivens
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Romboutsia(f__Peptostreptococcaceae) 0.04%
+        name: gtdb:g__Romboutsia
+        taxonomic_parent: gtdb:f__Peptostreptococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Neoclostridium(f__Pumilibacteraceae) 0.04%
+        name: gtdb:g__Neoclostridium
+        taxonomic_parent: gtdb:f__Pumilibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Lachnoclostridium(f__Lachnospiraceae) 0.04%
+        name: gtdb:g__Lachnoclostridium
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Clostridium_AW 0.04%
+        name: gtdb:g__Clostridium_AW
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+      - raw_value: g__Thermocaproicibacter(f__Acutalibacteraceae) 0.04%
+        name: gtdb:g__Thermocaproicibacter
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Paratractidigestivibacter(f__Atopobiaceae) 0.04%
+        name: gtdb:g__Paratractidigestivibacter
+        taxonomic_parent: gtdb:f__Atopobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Anaeromassilibacillus(f__Acutalibacteraceae) 0.03%
+        name: gtdb:g__Anaeromassilibacillus
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__CAG-791(f__Lachnospiraceae) 0.03%
+        name: gtdb:g__CAG-791
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__RUG11788(f__UBA660) 0.03%
+        name: gtdb:g__RUG11788
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__UBA3402(f__Lachnospiraceae) 0.03%
+        name: gtdb:g__UBA3402
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Longicatena(f__Erysipelotrichaceae) 0.03%
+        name: gtdb:g__Longicatena
+        taxonomic_parent: gtdb:f__Erysipelotrichaceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Ruminiclostridium(f__DSM-1351) 0.03%
+        name: gtdb:g__Ruminiclostridium
+        taxonomic_parent: gtdb:f__DSM-1351
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__UMGS1649(f__CAG-465) 0.03%
+        name: gtdb:g__UMGS1649
+        taxonomic_parent: gtdb:f__CAG-465
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Clostridium_AV 0.03%
+        name: gtdb:g__Clostridium_AV
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: g__Blautia(f__Lachnospiraceae) 0.03%
+        name: gtdb:g__Blautia
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Caproicibacter(f__Acutalibacteraceae) 0.03%
+        name: gtdb:g__Caproicibacter
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__UMGS1933(f__CAG-508) 0.03%
+        name: gtdb:g__UMGS1933
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Zag111(f__Gastranaerophilaceae) 0.03%
+        name: gtdb:g__Zag111
+        taxonomic_parent: gtdb:f__Gastranaerophilaceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Porcipelethomonas(f__Ruminococcaceae) 0.03%
+        name: gtdb:g__Porcipelethomonas
+        taxonomic_parent: gtdb:f__Ruminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Marvinbryantia(f__Lachnospiraceae) 0.03%
+        name: gtdb:g__Marvinbryantia
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Lachnoclostridium_A(f__Lachnospiraceae) 0.03%
+        name: gtdb:g__Lachnoclostridium_A
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Butyricicoccus_A(f__Butyricicoccaceae) 0.03%
+        name: gtdb:g__Butyricicoccus_A
+        taxonomic_parent: gtdb:f__Butyricicoccaceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Clostridium_AH 0.03%
+        name: gtdb:g__Clostridium_AH
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: g__Flavonifractor(f__Oscillospiraceae) 0.03%
+        name: gtdb:g__Flavonifractor
+        taxonomic_parent: gtdb:f__Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Hominimerdicola(f__Ruminococcaceae) 0.03%
+        name: gtdb:g__Hominimerdicola
+        taxonomic_parent: gtdb:f__Ruminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Desulfopertinax(f__Desulforudaceae) 0.03%
+        name: gtdb:g__Desulfopertinax
+        taxonomic_parent: gtdb:f__Desulforudaceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__SFEL01(f__CAG-138) 0.03%
+        name: gtdb:g__SFEL01
+        taxonomic_parent: gtdb:f__CAG-138
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__CAZGUG01(f__Ch29) 0.03%
+        name: gtdb:g__CAZGUG01
+        taxonomic_parent: gtdb:f__Ch29
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Clostridium_D 0.03%
+        name: gtdb:g__Clostridium_D
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: g__Clostridium_A(f__Acutalibacteraceae) 0.03%
+        name: gtdb:g__Clostridium_A
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__CAKUFA01(f__Aristaeellaceae) 0.03%
+        name: gtdb:g__CAKUFA01
+        taxonomic_parent: gtdb:f__Aristaeellaceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__JAEELC01(f__Anaeroplasmataceae) 0.03%
+        name: gtdb:g__JAEELC01
+        taxonomic_parent: gtdb:f__Anaeroplasmataceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Alloprevotella(f__Bacteroidaceae) 0.03%
+        name: gtdb:g__Alloprevotella
+        taxonomic_parent: gtdb:f__Bacteroidaceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Gallintestinimicrobium(f__Lachnospiraceae) 0.03%
+        name: gtdb:g__Gallintestinimicrobium
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__CHH4-2(f__Lachnospiraceae) 0.03%
+        name: gtdb:g__CHH4-2
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__JG1575 0.03%
+        name: gtdb:g__JG1575
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: g__Anaerotignum(f__Anaerotignaceae) 0.03%
+        name: gtdb:g__Anaerotignum
+        taxonomic_parent: gtdb:f__Anaerotignaceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__UBA699 0.03%
+        name: gtdb:g__UBA699
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: g__JAENYX01(f__Ch29) 0.03%
+        name: gtdb:g__JAENYX01
+        taxonomic_parent: gtdb:f__Ch29
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__DLAJ01(f__Lachnospiraceae) 0.03%
+        name: gtdb:g__DLAJ01
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Extibacter(f__Lachnospiraceae) 0.03%
+        name: gtdb:g__Extibacter
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Herbivorax(f__Acetivibrionaceae) 0.03%
+        name: gtdb:g__Herbivorax
+        taxonomic_parent: gtdb:f__Acetivibrionaceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Egerieisoma(f__UBA1255) 0.03%
+        name: gtdb:g__Egerieisoma
+        taxonomic_parent: gtdb:f__UBA1255
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Clostridium_K 0.03%
+        name: gtdb:g__Clostridium_K
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: g__Allocoprobacillus(f__Coprobacillaceae) 0.03%
+        name: gtdb:g__Allocoprobacillus
+        taxonomic_parent: gtdb:f__Coprobacillaceae
+        taxonomic_parent_rank: family
+        percent: '0.03'
+      - raw_value: g__Clostridium_AS 0.01%
+        name: gtdb:g__Clostridium_AS
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__Faecalimicrobium(f__Peptostreptococcaceae) 0.01%
+        name: gtdb:g__Faecalimicrobium
+        taxonomic_parent: gtdb:f__Peptostreptococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Hungatella(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Hungatella
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UBA3210(f__CAG-449) 0.01%
+        name: gtdb:g__UBA3210
+        taxonomic_parent: gtdb:f__CAG-449
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Ligilactobacillus(f__Lactobacillaceae) 0.01%
+        name: gtdb:g__Ligilactobacillus
+        taxonomic_parent: gtdb:f__Lactobacillaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Caproiciproducens(f__Acutalibacteraceae) 0.01%
+        name: gtdb:g__Caproiciproducens
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Diplocloster(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Diplocloster
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UMGS1754(f__CAG-508) 0.01%
+        name: gtdb:g__UMGS1754
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Paramuribaculum(f__Muribaculaceae) 0.01%
+        name: gtdb:g__Paramuribaculum
+        taxonomic_parent: gtdb:f__Muribaculaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Clostridium_AX 0.01%
+        name: gtdb:g__Clostridium_AX
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__CAOJXM01(f__CAG-508) 0.01%
+        name: gtdb:g__CAOJXM01
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Virgibacillus(f__Amphibacillaceae) 0.01%
+        name: gtdb:g__Virgibacillus
+        taxonomic_parent: gtdb:f__Amphibacillaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__JACTOJ01 0.01%
+        name: gtdb:g__JACTOJ01
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__Enterosoma(f__CAG-288) 0.01%
+        name: gtdb:g__Enterosoma
+        taxonomic_parent: gtdb:f__CAG-288
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__SCN-57-10(f__Butyricicoccaceae) 0.01%
+        name: gtdb:g__SCN-57-10
+        taxonomic_parent: gtdb:f__Butyricicoccaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UBA3567(f__UBA3567) 0.01%
+        name: gtdb:g__UBA3567
+        taxonomic_parent: gtdb:f__UBA3567
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UBA6398(f__Bacteroidaceae) 0.01%
+        name: gtdb:g__UBA6398
+        taxonomic_parent: gtdb:f__Bacteroidaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Paraprevotella(f__Bacteroidaceae) 0.01%
+        name: gtdb:g__Paraprevotella
+        taxonomic_parent: gtdb:f__Bacteroidaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Anaerostipes(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Anaerostipes
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Aminipila(f__Anaerovoracaceae) 0.01%
+        name: gtdb:g__Aminipila
+        taxonomic_parent: gtdb:f__Anaerovoracaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__JAISOV01(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__JAISOV01
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__JBJFCE01(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__JBJFCE01
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__CAKRJP01(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__CAKRJP01
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Succiniclasticum(f__Acidaminococcaceae) 0.01%
+        name: gtdb:g__Succiniclasticum
+        taxonomic_parent: gtdb:f__Acidaminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Bifidobacterium(f__Bifidobacteriaceae) 0.01%
+        name: gtdb:g__Bifidobacterium
+        taxonomic_parent: gtdb:f__Bifidobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__GCA-014931565(f__PWPR01) 0.01%
+        name: gtdb:g__GCA-014931565
+        taxonomic_parent: gtdb:f__PWPR01
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Maccoyibacter(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Maccoyibacter
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UBA3569(f__UBA3569) 0.01%
+        name: gtdb:g__UBA3569
+        taxonomic_parent: gtdb:f__UBA3569
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Akkermansia(f__Akkermansiaceae) 0.01%
+        name: gtdb:g__Akkermansia
+        taxonomic_parent: gtdb:f__Akkermansiaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Copromonas(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Copromonas
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Minthosoma(f__Bacteroidaceae) 0.01%
+        name: gtdb:g__Minthosoma
+        taxonomic_parent: gtdb:f__Bacteroidaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UMGS872(f__UBA660) 0.01%
+        name: gtdb:g__UMGS872
+        taxonomic_parent: gtdb:f__UBA660
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Phascolarctobacterium_A(f__Acidaminococcaceae) 0.01%
+        name: gtdb:g__Phascolarctobacterium_A
+        taxonomic_parent: gtdb:f__Acidaminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Phocaeicola(f__Bacteroidaceae) 0.01%
+        name: gtdb:g__Phocaeicola
+        taxonomic_parent: gtdb:f__Bacteroidaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Anaerocolumna(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Anaerocolumna
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__CAG-238(f__Anaerovoracaceae) 0.01%
+        name: gtdb:g__CAG-238
+        taxonomic_parent: gtdb:f__Anaerovoracaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UBA1731(f__UBA1067) 0.01%
+        name: gtdb:g__UBA1731
+        taxonomic_parent: gtdb:f__UBA1067
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Ruthenibacterium(f__Ruminococcaceae) 0.01%
+        name: gtdb:g__Ruthenibacterium
+        taxonomic_parent: gtdb:f__Ruminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Angelakisella(f__Ruminococcaceae) 0.01%
+        name: gtdb:g__Angelakisella
+        taxonomic_parent: gtdb:f__Ruminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Thomasclavelia(f__Coprobacillaceae) 0.01%
+        name: gtdb:g__Thomasclavelia
+        taxonomic_parent: gtdb:f__Coprobacillaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Clostridium_AE 0.01%
+        name: gtdb:g__Clostridium_AE
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__Eubacterium(f__Eubacteriaceae) 0.01%
+        name: gtdb:g__Eubacterium
+        taxonomic_parent: gtdb:f__Eubacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Clostridium_AC 0.01%
+        name: gtdb:g__Clostridium_AC
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__Enterococcus_B(f__Enterococcaceae) 0.01%
+        name: gtdb:g__Enterococcus_B
+        taxonomic_parent: gtdb:f__Enterococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__JAZOXB01(f__Oscillospiraceae) 0.01%
+        name: gtdb:g__JAZOXB01
+        taxonomic_parent: gtdb:f__Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Clostridium_C 0.01%
+        name: gtdb:g__Clostridium_C
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__UBA701 0.01%
+        name: gtdb:g__UBA701
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__Bittarella(f__Ruminococcaceae) 0.01%
+        name: gtdb:g__Bittarella
+        taxonomic_parent: gtdb:f__Ruminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__SVQP01(f__CAG-272) 0.01%
+        name: gtdb:g__SVQP01
+        taxonomic_parent: gtdb:f__CAG-272
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__CAG-170(f__Oscillospiraceae) 0.01%
+        name: gtdb:g__CAG-170
+        taxonomic_parent: gtdb:f__Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Colivicinus(f__Erysipelotrichaceae) 0.01%
+        name: gtdb:g__Colivicinus
+        taxonomic_parent: gtdb:f__Erysipelotrichaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Acetocimmeria(f__UBA3575) 0.01%
+        name: gtdb:g__Acetocimmeria
+        taxonomic_parent: gtdb:f__UBA3575
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UBA3561(f__UBA3561) 0.01%
+        name: gtdb:g__UBA3561
+        taxonomic_parent: gtdb:f__UBA3561
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__GPS1B09(f__Dethiobacteraceae) 0.01%
+        name: gtdb:g__GPS1B09
+        taxonomic_parent: gtdb:f__Dethiobacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__JN-9 0.01%
+        name: gtdb:g__JN-9
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__Clostridium_AY 0.01%
+        name: gtdb:g__Clostridium_AY
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__Phocaeicola_A(f__Bacteroidaceae) 0.01%
+        name: gtdb:g__Phocaeicola_A
+        taxonomic_parent: gtdb:f__Bacteroidaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Tidjanibacter(f__Rikenellaceae) 0.01%
+        name: gtdb:g__Tidjanibacter
+        taxonomic_parent: gtdb:f__Rikenellaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Oscillibacter(f__Oscillospiraceae) 0.01%
+        name: gtdb:g__Oscillibacter
+        taxonomic_parent: gtdb:f__Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__JAGHEK01(f__Peptostreptococcaceae) 0.01%
+        name: gtdb:g__JAGHEK01
+        taxonomic_parent: gtdb:f__Peptostreptococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Bulleidia(f__Erysipelotrichaceae) 0.01%
+        name: gtdb:g__Bulleidia
+        taxonomic_parent: gtdb:f__Erysipelotrichaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Dorea(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Dorea
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Oribacterium(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Oribacterium
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Intestinimonas(f__Oscillospiraceae) 0.01%
+        name: gtdb:g__Intestinimonas
+        taxonomic_parent: gtdb:f__Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__CAG-103(f__Oscillospiraceae) 0.01%
+        name: gtdb:g__CAG-103
+        taxonomic_parent: gtdb:f__Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__PPXY01(f__Tepidimicrobiaceae) 0.01%
+        name: gtdb:g__PPXY01
+        taxonomic_parent: gtdb:f__Tepidimicrobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Limisoma(f__Muribaculaceae) 0.01%
+        name: gtdb:g__Limisoma
+        taxonomic_parent: gtdb:f__Muribaculaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Escherichia(f__Enterobacteriaceae) 0.01%
+        name: gtdb:g__Escherichia
+        taxonomic_parent: gtdb:f__Enterobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UBA1685(f__CAG-138) 0.01%
+        name: gtdb:g__UBA1685
+        taxonomic_parent: gtdb:f__CAG-138
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Avelusimicrobium(f__Elusimicrobiaceae) 0.01%
+        name: gtdb:g__Avelusimicrobium
+        taxonomic_parent: gtdb:f__Elusimicrobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Oliverpabstia(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Oliverpabstia
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Anaerotignum_A(f__Anaerotignaceae) 0.01%
+        name: gtdb:g__Anaerotignum_A
+        taxonomic_parent: gtdb:f__Anaerotignaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__SUG393(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__SUG393
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__JAENYD01(f__Ch29) 0.01%
+        name: gtdb:g__JAENYD01
+        taxonomic_parent: gtdb:f__Ch29
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__JABCPO02(f__CAG-508) 0.01%
+        name: gtdb:g__JABCPO02
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__WRKY01(f__Acutalibacteraceae) 0.01%
+        name: gtdb:g__WRKY01
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Haloimpatiens 0.01%
+        name: gtdb:g__Haloimpatiens
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__UBA11549(f__CAG-977) 0.01%
+        name: gtdb:g__UBA11549
+        taxonomic_parent: gtdb:f__CAG-977
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Muricomes(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Muricomes
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Corynebacterium(f__Mycobacteriaceae) 0.01%
+        name: gtdb:g__Corynebacterium
+        taxonomic_parent: gtdb:f__Mycobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UMGS1202(f__Oscillospiraceae) 0.01%
+        name: gtdb:g__UMGS1202
+        taxonomic_parent: gtdb:f__Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UBA737(f__Acutalibacteraceae) 0.01%
+        name: gtdb:g__UBA737
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Massilioclostridium(f__Ruminococcaceae) 0.01%
+        name: gtdb:g__Massilioclostridium
+        taxonomic_parent: gtdb:f__Ruminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Duodenibacillus(f__Burkholderiaceae_F) 0.01%
+        name: gtdb:g__Duodenibacillus
+        taxonomic_parent: gtdb:f__Burkholderiaceae_F
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__CAG-873(f__Muribaculaceae) 0.01%
+        name: gtdb:g__CAG-873
+        taxonomic_parent: gtdb:f__Muribaculaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__CAKQDS01(f__Anaeroplasmataceae) 0.01%
+        name: gtdb:g__CAKQDS01
+        taxonomic_parent: gtdb:f__Anaeroplasmataceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Ventrisoma(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Ventrisoma
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Clostridium_AG 0.01%
+        name: gtdb:g__Clostridium_AG
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__CANRES01(f__CAG-508) 0.01%
+        name: gtdb:g__CANRES01
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UBA4951(f__CAG-826) 0.01%
+        name: gtdb:g__UBA4951
+        taxonomic_parent: gtdb:f__CAG-826
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Massiliimalia(f__Ruminococcaceae) 0.01%
+        name: gtdb:g__Massiliimalia
+        taxonomic_parent: gtdb:f__Ruminococcaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__HGM13634(f__CAG-508) 0.01%
+        name: gtdb:g__HGM13634
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UMGS1851(f__UBA1255) 0.01%
+        name: gtdb:g__UMGS1851
+        taxonomic_parent: gtdb:f__UBA1255
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__CAG-488(f__Acutalibacteraceae) 0.01%
+        name: gtdb:g__CAG-488
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__UBA3282(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__UBA3282
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Hydrogeniiclostridium(f__Acutalibacteraceae) 0.01%
+        name: gtdb:g__Hydrogeniiclostridium
+        taxonomic_parent: gtdb:f__Acutalibacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Succinivibrio(f__Succinivibrionaceae) 0.01%
+        name: gtdb:g__Succinivibrio
+        taxonomic_parent: gtdb:f__Succinivibrionaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Faecalimonas(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Faecalimonas
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__W3P20-009(f__Marinilabiliaceae) 0.01%
+        name: gtdb:g__W3P20-009
+        taxonomic_parent: gtdb:f__Marinilabiliaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Faecalicatena_A(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Faecalicatena_A
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__JAAZDF01 0.01%
+        name: gtdb:g__JAAZDF01
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: g__Lepagella(f__Muribaculaceae) 0.01%
+        name: gtdb:g__Lepagella
+        taxonomic_parent: gtdb:f__Muribaculaceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__CAMYVO01(f__CAG-508) 0.01%
+        name: gtdb:g__CAMYVO01
+        taxonomic_parent: gtdb:f__CAG-508
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Blautia_A(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Blautia_A
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+      - raw_value: g__Clostridium_AI(f__Lachnospiraceae) 0.01%
+        name: gtdb:g__Clostridium_AI
+        taxonomic_parent: gtdb:f__Lachnospiraceae
+        taxonomic_parent_rank: family
+        percent: '0.01'
+    ncbi_taxon:
+      raw: g__Clostridium
+      post_qsv: g__Clostridium
+      post_transform: Clostridium
+- id: row07-genus-bacteria-croceifilum
+  row_index: 2
+  source_row: 4141
+  matched_criteria:
+  - 'gtdb_taxon_list: shortest nonempty'
+  - 'n_genomes: modal value'
+  - 'n_genomes: numeric minimum'
+  columns:
+    gtdb_taxon_list:
+      raw: g__Baia 100.0%
+      post_qsv: g__Baia 100.0%
+      post_transform:
+      - raw_value: g__Baia 100.0%
+        name: gtdb:g__Baia
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '100.00'
+    ncbi_taxon:
+      raw: g__Croceifilum
+      post_qsv: g__Croceifilum
+      post_transform: Croceifilum

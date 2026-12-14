@@ -1,0 +1,98 @@
+table: gtdb_vs_ncbi
+raw_source: gtdb_vs_ncbi/derived/class.csv
+post_qsv_source: gtdb_vs_ncbi/post_qsv/class.csv
+selection_source: gtdb_vs_ncbi/post_qsv/class.selection.json
+pre_transform_stage_source: gtdb_vs_ncbi/stages/class.pre_transform.json
+post_transform_stage_source: gtdb_vs_ncbi/stages/class.post_transform.json
+rows:
+- id: row00-class-archaea-acidimicrobiia
+  row_index: 0
+  source_row: 59
+  matched_criteria:
+  - 'gtdb_taxon: modal value'
+  - 'kingdom: enum:archaea'
+  - 'kingdom: rare value'
+  - 'kingdom: shortest nonempty'
+  - 'ncbi_taxon_list: pattern:empty_with_named_parent'
+  columns:
+    gtdb_taxon:
+      raw: c__Acidimicrobiia
+      post_qsv: c__Acidimicrobiia
+      post_transform: gtdb:c__Acidimicrobiia
+    ncbi_taxon_list:
+      raw: c__Nitrososphaeria(p__Nitrososphaerota) 62.5%, c__(p__Methanobacteriota) 25.0%, c__Candidatus Poseidoniia(p__Thermoplasmatota) 12.5%
+      post_qsv: c__Nitrososphaeria(p__Nitrososphaerota) 62.5%, c__(p__Methanobacteriota) 25.0%, c__Candidatus Poseidoniia(p__Thermoplasmatota) 12.5%
+      post_transform:
+      - raw_value: c__Nitrososphaeria(p__Nitrososphaerota) 62.5%
+        name: Nitrososphaeria
+        taxonomic_parent: Nitrososphaerota
+        taxonomic_parent_rank: phylum
+        percent: '62.50'
+      - raw_value: c__(p__Methanobacteriota) 25.0%
+        name: null
+        taxonomic_parent: Methanobacteriota
+        taxonomic_parent_rank: phylum
+        percent: '25.00'
+      - raw_value: c__Candidatus Poseidoniia(p__Thermoplasmatota) 12.5%
+        name: Candidatus Poseidoniia
+        taxonomic_parent: Thermoplasmatota
+        taxonomic_parent_rank: phylum
+        percent: '12.50'
+- id: row01-class-bacteria-sm23-61
+  row_index: 1
+  source_row: 458
+  matched_criteria:
+  - 'ncbi_taxon_list: pattern:named_with_empty_parent'
+  - 'ncbi_taxon_list: rare value'
+  - 'rank: enum:class'
+  - 'rank: shortest nonempty'
+  columns:
+    gtdb_taxon:
+      raw: c__SM23-61
+      post_qsv: c__SM23-61
+      post_transform: gtdb:c__SM23-61
+    ncbi_taxon_list:
+      raw: c__(p__) 33.33%, c__Myxococcia(p__Myxococcota) 23.81%, c__Deltaproteobacteria(p__) 23.81%, c__Syntrophia(p__Thermodesulfobacteriota) 19.05%
+      post_qsv: c__(p__) 33.33%, c__Myxococcia(p__Myxococcota) 23.81%, c__Deltaproteobacteria(p__) 23.81%, c__Syntrophia(p__Thermodesulfobacteriota) 19.05%
+      post_transform:
+      - raw_value: c__(p__) 33.33%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: phylum
+        percent: '33.33'
+      - raw_value: c__Myxococcia(p__Myxococcota) 23.81%
+        name: Myxococcia
+        taxonomic_parent: Myxococcota
+        taxonomic_parent_rank: phylum
+        percent: '23.81'
+      - raw_value: c__Deltaproteobacteria(p__) 23.81%
+        name: Deltaproteobacteria
+        taxonomic_parent: null
+        taxonomic_parent_rank: phylum
+        percent: '23.81'
+      - raw_value: c__Syntrophia(p__Thermodesulfobacteriota) 19.05%
+        name: Syntrophia
+        taxonomic_parent: Thermodesulfobacteriota
+        taxonomic_parent_rank: phylum
+        percent: '19.05'
+- id: row02-class-bacteria-2-12-full-45-22
+  row_index: 2
+  source_row: 601
+  matched_criteria:
+  - 'gtdb_taxon: rare value'
+  - 'n_ncbi_taxa: modal value'
+  - 'n_ncbi_taxa: numeric minimum'
+  columns:
+    gtdb_taxon:
+      raw: c__2-12-FULL-45-22
+      post_qsv: c__2-12-FULL-45-22
+      post_transform: gtdb:c__2-12-FULL-45-22
+    ncbi_taxon_list:
+      raw: c__(p__) 100.0%
+      post_qsv: c__(p__) 100.0%
+      post_transform:
+      - raw_value: c__(p__) 100.0%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: phylum
+        percent: '100.00'

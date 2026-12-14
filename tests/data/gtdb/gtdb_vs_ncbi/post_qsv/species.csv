@@ -1,0 +1,3 @@
+gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom
+s__Methanogaster_A sp030604085,1,1,s__(g__) 100.0%,species,232.0,archaea
+s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis,6,2,"s__(g__) 83.33%, s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis 16.67%",species,232.0,bacteria

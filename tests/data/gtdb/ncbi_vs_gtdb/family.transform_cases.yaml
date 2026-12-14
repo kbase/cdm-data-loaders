@@ -1,0 +1,26 @@
+table: ncbi_vs_gtdb
+raw_source: ncbi_vs_gtdb/derived/family.csv
+post_qsv_source: ncbi_vs_gtdb/post_qsv/family.csv
+selection_source: ncbi_vs_gtdb/post_qsv/family.selection.json
+pre_transform_stage_source: ncbi_vs_gtdb/stages/family.pre_transform.json
+post_transform_stage_source: ncbi_vs_gtdb/stages/family.post_transform.json
+rows:
+- id: row04-family-archaea-muribaculaceae
+  row_index: 0
+  source_row: 348
+  matched_criteria:
+  - 'rank: enum:family'
+  columns:
+    gtdb_taxon_list:
+      raw: f__Methanobacteriaceae(o__Methanobacteriales) 100.0%
+      post_qsv: f__Methanobacteriaceae(o__Methanobacteriales) 100.0%
+      post_transform:
+      - raw_value: f__Methanobacteriaceae(o__Methanobacteriales) 100.0%
+        name: gtdb:f__Methanobacteriaceae
+        taxonomic_parent: gtdb:o__Methanobacteriales
+        taxonomic_parent_rank: order
+        percent: '100.00'
+    ncbi_taxon:
+      raw: f__Muribaculaceae
+      post_qsv: f__Muribaculaceae
+      post_transform: Muribaculaceae

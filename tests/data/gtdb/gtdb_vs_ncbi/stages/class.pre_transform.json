@@ -1,0 +1,29 @@
+[
+  {
+    "gtdb_taxon": "c__Acidimicrobiia",
+    "kingdom": "archaea",
+    "n_genomes": 8,
+    "n_ncbi_taxa": 3,
+    "ncbi_taxon_list": "c__Nitrososphaeria(p__Nitrososphaerota) 62.5%, c__(p__Methanobacteriota) 25.0%, c__Candidatus Poseidoniia(p__Thermoplasmatota) 12.5%",
+    "rank": "class",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon": "c__SM23-61",
+    "kingdom": "bacteria",
+    "n_genomes": 21,
+    "n_ncbi_taxa": 4,
+    "ncbi_taxon_list": "c__(p__) 33.33%, c__Myxococcia(p__Myxococcota) 23.81%, c__Deltaproteobacteria(p__) 23.81%, c__Syntrophia(p__Thermodesulfobacteriota) 19.05%",
+    "rank": "class",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon": "c__2-12-FULL-45-22",
+    "kingdom": "bacteria",
+    "n_genomes": 2,
+    "n_ncbi_taxa": 1,
+    "ncbi_taxon_list": "c__(p__) 100.0%",
+    "rank": "class",
+    "release": "232.0"
+  }
+]
