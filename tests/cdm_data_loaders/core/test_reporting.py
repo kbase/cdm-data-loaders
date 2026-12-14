@@ -836,8 +836,8 @@ def test_save_pipeline_metadata_pass_empty_loads_ids_uses_last_trace_timestamp(
 def test_save_pipeline_metadata_pass_use_output_dir_false_writes_report_to_output_dir(
     dlt_test_settings: CtsSettings,
 ) -> None:
-    """When use_output_dir_for_pipeline_metadata is False, report.txt is written to output_dir and overwritten on rerun."""
-    settings = dlt_test_settings.model_copy(update={"use_output_dir_for_pipeline_metadata": False})
+    """When preserve_pipeline_metadata is False, report.txt is written to output_dir and overwritten on rerun."""
+    settings = dlt_test_settings.model_copy(update={"preserve_pipeline_metadata": False})
     pipeline, load_info = make_metadata_pipeline_and_load_info()
     finish_times = (MOCK_FINISH_TIME, MOCK_SAVE_FINISH_TIME)
     for finish_time in finish_times:
@@ -1137,7 +1137,7 @@ def test_save_pipeline_metadata_sets_text_columns_on_load_info_resource(tmp_path
     settings = CtsSettings(
         input_dir=str(in_dir),
         output_dir=tmp_path / "out",
-        use_destination="local_fs",
+        destination="local_fs",
     )
     (tmp_path / "out" / PIPELINE_DIR_NAME).mkdir(parents=True, exist_ok=True)
     load_info = create_load_info_one_completed_two_failed()

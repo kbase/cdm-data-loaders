@@ -147,7 +147,7 @@ def test_run_xml_file_pipeline_builds_resource_and_calls_run_pipeline(
         input_dir=input_dir,
         output_dir=tmp_path / "out",
         dataset_name="xml_ds",
-        use_destination=dlt_destination_config,
+        destination=dlt_destination_config,
     )
 
     def _processor(_file_item: object, _settings: XmlIngestSettings) -> list[dict[str, str]]:

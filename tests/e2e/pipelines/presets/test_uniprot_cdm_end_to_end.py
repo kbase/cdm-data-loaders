@@ -53,7 +53,7 @@ def duckdb_uniprot_settings(tmp_path: Path) -> UniProtSettings:
         tmp_path,
         input_dir=UNIPROT_FIXTURE_DIR,
         output_dir=tmp_path / "output_dir",
-        use_output_dir_for_pipeline_metadata=True,
+        preserve_pipeline_metadata=True,
     )
 
 

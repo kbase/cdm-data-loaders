@@ -516,7 +516,7 @@ def test_run_xsv_pipeline_pass_file_listing_skips_qsv_and_writes_listing(
         },
         file_glob="**/*.csv",
         loader_file_format="file_listing",
-        use_destination="unconfigured_dest",
+        destination="unconfigured_dest",
         preprocessors_module=hooks_mod,
         transforms_module=hooks_mod,
     )
@@ -852,7 +852,7 @@ def test_run_xsv_pipeline_pass_multi_schema_file_listing(
         entity_schemas=schemas_mod,
         file_glob="**/*.csv",
         loader_file_format="file_listing",
-        use_destination="unconfigured_dest",
+        destination="unconfigured_dest",
         data_files={
             "alpha/part1.csv": "number,name\n1,a\n",
             "alpha/nested/part2.csv": "number,name\n2,b\n",

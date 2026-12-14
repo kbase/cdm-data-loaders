@@ -90,7 +90,7 @@ def _stage_run_settings(
         "dataset_name": "jsonl_spec_dataset",
         "input_dir": str(input_dir),
         "loader_file_format": "parquet",
-        "use_destination": dlt_destination_config,
+        "destination": dlt_destination_config,
         **run_params,
     }
     return make_cts_settings(JsonlJsonschemaIngestSettings, tmp_path, **defaults)
@@ -254,5 +254,5 @@ def test_jsonl_jsonschema_errors_fail_error_manifest(
             dataset_name="jsonl_error_dataset",
             entity_schemas=mod_name,
             input_dir=str(input_dir),
-            use_destination=dlt_destination_config,
+            destination=dlt_destination_config,
         )

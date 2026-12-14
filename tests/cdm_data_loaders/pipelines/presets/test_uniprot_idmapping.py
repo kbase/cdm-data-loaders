@@ -86,7 +86,7 @@ def test_uniprot_idmapping_settings_defaults_and_schema_override(
         UniProtIdMappingSettings,
         tmp_path,
         input_dir=str(input_dir),
-        use_destination=LOCAL_FS,
+        destination=LOCAL_FS,
         **overrides,
     )
     assert settings.dataset_name == PIPELINE_NAME

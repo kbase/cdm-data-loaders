@@ -21,10 +21,10 @@ from dlt.sources.filesystem import filesystem
 
 from cdm_data_loaders.core import reporting
 from cdm_data_loaders.core.fields import (
+    DESTINATION,
     OUTPUT_DIR,
     PIPELINE_DIR_NAME,
     REJECTED_TABLE_NAME,
-    USE_DESTINATION,
 )
 from cdm_data_loaders.core.filesystem import build_filesystem_resource
 from cdm_data_loaders.core.preprocessors import FilePreprocessError
@@ -125,11 +125,11 @@ def test_settings_missing_sync_attrs_pass_fixture_shape(
     assert hasattr(settings_missing_sync_attrs, OUTPUT_DIR) == isinstance(
         settings_missing_sync_attrs, InputLocalOutputSettings
     )
-    assert not hasattr(settings_missing_sync_attrs, USE_DESTINATION)
+    assert not hasattr(settings_missing_sync_attrs, DESTINATION)
 
 
 @pytest.mark.parametrize(
-    ("config", "use_destination"),
+    ("config", "destination"),
     [
         pytest.param({}, LOCAL_FS, id="empty-config"),
         pytest.param({"destination": {}}, LOCAL_FS, id="no-destinations"),
@@ -139,11 +139,11 @@ def test_settings_missing_sync_attrs_pass_fixture_shape(
     ],
 )
 def test_run_pipeline_fail_invalid_destination_config(
-    config: dict[str, Any], use_destination: str, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    config: dict[str, Any], destination: str, tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Invalid destination configs cause the pipeline to fail with an 'Invalid destination config' message."""
-    settings = CtsSettings(input_dir=tmp_path, output_dir=tmp_path, use_destination=use_destination)  # pyright: ignore[reportCallIssue]
-    expected_msg = f"Invalid destination configuration for {use_destination}"
+    settings = CtsSettings(input_dir=tmp_path, output_dir=tmp_path, destination=destination)  # pyright: ignore[reportCallIssue]
+    expected_msg = f"Invalid destination configuration for {destination}"
 
     with (
         isolated_dlt_config(config),
@@ -158,16 +158,16 @@ def test_run_pipeline_fail_invalid_destination_config(
 
 
 @pytest.mark.parametrize(
-    ("config", "use_destination"),
+    ("config", "destination"),
     [
         pytest.param({}, "filesystem", id="built-in-type-name-not-configured"),
     ],
 )
 def test_run_pipeline_invalid_destination_config_fails_at_pipeline_run(
-    config: dict[str, Any], use_destination: str, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    config: dict[str, Any], destination: str, tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """An under-specified destination config fails at pipeline.run."""
-    settings = CtsSettings(input_dir=tmp_path, output_dir=tmp_path, use_destination=use_destination)  # pyright: ignore[reportCallIssue]
+    settings = CtsSettings(input_dir=tmp_path, output_dir=tmp_path, destination=destination)  # pyright: ignore[reportCallIssue]
     with isolated_dlt_config(config):
         load_info = run_pipeline(settings, [])
     assert load_info is None
@@ -180,11 +180,11 @@ def test_run_pipeline_invalid_destination_config_fails_at_pipeline_run(
 
 # run_pipeline bootstrap: destination and dev_mode derivation
 def test_run_pipeline_builds_destination_from_settings(mock_dlt: MagicMock, tmp_path: Path) -> None:
-    """The destination comes from settings.use_destination only; output_dir has no effect on it."""
+    """The destination comes from settings.destination only; output_dir has no effect on it."""
     settings = make_cts_settings(
         CtsSettings,
         tmp_path,
-        use_destination=S3,
+        destination=S3,
         dlt_dev_mode=True,
     )
 
@@ -197,7 +197,7 @@ def test_run_pipeline_builds_destination_from_settings(mock_dlt: MagicMock, tmp_
 
 
 @pytest.mark.parametrize(
-    ("use_destination", "destination_kwargs"),
+    ("destination", "destination_kwargs"),
     [
         pytest.param(S3, {}, id="no-kwargs"),
         pytest.param(LOCAL_FS, {"max_table_nesting": 0}, id="extra-kwarg"),
@@ -205,20 +205,20 @@ def test_run_pipeline_builds_destination_from_settings(mock_dlt: MagicMock, tmp_
     ],
 )
 def test_run_pipeline_forwards_destination_kwargs(
-    mock_dlt: MagicMock, use_destination: str, destination_kwargs: dict[str, Any], tmp_path: Path
+    mock_dlt: MagicMock, destination: str, destination_kwargs: dict[str, Any], tmp_path: Path
 ) -> None:
     """destination_kwargs are forwarded to the dlt.destination constructor."""
-    settings = make_cts_settings(CtsSettings, tmp_path, use_destination=use_destination)
+    settings = make_cts_settings(CtsSettings, tmp_path, destination=destination)
 
     run_pipeline(settings, MagicMock(), destination_kwargs=dict(destination_kwargs))
 
-    mock_dlt.destination.assert_called_once_with(use_destination, **destination_kwargs)
+    mock_dlt.destination.assert_called_once_with(destination, **destination_kwargs)
 
 
 def test_run_pipeline_fail_destination_not_configured(mock_dlt: MagicMock, tmp_path: Path) -> None:
-    """An unconfigured use_destination raises ValueError before the pipeline runs."""
+    """An unconfigured destination raises ValueError before the pipeline runs."""
     mock_dlt.destination.side_effect = ValueError("not configured")
-    settings = make_cts_settings(CtsSettings, tmp_path, use_destination="missing_dest")
+    settings = make_cts_settings(CtsSettings, tmp_path, destination="missing_dest")
 
     with pytest.raises(ValueError, match=r"^Invalid destination configuration for missing_dest$"):
         run_pipeline(settings, MagicMock())
@@ -438,7 +438,7 @@ def test_run_pipeline_saves_load_info_to_dataset(dlt_test_settings: CtsSettings,
     assert len(rows) == 1
     row = rows[0]
     assert row["dataset_name"] == load_info.dataset_name
-    assert row["destination_name"] == dlt_test_settings.use_destination
+    assert row["destination_name"] == dlt_test_settings.destination
     assert row["first_run"] is not None
     assert set(row["pipeline"]) == {"pipeline_name"}
     # loads_ids is the original payload; _dlt_load_id is the save run's own load id
@@ -634,8 +634,8 @@ def test_run_pipeline_pass_failed_jobs_reported(
         CtsSettings,
         tmp_path,
         log_config_file=None,
-        use_destination=FAILING_SINK,
-        use_output_dir_for_pipeline_metadata=True,
+        destination=FAILING_SINK,
+        preserve_pipeline_metadata=True,
     )
     with isolated_dlt_config({"destination": {FAILING_SINK: {"destination_type": "destination"}}}):
         load_info = run_pipeline(
@@ -984,8 +984,8 @@ def test_run_pipeline_pass_file_listing_writes_yaml_and_skips_pipeline(
     settings = make_cts_settings(
         JsonlExtractSettings,
         tmp_path,
-        use_destination="unconfigured_dest",
-        use_output_dir_for_pipeline_metadata=use_metadata_dir,
+        destination="unconfigured_dest",
+        preserve_pipeline_metadata=use_metadata_dir,
         dataset_name="listing_ds",
         table_name="listing_tbl",
         loader_file_format="file_listing",

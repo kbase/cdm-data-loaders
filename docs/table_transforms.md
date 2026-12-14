@@ -120,7 +120,7 @@ uv run jsonlines_extract \
   --table-name events \
   --file-glob "*.jsonl.gz" \
   --preprocessors-module my_package.file_checks \
-  --use-destination local_fs
+  --destination local_fs
 ```
 
 ---
@@ -185,8 +185,8 @@ uv run jsonlines_jsonschema \
   --input-dir ./input \
   --output-dir ./output \
   --dataset-name ncbi_annotations \
-  --use-destination local_fs \
-  --use-output-dir-for-pipeline-metadata true \
+  --destination local_fs \
+  --preserve-pipeline-metadata true \
   --loader-file-format parquet
 ```
 
@@ -249,7 +249,7 @@ uv run xsv \
   --table-name genome_metrics \
   --schema-file ./schemas/genome_metrics.schema.json \
   --transforms-module my_package.quality_transforms \
-  --use-destination local_fs \
+  --destination local_fs \
   --loader-file-format parquet
 ```
 
@@ -263,7 +263,7 @@ uv run xsv \
   --dataset-name checkm2 \
   --entity-schemas my_package.xsv_schemas \
   --transforms-module my_package.quality_transforms \
-  --use-destination local_fs \
+  --destination local_fs \
   --loader-file-format parquet
 ```
 
@@ -403,7 +403,7 @@ uv run jsonlines_extract \
   --dataset-name assemblies_ds \
   --table-name assembly_report \
   --transforms-module my_package.assembly_split_transforms \
-  --use-destination local_fs \
+  --destination local_fs \
   --loader-file-format parquet
 
 # with xmltodict
@@ -415,7 +415,7 @@ uv run xmltodict \
   --table-name assembly_report \
   --xml-tag Assembly \
   --transforms-module my_package.assembly_split_transforms \
-  --use-destination local_fs \
+  --destination local_fs \
   --loader-file-format parquet
 ```
 
@@ -484,8 +484,8 @@ settings = JsonlJsonschemaIngestSettings(
     dataset_name="ncbi_annotations",
     entity_schemas="my_package.ncbi_transforms",
     transforms_module="my_package.ncbi_transforms",
-    use_destination="local_fs",
-    use_output_dir_for_pipeline_metadata=True,
+    destination="local_fs",
+    preserve_pipeline_metadata=True,
     loader_file_format="parquet",
 )
 

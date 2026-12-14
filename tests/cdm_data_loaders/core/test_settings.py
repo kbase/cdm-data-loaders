@@ -100,14 +100,14 @@ def test_cts_settings_pass_cli_field_roundtrips(
                 "cli_shortcuts": {
                     "input_dir": "i",
                     "dlt_dev_mode": "dev_mode",
-                    "use_output_dir_for_pipeline_metadata": ["p", "m"],
+                    "preserve_pipeline_metadata": ["p", "m"],
                 }
             },
             {
                 "cli_shortcuts": {
                     "input-dir": "i",
                     "dlt-dev-mode": "dev_mode",
-                    "use-output-dir-for-pipeline-metadata": ["p", "m"],
+                    "preserve-pipeline-metadata": ["p", "m"],
                 }
             },
             id="targets_kebab_cased_shortcuts_unchanged",
@@ -198,23 +198,23 @@ def test_local_input_output_settings_pass_cli_shortcuts(input_dir: Path, output_
 @pytest.mark.parametrize(
     ("values", "overrides"),
     [
-        pytest.param({"use_destination": "cts"}, {"use_destination": "cts"}, id="defaults"),
+        pytest.param({"destination": "cts"}, {"destination": "cts"}, id="defaults"),
         pytest.param(
             {
                 "log_config_file": "logging.yaml",
                 "buffer_size": "250",
                 "dlt_dev_mode": "true",
                 "log_interval": "50",
-                "use_destination": "s3",
-                "use_output_dir_for_pipeline_metadata": "true",
+                "destination": "s3",
+                "preserve_pipeline_metadata": "true",
             },
             {
                 "log_config_file": "logging.yaml",
                 "buffer_size": 250,
                 "dlt_dev_mode": True,
                 "log_interval": 50,
-                "use_destination": "s3",
-                "use_output_dir_for_pipeline_metadata": True,
+                "destination": "s3",
+                "preserve_pipeline_metadata": True,
             },
             id="all_fields_set",
         ),
@@ -234,9 +234,7 @@ def test_cts_settings_pass_sources(
         {**{k: str(v) for k, v in test_defaults.items()}, **values},
     )
     pipeline_dir = (
-        test_defaults["output_dir"] / PIPELINE_DIR_NAME
-        if overrides.get("use_output_dir_for_pipeline_metadata")
-        else None
+        test_defaults["output_dir"] / PIPELINE_DIR_NAME if overrides.get("preserve_pipeline_metadata") else None
     )
     check_settings(settings, cts_expected(**{**test_defaults, **overrides}, pipeline_dir=pipeline_dir))
 
@@ -252,8 +250,8 @@ def test_cts_settings_pass_cli_shortcuts(input_dir: Path, output_dir: Path) -> N
         cts_expected(
             input_dir,
             output_dir,
-            use_destination="s3",
-            use_output_dir_for_pipeline_metadata=True,
+            destination="s3",
+            preserve_pipeline_metadata=True,
             pipeline_dir=output_dir.resolve() / PIPELINE_DIR_NAME,
         ),
     )
@@ -295,7 +293,7 @@ def test_settings_fail_missing_dirs(
         (("output_dir",), "missing"),
     }
     if settings_cls is CtsSettings:
-        expected.add((("use_destination",), "missing"))
+        expected.add((("destination",), "missing"))
     with pytest.raises(ValidationError) as exc_info:
         CliApp.run(settings_cls, cli_args=[])
     assert {(err["loc"], err["type"]) for err in exc_info.value.errors()} == expected
@@ -450,12 +448,12 @@ def test_cts_settings_fail_s3_output_dir(test_defaults: dict[str, Any]) -> None:
 
 
 @pytest.mark.parametrize("destination", [S3, "not_a_destination"], ids=["s3", "custom_destination"])
-def test_cts_settings_pass_any_non_empty_use_destination_accepted_at_construction(
+def test_cts_settings_pass_any_non_empty_destination_accepted_at_construction(
     test_defaults: dict[str, Any], destination: str
 ) -> None:
-    """Any non-empty use_destination is accepted at settings construction time."""
-    settings = CtsSettings(**{**test_defaults, "use_destination": destination})
-    assert settings.use_destination == destination
+    """Any non-empty destination is accepted at settings construction time."""
+    settings = CtsSettings(**{**test_defaults, "destination": destination})
+    assert settings.destination == destination
 
 
 @pytest.mark.parametrize("dataset_name", [None, ""], ids=["none", "empty"])
@@ -545,7 +543,7 @@ def test_select_cli_shortcuts_pass(
 
 
 @pytest.mark.parametrize(
-    ("use_output_dir_for_pipeline_metadata", "expected_rel_path"),
+    ("preserve_pipeline_metadata", "expected_rel_path"),
     [
         pytest.param(
             False,
@@ -561,21 +559,21 @@ def test_select_cli_shortcuts_pass(
 )
 def test_cts_settings_report_path_pass(
     test_defaults: dict[str, Any],
-    use_output_dir_for_pipeline_metadata: bool,
+    preserve_pipeline_metadata: bool,
     expected_rel_path: Path,
 ) -> None:
-    """Resolve report_path in output_dir or pipeline_dir based on use_output_dir_for_pipeline_metadata."""
+    """Resolve report_path in output_dir or pipeline_dir based on preserve_pipeline_metadata."""
     settings = CtsSettings(
         **{
             **test_defaults,
-            "use_output_dir_for_pipeline_metadata": use_output_dir_for_pipeline_metadata,
+            "preserve_pipeline_metadata": preserve_pipeline_metadata,
         }
     )
     assert settings.report_path == settings.output_dir / expected_rel_path
 
 
 @pytest.mark.parametrize(
-    ("use_output_dir_for_pipeline_metadata", "expected_rel_path"),
+    ("preserve_pipeline_metadata", "expected_rel_path"),
     [
         pytest.param(False, Path(FILE_LISTING_FILE_NAME), id="output_dir_root"),
         pytest.param(
@@ -587,14 +585,14 @@ def test_cts_settings_report_path_pass(
 )
 def test_cts_settings_file_listing_path_pass(
     test_defaults: dict[str, Any],
-    use_output_dir_for_pipeline_metadata: bool,
+    preserve_pipeline_metadata: bool,
     expected_rel_path: Path,
 ) -> None:
-    """Resolve file_listing_path in output_dir or pipeline_dir based on use_output_dir_for_pipeline_metadata."""
+    """Resolve file_listing_path in output_dir or pipeline_dir based on preserve_pipeline_metadata."""
     settings = CtsSettings(
         **{
             **test_defaults,
-            "use_output_dir_for_pipeline_metadata": use_output_dir_for_pipeline_metadata,
+            "preserve_pipeline_metadata": preserve_pipeline_metadata,
         }
     )
     assert settings.file_listing_path == settings.output_dir / expected_rel_path

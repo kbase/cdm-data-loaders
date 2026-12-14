@@ -450,7 +450,7 @@ def test_build_filesystem_resource_pass_cts_wildcard_tokens_on_settings_file_glo
             str(input_dir),
             "--output-dir",
             str(output_dir),
-            "--use-destination",
+            "--destination",
             "cts",
             "--dataset-name",
             "ext_ds",

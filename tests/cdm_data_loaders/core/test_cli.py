@@ -41,7 +41,7 @@ SETTINGS_CLASS_IDS: Final[list[str]] = [
 def _settings_kwargs_for(settings_cls: type[CdmDataLoadersBase], tmp_path: Path) -> dict[str, Any]:
     """Return minimal required kwargs for instantiating ``settings_cls`` in ``run_cli`` tests."""
     if issubclass(settings_cls, CtsSettings):
-        return {"input_dir": tmp_path, "output_dir": tmp_path, "use_destination": LOCAL_FS_DEST}
+        return {"input_dir": tmp_path, "output_dir": tmp_path, "destination": LOCAL_FS_DEST}
     if issubclass(settings_cls, InputLocalOutputSettings):
         return {"input_dir": tmp_path, "output_dir": tmp_path}
     return {}
@@ -98,7 +98,7 @@ def test_run_cli_pass_does_not_read_dlt_config(tmp_path: Path, *, dlt_config_set
 
     assert len(received) == 1
     assert received[0].output_dir == tmp_path.resolve()
-    assert received[0].use_destination == LOCAL_FS_DEST
+    assert received[0].destination == LOCAL_FS_DEST
 
 
 @pytest.mark.parametrize("settings_cls", SETTINGS_CLASSES, ids=SETTINGS_CLASS_IDS)
@@ -202,7 +202,7 @@ def test_cli_runner_pass_run_and_pipeline_fn_alias(tmp_path: Path, monkeypatch: 
 
 def test_cli_runner_pass_call_reads_argv(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Parse sys.argv, execute action_fn, and return None so the process exits with code 0."""
-    settings = make_cts_settings(CtsSettings, tmp_path, use_destination=LOCAL_FS_DEST)
+    settings = make_cts_settings(CtsSettings, tmp_path, destination=LOCAL_FS_DEST)
     received, action_fn = _make_recorder()
     monkeypatch.setattr(sys, "argv", ["prog", *settings_to_argv(settings)])
     assert CliRunner(CtsSettings, action_fn)() is None

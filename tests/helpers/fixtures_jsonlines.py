@@ -130,7 +130,7 @@ def stage_pydantic_jsonl_run(
         input_dir=str(input_dir),
         entity_models=mod_name,
         loader_file_format="parquet",
-        use_destination=dlt_destination_config,
+        destination=dlt_destination_config,
         **pydantic_run_settings_overrides(run),
     )
     return model_cls, settings

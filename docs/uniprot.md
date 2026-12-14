@@ -27,14 +27,14 @@ Because the XSD path, target `<entry>` tag, `dataset_name`, and `table_name` are
 uv run uniprot \
   --input-dir /path/to/uniprot_xml \
   --output-dir /path/to/output \
-  --use-destination local_fs \
+  --destination local_fs \
   --file-glob "*.xml.gz"
 
 # ingest UniRef90 XML files into a DuckDB destination
 uv run uniref90 \
   --input-dir /path/to/uniref90_xml \
   --output-dir /path/to/output \
-  --use-destination duckdb
+  --destination duckdb
 ```
 
 ---
@@ -60,7 +60,7 @@ When loading directly into the KBase Common Data Model (CDM) relational table st
 uv run uniprot_cdm \
   --input-dir /path/to/uniprot_xml \
   --output-dir /path/to/output \
-  --use-destination local_fs \
+  --destination local_fs \
   --log-interval 1000
 ```
 
@@ -79,7 +79,7 @@ uv run uniprot_cdm \
 uv run uniref90_cdm \
   --input-dir /path/to/uniref_xml \
   --output-dir /path/to/output \
-  --use-destination local_fs
+  --destination local_fs
 ```
 
 ---

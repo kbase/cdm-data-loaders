@@ -95,7 +95,7 @@ def test_cli_wires_settings_and_runner(tmp_path: Path) -> None:
     assert GtdbReleaseSettings.transforms_module == GTDB_HOOKS_MODULE
     assert GtdbReleaseSettings.output_schemas_module == GTDB_HOOKS_MODULE
 
-    settings = make_cts_settings(GtdbReleaseSettings, tmp_path, use_destination=LOCAL_FS)
+    settings = make_cts_settings(GtdbReleaseSettings, tmp_path, destination=LOCAL_FS)
     assert settings.derived_dir == settings.output_dir / DERIVED_DIR_NAME
     assert settings.release is None
 
@@ -142,7 +142,7 @@ def test_cli_fields_parse_correctly(
 def test_release_field_rejects_invalid_values(tmp_path: Path, bad_release: str) -> None:
     r"""``GtdbReleaseSettings.release`` rejects strings not matching ``^\d+\.\d+$``."""
     with pytest.raises(ValidationError):
-        make_cts_settings(GtdbReleaseSettings, tmp_path, use_destination=LOCAL_FS, release=bad_release)
+        make_cts_settings(GtdbReleaseSettings, tmp_path, destination=LOCAL_FS, release=bad_release)
 
 
 @pytest.mark.parametrize(

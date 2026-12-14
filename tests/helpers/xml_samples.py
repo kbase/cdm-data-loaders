@@ -21,7 +21,7 @@ DEFAULT_XML_E2E_SETTINGS: Final[frozendict[str, Any]] = frozendict(
         "dlt_dev_mode": False,
         "file_glob": "*.xml*",
         "log_interval": 1000,
-        "use_output_dir_for_pipeline_metadata": False,
+        "preserve_pipeline_metadata": False,
     }
 )
 

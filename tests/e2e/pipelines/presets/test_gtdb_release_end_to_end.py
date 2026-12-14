@@ -205,7 +205,7 @@ def test_run_gtdb_release_pipeline_local_duckdb_and_derived_output(tmp_path: Pat
         GtdbReleaseSettings,
         tmp_path,
         input_dir=str(release_dir),
-        use_destination=LOCAL_FS,
+        destination=LOCAL_FS,
     )
 
     load_info = run_with_duckdb_pipeline(
@@ -248,7 +248,7 @@ def test_run_gtdb_release_pipeline_s3_input_end_to_end(
         GtdbReleaseSettings,
         tmp_path,
         input_dir=f"s3://{bucket}/{prefix}",
-        use_destination=LOCAL_FS,
+        destination=LOCAL_FS,
     )
     storage_opts = {
         "key": "testing",

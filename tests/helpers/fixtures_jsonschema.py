@@ -69,8 +69,8 @@ def make_schema_settings_factory(
         output_dir.mkdir()
         defaults: dict[str, Any] = {
             "output_dir": str(output_dir),
-            "use_destination": dlt_destination_config,
-            "use_output_dir_for_pipeline_metadata": True,
+            "destination": dlt_destination_config,
+            "preserve_pipeline_metadata": True,
             "dataset_name": "schema_test",
             "file_glob": "*.jsonl*",
             "loader_file_format": "parquet",

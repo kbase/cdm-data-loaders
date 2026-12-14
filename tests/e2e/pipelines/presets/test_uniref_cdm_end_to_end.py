@@ -49,7 +49,7 @@ def duckdb_uniref_variant(
         settings_cls,
         tmp_path,
         input_dir=UNIREF_FIXTURE_DIR,
-        use_output_dir_for_pipeline_metadata=True,
+        preserve_pipeline_metadata=True,
     )
     return settings, cli_name, protocol
 

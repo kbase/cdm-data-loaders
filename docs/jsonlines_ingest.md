@@ -25,8 +25,8 @@ uv run jsonlines_extract \
   --output-dir ./output \
   --dataset-name raw_widgets \
   --table-name widget \
-  --use-destination local_fs \
-  --use-output-dir-for-pipeline-metadata true \
+  --destination local_fs \
+  --preserve-pipeline-metadata true \
   --loader-file-format parquet
 ```
 
@@ -93,8 +93,8 @@ uv run jsonlines_jsonschema \
   --input-dir ./input \
   --output-dir ./output \
   --dataset-name validated_widgets \
-  --use-destination local_fs \
-  --use-output-dir-for-pipeline-metadata true \
+  --destination local_fs \
+  --preserve-pipeline-metadata true \
   --loader-file-format parquet
 ```
 
@@ -110,8 +110,8 @@ DESTINATION__LOCAL_FS__DESTINATION_TYPE=filesystem \
 uv run ncbi_datasets \
   --input-dir ./ncbi_jsonl_input \
   --output-dir ./output \
-  --use-destination local_fs \
-  --use-output-dir-for-pipeline-metadata true \
+  --destination local_fs \
+  --preserve-pipeline-metadata true \
   --loader-file-format parquet
 ```
 
@@ -154,8 +154,8 @@ uv run jsonlines_pydantic \
   --input-dir ./input \
   --output-dir ./output \
   --dataset-name validated_widgets \
-  --use-destination local_fs \
-  --use-output-dir-for-pipeline-metadata true \
+  --destination local_fs \
+  --preserve-pipeline-metadata true \
   --loader-file-format parquet
 ```
 

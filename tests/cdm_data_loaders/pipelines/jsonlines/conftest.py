@@ -32,7 +32,7 @@ def settings_factory(
             "dataset_name": "test_dataset",
             "dlt_dev_mode": False,
             "entity_models": entity_models,
-            "use_destination": dlt_destination_config,
+            "destination": dlt_destination_config,
         }
         defaults.update(overrides)
         return make_cts_settings(JsonlPydanticIngestSettings, tmp_path, **defaults)
@@ -57,7 +57,7 @@ def extract_settings_factory(
             "dataset_name": "test_dataset",
             "dlt_dev_mode": True,
             "table_name": "widget",
-            "use_destination": dlt_destination_config,
+            "destination": dlt_destination_config,
         }
         defaults.update(overrides)
         return make_cts_settings(JsonlExtractSettings, tmp_path, **defaults)

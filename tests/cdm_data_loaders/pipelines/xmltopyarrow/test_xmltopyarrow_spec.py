@@ -82,7 +82,7 @@ def _stage_run_settings(
         "file_glob": default_glob,
         "input_dir": str(input_dir),
         "loader_file_format": "parquet",
-        "use_destination": dlt_destination_config,
+        "destination": dlt_destination_config,
         "xsd_file": str(case.schema),
         **run_params,
     }
@@ -173,7 +173,7 @@ def test_preset_xmltopyarrow_settings_pass_precomputed_schemas(
         preset_cls,
         tmp_path,
         input_dir=str(input_dir),
-        use_destination=dlt_destination_config,
+        destination=dlt_destination_config,
     )
     assert settings.xml_tag == expected_xml_tag
     assert settings.table_name == expected_table_name
@@ -278,7 +278,7 @@ def test_xmltopyarrow_config_errors_fail_error_manifest(
             tmp_path,
             dataset_name="xml_error_dataset",
             input_dir=str(input_dir),
-            use_destination=dlt_destination_config,
+            destination=dlt_destination_config,
             xsd_file=str(err.file),
             **err.params,
         )

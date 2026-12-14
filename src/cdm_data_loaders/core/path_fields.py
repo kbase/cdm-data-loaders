@@ -187,7 +187,7 @@ LocalInputDir = Annotated[
 LocalOutputDir = Annotated[
     Path,
     Field(
-        description="Local directory to save output and, if use_output_dir_for_pipeline_metadata is set, pipeline metadata to. Required. Use `use_destination` to set where dlt loads data.",
+        description="Local directory to save output and, if preserve_pipeline_metadata is set, pipeline metadata to. Required. Use `destination` to set where dlt loads data.",
     ),
     BeforeValidator(check_local_path),
     AfterValidator(Path.resolve),

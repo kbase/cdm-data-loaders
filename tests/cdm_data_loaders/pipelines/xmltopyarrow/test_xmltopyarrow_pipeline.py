@@ -249,7 +249,7 @@ def test_pubmed_cli_pass_invalid_md5_sidecar_routes_to_rejected_and_report(
     base_settings = settings_factory(
         CtsSettings,
         dlt_dev_mode=False,
-        use_destination=dlt_destination_config,
+        destination=dlt_destination_config,
     )
     input_dir = Path(base_settings.input_dir)
     copy_test_files(
@@ -357,7 +357,7 @@ def test_pubmed_cli_pass_file_listing_skips_md5_sidecar_preprocessor(
     base_settings = settings_factory(
         CtsSettings,
         dlt_dev_mode=False,
-        use_destination="unconfigured_dest",
+        destination="unconfigured_dest",
     )
     input_dir = Path(base_settings.input_dir)
     (input_dir / "nested").mkdir()

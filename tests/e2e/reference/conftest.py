@@ -40,8 +40,8 @@ def run_reference_pipeline_fxt(
         "file_glob": "**/*.jsonl*",
         "settings_cls": ReferencePipelineSettings,
         "table_name": "dataset",
-        "use_destination": dlt_destination_config,
-        "use_output_dir_for_pipeline_metadata": True,
+        "destination": dlt_destination_config,
+        "preserve_pipeline_metadata": True,
     }
     runner = isolated_run_factory(
         dataset_prefix="reference_pipeline_run",

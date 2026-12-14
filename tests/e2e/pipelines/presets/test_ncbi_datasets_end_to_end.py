@@ -68,8 +68,8 @@ def test_ncbi_datasets_pipeline_pass_loads_realistic_data_and_discards_empty_ann
         tmp_path,
         input_dir=str(input_dir),
         output_dir=str(output_dir),
-        use_destination=dlt_destination_config,
-        use_output_dir_for_pipeline_metadata=True,
+        destination=dlt_destination_config,
+        preserve_pipeline_metadata=True,
     )
     load_info = assert_run_ok(pipeline_runner.run(ncbi_datasets_cli, cli_args=settings_to_argv(settings)))
     tables = read_pipeline_tables(output_dir / load_info.dataset_name, str(settings.loader_file_format))
@@ -116,8 +116,8 @@ def test_ncbi_datasets_pipeline_pass_routes_invalid_records_to_rejected(
         tmp_path,
         input_dir=str(input_dir),
         output_dir=str(output_dir),
-        use_destination=dlt_destination_config,
-        use_output_dir_for_pipeline_metadata=True,
+        destination=dlt_destination_config,
+        preserve_pipeline_metadata=True,
     )
     load_info = assert_run_ok(run_jsonlines_pipeline(settings))
     tables = read_pipeline_tables(output_dir / load_info.dataset_name, str(settings.loader_file_format))

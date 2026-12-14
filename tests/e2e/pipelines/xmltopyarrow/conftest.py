@@ -29,7 +29,7 @@ def settings_factory(
     return make_xmltopyarrow_settings_factory(
         tmp_path,
         library_xsd,
-        {**DEFAULT_XML_E2E_SETTINGS, "use_destination": dlt_destination_config},
+        {**DEFAULT_XML_E2E_SETTINGS, "destination": dlt_destination_config},
     )
 
 
@@ -50,7 +50,7 @@ def run_xmltopyarrow_pipeline_fxt(
         **DEFAULT_XML_E2E_SETTINGS,
         "settings_cls": XmlToPyArrowSettings,
         "table_name": "entry",
-        "use_destination": dlt_destination_config,
+        "destination": dlt_destination_config,
         "xml_tag": REFERENCE_XML_TAG,
         "xsd_file": str(reference_xml_data_dir / "uniref.xsd"),
     }
