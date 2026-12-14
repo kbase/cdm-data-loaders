@@ -55,18 +55,19 @@ def _populate_synthetic_release_dir(release_dir: Path) -> None:
     """Create a synthetic GTDB ``232.0`` release tree with gzipped TSVs and four Excel workbooks."""
     release_dir.mkdir(parents=True, exist_ok=True)
 
+    metadata_src = GTDB_TEST_DATA_DIR / "gtdb_metadata" / "raw" / "all_metadata_r232.compact.tsv"
     ar_meta = _read_single_row(
-        GTDB_TEST_DATA_DIR / "metadata_samples" / "ar53_metadata_r232.tsv",
+        metadata_src,
         has_header_line=True,
-        row_index=0,
+        row_index=11,
     )
     with gzip.open(release_dir / "ar53_metadata_r232.tsv.gz", "wt", encoding="utf-8") as fh:
         fh.write(ar_meta)
 
     bac_meta = _read_single_row(
-        GTDB_TEST_DATA_DIR / "metadata_samples" / "bac120_metadata_r232.tsv",
+        metadata_src,
         has_header_line=True,
-        row_index=0,
+        row_index=6,
     )
     with gzip.open(release_dir / "bac120_metadata_r232.tsv.gz", "wt", encoding="utf-8") as fh:
         fh.write(bac_meta)
@@ -143,8 +144,8 @@ def _assert_loaded_tables_and_derived_files(pipeline: object, output_dir: Path) 
         pipeline,
         "SELECT accession, gtdb_representative, ncbi_taxid FROM gtdb_metadata ORDER BY accession",
     ) == [
-        ("ncbi.assembly:GCA_022787065.1", False, "NCBITaxon:37628"),
-        ("ncbi.assembly:GCF_001723155.1", False, "NCBITaxon:1897478"),
+        ("ncbi.assembly:GCA_001919175.1", False, "NCBITaxon:1805092"),
+        ("ncbi.assembly:GCF_905068175.1", False, "NCBITaxon:287"),
     ]
     assert fetch_all_duckdb(
         pipeline,
