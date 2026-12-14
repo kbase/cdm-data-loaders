@@ -11,7 +11,7 @@ rules:
 notes: |
   Multi-schema GTDB ingest across all four bundled XSV schemas under `schemas/gtdb/`: headered
   `gtdb_metadata/ar53_metadata.tsv`, headerless `gtdb_taxonomy/ar53_taxonomy.tsv.gz`, and nested
-  headered comparison TSVs under `gtdb_vs_ncbi/` and `ncbi_vs_gtdb/`. Validates each table with
+  headered comparison CSVs under `gtdb_vs_ncbi/` and `ncbi_vs_gtdb/`. Validates each table with
   `qsv`, runs the per-table PyArrow table transforms in `cdm_data_loaders.datasets.gtdb.hooks`,
   and coerces against `OUTPUT_SCHEMAS`.
 runs:
@@ -22,8 +22,8 @@ runs:
       ingested_files:
         - gtdb_metadata/ar53_metadata.tsv
         - gtdb_taxonomy/ar53_taxonomy.tsv.gz
-        - gtdb_vs_ncbi/gtdb_vs_ncbi_r232_archaea.xlsx/order.tsv
-        - ncbi_vs_gtdb/ncbi_vs_gtdb_r232_archaea.xlsx/order.tsv
+        - gtdb_vs_ncbi/gtdb_vs_ncbi_r232_archaea.xlsx/order.csv
+        - ncbi_vs_gtdb/ncbi_vs_gtdb_r232_archaea.xlsx/order.csv
       pipeline_load_info_errs: null
     expected_counts:
       gtdb_metadata: 1

@@ -42,28 +42,33 @@ from cdm_data_loaders.validation.jsonschema.xsv_config import (
 )
 from tests.helpers.fixtures_xsv import COLUMNS
 
-SCHEMAS_DIR: Final[Path] = Path("tests") / "data" / "qsv" / "schemas"
 DELIMITERS: Final[list[str]] = ["\t", ",", ";", "|"]
 VALID_SCHEMA_URI: Final[str] = DRAFT_2020_12_SCHEMA_URI
-SCHEMA_KEY_VALUE: Final[dict[str, str]] = {"$schema": VALID_SCHEMA_URI}
+SCHEMA_KEY_VALUE: Final[dict[str, str]] = {"$schema": DRAFT_2020_12_SCHEMA_URI}
 
 
 @pytest.fixture(scope="session")
-def first_pass_schema_path() -> Path:
+def qsv_schema_dir(test_data_dir: Path) -> Path:
+    """Directory containing qsv schemas."""
+    return test_data_dir / "qsv" / "schemas"
+
+
+@pytest.fixture(scope="session")
+def first_pass_schema_path(qsv_schema_dir: Path) -> Path:
     """Path to the first-pass JSON Schema fixture."""
-    return SCHEMAS_DIR / "first_pass_schema.json"
+    return qsv_schema_dir / "first_pass_schema.json"
 
 
 @pytest.fixture(scope="session")
-def post_norm_schema_path() -> Path:
+def post_norm_schema_path(qsv_schema_dir: Path) -> Path:
     """Path to the post-normalisation JSON Schema fixture."""
-    return SCHEMAS_DIR / "post_norm_schema.json"
+    return qsv_schema_dir / "post_norm_schema.json"
 
 
 @pytest.fixture(scope="session")
-def derived_first_pass_schema_path() -> Path:
+def derived_first_pass_schema_path(qsv_schema_dir: Path) -> Path:
     """Path to the derived first-pass JSON Schema fixture."""
-    return SCHEMAS_DIR / "derived_first_pass_schema.json"
+    return qsv_schema_dir / "derived_first_pass_schema.json"
 
 
 @pytest.fixture
@@ -89,11 +94,11 @@ INVALID_TOP_LEVEL_SCHEMA_LIST: Final[tuple[Any, ...]] = (
     pytest.param(None, id="schema-is-null"),
     pytest.param(True, id="schema-is-bool"),
 )
-MISSING_EMPTY_REQUIRED_LIST: Final = [
+MISSING_EMPTY_REQUIRED_LIST: Final[list[pytest.ParameterSet]] = [
     pytest.param({}, id="missing-required-key"),
     pytest.param({"required": []}, id="empty-required-list"),
 ]
-INVALID_REQUIRED_LIST: Final = [
+INVALID_REQUIRED_LIST: Final[list[pytest.ParameterSet]] = [
     pytest.param({"required": "not-a-list"}, id="required-is-a-string"),
     pytest.param({"required": None}, id="required-is-null"),
     pytest.param({"required": {"a": 1}}, id="required-is-a-dict"),
@@ -110,7 +115,7 @@ def valid_schema() -> ValidatedXsvSchema:
             "properties": {col: {"type": "string"} for col in COLUMNS},
             "x-xsv-config": {"x-has-header-line": True, "x-headers": COLUMNS},
         },
-    )
+    )  # pyright: ignore[reportCallIssue]
 
 
 """validate_jsonschema"""
@@ -328,7 +333,7 @@ def test_validated_xsv_schema_fail_no_xsv_config_key() -> None:
                 "required": ["a"],
                 "properties": {"a": {"type": "string"}},
             },
-        )
+        )  # pyright: ignore[reportCallIssue]
 
 
 def test_validated_xsv_schema_fail_empty_xsv_config() -> None:
@@ -341,7 +346,7 @@ def test_validated_xsv_schema_fail_empty_xsv_config() -> None:
                 "properties": {"a": {"type": "string"}},
                 "x-xsv-config": {},
             },
-        )
+        )  # pyright: ignore[reportCallIssue]
 
 
 """register_xsv_validator"""
@@ -504,7 +509,7 @@ def test_header_dialect_from_xsv_config_pass_default_and_override_delimiter() ->
                 "x-comment-char": "#",
             },
         }
-    )
+    )  # pyright: ignore[reportCallIssue]
     default_dialect = HeaderDialect.from_xsv_config(schema.xsv_config)
     assert default_dialect.no_quoting is False
     assert serialize_header_line(schema.headers, default_dialect) == b"'#col;1';col\"2;'col\n3'\n"
@@ -527,7 +532,7 @@ def test_header_dialect_from_xsv_config_pass_default_and_override_delimiter() ->
                 "x-no-quoting": True,
             },
         }
-    )
+    )  # pyright: ignore[reportCallIssue]
     no_quote_dialect = HeaderDialect.from_xsv_config(no_quote_schema.xsv_config)
     assert no_quote_dialect.no_quoting is True
     assert serialize_header_line(no_quote_schema.headers, no_quote_dialect) == b'#col1\tcol"2\n'
@@ -803,7 +808,7 @@ def test_validated_xsv_schema_pass_supported_drafts(draft_uri: str) -> None:
     }
     expected_is_xsv = draft_uri == CUSTOM_META_SCHEMA_URI
 
-    result = ValidatedXsvSchema(jsonschema=schema)
+    result = ValidatedXsvSchema(jsonschema=schema)  # pyright: ignore[reportCallIssue]
 
     assert isinstance(result, ValidatedSchema)
     assert result.jsonschema == schema
@@ -877,7 +882,7 @@ def test_validated_xsv_schema_pass_properties_and_config_variants(
     expected_cols: list[str],
 ) -> None:
     """Compute ``has_xsv_metaschema`` and ``headers`` accurately and populate ``xsv_config``."""
-    result = ValidatedXsvSchema(jsonschema=schema)
+    result = ValidatedXsvSchema(jsonschema=schema)  # pyright: ignore[reportCallIssue]
 
     assert result.jsonschema == schema
     assert result.has_xsv_metaschema is expected_is_xsv
@@ -936,7 +941,7 @@ def test_validated_xsv_schema_fail_non_dict_jsonschema(bad_input: object) -> Non
 def test_validated_xsv_schema_fail_invalid_schema_uri(schema: dict[str, Any], match: str) -> None:
     """Raise ``ValidationError`` when ``ValidatedXsvSchema`` has a missing or unsupported ``$schema``."""
     with pytest.raises(ValidationError, match=match):
-        ValidatedXsvSchema(jsonschema=schema)
+        ValidatedXsvSchema(jsonschema=schema)  # pyright: ignore[reportCallIssue]
 
 
 @pytest.mark.parametrize(
@@ -996,7 +1001,7 @@ def test_validated_xsv_schema_fail_invalid_or_missing_xsv_config(
 ) -> None:
     """Raise ``ValidationError`` or ``TypeError`` when ``x-xsv-config`` is missing, malformed, or omits required fields."""
     with pytest.raises(exc_type, match=match):
-        ValidatedXsvSchema(jsonschema=schema)
+        ValidatedXsvSchema(jsonschema=schema)  # pyright: ignore[reportCallIssue]
 
 
 @pytest.mark.parametrize(
@@ -1052,7 +1057,7 @@ def test_validated_xsv_schema_pass_headers_without_matching_properties(
     expected_cols: list[str],
 ) -> None:
     """Accept ``ValidatedXsvSchema`` whenever ``x-headers`` has length >= 1, even if properties differ or are absent."""
-    result = ValidatedXsvSchema(jsonschema=schema)
+    result = ValidatedXsvSchema(jsonschema=schema)  # pyright: ignore[reportCallIssue]
     assert result.headers == expected_cols
 
 
@@ -1093,7 +1098,7 @@ def test_ref_checked_schema_pass_preserves_recursive_defs_and_builds_validator()
             "$defs": {"Tag": {"type": "string"}},
         }
     }
-    checked = RefCheckedSchema(jsonschema=schema, additional_resources=resources)
+    checked = RefCheckedSchema(jsonschema=schema, additional_resources=resources)  # pyright: ignore[reportCallIssue]
     validator = checked.build_validator()
     assert list(validator.iter_errors({"node": {"next": {}}, "tag": "ok"})) == []
     assert len(list(validator.iter_errors({"tag": 123}))) == 1
@@ -1107,7 +1112,7 @@ def test_ref_checked_schema_fail_unresolvable_ref() -> None:
         "properties": {"x": {"$ref": "https://example.org/missing.json"}},
     }
     with pytest.raises(ValidationError, match="Unable to resolve"):
-        RefCheckedSchema(jsonschema=schema)
+        RefCheckedSchema(jsonschema=schema)  # pyright: ignore[reportCallIssue]
 
 
 def test_dereferenced_schema_pass_flattens_refs_and_from_validated() -> None:
@@ -1150,7 +1155,7 @@ def test_local_defs_schema_pass_preserves_recursive_defs_and_inlines_external() 
             "$defs": {"Tag": {"type": "string"}},
         }
     }
-    local = LocalDefsSchema(jsonschema=schema, additional_resources=resources)
+    local = LocalDefsSchema(jsonschema=schema, additional_resources=resources)  # pyright: ignore[reportCallIssue]
     assert local.jsonschema["properties"]["node"] == {"$ref": "#/$defs/Node"}
     assert local.jsonschema["properties"]["tag"] == {"type": "string"}
 
@@ -1258,7 +1263,7 @@ def test_validated_xsv_schema_fail_metaschema_error_logs_and_raises(
 ) -> None:
     """Log an error and raise ``SchemaError`` when ``ValidatedXsvSchema`` fails metaschema validation."""
     with pytest.raises(jsonschema.exceptions.SchemaError, match=match):
-        ValidatedXsvSchema(jsonschema=schema)
+        ValidatedXsvSchema(jsonschema=schema)  # pyright: ignore[reportCallIssue]
 
     error_records = [record for record in caplog.records if record.levelno == logging.ERROR]
     assert len(error_records) == 1
@@ -1287,7 +1292,7 @@ def test_generate_first_pass_schema_pass_bare_minimum() -> None:
         "x-xsv-config": xsv_cfg,
     }
     type_dict = {"type": ["string", "null"]}
-    xsv_schema = ValidatedXsvSchema(jsonschema=bare_minimum)
+    xsv_schema = ValidatedXsvSchema(jsonschema=bare_minimum)  # pyright: ignore[reportCallIssue]
 
     validated_schema = xsv_schema.generate_first_pass_schema()
     assert validated_schema.jsonschema == {
@@ -1308,7 +1313,7 @@ def test_generate_first_pass_schema_pass_custom_xsv_metaschema_uri() -> None:
         "properties": {"a": {"type": "string"}},
         "x-xsv-config": xsv_cfg,
     }
-    xsv_schema = ValidatedXsvSchema(jsonschema=schema)
+    xsv_schema = ValidatedXsvSchema(jsonschema=schema)  # pyright: ignore[reportCallIssue]
 
     validated_schema = xsv_schema.generate_first_pass_schema()
     assert validated_schema.jsonschema == {
@@ -1339,7 +1344,7 @@ def test_generate_first_pass_schema_pass_retains_only_allowed_top_level_keys() -
         },
         "x-xsv-config": xsv_cfg,
     }
-    xsv_schema = ValidatedXsvSchema(jsonschema=schema)
+    xsv_schema = ValidatedXsvSchema(jsonschema=schema)  # pyright: ignore[reportCallIssue]
 
     validated_schema = xsv_schema.generate_first_pass_schema()
     assert validated_schema.jsonschema == {
@@ -1369,7 +1374,7 @@ def test_validated_xsv_schema_first_pass_and_qsv_schema_are_lazily_cached_and_sk
             "properties": {"a": {"type": "integer"}},
             "x-xsv-config": {"x-has-header-line": True, "x-headers": ["a"]},
         }
-    )
+    )  # pyright: ignore[reportCallIssue]
 
     assert "first_pass_schema" not in xsv_schema.model_dump()
     assert "qsv_schema" not in xsv_schema.model_dump()
@@ -1458,7 +1463,7 @@ def test_xsv_structure_mixin_pass_resolves_xsv_config_ref_with_root_id(tmp_path:
         },
     }
 
-    validated = _XsvStructureOnlySchema(jsonschema=schema, base_dir=tmp_path)
+    validated = _XsvStructureOnlySchema(jsonschema=schema, base_dir=tmp_path)  # pyright: ignore[reportCallIssue]
 
     assert validated.headers == ["id"]
     assert validated.xsv_config.delimiter == "\t"

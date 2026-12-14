@@ -1,0 +1,149 @@
+[
+  {
+    "output_index": 0,
+    "source_file": "all_ranks.csv",
+    "source_row": 46,
+    "combined_row": 46,
+    "matched_criteria": [
+      "kingdom: enum:archaea",
+      "kingdom: rare value",
+      "kingdom: shortest nonempty",
+      "n_genomes: shortest nonempty",
+      "n_gtdb_taxa: modal value",
+      "n_gtdb_taxa: numeric minimum",
+      "n_gtdb_taxa: shortest nonempty",
+      "ncbi_taxon: longest",
+      "ncbi_taxon: pattern:parenthetical_taxon"
+    ]
+  },
+  {
+    "output_index": 1,
+    "source_file": "all_ranks.csv",
+    "source_row": 71,
+    "combined_row": 71,
+    "matched_criteria": [
+      "ncbi_taxon: modal value"
+    ]
+  },
+  {
+    "output_index": 2,
+    "source_file": "all_ranks.csv",
+    "source_row": 78,
+    "combined_row": 78,
+    "matched_criteria": [
+      "gtdb_taxon_list: rare value",
+      "ncbi_taxon: rare value"
+    ]
+  },
+  {
+    "output_index": 3,
+    "source_file": "all_ranks.csv",
+    "source_row": 111,
+    "combined_row": 111,
+    "matched_criteria": [
+      "gtdb_taxon_list: pattern:internal_parens",
+      "gtdb_taxon_list: pattern:named_with_named_parent",
+      "gtdb_taxon_list: pattern:polyphyletic_suffix",
+      "gtdb_taxon_list: pattern:single_decimal_pct",
+      "gtdb_taxon_list: pattern:two_decimal_pct",
+      "kingdom: enum:bacteria",
+      "kingdom: longest",
+      "kingdom: modal value",
+      "n_genomes: outlier:upper_fence",
+      "n_gtdb_taxa: longest",
+      "n_gtdb_taxa: outlier:upper_fence",
+      "n_gtdb_taxa: rare value",
+      "rank: enum:class",
+      "rank: rare value",
+      "rank: shortest nonempty",
+      "release: longest",
+      "release: modal value",
+      "release: numeric maximum",
+      "release: numeric minimum",
+      "release: outlier:max_precision",
+      "release: rare value",
+      "release: shortest nonempty"
+    ]
+  },
+  {
+    "output_index": 4,
+    "source_file": "all_ranks.csv",
+    "source_row": 348,
+    "combined_row": 348,
+    "matched_criteria": [
+      "rank: enum:family"
+    ]
+  },
+  {
+    "output_index": 5,
+    "source_file": "all_ranks.csv",
+    "source_row": 1301,
+    "combined_row": 1301,
+    "matched_criteria": [
+      "ncbi_taxon: shortest nonempty"
+    ]
+  },
+  {
+    "output_index": 6,
+    "source_file": "all_ranks.csv",
+    "source_row": 1422,
+    "combined_row": 1422,
+    "matched_criteria": [
+      "gtdb_taxon_list: longest",
+      "n_gtdb_taxa: numeric maximum",
+      "rank: enum:genus"
+    ]
+  },
+  {
+    "output_index": 7,
+    "source_file": "all_ranks.csv",
+    "source_row": 4141,
+    "combined_row": 4141,
+    "matched_criteria": [
+      "gtdb_taxon_list: shortest nonempty",
+      "n_genomes: modal value",
+      "n_genomes: numeric minimum"
+    ]
+  },
+  {
+    "output_index": 8,
+    "source_file": "all_ranks.csv",
+    "source_row": 4428,
+    "combined_row": 4428,
+    "matched_criteria": [
+      "n_genomes: rare value",
+      "rank: enum:order"
+    ]
+  },
+  {
+    "output_index": 9,
+    "source_file": "all_ranks.csv",
+    "source_row": 4776,
+    "combined_row": 4776,
+    "matched_criteria": [
+      "n_genomes: longest",
+      "n_genomes: numeric maximum",
+      "rank: enum:phylum"
+    ]
+  },
+  {
+    "output_index": 10,
+    "source_file": "all_ranks.csv",
+    "source_row": 4957,
+    "combined_row": 4957,
+    "matched_criteria": [
+      "gtdb_taxon_list: modal value"
+    ]
+  },
+  {
+    "output_index": 11,
+    "source_file": "all_ranks.csv",
+    "source_row": 5101,
+    "combined_row": 5101,
+    "matched_criteria": [
+      "rank: enum:species",
+      "rank: longest",
+      "rank: modal value"
+    ]
+  }
+]

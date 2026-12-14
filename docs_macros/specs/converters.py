@@ -195,7 +195,7 @@ def build_converter_case_context(
             "definitions_name": case.definitions_file.name if case.definitions_file is not None else None,
             "definitions_url": repo_blob_url(case.definitions_file) if case.definitions_file is not None else None,
             "definitions_block": (
-                read_code_block(case.definitions_file, "json") if case.definitions_file is not None else None
+                read_code_block(case.definitions_file, "yaml") if case.definitions_file is not None else None
             ),
             "runs": runs,
             "run_output_heading": config.run_output_heading,

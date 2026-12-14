@@ -16,6 +16,7 @@ INPUTS: Final[dict[str, pa.Table]] = load_spec_attr(FIXTURES_PATH, "INPUTS", dic
 EXPECTED: Final[dict[str, pa.Table]] = load_spec_attr(FIXTURES_PATH, "EXPECTED", dict)
 DERIVED_EXPECTED: Final[frozenset[str]] = load_spec_attr(FIXTURES_PATH, "DERIVED_EXPECTED", frozenset)
 TRANSFORMS: Final[dict[str, Callable[..., pa.Table]]] = load_spec_attr(FIXTURES_PATH, "TRANSFORMS", dict)
+OPTION_CLASSES: Final[dict[str, type[Any]]] = load_spec_attr(FIXTURES_PATH, "OPTION_CLASSES", dict)
 PARAM_VALUES: Final[dict[str, Any]] = load_spec_attr(FIXTURES_PATH, "PARAM_VALUES", dict)
 
 
@@ -65,8 +66,8 @@ def execute_transform_run(case: TransformCase, run: TransformRun) -> pa.Table:
     if case.transform == "chained_parse_prefix":
         return chained_parse_prefix(table)
     params = resolve_params(run.params)
-    if case.transform in {"regex_replace", "regex_parse"} and isinstance(params.get("options"), Mapping):
-        params.update(params.pop("options"))
+    if case.transform in OPTION_CLASSES and isinstance(params.get("options"), Mapping):
+        params["options"] = OPTION_CLASSES[case.transform](**params["options"])
     return TRANSFORMS[case.transform](table, **params)
 
 

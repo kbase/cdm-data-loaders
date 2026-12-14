@@ -1,0 +1,1240 @@
+table: gtdb_vs_ncbi
+raw_source: gtdb_vs_ncbi/derived/all_ranks.csv
+post_qsv_source: gtdb_vs_ncbi/post_qsv/all_ranks.csv
+selection_source: gtdb_vs_ncbi/post_qsv/all_ranks.selection.json
+pre_transform_stage_source: gtdb_vs_ncbi/stages/all_ranks.pre_transform.json
+post_transform_stage_source: gtdb_vs_ncbi/stages/all_ranks.post_transform.json
+rows:
+- id: row00-class-archaea-acidimicrobiia
+  row_index: 0
+  source_row: 59
+  matched_criteria:
+  - 'gtdb_taxon: modal value'
+  - 'kingdom: enum:archaea'
+  - 'kingdom: rare value'
+  - 'kingdom: shortest nonempty'
+  - 'ncbi_taxon_list: pattern:empty_with_named_parent'
+  columns:
+    gtdb_taxon:
+      raw: c__Acidimicrobiia
+      post_qsv: c__Acidimicrobiia
+      post_transform: gtdb:c__Acidimicrobiia
+    ncbi_taxon_list:
+      raw: c__Nitrososphaeria(p__Nitrososphaerota) 62.5%, c__(p__Methanobacteriota) 25.0%, c__Candidatus Poseidoniia(p__Thermoplasmatota)
+        12.5%
+      post_qsv: c__Nitrososphaeria(p__Nitrososphaerota) 62.5%, c__(p__Methanobacteriota) 25.0%, c__Candidatus Poseidoniia(p__Thermoplasmatota)
+        12.5%
+      post_transform:
+      - raw_value: c__Nitrososphaeria(p__Nitrososphaerota) 62.5%
+        name: Nitrososphaeria
+        taxonomic_parent: Nitrososphaerota
+        taxonomic_parent_rank: phylum
+        percent: '62.50'
+      - raw_value: c__(p__Methanobacteriota) 25.0%
+        name: null
+        taxonomic_parent: Methanobacteriota
+        taxonomic_parent_rank: phylum
+        percent: '25.00'
+      - raw_value: c__Candidatus Poseidoniia(p__Thermoplasmatota) 12.5%
+        name: Candidatus Poseidoniia
+        taxonomic_parent: Thermoplasmatota
+        taxonomic_parent_rank: phylum
+        percent: '12.50'
+- id: row01-class-bacteria-sm23-61
+  row_index: 1
+  source_row: 458
+  matched_criteria:
+  - 'ncbi_taxon_list: pattern:named_with_empty_parent'
+  - 'ncbi_taxon_list: rare value'
+  - 'rank: enum:class'
+  - 'rank: shortest nonempty'
+  columns:
+    gtdb_taxon:
+      raw: c__SM23-61
+      post_qsv: c__SM23-61
+      post_transform: gtdb:c__SM23-61
+    ncbi_taxon_list:
+      raw: c__(p__) 33.33%, c__Myxococcia(p__Myxococcota) 23.81%, c__Deltaproteobacteria(p__) 23.81%, c__Syntrophia(p__Thermodesulfobacteriota)
+        19.05%
+      post_qsv: c__(p__) 33.33%, c__Myxococcia(p__Myxococcota) 23.81%, c__Deltaproteobacteria(p__) 23.81%, c__Syntrophia(p__Thermodesulfobacteriota)
+        19.05%
+      post_transform:
+      - raw_value: c__(p__) 33.33%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: phylum
+        percent: '33.33'
+      - raw_value: c__Myxococcia(p__Myxococcota) 23.81%
+        name: Myxococcia
+        taxonomic_parent: Myxococcota
+        taxonomic_parent_rank: phylum
+        percent: '23.81'
+      - raw_value: c__Deltaproteobacteria(p__) 23.81%
+        name: Deltaproteobacteria
+        taxonomic_parent: null
+        taxonomic_parent_rank: phylum
+        percent: '23.81'
+      - raw_value: c__Syntrophia(p__Thermodesulfobacteriota) 19.05%
+        name: Syntrophia
+        taxonomic_parent: Thermodesulfobacteriota
+        taxonomic_parent_rank: phylum
+        percent: '19.05'
+- id: row02-class-bacteria-2-12-full-45-22
+  row_index: 2
+  source_row: 601
+  matched_criteria:
+  - 'gtdb_taxon: rare value'
+  - 'n_ncbi_taxa: modal value'
+  - 'n_ncbi_taxa: numeric minimum'
+  columns:
+    gtdb_taxon:
+      raw: c__2-12-FULL-45-22
+      post_qsv: c__2-12-FULL-45-22
+      post_transform: gtdb:c__2-12-FULL-45-22
+    ncbi_taxon_list:
+      raw: c__(p__) 100.0%
+      post_qsv: c__(p__) 100.0%
+      post_transform:
+      - raw_value: c__(p__) 100.0%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: phylum
+        percent: '100.00'
+- id: row03-family-bacteria-uba7541
+  row_index: 3
+  source_row: 1630
+  matched_criteria:
+  - 'kingdom: enum:bacteria'
+  - 'kingdom: longest'
+  - 'kingdom: modal value'
+  - 'n_genomes: outlier:upper_fence'
+  - 'n_genomes: rare value'
+  - 'n_ncbi_taxa: longest'
+  - 'n_ncbi_taxa: outlier:upper_fence'
+  - 'ncbi_taxon_list: pattern:empty_with_empty_parent'
+  - 'ncbi_taxon_list: pattern:internal_parens'
+  - 'ncbi_taxon_list: pattern:named_with_named_parent'
+  - 'ncbi_taxon_list: pattern:single_decimal_pct'
+  - 'ncbi_taxon_list: pattern:two_decimal_pct'
+  - 'rank: enum:family'
+  - 'release: longest'
+  - 'release: modal value'
+  - 'release: numeric maximum'
+  - 'release: numeric minimum'
+  - 'release: outlier:max_precision'
+  - 'release: rare value'
+  - 'release: shortest nonempty'
+  columns:
+    gtdb_taxon:
+      raw: f__UBA7541
+      post_qsv: f__UBA7541
+      post_transform: gtdb:f__UBA7541
+    ncbi_taxon_list:
+      raw: f__(o__) 96.41%, f__Acidobacteriaceae(o__Terriglobales) 1.8%, f__Vulcanimicrobiaceae(o__Vulcanimicrobiales) 0.7%,
+        f__Candidatus Korobacteraceae(o__Terriglobales) 0.4%, f__Dongiaceae(o__Rhodospirillales) 0.2%, f__Solibacteraceae(o__Bryobacterales)
+        0.1%, f__Micromonosporaceae(o__Micromonosporales) 0.1%, f__Chthoniobacteraceae(o__Chthoniobacterales) 0.1%, f__Candidatus
+        Binataceae(o__Candidatus Binatales) 0.1%, f__Candidatus Eremiobacteraceae(o__Candidatus Eremiobacterales) 0.1%
+      post_qsv: f__(o__) 96.41%, f__Acidobacteriaceae(o__Terriglobales) 1.8%, f__Vulcanimicrobiaceae(o__Vulcanimicrobiales)
+        0.7%, f__Candidatus Korobacteraceae(o__Terriglobales) 0.4%, f__Dongiaceae(o__Rhodospirillales) 0.2%, f__Solibacteraceae(o__Bryobacterales)
+        0.1%, f__Micromonosporaceae(o__Micromonosporales) 0.1%, f__Chthoniobacteraceae(o__Chthoniobacterales) 0.1%, f__Candidatus
+        Binataceae(o__Candidatus Binatales) 0.1%, f__Candidatus Eremiobacteraceae(o__Candidatus Eremiobacterales) 0.1%
+      post_transform:
+      - raw_value: f__(o__) 96.41%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: order
+        percent: '96.41'
+      - raw_value: f__Acidobacteriaceae(o__Terriglobales) 1.8%
+        name: Acidobacteriaceae
+        taxonomic_parent: Terriglobales
+        taxonomic_parent_rank: order
+        percent: '1.80'
+      - raw_value: f__Vulcanimicrobiaceae(o__Vulcanimicrobiales) 0.7%
+        name: Vulcanimicrobiaceae
+        taxonomic_parent: Vulcanimicrobiales
+        taxonomic_parent_rank: order
+        percent: '0.70'
+      - raw_value: f__Candidatus Korobacteraceae(o__Terriglobales) 0.4%
+        name: Candidatus Korobacteraceae
+        taxonomic_parent: Terriglobales
+        taxonomic_parent_rank: order
+        percent: '0.40'
+      - raw_value: f__Dongiaceae(o__Rhodospirillales) 0.2%
+        name: Dongiaceae
+        taxonomic_parent: Rhodospirillales
+        taxonomic_parent_rank: order
+        percent: '0.20'
+      - raw_value: f__Solibacteraceae(o__Bryobacterales) 0.1%
+        name: Solibacteraceae
+        taxonomic_parent: Bryobacterales
+        taxonomic_parent_rank: order
+        percent: '0.10'
+      - raw_value: f__Micromonosporaceae(o__Micromonosporales) 0.1%
+        name: Micromonosporaceae
+        taxonomic_parent: Micromonosporales
+        taxonomic_parent_rank: order
+        percent: '0.10'
+      - raw_value: f__Chthoniobacteraceae(o__Chthoniobacterales) 0.1%
+        name: Chthoniobacteraceae
+        taxonomic_parent: Chthoniobacterales
+        taxonomic_parent_rank: order
+        percent: '0.10'
+      - raw_value: f__Candidatus Binataceae(o__Candidatus Binatales) 0.1%
+        name: Candidatus Binataceae
+        taxonomic_parent: Candidatus Binatales
+        taxonomic_parent_rank: order
+        percent: '0.10'
+      - raw_value: f__Candidatus Eremiobacteraceae(o__Candidatus Eremiobacterales) 0.1%
+        name: Candidatus Eremiobacteraceae
+        taxonomic_parent: Candidatus Eremiobacterales
+        taxonomic_parent_rank: order
+        percent: '0.10'
+- id: row04-genus-bacteria-flavobacterium
+  row_index: 4
+  source_row: 10444
+  matched_criteria:
+  - 'n_ncbi_taxa: rare value'
+  - 'rank: enum:genus'
+  columns:
+    gtdb_taxon:
+      raw: g__Flavobacterium
+      post_qsv: g__Flavobacterium
+      post_transform: gtdb:g__Flavobacterium
+    ncbi_taxon_list:
+      raw: g__Flavobacterium 75.26%, g__(f__) 12.88%, g__Myroides 7.02%, g__Paenimyroides 2.51%, g__Chryseobacterium(f__Weeksellaceae)
+        0.34%, g__Chitinophaga(f__Chitinophagaceae) 0.34%, g__Bifidobacterium(f__Bifidobacteriaceae) 0.26%, g__Rhizobium(f__Rhizobiaceae)
+        0.13%, g__Opitutus(f__Opitutaceae) 0.09%, g__Limnohabitans(f__Comamonadaceae) 0.09%, g__Klebsiella(f__Enterobacteriaceae)
+        0.09%, g__Sphingobacterium(f__Sphingobacteriaceae) 0.09%, g__Avrilella 0.09%, g__Ferrithrix(f__Acidimicrobiaceae)
+        0.04%, g__Fibrobacter(f__Fibrobacteraceae) 0.04%, g__Pedobacter(f__Sphingobacteriaceae) 0.04%, g__Candidatus Planktophila(f__Candidatus
+        Nanopelagicaceae) 0.04%, g__Singulisphaera(f__Isosphaeraceae) 0.04%, g__Crenothrix(f__Crenotrichaceae) 0.04%, g__Bordetella(f__Alcaligenaceae)
+        0.04%, g__Chthoniobacter(f__Chthoniobacteraceae) 0.04%, g__Comamonas(f__Comamonadaceae) 0.04%, g__Prosthecobacter(f__Verrucomicrobiaceae)
+        0.04%, g__Variovorax(f__Comamonadaceae) 0.04%, g__Methylotenera(f__Methylophilaceae) 0.04%, g__Candidatus Nitrotoga(f__Gallionellaceae)
+        0.04%, g__Dyadobacter(f__Spirosomataceae) 0.04%, g__Pseudanabaena(f__Pseudanabaenaceae) 0.04%, g__Capnocytophaga 0.04%,
+        g__Lentimicrobium(f__Lentimicrobiaceae) 0.04%, g__Erythrobacter(f__Erythrobacteraceae) 0.04%, g__Bdellovibrio(f__Pseudobdellovibrionaceae)
+        0.04%, g__Candidatus Neoflavobacterium 0.04%
+      post_qsv: g__Flavobacterium 75.26%, g__(f__) 12.88%, g__Myroides 7.02%, g__Paenimyroides 2.51%, g__Chryseobacterium(f__Weeksellaceae)
+        0.34%, g__Chitinophaga(f__Chitinophagaceae) 0.34%, g__Bifidobacterium(f__Bifidobacteriaceae) 0.26%, g__Rhizobium(f__Rhizobiaceae)
+        0.13%, g__Opitutus(f__Opitutaceae) 0.09%, g__Limnohabitans(f__Comamonadaceae) 0.09%, g__Klebsiella(f__Enterobacteriaceae)
+        0.09%, g__Sphingobacterium(f__Sphingobacteriaceae) 0.09%, g__Avrilella 0.09%, g__Ferrithrix(f__Acidimicrobiaceae)
+        0.04%, g__Fibrobacter(f__Fibrobacteraceae) 0.04%, g__Pedobacter(f__Sphingobacteriaceae) 0.04%, g__Candidatus Planktophila(f__Candidatus
+        Nanopelagicaceae) 0.04%, g__Singulisphaera(f__Isosphaeraceae) 0.04%, g__Crenothrix(f__Crenotrichaceae) 0.04%, g__Bordetella(f__Alcaligenaceae)
+        0.04%, g__Chthoniobacter(f__Chthoniobacteraceae) 0.04%, g__Comamonas(f__Comamonadaceae) 0.04%, g__Prosthecobacter(f__Verrucomicrobiaceae)
+        0.04%, g__Variovorax(f__Comamonadaceae) 0.04%, g__Methylotenera(f__Methylophilaceae) 0.04%, g__Candidatus Nitrotoga(f__Gallionellaceae)
+        0.04%, g__Dyadobacter(f__Spirosomataceae) 0.04%, g__Pseudanabaena(f__Pseudanabaenaceae) 0.04%, g__Capnocytophaga 0.04%,
+        g__Lentimicrobium(f__Lentimicrobiaceae) 0.04%, g__Erythrobacter(f__Erythrobacteraceae) 0.04%, g__Bdellovibrio(f__Pseudobdellovibrionaceae)
+        0.04%, g__Candidatus Neoflavobacterium 0.04%
+      post_transform:
+      - raw_value: g__Flavobacterium 75.26%
+        name: Flavobacterium
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '75.26'
+      - raw_value: g__(f__) 12.88%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: family
+        percent: '12.88'
+      - raw_value: g__Myroides 7.02%
+        name: Myroides
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '7.02'
+      - raw_value: g__Paenimyroides 2.51%
+        name: Paenimyroides
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '2.51'
+      - raw_value: g__Chryseobacterium(f__Weeksellaceae) 0.34%
+        name: Chryseobacterium
+        taxonomic_parent: Weeksellaceae
+        taxonomic_parent_rank: family
+        percent: '0.34'
+      - raw_value: g__Chitinophaga(f__Chitinophagaceae) 0.34%
+        name: Chitinophaga
+        taxonomic_parent: Chitinophagaceae
+        taxonomic_parent_rank: family
+        percent: '0.34'
+      - raw_value: g__Bifidobacterium(f__Bifidobacteriaceae) 0.26%
+        name: Bifidobacterium
+        taxonomic_parent: Bifidobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.26'
+      - raw_value: g__Rhizobium(f__Rhizobiaceae) 0.13%
+        name: Rhizobium
+        taxonomic_parent: Rhizobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.13'
+      - raw_value: g__Opitutus(f__Opitutaceae) 0.09%
+        name: Opitutus
+        taxonomic_parent: Opitutaceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Limnohabitans(f__Comamonadaceae) 0.09%
+        name: Limnohabitans
+        taxonomic_parent: Comamonadaceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Klebsiella(f__Enterobacteriaceae) 0.09%
+        name: Klebsiella
+        taxonomic_parent: Enterobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Sphingobacterium(f__Sphingobacteriaceae) 0.09%
+        name: Sphingobacterium
+        taxonomic_parent: Sphingobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Avrilella 0.09%
+        name: Avrilella
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.09'
+      - raw_value: g__Ferrithrix(f__Acidimicrobiaceae) 0.04%
+        name: Ferrithrix
+        taxonomic_parent: Acidimicrobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Fibrobacter(f__Fibrobacteraceae) 0.04%
+        name: Fibrobacter
+        taxonomic_parent: Fibrobacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Pedobacter(f__Sphingobacteriaceae) 0.04%
+        name: Pedobacter
+        taxonomic_parent: Sphingobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Candidatus Planktophila(f__Candidatus Nanopelagicaceae) 0.04%
+        name: Candidatus Planktophila
+        taxonomic_parent: Candidatus Nanopelagicaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Singulisphaera(f__Isosphaeraceae) 0.04%
+        name: Singulisphaera
+        taxonomic_parent: Isosphaeraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Crenothrix(f__Crenotrichaceae) 0.04%
+        name: Crenothrix
+        taxonomic_parent: Crenotrichaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Bordetella(f__Alcaligenaceae) 0.04%
+        name: Bordetella
+        taxonomic_parent: Alcaligenaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Chthoniobacter(f__Chthoniobacteraceae) 0.04%
+        name: Chthoniobacter
+        taxonomic_parent: Chthoniobacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Comamonas(f__Comamonadaceae) 0.04%
+        name: Comamonas
+        taxonomic_parent: Comamonadaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Prosthecobacter(f__Verrucomicrobiaceae) 0.04%
+        name: Prosthecobacter
+        taxonomic_parent: Verrucomicrobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Variovorax(f__Comamonadaceae) 0.04%
+        name: Variovorax
+        taxonomic_parent: Comamonadaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Methylotenera(f__Methylophilaceae) 0.04%
+        name: Methylotenera
+        taxonomic_parent: Methylophilaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Candidatus Nitrotoga(f__Gallionellaceae) 0.04%
+        name: Candidatus Nitrotoga
+        taxonomic_parent: Gallionellaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Dyadobacter(f__Spirosomataceae) 0.04%
+        name: Dyadobacter
+        taxonomic_parent: Spirosomataceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Pseudanabaena(f__Pseudanabaenaceae) 0.04%
+        name: Pseudanabaena
+        taxonomic_parent: Pseudanabaenaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Capnocytophaga 0.04%
+        name: Capnocytophaga
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+      - raw_value: g__Lentimicrobium(f__Lentimicrobiaceae) 0.04%
+        name: Lentimicrobium
+        taxonomic_parent: Lentimicrobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Erythrobacter(f__Erythrobacteraceae) 0.04%
+        name: Erythrobacter
+        taxonomic_parent: Erythrobacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Bdellovibrio(f__Pseudobdellovibrionaceae) 0.04%
+        name: Bdellovibrio
+        taxonomic_parent: Pseudobdellovibrionaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Candidatus Neoflavobacterium 0.04%
+        name: Candidatus Neoflavobacterium
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+- id: row05-genus-bacteria-m3
+  row_index: 5
+  source_row: 19916
+  matched_criteria:
+  - 'gtdb_taxon: shortest nonempty'
+  columns:
+    gtdb_taxon:
+      raw: g__M3
+      post_qsv: g__M3
+      post_transform: gtdb:g__M3
+    ncbi_taxon_list:
+      raw: g__(f__) 57.14%, g__Muribaculum 28.57%, g__Pseudoflavonifractor(f__Oscillospiraceae) 14.29%
+      post_qsv: g__(f__) 57.14%, g__Muribaculum 28.57%, g__Pseudoflavonifractor(f__Oscillospiraceae) 14.29%
+      post_transform:
+      - raw_value: g__(f__) 57.14%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: family
+        percent: '57.14'
+      - raw_value: g__Muribaculum 28.57%
+        name: Muribaculum
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '28.57'
+      - raw_value: g__Pseudoflavonifractor(f__Oscillospiraceae) 14.29%
+        name: Pseudoflavonifractor
+        taxonomic_parent: Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '14.29'
+- id: row06-order-archaea-bacillales-a
+  row_index: 6
+  source_row: 44473
+  matched_criteria:
+  - 'rank: enum:order'
+  columns:
+    gtdb_taxon:
+      raw: o__Bacillales_A
+      post_qsv: o__Bacillales_A
+      post_transform: gtdb:o__Bacillales_A
+    ncbi_taxon_list:
+      raw: o__(c__) 100.0%
+      post_qsv: o__(c__) 100.0%
+      post_transform:
+      - raw_value: o__(c__) 100.0%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: class
+        percent: '100.00'
+- id: row07-phylum-bacteria-pseudomonadota
+  row_index: 7
+  source_row: 46742
+  matched_criteria:
+  - 'n_genomes: longest'
+  - 'n_genomes: numeric maximum'
+  - 'ncbi_taxon_list: pattern:bare_empty_rank'
+  - 'rank: enum:phylum'
+  - 'rank: rare value'
+  columns:
+    gtdb_taxon:
+      raw: p__Pseudomonadota
+      post_qsv: p__Pseudomonadota
+      post_transform: gtdb:p__Pseudomonadota
+    ncbi_taxon_list:
+      raw: p__Pseudomonadota 99.6%, p__ 0.13%, p__Bdellovibrionota 0.07%, p__Bacteroidota 0.06%, p__Actinomycetota 0.04%,
+        p__Bacillota 0.04%, p__Verrucomicrobiota 0.01%, p__Fidelibacterota 0.01%, p__Cyanobacteriota 0.01%, p__Acidobacteriota
+        0.01%, p__Planctomycetota 0.0%, p__Myxococcota 0.0%, p__Campylobacterota 0.0%, p__Chloroflexota 0.0%, p__Thermodesulfobacteriota
+        0.0%, p__Nitrospirota 0.0%, p__Gemmatimonadota 0.0%, p__Spirochaetota 0.0%, p__Ignavibacteriota 0.0%, p__Vulcanimicrobiota
+        0.0%, p__Minisyncoccota 0.0%, p__Candidatus Binatota 0.0%, p__Armatimonadota 0.0%, p__Fibrobacterota 0.0%, p__Mycoplasmatota
+        0.0%, p__Candidatus Azamiibacteriota 0.0%, p__Rhodothermota 0.0%, p__Candidatus Krumholzibacteriota 0.0%, p__Candidatus
+        Eiseniibacteriota 0.0%, p__Chlorobiota 0.0%, p__Candidatus Levyibacteriota 0.0%, p__Candidatus Kapaibacteriota 0.0%,
+        p__Candidatus Saccharimonadota 0.0%, p__Aquificota 0.0%, p__Lentisphaerota 0.0%, p__Candidatus Methylomirabilota 0.0%
+      post_qsv: p__Pseudomonadota 99.6%, p__ 0.13%, p__Bdellovibrionota 0.07%, p__Bacteroidota 0.06%, p__Actinomycetota 0.04%,
+        p__Bacillota 0.04%, p__Verrucomicrobiota 0.01%, p__Fidelibacterota 0.01%, p__Cyanobacteriota 0.01%, p__Acidobacteriota
+        0.01%, p__Planctomycetota 0.0%, p__Myxococcota 0.0%, p__Campylobacterota 0.0%, p__Chloroflexota 0.0%, p__Thermodesulfobacteriota
+        0.0%, p__Nitrospirota 0.0%, p__Gemmatimonadota 0.0%, p__Spirochaetota 0.0%, p__Ignavibacteriota 0.0%, p__Vulcanimicrobiota
+        0.0%, p__Minisyncoccota 0.0%, p__Candidatus Binatota 0.0%, p__Armatimonadota 0.0%, p__Fibrobacterota 0.0%, p__Mycoplasmatota
+        0.0%, p__Candidatus Azamiibacteriota 0.0%, p__Rhodothermota 0.0%, p__Candidatus Krumholzibacteriota 0.0%, p__Candidatus
+        Eiseniibacteriota 0.0%, p__Chlorobiota 0.0%, p__Candidatus Levyibacteriota 0.0%, p__Candidatus Kapaibacteriota 0.0%,
+        p__Candidatus Saccharimonadota 0.0%, p__Aquificota 0.0%, p__Lentisphaerota 0.0%, p__Candidatus Methylomirabilota 0.0%
+      post_transform:
+      - raw_value: p__Pseudomonadota 99.6%
+        name: Pseudomonadota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '99.60'
+      - raw_value: p__ 0.13%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.13'
+      - raw_value: p__Bdellovibrionota 0.07%
+        name: Bdellovibrionota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.07'
+      - raw_value: p__Bacteroidota 0.06%
+        name: Bacteroidota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.06'
+      - raw_value: p__Actinomycetota 0.04%
+        name: Actinomycetota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+      - raw_value: p__Bacillota 0.04%
+        name: Bacillota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+      - raw_value: p__Verrucomicrobiota 0.01%
+        name: Verrucomicrobiota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Fidelibacterota 0.01%
+        name: Fidelibacterota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Cyanobacteriota 0.01%
+        name: Cyanobacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Acidobacteriota 0.01%
+        name: Acidobacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Planctomycetota 0.0%
+        name: Planctomycetota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Myxococcota 0.0%
+        name: Myxococcota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Campylobacterota 0.0%
+        name: Campylobacterota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Chloroflexota 0.0%
+        name: Chloroflexota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Thermodesulfobacteriota 0.0%
+        name: Thermodesulfobacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Nitrospirota 0.0%
+        name: Nitrospirota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Gemmatimonadota 0.0%
+        name: Gemmatimonadota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Spirochaetota 0.0%
+        name: Spirochaetota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Ignavibacteriota 0.0%
+        name: Ignavibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Vulcanimicrobiota 0.0%
+        name: Vulcanimicrobiota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Minisyncoccota 0.0%
+        name: Minisyncoccota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Candidatus Binatota 0.0%
+        name: Candidatus Binatota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Armatimonadota 0.0%
+        name: Armatimonadota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Fibrobacterota 0.0%
+        name: Fibrobacterota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Mycoplasmatota 0.0%
+        name: Mycoplasmatota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Candidatus Azamiibacteriota 0.0%
+        name: Candidatus Azamiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Rhodothermota 0.0%
+        name: Rhodothermota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Candidatus Krumholzibacteriota 0.0%
+        name: Candidatus Krumholzibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Candidatus Eiseniibacteriota 0.0%
+        name: Candidatus Eiseniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Chlorobiota 0.0%
+        name: Chlorobiota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Candidatus Levyibacteriota 0.0%
+        name: Candidatus Levyibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Candidatus Kapaibacteriota 0.0%
+        name: Candidatus Kapaibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Candidatus Saccharimonadota 0.0%
+        name: Candidatus Saccharimonadota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Aquificota 0.0%
+        name: Aquificota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Lentisphaerota 0.0%
+        name: Lentisphaerota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+      - raw_value: p__Candidatus Methylomirabilota 0.0%
+        name: Candidatus Methylomirabilota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.00'
+- id: row08-phylum-bacteria-patescibacteriota
+  row_index: 8
+  source_row: 46755
+  matched_criteria:
+  - 'n_ncbi_taxa: numeric maximum'
+  - 'ncbi_taxon_list: longest'
+  columns:
+    gtdb_taxon:
+      raw: p__Patescibacteriota
+      post_qsv: p__Patescibacteriota
+      post_transform: gtdb:p__Patescibacteriota
+    ncbi_taxon_list:
+      raw: p__Candidatus Saccharimonadota 29.36%, p__ 24.76%, p__Pseudomonadota 7.84%, p__Minisyncoccota 6.21%, p__Candidatus
+        Peregrinibacteriota 4.01%, p__Candidatus Nomuraibacteriota 2.22%, p__Candidatus Altimarinota 1.79%, p__Candidatus
+        Moraniibacteriota 1.74%, p__Candidatus Uhriibacteriota 1.39%, p__Candidatus Parcubacteria 1.17%, p__Candidatus Magasanikiibacteriota
+        1.05%, p__Candidatus Kaiseribacteriota 1.01%, p__Candidatus Woeseibacteriota 0.95%, p__Candidatus Levyibacteriota
+        0.92%, p__Candidatus Falkowiibacteriota 0.88%, p__Candidatus Roizmaniibacteriota 0.81%, p__candidate division WWE3
+        0.73%, p__Bdellovibrionota 0.62%, p__Candidatus Shapironibacteriota 0.6%, p__Candidatus Tayloriibacteriota 0.6%, p__Candidatus
+        Nealsoniibacteriota 0.54%, p__Candidatus Doudnaibacteriota 0.5%, p__Candidatus Yanofskyibacteriota 0.49%, p__Candidatus
+        Daviesiibacteriota 0.47%, p__Candidatus Gottesmaniibacteriota 0.46%, p__Candidatus Staskawicziibacteriota 0.46%, p__Candidatus
+        Berkelbacteria 0.45%, p__Candidatus Wolfeibacteriota 0.43%, p__Candidatus Joergenseniibacteriota 0.42%, p__Candidatus
+        Zambryskiibacteriota 0.39%, p__Candidatus Absconditibacteriota 0.35%, p__Candidatus Giovannoniibacteriota 0.35%, p__Candidatus
+        Collieribacteriota 0.34%, p__Candidatus Curtissiibacteriota 0.33%, p__Candidatus Portnoyibacteriota 0.31%, p__Candidatus
+        Adleribacteriota 0.31%, p__Candidatus Azamiibacteriota 0.28%, p__Candidatus Kerfeldiibacteriota 0.28%, p__Candidatus
+        Microgenomatota 0.26%, p__Candidatus Komeiliibacteriota 0.21%, p__Candidatus Yonathiibacteriota 0.2%, p__Candidatus
+        Campbelliibacteriota 0.19%, p__Candidatus Beckwithiibacteriota 0.19%, p__Candidatus Colwelliibacteriota 0.18%, p__Candidatus
+        Sungiibacteriota 0.18%, p__Candidatus Buchananiibacteriota 0.18%, p__Candidatus Amesiibacteriota 0.17%, p__Candidatus
+        Wildermuthiibacteriota 0.16%, p__Candidatus Vogeliibacteriota 0.16%, p__Candidatus Harrisoniibacteriota 0.15%, p__Candidatus
+        Jacksoniibacteriota 0.14%, p__Candidatus Anderseniibacteriota 0.14%, p__Candidatus Liptoniibacteriota 0.14%, p__Candidatus
+        Kueneniibacteriota 0.12%, p__Candidatus Ryaniibacteriota 0.09%, p__Candidatus Lloydiibacteriota 0.09%, p__Verrucomicrobiota
+        0.08%, p__Bacteroidota 0.08%, p__Bacillota 0.08%, p__Candidatus Terryibacteriota 0.08%, p__Candidatus Vebleniibacteriota
+        0.08%, p__Candidatus Brenneribacteriota 0.07%, p__Candidatus Niyogiibacteriota 0.07%, p__Candidatus Gribaldobacteria
+        0.06%, p__Candidatus Woykeibacteriota 0.06%, p__candidate division CPR2 0.05%, p__Acidobacteriota 0.05%, p__candidate
+        division CPR3 0.04%, p__Candidatus Blackburniibacteriota 0.04%, p__Candidatus Tagaibacteriota 0.04%, p__Candidatus
+        Spechtiibacteriota 0.04%, p__Candidatus Chisholmiibacteriota 0.03%, p__Candidatus Elulimicrobiota 0.03%, p__Chloroflexota
+        0.03%, p__Candidatus Methylomirabilota 0.03%, p__Nitrospirota 0.03%, p__Candidatus Dormiibacterota 0.03%, p__Spirochaetota
+        0.02%, p__Actinomycetota 0.02%, p__Candidatus Kapaibacteriota 0.02%, p__Candidatus Binatota 0.02%, p__Planctomycetota
+        0.01%, p__Candidatus Wirthbacteria 0.01%, p__Candidatus Abawacaibacteriota 0.01%, p__Candidatus Bipolaricaulota 0.01%,
+        p__Kiritimatiellota 0.01%, p__Chlamydiota 0.01%, p__Candidatus Cerribacteria 0.01%, p__Vulcanimicrobiota 0.01%, p__Candidatus
+        Eiseniibacteriota 0.01%
+      post_qsv: p__Candidatus Saccharimonadota 29.36%, p__ 24.76%, p__Pseudomonadota 7.84%, p__Minisyncoccota 6.21%, p__Candidatus
+        Peregrinibacteriota 4.01%, p__Candidatus Nomuraibacteriota 2.22%, p__Candidatus Altimarinota 1.79%, p__Candidatus
+        Moraniibacteriota 1.74%, p__Candidatus Uhriibacteriota 1.39%, p__Candidatus Parcubacteria 1.17%, p__Candidatus Magasanikiibacteriota
+        1.05%, p__Candidatus Kaiseribacteriota 1.01%, p__Candidatus Woeseibacteriota 0.95%, p__Candidatus Levyibacteriota
+        0.92%, p__Candidatus Falkowiibacteriota 0.88%, p__Candidatus Roizmaniibacteriota 0.81%, p__candidate division WWE3
+        0.73%, p__Bdellovibrionota 0.62%, p__Candidatus Shapironibacteriota 0.6%, p__Candidatus Tayloriibacteriota 0.6%, p__Candidatus
+        Nealsoniibacteriota 0.54%, p__Candidatus Doudnaibacteriota 0.5%, p__Candidatus Yanofskyibacteriota 0.49%, p__Candidatus
+        Daviesiibacteriota 0.47%, p__Candidatus Gottesmaniibacteriota 0.46%, p__Candidatus Staskawicziibacteriota 0.46%, p__Candidatus
+        Berkelbacteria 0.45%, p__Candidatus Wolfeibacteriota 0.43%, p__Candidatus Joergenseniibacteriota 0.42%, p__Candidatus
+        Zambryskiibacteriota 0.39%, p__Candidatus Absconditibacteriota 0.35%, p__Candidatus Giovannoniibacteriota 0.35%, p__Candidatus
+        Collieribacteriota 0.34%, p__Candidatus Curtissiibacteriota 0.33%, p__Candidatus Portnoyibacteriota 0.31%, p__Candidatus
+        Adleribacteriota 0.31%, p__Candidatus Azamiibacteriota 0.28%, p__Candidatus Kerfeldiibacteriota 0.28%, p__Candidatus
+        Microgenomatota 0.26%, p__Candidatus Komeiliibacteriota 0.21%, p__Candidatus Yonathiibacteriota 0.2%, p__Candidatus
+        Campbelliibacteriota 0.19%, p__Candidatus Beckwithiibacteriota 0.19%, p__Candidatus Colwelliibacteriota 0.18%, p__Candidatus
+        Sungiibacteriota 0.18%, p__Candidatus Buchananiibacteriota 0.18%, p__Candidatus Amesiibacteriota 0.17%, p__Candidatus
+        Wildermuthiibacteriota 0.16%, p__Candidatus Vogeliibacteriota 0.16%, p__Candidatus Harrisoniibacteriota 0.15%, p__Candidatus
+        Jacksoniibacteriota 0.14%, p__Candidatus Anderseniibacteriota 0.14%, p__Candidatus Liptoniibacteriota 0.14%, p__Candidatus
+        Kueneniibacteriota 0.12%, p__Candidatus Ryaniibacteriota 0.09%, p__Candidatus Lloydiibacteriota 0.09%, p__Verrucomicrobiota
+        0.08%, p__Bacteroidota 0.08%, p__Bacillota 0.08%, p__Candidatus Terryibacteriota 0.08%, p__Candidatus Vebleniibacteriota
+        0.08%, p__Candidatus Brenneribacteriota 0.07%, p__Candidatus Niyogiibacteriota 0.07%, p__Candidatus Gribaldobacteria
+        0.06%, p__Candidatus Woykeibacteriota 0.06%, p__candidate division CPR2 0.05%, p__Acidobacteriota 0.05%, p__candidate
+        division CPR3 0.04%, p__Candidatus Blackburniibacteriota 0.04%, p__Candidatus Tagaibacteriota 0.04%, p__Candidatus
+        Spechtiibacteriota 0.04%, p__Candidatus Chisholmiibacteriota 0.03%, p__Candidatus Elulimicrobiota 0.03%, p__Chloroflexota
+        0.03%, p__Candidatus Methylomirabilota 0.03%, p__Nitrospirota 0.03%, p__Candidatus Dormiibacterota 0.03%, p__Spirochaetota
+        0.02%, p__Actinomycetota 0.02%, p__Candidatus Kapaibacteriota 0.02%, p__Candidatus Binatota 0.02%, p__Planctomycetota
+        0.01%, p__Candidatus Wirthbacteria 0.01%, p__Candidatus Abawacaibacteriota 0.01%, p__Candidatus Bipolaricaulota 0.01%,
+        p__Kiritimatiellota 0.01%, p__Chlamydiota 0.01%, p__Candidatus Cerribacteria 0.01%, p__Vulcanimicrobiota 0.01%, p__Candidatus
+        Eiseniibacteriota 0.01%
+      post_transform:
+      - raw_value: p__Candidatus Saccharimonadota 29.36%
+        name: Candidatus Saccharimonadota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '29.36'
+      - raw_value: p__ 24.76%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '24.76'
+      - raw_value: p__Pseudomonadota 7.84%
+        name: Pseudomonadota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '7.84'
+      - raw_value: p__Minisyncoccota 6.21%
+        name: Minisyncoccota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '6.21'
+      - raw_value: p__Candidatus Peregrinibacteriota 4.01%
+        name: Candidatus Peregrinibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '4.01'
+      - raw_value: p__Candidatus Nomuraibacteriota 2.22%
+        name: Candidatus Nomuraibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '2.22'
+      - raw_value: p__Candidatus Altimarinota 1.79%
+        name: Candidatus Altimarinota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '1.79'
+      - raw_value: p__Candidatus Moraniibacteriota 1.74%
+        name: Candidatus Moraniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '1.74'
+      - raw_value: p__Candidatus Uhriibacteriota 1.39%
+        name: Candidatus Uhriibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '1.39'
+      - raw_value: p__Candidatus Parcubacteria 1.17%
+        name: Candidatus Parcubacteria
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '1.17'
+      - raw_value: p__Candidatus Magasanikiibacteriota 1.05%
+        name: Candidatus Magasanikiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '1.05'
+      - raw_value: p__Candidatus Kaiseribacteriota 1.01%
+        name: Candidatus Kaiseribacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '1.01'
+      - raw_value: p__Candidatus Woeseibacteriota 0.95%
+        name: Candidatus Woeseibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.95'
+      - raw_value: p__Candidatus Levyibacteriota 0.92%
+        name: Candidatus Levyibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.92'
+      - raw_value: p__Candidatus Falkowiibacteriota 0.88%
+        name: Candidatus Falkowiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.88'
+      - raw_value: p__Candidatus Roizmaniibacteriota 0.81%
+        name: Candidatus Roizmaniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.81'
+      - raw_value: p__candidate division WWE3 0.73%
+        name: candidate division WWE3
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.73'
+      - raw_value: p__Bdellovibrionota 0.62%
+        name: Bdellovibrionota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.62'
+      - raw_value: p__Candidatus Shapironibacteriota 0.6%
+        name: Candidatus Shapironibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.60'
+      - raw_value: p__Candidatus Tayloriibacteriota 0.6%
+        name: Candidatus Tayloriibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.60'
+      - raw_value: p__Candidatus Nealsoniibacteriota 0.54%
+        name: Candidatus Nealsoniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.54'
+      - raw_value: p__Candidatus Doudnaibacteriota 0.5%
+        name: Candidatus Doudnaibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.50'
+      - raw_value: p__Candidatus Yanofskyibacteriota 0.49%
+        name: Candidatus Yanofskyibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.49'
+      - raw_value: p__Candidatus Daviesiibacteriota 0.47%
+        name: Candidatus Daviesiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.47'
+      - raw_value: p__Candidatus Gottesmaniibacteriota 0.46%
+        name: Candidatus Gottesmaniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.46'
+      - raw_value: p__Candidatus Staskawicziibacteriota 0.46%
+        name: Candidatus Staskawicziibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.46'
+      - raw_value: p__Candidatus Berkelbacteria 0.45%
+        name: Candidatus Berkelbacteria
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.45'
+      - raw_value: p__Candidatus Wolfeibacteriota 0.43%
+        name: Candidatus Wolfeibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.43'
+      - raw_value: p__Candidatus Joergenseniibacteriota 0.42%
+        name: Candidatus Joergenseniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.42'
+      - raw_value: p__Candidatus Zambryskiibacteriota 0.39%
+        name: Candidatus Zambryskiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.39'
+      - raw_value: p__Candidatus Absconditibacteriota 0.35%
+        name: Candidatus Absconditibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.35'
+      - raw_value: p__Candidatus Giovannoniibacteriota 0.35%
+        name: Candidatus Giovannoniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.35'
+      - raw_value: p__Candidatus Collieribacteriota 0.34%
+        name: Candidatus Collieribacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.34'
+      - raw_value: p__Candidatus Curtissiibacteriota 0.33%
+        name: Candidatus Curtissiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.33'
+      - raw_value: p__Candidatus Portnoyibacteriota 0.31%
+        name: Candidatus Portnoyibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.31'
+      - raw_value: p__Candidatus Adleribacteriota 0.31%
+        name: Candidatus Adleribacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.31'
+      - raw_value: p__Candidatus Azamiibacteriota 0.28%
+        name: Candidatus Azamiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.28'
+      - raw_value: p__Candidatus Kerfeldiibacteriota 0.28%
+        name: Candidatus Kerfeldiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.28'
+      - raw_value: p__Candidatus Microgenomatota 0.26%
+        name: Candidatus Microgenomatota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.26'
+      - raw_value: p__Candidatus Komeiliibacteriota 0.21%
+        name: Candidatus Komeiliibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.21'
+      - raw_value: p__Candidatus Yonathiibacteriota 0.2%
+        name: Candidatus Yonathiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.20'
+      - raw_value: p__Candidatus Campbelliibacteriota 0.19%
+        name: Candidatus Campbelliibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.19'
+      - raw_value: p__Candidatus Beckwithiibacteriota 0.19%
+        name: Candidatus Beckwithiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.19'
+      - raw_value: p__Candidatus Colwelliibacteriota 0.18%
+        name: Candidatus Colwelliibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.18'
+      - raw_value: p__Candidatus Sungiibacteriota 0.18%
+        name: Candidatus Sungiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.18'
+      - raw_value: p__Candidatus Buchananiibacteriota 0.18%
+        name: Candidatus Buchananiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.18'
+      - raw_value: p__Candidatus Amesiibacteriota 0.17%
+        name: Candidatus Amesiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.17'
+      - raw_value: p__Candidatus Wildermuthiibacteriota 0.16%
+        name: Candidatus Wildermuthiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.16'
+      - raw_value: p__Candidatus Vogeliibacteriota 0.16%
+        name: Candidatus Vogeliibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.16'
+      - raw_value: p__Candidatus Harrisoniibacteriota 0.15%
+        name: Candidatus Harrisoniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.15'
+      - raw_value: p__Candidatus Jacksoniibacteriota 0.14%
+        name: Candidatus Jacksoniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.14'
+      - raw_value: p__Candidatus Anderseniibacteriota 0.14%
+        name: Candidatus Anderseniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.14'
+      - raw_value: p__Candidatus Liptoniibacteriota 0.14%
+        name: Candidatus Liptoniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.14'
+      - raw_value: p__Candidatus Kueneniibacteriota 0.12%
+        name: Candidatus Kueneniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.12'
+      - raw_value: p__Candidatus Ryaniibacteriota 0.09%
+        name: Candidatus Ryaniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.09'
+      - raw_value: p__Candidatus Lloydiibacteriota 0.09%
+        name: Candidatus Lloydiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.09'
+      - raw_value: p__Verrucomicrobiota 0.08%
+        name: Verrucomicrobiota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.08'
+      - raw_value: p__Bacteroidota 0.08%
+        name: Bacteroidota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.08'
+      - raw_value: p__Bacillota 0.08%
+        name: Bacillota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.08'
+      - raw_value: p__Candidatus Terryibacteriota 0.08%
+        name: Candidatus Terryibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.08'
+      - raw_value: p__Candidatus Vebleniibacteriota 0.08%
+        name: Candidatus Vebleniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.08'
+      - raw_value: p__Candidatus Brenneribacteriota 0.07%
+        name: Candidatus Brenneribacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.07'
+      - raw_value: p__Candidatus Niyogiibacteriota 0.07%
+        name: Candidatus Niyogiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.07'
+      - raw_value: p__Candidatus Gribaldobacteria 0.06%
+        name: Candidatus Gribaldobacteria
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.06'
+      - raw_value: p__Candidatus Woykeibacteriota 0.06%
+        name: Candidatus Woykeibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.06'
+      - raw_value: p__candidate division CPR2 0.05%
+        name: candidate division CPR2
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.05'
+      - raw_value: p__Acidobacteriota 0.05%
+        name: Acidobacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.05'
+      - raw_value: p__candidate division CPR3 0.04%
+        name: candidate division CPR3
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+      - raw_value: p__Candidatus Blackburniibacteriota 0.04%
+        name: Candidatus Blackburniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+      - raw_value: p__Candidatus Tagaibacteriota 0.04%
+        name: Candidatus Tagaibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+      - raw_value: p__Candidatus Spechtiibacteriota 0.04%
+        name: Candidatus Spechtiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+      - raw_value: p__Candidatus Chisholmiibacteriota 0.03%
+        name: Candidatus Chisholmiibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: p__Candidatus Elulimicrobiota 0.03%
+        name: Candidatus Elulimicrobiota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: p__Chloroflexota 0.03%
+        name: Chloroflexota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: p__Candidatus Methylomirabilota 0.03%
+        name: Candidatus Methylomirabilota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: p__Nitrospirota 0.03%
+        name: Nitrospirota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: p__Candidatus Dormiibacterota 0.03%
+        name: Candidatus Dormiibacterota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.03'
+      - raw_value: p__Spirochaetota 0.02%
+        name: Spirochaetota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.02'
+      - raw_value: p__Actinomycetota 0.02%
+        name: Actinomycetota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.02'
+      - raw_value: p__Candidatus Kapaibacteriota 0.02%
+        name: Candidatus Kapaibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.02'
+      - raw_value: p__Candidatus Binatota 0.02%
+        name: Candidatus Binatota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.02'
+      - raw_value: p__Planctomycetota 0.01%
+        name: Planctomycetota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Candidatus Wirthbacteria 0.01%
+        name: Candidatus Wirthbacteria
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Candidatus Abawacaibacteriota 0.01%
+        name: Candidatus Abawacaibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Candidatus Bipolaricaulota 0.01%
+        name: Candidatus Bipolaricaulota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Kiritimatiellota 0.01%
+        name: Kiritimatiellota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Chlamydiota 0.01%
+        name: Chlamydiota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Candidatus Cerribacteria 0.01%
+        name: Candidatus Cerribacteria
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Vulcanimicrobiota 0.01%
+        name: Vulcanimicrobiota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+      - raw_value: p__Candidatus Eiseniibacteriota 0.01%
+        name: Candidatus Eiseniibacteriota
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.01'
+- id: row09-phylum-bacteria-jbbivp01
+  row_index: 9
+  source_row: 46908
+  matched_criteria:
+  - 'n_genomes: modal value'
+  - 'n_genomes: numeric minimum'
+  - 'ncbi_taxon_list: shortest nonempty'
+  columns:
+    gtdb_taxon:
+      raw: p__JBBIVP01
+      post_qsv: p__JBBIVP01
+      post_transform: gtdb:p__JBBIVP01
+    ncbi_taxon_list:
+      raw: p__ 100.0%
+      post_qsv: p__ 100.0%
+      post_transform:
+      - raw_value: p__ 100.0%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '100.00'
+- id: row10-species-archaea-methanogaster-a-sp030604085
+  row_index: 10
+  source_row: 49715
+  matched_criteria:
+  - 'gtdb_taxon: pattern:polyphyletic_taxon'
+  - 'ncbi_taxon_list: modal value'
+  columns:
+    gtdb_taxon:
+      raw: s__Methanogaster_A sp030604085
+      post_qsv: s__Methanogaster_A sp030604085
+      post_transform: gtdb:s__Methanogaster_A sp030604085
+    ncbi_taxon_list:
+      raw: s__(g__) 100.0%
+      post_qsv: s__(g__) 100.0%
+      post_transform:
+      - raw_value: s__(g__) 100.0%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: genus
+        percent: '100.00'
+- id: row11-species-bacteria-myxococcus-llanfairpwllgwyng
+  row_index: 11
+  source_row: 68771
+  matched_criteria:
+  - 'gtdb_taxon: longest'
+  - 'n_genomes: shortest nonempty'
+  - 'n_ncbi_taxa: shortest nonempty'
+  - 'rank: enum:species'
+  - 'rank: longest'
+  - 'rank: modal value'
+  columns:
+    gtdb_taxon:
+      raw: s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis
+      post_qsv: s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis
+      post_transform: gtdb:s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis
+    ncbi_taxon_list:
+      raw: s__(g__) 83.33%, s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis 16.67%
+      post_qsv: s__(g__) 83.33%, s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis 16.67%
+      post_transform:
+      - raw_value: s__(g__) 83.33%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: genus
+        percent: '83.33'
+      - raw_value: s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis 16.67%
+        name: Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '16.67'

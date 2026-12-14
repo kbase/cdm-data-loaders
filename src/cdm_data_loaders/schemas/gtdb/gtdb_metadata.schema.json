@@ -191,7 +191,6 @@
         "LPSN",
         "Seqcode",
         "Seqcode;LPSN",
-        "none",
         null
       ]
     },
@@ -237,24 +236,25 @@
     },
     "lsu_23s_contig_len": {
       "description": "Length of contig containing selected 23S rRNA gene. Data from GTDB.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^(none|\\d+)$"
+        "integer",
+        "null"
+      ]
     },
     "lsu_23s_count": {
       "description": "Number of 23S rRNA genes. Data from HMMER w/ Barrnap HMMs.",
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^(none|\\d+)$"
+        "integer"
+      ]
     },
     "lsu_23s_length": {
       "description": "Length of single 23S rRNA gene selected from genome. Data from GTDB.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
+        "integer",
+        "null"
       ]
     },
     "lsu_23s_query_id": {
@@ -267,11 +267,11 @@
     },
     "lsu_5s_contig_len": {
       "description": "Length of contig containing selected 5S rRNA gene. Data from GTDB.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^(none|\\d+)$"
+        "integer",
+        "null"
+      ]
     },
     "lsu_5s_count": {
       "description": "Number of 5S rRNA genes. Data from HMMER w/ Barrnap HMMs.",
@@ -284,9 +284,9 @@
       "description": "Length of single 5S rRNA gene selected from genome. Data from GTDB.",
       "minLength": 1,
       "type": [
-        "string"
-      ],
-      "pattern": "^(none|\\d+)$"
+        "integer",
+        "null"
+      ]
     },
     "lsu_5s_query_id": {
       "description": "Identifier of contig containing selected 5S rRNA gene. Data from GTDB.",
@@ -298,34 +298,32 @@
     },
     "lsu_silva_23s_blast_align_len": {
       "description": "Alignment length of top BLAST hit in SILVA LSU database. Data from GTDB.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^(none|\\d+)$"
+        "integer",
+        "null"
+      ]
     },
     "lsu_silva_23s_blast_bitscore": {
       "description": "Bitscore of top BLAST hit in SILVA LSU database. Data from GTDB.",
-      "minLength": 1,
       "type": [
-        "string"
-      ],
-      "pattern": "^([0-9]+(\\.[0-9]+)?|none)$"
+        "number",
+        "null"
+      ]
     },
     "lsu_silva_23s_blast_evalue": {
       "description": "E-value of top BLAST hit in SILVA LSU database. Data from GTDB.",
-      "minLength": 1,
       "type": [
-        "string"
+        "number",
+        "null"
       ]
     },
     "lsu_silva_23s_blast_perc_identity": {
       "description": "Percent identity of top BLAST hit in SILVA LSU database. Data from GTDB.",
-      "minLength": 1,
       "type": [
-        "string"
-      ],
-      "pattern": "^([0-9]+(\\.[0-9]+)?|none)$"
+        "number",
+        "null"
+      ]
     },
     "lsu_silva_23s_blast_subject_id": {
       "description": "Identifier of top BLAST hit in SILVA LSU database. Data from GTDB.",
@@ -451,21 +449,22 @@
         "string",
         "null"
       ],
-      "pattern": "^(none|SAM[NED][A-Za-z0-9_]?[0-9]+)$"
+      "pattern": "^(SAM[NED][A-Za-z0-9_]?[0-9]+)$"
     },
     "ncbi_contig_count": {
       "description": "Number of contigs. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^([0-9]+|none)$"
+        "integer",
+        "null"
+      ]
     },
     "ncbi_contig_n50": {
       "description": "N50 of contigs. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
+        "integer",
+        "null"
       ]
     },
     "ncbi_country": {
@@ -492,7 +491,7 @@
       "type": [
         "string"
       ],
-      "pattern": "^GCA_\\d{9,}\\.\\d+$$"
+      "pattern": "^GCA_[\\d]{9,}\\.\\d+$$"
     },
     "ncbi_genome_category": {
       "description": "Genome is assembled from a single cell, metagenome, or environmental sample. Data from NCBI/GTDB.",
@@ -504,7 +503,7 @@
         "derived from environmental sample",
         "derived from metagenome",
         "derived from single cell",
-        "none"
+        null
       ]
     },
     "ncbi_genome_representation": {
@@ -549,11 +548,11 @@
     },
     "ncbi_ncrna_count": {
       "description": "Non-coding RNA count. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^(none|[0-9]+)$"
+        "integer",
+        "null"
+      ]
     },
     "ncbi_organism_name": {
       "description": "Organism name at NCBI. Data from NCBI.",
@@ -564,11 +563,11 @@
     },
     "ncbi_protein_count": {
       "description": "Protein count. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^(none|[0-9]+)$"
+        "integer",
+        "null"
+      ]
     },
     "ncbi_refseq_category": {
       "description": "NCBI RefSeq genome category. Data from NCBI.",
@@ -584,47 +583,50 @@
     },
     "ncbi_rrna_count": {
       "description": "rRNA count. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^([0-9]+|none)$"
+        "integer",
+        "null"
+      ]
     },
     "ncbi_scaffold_count": {
       "description": "Number of scaffolds. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^(none|[0-9]+)$"
+        "integer",
+        "null"
+      ]
     },
     "ncbi_scaffold_l50": {
       "description": "L50 of scaffolds. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^(none|[0-9]+)$"
+        "integer",
+        "null"
+      ]
     },
     "ncbi_scaffold_n50": {
       "description": "N50 of scaffolds. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
+        "integer",
+        "null"
       ]
     },
     "ncbi_scaffold_n75": {
       "description": "N75 of scaffolds. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
+        "integer",
+        "null"
       ]
     },
     "ncbi_scaffold_n90": {
       "description": "N90 of scaffolds. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
+        "integer",
+        "null"
       ]
     },
     "ncbi_seq_rel_date": {
@@ -653,11 +655,11 @@
     },
     "ncbi_ssu_count": {
       "description": "Number of 16S rRNA genes. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^([0-9]+|none)$"
+        "integer",
+        "null"
+      ]
     },
     "ncbi_strain_identifiers": {
       "description": "NCBI strain information from the assembly report. Data from NCBI.",
@@ -712,19 +714,19 @@
     },
     "ncbi_translation_table": {
       "description": "Translation table. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^([0-9]+|none)$"
+        "integer",
+        "null"
+      ]
     },
     "ncbi_trna_count": {
       "description": "tRNA count. Data from NCBI.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^([0-9]+|none)$"
+        "integer",
+        "null"
+      ]
     },
     "ncbi_type_material_designation": {
       "description": "Indicates if genome is assembled from type material. Data from NCBI.",
@@ -782,9 +784,10 @@
     },
     "ssu_contig_len": {
       "description": "Length of contig containing selected 16S rRNA gene. Data from GTDB.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
+        "integer",
+        "null"
       ]
     },
     "ssu_count": {
@@ -796,33 +799,32 @@
     },
     "ssu_gg_blast_align_len": {
       "description": "Alignment length of top BLAST hit in Greengenes. Data from GTDB.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
+        "integer",
+        "null"
       ]
     },
     "ssu_gg_blast_bitscore": {
       "description": "Bitscore of top BLAST hit in Greengenes. Data from GTDB.",
-      "minLength": 1,
       "type": [
-        "string"
-      ],
-      "pattern": "^([0-9]+(\\.[0-9]+)?|none)$"
+        "number",
+        "null"
+      ]
     },
     "ssu_gg_blast_evalue": {
       "description": "E-value of top BLAST hit in Greengenes. Data from GTDB.",
-      "minLength": 1,
       "type": [
-        "string"
+        "number",
+        "null"
       ]
     },
     "ssu_gg_blast_perc_identity": {
       "description": "Percent identity of top BLAST hit in Greengenes. Data from GTDB.",
-      "minLength": 1,
       "type": [
-        "string"
-      ],
-      "pattern": "^([0-9]+(\\.[0-9]+)?|none)$"
+        "number",
+        "null"
+      ]
     },
     "ssu_gg_blast_subject_id": {
       "description": "Identifier of top BLAST hit in Greengenes. Data from GTDB.",
@@ -842,11 +844,11 @@
     },
     "ssu_length": {
       "description": "Length of single 16S rRNA gene selected from genome. Data from GTDB.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
-      ],
-      "pattern": "^(none|\\d+)$"
+        "integer",
+        "null"
+      ]
     },
     "ssu_query_id": {
       "description": "Identifier of contig containing selected 16S rRNA gene. Data from GTDB.",
@@ -858,36 +860,36 @@
     },
     "ssu_silva_blast_align_len": {
       "description": "Alignment length of top BLAST hit in SILVA SSU database. Data from GTDB.",
-      "minLength": 1,
+      "minimum": 0,
       "type": [
-        "string"
+        "integer",
+        "null"
       ]
     },
     "ssu_silva_blast_bitscore": {
       "description": "Bitscore of top BLAST hit in SILVA SSU database. Data from GTDB.",
-      "minLength": 1,
       "type": [
-        "string"
-      ],
-      "pattern": "^([0-9]+(\\.[0-9]+)?|none)$"
+        "number",
+        "null"
+      ]
     },
     "ssu_silva_blast_evalue": {
       "description": "E-value of top BLAST hit in SILVA SSU database. Data from GTDB.",
-      "minLength": 1,
       "type": [
-        "string"
+        "number",
+        "null"
       ]
     },
     "ssu_silva_blast_perc_identity": {
       "description": "Percent identity of top BLAST hit in SILVA SSU database. Data from GTDB.",
       "type": [
-        "string"
-      ],
-      "pattern": "^([0-9]+(\\.[0-9]+)?|none)$"
+        "number",
+        "null"
+      ]
     },
     "ssu_silva_blast_subject_id": {
       "description": "Identifier of top BLAST hit in SILVA SSU database. Data from GTDB.",
-      "minLength": 4,
+      "minLength": 1,
       "type": [
         "string",
         "null"
@@ -1163,6 +1165,57 @@
       "trna_aa_count",
       "trna_count",
       "trna_selenocysteine_count"
+    ],
+    "x-null-regex": "^none$",
+    "x-null-cols": [
+      "gtdb_type_designation_ncbi_taxa_sources",
+      "lsu_23s_contig_len",
+      "lsu_23s_length",
+      "lsu_23s_query_id",
+      "lsu_5s_contig_len",
+      "lsu_5s_length",
+      "lsu_5s_query_id",
+      "lsu_silva_23s_blast_align_len",
+      "lsu_silva_23s_blast_bitscore",
+      "lsu_silva_23s_blast_evalue",
+      "lsu_silva_23s_blast_perc_identity",
+      "lsu_silva_23s_blast_subject_id",
+      "lsu_silva_23s_taxonomy",
+      "ncbi_biosample",
+      "ncbi_contig_count",
+      "ncbi_contig_n50",
+      "ncbi_country",
+      "ncbi_genome_category",
+      "ncbi_isolation_source",
+      "ncbi_lat_lon",
+      "ncbi_ncrna_count",
+      "ncbi_protein_count",
+      "ncbi_rrna_count",
+      "ncbi_scaffold_count",
+      "ncbi_scaffold_l50",
+      "ncbi_scaffold_n50",
+      "ncbi_scaffold_n75",
+      "ncbi_scaffold_n90",
+      "ncbi_ssu_count",
+      "ncbi_strain_identifiers",
+      "ncbi_submitter",
+      "ncbi_translation_table",
+      "ncbi_trna_count",
+      "ssu_contig_len",
+      "ssu_gg_blast_align_len",
+      "ssu_gg_blast_bitscore",
+      "ssu_gg_blast_evalue",
+      "ssu_gg_blast_perc_identity",
+      "ssu_gg_blast_subject_id",
+      "ssu_gg_taxonomy",
+      "ssu_length",
+      "ssu_query_id",
+      "ssu_silva_blast_align_len",
+      "ssu_silva_blast_bitscore",
+      "ssu_silva_blast_evalue",
+      "ssu_silva_blast_perc_identity",
+      "ssu_silva_blast_subject_id",
+      "ssu_silva_taxonomy"
     ]
   }
 }

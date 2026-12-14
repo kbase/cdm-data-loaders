@@ -6,7 +6,12 @@ from typing import Final
 import pyarrow as pa
 
 from cdm_data_loaders.core.transforms.pyarrow_transforms import (
+    NullSentinelOptions,
+    PreferredPrefixOptions,
     PrefixOptions,
+    RegexParseOptions,
+    RegexReplaceOptions,
+    ToBooleanOptions,
     iso_date,
     null_sentinel,
     preferred_prefix,
@@ -17,6 +22,14 @@ from cdm_data_loaders.core.transforms.pyarrow_transforms import (
     to_boolean,
 )
 
+OPTION_CLASSES: Final = {
+    "prefix_column": PrefixOptions,
+    "preferred_prefix": PreferredPrefixOptions,
+    "regex_replace": RegexReplaceOptions,
+    "regex_parse": RegexParseOptions,
+    "to_boolean": ToBooleanOptions,
+    "null_sentinel": NullSentinelOptions,
+}
 TRANSFORMS: Final = {
     "prefix_column": prefix_column,
     "preferred_prefix": preferred_prefix,
@@ -35,6 +48,11 @@ PARAM_VALUES: Final = {
     "prefix_options_false_true": PrefixOptions(preserve_empty=False, allow_integer=True),
     "prefix_options_true_false": PrefixOptions(preserve_empty=True, allow_integer=False),
     "prefix_options_true_true": PrefixOptions(preserve_empty=True, allow_integer=True),
+    "preferred_prefix_options_default": PreferredPrefixOptions(),
+    "preferred_prefix_options_false_false": PreferredPrefixOptions(preserve_empty=False, allow_integer=False),
+    "preferred_prefix_options_false_true": PreferredPrefixOptions(preserve_empty=False, allow_integer=True),
+    "preferred_prefix_options_true_false": PreferredPrefixOptions(preserve_empty=True, allow_integer=False),
+    "preferred_prefix_options_true_true": PreferredPrefixOptions(preserve_empty=True, allow_integer=True),
 }
 
 

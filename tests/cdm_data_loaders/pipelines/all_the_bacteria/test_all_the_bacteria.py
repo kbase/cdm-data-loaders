@@ -34,6 +34,12 @@ from cdm_data_loaders.pipelines.all_the_bacteria.settings import AtbSettings
 from tests.helpers.paths_and_constants import S3, VALID_DESTINATIONS
 
 
+@pytest.fixture(scope="module")
+def atb_test_data_dir(test_data_dir: Path) -> Path:
+    """ATB test data directory."""
+    return test_data_dir / "atb"
+
+
 def test_cli_passes_settings_class_to_run_cli() -> None:
     """Ensure that cli is a CliRunner wired to AtbSettings and run_atb_pipeline."""
     assert isinstance(cli, CliRunner)
@@ -111,12 +117,12 @@ def test_download_atv_index_tsv_error_cannot_download_tsv(test_settings: AtbSett
         download_osf_index_tsv(test_settings.raw_data_dir)
 
 
-def test_get_file_download_links(test_settings: AtbSettings) -> None:
+def test_get_file_download_links(test_settings: AtbSettings, atb_test_data_dir: Path) -> None:
     """Ensure that the appropriate files are picked out of the ATB file index TSV file using the default matcher."""
-    file_path = Path("tests") / "data" / "atb" / "all_atb_files.tsv"
+    file_path = atb_test_data_dir / "all_atb_files.tsv"
     filtered_files = list(iter_atb_download_links(file_path, test_settings.pattern_matches))
     # load the expected results
-    expected = Path("tests") / "data" / "atb" / "filtered_files.tsv"
+    expected = atb_test_data_dir / "filtered_files.tsv"
     with expected.open() as fh:
         reader = csv.DictReader(fh, delimiter="\t")
         expected_files = list(reader)
@@ -133,7 +139,7 @@ EXPECTED_LINES: Final = {
 
 
 @pytest.mark.parametrize("pattern_lines", EXPECTED_LINES)
-def test_get_file_download_links_use_pattern_file(tmp_path: Path, pattern_lines: str) -> None:
+def test_get_file_download_links_use_pattern_file(tmp_path: Path, pattern_lines: str, atb_test_data_dir: Path) -> None:
     """Generate a pattern file from EXPECTED_LINES and check that the output from iter_atb_download_links is correct."""
     # create the pattern file
     p = tmp_path / "patterns.txt"
@@ -145,10 +151,10 @@ def test_get_file_download_links_use_pattern_file(tmp_path: Path, pattern_lines:
         pattern_file=str(tmp_path / "patterns.txt"),
         use_destination="local_fs",
     )  # pyright: ignore[reportCallIssue]
-    file_path = Path("tests") / "data" / "atb" / "all_atb_files.tsv"
+    file_path = atb_test_data_dir / "all_atb_files.tsv"
     filtered_files = list(iter_atb_download_links(file_path, settings.pattern_matches))
     # load the expected results
-    expected = Path("tests") / "data" / "atb" / EXPECTED_LINES[pattern_lines]
+    expected = atb_test_data_dir / EXPECTED_LINES[pattern_lines]
     with expected.open() as fh:
         reader = csv.DictReader(fh, delimiter="\t")
         expected_files = list(reader)
@@ -156,9 +162,11 @@ def test_get_file_download_links_use_pattern_file(tmp_path: Path, pattern_lines:
     assert filtered_files[0] == expected_files
 
 
-def test_get_file_download_links_invalid_file(test_settings: AtbSettings, caplog: pytest.LogCaptureFixture) -> None:
+def test_get_file_download_links_invalid_file(
+    test_settings: AtbSettings, caplog: pytest.LogCaptureFixture, atb_test_data_dir: Path
+) -> None:
     """Ensure that the correct fields are present in the ATB TSV file and throw an error if not."""
-    file_path = Path("tests") / "data" / "atb" / "invalid_atb_files.tsv"
+    file_path = atb_test_data_dir / "invalid_atb_files.tsv"
     with pytest.raises(RuntimeError, match="Missing required ATB file index TSV headers"):
         list(iter_atb_download_links(file_path, test_settings.pattern_matches))
     records = caplog.records
@@ -517,9 +525,7 @@ def test_run_atb_pipeline_pass_repeated_invocation_does_not_mutate_singleton_res
 
 
 def test_get_file_download_links_pass_concurrent_downloads_across_worker_threads(
-    test_settings: AtbSettings,
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
+    test_settings: AtbSettings, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, atb_test_data_dir: Path
 ) -> None:
     """Multiple matching files in the ATB index TSV should be downloaded concurrently across worker threads."""
     atb_file_list_copy, file_downloader_copy = copy.deepcopy(
@@ -528,7 +534,7 @@ def test_get_file_download_links_pass_concurrent_downloads_across_worker_threads
     monkeypatch.setattr(all_the_bacteria, "atb_file_list", atb_file_list_copy)
     monkeypatch.setattr(all_the_bacteria, "file_downloader", file_downloader_copy)
 
-    tsv_path = Path("tests") / "data" / "atb" / "filtered_files.tsv"
+    tsv_path = atb_test_data_dir / "filtered_files.tsv"
     monkeypatch.setattr(all_the_bacteria, "download_osf_index_tsv", lambda _dir: tsv_path)
 
     in_flight = 0

@@ -57,12 +57,12 @@ sections:
         statement: |
           `preferred_prefix` accepts UTF-8 string variants and signed or unsigned integer leaves. String output
           preserves the input string variant; integer output uses `string`. Other leaf types raise `TypeError`.
-          `PrefixOptions(allow_integer=False)` rejects integer leaves.
+          `PreferredPrefixOptions(allow_integer=False)` rejects integer leaves.
       - id: R-PREFIX-VALUES
         statement: |
           Non-empty values become `<preferred_prefix>:<value>`. Nulls and empty strings remain unchanged.
           Prefix aliases resolve through Bioregistry; unknown prefixes log an error and remain as supplied.
-          `PrefixOptions(preserve_empty=False)` prefixes empty strings. Omitted or null options default to
+          `PreferredPrefixOptions(preserve_empty=False)` prefixes empty strings. Omitted or null options default to
           `preserve_empty=True` and `allow_integer=True`.
   - id: regex-replace
     title: Regular Expression Replacement

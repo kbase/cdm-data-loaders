@@ -22,4 +22,4 @@ runs:
   - {id: reject-integer-options-false-false, input: int8, input_type: int8, params: {column_name: col, prefix: 'taxon:', options: prefix_options_false_false}, error: {type: TypeError, match: Unsupported column data type}}
   - {id: reject-integer-options-true-false, input: int8, input_type: int8, params: {column_name: col, prefix: 'taxon:', options: prefix_options_true_false}, error: {type: TypeError, match: Unsupported column data type}}
   - {id: reject-missing-column, input: string, input_type: string, params: {column_name: missing, prefix: 'taxon:'}, error: {type: KeyError, match: Column 'missing' not found}}
-  - {id: reject-duplicate-output, input: string, input_type: string, params: {column_name: col, prefix: 'taxon:', output_column: col}, error: {type: ValueError, match: Output column 'col' already exists}}
+  - {id: reject-duplicate-output, input: string, input_type: string, params: {column_name: col, prefix: 'taxon:', options: {output_column: col}}, error: {type: ValueError, match: Output column 'col' already exists}}

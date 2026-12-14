@@ -18,7 +18,7 @@ from cdm_data_loaders.readers.xml import (
 from tests.helpers.fs_backends import FsBackend
 from tests.helpers.xml_samples import SIMPLE_LIBRARY_XML, XML_OPEN_ERROR_CASES, prepare_xml_error_path
 
-MIXED_TAGS_XML: Final = """<?xml version="1.0"?>
+MIXED_TAGS_XML: Final[str] = """<?xml version="1.0"?>
 <catalog>
     <book id="1"><title>Cell</title></book>
     <magazine id="1"><title>National Geographic</title></magazine>
@@ -26,13 +26,13 @@ MIXED_TAGS_XML: Final = """<?xml version="1.0"?>
 </catalog>
 """
 
-NAMESPACE_URI: Final = "http://example.com/lib"
-NAMESPACED_SIMPLE_XML: Final = SIMPLE_LIBRARY_XML.replace("<library>", f'<library xmlns="{NAMESPACE_URI}">')
+NAMESPACE_URI: Final[str] = "http://example.com/lib"
+NAMESPACED_SIMPLE_XML: Final[str] = SIMPLE_LIBRARY_XML.replace("<library>", f'<library xmlns="{NAMESPACE_URI}">')
 
-NAMESPACED_MIXED_TAG_XML: Final = MIXED_TAGS_XML.replace("<catalog>", f'<catalog xmlns="{NAMESPACE_URI}">')
+NAMESPACED_MIXED_TAG_XML: Final[str] = MIXED_TAGS_XML.replace("<catalog>", f'<catalog xmlns="{NAMESPACE_URI}">')
 
-EXPECTED_SIMPLE_TAGS_IDS: Final = [("book", "1"), ("book", "2"), ("book", "3")]
-EXPECTED_MIXED_TAGS_IDS: Final = [("book", "1"), ("book", "2")]
+EXPECTED_SIMPLE_TAGS_IDS: Final[list[tuple[str, str]]] = [("book", "1"), ("book", "2"), ("book", "3")]
+EXPECTED_MIXED_TAGS_IDS: Final[list[tuple[str, str]]] = [("book", "1"), ("book", "2")]
 
 
 @pytest.mark.parametrize("as_path", [True, False])

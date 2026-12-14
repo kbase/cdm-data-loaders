@@ -169,6 +169,12 @@ sections:
         statement: |
           `<xs:annotation><xs:documentation>` on an element or attribute (or, failing that, on its `ref`
           target or type) is whitespace-normalized and stored in `metadata["comment"]`.
+      - id: R-META-DEFINITIONS
+        statement: |
+          An optional YAML definitions file maps dot-separated field paths to descriptions. Matching paths
+          override XSD documentation in `metadata["comment"]`, including nested fields and distinct paths
+          that reuse the same XSD complex type. List items use their containing field's path without an
+          item segment. Every definition path must match a schema field.
 
   - id: codegen
     title: Component-Based Python Schema Code Generation (`cdm_data_loaders.cli.xsd_to_pyarrow`)
@@ -182,6 +188,11 @@ sections:
         statement: |
           Self- or mutually-recursive complex types that can reach an active ancestor type are expanded inline
           as `pa.struct([...])` up to `max_recursion_depth` occurrences and truncated to `pa.string()` beyond that depth.
+      - id: R-CODEGEN-PATH-METADATA
+        statement: |
+          A reusable complex type is referenced by its component constant only when the occurrence's complete
+          nested field metadata matches the collected component. Occurrences with path-specific definitions
+          are expanded inline so their comments remain distinct without changing field types or nullability.
       - id: R-CODEGEN-NAMING
         statement: |
           Component constant names are derived in `UPPER_SNAKE_CASE` from the XSD complex type name (stripping a
