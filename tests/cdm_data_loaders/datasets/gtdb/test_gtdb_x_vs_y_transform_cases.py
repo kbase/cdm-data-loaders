@@ -38,20 +38,16 @@ from tests.helpers.transform_cases import (
     serialize_table_rows,
 )
 
-EXPECTED_X_VS_Y_RANKS: Final[frozenset[str]] = frozenset(
-    {"phylum", "class", "order", "family", "genus", "species"}
-)
+EXPECTED_X_VS_Y_RANKS: Final[frozenset[str]] = frozenset({"phylum", "class", "order", "family", "genus", "species"})
 
 GTDB_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
 
 RANK_TRANSFORM_CASE_YAMLS: Final[dict[str, tuple[Path, ...]]] = {
     GTDB_VS_NCBI_TABLE: tuple(
-        GTDB_DATA_DIR / GTDB_VS_NCBI_TABLE / f"{rank}.transform_cases.yaml"
-        for rank in sorted(EXPECTED_X_VS_Y_RANKS)
+        GTDB_DATA_DIR / GTDB_VS_NCBI_TABLE / f"{rank}.transform_cases.yaml" for rank in sorted(EXPECTED_X_VS_Y_RANKS)
     ),
     NCBI_VS_GTDB_TABLE: tuple(
-        GTDB_DATA_DIR / NCBI_VS_GTDB_TABLE / f"{rank}.transform_cases.yaml"
-        for rank in sorted(EXPECTED_X_VS_Y_RANKS)
+        GTDB_DATA_DIR / NCBI_VS_GTDB_TABLE / f"{rank}.transform_cases.yaml" for rank in sorted(EXPECTED_X_VS_Y_RANKS)
     ),
 }
 

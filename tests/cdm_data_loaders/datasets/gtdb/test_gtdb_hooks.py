@@ -795,7 +795,9 @@ def test_transform_gtdb_vs_ncbi_cases(
             schema=NULLABLE_NCBI_TAXON_LIST_SCHEMA,
         )
     else:
-        table = _read_validated_csv_slice_table(GVN_POST_QSV_RANK_CSVS[rank_file.removesuffix(".csv")], GTDB_VS_NCBI_SCHEMA, indices=indices)
+        table = _read_validated_csv_slice_table(
+            GVN_POST_QSV_RANK_CSVS[rank_file.removesuffix(".csv")], GTDB_VS_NCBI_SCHEMA, indices=indices
+        )
 
     ctx = TransformContext.for_source(GTDB_VS_NCBI_TABLE, f"gtdb_vs_ncbi/{rank_file or 'empty.csv'}")
     with caplog.at_level(logging.ERROR):
@@ -816,10 +818,7 @@ def test_transform_gtdb_vs_ncbi_cases(
 
 def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
     """transform_gtdb_vs_ncbi converts every row across the GTDB-vs-NCBI per-rank fixtures with no null structs."""
-    tables = [
-        _read_validated_csv_slice_table(path, GTDB_VS_NCBI_SCHEMA)
-        for path in GVN_POST_QSV_RANK_CSVS.values()
-    ]
+    tables = [_read_validated_csv_slice_table(path, GTDB_VS_NCBI_SCHEMA) for path in GVN_POST_QSV_RANK_CSVS.values()]
     table = pa.concat_tables(tables)
     ctx = TransformContext.for_source(GTDB_VS_NCBI_TABLE, "gtdb_vs_ncbi/post_qsv")
 
@@ -1078,7 +1077,9 @@ def test_transform_ncbi_vs_gtdb_cases(
             schema=NULLABLE_GTDB_TAXON_LIST_SCHEMA,
         )
     else:
-        table = _read_validated_csv_slice_table(NVG_POST_QSV_RANK_CSVS[rank_file.removesuffix(".csv")], NCBI_VS_GTDB_SCHEMA, indices=indices)
+        table = _read_validated_csv_slice_table(
+            NVG_POST_QSV_RANK_CSVS[rank_file.removesuffix(".csv")], NCBI_VS_GTDB_SCHEMA, indices=indices
+        )
 
     ctx = TransformContext.for_source(NCBI_VS_GTDB_TABLE, f"ncbi_vs_gtdb/{rank_file or 'empty.csv'}")
     with caplog.at_level(logging.ERROR):
@@ -1099,10 +1100,7 @@ def test_transform_ncbi_vs_gtdb_cases(
 
 def test_transform_ncbi_vs_gtdb_all_derived_rank_files() -> None:
     """transform_ncbi_vs_gtdb converts every row across the NCBI-vs-GTDB per-rank fixtures with no null structs."""
-    tables = [
-        _read_validated_csv_slice_table(path, NCBI_VS_GTDB_SCHEMA)
-        for path in NVG_POST_QSV_RANK_CSVS.values()
-    ]
+    tables = [_read_validated_csv_slice_table(path, NCBI_VS_GTDB_SCHEMA) for path in NVG_POST_QSV_RANK_CSVS.values()]
     table = pa.concat_tables(tables)
     ctx = TransformContext.for_source(NCBI_VS_GTDB_TABLE, "ncbi_vs_gtdb/post_qsv")
 
