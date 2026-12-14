@@ -91,6 +91,17 @@ def _enforce_json_formatter(config: dict[str, Any]) -> dict[str, Any]:
     return config
 
 
+def _create_log_directories(config: dict[str, Any]) -> None:
+    """Create the parent directory of every file-based handler's log file if it does not exist.
+
+    :param dict[str, Any] config: logging configuration dictionary
+    """
+    for handler_cfg in config.get("handlers", {}).values():
+        filename = handler_cfg.get("filename")
+        if filename:
+            Path(filename).parent.mkdir(parents=True, exist_ok=True)
+
+
 def adopt_dlt_logger() -> None:
     """Route ``dlt``'s logger through the root logger's JSON-formatted handlers."""
     dlt_logger = logging.getLogger(DLT_LOGGER_NAME)
@@ -116,6 +127,7 @@ def init_logger(log_config_file: str | Path | None = None, *, force: bool = Fals
 
     Repeat calls skip reconfiguration unless ``force`` is ``True`` or the config file path/mtime changes.
     When ``log_config_file`` is ``None``, falls back to ``CDL_LOG_CONFIG_FILE`` if set in the environment.
+    Parent directories of file-based handlers' log files are created if they do not exist.
 
     :param str | Path | None log_config_file: optional path to a JSON or YAML logging configuration file
     :param bool force: whether to reapply the configuration even when unchanged
@@ -126,7 +138,9 @@ def init_logger(log_config_file: str | Path | None = None, *, force: bool = Fals
 
     if force or key != logger_state.applied_key:
         config = _load_config_from_path(path) if path else _default_config()
-        logging.config.dictConfig(_enforce_json_formatter(config))
+        config = _enforce_json_formatter(config)
+        _create_log_directories(config)
+        logging.config.dictConfig(config)
         logger_state.applied_key = key
         if path is None:
             logging.getLogger(__name__).info("No logging config file found. Falling back to built-in config.")

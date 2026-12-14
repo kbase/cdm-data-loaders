@@ -17,6 +17,7 @@ from frozendict import frozendict
 
 from cdm_data_loaders.utils.logging import (
     JSON_FORMATTER_NAME,
+    _create_log_directories,
     _default_config,
     _enforce_json_formatter,
     _load_config_from_path,
@@ -243,6 +244,56 @@ def test_enforce_json_formatter_pass(config: dict[str, Any], expected: dict[str,
     original = copy.deepcopy(config)
     assert _enforce_json_formatter(config) == expected
     assert config == original
+
+
+def test_create_log_directories_pass_nested_missing_dirs(tmp_path: Path) -> None:
+    """Parent directories of file handlers are created, including multi-level paths, and other keys are untouched."""
+    log_file = tmp_path / "a" / "b" / "log.txt"
+    config = {
+        "version": 1,
+        "handlers": {
+            "file": {"class": "logging.handlers.RotatingFileHandler", "filename": str(log_file)},
+            "console": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout"},
+        },
+    }
+    original = copy.deepcopy(config)
+
+    _create_log_directories(config)
+
+    assert log_file.parent.is_dir()
+    assert config == original
+
+
+def test_create_log_directories_pass_no_file_handlers() -> None:
+    """A config without file handlers is a no-op."""
+    config = _default_config()
+    original = copy.deepcopy(config)
+
+    _create_log_directories(config)
+
+    assert config == original
+
+
+def test_init_logger_pass_creates_missing_log_directory(tmp_path: Path) -> None:
+    """A config with a file handler in a non-existent directory initialises and writes log output."""
+    log_file = tmp_path / "logs" / "nested" / "out.log"
+    config = {
+        "version": 1,
+        "handlers": {
+            "file": {"class": "logging.handlers.RotatingFileHandler", "filename": str(log_file)},
+        },
+        "root": {"level": "WARNING", "handlers": ["file"]},
+    }
+    path = write_json_or_yaml(tmp_path / "logging.json", config)
+
+    init_logger(settings_for(path))
+    logging.getLogger().warning("file handler message")
+
+    assert log_file.is_file()
+    records = jsonlines_text_to_objects(log_file.read_text(encoding="utf-8"))
+    assert [summarise(r) for r in records] == [
+        {"type": "log", "logger": "root", "level": "WARNING", "msg": "file handler message"}
+    ]
 
 
 @pytest.mark.parametrize(
