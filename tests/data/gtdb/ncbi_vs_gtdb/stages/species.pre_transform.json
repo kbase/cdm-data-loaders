@@ -1,0 +1,11 @@
+[
+  {
+    "gtdb_taxon_list": "s__Methanobacterium_D bryantii 100.0%",
+    "kingdom": "archaea",
+    "n_genomes": 1,
+    "n_gtdb_taxa": 1,
+    "ncbi_taxon": "s__Methanobacterium bryantii",
+    "rank": "species",
+    "release": "232.0"
+  }
+]

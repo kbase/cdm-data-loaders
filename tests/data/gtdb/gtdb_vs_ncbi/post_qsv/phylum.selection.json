@@ -1,0 +1,36 @@
+[
+  {
+    "output_index": 0,
+    "source_file": "phylum.csv",
+    "source_row": 46742,
+    "combined_row": 46742,
+    "matched_criteria": [
+      "n_genomes: longest",
+      "n_genomes: numeric maximum",
+      "ncbi_taxon_list: pattern:bare_empty_rank",
+      "rank: enum:phylum",
+      "rank: rare value"
+    ]
+  },
+  {
+    "output_index": 1,
+    "source_file": "phylum.csv",
+    "source_row": 46755,
+    "combined_row": 46755,
+    "matched_criteria": [
+      "n_ncbi_taxa: numeric maximum",
+      "ncbi_taxon_list: longest"
+    ]
+  },
+  {
+    "output_index": 2,
+    "source_file": "phylum.csv",
+    "source_row": 46908,
+    "combined_row": 46908,
+    "matched_criteria": [
+      "n_genomes: modal value",
+      "n_genomes: numeric minimum",
+      "ncbi_taxon_list: shortest nonempty"
+    ]
+  }
+]

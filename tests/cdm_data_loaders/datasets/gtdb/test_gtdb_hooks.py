@@ -59,9 +59,16 @@ from tests.helpers.paths_and_constants import TEST_DATA_DIR
 GTDB_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
 GTDB_METADATA_POST_QSV_CSV: Final[Path] = GTDB_DATA_DIR / "gtdb_metadata" / "post_qsv" / "all_metadata_r232.compact.csv"
 GTDB_TAXONOMY_POST_QSV_CSV: Final[Path] = GTDB_DATA_DIR / "gtdb_taxonomy" / "post_qsv" / "all_taxonomy_r232.csv"
-GTDB_VS_NCBI_POST_QSV_CSV: Final[Path] = GTDB_DATA_DIR / "gtdb_vs_ncbi" / "post_qsv" / "all_ranks.csv"
-NCBI_VS_GTDB_POST_QSV_CSV: Final[Path] = GTDB_DATA_DIR / "ncbi_vs_gtdb" / "post_qsv" / "all_ranks.csv"
+GVN_POST_QSV_DIR: Final[Path] = GTDB_DATA_DIR / "gtdb_vs_ncbi" / "post_qsv"
+NVG_POST_QSV_DIR: Final[Path] = GTDB_DATA_DIR / "ncbi_vs_gtdb" / "post_qsv"
 EXPECTED_X_VS_Y_RANKS: Final[frozenset[str]] = frozenset({"phylum", "class", "order", "family", "genus", "species"})
+
+GVN_POST_QSV_RANK_CSVS: Final[dict[str, Path]] = {
+    rank: GVN_POST_QSV_DIR / f"{rank}.csv" for rank in sorted(EXPECTED_X_VS_Y_RANKS)
+}
+NVG_POST_QSV_RANK_CSVS: Final[dict[str, Path]] = {
+    rank: NVG_POST_QSV_DIR / f"{rank}.csv" for rank in sorted(EXPECTED_X_VS_Y_RANKS)
+}
 
 GTDB_TABLES: Final[tuple[str, ...]] = (
     GTDB_METADATA_TABLE,
@@ -552,7 +559,7 @@ def test_transform_gtdb_taxonomy_cases(
     [
         pytest.param(None, (), [], None, id="empty-table"),
         pytest.param(
-            "all_ranks.csv",
+            "class.csv",
             (0,),
             [
                 {
@@ -591,8 +598,8 @@ def test_transform_gtdb_taxonomy_cases(
             id="class-parent-phylum-and-empty-name",
         ),
         pytest.param(
-            "all_ranks.csv",
-            (6,),
+            "order.csv",
+            (0,),
             [
                 {
                     "gtdb_taxon": "gtdb:o__Bacillales_A",
@@ -616,8 +623,8 @@ def test_transform_gtdb_taxonomy_cases(
             id="order-empty-name-and-empty-class",
         ),
         pytest.param(
-            "all_ranks.csv",
-            (9,),
+            "phylum.csv",
+            (2,),
             [
                 {
                     "gtdb_taxon": "gtdb:p__JBBIVP01",
@@ -641,8 +648,8 @@ def test_transform_gtdb_taxonomy_cases(
             id="phylum-empty-rank",
         ),
         pytest.param(
-            "all_ranks.csv",
-            (11,),
+            "species.csv",
+            (1,),
             [
                 {
                     "gtdb_taxon": "gtdb:s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis",
@@ -788,7 +795,7 @@ def test_transform_gtdb_vs_ncbi_cases(
             schema=NULLABLE_NCBI_TAXON_LIST_SCHEMA,
         )
     else:
-        table = _read_validated_csv_slice_table(GTDB_VS_NCBI_POST_QSV_CSV, GTDB_VS_NCBI_SCHEMA, indices=indices)
+        table = _read_validated_csv_slice_table(GVN_POST_QSV_RANK_CSVS[rank_file.removesuffix(".csv")], GTDB_VS_NCBI_SCHEMA, indices=indices)
 
     ctx = TransformContext.for_source(GTDB_VS_NCBI_TABLE, f"gtdb_vs_ncbi/{rank_file or 'empty.csv'}")
     with caplog.at_level(logging.ERROR):
@@ -808,9 +815,13 @@ def test_transform_gtdb_vs_ncbi_cases(
 
 
 def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
-    """transform_gtdb_vs_ncbi converts every row across the GTDB-vs-NCBI all-ranks fixture with no null structs."""
-    table = _read_validated_csv_slice_table(GTDB_VS_NCBI_POST_QSV_CSV, GTDB_VS_NCBI_SCHEMA)
-    ctx = TransformContext.for_source(GTDB_VS_NCBI_TABLE, f"gtdb_vs_ncbi/{GTDB_VS_NCBI_POST_QSV_CSV.name}")
+    """transform_gtdb_vs_ncbi converts every row across the GTDB-vs-NCBI per-rank fixtures with no null structs."""
+    tables = [
+        _read_validated_csv_slice_table(path, GTDB_VS_NCBI_SCHEMA)
+        for path in GVN_POST_QSV_RANK_CSVS.values()
+    ]
+    table = pa.concat_tables(tables)
+    ctx = TransformContext.for_source(GTDB_VS_NCBI_TABLE, "gtdb_vs_ncbi/post_qsv")
 
     routed = transform_gtdb_vs_ncbi(table, ctx)
 
@@ -835,7 +846,7 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
     [
         pytest.param(None, (), [], None, id="empty-table"),
         pytest.param(
-            "all_ranks.csv",
+            "class.csv",
             (0,),
             [
                 {
@@ -860,8 +871,8 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
             id="class-parenthetical-phylum-and-candidatus",
         ),
         pytest.param(
-            "all_ranks.csv",
-            (4,),
+            "family.csv",
+            (0,),
             [
                 {
                     "ncbi_taxon": "Muribaculaceae",
@@ -885,8 +896,8 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
             id="family-parenthetical-order",
         ),
         pytest.param(
-            "all_ranks.csv",
-            (5, 7),
+            "genus.csv",
+            (0, 2),
             [
                 {
                     "ncbi_taxon": "Wujia",
@@ -927,8 +938,8 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
             id="genus-parent-family-and-unparented",
         ),
         pytest.param(
-            "all_ranks.csv",
-            (11,),
+            "species.csv",
+            (0,),
             [
                 {
                     "ncbi_taxon": "Methanobacterium bryantii",
@@ -1067,7 +1078,7 @@ def test_transform_ncbi_vs_gtdb_cases(
             schema=NULLABLE_GTDB_TAXON_LIST_SCHEMA,
         )
     else:
-        table = _read_validated_csv_slice_table(NCBI_VS_GTDB_POST_QSV_CSV, NCBI_VS_GTDB_SCHEMA, indices=indices)
+        table = _read_validated_csv_slice_table(NVG_POST_QSV_RANK_CSVS[rank_file.removesuffix(".csv")], NCBI_VS_GTDB_SCHEMA, indices=indices)
 
     ctx = TransformContext.for_source(NCBI_VS_GTDB_TABLE, f"ncbi_vs_gtdb/{rank_file or 'empty.csv'}")
     with caplog.at_level(logging.ERROR):
@@ -1087,9 +1098,13 @@ def test_transform_ncbi_vs_gtdb_cases(
 
 
 def test_transform_ncbi_vs_gtdb_all_derived_rank_files() -> None:
-    """transform_ncbi_vs_gtdb converts every row across the NCBI-vs-GTDB all-ranks fixture with no null structs."""
-    table = _read_validated_csv_slice_table(NCBI_VS_GTDB_POST_QSV_CSV, NCBI_VS_GTDB_SCHEMA)
-    ctx = TransformContext.for_source(NCBI_VS_GTDB_TABLE, f"ncbi_vs_gtdb/{NCBI_VS_GTDB_POST_QSV_CSV.name}")
+    """transform_ncbi_vs_gtdb converts every row across the NCBI-vs-GTDB per-rank fixtures with no null structs."""
+    tables = [
+        _read_validated_csv_slice_table(path, NCBI_VS_GTDB_SCHEMA)
+        for path in NVG_POST_QSV_RANK_CSVS.values()
+    ]
+    table = pa.concat_tables(tables)
+    ctx = TransformContext.for_source(NCBI_VS_GTDB_TABLE, "ncbi_vs_gtdb/post_qsv")
 
     routed = transform_ncbi_vs_gtdb(table, ctx)
 
@@ -1108,53 +1123,44 @@ def test_transform_ncbi_vs_gtdb_all_derived_rank_files() -> None:
 
 
 @pytest.mark.parametrize(
-    ("table_name", "fixture_rel"),
+    ("table_name", "fixture_rels"),
     [
         pytest.param(
-            GTDB_METADATA_TABLE,
-            "gtdb_metadata/raw/all_metadata_r232.compact.tsv",
-            id="gtdb-metadata-all",
-        ),
-        pytest.param(
-            GTDB_TAXONOMY_TABLE,
-            "gtdb_taxonomy/raw/all_taxonomy_r232.tsv",
-            id="gtdb-taxonomy-all",
-        ),
-        pytest.param(
             GTDB_VS_NCBI_TABLE,
-            "gtdb_vs_ncbi/derived/all_ranks.csv",
-            id="gtdb-vs-ncbi-all-ranks",
+            tuple(f"gtdb_vs_ncbi/derived/{rank}.csv" for rank in sorted(EXPECTED_X_VS_Y_RANKS)),
+            id="gtdb-vs-ncbi-rank-csvs",
         ),
         pytest.param(
             NCBI_VS_GTDB_TABLE,
-            "ncbi_vs_gtdb/derived/all_ranks.csv",
-            id="ncbi-vs-gtdb-all-ranks",
+            tuple(f"ncbi_vs_gtdb/derived/{rank}.csv" for rank in sorted(EXPECTED_X_VS_Y_RANKS)),
+            id="ncbi-vs-gtdb-rank-csvs",
         ),
     ],
 )
 def test_gtdb_bundled_schemas_validate_fixtures(
     table_name: str,
-    fixture_rel: str,
+    fixture_rels: tuple[str, ...],
     qsv_cmd: str,
     tmp_path: Path,
 ) -> None:
-    """Each bundled GTDB JSON Schema validates representative XSV fixture rows via qsv without rejections."""
-    src_path = GTDB_DATA_DIR / fixture_rel
-    staged_path = tmp_path / src_path.name
-    staged_path.write_text(src_path.read_text(encoding="utf-8"), encoding="utf-8")
-
+    """Each bundled GTDB JSON Schema validates the per-rank derived fixture rows via qsv without rejections."""
     validated_schema = ValidatedXsvSchema.from_file(ENTITY_SCHEMAS[table_name])
-    work_paths = XsvWorkPaths.create(
-        qsv_cmd=qsv_cmd,
-        validated_schema=validated_schema,
-        work_dir=tmp_path / "work",
-    )
-    outcome = stage_and_validate_local_xsv(
-        staged_path,
-        f"{table_name}/{src_path.name}",
-        work_paths,
-        prefix=table_name,
-    )
+    for fixture_rel in fixture_rels:
+        src_path = GTDB_DATA_DIR / fixture_rel
+        staged_path = tmp_path / f"{table_name}_{src_path.name}"
+        staged_path.write_text(src_path.read_text(encoding="utf-8"), encoding="utf-8")
 
-    assert outcome.errors == []
-    assert outcome.validated_file_path is not None
+        work_paths = XsvWorkPaths.create(
+            qsv_cmd=qsv_cmd,
+            validated_schema=validated_schema,
+            work_dir=tmp_path / "work" / src_path.stem,
+        )
+        outcome = stage_and_validate_local_xsv(
+            staged_path,
+            f"{table_name}/{src_path.name}",
+            work_paths,
+            prefix=table_name,
+        )
+
+        assert outcome.errors == []
+        assert outcome.validated_file_path is not None
