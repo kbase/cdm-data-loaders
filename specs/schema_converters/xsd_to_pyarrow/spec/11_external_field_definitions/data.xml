@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entry id="entry-1">
+  <name>Example</name>
+  <primary>
+    <value>first</value>
+  </primary>
+  <secondary>
+    <value>second</value>
+  </secondary>
+</entry>

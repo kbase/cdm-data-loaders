@@ -1,0 +1,12 @@
+title: External Field Definitions and Path-Specific Comments on Reused Types
+xml_tag: entry
+schema: schema.xsd
+definitions_file: definitions.yaml
+rules: [R-META-COMMENT, R-META-DEFINITIONS, R-CODEGEN-COMPONENT, R-CODEGEN-PATH-METADATA]
+notes: |
+  `definitions.yaml` adds a comment to the undocumented `name` field, replaces the XSD comment on `_id`,
+  and defines different `value` comments under `primary` and `secondary`. Both fields reuse `DetailType`,
+  so Python code generation preserves their distinct nested metadata instead of sharing one struct definition.
+runs:
+  - id: default
+    data: data.xml

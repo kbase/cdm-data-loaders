@@ -162,7 +162,7 @@ def build_field_call(spec: RenderedFieldSpec) -> CallExpr:
     :param RenderedFieldSpec spec: Field rendering specification.
     :return CallExpr: Structured ``pa.field(...)`` call.
     """
-    kwargs = [("nullable", RawExpr(repr(spec.nullable)))]
+    kwargs: list[tuple[str, TypeExpr]] = [("nullable", RawExpr(repr(spec.nullable)))]
     if spec.metadata:
         metadata = DictExpr(tuple((key, RawExpr(repr(value))) for key, value in sorted(spec.metadata.items())))
         kwargs.append(("metadata", metadata))

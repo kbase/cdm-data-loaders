@@ -54,7 +54,15 @@ RANK_PREFIX_PATTERN: Final[str] = r"^[a-z]__"
 TAXON_LIST_DELIMITER: Final[str] = ", "
 NCBI_TAXON_PERCENT_PATTERN: Final[str] = r"^([a-z]__(.*?)(?:\(([a-z])__(.*?)\))? (\d+\.\d+)%)$"
 GTDB_TAXON_PERCENT_PATTERN: Final[str] = (
-    r"^((?:([a-z]__.+?)|[a-z]__)(?:\((?:(([a-z])__.+?)|([a-z])__)\))? (\d+\.\d+)%)$"
+    r"^("  # capture group 1 - whole string
+    r"(?:([a-z]__.+?)|[a-z]__)"
+    r"(?:"
+    r"\("
+    r"(?:(([a-z])__.+?)|([a-z])__)"
+    r"\)"
+    r")?"
+    r" (\d+\.\d+)%"
+    r")$"
 )
 
 NCBI_RANK_PERCENT_OUTPUT_MAPPING: Final[frozendict[str, str]] = frozendict(
@@ -220,9 +228,10 @@ def transform_gtdb_taxonomy(
     del ctx
     if table.num_rows == 0:
         return {}
-    table = preferred_prefix(table, "gtdb_id", "gtdb")
     table = regex_replace(table, "ncbi_id", NCBI_PREFIX_PATTERN, "")
     table = preferred_prefix(table, "ncbi_id", "ncbi.assembly")
+    table = preferred_prefix(table, "gtdb_id", "gtdb")
+
     return {GTDB_TAXONOMY_TABLE: table}
 
 

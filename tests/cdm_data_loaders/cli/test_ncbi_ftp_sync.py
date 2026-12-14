@@ -134,7 +134,7 @@ def test_run_download_forwards_settings_and_logs_failures(
         threads=CUSTOM_THREADS,
         ftp_host="ftp.example.org",
         limit=CUSTOM_LIMIT,
-    )
+    )  # pyright: ignore[reportCallIssue]
     with (
         patch(
             "cdm_data_loaders.cli.ncbi_ftp_sync.download_batch",

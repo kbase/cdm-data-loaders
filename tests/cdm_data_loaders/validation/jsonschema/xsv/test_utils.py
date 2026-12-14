@@ -396,7 +396,7 @@ def test_try_stage_validated_header_pass_no_quoting_config(
             "type": "object",
             "x-xsv-config": {**BASE_STAGE_CONFIG, "x-headers": ['"col1"', "col2"], "x-no-quoting": True},
         }
-    )
+    )  # pyright: ignore[reportCallIssue]
     args = make_mock_args(write_source_file('"col1"\tcol2\n', "base.tsv"), xsv_schema_override=schema)
     src = tmp_path / "input.tsv"
     src.write_bytes(b'"col1"\tcol2\n1\t2\n')
@@ -512,7 +512,7 @@ def test_try_stage_validated_header_pass_records_no_errors(
             "type": "object",
             "x-xsv-config": {**BASE_STAGE_CONFIG, **config_overrides},
         }
-    )
+    )  # pyright: ignore[reportCallIssue]
     args = make_mock_args(
         write_source_file("col1\tcol2\n", "base.tsv"),
         xsv_schema_override=schema,
@@ -553,7 +553,7 @@ def test_try_stage_validated_header_fail_records_error_and_leaves_no_dest(
             "type": "object",
             "x-xsv-config": {**BASE_STAGE_CONFIG, **config_overrides},
         }
-    )
+    )  # pyright: ignore[reportCallIssue]
     args = make_mock_args(write_source_file("col1\tcol2\n", "base.tsv"), xsv_schema_override=schema)
     src = tmp_path / "missing.xsv" if missing_source else tmp_path / "bad.xsv"
     if not missing_source:

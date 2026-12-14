@@ -30,17 +30,19 @@ from tests.helpers.table_readers import fetch_all_duckdb, run_with_duckdb_pipeli
 GTDB_TEST_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
 
 
-def _copy_first_data_row(src: Path, *, has_header_line: bool) -> str:
-    """Read the header (when ``has_header_line`` is True) plus first data row from ``src``.
+def _copy_first_data_row(src: Path, *, has_header_line: bool, row_index: int = 0) -> str:
+    """Read the header (when ``has_header_line`` is True) plus data row ``row_index`` from ``src``.
 
     :param Path src: source XSV fixture path
     :param bool has_header_line: whether line 1 of ``src`` is a header row to preserve
-    :return str: extracted XSV text containing the first data row (and header if enabled)
+    :param int row_index: zero-based data row index to extract
+    :return str: extracted XSV text containing the selected data row (and header if enabled)
     """
     with src.open("r", encoding="utf-8") as fh:
-        first = fh.readline()
-        second = fh.readline()
-    return f"{first}{second}" if has_header_line else second
+        lines = fh.readlines()
+    data_offset = 1 if has_header_line else 0
+    selected = lines[data_offset + row_index]
+    return f"{lines[0]}{selected}" if has_header_line else selected
 
 
 def _stage_gtdb_sample_tree(input_dir: Path) -> None:
@@ -58,18 +60,23 @@ def _stage_gtdb_sample_tree(input_dir: Path) -> None:
         GTDB_TEST_DATA_DIR / "metadata_samples" / "ar53_metadata_r232.tsv",
         has_header_line=True,
     )
-    (input_dir / GTDB_METADATA_TABLE / "ar53_metadata.tsv").write_text(meta_row, encoding="utf-8")
+    bad_meta_row = meta_row.splitlines()[1].replace("RS_GCF_001723155.1", "BAD_ACCESSION", 1)
+    (input_dir / GTDB_METADATA_TABLE / "ar53_metadata.tsv").write_text(
+        f"{meta_row}{bad_meta_row}\n",
+        encoding="utf-8",
+    )
 
     tax_row = _copy_first_data_row(
         GTDB_TEST_DATA_DIR / "taxonomy_samples" / "ar53_taxonomy_r232.tsv",
         has_header_line=False,
     )
     with gzip.open(input_dir / GTDB_TAXONOMY_TABLE / "ar53_taxonomy.tsv.gz", "wt", encoding="utf-8") as gz_fh:
-        gz_fh.write(tax_row)
+        gz_fh.write(f"{tax_row}BAD_TAX_ID\tnot_a_gtdb_lineage\n")
 
     gvn_rows = _copy_first_data_row(
-        GTDB_TEST_DATA_DIR / "x_vs_y_derived" / "gtdb_vs_ncbi_r232_archaea.xlsx" / "order.csv",
+        GTDB_TEST_DATA_DIR / "x_vs_y_samples_derived" / "gtdb_vs_ncbi_r232_archaea.xlsx" / "order.csv",
         has_header_line=True,
+        row_index=1,
     )
     (input_dir / GTDB_VS_NCBI_TABLE / "gtdb_vs_ncbi_r232_archaea.xlsx" / "order.csv").write_text(
         gvn_rows,
@@ -77,7 +84,7 @@ def _stage_gtdb_sample_tree(input_dir: Path) -> None:
     )
 
     nvg_rows = _copy_first_data_row(
-        GTDB_TEST_DATA_DIR / "x_vs_y_derived" / "ncbi_vs_gtdb_r232_archaea.xlsx" / "order.csv",
+        GTDB_TEST_DATA_DIR / "x_vs_y_samples_derived" / "ncbi_vs_gtdb_r232_archaea.xlsx" / "order.csv",
         has_header_line=True,
     )
     (input_dir / NCBI_VS_GTDB_TABLE / "ncbi_vs_gtdb_r232_archaea.xlsx" / "order.csv").write_text(
@@ -125,31 +132,31 @@ def test_run_xsv_pipeline_gtdb_duckdb_multi_table_and_rejections(
     ]
     assert fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_id, gtdb_id FROM gtdb_taxonomy") == [
         (
-            "ncbi.assembly:GCA_038732095.1",
+            "ncbi.assembly:GCF_964307495.1",
             (
-                "gtdb:d__Archaea;p__Thermoproteota;c__Thermoprotei_A;"
-                "o__Sulfolobales;f__Sulfolobaceae;g__Metallosphaera;"
-                "s__Metallosphaera sedula"
+                "gtdb:d__Archaea;p__Methanobacteriota;c__Methanobacteria;"
+                "o__Methanobacteriales;f__Methanobacteriaceae;g__Methanocatella;"
+                "s__Methanocatella smithii"
             ),
         ),
     ]
     assert fetch_all_duckdb(load_info.pipeline, "SELECT gtdb_taxon, rank, release, kingdom FROM gtdb_vs_ncbi") == [
-        ("gtdb:o__Halobacteriales", "order", "232.0", "archaea"),
+        ("gtdb:o__Methanomassiliicoccales", "order", "232.0", "archaea"),
     ]
     assert fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_taxon, rank, release, kingdom FROM ncbi_vs_gtdb") == [
         ("Halobacteriales", "order", "232.0", "archaea"),
     ]
     expected_gvn_items = [
-        ("o__Halobacteriales 97.12%", "Halobacteriales", None, None, Decimal("97.12")),
-        ("o__(c__) 2.52%", None, None, "class", Decimal("2.52")),
+        ("o__Methanomassiliicoccales 89.6%", "Methanomassiliicoccales", None, None, Decimal("89.60")),
+        ("o__(c__) 8.62%", None, None, "class", Decimal("8.62")),
         (
-            "o__Candidatus Hikarchaeales(c__Candidatus Hikarchaeia) 0.22%",
-            "Candidatus Hikarchaeales",
-            "Candidatus Hikarchaeia",
+            "o__Methanomicrobiales(c__Methanomicrobia) 1.23%",
+            "Methanomicrobiales",
+            "Methanomicrobia",
             "class",
-            Decimal("0.22"),
+            Decimal("1.23"),
         ),
-        ("o__Halorutilales 0.14%", "Halorutilales", None, None, Decimal("0.14")),
+        ("o__Thermoplasmatales 0.55%", "Thermoplasmatales", None, None, Decimal("0.55")),
     ]
     expected_nvg_items = [
         ("o__Halobacteriales 99.34%", "gtdb:o__Halobacteriales", None, None, Decimal("99.34")),
@@ -202,7 +209,9 @@ def test_run_xsv_pipeline_gtdb_duckdb_multi_table_and_rejections(
         load_info.pipeline,
         "SELECT DISTINCT table_name, source_file FROM _rejected ORDER BY source_file",
     ) == [
+        (GTDB_METADATA_TABLE, "gtdb_metadata/ar53_metadata.tsv"),
         (GTDB_METADATA_TABLE, "gtdb_metadata/corrupt_metadata.tsv.gz"),
+        (GTDB_TAXONOMY_TABLE, "gtdb_taxonomy/ar53_taxonomy.tsv.gz"),
         (GTDB_TAXONOMY_TABLE, "gtdb_taxonomy/bad_taxonomy.tsv"),
     ]
 
@@ -240,6 +249,6 @@ def test_run_xsv_pipeline_generic_settings_with_gtdb_hooks_module(tmp_path: Path
         pipeline_name_prefix="generic_xsv_gtdb",
     )
     assert fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_id FROM gtdb_taxonomy") == [
-        ("ncbi.assembly:GCA_038732095.1",),
+        ("ncbi.assembly:GCF_964307495.1",),
     ]
     assert GTDB_METADATA_TABLE not in load_info.pipeline.default_schema.tables

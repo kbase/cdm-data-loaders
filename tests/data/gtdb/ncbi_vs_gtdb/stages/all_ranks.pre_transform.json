@@ -1,0 +1,110 @@
+[
+  {
+    "gtdb_taxon_list": "c__Heimdallarchaeia(p__Asgardarchaeota) 100.0%",
+    "kingdom": "archaea",
+    "n_genomes": 2,
+    "n_gtdb_taxa": 1,
+    "ncbi_taxon": "c__Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.)",
+    "rank": "class",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "c__Actinomycetes 96.36%, c__Acidimicrobiia 1.55%, c__Thermoleophilia 1.11%, c__UBA4738 0.16%, c__Bacteroidia(p__Bacteroidota) 0.14%, c__Coriobacteriia 0.11%, c__Gammaproteobacteria(p__Pseudomonadota) 0.11%, c__Alphaproteobacteria(p__Pseudomonadota) 0.06%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.06%, c__Clostridia(p__Bacillota) 0.06%, c__Bacilli(p__Bacillota) 0.04%, c__Vicinamibacteria(p__Acidobacteriota) 0.03%, c__CALGFH01 0.03%, c__CADDZG01 0.02%, c__Humimicrobiia 0.02%, c__Dormibacteria(p__Chloroflexota) 0.02%, c__Aquicultoria 0.02%, c__Bacilli_A(p__Bacillota_I) 0.02%, c__Cyanobacteriia(p__Cyanobacteriota) 0.01%, c__Fibrobacteria(p__Fibrobacterota) 0.01%, c__Geothermincolia 0.01%, c__JAICYB01 0.01%, c__Phycisphaerae(p__Planctomycetota) 0.0%, c__SZUA-79(p__SZUA-79) 0.0%, c__Nitriliruptoria 0.0%, c__Sulfobacillia(p__Bacillota) 0.0%, c__Negativicutes(p__Bacillota) 0.0%, c__Terriglobia(p__Acidobacteriota) 0.0%, c__UBA796(p__Myxococcota_A) 0.0%, c__JBBINU01 0.0%, c__Rubrobacteria 0.0%, c__Planctomycetia(p__Planctomycetota) 0.0%, c__Vampirovibrionia(p__Cyanobacteriota) 0.0%, c__JAHEXW01 0.0%, c__SYMT01(p__Armatimonadota) 0.0%, c__Bdellovibrionia(p__Bdellovibrionota) 0.0%, c__JAJCYG01(p__Auribacterota) 0.0%",
+    "kingdom": "bacteria",
+    "n_genomes": 60001,
+    "n_gtdb_taxa": 37,
+    "ncbi_taxon": "c__Actinomycetes",
+    "rank": "class",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "c__Acidimicrobiia 99.03%, c__Vicinamibacteria(p__Acidobacteriota) 0.23%, c__Alphaproteobacteria(p__Pseudomonadota) 0.18%, c__Gammaproteobacteria(p__Pseudomonadota) 0.13%, c__Terriglobia(p__Acidobacteriota) 0.11%, c__Actinomycetes 0.07%, c__Geothermincolia 0.05%, c__Verrucomicrobiia(p__Verrucomicrobiota) 0.04%, c__Bacteroidia(p__Bacteroidota) 0.04%, c__Aquicultoria 0.02%, c__Gorgyraeia(p__Omnitrophota) 0.02%, c__Thermoleophilia 0.02%, c__Minisyncoccia(p__Patescibacteriota) 0.02%, c__Gemmatimonadetes(p__Gemmatimonadota) 0.02%, c__Desulfobulbia(p__Desulfobacterota) 0.02%, c__Polyangia(p__Myxococcota_A) 0.02%",
+    "kingdom": "bacteria",
+    "n_genomes": 5579,
+    "n_gtdb_taxa": 16,
+    "ncbi_taxon": "c__Acidimicrobiia",
+    "rank": "class",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "c__Myxococcia 19.02%, c__Polyangia(p__Myxococcota_A) 14.22%, c__Binatia(p__Desulfobacterota) 6.65%, c__UBA9042(p__Myxococcota_A) 4.95%, c__Desulfobacteria(p__Desulfobacterota) 4.54%, c__UBA9160(p__Myxococcota_A) 4.14%, c__Desulfomonilia(p__Desulfobacterota) 3.36%, c__DSM-4660(p__Desulfobacterota) 3.32%, c__SAR324(p__SAR324) 2.73%, c__Syntrophia(p__Desulfobacterota) 2.66%, c__Dissulfuribacteria(p__Desulfobacterota) 2.62%, c__GWC2-55-46(p__Desulfobacterota) 2.58%, c__Deferrimicrobia(p__Desulfobacterota) 2.18%, c__Bradymonadia(p__Myxococcota_A) 2.14%, c__Desulfuromonadia(p__Desulfobacterota) 1.92%, c__Desulfobulbia(p__Desulfobacterota) 1.85%, c__Desulfarculia(p__Desulfobacterota) 1.59%, c__UBA10199(p__UBA10199) 1.48%, c__Clostridia(p__Bacillota) 1.44%, c__UBA796(p__Myxococcota_A) 1.4%, c__UBA727 1.18%, c__Syntrophobacteria(p__Desulfobacterota) 1.11%, c__Desulfobaccia(p__Desulfobacterota) 0.96%, c__UBA2361(p__Bdellovibrionota_C) 0.78%, c__Syntrophorhabdia(p__Desulfobacterota) 0.55%, c__Desulfovibrionia(p__Desulfobacterota) 0.55%, c__B64-G9 0.52%, c__Kuafuiibacteriia 0.52%, c__SZUA-79(p__SZUA-79) 0.52%, c__BSN033(p__Desulfobacterota) 0.48%, c__UBA1144(p__Desulfobacterota_D) 0.44%, c__Oligoflexia(p__Bdellovibrionota_B) 0.37%, c__UBA4151 0.33%, c__UBA6777(p__Myxococcota_C) 0.33%, c__WTBG01(p__Desulfobacterota) 0.3%, c__Anaeroferrophillalia(p__Desulfobacterota) 0.3%, c__JACOXK01(p__Bdellovibrionota) 0.3%, c__FAC87(p__Bdellovibrionota) 0.3%, c__B13-G15(p__Desulfobacterota) 0.26%, c__Lernaellaia(p__Lernaellota) 0.26%, c__Deferrisomatia(p__Desulfobacterota) 0.26%, c__JAMCPX01(p__JAMCPX01) 0.22%, c__XYA12-FULL-58-9 0.22%, c__UBA8473(p__Desulfobacterota) 0.18%, c__SM23-61(p__Desulfobacterota) 0.18%, c__JAENJC01(p__Desulfobacterota) 0.15%, c__CG2-30-53-67(p__CG2-30-53-67) 0.15%, c__Alphaproteobacteria(p__Pseudomonadota) 0.15%, c__JADFXK01(p__Desulfobacterota) 0.15%, c__UBA1018(p__Bdellovibrionota) 0.15%, c__SURF-8(p__Myxococcota_A) 0.15%, c__Bacteriovoracia(p__Bdellovibrionota) 0.11%, c__SpSt-1050 0.11%, c__Dehalococcoidia(p__Chloroflexota) 0.11%, c__RBG-13-43-22(p__Desulfobacterota) 0.11%, c__Desulfofervidia(p__Desulfobacterota) 0.11%, c__QYQD01(p__Desulfobacterota) 0.11%, c__Desulfurellia(p__Campylobacterota_A) 0.11%, c__Bdellovibrionia(p__Bdellovibrionota) 0.11%, c__JAJRXV01(p__Desulfobacterota) 0.07%, c__JACPFL01(p__Desulfobacterota) 0.07%, c__Gammaproteobacteria(p__Pseudomonadota) 0.07%, c__Gorgyraeia(p__Omnitrophota) 0.07%, c__G020345765(p__Desulfobacterota) 0.07%, c__JACRCW01 0.07%, c__Thermoanaerobaculia(p__Acidobacteriota) 0.07%, c__JBBIRW01(p__Desulfobacterota) 0.07%, c__Aminicenantia(p__Acidobacteriota) 0.07%, c__JACPTQ01 0.04%, c__JADLHZ01 0.04%, c__JALEGL01(p__Bdellovibrionota_G) 0.04%, c__DAOWOC01(p__Desulfobacterota) 0.04%, c__Actinomycetes(p__Actinomycetota) 0.04%, c__JAUYMQ01(p__JAUYMQ01) 0.04%, c__Holophagae(p__Acidobacteriota) 0.04%, c__JAFDED01(p__Desulfobacterota) 0.04%, c__O2-12-FULL-43-9(p__Bdellovibrionota) 0.04%, c__Thermoleophilia(p__Actinomycetota) 0.04%, c__Cyanobacteriia(p__Cyanobacteriota) 0.04%, c__JAADFL01(p__Myxococcota_A) 0.04%, c__JADJOY01(p__JADJOY01) 0.04%, c__JAFDIG01(p__Desulfobacterota) 0.04%, c__JAFGXH01(p__UBP6) 0.04%, c__JAHFAK01(p__Bdellovibrionota_F) 0.04%, c__Desulfotomaculia(p__Bacillota) 0.04%, c__Hebobacteria(p__Armatimonadota) 0.04%, c__Gemmatimonadetes(p__Gemmatimonadota) 0.04%, c__DAOWNY01(p__Desulfobacterota) 0.04%, c__JAJCYS01(p__Bdellovibrionota) 0.04%, c__Planctomycetia(p__Planctomycetota) 0.04%, c__CAZTWC01(p__CAZTWC01) 0.04%, c__JACQOV01(p__JACQOV01) 0.04%, c__Calditrichia(p__Calditrichota) 0.04%, c__SLGR01(p__CG03) 0.04%, c__Fimbriimonadia(p__Armatimonadota) 0.04%, c__JAGRBM01(p__JAGRBM01) 0.04%, c__Syntrophomonadia(p__Bacillota) 0.04%, c__JADFVX01(p__Desulfobacterota) 0.04%, c__DRYD01(p__DRYD01) 0.04%, c__UBA2394(p__Bdellovibrionota) 0.04%, c__BMS3Abin14(p__BMS3Abin14) 0.04%, c__CALINM01(p__CALINM01) 0.04%, c__JAVEVO01(p__Myxococcota_A) 0.04%, c__JAEEML01(p__JAEEML01) 0.04%, c__Bacteroidia(p__Bacteroidota) 0.04%",
+    "kingdom": "bacteria",
+    "n_genomes": 2708,
+    "n_gtdb_taxa": 105,
+    "ncbi_taxon": "c__Myxococcia",
+    "rank": "class",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "f__Methanobacteriaceae(o__Methanobacteriales) 100.0%",
+    "kingdom": "archaea",
+    "n_genomes": 1,
+    "n_gtdb_taxa": 1,
+    "ncbi_taxon": "f__Muribaculaceae",
+    "rank": "family",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "g__Methanomethylophilus(f__Methanomethylophilaceae) 100.0%",
+    "kingdom": "archaea",
+    "n_genomes": 1,
+    "n_gtdb_taxa": 1,
+    "ncbi_taxon": "g__Wujia",
+    "rank": "genus",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "g__Clostridium 22.49%, g__Sarcina 17.36%, g__Clostridium_F 8.28%, g__CAG-269(f__CAG-508) 4.15%, g__Otoolea(f__Lachnospiraceae) 3.61%, g__Clostridium_AQ(f__Erysipelotrichaceae) 2.69%, g__Clostridium_J 2.04%, g__Clostridium_H 1.92%, g__Enterocloster(f__Lachnospiraceae) 1.71%, g__Clostridium_B 1.42%, g__Clostridium_AD 1.23%, g__Clostridium_G 1.11%, g__Eubacterium_F(f__Lachnospiraceae) 1.04%, g__Butyribacter(f__Lachnospiraceae) 0.88%, g__Scatovivens(f__CAG-508) 0.84%, g__Caccovicinus(f__Lachnospiraceae) 0.82%, g__CAG-273(f__CAG-508) 0.82%, g__CAG-245(f__CAG-508) 0.81%, g__Brotaphodocola(f__Lachnospiraceae) 0.75%, g__Merdicola(f__CAG-508) 0.72%, g__Coprococcus(f__Lachnospiraceae) 0.71%, g__Coprococcus_C(f__Lachnospiraceae) 0.66%, g__PeH17(f__CAG-138) 0.65%, g__Pilosibacter(f__Lachnospiraceae) 0.64%, g__Acetatifactor(f__Lachnospiraceae) 0.59%, g__Lawsonibacter(f__Oscillospiraceae) 0.58%, g__CAG-177(f__Acutalibacteraceae) 0.55%, g__Coprocola(f__Anaerotignaceae) 0.55%, g__CAG-465(f__CAG-465) 0.55%, g__CAG-492(f__CAG-508) 0.48%, g__CAG-1000(f__UBA660) 0.48%, g__Clostridium_S 0.43%, g__CAG-590(f__Lachnospiraceae) 0.42%, g__CAG-452(f__CAG-508) 0.36%, g__CAG-632(f__Lachnospiraceae) 0.35%, g__UMGS1994(f__CAG-508) 0.35%, g__Aphodocola(f__UBA660) 0.35%, g__Jutongia(f__Lachnospiraceae) 0.35%, g__RGIG8482(f__CAG-508) 0.35%, g__UMGS1370(f__Lachnospiraceae) 0.33%, g__Negativibacillus(f__Ruminococcaceae) 0.33%, g__CAG-793(f__CAG-508) 0.33%, g__Clostridium_L 0.33%, g__Stercorousia(f__Gastranaerophilaceae) 0.32%, g__CALXVA01(f__CAG-508) 0.32%, g__Clostridium_X 0.27%, g__Alitiscatomonas(f__Lachnospiraceae) 0.27%, g__Clostridium_AM 0.26%, g__Phil1(f__CAG-138) 0.26%, g__DNVW01(f__CAG-508) 0.25%, g__Clostridium_I 0.22%, g__CAG-628(f__UBA660) 0.22%, g__Clostridioides(f__Peptostreptococcaceae) 0.2%, g__Prevotella(f__Bacteroidaceae) 0.2%, g__Suilimivivens(f__Lachnospiraceae) 0.2%, g__CAG-568(f__CAG-288) 0.19%, g__CAG-417(f__UBA660) 0.19%, g__Faecalibacillus(f__Coprobacillaceae) 0.19%, g__UMGS1781(f__CAG-508) 0.19%, g__CAG-710(f__UBA660) 0.19%, g__Clostridium_AB(f__Caloramatoraceae) 0.19%, g__CAKPSH01(f__CAG-508) 0.17%, g__Intestinibacter(f__Peptostreptococcaceae) 0.17%, g__CAG-307(f__Anaeroplasmataceae) 0.17%, g__Lacrimispora(f__Lachnospiraceae) 0.16%, g__CAG-1024(f__CAG-138) 0.16%, g__Onthousia(f__UBA660) 0.16%, g__Onthocola_B(f__UBA660) 0.16%, g__JAAWPK01(f__CAG-508) 0.16%, g__CAG-349(f__CAG-917) 0.16%, g__CAG-964(f__Acutalibacteraceae) 0.16%, g__Eubacterium_R(f__Acutalibacteraceae) 0.14%, g__CAG-533(f__UBA660) 0.14%, g__Clostridium_T 0.14%, g__Limenecus(f__Gastranaerophilaceae) 0.14%, g__CAG-302(f__UBA660) 0.13%, g__CAG-411(f__Lachnospiraceae) 0.13%, g__CANRXD01(f__Lachnospiraceae) 0.12%, g__CAG-1193(f__UBA660) 0.12%, g__CALYAK01(f__CAG-508) 0.12%, g__Faecalispora(f__Acutalibacteraceae) 0.12%, g__Clostridium_AT 0.12%, g__CAG-557(f__Acutalibacteraceae) 0.1%, g__Terrisporobacter(f__Peptostreptococcaceae) 0.1%, g__CAG-217(f__Acutalibacteraceae) 0.1%, g__Paraclostridium(f__Peptostreptococcaceae) 0.1%, g__CAG-762(f__UBA660) 0.1%, g__Clostridium_R(f__Lachnospiraceae) 0.1%, g__Clostridium_AO 0.1%, g__CAG-448(f__CAG-272) 0.1%, g__Aphodomorpha(f__CAG-138) 0.1%, g__Clostridium_AR 0.1%, g__Vescimonas(f__Oscillospiraceae) 0.09%, g__CAG-914(f__UBA660) 0.09%, g__Mediterraneibacter(f__Lachnospiraceae) 0.09%, g__Hungateiclostridium(f__Acetivibrionaceae) 0.09%, g__Clostridium_AU 0.09%, g__Acutalibacter(f__Acutalibacteraceae) 0.09%, g__Clostridium_AP(f__Lachnospiraceae) 0.07%, g__QZDW01(f__Lachnospiraceae) 0.07%, g__Ventrousia(f__Butyricicoccaceae) 0.07%, g__RUG13868(f__UBA660) 0.07%, g__Pseudoclostridium(f__DSM-5807) 0.07%, g__Laedolimicola(f__Lachnospiraceae) 0.07%, g__Colicola(f__Paludibacteraceae) 0.07%, g__Eisenbergiella(f__Lachnospiraceae) 0.07%, g__Clostridium_AK 0.07%, g__UMGS1864(f__CAG-508) 0.07%, g__CAG-433(f__UBA660) 0.07%, g__Romboutsia_E(f__Peptostreptococcaceae) 0.06%, g__CAMEON01(f__CAG-272) 0.06%, g__Schaedlerella(f__Lachnospiraceae) 0.06%, g__Andreesenella(f__Natronincolaceae) 0.06%, g__UMGS1663(f__CAG-508) 0.06%, g__SVTX01(f__CAG-272) 0.06%, g__UMGS1071(f__Acutalibacteraceae) 0.06%, g__Peptacetobacter(f__Peptostreptococcaceae) 0.06%, g__CAMCHB01(f__CAG-508) 0.06%, g__Claveliimonas(f__Lachnospiraceae) 0.06%, g__Treponema_D(f__Treponemataceae) 0.06%, g__Lachnospira(f__Lachnospiraceae) 0.06%, g__Ruminococcoides(f__Acutalibacteraceae) 0.06%, g__SY8519(f__Lachnospiraceae) 0.06%, g__CABSIM01(f__Lachnospiraceae) 0.06%, g__Pseudoruminococcus(f__Acutalibacteraceae) 0.06%, g__Roseburia(f__Lachnospiraceae) 0.06%, g__Clostridium_AA 0.06%, g__Scatosoma(f__Borkfalkiaceae) 0.06%, g__UMGS1901(f__CAG-508) 0.06%, g__Clostridium_AN 0.06%, g__Faecalibacterium(f__Ruminococcaceae) 0.06%, g__Ornithospirochaeta(f__Sphaerochaetaceae) 0.06%, g__Cryptobacteroides(f__UBA932) 0.06%, g__Hominilimicola(f__UBA1381) 0.06%, g__Anaerotardibacter(f__Eggerthellaceae) 0.04%, g__Collinsella(f__Coriobacteriaceae) 0.04%, g__Faecalicatena(f__Lachnospiraceae) 0.04%, g__Pseudoflavonifractor_A(f__Oscillospiraceae) 0.04%, g__CAG-288(f__CAG-288) 0.04%, g__Parabacteroides(f__Tannerellaceae) 0.04%, g__Spyradomonas(f__Gastranaerophilaceae) 0.04%, g__Schnuerera(f__Tepidimicrobiaceae) 0.04%, g__Clostridium_AF 0.04%, g__Bacteroides(f__Bacteroidaceae) 0.04%, g__Hominicoprocola(f__Oscillospiraceae) 0.04%, g__Gemmiger(f__Ruminococcaceae) 0.04%, g__CAJFUH01(f__Acutalibacteraceae) 0.04%, g__Clostridium_Z 0.04%, g__Alistipes(f__Rikenellaceae) 0.04%, g__Luoshenia(f__GCA-900066905) 0.04%, g__Limivivens(f__Lachnospiraceae) 0.04%, g__Romboutsia(f__Peptostreptococcaceae) 0.04%, g__Neoclostridium(f__Pumilibacteraceae) 0.04%, g__Lachnoclostridium(f__Lachnospiraceae) 0.04%, g__Clostridium_AW 0.04%, g__Thermocaproicibacter(f__Acutalibacteraceae) 0.04%, g__Paratractidigestivibacter(f__Atopobiaceae) 0.04%, g__Anaeromassilibacillus(f__Acutalibacteraceae) 0.03%, g__CAG-791(f__Lachnospiraceae) 0.03%, g__RUG11788(f__UBA660) 0.03%, g__UBA3402(f__Lachnospiraceae) 0.03%, g__Longicatena(f__Erysipelotrichaceae) 0.03%, g__Ruminiclostridium(f__DSM-1351) 0.03%, g__UMGS1649(f__CAG-465) 0.03%, g__Clostridium_AV 0.03%, g__Blautia(f__Lachnospiraceae) 0.03%, g__Caproicibacter(f__Acutalibacteraceae) 0.03%, g__UMGS1933(f__CAG-508) 0.03%, g__Zag111(f__Gastranaerophilaceae) 0.03%, g__Porcipelethomonas(f__Ruminococcaceae) 0.03%, g__Marvinbryantia(f__Lachnospiraceae) 0.03%, g__Lachnoclostridium_A(f__Lachnospiraceae) 0.03%, g__Butyricicoccus_A(f__Butyricicoccaceae) 0.03%, g__Clostridium_AH 0.03%, g__Flavonifractor(f__Oscillospiraceae) 0.03%, g__Hominimerdicola(f__Ruminococcaceae) 0.03%, g__Desulfopertinax(f__Desulforudaceae) 0.03%, g__SFEL01(f__CAG-138) 0.03%, g__CAZGUG01(f__Ch29) 0.03%, g__Clostridium_D 0.03%, g__Clostridium_A(f__Acutalibacteraceae) 0.03%, g__CAKUFA01(f__Aristaeellaceae) 0.03%, g__JAEELC01(f__Anaeroplasmataceae) 0.03%, g__Alloprevotella(f__Bacteroidaceae) 0.03%, g__Gallintestinimicrobium(f__Lachnospiraceae) 0.03%, g__CHH4-2(f__Lachnospiraceae) 0.03%, g__JG1575 0.03%, g__Anaerotignum(f__Anaerotignaceae) 0.03%, g__UBA699 0.03%, g__JAENYX01(f__Ch29) 0.03%, g__DLAJ01(f__Lachnospiraceae) 0.03%, g__Extibacter(f__Lachnospiraceae) 0.03%, g__Herbivorax(f__Acetivibrionaceae) 0.03%, g__Egerieisoma(f__UBA1255) 0.03%, g__Clostridium_K 0.03%, g__Allocoprobacillus(f__Coprobacillaceae) 0.03%, g__Clostridium_AS 0.01%, g__Faecalimicrobium(f__Peptostreptococcaceae) 0.01%, g__Hungatella(f__Lachnospiraceae) 0.01%, g__UBA3210(f__CAG-449) 0.01%, g__Ligilactobacillus(f__Lactobacillaceae) 0.01%, g__Caproiciproducens(f__Acutalibacteraceae) 0.01%, g__Diplocloster(f__Lachnospiraceae) 0.01%, g__UMGS1754(f__CAG-508) 0.01%, g__Paramuribaculum(f__Muribaculaceae) 0.01%, g__Clostridium_AX 0.01%, g__CAOJXM01(f__CAG-508) 0.01%, g__Virgibacillus(f__Amphibacillaceae) 0.01%, g__JACTOJ01 0.01%, g__Enterosoma(f__CAG-288) 0.01%, g__SCN-57-10(f__Butyricicoccaceae) 0.01%, g__UBA3567(f__UBA3567) 0.01%, g__UBA6398(f__Bacteroidaceae) 0.01%, g__Paraprevotella(f__Bacteroidaceae) 0.01%, g__Anaerostipes(f__Lachnospiraceae) 0.01%, g__Aminipila(f__Anaerovoracaceae) 0.01%, g__JAISOV01(f__Lachnospiraceae) 0.01%, g__JBJFCE01(f__Lachnospiraceae) 0.01%, g__CAKRJP01(f__Lachnospiraceae) 0.01%, g__Succiniclasticum(f__Acidaminococcaceae) 0.01%, g__Bifidobacterium(f__Bifidobacteriaceae) 0.01%, g__GCA-014931565(f__PWPR01) 0.01%, g__Maccoyibacter(f__Lachnospiraceae) 0.01%, g__UBA3569(f__UBA3569) 0.01%, g__Akkermansia(f__Akkermansiaceae) 0.01%, g__Copromonas(f__Lachnospiraceae) 0.01%, g__Minthosoma(f__Bacteroidaceae) 0.01%, g__UMGS872(f__UBA660) 0.01%, g__Phascolarctobacterium_A(f__Acidaminococcaceae) 0.01%, g__Phocaeicola(f__Bacteroidaceae) 0.01%, g__Anaerocolumna(f__Lachnospiraceae) 0.01%, g__CAG-238(f__Anaerovoracaceae) 0.01%, g__UBA1731(f__UBA1067) 0.01%, g__Ruthenibacterium(f__Ruminococcaceae) 0.01%, g__Angelakisella(f__Ruminococcaceae) 0.01%, g__Thomasclavelia(f__Coprobacillaceae) 0.01%, g__Clostridium_AE 0.01%, g__Eubacterium(f__Eubacteriaceae) 0.01%, g__Clostridium_AC 0.01%, g__Enterococcus_B(f__Enterococcaceae) 0.01%, g__JAZOXB01(f__Oscillospiraceae) 0.01%, g__Clostridium_C 0.01%, g__UBA701 0.01%, g__Bittarella(f__Ruminococcaceae) 0.01%, g__SVQP01(f__CAG-272) 0.01%, g__CAG-170(f__Oscillospiraceae) 0.01%, g__Colivicinus(f__Erysipelotrichaceae) 0.01%, g__Acetocimmeria(f__UBA3575) 0.01%, g__UBA3561(f__UBA3561) 0.01%, g__GPS1B09(f__Dethiobacteraceae) 0.01%, g__JN-9 0.01%, g__Clostridium_AY 0.01%, g__Phocaeicola_A(f__Bacteroidaceae) 0.01%, g__Tidjanibacter(f__Rikenellaceae) 0.01%, g__Oscillibacter(f__Oscillospiraceae) 0.01%, g__JAGHEK01(f__Peptostreptococcaceae) 0.01%, g__Bulleidia(f__Erysipelotrichaceae) 0.01%, g__Dorea(f__Lachnospiraceae) 0.01%, g__Oribacterium(f__Lachnospiraceae) 0.01%, g__Intestinimonas(f__Oscillospiraceae) 0.01%, g__CAG-103(f__Oscillospiraceae) 0.01%, g__PPXY01(f__Tepidimicrobiaceae) 0.01%, g__Limisoma(f__Muribaculaceae) 0.01%, g__Escherichia(f__Enterobacteriaceae) 0.01%, g__UBA1685(f__CAG-138) 0.01%, g__Avelusimicrobium(f__Elusimicrobiaceae) 0.01%, g__Oliverpabstia(f__Lachnospiraceae) 0.01%, g__Anaerotignum_A(f__Anaerotignaceae) 0.01%, g__SUG393(f__Lachnospiraceae) 0.01%, g__JAENYD01(f__Ch29) 0.01%, g__JABCPO02(f__CAG-508) 0.01%, g__WRKY01(f__Acutalibacteraceae) 0.01%, g__Haloimpatiens 0.01%, g__UBA11549(f__CAG-977) 0.01%, g__Muricomes(f__Lachnospiraceae) 0.01%, g__Corynebacterium(f__Mycobacteriaceae) 0.01%, g__UMGS1202(f__Oscillospiraceae) 0.01%, g__UBA737(f__Acutalibacteraceae) 0.01%, g__Massilioclostridium(f__Ruminococcaceae) 0.01%, g__Duodenibacillus(f__Burkholderiaceae_F) 0.01%, g__CAG-873(f__Muribaculaceae) 0.01%, g__CAKQDS01(f__Anaeroplasmataceae) 0.01%, g__Ventrisoma(f__Lachnospiraceae) 0.01%, g__Clostridium_AG 0.01%, g__CANRES01(f__CAG-508) 0.01%, g__UBA4951(f__CAG-826) 0.01%, g__Massiliimalia(f__Ruminococcaceae) 0.01%, g__HGM13634(f__CAG-508) 0.01%, g__UMGS1851(f__UBA1255) 0.01%, g__CAG-488(f__Acutalibacteraceae) 0.01%, g__UBA3282(f__Lachnospiraceae) 0.01%, g__Hydrogeniiclostridium(f__Acutalibacteraceae) 0.01%, g__Succinivibrio(f__Succinivibrionaceae) 0.01%, g__Faecalimonas(f__Lachnospiraceae) 0.01%, g__W3P20-009(f__Marinilabiliaceae) 0.01%, g__Faecalicatena_A(f__Lachnospiraceae) 0.01%, g__JAAZDF01 0.01%, g__Lepagella(f__Muribaculaceae) 0.01%, g__CAMYVO01(f__CAG-508) 0.01%, g__Blautia_A(f__Lachnospiraceae) 0.01%, g__Clostridium_AI(f__Lachnospiraceae) 0.01%",
+    "kingdom": "bacteria",
+    "n_genomes": 6918,
+    "n_gtdb_taxa": 301,
+    "ncbi_taxon": "g__Clostridium",
+    "rank": "genus",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "g__Baia 100.0%",
+    "kingdom": "bacteria",
+    "n_genomes": 1,
+    "n_gtdb_taxa": 1,
+    "ncbi_taxon": "g__Croceifilum",
+    "rank": "genus",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "o__Opitutales(c__Verrucomicrobiia) 98.0%, o__Chthoniobacterales(c__Verrucomicrobiia) 0.3%, o__Oscillospirales(c__Clostridia) 0.3%, o__Rhizobiales(c__Alphaproteobacteria) 0.2%, o__Flavobacteriales(c__Bacteroidia) 0.2%, o__Methylococcales(c__Gammaproteobacteria) 0.2%, o__Gastranaerophilales(c__Vampirovibrionia) 0.1%, o__UKL13-3(c__Bacteroidia) 0.1%, o__UBA9160(c__UBA9160) 0.1%, o__Kapaibacteriales(c__Ignavibacteria) 0.1%, o__Steroidobacterales(c__Gammaproteobacteria) 0.1%, o__Pirellulales(c__Planctomycetia) 0.1%, o__Flavobacteriales_D(c__Bacteroidia) 0.1%, o__Burkholderiales(c__Gammaproteobacteria) 0.1%",
+    "kingdom": "bacteria",
+    "n_genomes": 1001,
+    "n_gtdb_taxa": 14,
+    "ncbi_taxon": "o__Opitutales",
+    "rank": "order",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "p__Pseudomonadota 99.01%, p__Patescibacteriota 0.38%, p__Bacteroidota 0.13%, p__Desulfobacterota 0.11%, p__Myxococcota_A 0.08%, p__Actinomycetota 0.04%, p__Bacillota 0.03%, p__SAR324 0.03%, p__Cyanobacteriota 0.02%, p__Verrucomicrobiota 0.02%, p__Babelota 0.02%, p__Planctomycetota 0.01%, p__Chloroflexota 0.01%, p__Bdellovibrionota_B 0.01%, p__Acidobacteriota 0.01%, p__Bdellovibrionota 0.01%, p__Myxococcota 0.01%, p__Gemmatimonadota 0.01%, p__UBA10199 0.01%, p__Vulcanimicrobiota 0.01%, p__Bdellovibrionota_C 0.01%, p__Campylobacterota 0.0%, p__Electryoneota 0.0%, p__Bacillota_I 0.0%, p__Margulisbacteria 0.0%, p__BMS3Abin14 0.0%, p__Nitrospirota 0.0%, p__Spirochaetota 0.0%, p__Oederibacteriota 0.0%, p__JAMCPX01 0.0%, p__Armatimonadota 0.0%, p__CALINM01 0.0%, p__Tectomicrobia 0.0%, p__Bdellovibrionota_G 0.0%, p__SZUA-182 0.0%, p__Aquificota 0.0%, p__Eisenbacteria 0.0%, p__Synergistota 0.0%, p__Hydrothermota 0.0%, p__Elusimicrobiota 0.0%, p__Omnitrophota 0.0%, p__Bdellovibrionota_F 0.0%, p__Fibrobacterota 0.0%, p__Deinococcota 0.0%, p__CBDUZB01 0.0%, p__Chlamydiota 0.0%, p__Fermentibacterota 0.0%, p__Lernaellota 0.0%",
+    "kingdom": "bacteria",
+    "n_genomes": 326480,
+    "n_gtdb_taxa": 48,
+    "ncbi_taxon": "p__Pseudomonadota",
+    "rank": "phylum",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "p__Patescibacteriota 100.0%",
+    "kingdom": "bacteria",
+    "n_genomes": 1,
+    "n_gtdb_taxa": 1,
+    "ncbi_taxon": "p__Candidatus Cerribacteria",
+    "rank": "phylum",
+    "release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "s__Methanobacterium_D bryantii 100.0%",
+    "kingdom": "archaea",
+    "n_genomes": 1,
+    "n_gtdb_taxa": 1,
+    "ncbi_taxon": "s__Methanobacterium bryantii",
+    "rank": "species",
+    "release": "232.0"
+  }
+]

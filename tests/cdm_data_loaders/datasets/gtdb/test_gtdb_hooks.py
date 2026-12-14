@@ -3,13 +3,11 @@
 import csv
 import gzip
 import importlib
-import io
 import itertools
-import json
 import logging
 import re
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from decimal import Decimal
 from pathlib import Path
 from typing import Final
@@ -54,21 +52,14 @@ from cdm_data_loaders.schemas.gtdb.schema import (
     NCBI_VS_GTDB_TABLE,
     SCHEMAS,
 )
-from cdm_data_loaders.utils.json_utils import json_default_scalar
 from cdm_data_loaders.validation.jsonschema.metaschema import CUSTOM_META_SCHEMA_URI, get_xsv_meta_schema
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 from tests.helpers.paths_and_constants import TEST_DATA_DIR
 from tests.helpers.pyarrow_spec import load_json_records
 
 GTDB_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
-GTDB_VS_NCBI_POST_QSV_DIR: Final[Path] = GTDB_DATA_DIR / "x_vs_y_samples_post_qsv" / "gtdb_vs_ncbi_r232_archaea"
-NCBI_VS_GTDB_POST_QSV_DIR: Final[Path] = GTDB_DATA_DIR / "x_vs_y_samples_post_qsv" / "ncbi_vs_gtdb_r232_bacteria"
-GTDB_VS_NCBI_VALIDATED_SAMPLE_DIR: Final[Path] = (
-    GTDB_DATA_DIR / "x_vs_y_derived_samples" / "gtdb_vs_ncbi_r232_archaea.xlsx" / "sample" / "validated"
-)
-NCBI_VS_GTDB_VALIDATED_SAMPLE_DIR: Final[Path] = (
-    GTDB_DATA_DIR / "x_vs_y_derived_samples" / "ncbi_vs_gtdb_r232_archaea.xlsx" / "sample" / "validated"
-)
+GTDB_VS_NCBI_POST_QSV_DIR: Final[Path] = GTDB_DATA_DIR / "x_vs_y_samples_post_qsv" / "gtdb_vs_ncbi_r232_all.xlsx"
+NCBI_VS_GTDB_POST_QSV_DIR: Final[Path] = GTDB_DATA_DIR / "x_vs_y_samples_post_qsv" / "ncbi_vs_gtdb_r232_all.xlsx"
 RANK_CSV_NAMES: Final[tuple[str, ...]] = (
     "phylum.csv",
     "class.csv",
@@ -76,11 +67,10 @@ RANK_CSV_NAMES: Final[tuple[str, ...]] = (
     "family.csv",
     "genus.csv",
     "species.csv",
+    "all_ranks.csv",
 )
 GTDB_VS_NCBI_RANK_FILES: Final[tuple[Path, ...]] = tuple(GTDB_VS_NCBI_POST_QSV_DIR / name for name in RANK_CSV_NAMES)
 NCBI_VS_GTDB_RANK_FILES: Final[tuple[Path, ...]] = tuple(NCBI_VS_GTDB_POST_QSV_DIR / name for name in RANK_CSV_NAMES)
-ALL_RANKS_CSV_NAME: Final[str] = "all_ranks.csv"
-ALL_RANKS_EXPECTED_JSON_NAME: Final[str] = "all_ranks_expected.json"
 
 GTDB_TABLES: Final[tuple[str, ...]] = (
     GTDB_METADATA_TABLE,
@@ -148,40 +138,6 @@ def _read_validated_csv_slice_table(
         for raw_row in raw_rows
     ]
     return align_and_cast_table(pa.Table.from_pylist(normalized_rows, schema=raw_schema), schema)
-
-
-def _assert_x_vs_y_all_ranks_matches_expected_json(
-    fixture_dir: Path,
-    table_name: str,
-    input_schema: pa.Schema,
-    transform_fn: Callable[[pa.Table, TransformContext], dict[str, pa.Table]],
-) -> None:
-    """Assert an ``all_ranks.csv`` fixture transforms to ``OUTPUT_SCHEMAS[table_name]`` and matches ``all_ranks_expected.json``.
-
-    :param fixture_dir: directory containing ``all_ranks.csv`` and ``all_ranks_expected.json``
-    :type fixture_dir: Path
-    :param table_name: target GTDB comparison table name
-    :type table_name: str
-    :param input_schema: input PyArrow schema for reading ``all_ranks.csv``
-    :type input_schema: pa.Schema
-    :param transform_fn: table transform function under test
-    :type transform_fn: Callable[[pa.Table, TransformContext], dict[str, pa.Table]]
-    :return: None
-    :rtype: None
-    """
-    csv_path = fixture_dir / ALL_RANKS_CSV_NAME
-    expected_json_path = fixture_dir / ALL_RANKS_EXPECTED_JSON_NAME
-    table = _read_validated_csv_slice_table(csv_path, input_schema)
-    ctx = TransformContext.for_source(table_name, f"{table_name}/{ALL_RANKS_CSV_NAME}")
-
-    routed = transform_fn(table, ctx)
-
-    assert list(routed) == [table_name]
-    out_table = routed[table_name]
-    out_table.validate(full=True)
-    assert out_table.schema.equals(OUTPUT_SCHEMAS[table_name], check_metadata=True)
-    actual_rows = json.loads(json.dumps(out_table.to_pylist(), default=json_default_scalar))
-    assert actual_rows == load_json_records(expected_json_path)
 
 
 @pytest.mark.parametrize("table_name", GTDB_TABLES, ids=GTDB_TABLES)
@@ -419,31 +375,45 @@ METADATA_TRANSFORMED_COLS: Final[tuple[str, ...]] = (
             id="bac120-metadata-csv",
         ),
         pytest.param(
-            "metadata/validated/sample_metadata.csv",
-            (0,),
+            "metadata_samples_post_qsv/bac120_metadata_r232.compact.csv",
+            (4,),
             [
                 {
-                    "accession": "ncbi.assembly:GCA_041569275.1",
-                    "gtdb_genome_representative": "ncbi.assembly:GCA_041634015.1",
-                    "gtdb_representative": False,
-                    "gtdb_taxonomy": ["Bacteria", "J088", "J088", "J088", "J088", "J088", "J088 sp003695505"],
+                    "accession": "ncbi.assembly:GCA_043738605.1",
+                    "gtdb_genome_representative": "ncbi.assembly:GCA_043738605.1",
+                    "gtdb_representative": True,
+                    "gtdb_taxonomy": [
+                        "Bacteria",
+                        "Chloroflexota",
+                        "Dormibacteria",
+                        "Dormibacterales",
+                        "Dormibacteraceae",
+                        "Palsa-872",
+                        "Palsa-872 sp043738605",
+                    ],
                     "gtdb_type_species_of_genus": False,
                     "lsu_silva_23s_taxonomy": None,
                     "mimag_high_quality": False,
                     "mimag_low_quality": False,
                     "mimag_medium_quality": True,
-                    "ncbi_bioproject": "bioproject:PRJDB2",
+                    "ncbi_bioproject": "bioproject:PRJNA781406",
                     "ncbi_biosample": None,
-                    "ncbi_genbank_assembly_accession": "ncbi.assembly:GCA_041569275.1",
-                    "ncbi_species_taxid": "NCBITaxon:9",
-                    "ncbi_taxid": "NCBITaxon:9",
-                    "ncbi_taxonomy": ["Archaea", "", "", "", "", "", ""],
-                    "ncbi_taxonomy_unfiltered": ["Archaea", "unclassified Archaea", "archaeon"],
+                    "ncbi_genbank_assembly_accession": "ncbi.assembly:GCA_043738605.1",
+                    "ncbi_species_taxid": "NCBITaxon:2052315",
+                    "ncbi_taxid": "NCBITaxon:2052315",
+                    "ncbi_taxonomy": ["Bacteria", "Candidatus Dormiibacterota", "", "", "", "", ""],
+                    "ncbi_taxonomy_unfiltered": [
+                        "Bacteria",
+                        "Bacillati",
+                        "Candidatus Dormiibacterota",
+                        "unclassified Candidatus Dormiibacterota",
+                        "Candidatus Dormiibacterota bacterium",
+                    ],
                     "ssu_gg_taxonomy": None,
                     "ssu_silva_taxonomy": None,
                 }
             ],
-            id="sample-metadata-csv",
+            id="bac120-metadata-compact-nulls",
         ),
     ],
 )
@@ -801,6 +771,23 @@ def test_transform_gtdb_taxonomy_cases(
                     "kingdom": "archaea",
                 },
                 {
+                    "gtdb_taxon": "gtdb:p__ParentDomain",
+                    "n_genomes": 1,
+                    "n_ncbi_taxa": 1,
+                    "ncbi_taxon_list": [
+                        {
+                            "raw_value": "p__(d__Archaea) 100.0%",
+                            "name": None,
+                            "taxonomic_parent": "Archaea",
+                            "taxonomic_parent_rank": "domain",
+                            "percent": Decimal("100.00"),
+                        },
+                    ],
+                    "rank": "phylum",
+                    "release": "232.0",
+                    "kingdom": "archaea",
+                },
+                {
                     "gtdb_taxon": "gtdb:s__Partial",
                     "n_genomes": 2,
                     "n_ncbi_taxa": 2,
@@ -856,6 +843,15 @@ def test_transform_gtdb_vs_ncbi_cases(
                     "kingdom": "archaea",
                 },
                 {
+                    "gtdb_taxon": "p__ParentDomain",
+                    "n_genomes": 1,
+                    "n_ncbi_taxa": 1,
+                    "ncbi_taxon_list": "p__(d__Archaea) 100.0%",
+                    "rank": "phylum",
+                    "release": "232.0",
+                    "kingdom": "archaea",
+                },
+                {
                     "gtdb_taxon": "s__Partial",
                     "n_genomes": 2,
                     "n_ncbi_taxa": 2,
@@ -900,6 +896,7 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files(rank_csv: Path) -> None:
     assert list(routed) == [GTDB_VS_NCBI_TABLE]
     out_table = routed[GTDB_VS_NCBI_TABLE]
     out_table.validate(full=True)
+    assert out_table.num_rows > 0
     assert out_table.schema.equals(OUTPUT_SCHEMAS[GTDB_VS_NCBI_TABLE], check_metadata=True)
     for row in out_table.to_pylist():
         assert row["gtdb_taxon"].startswith("gtdb:")
@@ -908,16 +905,6 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files(rank_csv: Path) -> None:
         assert all(
             item is not None and (item["name"] is None or not RANK_PREFIX_RE.match(item["name"])) for item in items
         )
-
-
-def test_transform_gtdb_vs_ncbi_all_ranks_matches_expected_json() -> None:
-    """transform_gtdb_vs_ncbi converts gtdb_vs_ncbi_r232_archaea/all_ranks.csv to match all_ranks_expected.json."""
-    _assert_x_vs_y_all_ranks_matches_expected_json(
-        GTDB_VS_NCBI_POST_QSV_DIR,
-        GTDB_VS_NCBI_TABLE,
-        GTDB_VS_NCBI_SCHEMA,
-        transform_gtdb_vs_ncbi,
-    )
 
 
 @pytest.mark.parametrize(
@@ -1245,6 +1232,7 @@ def test_transform_ncbi_vs_gtdb_all_derived_rank_files(rank_csv: Path) -> None:
     assert list(routed) == [NCBI_VS_GTDB_TABLE]
     out_table = routed[NCBI_VS_GTDB_TABLE]
     out_table.validate(full=True)
+    assert out_table.num_rows > 0
     assert out_table.schema.equals(OUTPUT_SCHEMAS[NCBI_VS_GTDB_TABLE], check_metadata=True)
     for row in out_table.to_pylist():
         assert not RANK_PREFIX_RE.match(row["ncbi_taxon"])
@@ -1254,29 +1242,51 @@ def test_transform_ncbi_vs_gtdb_all_derived_rank_files(rank_csv: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("table_name", "fixture_rel", "has_header_line"),
+    "sample_stem",
+    ["ar53_taxonomy_r232", "bac120_taxonomy_r232", "all_taxonomy_r232"],
+    ids=["ar53", "bac120", "all"],
+)
+def test_transform_gtdb_taxonomy_matches_post_transform_fixtures(sample_stem: str) -> None:
+    """transform_gtdb_taxonomy output on taxonomy_samples_post_qsv matches taxonomy_samples_post_transform."""
+    table = _read_validated_csv_slice_table(
+        GTDB_DATA_DIR / "taxonomy_samples_post_qsv" / f"{sample_stem}.csv",
+        GTDB_TAXONOMY_SCHEMA,
+    )
+    ctx = TransformContext.for_source(GTDB_TAXONOMY_TABLE, f"gtdb_taxonomy/{sample_stem}.csv")
+
+    routed = transform_gtdb_taxonomy(table, ctx)
+
+    assert list(routed) == [GTDB_TAXONOMY_TABLE]
+    out_table = routed[GTDB_TAXONOMY_TABLE]
+    assert out_table.schema.equals(OUTPUT_SCHEMAS[GTDB_TAXONOMY_TABLE], check_metadata=True)
+    assert out_table.to_pylist() == load_json_records(
+        GTDB_DATA_DIR / "taxonomy_samples_post_transform" / f"{sample_stem}.json"
+    )
+
+
+@pytest.mark.parametrize(
+    ("table_name", "fixture_rel"),
     [
-        pytest.param(GTDB_METADATA_TABLE, "metadata_samples/ar53_metadata_r232.tsv", True, id="gtdb-metadata-ar53"),
+        pytest.param(GTDB_METADATA_TABLE, "metadata_samples/ar53_metadata_r232.tsv", id="gtdb-metadata-ar53"),
         pytest.param(
             GTDB_METADATA_TABLE,
             "metadata_samples/bac120_metadata_r232.tsv",
-            True,
             id="gtdb-metadata-bac120",
         ),
-        pytest.param(GTDB_TAXONOMY_TABLE, "taxonomy_samples/ar53_taxonomy_r232.tsv", False, id="gtdb-taxonomy-ar53"),
+        pytest.param(GTDB_TAXONOMY_TABLE, "taxonomy_samples/ar53_taxonomy_r232.tsv", id="gtdb-taxonomy-ar53"),
         pytest.param(
-            GTDB_TAXONOMY_TABLE, "taxonomy_samples/bac120_taxonomy_r232.tsv", False, id="gtdb-taxonomy-bac120"
+            GTDB_TAXONOMY_TABLE,
+            "taxonomy_samples/bac120_taxonomy_r232.tsv",
+            id="gtdb-taxonomy-bac120",
         ),
         pytest.param(
             GTDB_VS_NCBI_TABLE,
-            "x_vs_y_samples_derived_xsv/gtdb_vs_ncbi_r232_archaea.xlsx/order.csv",
-            True,
+            "x_vs_y_samples_derived/gtdb_vs_ncbi_r232_archaea.xlsx/order.csv",
             id="gtdb-vs-ncbi-order",
         ),
         pytest.param(
             NCBI_VS_GTDB_TABLE,
-            "x_vs_y_samples_derived_xsv/ncbi_vs_gtdb_r232_bacteria.xlsx/order.csv",
-            True,
+            "x_vs_y_samples_derived/ncbi_vs_gtdb_r232_bacteria.xlsx/order.csv",
             id="ncbi-vs-gtdb-order",
         ),
     ],
@@ -1284,18 +1294,13 @@ def test_transform_ncbi_vs_gtdb_all_derived_rank_files(rank_csv: Path) -> None:
 def test_gtdb_bundled_schemas_validate_fixtures(
     table_name: str,
     fixture_rel: str,
-    has_header_line: bool,
     qsv_cmd: str,
     tmp_path: Path,
 ) -> None:
     """Each bundled GTDB JSON Schema validates representative XSV fixture rows via qsv without rejections."""
     src_path = GTDB_DATA_DIR / fixture_rel
     staged_path = tmp_path / src_path.name
-    with src_path.open("r", encoding="utf-8") as fh:
-        lines = fh.readlines()
-    if not has_header_line:
-        lines = lines[1:]
-    staged_path.write_text("".join(lines), encoding="utf-8")
+    staged_path.write_text(src_path.read_text(encoding="utf-8"), encoding="utf-8")
 
     validated_schema = ValidatedXsvSchema.from_file(ENTITY_SCHEMAS[table_name])
     work_paths = XsvWorkPaths.create(
@@ -1312,819 +1317,3 @@ def test_gtdb_bundled_schemas_validate_fixtures(
 
     assert outcome.errors == []
     assert outcome.validated_file_path is not None
-
-
-def test_transform_ncbi_vs_gtdb_all_ranks_matches_expected_json() -> None:
-    """transform_ncbi_vs_gtdb converts ncbi_vs_gtdb_r232_bacteria/all_ranks.csv to match all_ranks_expected.json."""
-    _assert_x_vs_y_all_ranks_matches_expected_json(
-        NCBI_VS_GTDB_POST_QSV_DIR,
-        NCBI_VS_GTDB_TABLE,
-        NCBI_VS_GTDB_SCHEMA,
-        transform_ncbi_vs_gtdb,
-    )
-
-
-SAMPLE_ROWS: Final = {
-    "gtdb": """ncbi_taxon	n_genomes	n_gtdb_taxa	gtdb_taxon_list	rank	release	kingdom
-s__Haloarcula argentinensis	8	4	s__Haloarcula argentinensis 62.5%, s__Haloarcula hispanica 12.5%, s__Haloarcula marismortui 12.5%, s__Haloarcula sebkhae 12.5%	species	232.0	archaea
-s__Candidatus Nitrosomaritimum khambatensis	4	1	s__Nitrosomaritimum khambatense 100.0%	species	232.0	archaea
-s__Candidatus Hestiella acidicharens	4	1	s__Caldisphaera acidicharens 100.0%	species	232.0	archaea
-g__Nitrososphaera	112	9	g__Nitrososphaera 91.07%, g__Conexivisphaera(f__Conexivisphaeraceae) 1.79%, g__TA-21 1.79%, g__Nitrosotenuis(f__Nitrosopumilaceae) 0.89%, g__Nitrosotalea(f__Nitrosopumilaceae) 0.89%, g__JAAOZO01(f__JAAOZO01) 0.89%, g__Nitrosocaldus(f__Nitrosocaldaceae) 0.89%, g__Nitrosopolaris 0.89%, g__Nitrososphaera_A 0.89%	genus	232.0	archaea
-g__Methanomethylophilus	83	3	g__Methanomethylophilus 96.39%, g__Methanoprimaticola 2.41%, g__Methanarcanum 1.2%	genus	232.0	archaea
-o__Candidatus Acidiferrales	8	4	o__Bathyarchaeales(c__Bathyarchaeia) 37.5%, o__Micrarchaeales(c__Micrarchaeia) 25.0%, o__40CM-2-53-6(c__Bathyarchaeia) 25.0%, o__Methanoflorentales(c__Bog-38) 12.5%	order	232.0	archaea
-o__Eggerthellales	3	1	o__Methanomassiliicoccales(c__Thermoplasmata) 100.0%	order	232.0	archaea
-o__Candidatus Mnemosynellales	3	1	o__Mnemosynellales 100.0%	order	232.0	archaea
-p__Candidatus Altarchaeota	71	2	p__Altiarchaeota 91.55%, p__SpSt-1190 8.45%	phylum	232.0	archaea
-p__Pseudomonadota	65	7	p__Thermoplasmatota(d__Archaea) 84.62%, p__Nanobdellota(d__Archaea) 4.62%, p__Halobacteriota(d__Archaea) 3.08%, p__Thermoproteota(d__Archaea) 3.08%, p__Asgardarchaeota(d__Archaea) 1.54%, p__Nanohalarchaeota(d__Archaea) 1.54%, p__Aenigmatarchaeota(d__Archaea) 1.54%	phylum	232.0	archaea
-p__Candidatus Nezhaarchaeota	52	1	p__Thermoproteota 100.0%	phylum	232.0	archaea
-p__Candidatus Marsarchaeota	60	2	p__Micrarchaeota 76.67%, p__Thermoproteota 23.33%	phylum	232.0	archaea
-""",
-    "ncbi": """gtdb_taxon	n_genomes	n_ncbi_taxa	ncbi_taxon_list	rank	release	kingdom
-s__Methanocatella intestini	46	3	s__Methanobrevibacter smithii 86.96%, s__(g__) 6.52%, s__Methanobrevibacter intestini 6.52%	species	232.0	archaea
-s__Caldarchaeum subterraneum_E	41	2	s__(g__) 97.56%, s__Candidatus Caldarchaeum subterraneum 2.44%	species	232.0	archaea
-g__Methanoregula	186	2	g__Methanoregula(f__Methanoregulaceae) 77.96%, g__(f__) 22.04%	genus	232.0	archaea
-g__Cuniculiplasma	153	2	g__(f__) 93.46%, g__Cuniculiplasma(f__Cuniculiplasmataceae) 6.54%	genus	232.0	archaea
-g__Methanothrix	181	2	g__Methanothrix 78.45%, g__(f__) 21.55%	genus	232.0	archaea
-g__UBA183	140	1	g__(f__) 100.0%	genus	232.0	archaea
-o__Anstonellales	262	4	o__(c__) 73.66%, o__Candidatus Anstonellales 23.66%, o__Candidatus Iainarchaeales(c__Candidatus Iainarchaeia) 2.29%, o__Candidatus Micrarchaeales 0.38%	order	232.0	archaea
-o__Archaeoglobales	217	2	o__Archaeoglobales 82.95%, o__(c__) 17.05%	order	232.0	archaea
-o__CG10238-14	176	1	o__(c__) 100.0%	order	232.0	archaea
-p__Asgardarchaeota	619	19	p__Promethearchaeota 31.5%, p__ 19.71%, p__Candidatus Thorarchaeota 15.02%, p__Candidatus Heimdallarchaeota 13.73%, p__Candidatus Hodarchaeota 3.72%, p__Thermoproteota 3.55%, p__Candidatus Hermodarchaeota 3.55%, p__Candidatus Odinarchaeota 1.78%, p__Candidatus Njordarchaeota 1.45%, p__Candidatus Baldrarchaeota 1.13%, p__Candidatus Helarchaeota 0.81%, p__Candidatus Borrarchaeota 0.81%, p__Candidatus Sigynarchaeota 0.65%, p__Nitrososphaerota 0.65%, p__Candidatus Kariarchaeota 0.48%, p__Candidatus Wukongarchaeota 0.48%, p__Candidatus Freyarchaeota 0.32%, p__Candidatus Bathyarchaeota 0.32%, p__Candidatus Sifarchaeota 0.32%	phylum	232.0	archaea
-p__Iainarchaeota	277	5	p__ 50.9%, p__Candidatus Iainarchaeota 43.68%, p__Candidatus Micrarchaeota 4.33%, p__Nitrososphaerota 0.72%, p__Methanobacteriota 0.36%	phylum	232.0	archaea
-p__Gemmatimonadota	1	1	p__(d__Archaea) 100.0%	phylum	232.0	archaea
-""",
-}
-
-
-SAMPLE_ROWS_PARSED: Final = {
-    "gtdb": [
-        {
-            "ncbi_taxon": "s__Haloarcula argentinensis",
-            "n_genomes": "8",
-            "n_gtdb_taxa": "4",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "s__Haloarcula argentinensis",
-                    "name": "s__Haloarcula argentinensis",
-                    "taxonomic_parent": None,
-                    "percent": "62.5",
-                },
-                {
-                    "raw_value": "s__Haloarcula hispanica",
-                    "name": "s__Haloarcula hispanica",
-                    "taxonomic_parent": None,
-                    "percent": "12.5",
-                },
-                {
-                    "raw_value": "s__Haloarcula marismortui",
-                    "name": "s__Haloarcula marismortui",
-                    "taxonomic_parent": None,
-                    "percent": "12.5",
-                },
-                {
-                    "raw_value": "s__Haloarcula sebkhae",
-                    "name": "s__Haloarcula sebkhae",
-                    "taxonomic_parent": None,
-                    "percent": "12.5",
-                },
-            ],
-            "rank": "species",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "ncbi_taxon": "s__Candidatus Nitrosomaritimum khambatensis",
-            "n_genomes": "4",
-            "n_gtdb_taxa": "1",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "s__Nitrosomaritimum khambatense",
-                    "name": "s__Nitrosomaritimum khambatense",
-                    "taxonomic_parent": None,
-                    "percent": "100.0",
-                },
-            ],
-            "rank": "species",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "ncbi_taxon": "s__Candidatus Hestiella acidicharens",
-            "n_genomes": "4",
-            "n_gtdb_taxa": "1",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "s__Caldisphaera acidicharens",
-                    "name": "s__Caldisphaera acidicharens",
-                    "taxonomic_parent": None,
-                    "percent": "100.0",
-                },
-            ],
-            "rank": "species",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "ncbi_taxon": "g__Nitrososphaera",
-            "n_genomes": "112",
-            "n_gtdb_taxa": "9",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "g__Nitrososphaera",
-                    "name": "g__Nitrososphaera",
-                    "taxonomic_parent": None,
-                    "percent": "91.07",
-                },
-                {
-                    "raw_value": "g__Conexivisphaera(f__Conexivisphaeraceae)",
-                    "name": "g__Conexivisphaera",
-                    "taxonomic_parent": "f__Conexivisphaeraceae",
-                    "percent": "1.79",
-                },
-                {"raw_value": "g__TA-21", "name": "g__TA-21", "taxonomic_parent": None, "percent": "1.79"},
-                {
-                    "raw_value": "g__Nitrosotenuis(f__Nitrosopumilaceae)",
-                    "name": "g__Nitrosotenuis",
-                    "taxonomic_parent": "f__Nitrosopumilaceae",
-                    "percent": "0.89",
-                },
-                {
-                    "raw_value": "g__Nitrosotalea(f__Nitrosopumilaceae)",
-                    "name": "g__Nitrosotalea",
-                    "taxonomic_parent": "f__Nitrosopumilaceae",
-                    "percent": "0.89",
-                },
-                {
-                    "raw_value": "g__JAAOZO01(f__JAAOZO01)",
-                    "name": "g__JAAOZO01",
-                    "taxonomic_parent": "f__JAAOZO01",
-                    "percent": "0.89",
-                },
-                {
-                    "raw_value": "g__Nitrosocaldus(f__Nitrosocaldaceae)",
-                    "name": "g__Nitrosocaldus",
-                    "taxonomic_parent": "f__Nitrosocaldaceae",
-                    "percent": "0.89",
-                },
-                {
-                    "raw_value": "g__Nitrosopolaris",
-                    "name": "g__Nitrosopolaris",
-                    "taxonomic_parent": None,
-                    "percent": "0.89",
-                },
-                {
-                    "raw_value": "g__Nitrososphaera_A",
-                    "name": "g__Nitrososphaera_A",
-                    "taxonomic_parent": None,
-                    "percent": "0.89",
-                },
-            ],
-            "rank": "genus",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "ncbi_taxon": "g__Methanomethylophilus",
-            "n_genomes": "83",
-            "n_gtdb_taxa": "3",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "g__Methanomethylophilus",
-                    "name": "g__Methanomethylophilus",
-                    "taxonomic_parent": None,
-                    "percent": "96.39",
-                },
-                {
-                    "raw_value": "g__Methanoprimaticola",
-                    "name": "g__Methanoprimaticola",
-                    "taxonomic_parent": None,
-                    "percent": "2.41",
-                },
-                {
-                    "raw_value": "g__Methanarcanum",
-                    "name": "g__Methanarcanum",
-                    "taxonomic_parent": None,
-                    "percent": "1.2",
-                },
-            ],
-            "rank": "genus",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "ncbi_taxon": "o__Candidatus Acidiferrales",
-            "n_genomes": "8",
-            "n_gtdb_taxa": "4",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "o__Bathyarchaeales(c__Bathyarchaeia)",
-                    "name": "o__Bathyarchaeales",
-                    "taxonomic_parent": "c__Bathyarchaeia",
-                    "percent": "37.5",
-                },
-                {
-                    "raw_value": "o__Micrarchaeales(c__Micrarchaeia)",
-                    "name": "o__Micrarchaeales",
-                    "taxonomic_parent": "c__Micrarchaeia",
-                    "percent": "25.0",
-                },
-                {
-                    "raw_value": "o__40CM-2-53-6(c__Bathyarchaeia)",
-                    "name": "o__40CM-2-53-6",
-                    "taxonomic_parent": "c__Bathyarchaeia",
-                    "percent": "25.0",
-                },
-                {
-                    "raw_value": "o__Methanoflorentales(c__Bog-38)",
-                    "name": "o__Methanoflorentales",
-                    "taxonomic_parent": "c__Bog-38",
-                    "percent": "12.5",
-                },
-            ],
-            "rank": "order",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "ncbi_taxon": "o__Eggerthellales",
-            "n_genomes": "3",
-            "n_gtdb_taxa": "1",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "o__Methanomassiliicoccales(c__Thermoplasmata)",
-                    "name": "o__Methanomassiliicoccales",
-                    "taxonomic_parent": "c__Thermoplasmata",
-                    "percent": "100.0",
-                },
-            ],
-            "rank": "order",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "ncbi_taxon": "o__Candidatus Mnemosynellales",
-            "n_genomes": "3",
-            "n_gtdb_taxa": "1",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "o__Mnemosynellales",
-                    "name": "o__Mnemosynellales",
-                    "taxonomic_parent": None,
-                    "percent": "100.0",
-                },
-            ],
-            "rank": "order",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "ncbi_taxon": "p__Candidatus Altarchaeota",
-            "n_genomes": "71",
-            "n_gtdb_taxa": "2",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "p__Altiarchaeota",
-                    "name": "p__Altiarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "91.55",
-                },
-                {
-                    "raw_value": "p__SpSt-1190",
-                    "name": "p__SpSt-1190",
-                    "taxonomic_parent": None,
-                    "percent": "8.45",
-                },
-            ],
-            "rank": "phylum",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "ncbi_taxon": "p__Pseudomonadota",
-            "n_genomes": "65",
-            "n_gtdb_taxa": "7",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "p__Thermoplasmatota(d__Archaea)",
-                    "name": "p__Thermoplasmatota",
-                    "taxonomic_parent": "d__Archaea",
-                    "percent": "84.62",
-                },
-                {
-                    "raw_value": "p__Nanobdellota(d__Archaea)",
-                    "name": "p__Nanobdellota",
-                    "taxonomic_parent": "d__Archaea",
-                    "percent": "4.62",
-                },
-                {
-                    "raw_value": "p__Halobacteriota(d__Archaea)",
-                    "name": "p__Halobacteriota",
-                    "taxonomic_parent": "d__Archaea",
-                    "percent": "3.08",
-                },
-                {
-                    "raw_value": "p__Thermoproteota(d__Archaea)",
-                    "name": "p__Thermoproteota",
-                    "taxonomic_parent": "d__Archaea",
-                    "percent": "3.08",
-                },
-                {
-                    "raw_value": "p__Asgardarchaeota(d__Archaea)",
-                    "name": "p__Asgardarchaeota",
-                    "taxonomic_parent": "d__Archaea",
-                    "percent": "1.54",
-                },
-                {
-                    "raw_value": "p__Nanohalarchaeota(d__Archaea)",
-                    "name": "p__Nanohalarchaeota",
-                    "taxonomic_parent": "d__Archaea",
-                    "percent": "1.54",
-                },
-                {
-                    "raw_value": "p__Aenigmatarchaeota(d__Archaea)",
-                    "name": "p__Aenigmatarchaeota",
-                    "taxonomic_parent": "d__Archaea",
-                    "percent": "1.54",
-                },
-            ],
-            "rank": "phylum",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "ncbi_taxon": "p__Candidatus Nezhaarchaeota",
-            "n_genomes": "52",
-            "n_gtdb_taxa": "1",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "p__Thermoproteota",
-                    "name": "p__Thermoproteota",
-                    "taxonomic_parent": None,
-                    "percent": "100.0",
-                },
-            ],
-            "rank": "phylum",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "ncbi_taxon": "p__Candidatus Marsarchaeota",
-            "n_genomes": "60",
-            "n_gtdb_taxa": "2",
-            "gtdb_taxon_list": [
-                {
-                    "raw_value": "p__Micrarchaeota",
-                    "name": "p__Micrarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "76.67",
-                },
-                {
-                    "raw_value": "p__Thermoproteota",
-                    "name": "p__Thermoproteota",
-                    "taxonomic_parent": None,
-                    "percent": "23.33",
-                },
-            ],
-            "rank": "phylum",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-    ],
-    "ncbi": [
-        {
-            "gtdb_taxon": "s__Methanocatella intestini",
-            "n_genomes": "46",
-            "n_ncbi_taxa": "3",
-            "ncbi_taxon_list": [
-                {
-                    "raw_value": "s__Methanobrevibacter smithii",
-                    "name": "Methanobrevibacter smithii",
-                    "taxonomic_parent": None,
-                    "percent": "86.96",
-                },
-                {"raw_value": "s__(g__)", "name": None, "taxonomic_parent": None, "percent": "6.52"},
-                {
-                    "raw_value": "s__Methanobrevibacter intestini",
-                    "name": "Methanobrevibacter intestini",
-                    "taxonomic_parent": None,
-                    "taxonomic_parent_rank": "genus",
-                    "percent": "6.52",
-                },
-            ],
-            "rank": "species",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "gtdb_taxon": "s__Caldarchaeum subterraneum_E",
-            "n_genomes": "41",
-            "n_ncbi_taxa": "2",
-            "ncbi_taxon_list": [
-                {"raw_value": "s__(g__)", "name": None, "taxonomic_parent": None, "percent": "97.56"},
-                {
-                    "raw_value": "s__Candidatus Caldarchaeum subterraneum",
-                    "name": "Candidatus Caldarchaeum subterraneum",
-                    "taxonomic_parent": None,
-                    "taxonomic_parent_rank": "genus",
-                    "percent": "2.44",
-                },
-            ],
-            "rank": "species",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "gtdb_taxon": "g__Methanoregula",
-            "n_genomes": "186",
-            "n_ncbi_taxa": "2",
-            "ncbi_taxon_list": [
-                {
-                    "raw_value": "g__Methanoregula(f__Methanoregulaceae)",
-                    "name": "Methanoregula",
-                    "taxonomic_parent": "Methanoregulaceae",
-                    "taxonomic_parent_rank": "family",
-                    "percent": "77.96",
-                },
-                {
-                    "raw_value": "g__(f__)",
-                    "name": None,
-                    "taxonomic_parent": None,
-                    "taxonomic_parent_rank": "family",
-                    "percent": "22.04",
-                },
-            ],
-            "rank": "genus",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "gtdb_taxon": "g__Cuniculiplasma",
-            "n_genomes": "153",
-            "n_ncbi_taxa": "2",
-            "ncbi_taxon_list": [
-                {
-                    "raw_value": "g__(f__)",
-                    "name": None,
-                    "taxonomic_parent": None,
-                    "taxonomic_parent_rank": "family",
-                    "percent": "93.46",
-                },
-                {
-                    "raw_value": "g__Cuniculiplasma(f__Cuniculiplasmataceae)",
-                    "name": "Cuniculiplasma",
-                    "taxonomic_parent": "Cuniculiplasmataceae",
-                    "taxonomic_parent_rank": "family",
-                    "percent": "6.54",
-                },
-            ],
-            "rank": "genus",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "gtdb_taxon": "g__Methanothrix",
-            "n_genomes": "181",
-            "n_ncbi_taxa": "2",
-            "ncbi_taxon_list": [
-                {
-                    "raw_value": "g__Methanothrix",
-                    "name": "Methanothrix",
-                    "taxonomic_parent": None,
-                    "percent": "78.45",
-                },
-                {
-                    "raw_value": "g__(f__)",
-                    "name": None,
-                    "taxonomic_parent": None,
-                    "taxonomic_parent_rank": "family",
-                    "percent": "21.55",
-                },
-            ],
-            "rank": "genus",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "gtdb_taxon": "g__UBA183",
-            "n_genomes": "140",
-            "n_ncbi_taxa": "1",
-            "ncbi_taxon_list": [
-                {
-                    "raw_value": "g__(f__)",
-                    "name": None,
-                    "taxonomic_parent": None,
-                    "taxonomic_parent_rank": "family",
-                    "percent": "100.0",
-                },
-            ],
-            "rank": "genus",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "gtdb_taxon": "o__Anstonellales",
-            "n_genomes": "262",
-            "n_ncbi_taxa": "4",
-            "ncbi_taxon_list": [
-                {
-                    "raw_value": "o__(c__)",
-                    "name": None,
-                    "taxonomic_parent": None,
-                    "taxonomic_parent_rank": "class",
-                    "percent": "73.66",
-                },
-                {
-                    "raw_value": "o__Candidatus Anstonellales",
-                    "name": "Candidatus Anstonellales",
-                    "taxonomic_parent": None,
-                    "percent": "23.66",
-                },
-                {
-                    "raw_value": "o__Candidatus Iainarchaeales(c__Candidatus Iainarchaeia)",
-                    "name": "Candidatus Iainarchaeales",
-                    "taxonomic_parent": "Candidatus Iainarchaeia",
-                    "taxonomic_parent_rank": "class",
-                    "percent": "2.29",
-                },
-                {
-                    "raw_value": "o__Candidatus Micrarchaeales",
-                    "name": "Candidatus Micrarchaeales",
-                    "taxonomic_parent": None,
-                    "percent": "0.38",
-                },
-            ],
-            "rank": "order",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "gtdb_taxon": "o__Archaeoglobales",
-            "n_genomes": "217",
-            "n_ncbi_taxa": "2",
-            "ncbi_taxon_list": [
-                {
-                    "raw_value": "o__Archaeoglobales",
-                    "name": "Archaeoglobales",
-                    "taxonomic_parent": None,
-                    "percent": "82.95",
-                },
-                {
-                    "raw_value": "o__(c__)",
-                    "name": None,
-                    "taxonomic_parent": None,
-                    "taxonomic_parent_rank": "class",
-                    "percent": "17.05",
-                },
-            ],
-            "rank": "order",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "gtdb_taxon": "o__CG10238-14",
-            "n_genomes": "176",
-            "n_ncbi_taxa": "1",
-            "ncbi_taxon_list": [
-                {
-                    "raw_value": "o__(c__)",
-                    "name": None,
-                    "taxonomic_parent": None,
-                    "taxonomic_parent_rank": "class",
-                    "percent": "100.0",
-                },
-            ],
-            "rank": "order",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "gtdb_taxon": "p__Asgardarchaeota",
-            "n_genomes": "619",
-            "n_ncbi_taxa": "19",
-            "ncbi_taxon_list": [
-                {
-                    "raw_value": "p__Promethearchaeota",
-                    "name": "Promethearchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "31.5",
-                },
-                {"raw_value": "p__", "name": None, "taxonomic_parent": None, "percent": "19.71"},
-                {
-                    "raw_value": "p__Candidatus Thorarchaeota",
-                    "name": "Candidatus Thorarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "15.02",
-                },
-                {
-                    "raw_value": "p__Candidatus Heimdallarchaeota",
-                    "name": "Candidatus Heimdallarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "13.73",
-                },
-                {
-                    "raw_value": "p__Candidatus Hodarchaeota",
-                    "name": "Candidatus Hodarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "3.72",
-                },
-                {
-                    "raw_value": "p__Thermoproteota",
-                    "name": "Thermoproteota",
-                    "taxonomic_parent": None,
-                    "percent": "3.55",
-                },
-                {
-                    "raw_value": "p__Candidatus Hermodarchaeota",
-                    "name": "Candidatus Hermodarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "3.55",
-                },
-                {
-                    "raw_value": "p__Candidatus Odinarchaeota",
-                    "name": "Candidatus Odinarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "1.78",
-                },
-                {
-                    "raw_value": "p__Candidatus Njordarchaeota",
-                    "name": "Candidatus Njordarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "1.45",
-                },
-                {
-                    "raw_value": "p__Candidatus Baldrarchaeota",
-                    "name": "Candidatus Baldrarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "1.13",
-                },
-                {
-                    "raw_value": "p__Candidatus Helarchaeota",
-                    "name": "Candidatus Helarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "0.81",
-                },
-                {
-                    "raw_value": "p__Candidatus Borrarchaeota",
-                    "name": "Candidatus Borrarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "0.81",
-                },
-                {
-                    "raw_value": "p__Candidatus Sigynarchaeota",
-                    "name": "Candidatus Sigynarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "0.65",
-                },
-                {
-                    "raw_value": "p__Nitrososphaerota",
-                    "name": "Nitrososphaerota",
-                    "taxonomic_parent": None,
-                    "percent": "0.65",
-                },
-                {
-                    "raw_value": "p__Candidatus Kariarchaeota",
-                    "name": "Candidatus Kariarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "0.48",
-                },
-                {
-                    "raw_value": "p__Candidatus Wukongarchaeota",
-                    "name": "Candidatus Wukongarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "0.48",
-                },
-                {
-                    "raw_value": "p__Candidatus Freyarchaeota",
-                    "name": "Candidatus Freyarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "0.32",
-                },
-                {
-                    "raw_value": "p__Candidatus Bathyarchaeota",
-                    "name": "Candidatus Bathyarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "0.32",
-                },
-                {
-                    "raw_value": "p__Candidatus Sifarchaeota",
-                    "name": "Candidatus Sifarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "0.32",
-                },
-            ],
-            "rank": "phylum",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "gtdb_taxon": "p__Iainarchaeota",
-            "n_genomes": "277",
-            "n_ncbi_taxa": "5",
-            "ncbi_taxon_list": [
-                {"raw_value": "p__", "name": None, "taxonomic_parent": None, "percent": "50.9"},
-                {
-                    "raw_value": "p__Candidatus Iainarchaeota",
-                    "name": "Candidatus Iainarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "43.68",
-                },
-                {
-                    "raw_value": "p__Candidatus Micrarchaeota",
-                    "name": "Candidatus Micrarchaeota",
-                    "taxonomic_parent": None,
-                    "percent": "4.33",
-                },
-                {
-                    "raw_value": "p__Nitrososphaerota",
-                    "name": "Nitrososphaerota",
-                    "taxonomic_parent": None,
-                    "percent": "0.72",
-                },
-                {
-                    "raw_value": "p__Methanobacteriota",
-                    "name": "Methanobacteriota",
-                    "taxonomic_parent": None,
-                    "percent": "0.36",
-                },
-            ],
-            "rank": "phylum",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-        {
-            "gtdb_taxon": "p__Gemmatimonadota",
-            "n_genomes": "1",
-            "n_ncbi_taxa": "1",
-            "ncbi_taxon_list": [
-                {
-                    "raw_value": "p__(d__Archaea)",
-                    "name": None,
-                    "taxonomic_parent": "Archaea",
-                    "taxonomic_parent_rank": "domain",
-                    "percent": "100.0",
-                },
-            ],
-            "rank": "phylum",
-            "release": "232.0",
-            "kingdom": "archaea",
-        },
-    ],
-}
-
-
-NCBI_REGEX = r"^[a-z]__(.*?)(\([a-z]__(.*?)\))? (\d+\.\d+)%$"
-GTDB_REGEX = r"^([a-z]__)(.*?)(\(([a-z])__(.*?)\))? (\d+\.\d+)%$"
-
-REGEXES: Final = {
-    "ncbi": re.compile(NCBI_REGEX),
-    "gtdb": re.compile(GTDB_REGEX),
-}
-
-
-@pytest.mark.parametrize("dataset", ["gtdb", "ncbi"])
-def test_row_parser(dataset: str) -> None:
-    """Test that the row parser correctly parses the GTDB and NCBI rows."""
-    reader = csv.DictReader(
-        io.StringIO(SAMPLE_ROWS[dataset]),
-        delimiter="\t",
-        fieldnames=SAMPLE_ROWS[dataset].strip().splitlines()[0].split("\t"),
-    )
-    tax_rows = list(reader)
-
-    target_dirs = (
-        (GTDB_VS_NCBI_POST_QSV_DIR, GTDB_VS_NCBI_VALIDATED_SAMPLE_DIR)
-        if dataset == "ncbi"
-        else (NCBI_VS_GTDB_POST_QSV_DIR, NCBI_VS_GTDB_VALIDATED_SAMPLE_DIR)
-    )
-
-    for target_dir in target_dirs:
-        for f in sorted(target_dir.glob("*.csv")):
-            with f.open(encoding="utf-8", newline="") as fh:
-                tax_rows = list(csv.DictReader(fh))
-
-            for row in tax_rows:
-                tax_list = row.get("ncbi_taxon_list") or row.get("gtdb_taxon_list")
-                if tax_list:
-                    items = [item.strip() for item in tax_list.split(",")]
-                    for item in items:
-                        match = REGEXES[dataset].match(item)
-                        assert match is not None, f"Failed to parse item: {item}"
-                        if dataset == "ncbi":
-                            name, _, tax_parent, percent = match.groups()
-                            assert name is not None
-                            if not name:
-                                name = None
-                            if not tax_parent:
-                                tax_parent = None
-                            assert percent is not None
-                        elif dataset == "gtdb":
-                            expected_gtdb_groups = 6
-                            assert len(match.groups()) == expected_gtdb_groups, (
-                                f"Expected {expected_gtdb_groups} groups, got {len(match.groups())} for item: {item}"
-                            )
-                            pfx, name, full_parent, parent_pfx, parent_name, percent = match.groups()
-                            assert name is not None
-                            assert pfx is not None
-                            name = None if not name else f"{pfx}{name}"
-                            tax_parent = None if not full_parent else f"{parent_pfx}{parent_name}"
-                            assert percent is not None

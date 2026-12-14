@@ -1,0 +1,12 @@
+[
+  {
+    "_id": "entry-1",
+    "name": "Example",
+    "primary": {
+      "value": "first"
+    },
+    "secondary": {
+      "value": "second"
+    }
+  }
+]
