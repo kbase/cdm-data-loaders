@@ -572,7 +572,7 @@ All helpers in [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](ht
   - Struct containers (`pa.struct`) select the named child field.
   - Map containers (`pa.map_`) select the map key or item field by name (`"key"` and `"value"` by default; transforming map keys sets `keys_sorted=False`).
 - `prefix_column`, `preferred_prefix`, `regex_replace`, `regex_parse`, `iso_date`, `to_boolean`, and `null_sentinel` also unwrap list layers at the target leaf, whereas `split_column_to_list` requires a scalar UTF-8 string leaf.
-- Leaving `output_column=None` on `prefix_column`, `preferred_prefix`, `regex_replace`, `regex_parse`, `iso_date`, `to_boolean`, `null_sentinel`, or `split_column_to_list` overwrites the target column or nested struct or map field in place. Passing `output_column` on a multi-step path requires the immediate parent of the final segment to be a `pa.StructType` and appends the output field as a sibling inside that struct.
+- Leaving `output_column=None` overwrites the target column or nested struct or map field in place. Setting `output_column` (directly on `iso_date` and `split_column_to_list`, or via `options=...(output_column=...)` on the other transforms) on a multi-step path requires the immediate parent of the final segment to be a `pa.StructType` and appends the output field as a sibling inside that struct.
 
 You can chain nested helpers across parsed `list<struct>` columns, as used in [`src/cdm_data_loaders/datasets/gtdb/hooks.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/datasets/gtdb/hooks.py):
 
@@ -615,25 +615,25 @@ table = preferred_prefix(table, ("hits", "parsed_taxa", "name"), "gtdb")
 
 ### Prefixing PyArrow Columns with a String (`prefix_column`)
 
-Use `prefix_column` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) to prepend a string to non-null values in string (`string`, `large_string`, `string_view`) or nested list columns. Nulls remain null and empty strings become the prefix. Pass a nested field path to target fields inside `struct`, `map`, or `list<struct>` columns. Pass `output_column` to append a new top-level column or sibling struct field instead of overwriting the source:
+Use `prefix_column` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) to prepend a string to non-null values in string (`string`, `large_string`, `string_view`) or nested list columns. Nulls remain null and empty strings become the prefix. Pass a nested field path to target fields inside `struct`, `map`, or `list<struct>` columns. Pass `options=PrefixOptions(output_column=...)` to append a new top-level column or sibling struct field instead of overwriting the source, or override `preserve_empty` and `allow_integer`:
 
 ```python
-from cdm_data_loaders.core.transforms.pyarrow_transforms import prefix_column
+from cdm_data_loaders.core.transforms.pyarrow_transforms import PrefixOptions, prefix_column
 
 table = prefix_column(table, "name", "taxon:")
-table = prefix_column(table, "aliases", "taxon:", output_column="qualified_aliases")
+table = prefix_column(table, "aliases", "taxon:", options=PrefixOptions(output_column="qualified_aliases"))
 table = prefix_column(table, ("hits", "name"), "taxon:")
 table = prefix_column(table, ("xrefs", "value"), "taxon:")
 ```
 
 ### Applying Bioregistry Preferred Prefixes to PyArrow Columns (`preferred_prefix`)
 
-Use `preferred_prefix` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to prepend a Bioregistry preferred prefix (`<preferred_prefix>:`) to string, integer, or nested list columns and return the updated `pyarrow.Table`. Integer values are cast to strings, nulls and empty strings (`""`) remain unchanged, and unregistered prefixes fall back to the input prefix while logging an error. Pass a sequence of nested field names as `column_name` to target fields inside `struct`, `map` (`"key"` / `"value"` or custom field names), `struct<list<...>>`, or `list<struct>` columns, and pass `output_column` to append a new top-level column or sibling struct field instead of overwriting the source:
+Use `preferred_prefix` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to prepend a Bioregistry preferred prefix (`<preferred_prefix>:`) to string, integer, or nested list columns and return the updated `pyarrow.Table`. Integer values are cast to strings, nulls and empty strings (`""`) remain unchanged, and unregistered prefixes fall back to the input prefix while logging an error. Pass a sequence of nested field names as `column_name` to target fields inside `struct`, `map` (`"key"` / `"value"` or custom field names), `struct<list<...>>`, or `list<struct>` columns, and pass `options=PreferredPrefixOptions(output_column=...)` to append a new top-level column or sibling struct field instead of overwriting the source:
 
 ```python
 import pyarrow as pa
 
-from cdm_data_loaders.core.transforms.pyarrow_transforms import preferred_prefix
+from cdm_data_loaders.core.transforms.pyarrow_transforms import PreferredPrefixOptions, preferred_prefix
 
 table = pa.table(
     {
@@ -651,23 +651,28 @@ table = pa.table(
 table = preferred_prefix(table, "ncbi_taxid", "ncbitaxon")
 table = preferred_prefix(table, "gtdb_id", "gtdb")
 table = preferred_prefix(table, "pubmed_ids", "PMID")
-table = preferred_prefix(table, ("hits", "taxon_id"), "ncbitaxon", output_column="taxon_curie")
+table = preferred_prefix(
+    table,
+    ("hits", "taxon_id"),
+    "ncbitaxon",
+    options=PreferredPrefixOptions(output_column="taxon_curie"),
+)
 table = preferred_prefix(table, ("xrefs", "value"), "ncbitaxon")
 ```
 
 ### Replacing Substrings with Regular Expressions (`regex_replace`)
 
-Use `regex_replace` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to rewrite matches of an RE2 pattern in string (`string`, `large_string`, `string_view`) or nested list columns and return the updated `pyarrow.Table`. Null values remain null, capture-group backreferences in `replacement` use RE2 `\1`, `\2`, ... syntax, `max_replacements` caps replacements per element from the left, `column_name` accepts nested field paths into `struct`, `map`, or `list<struct>` columns (such as `regex_parse` output), and `output_column` appends a new top-level column or sibling struct field instead of overwriting the source:
+Use `regex_replace` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to rewrite matches of an RE2 pattern in string (`string`, `large_string`, `string_view`) or nested list columns and return the updated `pyarrow.Table`. Null values remain null, capture-group backreferences in `replacement` use RE2 `\1`, `\2`, ... syntax, `max_replacements` caps replacements per element from the left, `column_name` accepts nested field paths into `struct`, `map`, or `list<struct>` columns (such as `regex_parse` output), and `options=RegexReplaceOptions(output_column=...)` appends a new top-level column or sibling struct field instead of overwriting the source:
 
 ```python
 import pyarrow as pa
 
-from cdm_data_loaders.core.transforms.pyarrow_transforms import regex_replace
+from cdm_data_loaders.core.transforms.pyarrow_transforms import RegexReplaceOptions, regex_replace
 
 table = pa.table(
     {
         "accession": pa.array(["GB_GCA_000001405.15", None], type=pa.string()),
-        "ncbi_taxonomy": pa.array([["d__Bacteria", "p__Bacillota"], None], type=pa.list_(pa.string())),
+        "lineage": pa.array([["d__Bacteria", "p__Bacillota"], None], type=pa.list_(pa.string())),
         "parsed_taxa": pa.array(
             [[{"taxon": "s__Escherichia coli", "percent": 100.0}], None],
             type=pa.list_(pa.struct([pa.field("taxon", pa.string()), pa.field("percent", pa.float64())])),
@@ -683,7 +688,7 @@ table = regex_replace(
     ("parsed_taxa", "taxon"),
     r"^[a-z]__",
     "",
-    options={"max_replacements": 1, "output_column": "clean_taxon"},
+    options=RegexReplaceOptions(max_replacements=1, output_column="clean_taxon"),
 )
 table = regex_replace(table, ("xrefs", "value"), r"^(GB|RS)_", "")
 ```
@@ -717,12 +722,12 @@ assert table.to_pydict() == {
 
 ### Converting String Columns to PyArrow Booleans (`to_boolean`)
 
-Use `to_boolean` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to convert string tokens to `pyarrow.bool_()` values. Matching is case-insensitive and trims surrounding whitespace. Nulls and empty-after-trim strings remain null, and any other unrecognized value raises `pyarrow.ArrowInvalid`. By default the tokens `true`, `t`, `yes`, `y`, and `1` map to `True` and `false`, `f`, `no`, `n`, and `0` map to `False`; pass the `true` and `false` keyword arguments to override these token sets with the representations used in the source file. `column_name` accepts nested field paths into `struct`, `map`, or `list<struct>` columns, and `output_column` appends a new top-level column or sibling struct field instead of overwriting the source:
+Use `to_boolean` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to convert string tokens to `pyarrow.bool_()` values. Matching is case-insensitive and trims surrounding whitespace. Nulls and empty-after-trim strings remain null, and any other unrecognized value raises `pyarrow.ArrowInvalid`. By default the tokens `true`, `t`, `yes`, `y`, and `1` map to `True` and `false`, `f`, `no`, `n`, and `0` map to `False`; pass a `ToBooleanOptions` instance with `true` and `false` to override these token sets with the representations used in the source file. `column_name` accepts nested field paths into `struct`, `map`, or `list<struct>` columns, and `options=ToBooleanOptions(output_column=...)` appends a new top-level column or sibling struct field instead of overwriting the source:
 
 ```python
 import pyarrow as pa
 
-from cdm_data_loaders.core.transforms.pyarrow_transforms import to_boolean
+from cdm_data_loaders.core.transforms.pyarrow_transforms import ToBooleanOptions, to_boolean
 
 table = pa.table(
     {
@@ -732,7 +737,11 @@ table = pa.table(
 )
 
 table = to_boolean(table, "is_complete")
-table = to_boolean(table, "is_ref", true=["reference"], false=["other"], output_column="is_reference")
+table = to_boolean(
+    table,
+    "is_ref",
+    options=ToBooleanOptions(true=["reference"], false=["other"], output_column="is_reference"),
+)
 assert table.to_pydict() == {
     "is_complete": [True, False, None],
     "is_ref": ["reference", "other", None],
@@ -742,12 +751,12 @@ assert table.to_pydict() == {
 
 ### Replacing NULL Sentinel Strings with PyArrow Nulls (`null_sentinel`)
 
-Use `null_sentinel` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to replace NULL sentinel strings with `pyarrow` nulls. By default the case-insensitive tokens `null`, `none`, `n/a`, `na`, `nan`, `nil`, `-`, and the empty string map to null after trimming surrounding whitespace; pass the `sentinels` keyword argument to override this token set with the representations used in the source file, `case_sensitive=True` for exact-case matching, or `strip=False` to disable whitespace trimming. Existing nulls remain null and all other values pass through unchanged. The target column or nested field must be marked nullable in the table schema, otherwise `ValueError` is raised before any data is transformed. `column_name` accepts nested field paths into `struct`, `map`, or `list<struct>` columns, and `output_column` appends a new top-level column or sibling struct field instead of overwriting the source:
+Use `null_sentinel` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/core/transforms/pyarrow_transforms.py) inside vectorized PyArrow table transforms to replace NULL sentinel strings with `pyarrow` nulls. By default the case-insensitive tokens `null`, `none`, `n/a`, `na`, `nan`, `nil`, `-`, and the empty string map to null after trimming surrounding whitespace; pass a `NullSentinelOptions` instance with `sentinels` to override this token set with the representations used in the source file, `case_sensitive=True` for exact-case matching, or `strip=False` to disable whitespace trimming. Existing nulls remain null and all other values pass through unchanged. The target column or nested field must be marked nullable in the table schema, otherwise `ValueError` is raised before any data is transformed. `column_name` accepts nested field paths into `struct`, `map`, or `list<struct>` columns, and `options=NullSentinelOptions(output_column=...)` appends a new top-level column or sibling struct field instead of overwriting the source:
 
 ```python
 import pyarrow as pa
 
-from cdm_data_loaders.core.transforms.pyarrow_transforms import null_sentinel
+from cdm_data_loaders.core.transforms.pyarrow_transforms import NullSentinelOptions, null_sentinel
 
 table = pa.table(
     {
@@ -757,7 +766,11 @@ table = pa.table(
 )
 
 table = null_sentinel(table, "strain")
-table = null_sentinel(table, "score", sentinels=["missing"], case_sensitive=True, output_column="clean_score")
+table = null_sentinel(
+    table,
+    "score",
+    options=NullSentinelOptions(sentinels=["missing"], case_sensitive=True, output_column="clean_score"),
+)
 assert table.to_pydict() == {
     "strain": ["ABC", None, None, None],
     "score": ["1.5", "missing", "Missing"],
@@ -825,7 +838,7 @@ Use `regex_parse` from [`src/cdm_data_loaders/core/transforms/pyarrow_transforms
 ```python
 import pyarrow as pa
 
-from cdm_data_loaders.core.transforms.pyarrow_transforms import regex_parse, split_column_to_list
+from cdm_data_loaders.core.transforms.pyarrow_transforms import RegexParseOptions, regex_parse, split_column_to_list
 
 schema = pa.schema([pa.field("taxon", pa.string()), pa.field("percent", pa.float64())])
 table = pa.table({"taxa": pa.array(["g__Nitrososphaera 91.07%, g__TA-21 1.79%", None])})
@@ -835,7 +848,7 @@ table = regex_parse(
     "taxa",
     r"^[a-z]__(.+) (\d+\.\d+)%$",
     schema,
-    options={"output_mapping": {"taxon": r"\1", "percent": r"\2"}},
+    options=RegexParseOptions(output_mapping={"taxon": r"\1", "percent": r"\2"}),
 )
 assert table.column("taxa").to_pylist() == [
     [{"taxon": "Nitrososphaera", "percent": 91.07}, {"taxon": "TA-21", "percent": 1.79}],

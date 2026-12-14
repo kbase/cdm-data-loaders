@@ -27,13 +27,13 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import partial
 from logging import Logger, getLogger
-from typing import Annotated, Final, TypedDict, Unpack
+from typing import Annotated, Final
 
 import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
 from bioregistry import normalize_prefix
-from pydantic import ConfigDict, Field, PositiveInt, StringConstraints, validate_call, with_config
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, StringConstraints, validate_call
 
 from cdm_data_loaders.core.fields import NonEmptyStr
 from cdm_data_loaders.utils.arrow_schema import ARROW_LIST_TYPES, is_any_string_type
@@ -61,34 +61,6 @@ type FieldPath = NonBlankStr | Annotated[Sequence[NonBlankStr], Field(min_length
 """Top-level column name or non-empty sequence of root column and nested struct or map field names."""
 type LeafTypeResolver = Callable[[pa.DataType, pa.DataType], pa.DataType]
 type ChunkLeafFn = Callable[[pa.Array], pa.Array]
-
-
-@with_config(ConfigDict(extra="forbid", strict=True))
-class RegexReplaceOptions(TypedDict, total=False):
-    """Optional keyword arguments configuring :func:`regex_replace`."""
-
-    max_replacements: PositiveInt | None
-    output_column: NonBlankStr | None
-
-
-@with_config(ConfigDict(arbitrary_types_allowed=True, extra="forbid", strict=True))
-class RegexParseOptions(TypedDict, total=False):
-    """Optional keyword arguments configuring :func:`regex_parse`."""
-
-    output_mapping: Mapping[str, str] | None
-    output_column: NonBlankStr | None
-
-
-@dataclass(frozen=True, slots=True)
-class PrefixOptions:
-    """Internal options controlling prefix value handling.
-
-    :param bool preserve_empty: Whether empty strings remain unchanged.
-    :param bool allow_integer: Whether integer leaves are accepted and cast to strings.
-    """
-
-    preserve_empty: bool = False
-    allow_integer: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,23 +125,89 @@ class RegexParseSpec:
     field_replacements: tuple[tuple[pa.Field, str], ...]
 
 
-@with_config(ConfigDict(extra="forbid", strict=True))
-class NullSentinelOptions(TypedDict, total=False):
-    """Optional keyword arguments configuring :func:`null_sentinel`."""
+class RegexReplaceOptions(BaseModel):
+    """Optional settings configuring :func:`regex_replace`.
 
-    sentinels: Sequence[NonEmptyStr]
-    case_sensitive: bool
-    strip: bool
-    output_column: NonBlankStr | None
+    :param PositiveInt | None max_replacements: Maximum replacements per string, or ``None`` for all matches.
+    :param NonBlankStr | None output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    max_replacements: PositiveInt | None = None
+    output_column: NonBlankStr | None = None
 
 
-@with_config(ConfigDict(extra="forbid", strict=True))
-class ToBooleanOptions(TypedDict, total=False):
-    """Optional keyword arguments configuring :func:`to_boolean`."""
+class RegexParseOptions(BaseModel):
+    r"""Optional settings configuring :func:`regex_parse`.
 
-    true: Sequence[NonEmptyStr]
-    false: Sequence[NonEmptyStr]
-    output_column: NonBlankStr | None
+    :param Mapping[str, str] | None output_mapping: Optional mapping from schema field names to RE2 replacement strings; defaults to ``\1``, ``\2``, ... in field order when ``None``.
+    :param NonBlankStr | None output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
+    """
+
+    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True, strict=True)
+
+    output_mapping: Mapping[str, str] | None = None
+    output_column: NonBlankStr | None = None
+
+
+class PrefixOptions(BaseModel):
+    """Optional settings configuring :func:`prefix_column`.
+
+    :param bool preserve_empty: Whether empty strings remain unchanged; defaults to ``False``.
+    :param bool allow_integer: Whether integer leaves are accepted and cast to strings; defaults to ``False``.
+    :param NonBlankStr | None output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    preserve_empty: bool = False
+    allow_integer: bool = False
+    output_column: NonBlankStr | None = None
+
+
+class PreferredPrefixOptions(PrefixOptions):
+    """Optional settings configuring :func:`preferred_prefix`.
+
+    :param bool preserve_empty: Whether empty strings remain unchanged; defaults to ``True``.
+    :param bool allow_integer: Whether integer leaves are accepted and cast to strings; defaults to ``True``.
+    :param NonBlankStr | None output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
+    """
+
+    preserve_empty: bool = True
+    allow_integer: bool = True
+
+
+class NullSentinelOptions(BaseModel):
+    """Optional settings configuring :func:`null_sentinel`.
+
+    :param Sequence[NonEmptyStr] | frozenset[NonEmptyStr] sentinels: Sentinel strings to replace with null; defaults to :data:`DEFAULT_NULL_SENTINELS`.
+    :param bool case_sensitive: Whether sentinel matching is case-sensitive; defaults to ``False``.
+    :param bool strip: Whether leading and trailing whitespace is trimmed before matching; defaults to ``True``.
+    :param NonBlankStr | None output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    sentinels: Sequence[NonEmptyStr] | frozenset[NonEmptyStr] = DEFAULT_NULL_SENTINELS
+    case_sensitive: bool = False
+    strip: bool = True
+    output_column: NonBlankStr | None = None
+
+
+class ToBooleanOptions(BaseModel):
+    """Optional settings configuring :func:`to_boolean`.
+
+    :param Sequence[NonEmptyStr] | frozenset[NonEmptyStr] true: String tokens mapped to ``True``; defaults to :data:`DEFAULT_TRUE_STRINGS`.
+    :param Sequence[NonEmptyStr] | frozenset[NonEmptyStr] false: String tokens mapped to ``False``; defaults to :data:`DEFAULT_FALSE_STRINGS`.
+    :param NonBlankStr | None output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    true: Sequence[NonEmptyStr] | frozenset[NonEmptyStr] = DEFAULT_TRUE_STRINGS
+    false: Sequence[NonEmptyStr] | frozenset[NonEmptyStr] = DEFAULT_FALSE_STRINGS
+    output_column: NonBlankStr | None = None
 
 
 def _to_field_path(field_path: FieldPath) -> tuple[str, ...]:
@@ -657,7 +695,6 @@ def _prefix_column(
     column_name: FieldPath,
     prefix: str,
     *,
-    output_column: NonBlankStr | None,
     options: PrefixOptions,
 ) -> pa.Table:
     """Resolve a column target and prepend a prefix to its leaf values.
@@ -665,13 +702,12 @@ def _prefix_column(
     :param pa.Table table: Input PyArrow table batch.
     :param FieldPath column_name: Top-level column name or nested field path.
     :param str prefix: String to prepend to each non-null value.
-    :param NonBlankStr | None output_column: Optional name for an appended column or struct field.
-    :param PrefixOptions options: Prefix value handling options.
+    :param PrefixOptions options: Prefix value handling and output target options.
     :return pa.Table: New PyArrow table with prefixed target values.
     """
     leaf_resolver = _resolve_scalar_output_type if options.allow_integer else _resolve_string_leaf_type
     path = _to_field_path(column_name)
-    target = _resolve_column_target(table, path, leaf_resolver, output_column=output_column)
+    target = _resolve_column_target(table, path, leaf_resolver, output_column=options.output_column)
     op = ColumnOp(
         leaf_resolver=leaf_resolver,
         leaf_fn=partial(_prefix_values, prefix=prefix, preserve_empty=options.preserve_empty),
@@ -685,24 +721,23 @@ def prefix_column(
     column_name: FieldPath,
     prefix: str,
     *,
-    output_column: NonBlankStr | None = None,
     options: PrefixOptions | None = None,
 ) -> pa.Table:
     """Prepend a string to non-null values in a PyArrow table column or nested field.
 
     Null values remain null and empty strings become ``prefix``. Nested list, struct, and map containers
-    are traversed via ``column_name``. By default overwrites the target column or field; pass
-    ``output_column`` to append a new top-level column or, when the immediate parent on a nested path is
-    a ``pa.StructType``, a sibling struct field instead.
+    are traversed via ``column_name``. By default overwrites the target column or field; set
+    ``options.output_column`` to append a new top-level column or, when the immediate parent on a nested
+    path is a ``pa.StructType``, a sibling struct field instead.
 
-    Note: by default, PrefixOptions is set to ``preserve_empty=False`` and ``allow_integer=False``. If you want to preserve empty strings or allow integer values to be cast to strings, pass a custom PrefixOptions object.
-
-    This is the opposite behaviour to :func:`preferred_prefix`, which will preserve empty strings and allow integer values to be cast to strings by default.
+    By default, :class:`PrefixOptions` sets ``preserve_empty=False`` and ``allow_integer=False``.
+    This is the opposite behavior to :func:`preferred_prefix`, which preserves empty strings and casts
+    integer values to strings by default via :class:`PreferredPrefixOptions`.
 
     Example::
 
         import pyarrow as pa
-        from cdm_data_loaders.core.transforms.pyarrow_transforms import prefix_column
+        from cdm_data_loaders.core.transforms.pyarrow_transforms import PrefixOptions, prefix_column
 
         table = pa.table(
             {
@@ -711,7 +746,7 @@ def prefix_column(
             }
         )
         table = prefix_column(table, "name", "taxon:")
-        table = prefix_column(table, "aliases", "taxon:", output_column="qualified_aliases")
+        table = prefix_column(table, "aliases", "taxon:", options=PrefixOptions(output_column="qualified_aliases"))
         assert table.to_pydict() == {
             "name": ["taxon:alpha", "taxon:", None],
             "aliases": [["beta", None], None, []],
@@ -721,11 +756,10 @@ def prefix_column(
     :param pa.Table table: Input PyArrow table batch.
     :param FieldPath column_name: Top-level column name or nested path selecting a string, list, struct, or map target.
     :param str prefix: String to prepend to each non-null value; may be empty.
-    :param NonBlankStr | None output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
-    :param PrefixOptions | None options: Optional prefix value handling options; defaults to ``preserve_empty=False`` and ``allow_integer=False``.
+    :param PrefixOptions | None options: Optional prefix settings; defaults to :class:`PrefixOptions`.
     :return pa.Table: New PyArrow table with ``prefix`` prepended to target values.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is invalid,
-        ``prefix`` is not a ``str``, or ``output_column`` is neither ``None`` nor a non-blank ``str``.
+        ``prefix`` is not a ``str``, or ``options`` is not a valid :class:`PrefixOptions` or ``None``.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
     :raises TypeError: If the target Arrow data type is unsupported or ``output_column`` cannot be appended.
     :raises ValueError: If ``output_column`` already exists in the table or parent struct.
@@ -736,7 +770,6 @@ def prefix_column(
         table,
         column_name,
         prefix,
-        output_column=output_column,
         options=options,
     )
 
@@ -762,22 +795,20 @@ def preferred_prefix(
     column_name: FieldPath,
     prefix: NonBlankStr,
     *,
-    output_column: NonBlankStr | None = None,
-    options: PrefixOptions | None = None,
+    options: PreferredPrefixOptions | None = None,
 ) -> pa.Table:
     """Prepend the Bioregistry preferred prefix to non-null values in a table column or nested field.
 
-    Note: by default, PrefixOptions is set to ``preserve_empty=True`` and ``allow_integer=True``, which will preserve
-    empty strings and allow integer values to be cast to strings by default. This is the opposite behaviour to
-    :func:`prefix_column`.
-
-    To prefix empty strings and prevent integer values from being cast to strings, pass a custom PrefixOptions object.
+    By default, :class:`PreferredPrefixOptions` sets ``preserve_empty=True`` and ``allow_integer=True``,
+    preserving empty strings and casting integer values to strings. This is the opposite behavior to
+    :func:`prefix_column`. Pass a custom :class:`PreferredPrefixOptions` instance to override these defaults
+    or set ``output_column``.
 
     Resolves ``prefix`` using ``bioregistry.normalize_prefix(prefix, use_preferred=True)``. If ``prefix``
     is not registered in Bioregistry, logs an error and falls back to ``prefix`` as given. Null values
     and empty strings remain unchanged, integer values are cast to strings, and nested list, struct,
     and map containers are traversed via ``column_name``. By default overwrites the target column or
-    field; pass ``output_column`` to append a new top-level column or, when the immediate parent on a
+    field; set ``options.output_column`` to append a new top-level column or, when the immediate parent on a
     nested path is a ``pa.StructType``, a sibling struct field instead.
 
     Example::
@@ -801,7 +832,7 @@ def preferred_prefix(
     Nested field example::
 
         import pyarrow as pa
-        from cdm_data_loaders.core.transforms.pyarrow_transforms import preferred_prefix
+        from cdm_data_loaders.core.transforms.pyarrow_transforms import PreferredPrefixOptions, preferred_prefix
 
         nested = pa.table(
             {
@@ -816,7 +847,12 @@ def preferred_prefix(
                 ),
             }
         )
-        nested = preferred_prefix(nested, ("hits", "pmid"), "PMID", output_column="curie")
+        nested = preferred_prefix(
+            nested,
+            ("hits", "pmid"),
+            "PMID",
+            options=PreferredPrefixOptions(output_column="curie"),
+        )
         nested = preferred_prefix(nested, ("xrefs", "value"), "ncbitaxon")
         nested = preferred_prefix(nested, ("meta", "taxids"), "ncbitaxon")
         assert nested.to_pydict() == {
@@ -828,23 +864,21 @@ def preferred_prefix(
     :param pa.Table table: Input PyArrow table batch.
     :param FieldPath column_name: Top-level column name or nested path selecting a scalar, list, struct, or map target.
     :param NonBlankStr prefix: Source prefix or synonym to resolve via Bioregistry.
-    :param NonBlankStr | None output_column: Optional name for an appended column or struct field; overwrites the target when ``None``.
-    :param PrefixOptions | None options: Optional prefix value handling options; defaults to ``preserve_empty=True`` and ``allow_integer=True``.
+    :param PreferredPrefixOptions | None options: Optional prefix settings; defaults to :class:`PreferredPrefixOptions`.
     :return pa.Table: New PyArrow table with ``<preferred_prefix>:`` prepended to target values.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is invalid,
-        ``prefix`` is not a non-blank ``str``, or ``output_column`` is neither ``None`` nor a non-blank ``str``.
+        ``prefix`` is not a non-blank ``str``, or ``options`` is not a valid :class:`PreferredPrefixOptions` or ``None``.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
     :raises TypeError: If the target Arrow data type is unsupported or ``output_column`` cannot be appended.
     :raises ValueError: If ``output_column`` already exists in the table or parent struct.
     """
     curie_prefix = _normalize_preferred_prefix(prefix)
     if options is None:
-        options = PrefixOptions(preserve_empty=True, allow_integer=True)
+        options = PreferredPrefixOptions()
     return _prefix_column(
         table,
         column_name,
         f"{curie_prefix}:",
-        output_column=output_column,
         options=options,
     )
 
@@ -879,21 +913,22 @@ def regex_replace(
     column_name: FieldPath,
     pattern: NonEmptyStr,
     replacement: str,
-    **options: Unpack[RegexReplaceOptions],
+    *,
+    options: RegexReplaceOptions | None = None,
 ) -> pa.Table:
     r"""Replace matches of ``pattern`` with ``replacement`` in a PyArrow table column or nested field.
 
     Uses PyArrow's RE2 engine (``pyarrow.compute.replace_substring_regex``), where capture-group
     backreferences in ``replacement`` use ``\1``, ``\2``, and so on. Null values remain null,
     non-matching strings remain unchanged, and nested list, struct, and map containers are traversed
-    via ``column_name``. By default overwrites the target column or field; pass ``output_column`` to
-    append a new top-level column or, when the immediate parent on a nested path is a ``pa.StructType``,
+    via ``column_name``. By default overwrites the target column or field; set ``options.output_column``
+    to append a new top-level column or, when the immediate parent on a nested path is a ``pa.StructType``,
     a sibling struct field instead.
 
     Example::
 
         import pyarrow as pa
-        from cdm_data_loaders.core.transforms.pyarrow_transforms import regex_replace
+        from cdm_data_loaders.core.transforms.pyarrow_transforms import RegexReplaceOptions, regex_replace
 
         table = pa.table(
             {
@@ -907,7 +942,7 @@ def regex_replace(
             "lineage",
             r"^[a-z]__",
             "",
-            options={"max_replacements": 1, "output_column": "clean_lineage"},
+            options=RegexReplaceOptions(max_replacements=1, output_column="clean_lineage"),
         )
         assert table.to_pydict() == {
             "accession": ["ncbi.assembly:GCA_000001405.15", None],
@@ -918,7 +953,7 @@ def regex_replace(
     Nested field example::
 
         import pyarrow as pa
-        from cdm_data_loaders.core.transforms.pyarrow_transforms import regex_replace
+        from cdm_data_loaders.core.transforms.pyarrow_transforms import RegexReplaceOptions, regex_replace
 
         nested = pa.table(
             {
@@ -938,7 +973,7 @@ def regex_replace(
             ("parsed_taxa", "code"),
             r"^GB_",
             "",
-            options={"output_column": "clean_code"},
+            options=RegexReplaceOptions(output_column="clean_code"),
         )
         nested = regex_replace(nested, ("xrefs", "value"), r"^(GB|RS)_", "")
         assert nested.to_pydict() == {
@@ -953,18 +988,19 @@ def regex_replace(
     :param FieldPath column_name: Top-level column name or nested path selecting a string, list, struct, or map target.
     :param NonEmptyStr pattern: Non-empty RE2 regular expression pattern to match.
     :param str replacement: Replacement string (may be empty and may contain RE2 ``\1``..``\9`` backreferences).
-    :param Unpack[RegexReplaceOptions] options: Optional ``max_replacements`` cap and ``output_column`` target name.
+    :param RegexReplaceOptions | None options: Optional regex replacement settings; defaults to :class:`RegexReplaceOptions`.
     :return pa.Table: New PyArrow table with regex replacements applied.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is invalid,
-        ``pattern`` is not a non-empty ``str``, ``replacement`` is not a ``str``, or ``options`` contains
-        invalid or unknown fields.
+        ``pattern`` is not a non-empty ``str``, ``replacement`` is not a ``str``, or ``options`` is invalid.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
     :raises TypeError: If the target Arrow data type is unsupported or ``output_column`` cannot be appended.
     :raises ValueError: If ``output_column`` already exists in the table or parent struct.
     :raises pyarrow.ArrowInvalid: If RE2 rejects ``pattern`` or ``replacement``.
     """
-    max_replacements = options.get("max_replacements")
-    output_column = options.get("output_column")
+    if options is None:
+        options = RegexReplaceOptions()
+    max_replacements = options.max_replacements
+    output_column = options.output_column
     path = _to_field_path(column_name)
     target = _resolve_column_target(table, path, _resolve_string_leaf_type, output_column=output_column)
 
@@ -1120,24 +1156,25 @@ def _to_boolean_scalar_values(
 def to_boolean(
     table: pa.Table,
     column_name: FieldPath,
-    **options: Unpack[ToBooleanOptions],
+    *,
+    options: ToBooleanOptions | None = None,
 ) -> pa.Table:
     """Convert string values in a table column or nested field to PyArrow ``bool`` values.
 
     Matching is case-insensitive and ignores leading and trailing whitespace. Null values and strings
     that are empty after trimming remain null, and boolean columns pass through unchanged. By default
     the tokens ``true``, ``t``, ``yes``, ``y``, and ``1`` map to ``True`` and ``false``, ``f``, ``no``,
-    ``n``, and ``0`` map to ``False``; supply the ``true`` and ``false`` keyword arguments to override
-    these token sets with the representations used in the source file. Any other non-null value raises
+    ``n``, and ``0`` map to ``False``; supply a :class:`ToBooleanOptions` instance with ``true`` and
+    ``false`` token sequences to override these defaults. Any other non-null value raises
     ``pyarrow.ArrowInvalid``. Nested list, struct, and map containers are traversed via ``column_name``.
-    By default overwrites the target column or field; pass ``output_column`` to append a new top-level
-    column or, when the immediate parent on a nested path is a ``pa.StructType``, a sibling struct field
-    instead.
+    By default overwrites the target column or field; set ``options.output_column`` to append a new
+    top-level column or, when the immediate parent on a nested path is a ``pa.StructType``, a sibling
+    struct field instead.
 
     Example::
 
         import pyarrow as pa
-        from cdm_data_loaders.core.transforms.pyarrow_transforms import to_boolean
+        from cdm_data_loaders.core.transforms.pyarrow_transforms import ToBooleanOptions, to_boolean
 
         table = pa.table(
             {
@@ -1146,7 +1183,7 @@ def to_boolean(
             }
         )
         table = to_boolean(table, "is_complete")
-        table = to_boolean(table, "flags", output_column="parsed_flags")
+        table = to_boolean(table, "flags", options=ToBooleanOptions(output_column="parsed_flags"))
         assert table.to_pydict() == {
             "is_complete": [True, False, None],
             "flags": [["TRUE", "0"], None],
@@ -1156,20 +1193,19 @@ def to_boolean(
     Custom token example::
 
         import pyarrow as pa
-        from cdm_data_loaders.core.transforms.pyarrow_transforms import to_boolean
+        from cdm_data_loaders.core.transforms.pyarrow_transforms import ToBooleanOptions, to_boolean
 
         table = pa.table({"is_ref": pa.array(["reference", "other", None], type=pa.string())})
-        table = to_boolean(table, "is_ref", true=["reference"], false=["other"])
+        table = to_boolean(table, "is_ref", options=ToBooleanOptions(true=["reference"], false=["other"]))
         assert table.to_pydict() == {"is_ref": [True, False, None]}
 
     :param pa.Table table: Input PyArrow table batch.
-    :param column_name: Top-level column name or nested path selecting a string, boolean, list, struct,
     :param FieldPath column_name: Top-level column name or nested path selecting a string, boolean, list, struct,
-    :param options: Optional ``true`` and ``false`` token sequences overriding the default boolean
-    :param Unpack[ToBooleanOptions] options: Optional ``true`` and ``false`` token sequences overriding the default boolean
+        or map target.
+    :param ToBooleanOptions | None options: Optional boolean token and output column settings; defaults to :class:`ToBooleanOptions`.
     :return pa.Table: New PyArrow table with target values converted to ``pa.bool_()``.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is invalid,
-        or ``options`` contains invalid or unknown fields.
+        or ``options`` is not a valid :class:`ToBooleanOptions` or ``None``.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
     :raises TypeError: If the target Arrow data type is unsupported or ``output_column`` cannot be appended.
     :raises ValueError: If ``output_column`` already exists in the table or parent struct, or if the
@@ -1177,13 +1213,15 @@ def to_boolean(
     :raises pyarrow.ArrowInvalid: If a non-null, non-empty value matches neither the ``true`` nor
         ``false`` tokens.
     """
-    true_values = frozenset(token.strip().lower() for token in options.get("true", DEFAULT_TRUE_STRINGS))
-    false_values = frozenset(token.strip().lower() for token in options.get("false", DEFAULT_FALSE_STRINGS))
+    if options is None:
+        options = ToBooleanOptions()
+    true_values = frozenset(token.strip().lower() for token in options.true)
+    false_values = frozenset(token.strip().lower() for token in options.false)
     overlap = true_values & false_values
     if overlap:
         msg = f"True and false token sets overlap: {sorted(overlap)!r}"
         raise ValueError(msg)
-    output_column = options.get("output_column")
+    output_column = options.output_column
     path = _to_field_path(column_name)
     target = _resolve_column_target(table, path, _resolve_boolean_leaf_type, output_column=output_column)
     op = ColumnOp(
@@ -1220,18 +1258,19 @@ def _null_sentinel_scalar_values(
 def null_sentinel(
     table: pa.Table,
     column_name: FieldPath,
-    **options: Unpack[NullSentinelOptions],
+    *,
+    options: NullSentinelOptions | None = None,
 ) -> pa.Table:
     """Replace NULL sentinel strings in a table column or nested field with PyArrow nulls.
 
     By default the case-insensitive tokens ``null``, ``none``, ``n/a``, ``na``, ``nan``, ``nil``,
-    ``-``, and the empty string map to null after trimming surrounding whitespace; supply the
-    ``sentinels`` keyword argument to override this token set with the representations used in the
-    source file, ``case_sensitive=True`` for exact-case matching, or ``strip=False`` to disable
-    whitespace trimming. Existing null values remain null and all other values pass through unchanged.
-    Nested list, struct, and map containers are traversed via ``column_name``. By default overwrites
-    the target column or field; pass ``output_column`` to append a new top-level column or, when the
-    immediate parent on a nested path is a ``pa.StructType``, a sibling struct field instead.
+    ``-``, and the empty string map to null after trimming surrounding whitespace; supply a
+    :class:`NullSentinelOptions` instance with ``sentinels`` to override this token set,
+    ``case_sensitive=True`` for exact-case matching, or ``strip=False`` to disable whitespace trimming.
+    Existing null values remain null and all other values pass through unchanged. Nested list, struct,
+    and map containers are traversed via ``column_name``. By default overwrites the target column or
+    field; set ``options.output_column`` to append a new top-level column or, when the immediate parent
+    on a nested path is a ``pa.StructType``, a sibling struct field instead.
 
     The target column or nested field must be marked nullable in the table schema; replacing sentinels
     in a non-nullable field raises ``ValueError`` before any data is transformed.
@@ -1239,7 +1278,7 @@ def null_sentinel(
     Example::
 
         import pyarrow as pa
-        from cdm_data_loaders.core.transforms.pyarrow_transforms import null_sentinel
+        from cdm_data_loaders.core.transforms.pyarrow_transforms import NullSentinelOptions, null_sentinel
 
         table = pa.table(
             {
@@ -1248,7 +1287,7 @@ def null_sentinel(
             }
         )
         table = null_sentinel(table, "strain")
-        table = null_sentinel(table, "aliases", output_column="clean_aliases")
+        table = null_sentinel(table, "aliases", options=NullSentinelOptions(output_column="clean_aliases"))
         assert table.to_pydict() == {
             "strain": ["ABC", None, None, None],
             "aliases": [["xyz", "NULL"], None],
@@ -1258,32 +1297,32 @@ def null_sentinel(
     Custom sentinel example::
 
         import pyarrow as pa
-        from cdm_data_loaders.core.transforms.pyarrow_transforms import null_sentinel
+        from cdm_data_loaders.core.transforms.pyarrow_transforms import NullSentinelOptions, null_sentinel
 
         table = pa.table({"score": pa.array(["1.5", "missing", "Missing"], type=pa.string())})
-        table = null_sentinel(table, "score", sentinels=["missing"], case_sensitive=True)
+        table = null_sentinel(table, "score", options=NullSentinelOptions(sentinels=["missing"], case_sensitive=True))
         assert table.to_pydict() == {"score": ["1.5", None, "Missing"]}
 
     :param pa.Table table: Input PyArrow table batch.
     :param FieldPath column_name: Top-level column name or nested path selecting a string, list, struct, or map target.
-    :param options: Optional ``sentinels`` token sequence overriding the default NULL representations,
-    :param Unpack[NullSentinelOptions] options: Optional ``sentinels`` token sequence overriding the default NULL representations,
+    :param NullSentinelOptions | None options: Optional sentinel matching and output column settings; defaults to :class:`NullSentinelOptions`.
     :return pa.Table: New PyArrow table with sentinel values replaced by nulls.
     :raises pydantic.ValidationError: If ``table`` is not a ``pyarrow.Table``, ``column_name`` is invalid,
-        or ``options`` contains invalid or unknown fields.
+        or ``options`` is not a valid :class:`NullSentinelOptions` or ``None``.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
     :raises TypeError: If the target Arrow data type is unsupported or ``output_column`` cannot be appended.
     :raises ValueError: If the target column or nested field is not nullable, if ``output_column`` already
         exists in the table or parent struct, or if ``sentinels`` is empty.
     """
-    raw_sentinels = options.get("sentinels", DEFAULT_NULL_SENTINELS)
-    case_sensitive = options.get("case_sensitive", False)
-    strip = options.get("strip", True)
-    sentinels = frozenset(token if case_sensitive else token.lower() for token in raw_sentinels)
+    if options is None:
+        options = NullSentinelOptions()
+    case_sensitive = options.case_sensitive
+    strip = options.strip
+    sentinels = frozenset(token if case_sensitive else token.lower() for token in options.sentinels)
     if not sentinels:
         msg = "sentinels must contain at least one token"
         raise ValueError(msg)
-    output_column = options.get("output_column")
+    output_column = options.output_column
     path = _to_field_path(column_name)
     target = _resolve_column_target(table, path, _resolve_string_leaf_type, output_column=output_column)
     _validate_nullable_target(table, target)
@@ -1682,22 +1721,27 @@ def regex_parse(
     column_name: FieldPath,
     pattern: NonEmptyStr,
     schema: pa.Schema | pa.StructType,
-    **options: Unpack[RegexParseOptions],
+    *,
+    options: RegexParseOptions | None = None,
 ) -> pa.Table:
     r"""Parse string values with ``pattern`` into typed structs using capture-group replacements.
 
     Applies RE2 ``pattern`` to every scalar string or list item at ``column_name``. Populates every
-    field in ``schema`` using RE2 replacement strings from ``output_mapping`` (defaulting to ``\1``,
-    ``\2``, ... in field order when omitted) and casts values to the field type. Null inputs remain
-    null, and values failing regex matching or type casting log an error and emit a null struct.
+    field in ``schema`` using RE2 replacement strings from ``options.output_mapping`` (defaulting to
+    ``\1``, ``\2``, ... in field order when omitted) and casts values to the field type. Null inputs
+    remain null, and values failing regex matching or type casting log an error and emit a null struct.
     List containers become lists of structs with their original container type and nulls preserved.
-    By default overwrites the target column or field; pass ``output_column`` to append a new top-level
-    column or, when the immediate parent on a nested path is a ``pa.StructType``, a sibling field.
+    By default overwrites the target column or field; set ``options.output_column`` to append a new
+    top-level column or, when the immediate parent on a nested path is a ``pa.StructType``, a sibling field.
 
     Example::
 
         import pyarrow as pa
-        from cdm_data_loaders.core.transforms.pyarrow_transforms import regex_parse, split_column_to_list
+        from cdm_data_loaders.core.transforms.pyarrow_transforms import (
+            RegexParseOptions,
+            regex_parse,
+            split_column_to_list,
+        )
 
         table = pa.table({"taxa": pa.array(["g__Nitrososphaera 91.07%, g__TA-21 1.79%", None])})
         table = split_column_to_list(table, "taxa", ", ")
@@ -1706,7 +1750,7 @@ def regex_parse(
             "taxa",
             r"^[a-z]__(.+) (\d+\.\d+)%$",
             pa.schema([pa.field("taxon", pa.string()), pa.field("percent", pa.float64())]),
-            options={"output_mapping": {"taxon": r"\1", "percent": r"\2"}},
+            options=RegexParseOptions(output_mapping={"taxon": r"\1", "percent": r"\2"}),
         )
         assert table.column("taxa").to_pylist() == [
             [{"taxon": "Nitrososphaera", "percent": 91.07}, {"taxon": "TA-21", "percent": 1.79}],
@@ -1717,7 +1761,7 @@ def regex_parse(
     :param FieldPath column_name: Top-level column name or nested path selecting string values or lists of strings.
     :param NonEmptyStr pattern: Non-empty RE2 regular expression pattern.
     :param pa.Schema | pa.StructType schema: Target ``pyarrow.Schema`` or ``pyarrow.StructType`` defining struct fields and types.
-    :param Unpack[RegexParseOptions] options: Optional ``output_mapping`` field map and ``output_column`` target name.
+    :param RegexParseOptions | None options: Optional field mapping and output column settings; defaults to :class:`RegexParseOptions`.
     :return pa.Table: New PyArrow table with parsed struct values saved at the target.
     :raises pydantic.ValidationError: If public arguments or ``options`` are invalid.
     :raises KeyError: If any column or field segment in ``column_name`` is missing.
@@ -1725,15 +1769,17 @@ def regex_parse(
     :raises ValueError: If ``schema`` or ``output_mapping`` is invalid, or ``output_column`` already exists.
     :raises pyarrow.ArrowInvalid: If RE2 rejects ``pattern`` or any replacement string.
     """
+    if options is None:
+        options = RegexParseOptions()
     path = _to_field_path(column_name)
-    _resolve_column_target(table, path, _resolve_string_leaf_type, output_column=options.get("output_column"))
-    spec: RegexParseSpec = _resolve_regex_parse_spec(pattern, schema, options.get("output_mapping"))
+    _resolve_column_target(table, path, _resolve_string_leaf_type, output_column=options.output_column)
+    spec: RegexParseSpec = _resolve_regex_parse_spec(pattern, schema, options.output_mapping)
     leaf_resolver = partial(_fixed_leaf_type, out_type=spec.struct_type)
     target: ResolvedColumnTarget = _resolve_column_target(
         table,
         path,
         leaf_resolver,
-        output_column=options.get("output_column"),
+        output_column=options.output_column,
     )
     op = ColumnOp(leaf_resolver=leaf_resolver, leaf_fn=partial(_parse_flat_items, spec=spec))
     return _apply_column_target(table, target, op)

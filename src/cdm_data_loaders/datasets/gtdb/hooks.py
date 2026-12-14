@@ -8,6 +8,8 @@ from frozendict import frozendict
 
 from cdm_data_loaders.core.registry import ArrowTableTransformFn, TransformContext
 from cdm_data_loaders.core.transforms.pyarrow_transforms import (
+    NullSentinelOptions,
+    RegexParseOptions,
     null_sentinel,
     preferred_prefix,
     regex_parse,
@@ -32,6 +34,7 @@ from cdm_data_loaders.schemas.gtdb.schema import (
 
 LETTER_TO_RANK: Final[frozendict[str, str]] = frozendict(
     {
+        "k": "kingdom",
         "d": "domain",
         "p": "phylum",
         "c": "class",
@@ -39,6 +42,7 @@ LETTER_TO_RANK: Final[frozendict[str, str]] = frozendict(
         "f": "family",
         "g": "genus",
         "s": "species",
+        "x": "unspecified",
     }
 )
 
@@ -52,16 +56,22 @@ ENTITY_SCHEMAS: Final[dict[str, Path]] = {
 NCBI_PREFIX_PATTERN: Final[str] = r"^(GB|RS)_"
 RANK_PREFIX_PATTERN: Final[str] = r"^[a-z]__"
 TAXON_LIST_DELIMITER: Final[str] = ", "
-NCBI_TAXON_PERCENT_PATTERN: Final[str] = r"^([a-z]__(.*?)(?:\(([a-z])__(.*?)\))? (\d+\.\d+)%)$"
+NCBI_TAXON_PERCENT_PATTERN: Final[str] = (
+    r"^("  # \1: full string
+    r"[a-z]__(.*?)"  # \2: rank name
+    r"(?:\("  # start optional brackets
+    r"([a-z])__(.*?)"  # optional rank \3, optional name \4
+    r"\))?"  # end optional brackets
+    r" (\d+\.\d+)%"  # \5: percentage
+    r")$"
+)
 GTDB_TAXON_PERCENT_PATTERN: Final[str] = (
-    r"^("  # capture group 1 - whole string
-    r"(?:([a-z]__.+?)|[a-z]__)"
-    r"(?:"
-    r"\("
-    r"(?:(([a-z])__.+?)|([a-z])__)"
-    r"\)"
-    r")?"
-    r" (\d+\.\d+)%"
+    r"^("  # \1: whole string
+    r"(?:([a-z]__.+?)|[a-z]__)"  # \2: rank name
+    r"(?:\("  # start optional brackets
+    r"(?:(([a-z])__.+?)|([a-z])__)"  # optional rank/name
+    r"\))?"  # end optional brackets
+    r" (\d+\.\d+)%"  # \6:  percentage
     r")$"
 )
 
@@ -173,7 +183,7 @@ def _expand_parent_rank_letters(table: pa.Table, list_col: str) -> pa.Table:
     """
     for letter, rank_name in LETTER_TO_RANK.items():
         table = regex_replace(table, (list_col, "taxonomic_parent_rank"), f"^{letter}$", rank_name)
-    return null_sentinel(table, (list_col, "taxonomic_parent_rank"), strip=False)
+    return null_sentinel(table, (list_col, "taxonomic_parent_rank"), options=NullSentinelOptions(strip=False))
 
 
 def transform_gtdb_metadata(
@@ -256,10 +266,10 @@ def transform_gtdb_vs_ncbi(
         "ncbi_taxon_list",
         NCBI_TAXON_PERCENT_PATTERN,
         RANK_PERCENT_SCHEMA,
-        output_mapping=NCBI_RANK_PERCENT_OUTPUT_MAPPING,
+        options=RegexParseOptions(output_mapping=NCBI_RANK_PERCENT_OUTPUT_MAPPING),
     )
-    table = null_sentinel(table, ("ncbi_taxon_list", "name"), strip=False)
-    table = null_sentinel(table, ("ncbi_taxon_list", "taxonomic_parent"), strip=False)
+    table = null_sentinel(table, ("ncbi_taxon_list", "name"), options=NullSentinelOptions(strip=False))
+    table = null_sentinel(table, ("ncbi_taxon_list", "taxonomic_parent"), options=NullSentinelOptions(strip=False))
     table = _expand_parent_rank_letters(table, "ncbi_taxon_list")
 
     return {GTDB_VS_NCBI_TABLE: table}
@@ -286,12 +296,12 @@ def transform_ncbi_vs_gtdb(
         "gtdb_taxon_list",
         GTDB_TAXON_PERCENT_PATTERN,
         RANK_PERCENT_SCHEMA,
-        output_mapping=GTDB_RANK_PERCENT_OUTPUT_MAPPING,
+        options=RegexParseOptions(output_mapping=GTDB_RANK_PERCENT_OUTPUT_MAPPING),
     )
     table = preferred_prefix(table, ("gtdb_taxon_list", "name"), "gtdb")
     table = preferred_prefix(table, ("gtdb_taxon_list", "taxonomic_parent"), "gtdb")
-    table = null_sentinel(table, ("gtdb_taxon_list", "name"), strip=False)
-    table = null_sentinel(table, ("gtdb_taxon_list", "taxonomic_parent"), strip=False)
+    table = null_sentinel(table, ("gtdb_taxon_list", "name"), options=NullSentinelOptions(strip=False))
+    table = null_sentinel(table, ("gtdb_taxon_list", "taxonomic_parent"), options=NullSentinelOptions(strip=False))
     table = _expand_parent_rank_letters(table, "gtdb_taxon_list")
 
     return {NCBI_VS_GTDB_TABLE: table}

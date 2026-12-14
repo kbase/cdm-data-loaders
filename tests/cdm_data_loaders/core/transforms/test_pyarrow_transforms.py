@@ -11,7 +11,12 @@ import pytest
 from pydantic import ValidationError
 
 from cdm_data_loaders.core.transforms.pyarrow_transforms import (
+    NullSentinelOptions,
+    PreferredPrefixOptions,
     PrefixOptions,
+    RegexParseOptions,
+    RegexReplaceOptions,
+    ToBooleanOptions,
     iso_date,
     null_sentinel,
     preferred_prefix,
@@ -203,7 +208,7 @@ def test_prefix_column_nested_field_and_output_column() -> None:
         ],
         schema=pa.schema([pa.field("hits", pa.list_(hit_type))], metadata={"dataset": "test"}),
     )
-    result = prefix_column(table, ("hits", "name"), "taxon:", output_column="qualified_name")
+    result = prefix_column(table, ("hits", "name"), "taxon:", options=PrefixOptions(output_column="qualified_name"))
     expected_hit_type = pa.struct(
         [
             pa.field("name", pa.string(), metadata={"source": "test"}),
@@ -297,7 +302,12 @@ def test_prefix_column_invalid_inputs(
 ) -> None:
     """Reject invalid tables, targets, prefixes, and output columns."""
     with pytest.raises(exc_type, match=match):
-        prefix_column(table, column_name, prefix, output_column=output_column)  # type: ignore[arg-type]
+        prefix_column(
+            table,  # type: ignore[arg-type]
+            column_name,  # type: ignore[arg-type]
+            prefix,  # type: ignore[arg-type]
+            options=PrefixOptions(output_column=output_column) if output_column is not None else None,  # type: ignore[arg-type]
+        )
 
 
 @pytest.mark.parametrize(
@@ -608,14 +618,14 @@ def test_to_boolean_scalar_and_list_columns(
 def test_to_boolean_custom_tokens() -> None:
     """Map user-supplied true and false tokens to bool values."""
     table = _single_col_table(pa.array(["reference", "other", "REFERENCE", None], type=pa.string()))
-    result = to_boolean(table, "col", true=["reference"], false=["other"])
+    result = to_boolean(table, "col", options=ToBooleanOptions(true=["reference"], false=["other"]))
     assert result.to_pydict() == {"col": [True, False, True, None]}
 
 
 def test_to_boolean_output_column_preserves_source() -> None:
     """Append a new bool column while preserving the source string column."""
     table = _single_col_table(pa.array(["yes", "no", None], type=pa.string()))
-    result = to_boolean(table, "col", output_column="col_bool")
+    result = to_boolean(table, "col", options=ToBooleanOptions(output_column="col_bool"))
     assert result.to_pydict() == {
         "col": ["yes", "no", None],
         "col_bool": [True, False, None],
@@ -683,7 +693,11 @@ def test_to_boolean_nested_field_path(
     expected: pa.Array,
 ) -> None:
     """Convert boolean tokens along nested struct, list, and map paths."""
-    result = to_boolean(_single_col_table(column), ("col", field_path), output_column=output_column)
+    result = to_boolean(
+        _single_col_table(column),
+        ("col", field_path),
+        options=ToBooleanOptions(output_column=output_column),
+    )
     expected_table = _single_col_table(expected)
     result.validate(full=True)
     assert result.schema.equals(expected_table.schema, check_metadata=True)
@@ -709,7 +723,7 @@ def test_to_boolean_overlapping_token_sets() -> None:
     """Reject true and false token sets that overlap after normalization."""
     table = _single_col_table(pa.array(["yes"], type=pa.string()))
     with pytest.raises(ValueError, match="overlap"):
-        to_boolean(table, "col", true=["yes"], false=[" YES "])
+        to_boolean(table, "col", options=ToBooleanOptions(true=["yes"], false=[" YES "]))
 
 
 @pytest.mark.parametrize(
@@ -767,7 +781,11 @@ def test_to_boolean_invalid_inputs(
 ) -> None:
     """Reject invalid transform arguments, missing columns, and unsupported types."""
     with pytest.raises(error, match=match):
-        to_boolean(table, column_name, output_column=output_column)  # type: ignore[arg-type]
+        to_boolean(
+            table,  # type: ignore[arg-type]
+            column_name,  # type: ignore[arg-type]
+            options=ToBooleanOptions(output_column=output_column) if output_column is not None else None,  # type: ignore[arg-type]
+        )
 
 
 @pytest.mark.parametrize(
@@ -827,16 +845,16 @@ def test_null_sentinel_scalar_and_list_columns(
 def test_null_sentinel_custom_sentinels_and_matching_flags() -> None:
     """Honor custom sentinel tokens, case-sensitive matching, and disabled trimming."""
     table = _single_col_table(pa.array(["missing", "Missing", " missing ", "keep"], type=pa.string()))
-    result = null_sentinel(table, "col", sentinels=["missing"], case_sensitive=True)
+    result = null_sentinel(table, "col", options=NullSentinelOptions(sentinels=["missing"], case_sensitive=True))
     assert result.to_pydict() == {"col": [None, "Missing", None, "keep"]}
-    result = null_sentinel(table, "col", sentinels=["missing"], strip=False)
+    result = null_sentinel(table, "col", options=NullSentinelOptions(sentinels=["missing"], strip=False))
     assert result.to_pydict() == {"col": [None, None, " missing ", "keep"]}
 
 
 def test_null_sentinel_output_column_preserves_source() -> None:
     """Append a new column with sentinels nulled while preserving the source column."""
     table = _single_col_table(pa.array(["null", "keep", None], type=pa.string()))
-    result = null_sentinel(table, "col", output_column="col_clean")
+    result = null_sentinel(table, "col", options=NullSentinelOptions(output_column="col_clean"))
     assert result.to_pydict() == {
         "col": ["null", "keep", None],
         "col_clean": [None, "keep", None],
@@ -904,7 +922,11 @@ def test_null_sentinel_nested_field_path(
     expected: pa.Array,
 ) -> None:
     """Replace sentinel tokens along nested struct, list, and map paths."""
-    result = null_sentinel(_single_col_table(column), ("col", field_path), output_column=output_column)
+    result = null_sentinel(
+        _single_col_table(column),
+        ("col", field_path),
+        options=NullSentinelOptions(output_column=output_column),
+    )
     expected_table = _single_col_table(expected)
     result.validate(full=True)
     assert result.schema.equals(expected_table.schema, check_metadata=True)
@@ -1016,7 +1038,11 @@ def test_null_sentinel_invalid_inputs(
 ) -> None:
     """Reject invalid transform arguments, missing columns, and unsupported types."""
     with pytest.raises(error, match=match):
-        null_sentinel(table, column_name, **options)  # type: ignore[arg-type]
+        null_sentinel(
+            table,  # type: ignore[arg-type]
+            column_name,  # type: ignore[arg-type]
+            options=NullSentinelOptions(**options) if options else None,  # type: ignore[arg-type]
+        )
 
 
 @pytest.mark.parametrize(
@@ -1149,27 +1175,27 @@ def test_preferred_prefix_scalar_columns(
     [
         pytest.param(None, False, ["pubmed:12345", "", None], id="options_omitted"),
         pytest.param(None, True, ["pubmed:12345", "", None], id="options_none"),
-        pytest.param(PrefixOptions(), True, ["pubmed:12345", "pubmed:", None], id="options_defaults"),
+        pytest.param(PreferredPrefixOptions(), True, ["pubmed:12345", "", None], id="options_defaults"),
         pytest.param(
-            PrefixOptions(preserve_empty=False, allow_integer=False),
+            PreferredPrefixOptions(preserve_empty=False, allow_integer=False),
             True,
             ["pubmed:12345", "pubmed:", None],
             id="preserve_empty_false_allow_integer_false",
         ),
         pytest.param(
-            PrefixOptions(preserve_empty=False, allow_integer=True),
+            PreferredPrefixOptions(preserve_empty=False, allow_integer=True),
             True,
             ["pubmed:12345", "pubmed:", None],
             id="preserve_empty_false_allow_integer_true",
         ),
         pytest.param(
-            PrefixOptions(preserve_empty=True, allow_integer=False),
+            PreferredPrefixOptions(preserve_empty=True, allow_integer=False),
             True,
             ["pubmed:12345", "", None],
             id="preserve_empty_true_allow_integer_false",
         ),
         pytest.param(
-            PrefixOptions(preserve_empty=True, allow_integer=True),
+            PreferredPrefixOptions(preserve_empty=True, allow_integer=True),
             True,
             ["pubmed:12345", "", None],
             id="preserve_empty_true_allow_integer_true",
@@ -1177,11 +1203,11 @@ def test_preferred_prefix_scalar_columns(
     ],
 )
 def test_preferred_prefix_string_options(
-    options: PrefixOptions | None,
+    options: PreferredPrefixOptions | None,
     supply_options: bool,
     expected: list[str | None],
 ) -> None:
-    """Apply every PrefixOptions combination to preferred-prefix strings."""
+    """Apply every PreferredPrefixOptions combination to preferred-prefix strings."""
     table = _single_col_table(pa.array(["12345", "", None], type=pa.string()))
     kwargs = {"options": options} if supply_options else {}
     result = preferred_prefix(table, "col", "PMID", **kwargs)
@@ -1193,24 +1219,27 @@ def test_preferred_prefix_string_options(
     [
         pytest.param(None, False, ["pubmed:12345", "pubmed:0", None], id="options_omitted"),
         pytest.param(None, True, ["pubmed:12345", "pubmed:0", None], id="options_none"),
-        pytest.param(PrefixOptions(), True, TypeError, id="options_defaults"),
+        pytest.param(PreferredPrefixOptions(), True, ["pubmed:12345", "pubmed:0", None], id="options_defaults"),
         pytest.param(
-            PrefixOptions(preserve_empty=False, allow_integer=False), True, TypeError, id="integer_disallowed"
+            PreferredPrefixOptions(preserve_empty=False, allow_integer=False),
+            True,
+            TypeError,
+            id="integer_disallowed",
         ),
         pytest.param(
-            PrefixOptions(preserve_empty=False, allow_integer=True),
+            PreferredPrefixOptions(preserve_empty=False, allow_integer=True),
             True,
             ["pubmed:12345", "pubmed:0", None],
             id="preserve_empty_false_allow_integer_true",
         ),
         pytest.param(
-            PrefixOptions(preserve_empty=True, allow_integer=False),
+            PreferredPrefixOptions(preserve_empty=True, allow_integer=False),
             True,
             TypeError,
             id="integer_disallowed_preserve_empty",
         ),
         pytest.param(
-            PrefixOptions(preserve_empty=True, allow_integer=True),
+            PreferredPrefixOptions(preserve_empty=True, allow_integer=True),
             True,
             ["pubmed:12345", "pubmed:0", None],
             id="preserve_empty_true_allow_integer_true",
@@ -1218,7 +1247,7 @@ def test_preferred_prefix_string_options(
     ],
 )
 def test_preferred_prefix_integer_options(
-    options: PrefixOptions | None,
+    options: PreferredPrefixOptions | None,
     supply_options: bool,
     expected: list[str | None] | type[TypeError],
 ) -> None:
@@ -1659,7 +1688,12 @@ def test_preferred_prefix_table_metadata_and_output_column(
     expected: pa.Table,
 ) -> None:
     """Preserve table metadata and support output_column at table root and inside nested structs."""
-    result = preferred_prefix(table, column_name, prefix, output_column=output_column)
+    result = preferred_prefix(
+        table,
+        column_name,
+        prefix,
+        options=PreferredPrefixOptions(output_column=output_column),
+    )
     result.validate(full=True)
     assert result.schema.equals(expected.schema, check_metadata=True)
     assert result.to_pylist() == expected.to_pylist()
@@ -1998,7 +2032,12 @@ def test_preferred_prefix_invalid_inputs(
 ) -> None:
     """Reject invalid tables, column names, field paths, output names, Arrow dtypes, and prefixes."""
     with pytest.raises(exc_type, match=match):
-        preferred_prefix(table, column_name, prefix, output_column=output_column)  # type: ignore[arg-type]
+        preferred_prefix(
+            table,  # type: ignore[arg-type]
+            column_name,  # type: ignore[arg-type]
+            prefix,  # type: ignore[arg-type]
+            options=PreferredPrefixOptions(output_column=output_column) if output_column is not None else None,  # type: ignore[arg-type]
+        )
     assert caplog.records == []
 
 
@@ -2161,7 +2200,9 @@ def test_regex_replace_scalar_columns(
     """Replace regex matches across scalar string table columns."""
     table = _single_col_table(column)
     expected_table = _single_col_table(expected)
-    result = regex_replace(table, "col", pattern, replacement, max_replacements=max_replacements)
+    result = regex_replace(
+        table, "col", pattern, replacement, options=RegexReplaceOptions(max_replacements=max_replacements)
+    )
     result.validate(full=True)
     assert result.schema.equals(expected_table.schema, check_metadata=True)
     assert result.to_pylist() == expected_table.to_pylist()
@@ -2302,7 +2343,9 @@ def test_regex_replace_list_columns(
     """Replace regex matches across list and list-view string table columns."""
     table = _single_col_table(column)
     expected_table = _single_col_table(expected)
-    result = regex_replace(table, "col", pattern, replacement, max_replacements=max_replacements)
+    result = regex_replace(
+        table, "col", pattern, replacement, options=RegexReplaceOptions(max_replacements=max_replacements)
+    )
     result.validate(full=True)
     assert result.schema.equals(expected_table.schema, check_metadata=True)
     assert result.to_pylist() == expected_table.to_pylist()
@@ -2486,7 +2529,13 @@ def test_regex_replace_nested_field_path(
     table = _single_col_table(column)
     expected_table = _single_col_table(expected)
     column_path = ("col", field_path) if isinstance(field_path, str) else ("col", *field_path)
-    result = regex_replace(table, column_path, pattern, replacement, max_replacements=max_replacements)
+    result = regex_replace(
+        table,
+        column_path,
+        pattern,
+        replacement,
+        options=RegexReplaceOptions(max_replacements=max_replacements),
+    )
     result.validate(full=True)
     assert result.schema.equals(expected_table.schema, check_metadata=True)
     assert result.to_pylist() == expected_table.to_pylist()
@@ -2606,7 +2655,7 @@ def test_regex_replace_table_metadata_and_output_column(
     expected: pa.Table,
 ) -> None:
     """Preserve table metadata and support output_column at table root and inside nested structs."""
-    result = regex_replace(table, column_name, pattern, replacement, **options)  # type: ignore[arg-type]
+    result = regex_replace(table, column_name, pattern, replacement, options=RegexReplaceOptions(**options))  # type: ignore[arg-type]
     result.validate(full=True)
     assert result.schema.equals(expected.schema, check_metadata=True)
     assert result.to_pylist() == expected.to_pylist()
@@ -3083,7 +3132,7 @@ def test_regex_replace_invalid_inputs(
             column_name,  # type: ignore[arg-type]
             pattern,  # type: ignore[arg-type]
             replacement,  # type: ignore[arg-type]
-            **options,  # type: ignore[arg-type]
+            options=RegexReplaceOptions(**options) if options else None,  # type: ignore[arg-type]
         )
 
 
@@ -3803,7 +3852,13 @@ def test_regex_parse_scalar_and_list_values(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Parse scalar and list string values into typed structs with per-item failures."""
-    result = regex_parse(_single_col_table(column), "col", pattern, schema, output_mapping=output_mapping)
+    result = regex_parse(
+        _single_col_table(column),
+        "col",
+        pattern,
+        schema,
+        options=RegexParseOptions(output_mapping=output_mapping),
+    )
     expected_table = _single_col_table(expected)
     result.validate(full=True)
     assert result.schema.equals(expected_table.schema, check_metadata=True)
@@ -3840,7 +3895,9 @@ def test_regex_parse_nested_output_column_and_composition() -> None:
             "raw": pa.array(["a:1;b:2", None], type=pa.string()),
         }
     )
-    result = regex_parse(table, ("hits", "raw"), r"^([a-z]):(\d+)$", schema, output_column="parsed")
+    result = regex_parse(
+        table, ("hits", "raw"), r"^([a-z]):(\d+)$", schema, options=RegexParseOptions(output_column="parsed")
+    )
     assert result.column("hits").to_pylist() == [
         [{"raw": ["a:1", "b:2"], "keep": 7, "parsed": [{"name": "a", "value": 1}, {"name": "b", "value": 2}]}],
         None,
@@ -3955,5 +4012,5 @@ def test_regex_parse_invalid_inputs(
             column_name,  # type: ignore[arg-type]
             pattern,  # type: ignore[arg-type]
             schema,  # type: ignore[arg-type]
-            **options,  # type: ignore[arg-type]
+            options=RegexParseOptions(**options) if options else None,  # type: ignore[arg-type]
         )
