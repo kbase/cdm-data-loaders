@@ -28,6 +28,7 @@ class _WorkbookContext:
 class _Profile:
     contexts: list[_WorkbookContext]
     sheet_names: list[str]
+    output_subdir_override: str | None = None
 
     def workbook_context(self, source: str, file_name: str) -> _WorkbookContext:
         """Record and return generic workbook context."""
@@ -45,6 +46,10 @@ class _Profile:
         self.sheet_names.append(sheet_name)
         frame["workbook"] = context.file_name
         return SheetOutput(output_stem=sheet_name.lower(), frame=frame)
+
+    def output_subdir(self, file_name: str, context: _WorkbookContext) -> str:
+        """Return the configured relative output subdirectory for the workbook."""
+        return file_name if self.output_subdir_override is None else self.output_subdir_override
 
 
 def _xsv_config(**overrides: object) -> XsvConfig:
@@ -183,6 +188,58 @@ def test_excel_extractor_process_directory_delegates_and_writes_xsv(tmp_path: Pa
     assert pd.read_csv(written[1], sep="\t").to_dict(orient="records") == [
         {"name": "second", "value": 2, "workbook": "example.xlsx"}
     ]
+
+
+def test_excel_extractor_uses_nested_output_subdir(tmp_path: Path) -> None:
+    """Write sheets under a multi-level relative subdirectory returned by output_subdir."""
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    _write_workbook(input_dir / "example.xlsx")
+    extractor = ExcelExtractor(
+        _Profile(contexts=[], sheet_names=[], output_subdir_override="nested/example.xlsx"), _xsv_config()
+    )
+    output_dir = tmp_path / "output"
+
+    written = extractor.process_directory(input_dir, output_dir)
+
+    assert written == [
+        str(output_dir / "nested" / "example.xlsx" / "first.tsv"),
+        str(output_dir / "nested" / "example.xlsx" / "second.tsv"),
+    ]
+    assert all(Path(path).is_file() for path in written)
+
+
+def test_excel_extractor_allows_empty_output_subdir(tmp_path: Path) -> None:
+    """Write sheets directly under output_dir when output_subdir returns an empty string."""
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    _write_workbook(input_dir / "example.xlsx")
+    extractor = ExcelExtractor(_Profile(contexts=[], sheet_names=[], output_subdir_override=""), _xsv_config())
+    output_dir = tmp_path / "output"
+
+    written = extractor.process_directory(input_dir, output_dir)
+
+    assert written == [
+        str(output_dir / "first.tsv"),
+        str(output_dir / "second.tsv"),
+    ]
+    assert all(Path(path).is_file() for path in written)
+
+
+@pytest.mark.parametrize(
+    "subdir",
+    ["/abs", "a\\b", ".", "a/../b", "   "],
+    ids=["absolute", "backslash", "dot_segment", "parent_traversal", "whitespace_segment"],
+)
+def test_excel_extractor_rejects_invalid_output_subdir(tmp_path: Path, subdir: str) -> None:
+    """Reject absolute, backslash, traversal, or whitespace output_subdir paths."""
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    _write_workbook(input_dir / "example.xlsx")
+    extractor = ExcelExtractor(_Profile(contexts=[], sheet_names=[], output_subdir_override=subdir), _xsv_config())
+
+    with pytest.raises(ValueError, match="output_subdir"):
+        extractor.process_directory(input_dir, tmp_path / "output")
 
 
 def test_excel_extract_settings_defaults(tmp_path: Path) -> None:

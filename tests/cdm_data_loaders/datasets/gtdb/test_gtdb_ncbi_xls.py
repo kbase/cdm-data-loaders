@@ -345,7 +345,7 @@ def test_load_workbook_local_extracts_all_sheets(
     kingdom: str,
     expected_cols: list[str],
 ) -> None:
-    """Extract all 6 sheets from a local workbook into <output_dir>/<file_name>/<rank>.csv."""
+    """Extract all 6 sheets from a local workbook into <output_dir>/<direction>/<file_name>/<rank>.csv."""
     file_name = f"{direction}_r232_{kingdom}.xlsx"
     input_file = _write_sample_workbook(tmp_path / "raw_data" / "232.0" / "auxillary_files" / file_name, direction)
     output_dir = tmp_path / "derived" / "232.0" / "auxillary_files"
@@ -356,7 +356,7 @@ def test_load_workbook_local_extracts_all_sheets(
     assert [Path(p).name for p in written] == [f"{rank}.csv" for rank in RANK_PLURALS]
     for path_str, rank in zip(written, RANK_PLURALS, strict=True):
         csv_path = Path(path_str)
-        assert csv_path.parent == output_dir / file_name
+        assert csv_path.parent == output_dir / direction / file_name
         with csv_path.open("r", encoding="utf-8", newline="") as fh:
             rows = list(csv.reader(fh, delimiter=",", quotechar='"', doublequote=True))
         assert rows[0] == expected_cols
@@ -441,11 +441,12 @@ def test_load_workbook_s3_roundtrip_with_moto(
 
     assert len(written) == len(RANK_PLURALS)
     assert all(
-        p.startswith(f"s3://{bucket}/refdata/datasets/gtdb/derived/232.0/auxillary_files/{file_name}/") for p in written
+        p.startswith(f"s3://{bucket}/refdata/datasets/gtdb/derived/232.0/auxillary_files/{GTDB_VS}/{file_name}/")
+        for p in written
     )
     phylum_obj = s3.get_object(
         Bucket=bucket,
-        Key=f"refdata/datasets/gtdb/derived/232.0/auxillary_files/{file_name}/phylum.csv",
+        Key=f"refdata/datasets/gtdb/derived/232.0/auxillary_files/{GTDB_VS}/{file_name}/phylum.csv",
     )
     lines = phylum_obj["Body"].read().decode("utf-8").splitlines()
     assert lines[0] == "gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom"
@@ -463,8 +464,9 @@ def test_cli_processes_input_dir_with_default_glob(tmp_path: Path) -> None:
     written = cli.run(["--input-dir", str(input_dir), "--output-dir", str(output_dir)])
 
     assert len(written) == len(RANK_PLURALS) * 2
-    assert (output_dir / "gtdb_vs_ncbi_r232_archaea.xlsx" / "phylum.csv").is_file()
-    assert (output_dir / "ncbi_vs_gtdb_r232_bacteria.xlsx" / "species.csv").is_file()
+    assert sorted(p.name for p in output_dir.iterdir()) == [GTDB_VS, NCBI_VS]
+    assert (output_dir / GTDB_VS / "gtdb_vs_ncbi_r232_archaea.xlsx" / "phylum.csv").is_file()
+    assert (output_dir / NCBI_VS / "ncbi_vs_gtdb_r232_bacteria.xlsx" / "species.csv").is_file()
 
 
 def test_settings_accepts_s3_output_dir_and_rejects_unknown_protocol(tmp_path: Path) -> None:
@@ -766,7 +768,9 @@ def test_cli_e2e_x_vs_y_output_matches_expected_structure_and_validates_with_qsv
     )
 
     expected_files = sorted(
-        Path(filename) / f"{rank}.csv" for filename, _, _, _, _ in tracked_workbooks for rank in RANK_PLURALS
+        Path(direction) / filename / f"{rank}.csv"
+        for filename, direction, _, _, _ in tracked_workbooks
+        for rank in RANK_PLURALS
     )
     actual_files = sorted(p.relative_to(output_dir) for p in output_dir.rglob("*") if p.is_file())
     assert len(written) == len(expected_files)
@@ -789,7 +793,7 @@ def test_cli_e2e_x_vs_y_output_matches_expected_structure_and_validates_with_qsv
             wb.close()
 
         for rank in RANK_PLURALS:
-            csv_path = output_dir / filename / f"{rank}.csv"
+            csv_path = output_dir / direction / filename / f"{rank}.csv"
             with csv_path.open("r", encoding="utf-8", newline="") as fh:
                 rows = list(csv.reader(fh, delimiter=",", quotechar='"', doublequote=True))
             assert rows[0] == expected_headers_by_dir[direction]

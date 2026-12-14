@@ -297,6 +297,15 @@ class GtdbNcbiProfile:
         frame["kingdom"] = metadata.kingdom
         return SheetOutput(output_stem=rank, frame=frame)
 
+    def output_subdir(self, file_name: str, context: GtdbWorkbookContext) -> str:
+        """Return the relative output subdirectory ``<direction>/<file_name>`` for one workbook.
+
+        :param str file_name: workbook filename
+        :param GtdbWorkbookContext context: validated workbook metadata and release
+        :return str: relative subdirectory under ``output_dir``
+        """
+        return f"{context.metadata.direction}/{file_name}"
+
 
 def load_workbook(
     file_path: str | Path,
@@ -309,7 +318,8 @@ def load_workbook(
     r"""Extract all worksheets from a GTDB/NCBI Excel workbook and write them as CSV files.
 
     Works on local paths and any ``fsspec``-supported URL (such as ``s3://...``).
-    Output CSV files are written to ``<output_dir_path>/<file_name>/<rank>.csv``.
+    Output CSV files are written to ``<output_dir_path>/<direction>/<file_name>/<rank>.csv``,
+    where ``<direction>`` is ``gtdb_vs_ncbi`` or ``ncbi_vs_gtdb``.
 
     :param str | Path file_path: local path or ``fsspec`` URL to the Excel workbook
     :param str | Path output_dir_path: local directory or ``fsspec`` URL for derived CSV files
@@ -334,6 +344,9 @@ def process_directory(
     storage_options: dict[str, Any] | None = None,
 ) -> list[str]:
     r"""Process all matching GTDB/NCBI Excel workbooks in ``input_dir`` into ``output_dir``.
+
+    Derived CSV files are written under ``<output_dir>/gtdb_vs_ncbi/<file_name>/<rank>.csv``
+    and ``<output_dir>/ncbi_vs_gtdb/<file_name>/<rank>.csv``.
 
     :param str | Path input_dir: local directory or ``fsspec`` URL containing Excel workbooks
     :param str | Path output_dir: local directory or ``fsspec`` URL for derived CSV files
