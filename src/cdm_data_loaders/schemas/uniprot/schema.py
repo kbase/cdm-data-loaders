@@ -19,7 +19,7 @@ EVIDENCED_STRING_STRUCT: Final[pa.StructType] = pa.struct(
             metadata={"comment": "Keys of evidence records supporting the full recommended protein name."},
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={"comment": "Full recommended protein name.", "xsd_type": "xs:string"},
@@ -48,7 +48,7 @@ RECOMMENDED_NAME_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={"comment": "Short recommended protein name.", "xsd_type": "xs:string"},
@@ -77,7 +77,7 @@ RECOMMENDED_NAME_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -109,7 +109,7 @@ ALTERNATIVE_NAME_STRUCT: Final[pa.StructType] = pa.struct(
                         metadata={"comment": "Keys of evidence records supporting the full alternative protein name."},
                     ),
                     pa.field(
-                        "#text",
+                        "__text",
                         pa.string(),
                         nullable=True,
                         metadata={"comment": "Full alternative protein name.", "xsd_type": "xs:string"},
@@ -135,7 +135,7 @@ ALTERNATIVE_NAME_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={"comment": "Short alternative protein name.", "xsd_type": "xs:string"},
@@ -164,7 +164,7 @@ ALTERNATIVE_NAME_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -196,7 +196,7 @@ SUBMITTED_NAME_STRUCT: Final[pa.StructType] = pa.struct(
                         metadata={"comment": "Keys of evidence records supporting the submitted protein name."},
                     ),
                     pa.field(
-                        "#text",
+                        "__text",
                         pa.string(),
                         nullable=True,
                         metadata={"comment": "Full protein name supplied by the submitter.", "xsd_type": "xs:string"},
@@ -222,7 +222,7 @@ SUBMITTED_NAME_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -262,7 +262,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                                     },
                                 ),
                                 pa.field(
-                                    "#text",
+                                    "__text",
                                     pa.string(),
                                     nullable=True,
                                     metadata={
@@ -295,7 +295,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                                             },
                                         ),
                                         pa.field(
-                                            "#text",
+                                            "__text",
                                             pa.string(),
                                             nullable=True,
                                             metadata={
@@ -331,7 +331,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                                             },
                                         ),
                                         pa.field(
-                                            "#text",
+                                            "__text",
                                             pa.string(),
                                             nullable=True,
                                             metadata={
@@ -376,7 +376,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                                             },
                                         ),
                                         pa.field(
-                                            "#text",
+                                            "__text",
                                             pa.string(),
                                             nullable=True,
                                             metadata={
@@ -412,7 +412,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                                                     },
                                                 ),
                                                 pa.field(
-                                                    "#text",
+                                                    "__text",
                                                     pa.string(),
                                                     nullable=True,
                                                     metadata={
@@ -451,7 +451,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                                                     },
                                                 ),
                                                 pa.field(
-                                                    "#text",
+                                                    "__text",
                                                     pa.string(),
                                                     nullable=True,
                                                     metadata={
@@ -501,7 +501,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                                             },
                                         ),
                                         pa.field(
-                                            "#text",
+                                            "__text",
                                             pa.string(),
                                             nullable=True,
                                             metadata={
@@ -537,7 +537,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                                                     },
                                                 ),
                                                 pa.field(
-                                                    "#text",
+                                                    "__text",
                                                     pa.string(),
                                                     nullable=True,
                                                     metadata={
@@ -572,7 +572,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                         metadata={"comment": "Keys of evidence records supporting the domain allergen name."},
                     ),
                     pa.field(
-                        "#text",
+                        "__text",
                         pa.string(),
                         nullable=True,
                         metadata={"comment": "Allergen name of the included domain.", "xsd_type": "xs:string"},
@@ -593,7 +593,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                         metadata={"comment": "Keys of evidence records supporting the domain biotechnology name."},
                     ),
                     pa.field(
-                        "#text",
+                        "__text",
                         pa.string(),
                         nullable=True,
                         metadata={"comment": "Biotechnology name of the included domain.", "xsd_type": "xs:string"},
@@ -617,7 +617,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                                 metadata={"comment": "Keys of evidence records supporting the domain CD antigen name."},
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -649,7 +649,7 @@ DOMAIN_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -689,7 +689,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                                     },
                                 ),
                                 pa.field(
-                                    "#text",
+                                    "__text",
                                     pa.string(),
                                     nullable=True,
                                     metadata={
@@ -722,7 +722,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                                             },
                                         ),
                                         pa.field(
-                                            "#text",
+                                            "__text",
                                             pa.string(),
                                             nullable=True,
                                             metadata={
@@ -758,7 +758,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                                             },
                                         ),
                                         pa.field(
-                                            "#text",
+                                            "__text",
                                             pa.string(),
                                             nullable=True,
                                             metadata={
@@ -803,7 +803,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                                             },
                                         ),
                                         pa.field(
-                                            "#text",
+                                            "__text",
                                             pa.string(),
                                             nullable=True,
                                             metadata={
@@ -839,7 +839,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                                                     },
                                                 ),
                                                 pa.field(
-                                                    "#text",
+                                                    "__text",
                                                     pa.string(),
                                                     nullable=True,
                                                     metadata={
@@ -878,7 +878,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                                                     },
                                                 ),
                                                 pa.field(
-                                                    "#text",
+                                                    "__text",
                                                     pa.string(),
                                                     nullable=True,
                                                     metadata={
@@ -928,7 +928,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                                             },
                                         ),
                                         pa.field(
-                                            "#text",
+                                            "__text",
                                             pa.string(),
                                             nullable=True,
                                             metadata={
@@ -964,7 +964,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                                                     },
                                                 ),
                                                 pa.field(
-                                                    "#text",
+                                                    "__text",
                                                     pa.string(),
                                                     nullable=True,
                                                     metadata={
@@ -999,7 +999,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                         metadata={"comment": "Keys of evidence records supporting the component allergen name."},
                     ),
                     pa.field(
-                        "#text",
+                        "__text",
                         pa.string(),
                         nullable=True,
                         metadata={"comment": "Allergen name of the processed component.", "xsd_type": "xs:string"},
@@ -1020,7 +1020,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                         metadata={"comment": "Keys of evidence records supporting the component biotechnology name."},
                     ),
                     pa.field(
-                        "#text",
+                        "__text",
                         pa.string(),
                         nullable=True,
                         metadata={"comment": "Biotechnology name of the processed component.", "xsd_type": "xs:string"},
@@ -1046,7 +1046,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -1078,7 +1078,7 @@ COMPONENT_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -1128,7 +1128,7 @@ PROTEIN_STRUCT: Final[pa.StructType] = pa.struct(
                         metadata={"comment": "Keys of evidence records supporting the allergen name."},
                     ),
                     pa.field(
-                        "#text",
+                        "__text",
                         pa.string(),
                         nullable=True,
                         metadata={"comment": "Allergen name of the protein.", "xsd_type": "xs:string"},
@@ -1149,7 +1149,7 @@ PROTEIN_STRUCT: Final[pa.StructType] = pa.struct(
                         metadata={"comment": "Keys of evidence records supporting the biotechnology name."},
                     ),
                     pa.field(
-                        "#text",
+                        "__text",
                         pa.string(),
                         nullable=True,
                         metadata={"comment": "Biotechnology name of the protein.", "xsd_type": "xs:string"},
@@ -1173,7 +1173,7 @@ PROTEIN_STRUCT: Final[pa.StructType] = pa.struct(
                                 metadata={"comment": "Keys of evidence records supporting the CD antigen name."},
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -1205,7 +1205,7 @@ PROTEIN_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -1258,7 +1258,7 @@ GENE_NAME_STRUCT: Final[pa.StructType] = pa.struct(
             },
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={"comment": "Name or symbol assigned to the gene.", "xsd_type": "xs:string"},
@@ -1289,7 +1289,7 @@ ORGANISM_NAME_STRUCT: Final[pa.StructType] = pa.struct(
             },
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={"comment": "Name of the source organism.", "xsd_type": "xs:string"},
@@ -1306,7 +1306,7 @@ MOLECULE_STRUCT: Final[pa.StructType] = pa.struct(
             metadata={"comment": "Identifier of the associated molecule.", "xsd_type": "xs:string"},
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={"comment": "Name of the associated molecule.", "xsd_type": "xs:string"},
@@ -1414,7 +1414,7 @@ STATUS_STRUCT: Final[pa.StructType] = pa.struct(
             metadata={"comment": "Whether the gene-location name is known or unknown.", "xsd_type": "xs:string"},
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={"comment": "Name of the plasmid or other gene-location element.", "xsd_type": "xs:string"},
@@ -1727,7 +1727,7 @@ STRAIN_STRUCT: Final[pa.StructType] = pa.struct(
             metadata={"comment": "Keys of evidence records supporting the strain assignment."},
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={"comment": "Name of the source strain.", "xsd_type": "xs:string"},
@@ -1744,7 +1744,7 @@ PLASMID_STRUCT: Final[pa.StructType] = pa.struct(
             metadata={"comment": "Keys of evidence records supporting the plasmid assignment."},
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={"comment": "Name of the source plasmid.", "xsd_type": "xs:string"},
@@ -1761,7 +1761,7 @@ TRANSPOSON_STRUCT: Final[pa.StructType] = pa.struct(
             metadata={"comment": "Keys of evidence records supporting the transposon assignment."},
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={"comment": "Name of the source transposon.", "xsd_type": "xs:string"},
@@ -1778,7 +1778,7 @@ TISSUE_STRUCT: Final[pa.StructType] = pa.struct(
             metadata={"comment": "Keys of evidence records supporting the tissue assignment."},
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={"comment": "Name of the source tissue.", "xsd_type": "xs:string"},
@@ -1866,7 +1866,7 @@ ABSORPTION_STRUCT: Final[pa.StructType] = pa.struct(
                         metadata={"comment": "Keys of evidence records supporting the absorption maximum."},
                     ),
                     pa.field(
-                        "#text",
+                        "__text",
                         pa.string(),
                         nullable=True,
                         metadata={
@@ -1893,7 +1893,7 @@ ABSORPTION_STRUCT: Final[pa.StructType] = pa.struct(
                                 metadata={"comment": "Keys of evidence records supporting the absorption description."},
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -1928,7 +1928,7 @@ KINETICS_STRUCT: Final[pa.StructType] = pa.struct(
                                 metadata={"comment": "Keys of evidence records supporting the Michaelis constant."},
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -1960,7 +1960,7 @@ KINETICS_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -1990,7 +1990,7 @@ KINETICS_STRUCT: Final[pa.StructType] = pa.struct(
                                 metadata={"comment": "Keys of evidence records supporting the kinetics description."},
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={"comment": "Description of enzyme kinetics.", "xsd_type": "xs:string"},
@@ -2024,7 +2024,7 @@ PH_DEPENDENCE_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={"comment": "Description of pH dependence.", "xsd_type": "xs:string"},
@@ -2058,7 +2058,7 @@ REDOX_POTENTIAL_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={"comment": "Description of redox potential.", "xsd_type": "xs:string"},
@@ -2092,7 +2092,7 @@ TEMPERATURE_DEPENDENCE_STRUCT: Final[pa.StructType] = pa.struct(
                                 },
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={"comment": "Description of temperature dependence.", "xsd_type": "xs:string"},
@@ -2400,7 +2400,7 @@ SUBCELLULAR_LOCATION_STRUCT: Final[pa.StructType] = pa.struct(
                                 metadata={"comment": "Keys of evidence records supporting the subcellular location."},
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={"comment": "Name of the subcellular location.", "xsd_type": "xs:string"},
@@ -2427,7 +2427,7 @@ SUBCELLULAR_LOCATION_STRUCT: Final[pa.StructType] = pa.struct(
                                 metadata={"comment": "Keys of evidence records supporting the topology."},
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -2457,7 +2457,7 @@ SUBCELLULAR_LOCATION_STRUCT: Final[pa.StructType] = pa.struct(
                                 metadata={"comment": "Keys of evidence records supporting the orientation."},
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -2565,7 +2565,7 @@ ISOFORM_NAME_STRUCT: Final[pa.StructType] = pa.struct(
             metadata={"comment": "Keys of evidence records supporting the isoform name."},
         ),
         pa.field(
-            "#text", pa.string(), nullable=True, metadata={"comment": "Name of the isoform.", "xsd_type": "xs:string"}
+            "__text", pa.string(), nullable=True, metadata={"comment": "Name of the isoform.", "xsd_type": "xs:string"}
         ),
     ]
 )
@@ -2629,7 +2629,7 @@ ISOFORM_STRUCT: Final[pa.StructType] = pa.struct(
                                 metadata={"comment": "Keys of evidence records supporting the isoform description."},
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={"comment": "Description of the isoform.", "xsd_type": "xs:string"},
@@ -3012,7 +3012,7 @@ COMMENT_STRUCT: Final[pa.StructType] = pa.struct(
                         },
                     ),
                     pa.field(
-                        "#text",
+                        "__text",
                         pa.string(),
                         nullable=True,
                         metadata={
@@ -3144,7 +3144,7 @@ COMMENT_STRUCT: Final[pa.StructType] = pa.struct(
                                 metadata={"comment": "Keys of evidence records supporting the annotation text."},
                             ),
                             pa.field(
-                                "#text",
+                                "__text",
                                 pa.string(),
                                 nullable=True,
                                 metadata={
@@ -3195,7 +3195,7 @@ KEYWORD_STRUCT: Final[pa.StructType] = pa.struct(
             },
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={"comment": "Human-readable keyword label.", "xsd_type": "xs:string"},
@@ -3838,7 +3838,7 @@ SEQUENCE_STRUCT: Final[pa.StructType] = pa.struct(
             },
         ),
         pa.field(
-            "#text",
+            "__text",
             pa.string(),
             nullable=True,
             metadata={
@@ -3951,7 +3951,7 @@ ENTRY_STRUCT: Final[pa.StructType] = pa.struct(
                                                     },
                                                 ),
                                                 pa.field(
-                                                    "#text",
+                                                    "__text",
                                                     pa.string(),
                                                     nullable=True,
                                                     metadata={
@@ -4236,6 +4236,6 @@ ENTRY_STRUCT: Final[pa.StructType] = pa.struct(
 
 SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(ENTRY_STRUCT)
 COPYRIGHT_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema(
-    [pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"})]
+    [pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"})]
 )
 SCHEMAS: Final[dict[str, pa.Schema]] = {"entry": SCHEMA, "copyright": COPYRIGHT_SCHEMA}

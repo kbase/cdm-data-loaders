@@ -574,7 +574,7 @@ def test_format_schema_exports_pass_repr_escapes_table_name() -> None:
     """format_schema_exports uses repr for table names in SCHEMAS."""
     table_name = 'table "one"\\path\n'
     exports = format_schema_exports(
-        {table_name: RenderedFieldSpec(name="#text", type_expr=RawExpr("pa.string()"), nullable=True, metadata=None)},
+        {table_name: RenderedFieldSpec(name="__text", type_expr=RawExpr("pa.string()"), nullable=True, metadata=None)},
         {},
     )
     assert exports[-2] == ("SCHEMAS: Final[dict[str, pa.Schema]] = {'table \"one\"\\\\path\\n': TABLE_ONE_PATH_SCHEMA}")
@@ -608,13 +608,13 @@ def test_render_expr_fail_unresolved_component_reference() -> None:
         pytest.param(
             RawExpr("pa.string()"),
             {},
-            "S_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema([pa.field('#text', pa.string(), nullable=True)])",
+            "S_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema([pa.field('__text', pa.string(), nullable=True)])",
             id="raw-scalar-expr",
         ),
         pytest.param(
             ComponentExpr((1, False)),
             {(1, False): "FOO_STRUCT"},
-            "S_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema([pa.field('#text', FOO_STRUCT, nullable=True)])",
+            "S_SCHEMA: Final[pa.Schema] = assemble_pyarrow_schema([pa.field('__text', FOO_STRUCT, nullable=True)])",
             id="component-scalar-expr",
         ),
     ],
@@ -626,7 +626,7 @@ def test_format_schema_exports_pass_short_scalar_schema(
 ) -> None:
     """format_schema_exports emits inline assemble_pyarrow_schema calls and resolves scalar component refs."""
     exports = format_schema_exports(
-        {"s": RenderedFieldSpec(name="#text", type_expr=type_expr, nullable=True, metadata=None)},
+        {"s": RenderedFieldSpec(name="__text", type_expr=type_expr, nullable=True, metadata=None)},
         names,
     )
     assert expected_line in exports
@@ -860,7 +860,7 @@ def test_render_schema_module_fail_empty_marker_at_level(
     ("mode", "expected_field_names"),
     [
         pytest.param("untyped_attribute", ["_id"], id="untyped-attribute"),
-        pytest.param("simple_content_non_xsd_type", ["_id", "#text"], id="simple-content-non-xsd-type"),
+        pytest.param("simple_content_non_xsd_type", ["_id", "__text"], id="simple-content-non-xsd-type"),
         pytest.param("missing_model_group", ["_id"], id="missing-model-group"),
     ],
 )

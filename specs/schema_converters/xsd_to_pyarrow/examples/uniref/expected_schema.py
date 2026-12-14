@@ -92,7 +92,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                             [
                                 pa.field("_length", pa.int32(), nullable=False, metadata={"xsd_type": "xs:int"}),
                                 pa.field("_checksum", pa.string(), nullable=False, metadata={"xsd_type": "xs:string"}),
-                                pa.field("#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
+                                pa.field("__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
                             ]
                         ),
                         nullable=True,
@@ -170,7 +170,7 @@ EXPECTED_SCHEMA: Final = pa.schema(
                                             "_checksum", pa.string(), nullable=False, metadata={"xsd_type": "xs:string"}
                                         ),
                                         pa.field(
-                                            "#text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
+                                            "__text", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}
                                         ),
                                     ]
                                 ),

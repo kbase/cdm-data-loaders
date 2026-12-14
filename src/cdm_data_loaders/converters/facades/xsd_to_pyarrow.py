@@ -123,7 +123,7 @@ def generate_pyarrow_schemas_at_level(
 
     Reusable struct components are cached and shared across all table schemas assembled
     at ``level``. Elements whose XSD type resolves to a scalar or mixed-text leaf are represented as
-    a single-column ``pa.Schema`` with a nullable ``#text`` field.
+    a single-column ``pa.Schema`` with a nullable ``__text`` field.
 
     :param xmlschema.XMLSchema schema: Loaded XMLSchema instance.
     :param int level: Non-negative depth relative to the root element(s).

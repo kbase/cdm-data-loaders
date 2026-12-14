@@ -41,6 +41,7 @@ from cdm_data_loaders.converters.core.ir import (
 from cdm_data_loaders.converters.core.ir import Field as SchemaField
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH, StrictPositiveRecursionDepth
 from cdm_data_loaders.utils.spec_errors import raise_spec_error
+from cdm_data_loaders.utils.xml_utils import TEXT_FIELD_NAME
 from cdm_data_loaders.utils.xml_utils import local_name as _local_name
 from cdm_data_loaders.validation.xsd.particles import resolve_child_cardinality
 from cdm_data_loaders.validation.xsd.scalars import (
@@ -55,6 +56,7 @@ from cdm_data_loaders.validation.xsd.scalars import (
 from cdm_data_loaders.validation.xsd.traversal import (
     TraversalContext,
     can_reach_any_type,
+    check_attr_text_collision,
     check_no_forbidden_types_under_recursion,
     classify_leaf_element_type,
     collect_attributes,
@@ -307,7 +309,13 @@ def _build_complex_struct_fields(
         )
 
     if complex_type.has_simple_content() or complex_type.mixed:
-        text_path = (*path, "#text")
+        check_attr_text_collision(
+            complex_type,
+            attr_field_names,
+            error_type=ctx.error_type,
+            error_by_code=ctx.error_by_code,
+        )
+        text_path = (*path, TEXT_FIELD_NAME)
         content_type = complex_type.content if complex_type.has_simple_content() else None
         node = (
             simple_type_to_ir_node(content_type, text_path, nullable=True)
@@ -317,7 +325,7 @@ def _build_complex_struct_fields(
         prov_meta = dict(node.provenance.metadata) if node.provenance is not None else {}
         fields.append(
             SchemaField(
-                name="#text",
+                name=TEXT_FIELD_NAME,
                 node=node,
                 required=False,
                 provenance=Provenance(source="xsd", path=text_path, metadata=prov_meta),
@@ -485,7 +493,7 @@ def _build_element_table_doc(
     target_elem: XsdElement,
     tag_name: str,
 ) -> SchemaDocument:
-    """Build a ``SchemaDocument`` for ``target_elem`` (struct or single-column ``#text`` scalar).
+    """Build a ``SchemaDocument`` for ``target_elem`` (struct or single-column ``__text`` scalar).
 
     :param TraversalContext base_ctx: base traversal context carrying ``schema``, ``struct_cache``, and error handlers
     :param XsdElement target_elem: resolved ``XsdElement`` at the target level
@@ -504,7 +512,7 @@ def _build_element_table_doc(
         )
         is not None
     ):
-        text_field = _wrap_leaf_ir_field(base_ctx, target_elem, ("#text",), is_list=False, nullable=True)
+        text_field = _wrap_leaf_ir_field(base_ctx, target_elem, (TEXT_FIELD_NAME,), is_list=False, nullable=True)
         root_node = closed_object_node(
             (text_field,),
             required_names=(),

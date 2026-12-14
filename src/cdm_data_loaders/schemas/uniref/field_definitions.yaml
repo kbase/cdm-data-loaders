@@ -19,7 +19,7 @@ representativeMember.dbReference.property._value: Value of a representative-memb
 representativeMember.sequence: Amino-acid sequence of the representative member.
 representativeMember.sequence._length: Number of amino-acid residues in the representative sequence.
 representativeMember.sequence._checksum: CRC64 checksum of the representative sequence.
-representativeMember.sequence.#text: Amino-acid sequence of the representative member using one-letter
+representativeMember.sequence.__text: Amino-acid sequence of the representative member using one-letter
   residue codes.
 member: Non-representative member of the UniRef cluster. Cluster membership is defined by sequence identity
   to the seed, not to the representative.
@@ -34,4 +34,4 @@ member.dbReference.property._value: Value of a cluster-member property.
 member.sequence: Amino-acid sequence of this cluster member when supplied in the XML entry.
 member.sequence._length: Number of amino-acid residues in this member sequence.
 member.sequence._checksum: CRC64 checksum of this member sequence.
-member.sequence.#text: Amino-acid sequence of this cluster member using one-letter residue codes.
+member.sequence.__text: Amino-acid sequence of this cluster member using one-letter residue codes.

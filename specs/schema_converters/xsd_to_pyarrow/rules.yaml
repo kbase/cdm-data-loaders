@@ -42,11 +42,11 @@ sections:
       - id: R-NAME-TEXT
         statement: |
           When a type has attributes and text (`simpleContent` with attributes, or `mixed="true"` with
-          attributes), the text is stored in a field named `#text`.
+          attributes), the text is stored in a field named `__text`.
       - id: R-ORDER
         statement: |
           Struct fields are ordered: declared attributes in declaration order (base type before extension),
-          then `#text`, then child elements in content-model traversal order. A child name appearing in
+          then `__text`, then child elements in content-model traversal order. A child name appearing in
           several branches or positions is emitted once, at its first appearance.
 
   - id: shape
@@ -57,9 +57,9 @@ sections:
       | atomic `simpleType` | scalar | `pa.list_(scalar)` |
       | `xs:list` `simpleType` | `pa.list_(item)` | `pa.list_(pa.list_(item))` |
       | `simpleContent`, no attributes | as underlying `simpleType` | as underlying `simpleType`, listed |
-      | `simpleContent` with attributes | `pa.struct([_attr..., #text])` | `pa.list_(pa.struct(...))` |
+      | `simpleContent` with attributes | `pa.struct([_attr..., __text])` | `pa.list_(pa.struct(...))` |
       | `mixed="true"`, no attributes | `pa.string()` (raw inner XML) | `pa.list_(pa.string())` |
-      | `mixed="true"` with attributes | `pa.struct([_attr..., #text: string])` | `pa.list_(pa.struct(...))` |
+      | `mixed="true"` with attributes | `pa.struct([_attr..., __text: string])` | `pa.list_(pa.struct(...))` |
       | attribute-only / element-only `complexType` | `pa.struct([...])` | `pa.list_(pa.struct(...))` |
       | empty `complexType` (no attrs, no children, not mixed) | `pa.string()` | `pa.list_(pa.string())` |
     rules:
@@ -85,7 +85,7 @@ sections:
       - id: R-SHAPE-SIMPLECONTENT
         statement: |
           `simpleContent` without attributes maps exactly like its base `simpleType`. With attributes it is a
-          struct of the attribute fields followed by `#text`.
+          struct of the attribute fields followed by `__text`.
       - id: R-SHAPE-MIXED
         statement: |
           `mixed="true"` content is captured as the raw inner XML string; declared child elements are not
@@ -131,7 +131,7 @@ sections:
           `<comment type="x" xsi:nil="true"/>` produces `{"_type": "x"}` with no children.
       - id: R-NULL-TEXT
         statement: |
-          `#text` fields are always `nullable=True` (`<tag attr="x"/>` has no text), and list `item` fields
+          `__text` fields are always `nullable=True` (`<tag attr="x"/>` has no text), and list `item` fields
           are always `nullable=True`.
       - id: R-NIL
         statement: |
@@ -162,7 +162,7 @@ sections:
           falls back to `pa.string()`. Its `xsd_type` joins the member names with `" | "`.
       - id: R-META-XSD-TYPE
         statement: |
-          Every leaf scalar field (including `#text` and scalar list `item` fields) carries
+          Every leaf scalar field (including `__text` and scalar list `item` fields) carries
           `metadata["xsd_type"]` with the built-in `xs:` name. Struct, outer list, empty-marker and
           recursion-truncated fields do not.
       - id: R-META-COMMENT
@@ -204,7 +204,7 @@ sections:
         statement: |
           In level mode (`xml_level`), every element at that depth emits `<TAG>_SCHEMA: Final[pa.Schema]`
           (`SCHEMA` for `entry`), using `assemble_pyarrow_schema(<COMP>_STRUCT)` for struct elements and
-          `assemble_pyarrow_schema([pa.field("#text", ...)])` for scalar or mixed-text leaf elements, along with
+          `assemble_pyarrow_schema([pa.field("__text", ...)])` for scalar or mixed-text leaf elements, along with
           `SCHEMAS: Final[dict[str, pa.Schema]]`.
       - id: R-CODEGEN-SINGLE-TAG
         statement: |

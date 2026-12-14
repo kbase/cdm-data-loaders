@@ -70,7 +70,7 @@ def test_xsd_to_pyarrow_pass_interpolates_nested_fields_and_attributes(tmp_path:
         {
             "name": "External cluster name",
             "representativeMember.dbReference._id": "Representative database identifier",
-            "representativeMember.sequence.#text": "Representative amino-acid sequence",
+            "representativeMember.sequence.__text": "Representative amino-acid sequence",
         },
     )
     schema = XsdToPyArrow(definitions_file=definitions).convert(UNIREF_XSD, "entry")
@@ -79,7 +79,7 @@ def test_xsd_to_pyarrow_pass_interpolates_nested_fields_and_attributes(tmp_path:
     db_reference = representative.field("dbReference").type
     assert db_reference.field("_id").metadata[b"comment"] == b"Representative database identifier"
     sequence = representative.field("sequence").type
-    assert sequence.field("#text").metadata[b"comment"] == b"Representative amino-acid sequence"
+    assert sequence.field("__text").metadata[b"comment"] == b"Representative amino-acid sequence"
     assert schema.field("_id").metadata[b"comment"] == b"The entry identifier."
     assert schema.field("property").metadata is None
 

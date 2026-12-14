@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from cdm_data_loaders.utils.xml_utils import TEXT_FIELD_NAME
 from tests.helpers.cli_assertions import strip_none_values
 from tests.helpers.table_readers import DLT_TO_XML_NAMES, strip_metadata_columns
 
@@ -31,6 +32,8 @@ def _normalize_xsd_reference_member(member: dict[str, Any]) -> dict[str, Any]:
         seq = dict(normalized["sequence"])
         if "_length" in seq:
             seq["_length"] = int(seq["_length"])
+        if "#text" in seq:
+            seq[TEXT_FIELD_NAME] = seq.pop("#text")
         normalized["sequence"] = seq
     return normalized
 

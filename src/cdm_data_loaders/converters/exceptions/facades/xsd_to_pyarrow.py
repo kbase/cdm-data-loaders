@@ -31,7 +31,7 @@ class AmbiguousXmlTagError(XsdToPyArrowError):
 
 
 class NonStructXmlTagError(XsdToPyArrowError):
-    """A `pa.Table` schema needs top-level columns: the type of `xml_tag` must yield at least one attribute, `#text`, or child element field."""
+    """A `pa.Table` schema needs top-level columns: the type of `xml_tag` must yield at least one attribute, `__text`, or child element field."""
 
     code: ClassVar[str] = "E3"
     title: ClassVar[str] = "Non-struct top-level `xml_tag`"
@@ -66,7 +66,7 @@ class SubstitutionGroupError(XsdToPyArrowError):
 
 
 class FieldNameCollisionError(XsdToPyArrowError):
-    """An attribute (prefixed `_`) and a child element map to the same field name in one `pa.struct`."""
+    """An attribute (prefixed `_`) and a child element or `__text` content map to the same field name in one `pa.struct`."""
 
     code: ClassVar[str] = "E8"
     title: ClassVar[str] = "Attribute / child field name collision"

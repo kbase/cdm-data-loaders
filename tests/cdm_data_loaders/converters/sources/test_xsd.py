@@ -817,8 +817,8 @@ def test_xsd_to_pyarrow_file_codegen_methods_pass(
 
 
 def test_xsd_reader_read_at_level_pass_scalar_leaf_provenance(reader_ir_schema: xmlschema.XMLSchema) -> None:
-    """XsdReader.read_at_level marks scalar leaf tables with scalar_leaf_table provenance and #text property."""
+    """XsdReader.read_at_level marks scalar leaf tables with scalar_leaf_table provenance and __text property."""
     level_docs = XsdReader().read_at_level(reader_ir_schema, 1, root_tag="root")
     assert "val" in level_docs
     assert level_docs["val"].root.provenance == Provenance("xsd", (), {"scalar_leaf_table": True})
-    assert level_docs["val"].root.properties[0].name == "#text"
+    assert level_docs["val"].root.properties[0].name == "__text"

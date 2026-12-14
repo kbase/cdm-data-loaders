@@ -226,7 +226,7 @@ def test_process_xml_file_to_pyarrow_pass_pubmed_level_1_multi_table_files(
     for table_name, table in by_table.items():
         assert table.schema.equals(settings.pyarrow_schemas[table_name], check_metadata=True)
     assert strip_none_values(by_table["DeleteCitation"].to_pylist()) == [
-        {"PMID": [{"_Version": "1", "#text": "99999999"}]}
+        {"PMID": [{"_Version": "1", "__text": "99999999"}]}
     ]
 
 
@@ -238,7 +238,7 @@ def test_process_xml_file_to_pyarrow_pass_pubmed_level_1_multi_table_files(
             1,
             {"entry", "copyright"},
             "copyright",
-            [{"#text": "Copyrighted by the UniProt Consortium"}],
+            [{"__text": "Copyrighted by the UniProt Consortium"}],
             id="uniprot-level-1",
         ),
         pytest.param(
@@ -246,7 +246,7 @@ def test_process_xml_file_to_pyarrow_pass_pubmed_level_1_multi_table_files(
             2,
             {"name", "representativeMember"},
             "name",
-            [{"#text": "Cluster: Glycogen synthase"}],
+            [{"__text": "Cluster: Glycogen synthase"}],
             id="uniref-level-2",
         ),
     ],

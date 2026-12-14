@@ -9,11 +9,11 @@ EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "BookDocument": {
-                "PMID": {"_Version": "1", "#text": "38123456"},
-                "ArticleIdList": {"ArticleId": [{"#text": "38123456"}]},
+                "PMID": {"_Version": "1", "__text": "38123456"},
+                "ArticleIdList": {"ArticleId": [{"__text": "38123456"}]},
                 "Book": {
                     "Publisher": {"PublisherName": "Cold Spring Harbor Laboratory Press"},
-                    "BookTitle": {"#text": "Molecular Biology of the Cell, <i>7th Edition</i>"},
+                    "BookTitle": {"__text": "Molecular Biology of the Cell, <i>7th Edition</i>"},
                     "PubDate": {"MedlineDate": "Sample_MedlineDate_1"},
                 },
             }

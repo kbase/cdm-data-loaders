@@ -13,7 +13,7 @@
     "protein": {
       "recommendedName": {
         "fullName": {
-          "#text": "Cellular tumor antigen p53"
+          "__text": "Cellular tumor antigen p53"
         }
       }
     },
@@ -21,7 +21,7 @@
       "name": [
         {
           "_type": "synonym",
-          "#text": "Homo sapiens"
+          "__text": "Homo sapiens"
         }
       ],
       "dbReference": [
@@ -51,7 +51,7 @@
       "_checksum": "AD5C149FD8106131",
       "_modified": "2009-11-24",
       "_version": 1,
-      "#text": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGP"
+      "__text": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGP"
     }
   }
 ]

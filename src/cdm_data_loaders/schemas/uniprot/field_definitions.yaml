@@ -13,173 +13,173 @@ protein.recommendedName: Recommended protein name assigned by UniProtKB curators
 protein.recommendedName.fullName: Full recommended protein name.
 protein.recommendedName.fullName._evidence: Keys of evidence records supporting the full recommended protein
   name.
-protein.recommendedName.fullName.#text: Full recommended protein name.
+protein.recommendedName.fullName.__text: Full recommended protein name.
 protein.recommendedName.shortName: Short recommended protein name.
 protein.recommendedName.shortName._evidence: Keys of evidence records supporting the short recommended
   protein name.
-protein.recommendedName.shortName.#text: Short recommended protein name.
+protein.recommendedName.shortName.__text: Short recommended protein name.
 protein.recommendedName.ecNumber: Enzyme Commission number associated with the recommended protein name.
 protein.recommendedName.ecNumber._evidence: Keys of evidence records supporting the Enzyme Commission
   number.
-protein.recommendedName.ecNumber.#text: Enzyme Commission number in the EC hierarchy.
+protein.recommendedName.ecNumber.__text: Enzyme Commission number in the EC hierarchy.
 protein.alternativeName: Alternative name by which the protein is known.
 protein.alternativeName.fullName: Full alternative protein name.
 protein.alternativeName.fullName._evidence: Keys of evidence records supporting the full alternative protein
   name.
-protein.alternativeName.fullName.#text: Full alternative protein name.
+protein.alternativeName.fullName.__text: Full alternative protein name.
 protein.alternativeName.shortName: Short alternative protein name.
 protein.alternativeName.shortName._evidence: Keys of evidence records supporting the short alternative
   protein name.
-protein.alternativeName.shortName.#text: Short alternative protein name.
+protein.alternativeName.shortName.__text: Short alternative protein name.
 protein.alternativeName.ecNumber: Enzyme Commission number associated with an alternative protein name.
 protein.alternativeName.ecNumber._evidence: Keys of evidence records supporting the alternative Enzyme
   Commission number.
-protein.alternativeName.ecNumber.#text: Enzyme Commission number associated with an alternative protein
+protein.alternativeName.ecNumber.__text: Enzyme Commission number associated with an alternative protein
   name.
 protein.submittedName: Protein name supplied in the original sequence submission.
 protein.submittedName.fullName: Full protein name supplied by the submitter.
 protein.submittedName.fullName._evidence: Keys of evidence records supporting the submitted protein name.
-protein.submittedName.fullName.#text: Full protein name supplied by the submitter.
+protein.submittedName.fullName.__text: Full protein name supplied by the submitter.
 protein.submittedName.ecNumber: Enzyme Commission number supplied with the submitted protein name.
 protein.submittedName.ecNumber._evidence: Keys of evidence records supporting the submitted Enzyme Commission
   number.
-protein.submittedName.ecNumber.#text: Enzyme Commission number supplied with the submitted protein name.
+protein.submittedName.ecNumber.__text: Enzyme Commission number supplied with the submitted protein name.
 protein.allergenName: Name assigned to the protein as an allergen.
 protein.allergenName._evidence: Keys of evidence records supporting the allergen name.
-protein.allergenName.#text: Allergen name of the protein.
+protein.allergenName.__text: Allergen name of the protein.
 protein.biotechName: Name used for the protein in biotechnology contexts.
 protein.biotechName._evidence: Keys of evidence records supporting the biotechnology name.
-protein.biotechName.#text: Biotechnology name of the protein.
+protein.biotechName.__text: Biotechnology name of the protein.
 protein.cdAntigenName: Cluster of Differentiation antigen name assigned to the protein.
 protein.cdAntigenName._evidence: Keys of evidence records supporting the CD antigen name.
-protein.cdAntigenName.#text: Cluster of Differentiation antigen name.
+protein.cdAntigenName.__text: Cluster of Differentiation antigen name.
 protein.innName: International Nonproprietary Name assigned to the protein.
 protein.innName._evidence: Keys of evidence records supporting the International Nonproprietary Name.
-protein.innName.#text: International Nonproprietary Name of the protein.
+protein.innName.__text: International Nonproprietary Name of the protein.
 protein.domain: Names of a domain included in the protein. Corresponds to an Includes section of the DE
   line.
 protein.domain.recommendedName: Recommended name of the included protein domain.
 protein.domain.recommendedName.fullName: Full recommended name of the included domain.
 protein.domain.recommendedName.fullName._evidence: Keys of evidence records supporting the domain's full
   recommended name.
-protein.domain.recommendedName.fullName.#text: Full recommended name of the included domain.
+protein.domain.recommendedName.fullName.__text: Full recommended name of the included domain.
 protein.domain.recommendedName.shortName: Short recommended name of the included domain.
 protein.domain.recommendedName.shortName._evidence: Keys of evidence records supporting the domain's short
   recommended name.
-protein.domain.recommendedName.shortName.#text: Short recommended name of the included domain.
+protein.domain.recommendedName.shortName.__text: Short recommended name of the included domain.
 protein.domain.recommendedName.ecNumber: Enzyme Commission number associated with the included domain.
 protein.domain.recommendedName.ecNumber._evidence: Keys of evidence records supporting the domain Enzyme
   Commission number.
-protein.domain.recommendedName.ecNumber.#text: Enzyme Commission number associated with the included domain.
+protein.domain.recommendedName.ecNumber.__text: Enzyme Commission number associated with the included domain.
 protein.domain.alternativeName: Alternative name of the included protein domain.
 protein.domain.alternativeName.fullName: Full alternative name of the included domain.
 protein.domain.alternativeName.fullName._evidence: Keys of evidence records supporting the domain's full
   alternative name.
-protein.domain.alternativeName.fullName.#text: Full alternative name of the included domain.
+protein.domain.alternativeName.fullName.__text: Full alternative name of the included domain.
 protein.domain.alternativeName.shortName: Short alternative name of the included domain.
 protein.domain.alternativeName.shortName._evidence: Keys of evidence records supporting the domain's short
   alternative name.
-protein.domain.alternativeName.shortName.#text: Short alternative name of the included domain.
+protein.domain.alternativeName.shortName.__text: Short alternative name of the included domain.
 protein.domain.alternativeName.ecNumber: Enzyme Commission number associated with an alternative domain
   name.
 protein.domain.alternativeName.ecNumber._evidence: Keys of evidence records supporting the alternative
   domain Enzyme Commission number.
-protein.domain.alternativeName.ecNumber.#text: Enzyme Commission number associated with an alternative
+protein.domain.alternativeName.ecNumber.__text: Enzyme Commission number associated with an alternative
   domain name.
 protein.domain.submittedName: Submitted name of the included protein domain.
 protein.domain.submittedName.fullName: Full submitted name of the included domain.
 protein.domain.submittedName.fullName._evidence: Keys of evidence records supporting the domain's submitted
   name.
-protein.domain.submittedName.fullName.#text: Full submitted name of the included domain.
+protein.domain.submittedName.fullName.__text: Full submitted name of the included domain.
 protein.domain.submittedName.ecNumber: Enzyme Commission number supplied with the domain name.
 protein.domain.submittedName.ecNumber._evidence: Keys of evidence records supporting the submitted domain
   Enzyme Commission number.
-protein.domain.submittedName.ecNumber.#text: Enzyme Commission number supplied with the domain name.
+protein.domain.submittedName.ecNumber.__text: Enzyme Commission number supplied with the domain name.
 protein.domain.allergenName: Allergen name of the included domain.
 protein.domain.allergenName._evidence: Keys of evidence records supporting the domain allergen name.
-protein.domain.allergenName.#text: Allergen name of the included domain.
+protein.domain.allergenName.__text: Allergen name of the included domain.
 protein.domain.biotechName: Biotechnology name of the included domain.
 protein.domain.biotechName._evidence: Keys of evidence records supporting the domain biotechnology name.
-protein.domain.biotechName.#text: Biotechnology name of the included domain.
+protein.domain.biotechName.__text: Biotechnology name of the included domain.
 protein.domain.cdAntigenName: Cluster of Differentiation antigen name of the included domain.
 protein.domain.cdAntigenName._evidence: Keys of evidence records supporting the domain CD antigen name.
-protein.domain.cdAntigenName.#text: Cluster of Differentiation antigen name of the included domain.
+protein.domain.cdAntigenName.__text: Cluster of Differentiation antigen name of the included domain.
 protein.domain.innName: International Nonproprietary Name of the included domain.
 protein.domain.innName._evidence: Keys of evidence records supporting the domain International Nonproprietary
   Name.
-protein.domain.innName.#text: International Nonproprietary Name of the included domain.
+protein.domain.innName.__text: International Nonproprietary Name of the included domain.
 protein.component: Names of a processed component contained in the entry. Corresponds to a Contains section
   of the DE line.
 protein.component.recommendedName: Recommended name of the processed protein component.
 protein.component.recommendedName.fullName: Full recommended name of the processed component.
 protein.component.recommendedName.fullName._evidence: Keys of evidence records supporting the component's
   full recommended name.
-protein.component.recommendedName.fullName.#text: Full recommended name of the processed component.
+protein.component.recommendedName.fullName.__text: Full recommended name of the processed component.
 protein.component.recommendedName.shortName: Short recommended name of the processed component.
 protein.component.recommendedName.shortName._evidence: Keys of evidence records supporting the component's
   short recommended name.
-protein.component.recommendedName.shortName.#text: Short recommended name of the processed component.
+protein.component.recommendedName.shortName.__text: Short recommended name of the processed component.
 protein.component.recommendedName.ecNumber: Enzyme Commission number associated with the processed component.
 protein.component.recommendedName.ecNumber._evidence: Keys of evidence records supporting the component
   Enzyme Commission number.
-protein.component.recommendedName.ecNumber.#text: Enzyme Commission number associated with the processed
+protein.component.recommendedName.ecNumber.__text: Enzyme Commission number associated with the processed
   component.
 protein.component.alternativeName: Alternative name of the processed protein component.
 protein.component.alternativeName.fullName: Full alternative name of the processed component.
 protein.component.alternativeName.fullName._evidence: Keys of evidence records supporting the component's
   full alternative name.
-protein.component.alternativeName.fullName.#text: Full alternative name of the processed component.
+protein.component.alternativeName.fullName.__text: Full alternative name of the processed component.
 protein.component.alternativeName.shortName: Short alternative name of the processed component.
 protein.component.alternativeName.shortName._evidence: Keys of evidence records supporting the component's
   short alternative name.
-protein.component.alternativeName.shortName.#text: Short alternative name of the processed component.
+protein.component.alternativeName.shortName.__text: Short alternative name of the processed component.
 protein.component.alternativeName.ecNumber: Enzyme Commission number associated with an alternative component
   name.
 protein.component.alternativeName.ecNumber._evidence: Keys of evidence records supporting the alternative
   component Enzyme Commission number.
-protein.component.alternativeName.ecNumber.#text: Enzyme Commission number associated with an alternative
+protein.component.alternativeName.ecNumber.__text: Enzyme Commission number associated with an alternative
   component name.
 protein.component.submittedName: Submitted name of the processed protein component.
 protein.component.submittedName.fullName: Full submitted name of the processed component.
 protein.component.submittedName.fullName._evidence: Keys of evidence records supporting the component's
   submitted name.
-protein.component.submittedName.fullName.#text: Full submitted name of the processed component.
+protein.component.submittedName.fullName.__text: Full submitted name of the processed component.
 protein.component.submittedName.ecNumber: Enzyme Commission number supplied with the component name.
 protein.component.submittedName.ecNumber._evidence: Keys of evidence records supporting the submitted
   component Enzyme Commission number.
-protein.component.submittedName.ecNumber.#text: Enzyme Commission number supplied with the component name.
+protein.component.submittedName.ecNumber.__text: Enzyme Commission number supplied with the component name.
 protein.component.allergenName: Allergen name of the processed component.
 protein.component.allergenName._evidence: Keys of evidence records supporting the component allergen name.
-protein.component.allergenName.#text: Allergen name of the processed component.
+protein.component.allergenName.__text: Allergen name of the processed component.
 protein.component.biotechName: Biotechnology name of the processed component.
 protein.component.biotechName._evidence: Keys of evidence records supporting the component biotechnology
   name.
-protein.component.biotechName.#text: Biotechnology name of the processed component.
+protein.component.biotechName.__text: Biotechnology name of the processed component.
 protein.component.cdAntigenName: Cluster of Differentiation antigen name of the processed component.
 protein.component.cdAntigenName._evidence: Keys of evidence records supporting the component CD antigen
   name.
-protein.component.cdAntigenName.#text: Cluster of Differentiation antigen name of the processed component.
+protein.component.cdAntigenName.__text: Cluster of Differentiation antigen name of the processed component.
 protein.component.innName: International Nonproprietary Name of the processed component.
 protein.component.innName._evidence: Keys of evidence records supporting the component International Nonproprietary
   Name.
-protein.component.innName.#text: International Nonproprietary Name of the processed component.
+protein.component.innName.__text: International Nonproprietary Name of the processed component.
 gene: Gene encoding the protein. Corresponds to the UniProtKB GN line.
 gene.name: Gene designation and its designation type.
 gene.name._evidence: Keys of evidence records supporting the gene designation.
 gene.name._type: 'Gene designation type: primary, synonym, ordered locus, or ORF.'
-gene.name.#text: Name or symbol assigned to the gene.
+gene.name.__text: Name or symbol assigned to the gene.
 organism: Organism from which the protein sequence originates. Corresponds to the OS, OC, and OX lines.
 organism._evidence: Keys of evidence records supporting the source-organism assignment.
 organism.name: Name of the source organism and its name type.
 organism.name._type: 'Organism name type: scientific, common, full, synonym, or abbreviation.'
-organism.name.#text: Name of the source organism.
+organism.name.__text: Name of the source organism.
 organism.dbReference: Cross-reference identifying the source organism in the NCBI taxonomy database.
 organism.dbReference._type: Taxonomy database name, normally NCBI Taxonomy.
 organism.dbReference._id: NCBI taxonomy identifier of the source organism.
 organism.dbReference._evidence: Keys of evidence records supporting the taxonomy cross-reference.
 organism.dbReference.molecule: Molecule associated with the taxonomy cross-reference when supplied.
 organism.dbReference.molecule._id: Identifier of the associated molecule.
-organism.dbReference.molecule.#text: Name of the associated molecule.
+organism.dbReference.molecule.__text: Name of the associated molecule.
 organism.dbReference.property: Additional property of the taxonomy cross-reference.
 organism.dbReference.property._type: Name of the taxonomy cross-reference property.
 organism.dbReference.property._value: Value of the taxonomy cross-reference property.
@@ -191,14 +191,14 @@ organismHost: Host organism of a virus or other organism for which host informat
 organismHost._evidence: Keys of evidence records supporting the host-organism assignment.
 organismHost.name: Name of the host organism and its name type.
 organismHost.name._type: 'Host organism name type: scientific, common, full, synonym, or abbreviation.'
-organismHost.name.#text: Name of the host organism.
+organismHost.name.__text: Name of the host organism.
 organismHost.dbReference: Cross-reference identifying the host organism in the NCBI taxonomy database.
 organismHost.dbReference._type: Taxonomy database name, normally NCBI Taxonomy.
 organismHost.dbReference._id: NCBI taxonomy identifier of the host organism.
 organismHost.dbReference._evidence: Keys of evidence records supporting the host taxonomy cross-reference.
 organismHost.dbReference.molecule: Molecule associated with the host taxonomy cross-reference when supplied.
 organismHost.dbReference.molecule._id: Identifier of the associated molecule.
-organismHost.dbReference.molecule.#text: Name of the associated molecule.
+organismHost.dbReference.molecule.__text: Name of the associated molecule.
 organismHost.dbReference.property: Additional property of the host taxonomy cross-reference.
 organismHost.dbReference.property._type: Name of the host taxonomy cross-reference property.
 organismHost.dbReference.property._value: Value of the host taxonomy cross-reference property.
@@ -212,7 +212,7 @@ geneLocation._type: Type of non-nuclear gene location, such as mitochondrion, ch
 geneLocation._evidence: Keys of evidence records supporting the gene location.
 geneLocation.name: Name of a plasmid or other gene-location element.
 geneLocation.name._status: Whether the gene-location name is known or unknown.
-geneLocation.name.#text: Name of the plasmid or other gene-location element.
+geneLocation.name.__text: Name of the plasmid or other gene-location element.
 reference: Citation and a summary of the information it contributes to the entry.
 reference._evidence: Keys of evidence records supporting the reference association.
 reference._key: Entry-local key identifying this reference for links from other annotations.
@@ -250,7 +250,7 @@ reference.citation.dbReference._id: Identifier of the citation in the referenced
 reference.citation.dbReference._evidence: Keys of evidence records supporting the citation cross-reference.
 reference.citation.dbReference.molecule: Molecule associated with the citation cross-reference when supplied.
 reference.citation.dbReference.molecule._id: Identifier of the associated molecule.
-reference.citation.dbReference.molecule.#text: Name of the associated molecule.
+reference.citation.dbReference.molecule.__text: Name of the associated molecule.
 reference.citation.dbReference.property: Additional property of the citation cross-reference.
 reference.citation.dbReference.property._type: Name of the citation cross-reference property.
 reference.citation.dbReference.property._value: Value of the citation cross-reference property.
@@ -258,16 +258,16 @@ reference.scope: Topic or entry information for which the citation provides supp
 reference.source: Biological source material described by the citation.
 reference.source.strain: Strain from which the cited sequence or data were obtained.
 reference.source.strain._evidence: Keys of evidence records supporting the strain assignment.
-reference.source.strain.#text: Name of the source strain.
+reference.source.strain.__text: Name of the source strain.
 reference.source.plasmid: Plasmid from which the cited sequence or data were obtained.
 reference.source.plasmid._evidence: Keys of evidence records supporting the plasmid assignment.
-reference.source.plasmid.#text: Name of the source plasmid.
+reference.source.plasmid.__text: Name of the source plasmid.
 reference.source.transposon: Transposon from which the cited sequence or data were obtained.
 reference.source.transposon._evidence: Keys of evidence records supporting the transposon assignment.
-reference.source.transposon.#text: Name of the source transposon.
+reference.source.transposon.__text: Name of the source transposon.
 reference.source.tissue: Tissue from which the cited sequence or data were obtained.
 reference.source.tissue._evidence: Keys of evidence records supporting the tissue assignment.
-reference.source.tissue.#text: Name of the source tissue.
+reference.source.tissue.__text: Name of the source tissue.
 comment: General annotation on the entry. The type attribute identifies the UniProtKB CC comment topic.
 comment._type: Comment topic, such as function, catalytic activity, subcellular location, disease, interaction,
   or sequence caution.
@@ -280,37 +280,37 @@ comment._method: Experimental method used for a mass-spectrometry measurement.
 comment._evidence: Keys of evidence records supporting the comment annotation.
 comment.molecule: Molecule to which the comment applies when the annotation is molecule-specific.
 comment.molecule._id: Identifier of the molecule to which the comment applies.
-comment.molecule.#text: Name of the molecule to which the comment applies.
+comment.molecule.__text: Name of the molecule to which the comment applies.
 comment.absorption: Light-absorption properties of the protein.
 comment.absorption.max: Wavelength of maximum light absorption.
 comment.absorption.max._evidence: Keys of evidence records supporting the absorption maximum.
-comment.absorption.max.#text: Absorption maximum and associated units or conditions.
+comment.absorption.max.__text: Absorption maximum and associated units or conditions.
 comment.absorption.text: Additional description of light-absorption properties.
 comment.absorption.text._evidence: Keys of evidence records supporting the absorption description.
-comment.absorption.text.#text: Description of light-absorption properties.
+comment.absorption.text.__text: Description of light-absorption properties.
 comment.kinetics: Enzyme kinetic parameters.
 comment.kinetics.KM: Michaelis constant for a substrate.
 comment.kinetics.KM._evidence: Keys of evidence records supporting the Michaelis constant.
-comment.kinetics.KM.#text: Michaelis constant, substrate, units, and experimental conditions.
+comment.kinetics.KM.__text: Michaelis constant, substrate, units, and experimental conditions.
 comment.kinetics.Vmax: Maximum enzyme reaction velocity.
 comment.kinetics.Vmax._evidence: Keys of evidence records supporting the maximum reaction velocity.
-comment.kinetics.Vmax.#text: Maximum reaction velocity, units, and experimental conditions.
+comment.kinetics.Vmax.__text: Maximum reaction velocity, units, and experimental conditions.
 comment.kinetics.text: Additional description of enzyme kinetics.
 comment.kinetics.text._evidence: Keys of evidence records supporting the kinetics description.
-comment.kinetics.text.#text: Description of enzyme kinetics.
+comment.kinetics.text.__text: Description of enzyme kinetics.
 comment.phDependence: Dependence of protein activity or stability on pH.
 comment.phDependence.text: Description of pH dependence.
 comment.phDependence.text._evidence: Keys of evidence records supporting the pH-dependence description.
-comment.phDependence.text.#text: Description of pH dependence.
+comment.phDependence.text.__text: Description of pH dependence.
 comment.redoxPotential: Redox potential of the protein or an associated group.
 comment.redoxPotential.text: Description of redox potential.
 comment.redoxPotential.text._evidence: Keys of evidence records supporting the redox-potential description.
-comment.redoxPotential.text.#text: Description of redox potential.
+comment.redoxPotential.text.__text: Description of redox potential.
 comment.temperatureDependence: Dependence of protein activity or stability on temperature.
 comment.temperatureDependence.text: Description of temperature dependence.
 comment.temperatureDependence.text._evidence: Keys of evidence records supporting the temperature-dependence
   description.
-comment.temperatureDependence.text.#text: Description of temperature dependence.
+comment.temperatureDependence.text.__text: Description of temperature dependence.
 comment.reaction: Chemical reaction catalyzed by the protein.
 comment.reaction._evidence: Keys of evidence records supporting the catalytic reaction.
 comment.reaction.text: Textual representation of the catalytic reaction.
@@ -321,7 +321,7 @@ comment.reaction.dbReference._id: Reaction or participant identifier in the refe
 comment.reaction.dbReference._evidence: Keys of evidence records supporting the reaction cross-reference.
 comment.reaction.dbReference.molecule: Molecule associated with the reaction cross-reference.
 comment.reaction.dbReference.molecule._id: Identifier of the associated molecule.
-comment.reaction.dbReference.molecule.#text: Name of the associated molecule.
+comment.reaction.dbReference.molecule.__text: Name of the associated molecule.
 comment.reaction.dbReference.property: Additional property of the reaction cross-reference.
 comment.reaction.dbReference.property._type: Name of the reaction cross-reference property.
 comment.reaction.dbReference.property._value: Value of the reaction cross-reference property.
@@ -338,7 +338,7 @@ comment.physiologicalReaction.dbReference._evidence: Keys of evidence records su
 comment.physiologicalReaction.dbReference.molecule: Molecule associated with the physiological reaction
   cross-reference.
 comment.physiologicalReaction.dbReference.molecule._id: Identifier of the associated molecule.
-comment.physiologicalReaction.dbReference.molecule.#text: Name of the associated molecule.
+comment.physiologicalReaction.dbReference.molecule.__text: Name of the associated molecule.
 comment.physiologicalReaction.dbReference.property: Additional property of the physiological reaction
   cross-reference.
 comment.physiologicalReaction.dbReference.property._type: Name of the physiological reaction cross-reference
@@ -354,20 +354,20 @@ comment.cofactor.dbReference._id: Cofactor identifier in the referenced database
 comment.cofactor.dbReference._evidence: Keys of evidence records supporting the cofactor cross-reference.
 comment.cofactor.dbReference.molecule: Molecule associated with the cofactor cross-reference.
 comment.cofactor.dbReference.molecule._id: Identifier of the associated molecule.
-comment.cofactor.dbReference.molecule.#text: Name of the associated molecule.
+comment.cofactor.dbReference.molecule.__text: Name of the associated molecule.
 comment.cofactor.dbReference.property: Additional property of the cofactor cross-reference.
 comment.cofactor.dbReference.property._type: Name of the cofactor cross-reference property.
 comment.cofactor.dbReference.property._value: Value of the cofactor cross-reference property.
 comment.subcellularLocation: Subcellular location and optional topology or orientation of a molecule.
 comment.subcellularLocation.location: Subcellular compartment or structure in which the molecule is located.
 comment.subcellularLocation.location._evidence: Keys of evidence records supporting the subcellular location.
-comment.subcellularLocation.location.#text: Name of the subcellular location.
+comment.subcellularLocation.location.__text: Name of the subcellular location.
 comment.subcellularLocation.topology: Topology of the molecule within the subcellular location.
 comment.subcellularLocation.topology._evidence: Keys of evidence records supporting the topology.
-comment.subcellularLocation.topology.#text: Description of the molecule's topology.
+comment.subcellularLocation.topology.__text: Description of the molecule's topology.
 comment.subcellularLocation.orientation: Orientation of the molecule within the subcellular location.
 comment.subcellularLocation.orientation._evidence: Keys of evidence records supporting the orientation.
-comment.subcellularLocation.orientation.#text: Description of the molecule's orientation.
+comment.subcellularLocation.orientation.__text: Description of the molecule's orientation.
 comment.conflict: Discrepancy between the UniProtKB sequence and a source sequence in a sequence-caution
   annotation.
 comment.conflict._type: Type of sequence discrepancy, such as frameshift, erroneous initiation, erroneous
@@ -387,14 +387,14 @@ comment.isoform: Alternative protein isoform produced by an alternative-products
 comment.isoform.id: Identifier assigned to the isoform.
 comment.isoform.name: Name assigned to the isoform.
 comment.isoform.name._evidence: Keys of evidence records supporting the isoform name.
-comment.isoform.name.#text: Name of the isoform.
+comment.isoform.name.__text: Name of the isoform.
 comment.isoform.sequence: Availability and relationship of the isoform sequence to the displayed canonical
   sequence.
 comment.isoform.sequence._type: 'Isoform sequence status: not described, described, displayed, or external.'
 comment.isoform.sequence._ref: Reference to another isoform or sequence record when applicable.
 comment.isoform.text: Additional description of the isoform.
 comment.isoform.text._evidence: Keys of evidence records supporting the isoform description.
-comment.isoform.text.#text: Description of the isoform.
+comment.isoform.text.__text: Description of the isoform.
 comment.interactant: Participant in a binary protein interaction.
 comment.interactant._intactId: IntAct identifier of the interaction participant.
 comment.interactant.id: UniProtKB or other identifier of the interaction participant.
@@ -405,7 +405,7 @@ comment.interactant.dbReference._id: Identifier in the referenced interaction da
 comment.interactant.dbReference._evidence: Keys of evidence records supporting the interaction cross-reference.
 comment.interactant.dbReference.molecule: Molecule associated with the interaction cross-reference.
 comment.interactant.dbReference.molecule._id: Identifier of the associated molecule.
-comment.interactant.dbReference.molecule.#text: Name of the associated molecule.
+comment.interactant.dbReference.molecule.__text: Name of the associated molecule.
 comment.interactant.dbReference.property: Additional property of the interaction cross-reference.
 comment.interactant.dbReference.property._type: Name of the interaction cross-reference property.
 comment.interactant.dbReference.property._value: Value of the interaction cross-reference property.
@@ -422,7 +422,7 @@ comment.disease.dbReference._id: Disease identifier in the referenced database.
 comment.disease.dbReference._evidence: Keys of evidence records supporting the disease cross-reference.
 comment.disease.dbReference.molecule: Molecule associated with the disease cross-reference.
 comment.disease.dbReference.molecule._id: Identifier of the associated molecule.
-comment.disease.dbReference.molecule.#text: Name of the associated molecule.
+comment.disease.dbReference.molecule.__text: Name of the associated molecule.
 comment.disease.dbReference.property: Additional property of the disease cross-reference.
 comment.disease.dbReference.property._type: Name of the disease cross-reference property.
 comment.disease.dbReference.property._value: Value of the disease cross-reference property.
@@ -445,14 +445,14 @@ comment.location.position._status: 'Certainty of the position: certain, uncertai
 comment.location.position._evidence: Keys of evidence records supporting the position.
 comment.text: Textual content of the general annotation.
 comment.text._evidence: Keys of evidence records supporting the annotation text.
-comment.text.#text: Textual content of the general annotation.
+comment.text.__text: Textual content of the general annotation.
 dbReference: Cross-reference from the entry to an external database. Corresponds to the UniProtKB DR line.
 dbReference._type: Name of the external database.
 dbReference._id: Entry identifier in the external database.
 dbReference._evidence: Keys of evidence records supporting the database cross-reference.
 dbReference.molecule: Molecule associated with the database cross-reference.
 dbReference.molecule._id: Identifier of the associated molecule.
-dbReference.molecule.#text: Name of the associated molecule.
+dbReference.molecule.__text: Name of the associated molecule.
 dbReference.property: Database-specific property supplying additional cross-reference information.
 dbReference.property._type: Name of the database-specific property.
 dbReference.property._value: Value of the database-specific property.
@@ -462,7 +462,7 @@ proteinExistence._type: 'Protein-existence category: evidence at protein level, 
 keyword: Controlled-vocabulary keyword assigned to the entry. Corresponds to the KW line.
 keyword._evidence: Keys of evidence records supporting the keyword assignment.
 keyword._id: Stable UniProt keyword identifier from the keyword controlled vocabulary.
-keyword.#text: Human-readable keyword label.
+keyword.__text: Human-readable keyword label.
 feature: Annotation of a sequence site or region. Corresponds to the UniProtKB FT line.
 feature._type: Feature type, such as active site, binding site, chain, domain, modified residue, signal
   peptide, or transmembrane region.
@@ -497,7 +497,7 @@ feature.ligand.dbReference._id: Ligand identifier in the referenced database.
 feature.ligand.dbReference._evidence: Keys of evidence records supporting the ligand cross-reference.
 feature.ligand.dbReference.molecule: Molecule associated with the ligand cross-reference.
 feature.ligand.dbReference.molecule._id: Identifier of the associated molecule.
-feature.ligand.dbReference.molecule.#text: Name of the associated molecule.
+feature.ligand.dbReference.molecule.__text: Name of the associated molecule.
 feature.ligand.dbReference.property: Additional property of the ligand cross-reference.
 feature.ligand.dbReference.property._type: Name of the ligand cross-reference property.
 feature.ligand.dbReference.property._value: Value of the ligand cross-reference property.
@@ -511,7 +511,7 @@ feature.ligandPart.dbReference._id: Ligand-part identifier in the referenced dat
 feature.ligandPart.dbReference._evidence: Keys of evidence records supporting the ligand-part cross-reference.
 feature.ligandPart.dbReference.molecule: Molecule associated with the ligand-part cross-reference.
 feature.ligandPart.dbReference.molecule._id: Identifier of the associated molecule.
-feature.ligandPart.dbReference.molecule.#text: Name of the associated molecule.
+feature.ligandPart.dbReference.molecule.__text: Name of the associated molecule.
 feature.ligandPart.dbReference.property: Additional property of the ligand-part cross-reference.
 feature.ligandPart.dbReference.property._type: Name of the ligand-part cross-reference property.
 feature.ligandPart.dbReference.property._value: Value of the ligand-part cross-reference property.
@@ -529,7 +529,7 @@ evidence.source.dbReference._id: Evidence-source identifier in the referenced da
 evidence.source.dbReference._evidence: Keys of evidence records supporting the evidence-source cross-reference.
 evidence.source.dbReference.molecule: Molecule associated with the evidence-source cross-reference.
 evidence.source.dbReference.molecule._id: Identifier of the associated molecule.
-evidence.source.dbReference.molecule.#text: Name of the associated molecule.
+evidence.source.dbReference.molecule.__text: Name of the associated molecule.
 evidence.source.dbReference.property: Additional property of the evidence-source cross-reference.
 evidence.source.dbReference.property._type: Name of the evidence-source cross-reference property.
 evidence.source.dbReference.property._value: Value of the evidence-source cross-reference property.
@@ -542,7 +542,7 @@ evidence.importedFrom.dbReference._evidence: Keys of evidence records supporting
   cross-reference.
 evidence.importedFrom.dbReference.molecule: Molecule associated with the imported-evidence cross-reference.
 evidence.importedFrom.dbReference.molecule._id: Identifier of the associated molecule.
-evidence.importedFrom.dbReference.molecule.#text: Name of the associated molecule.
+evidence.importedFrom.dbReference.molecule.__text: Name of the associated molecule.
 evidence.importedFrom.dbReference.property: Additional property of the imported-evidence cross-reference.
 evidence.importedFrom.dbReference.property._type: Name of the imported-evidence cross-reference property.
 evidence.importedFrom.dbReference.property._value: Value of the imported-evidence cross-reference property.
@@ -555,4 +555,4 @@ sequence._version: Sequence version number, incremented when the canonical seque
 sequence._precursor: Whether the canonical sequence represents a precursor that undergoes processing.
 sequence._fragment: Whether the canonical sequence is a single fragment or multiple fragments; absence
   indicates a complete sequence.
-sequence.#text: Canonical amino-acid sequence using one-letter residue codes.
+sequence.__text: Canonical amino-acid sequence using one-letter residue codes.

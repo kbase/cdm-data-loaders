@@ -1,5 +1,9 @@
 """Shared XML helper utilities used by XML readers and converters."""
 
+from typing import Final
+
+TEXT_FIELD_NAME: Final[str] = "__text"
+
 
 def local_name(tag: str) -> str:
     """Return the local (namespace-stripped) part of an XML tag or attribute name.
