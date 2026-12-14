@@ -12,6 +12,7 @@ from cdm_data_loaders.core.fields import (
     LoaderFileFormatEnum,
 )
 from cdm_data_loaders.pipelines.presets.gtdb import DEFAULT_GTDB_FILE_GLOB
+from cdm_data_loaders.pipelines.presets.gtdb_release import DERIVED_DIR_NAME, RELEASE
 from cdm_data_loaders.pipelines.presets.uniprot_cdm import (
     UNIPROT_LOG_INTERVAL,
     UniProtSettings,
@@ -211,5 +212,38 @@ def test_gtdb_settings_reconciled(test_cts_settings_reconciled: frozendict[str, 
             FILE_GLOB: DEFAULT_GTDB_FILE_GLOB,
             LOADER_FILE_FORMAT: LoaderFileFormatEnum.PARQUET,
             PREPROCESSORS_MODULE: "cdm_data_loaders.core.md5_preprocessor",
+        }
+    )
+
+
+@pytest.fixture
+def test_gtdb_release_settings(test_gtdb_settings: frozendict[str, Any]) -> frozendict[str, Any]:
+    """Provide raw ``GtdbReleaseSettings`` field values extending ``test_gtdb_settings``.
+
+    :param frozendict[str, Any] test_gtdb_settings: Shared raw ``GtdbSettings`` dictionary.
+    :return frozendict[str, Any]: Raw settings mapping covering every field on ``GtdbReleaseSettings``.
+    """
+    return frozendict(
+        {
+            **test_gtdb_settings,
+            RELEASE: "232.0",
+        }
+    )
+
+
+@pytest.fixture
+def test_gtdb_release_settings_reconciled(
+    test_gtdb_settings_reconciled: frozendict[str, Any],
+) -> frozendict[str, Any]:
+    """Provide reconciled ``GtdbReleaseSettings`` field values extending ``test_gtdb_settings_reconciled``.
+
+    :param frozendict[str, Any] test_gtdb_settings_reconciled: Shared reconciled ``GtdbSettings`` dictionary.
+    :return frozendict[str, Any]: Expected validated field values on ``GtdbReleaseSettings``.
+    """
+    return frozendict(
+        {
+            **test_gtdb_settings_reconciled,
+            RELEASE: "232.0",
+            "derived_dir": test_gtdb_settings_reconciled["output_dir"] / DERIVED_DIR_NAME,
         }
     )

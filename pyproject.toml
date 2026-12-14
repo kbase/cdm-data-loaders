@@ -39,6 +39,7 @@ apply_polaris_schema_definitions = "cdm_data_loaders.cli.polaris_schema_definiti
 generate_xsv_config_schema = "cdm_data_loaders.cli.generate_xsv_config_schema:cli"
 gtdb = "cdm_data_loaders.pipelines.presets.gtdb:cli"
 gtdb_ncbi_xls = "cdm_data_loaders.cli.gtdb_ncbi_xls:cli"
+gtdb_release = "cdm_data_loaders.pipelines.presets.gtdb_release:cli"
 gz = "cdm_data_loaders.cli.gz:cli"
 jsonschema_to_pyarrow = "cdm_data_loaders.cli.jsonschema_to_pyarrow:cli"
 jsonlines_extract = "cdm_data_loaders.pipelines.jsonlines.extract:cli"
