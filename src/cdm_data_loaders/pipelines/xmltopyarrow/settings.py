@@ -39,7 +39,7 @@ from cdm_data_loaders.pipelines.xmltopyarrow.exceptions import (
     XmlTargetNotFoundError,
     XmlToPyArrowConfigError,
 )
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 
 PIPELINE_NAME: Final[str] = "xmltopyarrow"
 ENTRY_XML_TAG: Final[str] = "entry"
@@ -66,14 +66,14 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
     _pyarrow_schemas: dict[str, pa.Schema] = PrivateAttr(default_factory=dict)
 
     table_name: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(
             default=None,
             description="The name of the table to export parsed data to (required when xml_level is not set).",
         ),
     ]
     xml_tag: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(
             default=None,
             description="XML tag to capture the contents of (required when xml_level is not set).",
@@ -87,7 +87,7 @@ class XmlToPyArrowSettings(XmlIngestSettings, TransformSettingsMixin, cli_prog_n
         ),
     ]
     root_tag: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(
             default=None,
             description="Optional root XML element tag name used to anchor level-based XSD element resolution.",

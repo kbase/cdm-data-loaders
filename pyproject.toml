@@ -36,6 +36,9 @@ dependencies = [
 [project.scripts]
 all_the_bacteria = "cdm_data_loaders.pipelines.all_the_bacteria.pipeline:cli"
 apply_polaris_schema_definitions = "cdm_data_loaders.cli.polaris_schema_definitions:cli"
+cts_collect_outputs = "cdm_data_loaders.cli.cts_collect_outputs:cli"
+cts_ingest_submit = "cdm_data_loaders.cli.cts_ingest_submit:cli"
+cts_reconcile_upload = "cdm_data_loaders.cli.cts_reconcile_upload:cli"
 generate_xsv_config_schema = "cdm_data_loaders.cli.generate_xsv_config_schema:cli"
 gtdb = "cdm_data_loaders.pipelines.presets.gtdb:cli"
 gtdb_ncbi_xls = "cdm_data_loaders.cli.gtdb_ncbi_xls:cli"

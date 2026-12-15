@@ -9,11 +9,8 @@ from frozendict import frozendict
 from pydantic import AfterValidator, Field, PositiveInt
 from pydantic_settings import CliImplicitFlag
 
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
-
-INPUT_MOUNT: Final[str] = "/input_dir"
-OUTPUT_MOUNT: Final[str] = "/output_dir"
 
 REJECTED_TABLE_NAME: Final[str] = "_rejected"
 
@@ -139,7 +136,7 @@ BufferSize = Annotated[
         description="Number of rows to buffer per table before yielding a batch to the destination. Must be a positive integer.",
     ),
 ]
-CatalogName = Annotated[NonEmptyStr, Field(description="Name of the catalog to retrieve schemas from")]
+CatalogName = Annotated[StrippedNonEmptyStr, Field(description="Name of the catalog to retrieve schemas from")]
 CheckGeneratedFiles = Annotated[
     CliImplicitFlag[bool],
     Field(
@@ -147,13 +144,13 @@ CheckGeneratedFiles = Annotated[
         description="Exit with code 1 without writing when generated output differs from disk",
     ),
 ]
-DatasetName = Annotated[NonEmptyStr, Field(description="The name of the dataset being produced")]
+DatasetName = Annotated[StrippedNonEmptyStr, Field(description="The name of the dataset being produced")]
 DryRun = Annotated[
     CliImplicitFlag[bool],
     Field(default=DEFAULTS[DRY_RUN], description="Log actions without making changes"),
 ]
 Destination = Annotated[
-    NonEmptyStr,
+    StrippedNonEmptyStr,
     Field(
         # no default - value must be supplied
         description="Name of the dlt destination to load data into. The dlt config must set destination.<name>.destination_type; the destination's location and credentials also come from the dlt config.",
@@ -220,7 +217,7 @@ def normalize_relative_file_glob(value: str) -> str:
 
 
 FileGlob = Annotated[
-    NonEmptyStr,
+    StrippedNonEmptyStr,
     AfterValidator(normalize_relative_file_glob),
     Field(
         default=DEFAULTS[FILE_GLOB],
@@ -250,7 +247,7 @@ DestinationFileFormat = Annotated[
     ),
 ]
 LogConfigFile = Annotated[
-    NonEmptyStr | None,
+    StrippedNonEmptyStr | None,
     Field(
         default=DEFAULTS[LOG_CONFIG_FILE],
         description="Location of configuration file for the logger",
@@ -271,7 +268,7 @@ MaxRecursionDepth = Annotated[
     ),
 ]
 OutputSchemasModuleSpec = Annotated[
-    NonEmptyStr | None,
+    StrippedNonEmptyStr | None,
     Field(
         default=DEFAULTS[OUTPUT_SCHEMAS_MODULE],
         description=(
@@ -281,7 +278,7 @@ OutputSchemasModuleSpec = Annotated[
     ),
 ]
 PreprocessorsModuleSpec = Annotated[
-    NonEmptyStr | None,
+    StrippedNonEmptyStr | None,
     Field(
         default=DEFAULTS[PREPROCESSORS_MODULE],
         description=(
@@ -314,12 +311,12 @@ def _reject_reserved_table_name(value: str) -> str:
 
 
 TableName = Annotated[
-    NonEmptyStr,
+    StrippedNonEmptyStr,
     AfterValidator(_reject_reserved_table_name),
     Field(description="The name of the table to export parsed data to"),
 ]
 TransformsModuleSpec = Annotated[
-    NonEmptyStr | None,
+    StrippedNonEmptyStr | None,
     Field(
         default=DEFAULTS[TRANSFORMS_MODULE],
         description=(

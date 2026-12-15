@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from pyiceberg.catalog import Catalog, load_catalog
 
 from cdm_data_loaders.utils.iceberg.cleanup import install_iceberg_catalog_cleanup
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 
 DEFAULT_CATALOG_NAME: Final[str] = "polaris"
 
@@ -17,33 +17,33 @@ class PolarisCatalogFieldsMixin(BaseModel):
     model_config = ConfigDict(frozen=True, str_strip_whitespace=True)
 
     catalog: Annotated[
-        NonEmptyStr,
+        StrippedNonEmptyStr,
         Field(
             default=DEFAULT_CATALOG_NAME,
             description="Catalog name in ~/.pyiceberg.yaml or Polaris catalog identifier",
         ),
     ]
     uri: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(
             default=None,
             description="Polaris REST catalog URI override (for example, 'http://polaris:8181/api/catalog')",
         ),
     ]
     warehouse: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(default=None, description="Polaris warehouse name override"),
     ]
     credential: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(default=None, description="OAuth2 'client_id:client_secret' credential override"),
     ]
     token: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(default=None, description="Bearer token override"),
     ]
     scope: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(default=None, description="OAuth2 scope override (for example, 'PRINCIPAL_ROLE:ALL')"),
     ]
 

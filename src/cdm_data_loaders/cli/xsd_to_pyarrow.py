@@ -13,7 +13,7 @@ from cdm_data_loaders.core.codegen import BundledCodegenSettings, run_bundled_co
 from cdm_data_loaders.core.fields import CheckGeneratedFiles, GeneratedOutputPath, MaxRecursionDepth
 from cdm_data_loaders.core.settings import default_settings_with_shortcuts
 from cdm_data_loaders.utils.paths import REPO_ROOT, SCHEMAS_DIR
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
 
 logger: Logger = getLogger(__name__)
@@ -106,14 +106,14 @@ class XsdToPyArrowCliSettings(BundledCodegenSettings):
         ),
     ]
     xml_tag: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(
             default=None,
             description="Single target XML tag (overrides --xml-level)",
         ),
     ]
     root_tag: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(
             default=None,
             description="Root XML tag for level discovery",

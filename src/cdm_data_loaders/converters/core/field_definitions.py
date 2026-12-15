@@ -10,9 +10,9 @@ from frozendict import frozendict
 from pydantic import TypeAdapter
 
 from cdm_data_loaders.converters.core.ir import SchemaDocument, TypedNode
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 
-DEFINITIONS_ADAPTER: Final[TypeAdapter[dict[str, NonEmptyStr]]] = TypeAdapter(dict[str, NonEmptyStr])
+DEFINITIONS_ADAPTER: Final[TypeAdapter[dict[str, StrippedNonEmptyStr]]] = TypeAdapter(dict[str, StrippedNonEmptyStr])
 
 
 def load_field_definitions(path: str | Path) -> Mapping[str, str]:

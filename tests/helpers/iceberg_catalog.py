@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Final
 
+import pyarrow as pa
 import pytest
 from pyiceberg import catalog as pyiceberg_catalog
 from pyiceberg.catalog import Catalog, load_catalog
@@ -29,6 +30,22 @@ from pyiceberg.types import (
 from pyiceberg.utils.config import Config
 
 CATALOG_NAME: Final[str] = "testcat"
+
+CUSTOM_FILE_SCHEMA: Final[pa.Schema] = pa.schema(
+    [pa.field("id", pa.int64(), metadata={"comment": "File ID"})],
+    metadata={"comment": "File table"},
+)
+SAMPLE_JSON_ARROW_SCHEMA: Final[pa.Schema] = pa.schema(
+    [
+        pa.field(
+            "gene_id",
+            pa.string(),
+            nullable=False,
+            metadata={"comment": "Gene identifier", "jsonschema_type": "string"},
+        )
+    ],
+    metadata={"comment": "JSON Schema table description"},
+)
 
 SIMPLE_ICEBERG_SCHEMA: Final[Schema] = Schema(
     NestedField(1, "id", LongType(), required=True, doc="primary key"),

@@ -2,15 +2,18 @@
 
 import hashlib
 import logging
+from collections.abc import Callable
 from pathlib import Path
 from typing import BinaryIO, Final, Self
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 import pytest
+from tenacity import Retrying
 
 from cdm_data_loaders.io.core import (
     ChecksumMismatchError,
+    DownloadCore,
     DownloadError,
     NonRetryableDownloadError,
 )
@@ -422,3 +425,45 @@ def test_module_fetch_json_applies_timeout_and_headers(monkeypatch: pytest.Monke
     result = fetch_json(DOWNLOAD_URL, timeout=custom_timeout, extra_headers={"accept": "application/json"})
     assert result == {"accept": "application/json"}
     assert captured_timeout == [httpx.Timeout(custom_timeout)]
+
+
+@pytest.mark.parametrize(
+    ("exc_factory", "should_retry"),
+    [
+        pytest.param(lambda: ValueError("transient"), True, id="retries-listed-exception"),
+        pytest.param(lambda: RuntimeError("fatal"), False, id="fails-fast-on-unlisted-exception"),
+    ],
+)
+def test_download_core_retry_kwargs_honors_custom_retry_exceptions(
+    exc_factory: Callable[[], BaseException],
+    *,
+    should_retry: bool,
+) -> None:
+    """Retry only exceptions specified in retry_exceptions when building tenacity kwargs."""
+    max_attempts = 3
+    expected_retried_calls = 2
+    retrying = Retrying(
+        **DownloadCore.retry_kwargs(
+            max_attempts,
+            0.0,
+            0.0,
+            logging.getLogger(__name__),
+            retry_exceptions=(ValueError,),
+        )
+    )
+    calls = 0
+
+    def flaky() -> str:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise exc_factory()
+        return "ok"
+
+    if should_retry:
+        assert retrying(flaky) == "ok"
+        assert calls == expected_retried_calls
+    else:
+        with pytest.raises(RuntimeError, match="fatal"):
+            retrying(flaky)
+        assert calls == 1

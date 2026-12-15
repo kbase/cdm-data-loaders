@@ -40,7 +40,7 @@ from cdm_data_loaders.pipelines.xsv.exceptions import (
     UnsupportedXsvDialectError,
     XsvSchemaError,
 )
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 
 PIPELINE_NAME: Final[str] = "xsv"
@@ -183,7 +183,7 @@ class XsvIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
         ),
     ]
     entity_schemas: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(
             default=None,
             description=(

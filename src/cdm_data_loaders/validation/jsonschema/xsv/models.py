@@ -17,7 +17,7 @@ from pydantic import (
     SkipValidation,
 )
 
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 from cdm_data_loaders.validation.jsonschema.xsv_config import STANDARD_EXT, HeaderDialect, serialize_header_line
 
@@ -104,7 +104,7 @@ class FileNames(BaseModel):
 class CleanerValidatorArgs(BaseModel):
     """Parameters for running the XSV file clean and validate workflow.
 
-    :param NonEmptyStr qsv_cmd: Command for executing ``qsv``.
+    :param StrippedNonEmptyStr qsv_cmd: Command for executing ``qsv``.
     :param FilePath xsv_file_path: Path to the data file to validate.
     :param bytes header_bytes: Pre-serialized UTF-8 header bytes for headerless input files.
     :param ValidatedXsvSchema xsv_schema: Schema describing the XSV columns, types, and parsing configuration.
@@ -112,13 +112,13 @@ class CleanerValidatorArgs(BaseModel):
     :param DirectoryPath qsv_output_dir_path: Directory for qsv output from failed executions.
     :param DirectoryPath validated_file_dir_path: Directory for cleaned and validated files.
     :param list[ErrorRecord] errors: Errors accumulated during processing.
-    :param NonEmptyStr | None source_id: Identifier recorded for the input file in error records.
+    :param StrippedNonEmptyStr | None source_id: Identifier recorded for the input file in error records.
     :param FilePath | None first_pass_schema_path: Optional pre-written first-pass JSON Schema path reused across files.
     :param FilePath | None validated_schema_path: Optional pre-written second-pass JSON Schema path reused across files.
     :param dict[str, str] | None qsv_env_override: Optional pre-built ``qsv`` environment mapping reused across files.
     """
 
-    qsv_cmd: NonEmptyStr
+    qsv_cmd: StrippedNonEmptyStr
 
     xsv_file_path: FilePath
     header_bytes: Annotated[bytes, Field(min_length=1)]
@@ -131,7 +131,7 @@ class CleanerValidatorArgs(BaseModel):
 
     errors: list[ErrorRecord] = Field(default_factory=list)
 
-    source_id: NonEmptyStr | None = None
+    source_id: StrippedNonEmptyStr | None = None
     first_pass_schema_path: FilePath | None = None
     validated_schema_path: FilePath | None = None
     qsv_env_override: SkipValidation[dict[str, str] | None] = Field(default=None, exclude=True)

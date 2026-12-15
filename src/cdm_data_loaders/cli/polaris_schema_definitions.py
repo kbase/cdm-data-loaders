@@ -18,24 +18,15 @@ Pre-create all tables in a schema registry under a namespace::
 """
 
 import sys
-from collections.abc import Mapping, Sequence
 from logging import Logger, getLogger
-from pathlib import Path
-from typing import Annotated, Any, Final, Self
+from typing import Annotated, Final, Self
 
-import pyarrow as pa
 from pydantic import Field, TypeAdapter, model_validator
 from pydantic_settings import CliImplicitFlag, SettingsConfigDict
 
-from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.fields import DryRun
-from cdm_data_loaders.core.registry import (
-    ArrowSchemaRegistry,
-    load_module_attr,
-    load_python_module,
-    split_module_attr_spec,
-)
+from cdm_data_loaders.core.schema_loading import load_pyarrow_schema, load_pyarrow_schemas
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
 from cdm_data_loaders.utils.iceberg.catalog import (
     PolarisCatalogConfig,
@@ -51,11 +42,8 @@ from cdm_data_loaders.utils.iceberg.schema_sync import (
     SchemaDefinitionsReport,
     apply_namespace_schema_definitions,
     apply_schema_definitions,
-    extract_metadata_definition,
 )
-from cdm_data_loaders.utils.json_utils import load_json_mapping
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
-from cdm_data_loaders.validation.jsonschema.models import LocalDefsSchema
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 
 logger: Logger = getLogger(__name__)
 
@@ -81,7 +69,7 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin
     )
 
     table: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(
             default=None,
             description=(
@@ -91,7 +79,7 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin
         ),
     ]
     namespace: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(
             default=None,
             description=(
@@ -101,7 +89,7 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin
         ),
     ]
     schema_source: Annotated[
-        NonEmptyStr,
+        StrippedNonEmptyStr,
         Field(
             description=(
                 "PyArrow schema source: 'module.path[:ATTR]', 'path/to/schema.py[:ATTR]', or 'path/to/schema.json'"
@@ -109,14 +97,14 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin
         ),
     ]
     schema_key: Annotated[
-        NonEmptyStr | None,
+        StrippedNonEmptyStr | None,
         Field(
             default=None,
             description="Key in a schema mapping or ArrowSchemaRegistry; omit with --namespace to sync all schemas",
         ),
     ]
     metadata_keys: Annotated[
-        tuple[NonEmptyStr, ...],
+        tuple[StrippedNonEmptyStr, ...],
         Field(
             default=DEFAULT_DEFINITION_METADATA_KEY_NAMES,
             description="Ordered Arrow metadata keys inspected for table and field definitions",
@@ -141,200 +129,6 @@ class PolarisSchemaDefinitionsSettings(LoggerSettings, PolarisCatalogFieldsMixin
             msg = "Specify either 'table' (--table) or 'namespace' (--namespace), not both"
             raise ValueError(msg)
         return self
-
-
-def _select_schema_from_object(
-    obj: object,
-    source_label: str,
-    *,
-    schema_key: str | None = None,
-) -> pa.Schema:
-    """Extract a ``pa.Schema`` from a schema instance, mapping, or ``ArrowSchemaRegistry``.
-
-    :param object obj: candidate object exported by a schema module
-    :param str source_label: human-readable label for error messages
-    :param str | None schema_key: key within a schema mapping or ``ArrowSchemaRegistry``
-    :return pa.Schema: resolved PyArrow schema
-    :raises TypeError: if ``obj`` is not a ``pa.Schema`` or mapping of schemas
-    :raises ValueError: if ``schema_key`` is missing, unexpected, or not found
-    """
-    if isinstance(obj, pa.Schema):
-        if schema_key is not None:
-            msg = f"schema_key={schema_key!r} cannot be used because {source_label} is already a single pyarrow.Schema"
-            raise ValueError(msg)
-        return obj
-
-    mapping: Mapping[str, Any] | None = None
-    if isinstance(obj, ArrowSchemaRegistry):
-        mapping = obj.registry
-    elif isinstance(obj, Mapping):
-        mapping = obj
-
-    if mapping is None:
-        msg = (
-            f"{source_label} must be a pyarrow.Schema, ArrowSchemaRegistry, "
-            f"or Mapping[str, pyarrow.Schema], got {type(obj).__name__}"
-        )
-        raise TypeError(msg)
-
-    if schema_key is None:
-        available = ", ".join(sorted(str(k) for k in mapping))
-        msg = f"{source_label} contains multiple schemas ({available}); pass schema_key / --schema-key to select one"
-        raise ValueError(msg)
-
-    if schema_key not in mapping:
-        available = ", ".join(sorted(str(k) for k in mapping))
-        msg = f"Schema key {schema_key!r} not found in {source_label}; available keys: {available}"
-        raise ValueError(msg)
-
-    selected = mapping[schema_key]
-    if not isinstance(selected, pa.Schema):
-        msg = f"{source_label}[{schema_key!r}] must be a pyarrow.Schema, got {type(selected).__name__}"
-        raise TypeError(msg)
-    return selected
-
-
-def _load_json_schema_as_pyarrow(json_path: Path, *, schema_key: str | None = None) -> pa.Schema:
-    """Convert a JSON Schema file on disk into a ``pa.Schema``, preserving top-level ``description``.
-
-    :param Path json_path: path to a Draft 2020-12 JSON Schema file
-    :param str | None schema_key: disallowed for single-document JSON Schema files
-    :return pa.Schema: converted PyArrow schema with ``b"comment"`` table metadata when ``description`` is set
-    :raises ValueError: if ``schema_key`` is provided
-    :raises TypeError: if the JSON root is not an object
-    """
-    if schema_key is not None:
-        msg = f"schema_key={schema_key!r} is not supported when loading JSON Schema file {json_path}"
-        raise ValueError(msg)
-    raw = load_json_mapping(json_path)
-    validated = LocalDefsSchema(jsonschema=raw)
-    converted = JSONSchemaToPyArrow().convert(validated)
-    root_desc = validated.jsonschema.get("description")
-    if isinstance(root_desc, str) and root_desc.strip() and extract_metadata_definition(converted.metadata) is None:
-        merged_meta: dict[bytes | str, bytes | str] = dict(converted.metadata or {})
-        merged_meta[b"comment"] = root_desc
-        converted = converted.with_metadata(merged_meta)
-    return converted
-
-
-def load_pyarrow_schema(schema_source: str, *, schema_key: str | None = None) -> pa.Schema:
-    """Load a ``pa.Schema`` from a Python module/file spec or a JSON Schema file.
-
-    :param str schema_source: module path, Python file path (with ``:ATTR`` suffix if needed), or ``.json`` file path
-    :param str | None schema_key: key within a schema mapping or ``ArrowSchemaRegistry``
-    :return pa.Schema: loaded PyArrow schema
-    :raises ValueError: if no matching schema attribute can be resolved
-    """
-    target, attr_name = split_module_attr_spec(schema_source)
-    target_path = Path(target)
-    if attr_name is None and target_path.suffix.lower() == ".json":
-        return _load_json_schema_as_pyarrow(target_path, schema_key=schema_key)
-
-    if attr_name is not None:
-        resolved_target, resolved_attr, attr_val = load_module_attr(schema_source, attr_name, require_present=True)
-        return _select_schema_from_object(attr_val, f"{resolved_target}:{resolved_attr}", schema_key=schema_key)
-
-    module = load_python_module(target)
-
-    if schema_key is not None:
-        for candidate in ("OUTPUT_SCHEMAS", "SCHEMAS"):
-            if hasattr(module, candidate):
-                return _select_schema_from_object(
-                    getattr(module, candidate),
-                    f"{target}:{candidate}",
-                    schema_key=schema_key,
-                )
-        msg = f"Module {target!r} defines neither 'OUTPUT_SCHEMAS' nor 'SCHEMAS' for schema_key={schema_key!r}"
-        raise ValueError(msg)
-
-    if hasattr(module, "SCHEMA"):
-        return _select_schema_from_object(module.SCHEMA, f"{target}:SCHEMA")
-
-    msg = f"Module {target!r} has no default 'SCHEMA' attribute; specify '{target}:<ATTR>' or pass --schema-key"
-    raise ValueError(msg)
-
-
-def _select_schemas_from_object(
-    obj: object,
-    source_label: str,
-    *,
-    schema_key: str | None = None,
-) -> dict[str, pa.Schema]:
-    """Extract a ``dict[str, pa.Schema]`` from a schema mapping or ``ArrowSchemaRegistry``.
-
-    :param object obj: candidate object exported by a schema module
-    :param str source_label: human-readable label for error messages
-    :param str | None schema_key: optional single key filter within ``obj``
-    :return dict[str, pa.Schema]: mapping of unqualified table names to PyArrow schemas
-    :raises TypeError: if ``obj`` is not a mapping or contains a non-schema value
-    :raises ValueError: if ``obj`` is a single ``pa.Schema``, empty, has invalid keys, or misses ``schema_key``
-    """
-    if isinstance(obj, pa.Schema):
-        msg = f"{source_label} is a single pyarrow.Schema without table keys; pass --table '<namespace>.<table>' instead of --namespace"
-        raise TypeError(msg)
-
-    mapping: Mapping[str, Any] | None = None
-    if isinstance(obj, ArrowSchemaRegistry):
-        mapping = obj.registry
-    elif isinstance(obj, Mapping):
-        mapping = obj
-
-    if mapping is None:
-        msg = f"{source_label} must be an ArrowSchemaRegistry or Mapping[str, pyarrow.Schema], got {type(obj).__name__}"
-        raise TypeError(msg)
-
-    if not mapping:
-        msg = f"{source_label} contains no schemas"
-        raise ValueError(msg)
-
-    if schema_key is not None:
-        return {schema_key: _select_schema_from_object(obj, source_label, schema_key=schema_key)}
-
-    validated: dict[str, pa.Schema] = {}
-    for key, val in mapping.items():
-        if not isinstance(key, str) or not key.strip() or "." in key.strip():
-            msg = f"Table key {key!r} in {source_label} must be a non-empty unqualified name without '.'"
-            raise ValueError(msg)
-        if not isinstance(val, pa.Schema):
-            msg = f"{source_label}[{key!r}] must be a pyarrow.Schema, got {type(val).__name__}"
-            raise TypeError(msg)
-        validated[key.strip()] = val
-    return validated
-
-
-def load_pyarrow_schemas(schema_source: str, *, schema_key: str | None = None) -> dict[str, pa.Schema]:
-    """Load one or more keyed ``pa.Schema`` definitions from a Python module or file spec.
-
-    :param str schema_source: module path or Python file path (with ``:ATTR`` suffix if needed)
-    :param str | None schema_key: optional single key filter within the loaded schema mapping
-    :return dict[str, pa.Schema]: mapping of unqualified table names to PyArrow schemas
-    :raises ValueError: if ``schema_source`` defines a single schema or no schema mapping
-    """
-    target, attr_name = split_module_attr_spec(schema_source)
-    target_path = Path(target)
-    if attr_name is None and target_path.suffix.lower() == ".json":
-        msg = f"JSON Schema file {target} defines a single schema without table keys; pass --table '<namespace>.<table>' instead of --namespace"
-        raise ValueError(msg)
-
-    if attr_name is not None:
-        resolved_target, resolved_attr, attr_val = load_module_attr(schema_source, attr_name, require_present=True)
-        return _select_schemas_from_object(attr_val, f"{resolved_target}:{resolved_attr}", schema_key=schema_key)
-
-    module = load_python_module(target)
-    for candidate in ("OUTPUT_SCHEMAS", "SCHEMAS"):
-        if hasattr(module, candidate):
-            return _select_schemas_from_object(
-                getattr(module, candidate),
-                f"{target}:{candidate}",
-                schema_key=schema_key,
-            )
-
-    if hasattr(module, "SCHEMA"):
-        msg = f"Module {target!r} defines single 'SCHEMA' without table keys; pass --table '<namespace>.<table>' instead of --namespace"
-        raise ValueError(msg)
-
-    msg = f"Module {target!r} defines neither 'OUTPUT_SCHEMAS' nor 'SCHEMAS'"
-    raise ValueError(msg)
 
 
 def _log_report(report: SchemaDefinitionsReport) -> None:
@@ -402,18 +196,8 @@ def apply_polaris_definitions(
 
 
 cli = CliRunner(PolarisSchemaDefinitionsSettings, apply_polaris_definitions)
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """Parse CLI arguments and apply PyArrow schema definitions to a Polaris table.
-
-    :param Sequence[str] | None argv: CLI argument sequence (defaults to ``sys.argv[1:]`` when ``None``)
-    :return int: exit code ``0`` on completion
-    """
-    cli_args = list(argv) if argv is not None else None
-    cli.run(cli_args=cli_args)
-    return 0
+main = cli.main
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    cli()

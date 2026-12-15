@@ -231,3 +231,33 @@ def test_cli_runner_fail_frozen() -> None:
     runner = CliRunner(CtsSettings, action_fn)
     with pytest.raises(FrozenInstanceError):
         runner.settings_cls = LoggerSettings  # pyright: ignore[reportAttributeAccessIssue]
+
+
+@pytest.mark.parametrize(
+    ("exit_code", "raises_exit"),
+    [
+        pytest.param(0, False, id="zero-exit-code"),
+        pytest.param(1, True, id="nonzero-exit-code"),
+    ],
+)
+def test_cli_runner_main_and_call_exit_code_fn(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    exit_code: int,
+    *,
+    raises_exit: bool,
+) -> None:
+    """Map action_fn results via exit_code_fn in CliRunner.main and raise SystemExit in __call__ when non-zero."""
+    settings = make_cts_settings(CtsSettings, tmp_path, destination=LOCAL_FS_DEST)
+    _, action_fn = _make_recorder()
+    runner = CliRunner(CtsSettings, action_fn, exit_code_fn=lambda _res: exit_code)
+    argv = settings_to_argv(settings)
+    assert runner.main(tuple(argv)) == exit_code
+
+    monkeypatch.setattr(sys, "argv", ["prog", *argv])
+    if raises_exit:
+        with pytest.raises(SystemExit) as exc_info:
+            runner()
+        assert exc_info.value.code == exit_code
+    else:
+        assert runner() is None

@@ -82,6 +82,11 @@ class DestinationFieldsModel(BaseModel):
             {"dataset_name": "ds", "loader_file_format": "iceberg"},
             id="iceberg_enum_member",
         ),
+        pytest.param(
+            {"dataset_name": "  ds  "},
+            {"dataset_name": "ds", "loader_file_format": "parquet"},
+            id="stripped_dataset_name",
+        ),
     ],
 )
 def test_pipeline_fields_pass_valid_values(kwargs: dict[str, object], expected: dict[str, object]) -> None:
@@ -143,6 +148,11 @@ def test_destination_file_format_fail_rejects_file_listing() -> None:
             {"dataset_name": ""},
             [(("dataset_name",), "String should have at least 1 character")],
             id="empty_dataset_name",
+        ),
+        pytest.param(
+            {"dataset_name": "   "},
+            [(("dataset_name",), "String should have at least 1 character")],
+            id="whitespace_only_dataset_name",
         ),
         pytest.param({}, [(("dataset_name",), "Field required")], id="missing_dataset_name"),
     ],

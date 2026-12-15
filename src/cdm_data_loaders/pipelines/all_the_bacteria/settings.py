@@ -20,7 +20,7 @@ from cdm_data_loaders.datasets.all_the_bacteria.osf import (
     PROJECT_PART_REGEX,
     load_patterns,
 )
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 
 VERSION: Final[str] = "version"
 
@@ -37,7 +37,7 @@ class AtbSettings(FileFormatIngestSettings):
 
     loader_file_format: DestinationFileFormat  # type: ignore[assignment]
 
-    version: NonEmptyStr = Field(
+    version: StrippedNonEmptyStr = Field(
         default=ATB_VERSION,
         description="Name of the AllTheBacteria version to download",
     )

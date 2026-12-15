@@ -21,8 +21,6 @@ from pyiceberg.utils.config import Config
 
 from cdm_data_loaders.cli.polaris_schema_definitions import (
     PolarisSchemaDefinitionsSettings,
-    load_pyarrow_schema,
-    load_pyarrow_schemas,
     run_from_settings,
 )
 from cdm_data_loaders.cli.polaris_schema_definitions import (
@@ -44,6 +42,7 @@ from cdm_data_loaders.utils.iceberg.schema_sync import (
     prepare_arrow_schema_for_iceberg,
 )
 from tests.helpers.dlt_isolation import isolated_dlt_config
+from tests.helpers.iceberg_catalog import CUSTOM_FILE_SCHEMA, SAMPLE_JSON_ARROW_SCHEMA
 
 CATALOG_NAME: Final[str] = "polaristest"
 NAMESPACE: Final[str] = "bio_ns"
@@ -179,31 +178,48 @@ DEEP_ARROW_SCHEMA: Final[pa.Schema] = pa.schema(
 @pytest.mark.parametrize(
     ("metadata", "keys", "expected"),
     [
-        (None, ("doc", "comment"), None),
-        ({}, ("doc", "comment"), None),
-        ({b"xsd_type": b"xs:string"}, ("doc", "comment"), None),
-        ({b"doc": b"   ", b"comment": b"Fallback comment"}, ("doc", "comment"), "Fallback comment"),
-        ({b"comment": b"From comment", b"doc": b"From doc"}, ("doc", "comment"), "From doc"),
-        ({b"comment": b"From comment", b"doc": b"From doc"}, (b"comment", b"doc"), "From comment"),
-        ({b"description": b"From description"}, ("doc", "comment", "description"), "From description"),
-    ],
-    ids=[
-        "none_meta",
-        "empty_meta",
-        "other_key_only",
-        "blank_skipped",
-        "doc_priority",
-        "comment_priority",
-        "description_fallback",
+        pytest.param(None, ("doc", "comment"), None, id="none_meta"),
+        pytest.param({}, ("doc", "comment"), None, id="empty_meta"),
+        pytest.param({b"xsd_type": b"xs:string"}, ("doc", "comment"), None, id="other_key_only"),
+        pytest.param(
+            {b"doc": b"   ", b"comment": b"Fallback comment"},
+            ("doc", "comment"),
+            "Fallback comment",
+            id="blank_skipped",
+        ),
+        pytest.param(
+            {b"comment": b"From comment", b"doc": b"From doc"}, ("doc", "comment"), "From doc", id="doc_priority"
+        ),
+        pytest.param(
+            {b"comment": b"From comment", b"doc": b"From doc"},
+            (b"comment", b"doc"),
+            "From comment",
+            id="comment_priority",
+        ),
+        pytest.param(
+            {b"description": b"From description"},
+            ("doc", "comment", "description"),
+            "From description",
+            id="description_fallback",
+        ),
+        pytest.param(
+            ID_MAPPING_SCHEMA.metadata, None, "Standardised mapping data from UniProt", id="dotted-module-table"
+        ),
+        pytest.param(CUSTOM_FILE_SCHEMA.metadata, None, "File table", id="py-file-table"),
+        pytest.param(SAMPLE_JSON_ARROW_SCHEMA.metadata, None, "JSON Schema table description", id="json-schema-table"),
+        pytest.param(
+            SAMPLE_JSON_ARROW_SCHEMA.field("gene_id").metadata, None, "Gene identifier", id="json-schema-field"
+        ),
     ],
 )
 def test_extract_metadata_definition_cases(
     metadata: dict[bytes, bytes] | None,
-    keys: tuple[bytes | str, ...],
+    keys: tuple[bytes | str, ...] | None,
     expected: str | None,
 ) -> None:
-    """extract_metadata_definition respects key priority and skips missing or whitespace-only entries."""
-    assert extract_metadata_definition(metadata, keys) == expected
+    """extract_metadata_definition respects key priority, default keys, and skips missing or blank entries."""
+    result = extract_metadata_definition(metadata) if keys is None else extract_metadata_definition(metadata, keys)
+    assert result == expected
 
 
 @pytest.mark.parametrize(
@@ -393,21 +409,6 @@ MISMATCHED_UNMATCHED_FIELDS: Final[tuple[str, ...]] = (
     "payload_map.value.value.inner_c",
     "extra_col",
 )
-CUSTOM_FILE_SCHEMA: Final[pa.Schema] = pa.schema(
-    [pa.field("id", pa.int64(), metadata={"comment": "File ID"})],
-    metadata={"comment": "File table"},
-)
-SAMPLE_JSON_ARROW_SCHEMA: Final[pa.Schema] = pa.schema(
-    [
-        pa.field(
-            "gene_id",
-            pa.string(),
-            nullable=False,
-            metadata={"comment": "Gene identifier", "jsonschema_type": "string"},
-        )
-    ],
-    metadata={"comment": "JSON Schema table description"},
-)
 
 
 def build_mismatched_schemas() -> tuple[Schema, pa.Schema]:
@@ -538,160 +539,6 @@ def test_normalize_root_names_disabled_skips_snake_case_fallback() -> None:
     assert plan.unmatched_arrow_fields == ("recordId",)
 
 
-def write_schema_source_fixtures(tmp_path: Path) -> dict[str, Path]:
-    """Write temporary Python and JSON schema source files for load_pyarrow_schema tests."""
-    py_file = tmp_path / "custom_schemas.py"
-    py_file.write_text(
-        "import pyarrow as pa\n"
-        "SCHEMA = pa.schema([pa.field('id', pa.int64(), metadata={'comment': 'File ID'})], metadata={'comment': 'File table'})\n"
-        "SCHEMAS = {'alpha': SCHEMA}\n"
-        "BAD_MAP = {'alpha': 123}\n"
-        "NOT_A_SCHEMA = 42\n",
-        encoding="utf-8",
-    )
-    json_file = tmp_path / "sample.schema.json"
-    json_file.write_text(
-        json.dumps(
-            {
-                "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "type": "object",
-                "description": "JSON Schema table description",
-                "properties": {
-                    "gene_id": {"type": "string", "description": "Gene identifier"},
-                },
-                "required": ["gene_id"],
-            }
-        ),
-        encoding="utf-8",
-    )
-    bad_json = tmp_path / "list_root.json"
-    bad_json.write_text("[1, 2, 3]", encoding="utf-8")
-    empty_mod = tmp_path / "empty_mod.py"
-    empty_mod.write_text("X = 1\n", encoding="utf-8")
-    return {"py_file": py_file, "json_file": json_file, "bad_json": bad_json, "empty_mod": empty_mod}
-
-
-@pytest.mark.parametrize(
-    ("source_kind", "schema_key", "expected_schema"),
-    [
-        pytest.param("dotted_attr", None, ID_MAPPING_SCHEMA, id="dotted-module-attr"),
-        pytest.param("dotted_registry", "id_mapping", ID_MAPPING_SCHEMA, id="dotted-module-registry"),
-        pytest.param("py_file", None, CUSTOM_FILE_SCHEMA, id="py-file-default-schema"),
-        pytest.param("py_file", "alpha", CUSTOM_FILE_SCHEMA, id="py-file-keyed-mapping"),
-        pytest.param("json_file", None, SAMPLE_JSON_ARROW_SCHEMA, id="json-schema-file"),
-    ],
-)
-def test_load_pyarrow_schema_pass_sources(
-    tmp_path: Path,
-    source_kind: str,
-    schema_key: str | None,
-    expected_schema: pa.Schema,
-) -> None:
-    """load_pyarrow_schema loads dotted modules, registries, local .py files, and JSON Schemas."""
-    fixtures = write_schema_source_fixtures(tmp_path)
-    source_map = {
-        "dotted_attr": "cdm_data_loaders.schemas.uniprot.idmapping.schema:ID_MAPPING_SCHEMA",
-        "dotted_registry": "cdm_data_loaders.datasets.uniprot.idmapping:UNIPROT_IDMAPPING_OUTPUT_SCHEMAS",
-        "py_file": str(fixtures["py_file"]),
-        "json_file": str(fixtures["json_file"]),
-    }
-    loaded = load_pyarrow_schema(source_map[source_kind], schema_key=schema_key)
-    assert loaded.equals(expected_schema, check_metadata=True)
-
-
-@pytest.mark.parametrize(
-    ("source_kind", "field_name", "expected_definition"),
-    [
-        pytest.param("dotted_attr", None, "Standardised mapping data from UniProt", id="dotted-module-table"),
-        pytest.param("py_file", None, "File table", id="py-file-table"),
-        pytest.param("json_file", None, "JSON Schema table description", id="json-schema-table"),
-        pytest.param("json_file", "gene_id", "Gene identifier", id="json-schema-field"),
-    ],
-)
-def test_extract_metadata_definition_pass(
-    tmp_path: Path,
-    source_kind: str,
-    field_name: str | None,
-    expected_definition: str,
-) -> None:
-    """extract_metadata_definition extracts table and field definitions from loaded PyArrow schemas."""
-    fixtures = write_schema_source_fixtures(tmp_path)
-    source_map = {
-        "dotted_attr": "cdm_data_loaders.schemas.uniprot.idmapping.schema:ID_MAPPING_SCHEMA",
-        "py_file": str(fixtures["py_file"]),
-        "json_file": str(fixtures["json_file"]),
-    }
-    loaded = load_pyarrow_schema(source_map[source_kind])
-    target_metadata = loaded.field(field_name).metadata if field_name is not None else loaded.metadata
-    assert extract_metadata_definition(target_metadata) == expected_definition
-
-
-@pytest.mark.parametrize(
-    ("source_template", "schema_key", "error_type", "match"),
-    [
-        pytest.param("{py_file}:MISSING_ATTR", None, ValueError, "has no attribute", id="missing-module-attr"),
-        pytest.param(
-            "{py_file}:SCHEMA",
-            "alpha",
-            ValueError,
-            r"already a single pyarrow\.Schema",
-            id="schema-key-on-single-schema",
-        ),
-        pytest.param(
-            "{py_file}:NOT_A_SCHEMA",
-            None,
-            TypeError,
-            r"must be a pyarrow\.Schema",
-            id="non-schema-attribute",
-        ),
-        pytest.param("{py_file}:SCHEMAS", None, ValueError, "pass schema_key", id="mapping-missing-schema-key"),
-        pytest.param("{py_file}:SCHEMAS", "missing", ValueError, "not found", id="mapping-unknown-schema-key"),
-        pytest.param(
-            "{py_file}:BAD_MAP",
-            "alpha",
-            TypeError,
-            r"must be a pyarrow\.Schema",
-            id="mapping-non-schema-value",
-        ),
-        pytest.param(
-            "{empty_mod}",
-            "alpha",
-            ValueError,
-            "neither 'OUTPUT_SCHEMAS' nor 'SCHEMAS'",
-            id="module-missing-schema-mappings",
-        ),
-        pytest.param("{empty_mod}", None, ValueError, "no default 'SCHEMA'", id="module-missing-default-schema"),
-        pytest.param(
-            "{json_file}",
-            "alpha",
-            ValueError,
-            "not supported when loading JSON Schema",
-            id="json-schema-with-schema-key",
-        ),
-        pytest.param("{bad_json}", None, TypeError, "JSON object at root", id="json-schema-list-root"),
-        pytest.param(
-            r"C:\nonexistent\windows_schema.py",
-            None,
-            FileNotFoundError,
-            r"windows_schema\.py",
-            id="nonexistent-windows-path",
-        ),
-    ],
-)
-def test_load_pyarrow_schema_fail_invalid_sources(
-    tmp_path: Path,
-    source_template: str,
-    schema_key: str | None,
-    error_type: type[Exception],
-    match: str,
-) -> None:
-    """load_pyarrow_schema rejects missing attributes, invalid schema objects, and malformed files."""
-    fixtures = write_schema_source_fixtures(tmp_path)
-    schema_source = source_template.format(**fixtures)
-    with pytest.raises(error_type, match=match):
-        load_pyarrow_schema(schema_source, schema_key=schema_key)
-
-
 @pytest.mark.parametrize(
     "dry_run",
     [
@@ -749,24 +596,6 @@ def test_cli_main_applies_definitions_and_prints_json_report(
         else:
             assert updated_tbl.properties["comment"] == "Standardised mapping data from UniProt"
             assert collect_iceberg_docs(updated_tbl.schema()) == parsed_stdout["updated_fields"]
-
-
-def test_load_pyarrow_schema_blank_description_returns_none(tmp_path: Path) -> None:
-    """load_pyarrow_schema produces no metadata definition for whitespace-only descriptions."""
-    json_path = tmp_path / "blank_desc.json"
-    json_path.write_text(
-        json.dumps(
-            {
-                "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "type": "object",
-                "description": "   ",
-                "properties": {"id": {"type": "string"}},
-            }
-        ),
-        encoding="utf-8",
-    )
-    loaded = load_pyarrow_schema(str(json_path))
-    assert extract_metadata_definition(loaded.metadata) is None
 
 
 @pytest.mark.parametrize(
@@ -1192,86 +1021,6 @@ def test_polaris_schema_definitions_settings_fail_target_validation(kwargs: dict
     """PolarisSchemaDefinitionsSettings requires either table or namespace, never both or neither."""
     with pytest.raises(ValidationError, match=r"Specify either 'table'.*or 'namespace'"):
         PolarisSchemaDefinitionsSettings.model_validate(kwargs)
-
-
-@pytest.mark.parametrize(
-    ("source_kind", "schema_key", "expected_keys"),
-    [
-        pytest.param("uniprot_registry", None, ["raw_id_mapping", "id_mapping"], id="explicit-registry"),
-        pytest.param(
-            "gtdb_module",
-            None,
-            ["gtdb_metadata", "gtdb_taxonomy", "gtdb_vs_ncbi", "ncbi_vs_gtdb"],
-            id="module-output-schemas",
-        ),
-        pytest.param("gtdb_module", "gtdb_taxonomy", ["gtdb_taxonomy"], id="module-filtered-key"),
-        pytest.param("py_file", None, ["alpha"], id="py-file-schemas"),
-    ],
-)
-def test_load_pyarrow_schemas_pass(
-    tmp_path: Path,
-    source_kind: str,
-    schema_key: str | None,
-    expected_keys: list[str],
-) -> None:
-    """load_pyarrow_schemas loads ArrowSchemaRegistry and mapping attributes with optional schema_key filtering."""
-    fixtures = write_schema_source_fixtures(tmp_path)
-    source_map = {
-        "uniprot_registry": "cdm_data_loaders.datasets.uniprot.idmapping:UNIPROT_IDMAPPING_OUTPUT_SCHEMAS",
-        "gtdb_module": "cdm_data_loaders.datasets.gtdb.hooks",
-        "py_file": str(fixtures["py_file"]),
-    }
-    loaded = load_pyarrow_schemas(source_map[source_kind], schema_key=schema_key)
-    assert list(loaded) == expected_keys
-    assert all(isinstance(val, pa.Schema) for val in loaded.values())
-
-
-@pytest.mark.parametrize(
-    ("source_kind", "error_type", "match"),
-    [
-        pytest.param("json_file", ValueError, "pass --table", id="json-file-rejected"),
-        pytest.param("single_attr", TypeError, "single pyarrow.Schema", id="single-schema-attr-rejected"),
-        pytest.param("single_module", ValueError, "single 'SCHEMA'", id="single-schema-module-rejected"),
-        pytest.param("empty_mod", ValueError, "neither 'OUTPUT_SCHEMAS' nor 'SCHEMAS'", id="empty-module-rejected"),
-        pytest.param("non_mapping", TypeError, "must be an ArrowSchemaRegistry or Mapping", id="non-mapping-attr"),
-        pytest.param("empty_map", ValueError, "contains no schemas", id="empty-mapping"),
-        pytest.param("dotted_key", ValueError, "without '.'", id="dotted-key-rejected"),
-        pytest.param("bad_map", TypeError, r"must be a pyarrow\.Schema", id="non-schema-mapping-value"),
-    ],
-)
-def test_load_pyarrow_schemas_fail(
-    tmp_path: Path,
-    source_kind: str,
-    error_type: type[Exception],
-    match: str,
-) -> None:
-    """load_pyarrow_schemas rejects single schemas, JSON Schemas, empty mappings, and invalid entries."""
-    fixtures = write_schema_source_fixtures(tmp_path)
-    extra_file = tmp_path / "extra_schemas.py"
-    extra_file.write_text(
-        "import pyarrow as pa\n"
-        "SCHEMA = pa.schema([pa.field('id', pa.int64())])\n"
-        "EMPTY_MAP = {}\n"
-        "DOTTED_MAP = {'ns.tbl': SCHEMA}\n",
-        encoding="utf-8",
-    )
-    single_mod = tmp_path / "single_only.py"
-    single_mod.write_text(
-        "import pyarrow as pa\nSCHEMA = pa.schema([pa.field('id', pa.int64())])\n",
-        encoding="utf-8",
-    )
-    source_map = {
-        "json_file": str(fixtures["json_file"]),
-        "single_attr": f"{fixtures['py_file']}:SCHEMA",
-        "single_module": str(single_mod),
-        "empty_mod": str(fixtures["empty_mod"]),
-        "non_mapping": f"{fixtures['py_file']}:NOT_A_SCHEMA",
-        "empty_map": f"{extra_file}:EMPTY_MAP",
-        "dotted_key": f"{extra_file}:DOTTED_MAP",
-        "bad_map": f"{fixtures['py_file']}:BAD_MAP",
-    }
-    with pytest.raises(error_type, match=match):
-        load_pyarrow_schemas(source_map[source_kind])
 
 
 @pytest.mark.parametrize(

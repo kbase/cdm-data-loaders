@@ -8,8 +8,8 @@ from typing import Any, Final
 import pytest
 from pydantic import BaseModel, Field, NonNegativeInt
 
-from cdm_data_loaders.core.fields import NonEmptyStr
 from cdm_data_loaders.pipelines.jsonlines.settings import JsonlPydanticIngestSettings
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 from specs._loader.converter_spec import Case, Run
 from tests.helpers.cli_assertions import make_cts_settings, register_temp_module
 from tests.helpers.pyarrow_spec import load_fixture_attr, load_json_records

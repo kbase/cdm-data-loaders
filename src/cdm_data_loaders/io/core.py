@@ -87,17 +87,25 @@ class DownloadCore:
     )
 
     @staticmethod
-    def retry_kwargs(max_attempts: int, min_backoff: int, max_backoff: int, log: Logger) -> dict[str, Any]:
+    def retry_kwargs(
+        max_attempts: int,
+        min_backoff: float,
+        max_backoff: float,
+        log: Logger,
+        *,
+        retry_exceptions: tuple[type[BaseException], ...] = RETRYABLE_EXCEPTIONS,
+    ) -> dict[str, Any]:
         """Build tenacity retry configuration shared by sync and async downloaders.
 
         :param int max_attempts: maximum attempts before re-raising
-        :param int min_backoff: minimum exponential backoff in seconds
-        :param int max_backoff: maximum exponential backoff in seconds
+        :param float min_backoff: minimum exponential backoff in seconds
+        :param float max_backoff: maximum exponential backoff in seconds
         :param Logger log: logger used for pre-sleep retry warnings
-        :return dict[str, Any]: dictionary of keyword arguments for ``tenacity.retry`` or ``AsyncRetrying``
+        :param tuple[type[BaseException], ...] retry_exceptions: exception types eligible for retry
+        :return dict[str, Any]: dictionary of keyword arguments for ``tenacity.retry``, ``Retrying``, or ``AsyncRetrying``
         """
         return {
-            "retry": retry_if_exception_type(DownloadCore.RETRYABLE_EXCEPTIONS),
+            "retry": retry_if_exception_type(retry_exceptions),
             "stop": stop_after_attempt(max_attempts),
             "wait": wait_exponential(min=min_backoff, max=max_backoff),
             "reraise": True,

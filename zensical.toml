@@ -9,6 +9,7 @@ nav = [
   { "User Guides" = [
     { "CLI Reference" = "cli_reference.md" },
     { "Core and CTS Execution" = "core_cts_execution.md" },
+    { "CTS Workflow and Polaris Upload" = "cts_workflow_guide.md" },
     { "Table and Column Transforms" = "table_transforms.md" },
     { "JSONLines Ingestion" = "jsonlines_ingest.md" },
     { "UniProt and UniRef Ingestion" = "uniprot.md" },
