@@ -1,6 +1,8 @@
 """Unit tests for ``cdm_data_loaders.cli.cts_collect_outputs``."""
 
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Final
 
@@ -50,6 +52,7 @@ DEST_URI: Final[str] = "s3://cdm-lake/datasets/uniprot/cts_output"
     ],
 )
 def test_settings_defaults_and_overrides(
+    tmp_path: Path,
     kwargs: dict[str, Any],
     expected_ids: tuple[str, ...],
     *,
@@ -57,17 +60,67 @@ def test_settings_defaults_and_overrides(
     expected_dry_run: bool,
 ) -> None:
     """Verify CtsCollectOutputsSettings defaults and custom overrides."""
-    settings = CtsCollectOutputsSettings(**kwargs)
+    resolved_kwargs = dict(kwargs)
+    if resolved_kwargs.pop("use_retry_report", False):
+        report_file = tmp_path / "prior_report.json"
+        report_file.write_text("{}", encoding="utf-8")
+        resolved_kwargs["retry_report"] = report_file
+
+    settings = CtsCollectOutputsSettings(**resolved_kwargs)
     assert settings.job_id == expected_ids
-    assert settings.destination == kwargs["destination"]
+    assert settings.destination == resolved_kwargs.get("destination")
     assert settings.delete_source is expected_delete
     assert settings.dry_run is expected_dry_run
 
 
 @pytest.mark.parametrize(
+    ("kwargs", "expected_cts_timeout", "expected_s3_timeout"),
+    [
+        pytest.param(
+            {"job_id": ("job-1",), "destination": DEST_URI},
+            None,
+            None,
+            id="default-timeouts-none",
+        ),
+        pytest.param(
+            {"job_id": ("job-1",), "destination": DEST_URI, "cts_timeout": 45.0, "s3_timeout": 300.0},
+            45.0,
+            300.0,
+            id="explicit-timeouts",
+        ),
+    ],
+)
+def test_settings_timeouts_and_retry_report_without_destination(
+    tmp_path: Path,
+    kwargs: dict[str, Any],
+    expected_cts_timeout: float | None,
+    expected_s3_timeout: float | None,
+) -> None:
+    """Verify timeout settings and allowing omitted destination when retry_report is provided."""
+    settings = CtsCollectOutputsSettings(**kwargs)
+    assert settings.cts_timeout == expected_cts_timeout
+    assert settings.s3_timeout == expected_s3_timeout
+
+    report_path = tmp_path / "report.json"
+    report_path.write_text("{}", encoding="utf-8")
+    retry_settings = CtsCollectOutputsSettings(retry_report=report_path)
+    assert retry_settings.retry_report == report_path
+    assert retry_settings.destination is None
+
+
+@pytest.mark.parametrize(
     ("kwargs", "match"),
     [
-        pytest.param({"destination": DEST_URI}, "Provide at least one --job-id or --jobs-file", id="no-job-sources"),
+        pytest.param(
+            {"destination": DEST_URI},
+            "Provide at least one --job-id, --jobs-file, or --retry-report",
+            id="no-job-sources",
+        ),
+        pytest.param(
+            {"job_id": ("job-1",)},
+            "Provide --destination unless --retry-report is specified",
+            id="missing-destination-without-retry-report",
+        ),
         pytest.param(
             {"job_id": ("job-1",), "destination": "/local/cts_output"}, "String should match pattern", id="non-s3-dest"
         ),
@@ -80,6 +133,21 @@ def test_settings_defaults_and_overrides(
             {"jobs_file": Path("/nonexistent/jobs.txt"), "destination": DEST_URI},
             "Path does not point to a file",
             id="nonexistent-jobs-file",
+        ),
+        pytest.param(
+            {"retry_report": Path("/nonexistent/report.json")},
+            "Path does not point to a file",
+            id="nonexistent-retry-report",
+        ),
+        pytest.param(
+            {"job_id": ("job-1",), "destination": DEST_URI, "cts_timeout": 0},
+            "greater than 0",
+            id="non-positive-cts-timeout",
+        ),
+        pytest.param(
+            {"job_id": ("job-1",), "destination": DEST_URI, "s3_timeout": -10},
+            "greater than 0",
+            id="non-positive-s3-timeout",
         ),
     ],
 )
@@ -172,3 +240,134 @@ def test_collect_outputs_programmatic_wrapper(monkeypatch: pytest.MonkeyPatch) -
         dry_run=True,
     )
     assert collect_outputs(settings) == stub_report
+
+
+@pytest.mark.parametrize(
+    ("report_delete_source", "extra_cli_args", "expected_job_ids", "expected_dest", "expected_delete"),
+    [
+        pytest.param(
+            True,
+            [],
+            ("job-failed-1", "job-failed-2"),
+            DEST_URI,
+            True,
+            id="inherits-destination-and-delete-source-true",
+        ),
+        pytest.param(
+            False,
+            [],
+            ("job-failed-1", "job-failed-2"),
+            DEST_URI,
+            False,
+            id="inherits-destination-and-delete-source-false",
+        ),
+        pytest.param(
+            True,
+            ["--destination", "s3://cdm-lake/override", "--no-delete-source"],
+            ("job-failed-1", "job-failed-2"),
+            "s3://cdm-lake/override",
+            False,
+            id="overrides-destination-and-no-delete-source",
+        ),
+        pytest.param(
+            False,
+            ["--delete-source", "--job-id", "job-extra"],
+            ("job-extra", "job-failed-1", "job-failed-2"),
+            DEST_URI,
+            True,
+            id="overrides-delete-source-and-adds-job-id",
+        ),
+    ],
+)
+def test_main_retry_report_inheritance_and_overrides(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    report_delete_source: bool,
+    extra_cli_args: list[str],
+    expected_job_ids: tuple[str, ...],
+    expected_dest: str,
+    *,
+    expected_delete: bool,
+) -> None:
+    """Retry failed_jobs from --retry-report, inheriting destination and delete_source unless overridden."""
+    prior_report = CollectionReport(
+        destination=DEST_URI,
+        delete_source=report_delete_source,
+        dry_run=False,
+        collected_jobs=(),
+        skipped_jobs=(),
+        failed_jobs=(
+            FailedJobResult(job_id="job-failed-1", error="Read timeout"),
+            FailedJobResult(job_id="job-failed-2", error="ClientError"),
+        ),
+    )
+    report_file = tmp_path / "prior_collect.json"
+    report_file.write_text(prior_report.model_dump_json(), encoding="utf-8")
+
+    captured: list[CollectOutputsRequest] = []
+    stub_report = CollectionReport(
+        destination=expected_dest,
+        delete_source=expected_delete,
+        dry_run=False,
+        collected_jobs=(),
+        skipped_jobs=(),
+        failed_jobs=(),
+    )
+
+    def _fake_run(_client: object, request: CollectOutputsRequest) -> CollectionReport:
+        captured.append(request)
+        return stub_report
+
+    monkeypatch.setattr("cdm_data_loaders.cli.cts_collect_outputs.run_collect_outputs", _fake_run)
+    exit_code = main(["--retry-report", str(report_file), "--token", TEST_BEARER_VAL, *extra_cli_args])
+
+    assert exit_code == 0
+    assert captured[0].job_ids == expected_job_ids
+    assert captured[0].destination == expected_dest
+    assert captured[0].delete_source is expected_delete
+
+
+def test_main_forwards_cts_and_s3_timeouts(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Forward --cts-timeout and --s3-timeout CLI options to CTS and S3 client helpers."""
+    seen_cts_timeouts: list[float | None] = []
+    seen_s3_timeouts: list[float | None] = []
+    stub_report = CollectionReport(
+        destination=DEST_URI,
+        delete_source=False,
+        dry_run=False,
+        collected_jobs=(),
+        skipped_jobs=(),
+        failed_jobs=(),
+    )
+
+    @contextmanager
+    def _fake_s3_ctx(*, read_timeout: float | None = None, connect_timeout: float | None = None) -> Iterator[None]:
+        _ = connect_timeout
+        seen_s3_timeouts.append(read_timeout)
+        yield
+
+    @contextmanager
+    def _fake_cts_client(_token: object, _url: object, *, timeout: float | None = None) -> Iterator[object]:
+        seen_cts_timeouts.append(timeout)
+        yield object()
+
+    monkeypatch.setattr("cdm_data_loaders.cli.cts_collect_outputs.configured_s3_client", _fake_s3_ctx)
+    monkeypatch.setattr("cdm_data_loaders.cli.cts_collect_outputs.connect_cts_client", _fake_cts_client)
+    monkeypatch.setattr("cdm_data_loaders.cli.cts_collect_outputs.run_collect_outputs", lambda _c, _r: stub_report)
+
+    exit_code = main(
+        [
+            "--job-id",
+            "job-1",
+            "--destination",
+            DEST_URI,
+            "--cts-timeout",
+            "45",
+            "--s3-timeout",
+            "300",
+        ]
+    )
+
+    assert exit_code == 0
+    assert seen_cts_timeouts == [45.0]
+    assert seen_s3_timeouts == [300.0]

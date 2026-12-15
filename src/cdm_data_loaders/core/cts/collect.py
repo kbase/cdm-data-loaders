@@ -14,9 +14,11 @@ from cdm_data_loaders.io.cts.client import CtsClient
 from cdm_data_loaders.io.cts.exceptions import CtsApiError, CtsJobLogsNotFoundError
 from cdm_data_loaders.io.cts.models import CtsJobRecord, CtsJobState, CtsS3File
 from cdm_data_loaders.io.s3.object_utils import (
+    copy_and_verify_object,
     copy_and_verify_object_if_changed,
     delete_objects,
     get_object_crc64nvme,
+    object_exists,
     put_object_bytes,
 )
 from cdm_data_loaders.utils.pydantic_utils import S3UriStr, StrippedNonEmptyStr
@@ -50,6 +52,7 @@ class CollectedJobResult(BaseModel):
     files_copied: NonNegativeInt
     files_skipped_existing: NonNegativeInt
     logs_saved: NonNegativeInt
+    logs_skipped_existing: NonNegativeInt = 0
     source_deleted: bool
     warnings: tuple[str, ...] = ()
 
@@ -102,30 +105,67 @@ class _JobsManifestPayload(BaseModel):
     submitted_jobs: list[_JobIdEntry]
 
 
+class _CollectionReportJobsPayload(BaseModel):
+    """Minimal Step 2 collection report envelope carrying ``failed_jobs`` entries."""
+
+    model_config = ConfigDict(extra="allow", frozen=True)
+
+    failed_jobs: list[_JobIdEntry]
+
+
 JOB_ID_LIST_ADAPTER: Final[TypeAdapter[list[StrippedNonEmptyStr]]] = TypeAdapter(list[StrippedNonEmptyStr])
 
 
+def load_collection_report(report_file: Path) -> CollectionReport:
+    """Load and validate a prior Step 2 :class:`CollectionReport` JSON file.
+
+    :param Path report_file: path to a ``CollectionReport`` JSON file
+    :return CollectionReport: parsed and validated collection report
+    :raises FileNotFoundError: if ``report_file`` does not exist
+    :raises ValueError: if ``report_file`` does not contain valid JSON
+    """
+    if not report_file.is_file():
+        msg = f"Collection report file does not exist: {report_file}"
+        raise FileNotFoundError(msg)
+    raw_text = report_file.read_text(encoding="utf-8")
+    try:
+        parsed = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        msg = f"Invalid JSON in collection report {report_file}: {exc}"
+        raise ValueError(msg) from exc
+    return CollectionReport.model_validate(parsed)
+
+
 def _parse_json_jobs_payload(parsed: object, jobs_file: Path) -> list[str]:
-    """Extract job IDs from a parsed JSON manifest or array payload.
+    """Extract job IDs from a parsed JSON manifest, collection report, or array payload.
 
     :param object parsed: decoded JSON value read from ``jobs_file``
     :param Path jobs_file: source file path used in validation error messages
     :return list[str]: non-empty stripped job ID strings
-    :raises ValueError: if the JSON structure is unsupported or contains invalid entries
+    :raises ValueError: if the JSON structure is unsupported, ambiguous, or contains invalid entries
     """
     if isinstance(parsed, dict):
+        if "submitted_jobs" in parsed and "failed_jobs" in parsed:
+            msg = f"Ambiguous JSON structure in {jobs_file}; found both 'submitted_jobs' and 'failed_jobs'"
+            raise ValueError(msg)
+        if "failed_jobs" in parsed:
+            report_payload = _CollectionReportJobsPayload.model_validate(parsed)
+            return [entry.job_id for entry in report_payload.failed_jobs]
         manifest = _JobsManifestPayload.model_validate(parsed)
         return [entry.job_id for entry in manifest.submitted_jobs]
 
     if isinstance(parsed, list):
         return JOB_ID_LIST_ADAPTER.validate_python(parsed)
 
-    msg = f"Unsupported JSON structure in {jobs_file}; expected object with 'submitted_jobs' or list of strings"
+    msg = (
+        f"Unsupported JSON structure in {jobs_file}; "
+        "expected object with 'submitted_jobs' or 'failed_jobs', or list of strings"
+    )
     raise ValueError(msg)
 
 
 def _parse_jobs_file(jobs_file: Path) -> list[str]:
-    """Load job IDs from a Step 1 JSON manifest, JSON string array, or line-delimited text file.
+    """Load job IDs from a Step 1 manifest, Step 2 report, JSON array, or line-delimited text file.
 
     :param Path jobs_file: path to the jobs file
     :return list[str]: extracted job ID strings
@@ -144,11 +184,16 @@ def _parse_jobs_file(jobs_file: Path) -> list[str]:
     return _parse_json_jobs_payload(parsed, jobs_file)
 
 
-def load_job_ids(job_ids: Sequence[str], jobs_file: Path | None = None) -> list[str]:
-    """Load, validate, and deduplicate CTS job IDs from CLI args and an optional jobs file.
+def load_job_ids(
+    job_ids: Sequence[str],
+    jobs_file: Path | None = None,
+    retry_report: CollectionReport | None = None,
+) -> list[str]:
+    """Load, validate, and deduplicate CTS job IDs from CLI args, a jobs file, and/or a retry report.
 
     :param Sequence[str] job_ids: explicit job IDs supplied on the command line
-    :param Path | None jobs_file: optional path to Step 1 manifest, JSON array, or plain-text job ID list
+    :param Path | None jobs_file: optional path to Step 1 manifest, Step 2 report, JSON array, or plain-text job ID list
+    :param CollectionReport | None retry_report: optional parsed prior ``CollectionReport`` whose ``failed_jobs`` are retried
     :return list[str]: deduplicated job IDs preserving first-seen order
     :raises FileNotFoundError: if ``jobs_file`` does not exist
     :raises ValueError: if no job IDs are found or any entry is malformed or blank
@@ -164,9 +209,15 @@ def load_job_ids(job_ids: Sequence[str], jobs_file: Path | None = None) -> list[
     if jobs_file is not None:
         combined.extend(_parse_jobs_file(jobs_file))
 
+    if retry_report is not None:
+        combined.extend(entry.job_id for entry in retry_report.failed_jobs)
+
     deduped = list(dict.fromkeys(combined))
     if not deduped:
-        msg = "No job IDs supplied via --job-id or --jobs-file"
+        if retry_report is not None and not job_ids and jobs_file is None:
+            msg = "No job IDs supplied; collection report has no failed_jobs to retry"
+        else:
+            msg = "No job IDs supplied via --job-id, --jobs-file, or --retry-report"
         raise ValueError(msg)
     return deduped
 
@@ -221,6 +272,44 @@ def _validate_job_outputs(job_record: CtsJobRecord) -> list[CtsS3File]:
     return outputs
 
 
+def _stage_output_transfers(
+    outputs: Sequence[CtsS3File],
+    job_output_dir: str,
+    job_dest_prefix: str,
+    *,
+    dry_run: bool,
+) -> tuple[list[tuple[str, str, str, bool]], int]:
+    """Verify source checksums and skip destination objects whose CRC64NVME already matches.
+
+    :param Sequence[CtsS3File] outputs: verified output entries from CTS
+    :param str job_output_dir: CTS ``job_input.output_dir`` prefix
+    :param str job_dest_prefix: destination S3 prefix ``<destination>/<job_id>``
+    :param bool dry_run: skip destination existence checks when ``True``
+    :return tuple[list[tuple[str, str, str, bool]], int]: ``(staged_transfers, files_skipped_existing)``
+    :raises ValueError: if a source object lacks CRC64NVME or mismatches the CTS digest
+    """
+    staged: list[tuple[str, str, str, bool]] = []
+    files_skipped_existing = 0
+
+    for item in outputs:
+        rel_path = extract_relative_output_path(item.file, job_output_dir)
+        dest_path = f"{job_dest_prefix}/output/{rel_path}"
+        if not dry_run and item.crc64nvme is not None and get_object_crc64nvme(dest_path) == item.crc64nvme:
+            files_skipped_existing += 1
+            continue
+
+        src_crc = get_object_crc64nvme(item.file)
+        if src_crc is None:
+            msg = f"Source output object {item.file} is missing ChecksumCRC64NVME"
+            raise ValueError(msg)
+        if item.crc64nvme is not None and src_crc != item.crc64nvme:
+            msg = f"Source CRC64NVME mismatch for {item.file}: CTS reported {item.crc64nvme}, S3 has {src_crc}"
+            raise ValueError(msg)
+        staged.append((item.file, dest_path, src_crc, item.crc64nvme is not None))
+
+    return staged, files_skipped_existing
+
+
 def _verify_and_copy_outputs(
     outputs: Sequence[CtsS3File],
     job_output_dir: str,
@@ -235,32 +324,37 @@ def _verify_and_copy_outputs(
     :param str job_dest_prefix: destination S3 prefix ``<destination>/<job_id>``
     :param bool dry_run: skip S3 copy writes when ``True``
     :return tuple[int, int]: ``(files_copied, files_skipped_existing)``
-    :raises ValueError: if a source object lacks CRC64NVME or mismatches the CTS digest
+    :raises RuntimeError: if one or more staged S3 transfers fail or time out
     """
-    staged: list[tuple[str, str, str]] = []
-    for item in outputs:
-        rel_path = extract_relative_output_path(item.file, job_output_dir)
-        src_crc = get_object_crc64nvme(item.file)
-        if src_crc is None:
-            msg = f"Source output object {item.file} is missing ChecksumCRC64NVME"
-            raise ValueError(msg)
-        if item.crc64nvme is not None and src_crc != item.crc64nvme:
-            msg = f"Source CRC64NVME mismatch for {item.file}: CTS reported {item.crc64nvme}, S3 has {src_crc}"
-            raise ValueError(msg)
-        dest_path = f"{job_dest_prefix}/output/{rel_path}"
-        staged.append((item.file, dest_path, src_crc))
-
+    staged, files_skipped_existing = _stage_output_transfers(
+        outputs,
+        job_output_dir,
+        job_dest_prefix,
+        dry_run=dry_run,
+    )
     if dry_run:
         return 0, 0
 
     files_copied = 0
-    files_skipped_existing = 0
-    for src_path, dest_path, expected_crc in staged:
-        _, copied = copy_and_verify_object_if_changed(src_path, dest_path, expected_crc64nvme=expected_crc)
-        if copied:
-            files_copied += 1
-        else:
-            files_skipped_existing += 1
+    copy_errors: list[str] = []
+    for src_path, dest_path, expected_crc, dest_checked in staged:
+        try:
+            if dest_checked:
+                copy_and_verify_object(src_path, dest_path, expected_crc64nvme=expected_crc)
+                files_copied += 1
+            else:
+                _, copied = copy_and_verify_object_if_changed(src_path, dest_path, expected_crc64nvme=expected_crc)
+                if copied:
+                    files_copied += 1
+                else:
+                    files_skipped_existing += 1
+        except (ClientError, BotoCoreError, RuntimeError, OSError) as exc:
+            logger.warning("Failed transferring %s to %s: %s", src_path, dest_path, exc)
+            copy_errors.append(f"{src_path}: {exc}")
+
+    if copy_errors:
+        msg = f"Failed transferring {len(copy_errors)} of {len(outputs)} output file(s): " + "; ".join(copy_errors)
+        raise RuntimeError(msg)
     return files_copied, files_skipped_existing
 
 
@@ -286,16 +380,17 @@ def _collect_container_logs(
     job_id: str,
     num_containers: int,
     job_dest_prefix: str,
-) -> tuple[int, list[str], bool]:
+) -> tuple[int, int, list[str], bool]:
     """Download each container's ``stdout`` and ``stderr`` logs from CTS and upload to ``cts_logs/``.
 
     :param CtsClient cts_client: configured CTS REST client
     :param str job_id: CTS job identifier
     :param int num_containers: number of containers launched for the job
     :param str job_dest_prefix: destination S3 prefix ``<destination>/<job_id>``
-    :return tuple[int, list[str], bool]: ``(logs_saved, warnings, has_blocking_error)``
+    :return tuple[int, int, list[str], bool]: ``(logs_saved, logs_skipped_existing, warnings, has_blocking_error)``
     """
     logs_saved = 0
+    logs_skipped_existing = 0
     warnings: list[str] = []
     has_blocking_error = False
 
@@ -303,6 +398,19 @@ def _collect_container_logs(
         for stderr in (False, True):
             stream_name = "stderr" if stderr else "stdout"
             dest_log_path = f"{job_dest_prefix}/cts_logs/container_{container_num}_{stream_name}.log"
+            try:
+                already_exists = object_exists(dest_log_path)
+            except (ClientError, BotoCoreError, OSError) as exc:
+                warnings.append(
+                    f"Failed checking container {container_num} {stream_name} log at {dest_log_path}: {exc}"
+                )
+                has_blocking_error = True
+                continue
+
+            if already_exists:
+                logs_skipped_existing += 1
+                continue
+
             try:
                 log_bytes = cts_client.get_container_log(job_id, container_num, stderr=stderr)
             except CtsJobLogsNotFoundError as exc:
@@ -315,13 +423,15 @@ def _collect_container_logs(
 
             try:
                 put_object_bytes(log_bytes, dest_log_path, content_type="text/plain")
-            except (ClientError, BotoCoreError, OSError):
-                warnings.append(f"Failed to upload container {container_num} {stream_name} log to {dest_log_path}")
+            except (ClientError, BotoCoreError, OSError) as exc:
+                warnings.append(
+                    f"Failed to upload container {container_num} {stream_name} log to {dest_log_path}: {exc}"
+                )
                 has_blocking_error = True
             else:
                 logs_saved += 1
 
-    return logs_saved, warnings, has_blocking_error
+    return logs_saved, logs_skipped_existing, warnings, has_blocking_error
 
 
 def _delete_source_outputs(outputs: Sequence[CtsS3File]) -> tuple[bool, list[str]]:
@@ -337,7 +447,11 @@ def _delete_source_outputs(outputs: Sequence[CtsS3File]) -> tuple[bool, list[str
 
     warnings: list[str] = []
     for bucket, key_map in keys_by_bucket.items():
-        errors = delete_objects(bucket, list(key_map))
+        try:
+            errors = delete_objects(bucket, list(key_map))
+        except (ClientError, BotoCoreError, OSError) as exc:
+            warnings.append(f"Failed deleting objects in {bucket}: {exc}")
+            continue
         warnings.extend(f"Failed deleting {bucket}/{err.get('Key', '?')}: {err}" for err in errors)
     return len(warnings) == 0, warnings
 
@@ -382,10 +496,10 @@ def collect_single_job(
             )
         exit_codes = cts_client.get_exit_codes(job_id)
         _upload_job_metadata(job_dest_prefix, raw_job, exit_codes)
-    except (CtsApiError, ValueError, RuntimeError, OSError) as exc:
+    except (CtsApiError, ClientError, BotoCoreError, ValueError, RuntimeError, OSError) as exc:
         return FailedJobResult(job_id=job_id, error=str(exc))
 
-    logs_saved, warnings, has_blocking_error = _collect_container_logs(
+    logs_saved, logs_skipped_existing, warnings, has_blocking_error = _collect_container_logs(
         cts_client,
         job_id,
         job_record.job_input.num_containers,
@@ -406,6 +520,7 @@ def collect_single_job(
         files_copied=files_copied,
         files_skipped_existing=files_skipped_existing,
         logs_saved=logs_saved,
+        logs_skipped_existing=logs_skipped_existing,
         source_deleted=source_deleted,
         warnings=tuple(warnings),
     )

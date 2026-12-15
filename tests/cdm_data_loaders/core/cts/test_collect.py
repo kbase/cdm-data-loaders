@@ -8,17 +8,21 @@ from typing import Any, Final
 
 import httpx
 import pytest
+from botocore.exceptions import ClientError, ReadTimeoutError
 from pydantic import ValidationError
+from types_boto3_s3.client import S3Client
 
 from cdm_data_loaders.core.cts import collect
 from cdm_data_loaders.core.cts.collect import (
     BLOCKED_LOG_DELETE_WARNING,
     CollectedJobResult,
+    CollectionReport,
     CollectOutputsRequest,
     FailedJobResult,
     SkippedJobResult,
     collect_single_job,
     extract_relative_output_path,
+    load_collection_report,
     load_job_ids,
     run_collect_outputs,
 )
@@ -66,6 +70,30 @@ LOG_PATH_PARTS: Final[int] = 5
             id="json-array-deduped",
         ),
         pytest.param(
+            [],
+            json.dumps(
+                {
+                    "destination": DEST_URI,
+                    "delete_source": False,
+                    "dry_run": False,
+                    "collected_jobs": [
+                        {
+                            "job_id": "job-done",
+                            "dest_prefix": f"{DEST_URI}/job-done",
+                            "files_copied": 1,
+                            "files_skipped_existing": 0,
+                            "logs_saved": 2,
+                            "source_deleted": False,
+                        }
+                    ],
+                    "skipped_jobs": [{"job_id": "job-running", "state": "job_submitted"}],
+                    "failed_jobs": [{"job_id": "job-timeout-1", "error": "Read timeout"}],
+                }
+            ),
+            ["job-timeout-1"],
+            id="step2-collection-report-failed-jobs",
+        ),
+        pytest.param(
             ["  job-a  ", "job-b"],
             "# comment\n\njob-b\njob-c\n",
             ["job-a", "job-b", "job-c"],
@@ -79,10 +107,66 @@ def test_load_job_ids_parses_and_deduplicates(
     file_content: str,
     expected: list[str],
 ) -> None:
-    """Load, strip, and deduplicate job IDs from CLI args, JSON manifests, lists, and text files."""
+    """Load, strip, and deduplicate job IDs from CLI args, JSON manifests, reports, lists, and text files."""
     jobs_file = tmp_path / "jobs.txt"
     jobs_file.write_text(file_content, encoding="utf-8")
     assert load_job_ids(cli_ids, jobs_file) == expected
+
+
+@pytest.mark.parametrize(
+    ("cli_ids", "file_content", "retry_failed_ids", "expected"),
+    [
+        pytest.param(
+            ["job-cli"],
+            json.dumps(["job-file", "job-cli"]),
+            ["job-retry-1", "job-file", "job-retry-2"],
+            ["job-cli", "job-file", "job-retry-1", "job-retry-2"],
+            id="combines-and-deduplicates-sources",
+        ),
+        pytest.param(
+            [],
+            None,
+            ["job-retry-only"],
+            ["job-retry-only"],
+            id="retry-report-only",
+        ),
+    ],
+)
+def test_load_job_ids_with_retry_report(
+    tmp_path: Path,
+    cli_ids: list[str],
+    file_content: str | None,
+    retry_failed_ids: list[str],
+    expected: list[str],
+) -> None:
+    """Merge and deduplicate failed_jobs from a parsed CollectionReport with CLI and file inputs."""
+    jobs_file: Path | None = None
+    if file_content is not None:
+        jobs_file = tmp_path / "jobs.json"
+        jobs_file.write_text(file_content, encoding="utf-8")
+    report = CollectionReport(
+        destination=DEST_URI,
+        delete_source=False,
+        dry_run=False,
+        collected_jobs=(),
+        skipped_jobs=(),
+        failed_jobs=tuple(FailedJobResult(job_id=jid, error="timeout") for jid in retry_failed_ids),
+    )
+    assert load_job_ids(cli_ids, jobs_file, report) == expected
+
+
+def test_load_job_ids_rejects_empty_retry_report() -> None:
+    """Raise ValueError when retry_report has no failed_jobs and no other job sources are given."""
+    empty_report = CollectionReport(
+        destination=DEST_URI,
+        delete_source=False,
+        dry_run=False,
+        collected_jobs=(),
+        skipped_jobs=(),
+        failed_jobs=(),
+    )
+    with pytest.raises(ValueError, match="no failed_jobs to retry"):
+        load_job_ids([], retry_report=empty_report)
 
 
 @pytest.mark.parametrize(
@@ -131,6 +215,30 @@ def test_load_job_ids_parses_and_deduplicates(
             "Unsupported JSON structure",
             id="json-scalar",
         ),
+        pytest.param(
+            [],
+            "ambiguous.json",
+            json.dumps({"submitted_jobs": [{"job_id": "j1"}], "failed_jobs": [{"job_id": "j2", "error": "err"}]}),
+            ValueError,
+            "Ambiguous JSON structure",
+            id="ambiguous-manifest-and-report",
+        ),
+        pytest.param(
+            [],
+            "empty_failed_report.json",
+            json.dumps({"failed_jobs": []}),
+            ValueError,
+            "No job IDs supplied",
+            id="report-with-empty-failed-jobs",
+        ),
+        pytest.param(
+            [],
+            "blank_failed_job_id.json",
+            json.dumps({"failed_jobs": [{"job_id": "   ", "error": "err"}]}),
+            ValidationError,
+            "at least 1 character",
+            id="report-with-blank-job-id",
+        ),
     ],
 )
 def test_load_job_ids_rejects_invalid_inputs(
@@ -149,6 +257,97 @@ def test_load_job_ids_rejects_invalid_inputs(
             jobs_file.write_text(file_content, encoding="utf-8")
     with pytest.raises(exc_cls, match=match):
         load_job_ids(cli_ids, jobs_file)
+
+
+@pytest.mark.parametrize(
+    ("payload", "expected_skipped_logs"),
+    [
+        pytest.param(
+            {
+                "destination": DEST_URI,
+                "delete_source": True,
+                "dry_run": False,
+                "collected_jobs": [
+                    {
+                        "job_id": "job-ok",
+                        "dest_prefix": f"{DEST_URI}/job-ok",
+                        "files_copied": 2,
+                        "files_skipped_existing": 1,
+                        "logs_saved": 1,
+                        "logs_skipped_existing": 1,
+                        "source_deleted": True,
+                    }
+                ],
+                "skipped_jobs": [],
+                "failed_jobs": [{"job_id": "job-bad", "error": "Read timeout"}],
+            },
+            1,
+            id="current-report-schema",
+        ),
+        pytest.param(
+            {
+                "destination": DEST_URI,
+                "delete_source": False,
+                "dry_run": False,
+                "collected_jobs": [
+                    {
+                        "job_id": "job-legacy",
+                        "dest_prefix": f"{DEST_URI}/job-legacy",
+                        "files_copied": 1,
+                        "files_skipped_existing": 0,
+                        "logs_saved": 2,
+                        "source_deleted": False,
+                    }
+                ],
+                "skipped_jobs": [],
+                "failed_jobs": [{"job_id": "job-bad", "error": "Read timeout"}],
+            },
+            0,
+            id="legacy-report-without-logs-skipped-existing",
+        ),
+    ],
+)
+def test_load_collection_report_parses_valid_and_legacy_reports(
+    tmp_path: Path,
+    payload: dict[str, Any],
+    expected_skipped_logs: int,
+) -> None:
+    """Parse current and legacy CollectionReport JSON files cleanly."""
+    report_path = tmp_path / "collect_report.json"
+    report_path.write_text(json.dumps(payload), encoding="utf-8")
+    loaded = load_collection_report(report_path)
+    assert loaded.destination == DEST_URI
+    assert loaded.collected_jobs[0].logs_skipped_existing == expected_skipped_logs
+    assert [f.job_id for f in loaded.failed_jobs] == ["job-bad"]
+
+
+@pytest.mark.parametrize(
+    ("file_name", "content", "exc_cls", "match"),
+    [
+        pytest.param("missing.json", None, FileNotFoundError, "does not exist", id="missing-report-file"),
+        pytest.param("bad.json", "{not-json", ValueError, "Invalid JSON in collection report", id="invalid-json"),
+        pytest.param(
+            "wrong_shape.json",
+            json.dumps({"submitted_jobs": []}),
+            ValidationError,
+            "destination",
+            id="schema-mismatch",
+        ),
+    ],
+)
+def test_load_collection_report_rejects_invalid_files(
+    tmp_path: Path,
+    file_name: str,
+    content: str | None,
+    exc_cls: type[Exception],
+    match: str,
+) -> None:
+    """Reject missing, non-JSON, or schema-invalid collection report files."""
+    report_path = tmp_path / file_name
+    if content is not None:
+        report_path.write_text(content, encoding="utf-8")
+    with pytest.raises(exc_cls, match=match):
+        load_collection_report(report_path)
 
 
 @pytest.mark.parametrize(
@@ -480,6 +679,187 @@ def test_collect_single_job_failure_cases(
 
 
 @pytest.mark.s3
+def test_collect_single_job_continues_copying_on_timeout_and_recovers_on_retry(
+    mock_s3_client: S3Client,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Copy remaining files when one times out, preserve sources, and complete cleanly on retry."""
+    job_id = "job-partial-timeout"
+    files = ["part_a.parquet", "part_b.parquet"]
+    outputs: list[dict[str, str]] = []
+    for rel in files:
+        src = f"{CTS_BUCKET}/out/{job_id}/{rel}"
+        crc = _seed_cts_output(src, f"payload-{rel}".encode())
+        outputs.append({"file": src, "crc64nvme": crc})
+
+    payload = _build_job_response(job_id, outputs=outputs)
+    real_copy_object = mock_s3_client.copy_object
+
+    def _timeout_on_part_a(**kwargs: str | dict[str, str]) -> object:
+        if str(kwargs.get("Key", "")).endswith("part_a.parquet"):
+            raise ReadTimeoutError(endpoint_url="http://localhost:9000")
+        return real_copy_object(**kwargs)  # pyright: ignore[reportArgumentType]
+
+    monkeypatch.setattr(mock_s3_client, "copy_object", _timeout_on_part_a)
+    first_req = CollectOutputsRequest(job_ids=(job_id,), destination=DEST_URI, delete_source=True)
+    with _mock_cts_client({job_id: (200, payload)}) as client:
+        first_result = collect_single_job(client, job_id, first_req)
+
+    assert isinstance(first_result, FailedJobResult)
+    assert "Failed transferring 1 of 2 output file(s)" in first_result.error
+    assert "part_a.parquet" in first_result.error
+    assert object_exists(f"{DEST_URI}/{job_id}/output/part_b.parquet")
+    assert not object_exists(f"{DEST_URI}/{job_id}/output/part_a.parquet")
+    assert not object_exists(f"{DEST_URI}/{job_id}/cts_job.json")
+    assert object_exists(f"{CTS_BUCKET}/out/{job_id}/part_a.parquet")
+    assert object_exists(f"{CTS_BUCKET}/out/{job_id}/part_b.parquet")
+
+    monkeypatch.setattr(mock_s3_client, "copy_object", real_copy_object)
+    with _mock_cts_client({job_id: (200, payload)}) as client:
+        retry_result = collect_single_job(client, job_id, first_req)
+
+    assert isinstance(retry_result, CollectedJobResult)
+    assert retry_result.files_copied == 1
+    assert retry_result.files_skipped_existing == 1
+    assert retry_result.logs_saved == LOGS_PER_SINGLE_CONTAINER
+    assert retry_result.logs_skipped_existing == 0
+    assert retry_result.source_deleted is True
+    assert get_object_bytes(f"{DEST_URI}/{job_id}/output/part_a.parquet") == b"payload-part_a.parquet"
+    assert get_object_bytes(f"{DEST_URI}/{job_id}/output/part_b.parquet") == b"payload-part_b.parquet"
+    assert object_exists(f"{DEST_URI}/{job_id}/cts_job.json")
+    assert not object_exists(f"{CTS_BUCKET}/out/{job_id}/part_a.parquet")
+    assert not object_exists(f"{CTS_BUCKET}/out/{job_id}/part_b.parquet")
+
+
+@pytest.mark.s3
+@pytest.mark.parametrize(
+    ("failure_stage", "expected_error_substr"),
+    [
+        pytest.param("head-timeout", "Read timeout on endpoint URL", id="head-object-read-timeout"),
+        pytest.param("metadata-put-error", "InternalError", id="metadata-put-client-error"),
+    ],
+)
+def test_collect_single_job_returns_failed_result_on_s3_staging_or_metadata_errors(
+    mock_s3_client: S3Client,
+    monkeypatch: pytest.MonkeyPatch,
+    failure_stage: str,
+    expected_error_substr: str,
+) -> None:
+    """Convert S3 ReadTimeoutError and ClientError during staging or metadata upload into FailedJobResult."""
+    job_id = "job-s3-err"
+    src = f"{CTS_BUCKET}/out/{job_id}/part.parquet"
+    crc = _seed_cts_output(src, b"data")
+    payload = _build_job_response(job_id, outputs=[{"file": src, "crc64nvme": crc}])
+
+    if failure_stage == "head-timeout":
+        real_head = mock_s3_client.head_object
+
+        def _timeout_head(**kwargs: str) -> object:
+            if kwargs.get("Bucket") == CTS_BUCKET:
+                raise ReadTimeoutError(endpoint_url="http://localhost:9000")
+            return real_head(**kwargs)  # pyright: ignore[reportArgumentType]
+
+        monkeypatch.setattr(mock_s3_client, "head_object", _timeout_head)
+    else:
+        real_put = mock_s3_client.put_object
+
+        def _error_put(**kwargs: str | bytes) -> object:
+            if str(kwargs.get("Key", "")).endswith("cts_job.json"):
+                raise ClientError({"Error": {"Code": "InternalError", "Message": "S3 timeout"}}, "PutObject")
+            return real_put(**kwargs)  # pyright: ignore[reportArgumentType]
+
+        monkeypatch.setattr(mock_s3_client, "put_object", _error_put)
+
+    req = CollectOutputsRequest(job_ids=(job_id,), destination=DEST_URI, delete_source=True)
+    with _mock_cts_client({job_id: (200, payload)}) as client:
+        result = collect_single_job(client, job_id, req)
+
+    monkeypatch.undo()
+    assert isinstance(result, FailedJobResult)
+    assert expected_error_substr in result.error
+    assert object_exists(src)
+
+
+@pytest.mark.s3
+@pytest.mark.usefixtures("mock_s3_client")
+def test_collect_single_job_skips_already_saved_logs_on_retry() -> None:
+    """Skip downloading and uploading container logs that already exist in destination S3."""
+    job_id = "job-logs-retry"
+    src = f"{CTS_BUCKET}/out/{job_id}/report.txt"
+    crc = _seed_cts_output(src, b"status: completed\n")
+    put_object_bytes(b"existing-stdout\n", f"{DEST_URI}/{job_id}/cts_logs/container_0_stdout.log")
+    put_object_bytes(b"existing-stderr\n", f"{DEST_URI}/{job_id}/cts_logs/container_0_stderr.log")
+    payload = _build_job_response(job_id, outputs=[{"file": src, "crc64nvme": crc}])
+    req = CollectOutputsRequest(job_ids=(job_id,), destination=DEST_URI, delete_source=False)
+
+    failing_logs = {
+        (job_id, 0, False): (500, b'{"error": {"message": "should not be requested"}}'),
+        (job_id, 0, True): (500, b'{"error": {"message": "should not be requested"}}'),
+    }
+    with _mock_cts_client({job_id: (200, payload)}, logs=failing_logs) as client:
+        result = collect_single_job(client, job_id, req)
+
+    assert isinstance(result, CollectedJobResult)
+    assert result.logs_saved == 0
+    assert result.logs_skipped_existing == LOGS_PER_SINGLE_CONTAINER
+    assert result.warnings == ()
+
+
+@pytest.mark.s3
+def test_collect_single_job_log_exists_check_error_blocks_delete_source(
+    mock_s3_client: S3Client,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Block source deletion when checking existing destination logs raises an S3 timeout or error."""
+    job_id = "job-log-check-err"
+    src = f"{CTS_BUCKET}/out/{job_id}/report.txt"
+    crc = _seed_cts_output(src, b"status: completed\n")
+    payload = _build_job_response(job_id, outputs=[{"file": src, "crc64nvme": crc}])
+    real_head = mock_s3_client.head_object
+
+    def _log_check_timeout(**kwargs: str) -> object:
+        if "cts_logs/" in str(kwargs.get("Key", "")):
+            raise ReadTimeoutError(endpoint_url="http://localhost:9000")
+        return real_head(**kwargs)  # pyright: ignore[reportArgumentType]
+
+    monkeypatch.setattr(mock_s3_client, "head_object", _log_check_timeout)
+    req = CollectOutputsRequest(job_ids=(job_id,), destination=DEST_URI, delete_source=True)
+    with _mock_cts_client({job_id: (200, payload)}) as client:
+        result = collect_single_job(client, job_id, req)
+
+    assert isinstance(result, CollectedJobResult)
+    assert result.source_deleted is False
+    assert any("Failed checking container" in warning for warning in result.warnings)
+    assert BLOCKED_LOG_DELETE_WARNING in result.warnings
+    assert object_exists(src)
+
+
+@pytest.mark.s3
+def test_collect_single_job_delete_source_s3_error_warns_without_failing(
+    mock_s3_client: S3Client,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Record a warning and preserve CollectedJobResult when source deletion times out."""
+    job_id = "job-delete-timeout"
+    src = f"{CTS_BUCKET}/out/{job_id}/report.txt"
+    crc = _seed_cts_output(src, b"status: completed\n")
+    payload = _build_job_response(job_id, outputs=[{"file": src, "crc64nvme": crc}])
+
+    def _delete_timeout(**_kwargs: object) -> object:
+        raise ReadTimeoutError(endpoint_url="http://localhost:9000")
+
+    monkeypatch.setattr(mock_s3_client, "delete_objects", _delete_timeout)
+    req = CollectOutputsRequest(job_ids=(job_id,), destination=DEST_URI, delete_source=True)
+    with _mock_cts_client({job_id: (200, payload)}) as client:
+        result = collect_single_job(client, job_id, req)
+
+    assert isinstance(result, CollectedJobResult)
+    assert result.source_deleted is False
+    assert any(f"Failed deleting objects in {CTS_BUCKET}" in warning for warning in result.warnings)
+    assert object_exists(src)
+
+
+@pytest.mark.s3
 @pytest.mark.usefixtures("mock_s3_client")
 def test_run_collect_outputs_continues_batch_across_collected_skipped_and_failed() -> None:
     """Continue processing remaining jobs in a batch when one job is skipped or fails."""
@@ -501,8 +881,8 @@ def test_run_collect_outputs_continues_batch_across_collected_skipped_and_failed
 
 @pytest.mark.parametrize(
     "field_name",
-    ["files_copied", "files_skipped_existing", "logs_saved"],
-    ids=["files_copied", "files_skipped_existing", "logs_saved"],
+    ["files_copied", "files_skipped_existing", "logs_saved", "logs_skipped_existing"],
+    ids=["files_copied", "files_skipped_existing", "logs_saved", "logs_skipped_existing"],
 )
 def test_collected_job_result_rejects_negative_counts(field_name: str) -> None:
     """Reject negative file and log counters on CollectedJobResult."""
