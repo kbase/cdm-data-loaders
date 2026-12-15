@@ -59,11 +59,19 @@ def resolve_cts_url(cts_url: AnyHttpUrl | str | None) -> str:
     return env_url or str(DEFAULT_CTS_HTTP_URL)
 
 
-def connect_cts_client(token: SecretStr | None = None, cts_url: AnyHttpUrl | str | None = None) -> CtsClient:
+def connect_cts_client(
+    token: SecretStr | None = None,
+    cts_url: AnyHttpUrl | str | None = None,
+    *,
+    timeout: float | None = None,
+) -> CtsClient:
     """Create a :class:`CtsClient` from optional overrides or CTS environment variables.
 
     :param SecretStr | None token: optional explicit bearer token secret
     :param AnyHttpUrl | str | None cts_url: optional explicit CTS service base URL
+    :param float | None timeout: optional per-request HTTP timeout in seconds
     :return CtsClient: configured CTS REST client
     """
+    if timeout is not None:
+        return CtsClient(resolve_cts_token(token), base_url=resolve_cts_url(cts_url), timeout=timeout)
     return CtsClient(resolve_cts_token(token), base_url=resolve_cts_url(cts_url))

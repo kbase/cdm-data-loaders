@@ -1,7 +1,8 @@
 """Unit tests for ``cdm_data_loaders.core.cts.connection``."""
 
+import httpx
 import pytest
-from pydantic import AnyHttpUrl, SecretStr
+from pydantic import AnyHttpUrl, SecretStr, ValidationError
 
 from cdm_data_loaders.core.cts.connection import (
     CtsConnectionFieldsMixin,
@@ -100,3 +101,15 @@ def test_cts_connection_fields_mixin_and_connect_cts_client(monkeypatch: pytest.
     with connect_cts_client(fields.token, fields.cts_url) as client:
         assert isinstance(client, CtsClient)
         assert repr(client).startswith("CtsClient(base_url='https://cts.example.org/services/cts'")
+
+
+def test_connect_cts_client_applies_and_validates_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Forward positive timeout to CtsClient and reject non-positive values."""
+    monkeypatch.setenv("KBASE_AUTH_TOKEN", "env-token")
+    with connect_cts_client(timeout=120.0) as client:
+        http_client = vars(client)["_http"]
+        assert isinstance(http_client, httpx.Client)
+        assert http_client.timeout == httpx.Timeout(120.0)
+
+    with pytest.raises(ValidationError, match="greater than 0"):
+        connect_cts_client(timeout=0)

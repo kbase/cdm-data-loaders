@@ -1,6 +1,7 @@
 """Tests for S3 client creation and caching using moto to mock AWS S3."""
 
 import re
+from typing import Final
 
 import pytest
 from botocore.exceptions import PartialCredentialsError
@@ -8,6 +9,7 @@ from moto import mock_aws
 
 from cdm_data_loaders.io.s3 import client
 from cdm_data_loaders.io.s3.client import (
+    configured_s3_client,
     get_s3_client,
     has_cached_s3_client,
     reset_s3_client,
@@ -274,3 +276,55 @@ def test_get_s3_client_returns_same_instance() -> None:
 
     reset_s3_client()
     assert not has_cached_s3_client()
+
+
+TEST_READ_TIMEOUT: Final[float] = 180.0
+TEST_CONNECT_TIMEOUT: Final[float] = 15.0
+ALT_READ_TIMEOUT: Final[float] = 240.0
+ALT_CONNECT_TIMEOUT: Final[float] = 20.0
+
+
+@mock_aws
+@pytest.mark.s3
+def test_get_s3_client_applies_custom_timeouts(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify get_s3_client applies positive read_timeout and connect_timeout to boto3 Config."""
+    prep_client_init(monkeypatch)
+    s3_client = get_s3_client(read_timeout=TEST_READ_TIMEOUT, connect_timeout=TEST_CONNECT_TIMEOUT)
+    assert s3_client.meta.config.read_timeout == TEST_READ_TIMEOUT  # pyright: ignore[reportAttributeAccessIssue]
+    assert s3_client.meta.config.connect_timeout == TEST_CONNECT_TIMEOUT  # pyright: ignore[reportAttributeAccessIssue]
+    reset_s3_client()
+
+
+@pytest.mark.s3
+@pytest.mark.parametrize(
+    ("kwargs", "match"),
+    [
+        pytest.param({"read_timeout": 0}, "read_timeout must be positive", id="zero-read-timeout"),
+        pytest.param({"read_timeout": -5.0}, "read_timeout must be positive", id="negative-read-timeout"),
+        pytest.param({"connect_timeout": 0}, "connect_timeout must be positive", id="zero-connect-timeout"),
+        pytest.param({"connect_timeout": -1.0}, "connect_timeout must be positive", id="negative-connect-timeout"),
+    ],
+)
+def test_get_s3_client_rejects_non_positive_timeouts(kwargs: dict[str, float], match: str) -> None:
+    """Reject zero or negative read_timeout and connect_timeout values."""
+    with pytest.raises(ValueError, match=match):
+        get_s3_client(**kwargs)
+
+
+@mock_aws
+@pytest.mark.s3
+def test_configured_s3_client_noop_and_temporary_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Leave client state untouched when timeouts are None and restore previous client on exit."""
+    prep_client_init(monkeypatch)
+    with configured_s3_client():
+        assert not has_cached_s3_client()
+
+    original = get_s3_client()
+    with configured_s3_client(read_timeout=ALT_READ_TIMEOUT, connect_timeout=ALT_CONNECT_TIMEOUT):
+        overridden = get_s3_client()
+        assert overridden is not original
+        assert overridden.meta.config.read_timeout == ALT_READ_TIMEOUT  # pyright: ignore[reportAttributeAccessIssue]
+        assert overridden.meta.config.connect_timeout == ALT_CONNECT_TIMEOUT  # pyright: ignore[reportAttributeAccessIssue]
+
+    assert get_s3_client() is original
+    reset_s3_client()

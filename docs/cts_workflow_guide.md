@@ -48,11 +48,11 @@ See the [CLI Reference](cli_reference.md#cts_ingest_submit) for all `cts_ingest_
 
 ## Step 2: Output Collection (`cts_collect_outputs`)
 
-`cts_collect_outputs` ([`src/cdm_data_loaders/cli/cts_collect_outputs.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/cts_collect_outputs.py)) queries the CTS REST API for one or more jobs (`--job-id` or `--jobs-file`), verifies output object `CRC64NVME` checksums, server-side copies outputs into `cdm-lake` under `--destination/<job_id>/output/`, writes `cts_job.json`, and downloads container `STDOUT`/`STDERR` logs into `cts_logs/`.
+`cts_collect_outputs` ([`src/cdm_data_loaders/cli/cts_collect_outputs.py`](https://github.com/kbase/cdm-data-loaders/blob/develop/src/cdm_data_loaders/cli/cts_collect_outputs.py)) queries the CTS REST API for one or more jobs (`--job-id`, `--jobs-file`, or `--retry-report`), verifies output object `CRC64NVME` checksums, server-side copies outputs into `cdm-lake` under `--destination/<job_id>/output/`, writes `cts_job.json`, and downloads container `STDOUT`/`STDERR` logs into `cts_logs/`.
 
 - **Non-`complete` jobs**: Skipped cleanly and recorded in `skipped_jobs` (with `state` and `error`) without writing to `cdm-lake` or modifying CTS objects.
 - **Explicit `--delete-source`**: CTS output objects are deleted only when `--delete-source` is explicitly set and every output copy, `cts_job.json`, and container log transfer succeeds and verifies without blocking errors.
-- **Idempotency**: Existing destination files whose `CRC64NVME` already matches the expected checksum are skipped on re-runs.
+- **Idempotency and incomplete-transfer retries**: Existing destination output files whose `CRC64NVME` already matches the expected checksum and already-saved container logs (`logs_skipped_existing`) are skipped on re-runs. Per-file S3 timeouts or errors are captured in `failed_jobs` so the rest of the batch continues. Pass a prior `CollectionReport` JSON via `--retry-report` (inheriting `destination` and `delete_source` unless overridden) or `--jobs-file` to retry its `failed_jobs`, and tune `--s3-timeout` / `--cts-timeout` for large transfers.
 
 ```bash
 # Preview job status checks and source verification without copying or deleting
@@ -69,6 +69,13 @@ uv run cts_collect_outputs \
   --cts-url https://berdl.kbase.us/apis/cts \
   --delete-source \
   --report-out pubmed_collect_report.json
+
+# Retry only failed_jobs from an incomplete CollectionReport with longer S3/CTS timeouts
+uv run cts_collect_outputs \
+  --retry-report pubmed_collect_report.json \
+  --s3-timeout 300 \
+  --cts-timeout 60 \
+  --report-out pubmed_collect_retry_report.json
 ```
 
 See the [CLI Reference](cli_reference.md#cts_collect_outputs) for all `cts_collect_outputs` options and environment variables.
