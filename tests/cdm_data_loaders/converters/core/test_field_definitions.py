@@ -48,6 +48,12 @@ def test_load_field_definitions_pass_returns_immutable_mapping(tmp_path: Path) -
     ("definitions", "error_type", "match"),
     [
         pytest.param({"name": ""}, ValidationError, "String should have at least 1 character", id="empty-definition"),
+        pytest.param(
+            {"name": "   "},
+            ValidationError,
+            "String should have at least 1 character",
+            id="whitespace-definition",
+        ),
         pytest.param({"name": 1}, ValidationError, "Input should be a valid string", id="non-string-definition"),
         pytest.param({"nested..name": "Name"}, ValueError, "empty segments", id="empty-path-segment"),
     ],

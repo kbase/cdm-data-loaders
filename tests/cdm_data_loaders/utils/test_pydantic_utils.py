@@ -13,6 +13,7 @@ from cdm_data_loaders.utils.pydantic_utils import (
     MappingInstance,
     NonBlankStr,
     NonEmptyStr,
+    StrippedNonEmptyStr,
     instance_pydantic_schema,
     iter_active_computed_fields,
     iter_active_model_fields,
@@ -23,13 +24,19 @@ if TYPE_CHECKING:
 
 
 def test_string_constraint_aliases_validate_expected_inputs() -> None:
-    """NonEmptyStr, CharStr, and NonBlankStr enforce length and non-whitespace rules."""
+    """NonEmptyStr, StrippedNonEmptyStr, CharStr, and NonBlankStr enforce length and whitespace rules."""
     assert TypeAdapter(NonEmptyStr).validate_python("a") == "a"
+    assert TypeAdapter(NonEmptyStr).validate_python(" x ") == " x "
+    assert TypeAdapter(StrippedNonEmptyStr).validate_python("  abc  ") == "abc"
     assert TypeAdapter(CharStr).validate_python(",") == ","
     assert TypeAdapter(NonBlankStr).validate_python(" x ") == " x "
 
     with pytest.raises(ValidationError):
         TypeAdapter(NonEmptyStr).validate_python("")
+    with pytest.raises(ValidationError):
+        TypeAdapter(StrippedNonEmptyStr).validate_python("")
+    with pytest.raises(ValidationError):
+        TypeAdapter(StrippedNonEmptyStr).validate_python("   ")
     with pytest.raises(ValidationError):
         TypeAdapter(CharStr).validate_python("ab")
     with pytest.raises(ValidationError):

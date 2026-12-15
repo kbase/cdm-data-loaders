@@ -58,7 +58,7 @@ from cdm_data_loaders.pipelines.jsonlines.exceptions import (
     UnsupportedJsonlArrowSchemaError,
     UnsupportedJsonlSchemaDialectError,
 )
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
 from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
 
@@ -226,7 +226,7 @@ class JsonlPydanticIngestSettings(JsonlIngestSettings):
     _model_registry: ModelRegistry = PrivateAttr()
 
     entity_models: Annotated[
-        NonEmptyStr,
+        StrippedNonEmptyStr,
         Field(
             description=(
                 "Dotted import path to a module that defines `ENTITY_MODELS: dict[str, type[BaseModel]]`. "
@@ -270,7 +270,7 @@ class JsonlJsonschemaIngestSettings(JsonlIngestSettings):
     _schema_registry: SchemaRegistry = PrivateAttr()
 
     entity_schemas: Annotated[
-        NonEmptyStr,
+        StrippedNonEmptyStr,
         Field(
             description=(
                 "Dotted import path to a module that defines `ENTITY_SCHEMAS: dict[str, dict]`. "

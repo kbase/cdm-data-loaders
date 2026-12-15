@@ -32,7 +32,7 @@ from cdm_data_loaders.core.transforms.routing import route_and_coerce_record
 from cdm_data_loaders.core.transforms.settings_mixin import TransformSettingsMixin
 from cdm_data_loaders.pipelines.runner import run_pipeline
 from cdm_data_loaders.readers.xml import clear_xml_element, stream_elements
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 
 logger: Logger = getLogger(__name__)
 
@@ -47,7 +47,7 @@ XML_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
 )
 
 XmlTag = Annotated[
-    NonEmptyStr,
+    StrippedNonEmptyStr,
     Field(
         description="XML tag to capture the contents of",
     ),

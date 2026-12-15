@@ -1,6 +1,9 @@
 [normalize.data_writer]
 disable_compression = "false"
 
+[normalize.parquet_normalizer]
+add_dlt_load_id = true
+
 [runtime]
 http_show_error_body = "true"
 log_level = "WARNING"

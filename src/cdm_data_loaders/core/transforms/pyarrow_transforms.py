@@ -35,8 +35,8 @@ import pyarrow.compute as pc
 from bioregistry import normalize_prefix
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, StringConstraints, validate_call
 
-from cdm_data_loaders.core.fields import NonEmptyStr
 from cdm_data_loaders.utils.arrow_schema import ARROW_LIST_TYPES, is_any_string_type
+from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
 
 logger: Logger = getLogger(__name__)
 

@@ -1,8 +1,9 @@
 """Utilities for s3 interaction."""
 
+import io
 import itertools
 import shutil
-from collections.abc import Callable, Iterator
+from collections.abc import Buffer, Callable, Iterator
 from contextlib import contextmanager
 from http import HTTPStatus
 from logging import Logger, getLogger
@@ -180,6 +181,156 @@ def get_object_bytes_if_exists(s3_path: str) -> bytes | None:
     return None
 
 
+def get_object_crc64nvme(s3_path: str) -> str | None:
+    """Return the ``ChecksumCRC64NVME`` digest of ``s3_path`` or ``None`` if absent.
+
+    :param str s3_path: S3 path including the bucket name
+    :return str | None: base64-encoded CRC64NVME digest, or ``None`` when the object or checksum is absent
+    """
+    info = get_existing_object_info(s3_path)
+    if info is None:
+        return None
+    checksum = info.get("ChecksumCRC64NVME")
+    return str(checksum) if checksum else None
+
+
+def copy_and_verify_object(
+    source_s3_path: str,
+    dest_s3_path: str,
+    *,
+    expected_crc64nvme: str | None = None,
+) -> str:
+    """Server-side copy ``source_s3_path`` to ``dest_s3_path`` and verify ``ChecksumCRC64NVME``.
+
+    :param str source_s3_path: source S3 path including the bucket name
+    :param str dest_s3_path: destination S3 path including the bucket name
+    :param str | None expected_crc64nvme: optional expected CRC64NVME digest; defaults to source object's checksum
+    :return str: verified destination ``ChecksumCRC64NVME`` digest
+    :raises RuntimeError: if S3 copy fails or the copied object lacks ``ChecksumCRC64NVME``
+    :raises ValueError: if the destination checksum differs from ``expected``
+    """
+    expected = expected_crc64nvme if expected_crc64nvme is not None else get_object_crc64nvme(source_s3_path)
+    resp = copy_object(source_s3_path, dest_s3_path)
+    status_code = resp.get("ResponseMetadata", {}).get("HTTPStatusCode")
+    if status_code != SUCCESS_RESPONSE:
+        msg = f"Failed to copy {source_s3_path} to {dest_s3_path}: HTTP status {status_code}"
+        raise RuntimeError(msg)
+    dest_crc = get_object_crc64nvme(dest_s3_path)
+    if dest_crc is None:
+        msg = f"Copied object {dest_s3_path} is missing ChecksumCRC64NVME"
+        raise RuntimeError(msg)
+    if expected is not None and dest_crc != expected:
+        msg = f"CRC64NVME mismatch copying {source_s3_path} to {dest_s3_path}: expected {expected}, got {dest_crc}"
+        raise ValueError(msg)
+    return dest_crc
+
+
+def copy_and_verify_object_if_changed(
+    source_s3_path: str,
+    dest_s3_path: str,
+    *,
+    expected_crc64nvme: str | None = None,
+) -> tuple[str, bool]:
+    """Copy ``source_s3_path`` to ``dest_s3_path`` unless destination already has matching ``CRC64NVME``.
+
+    :param str source_s3_path: source S3 path including the bucket name
+    :param str dest_s3_path: destination S3 path including the bucket name
+    :param str | None expected_crc64nvme: optional expected CRC64NVME digest; defaults to source object's checksum
+    :return tuple[str, bool]: ``(verified_crc64nvme, copied)`` where ``copied`` is ``False`` when skipped
+    """
+    expected = expected_crc64nvme if expected_crc64nvme is not None else get_object_crc64nvme(source_s3_path)
+    if expected is not None and get_object_crc64nvme(dest_s3_path) == expected:
+        return expected, False
+    return copy_and_verify_object(source_s3_path, dest_s3_path, expected_crc64nvme=expected), True
+
+
+def read_object_range(s3_path: str, start: int, end_inclusive: int) -> bytes:
+    """Read an inclusive byte range ``[start, end_inclusive]`` from ``s3_path``.
+
+    :param str s3_path: S3 path including the bucket name
+    :param int start: zero-based inclusive start byte offset
+    :param int end_inclusive: zero-based inclusive end byte offset
+    :return bytes: requested byte slice
+    :raises ValueError: if ``start < 0`` or ``end_inclusive < start``
+    """
+    if start < 0 or end_inclusive < start:
+        msg = f"Invalid byte range [{start}, {end_inclusive}] for {s3_path}"
+        raise ValueError(msg)
+    s3, bucket, key = _s3_client_and_key(s3_path)
+    resp = s3.get_object(Bucket=bucket, Key=key, Range=f"bytes={start}-{end_inclusive}")
+    return resp["Body"].read()
+
+
+class S3RangeReader(io.RawIOBase):
+    """Seekable binary reader over an S3 object using HTTP byte-range GET requests."""
+
+    def __init__(self, s3_path: str, object_size: int | None = None) -> None:
+        """Initialize a range reader for ``s3_path``, resolving object size via ``head_object`` when omitted.
+
+        :param str s3_path: S3 path including the bucket name
+        :param int | None object_size: optional known object size in bytes
+        :raises ValueError: if the resolved object size is negative
+        """
+        resolved_size = object_size if object_size is not None else int(head_object(s3_path)["ContentLength"])
+        if resolved_size < 0:
+            msg = f"object_size must be non-negative, got {resolved_size}"
+            raise ValueError(msg)
+        self._s3_path = s3_path
+        self._size = resolved_size
+        self._pos = 0
+
+    def readable(self) -> bool:
+        """Return ``True`` because this stream supports reading."""
+        return True
+
+    def seekable(self) -> bool:
+        """Return ``True`` because this stream supports seeking."""
+        return True
+
+    def tell(self) -> int:
+        """Return the current byte offset within the S3 object."""
+        return self._pos
+
+    def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
+        """Move the stream position according to ``offset`` and ``whence``.
+
+        :param int offset: relative or absolute byte offset
+        :param int whence: ``SEEK_SET``, ``SEEK_CUR``, or ``SEEK_END``
+        :return int: updated non-negative byte offset
+        :raises ValueError: if ``whence`` is invalid or resulting position is negative
+        """
+        if whence == io.SEEK_SET:
+            target = offset
+        elif whence == io.SEEK_CUR:
+            target = self._pos + offset
+        elif whence == io.SEEK_END:
+            target = self._size + offset
+        else:
+            msg = f"Unsupported whence value: {whence}"
+            raise ValueError(msg)
+        if target < 0:
+            msg = f"Negative seek position: {target}"
+            raise ValueError(msg)
+        self._pos = target
+        return self._pos
+
+    def readinto(self, buffer: Buffer) -> int:
+        """Read up to ``len(buffer)`` bytes from the current position via S3 range GET.
+
+        :param Buffer buffer: writable buffer object
+        :return int: number of bytes read
+        """
+        view = memoryview(buffer)
+        if self._pos >= self._size or len(view) == 0:
+            return 0
+        end_inclusive = min(self._pos + len(view), self._size) - 1
+        chunk = read_object_range(self._s3_path, self._pos, end_inclusive)
+        count = len(chunk)
+        view[:count] = chunk
+        self._pos += count
+        return count
+
+
 def put_object_bytes(
     data: bytes,
     s3_path: str,
@@ -237,15 +388,19 @@ def upload_fileobj(
     if skip_if_exists:
         logger.debug("To be implemented")
 
+    transfer_config = build_transfer_config(file_size or 0, **(transfer_config_kwargs or {}))
+    extra_args: dict[str, Any] = {**DEFAULT_EXTRA_ARGS}
+    if file_size is None or file_size >= transfer_config.multipart_threshold:
+        extra_args["ChecksumType"] = "FULL_OBJECT"
+    if user_metadata is not None:
+        extra_args["Metadata"] = user_metadata
+
     upload_args = {
         "Fileobj": fileobj,
         "Bucket": bucket,
         "Key": key,
-        "ExtraArgs": {
-            **DEFAULT_EXTRA_ARGS,
-            **(({"Metadata": user_metadata}) if user_metadata is not None else {}),
-        },
-        "Config": build_transfer_config(file_size or 0, **(transfer_config_kwargs or {})),
+        "ExtraArgs": extra_args,
+        "Config": transfer_config,
     }
 
     if file_path:
@@ -487,8 +642,8 @@ def copy_object(
 ) -> dict[str, Any]:
     """Copy an object from one place to another, inheriting the source user metadata.
 
-    Source user metadata (e.g. ``md5``) is preserved on the destination because
-    ``MetadataDirective`` is omitted, which defaults to ``COPY``.
+    Explicitly sets ``MetadataDirective="COPY"`` (matching ``aws s3 cp --copy-props metadata-directive``)
+    so user metadata is preserved on S3-compatible stores such as MinIO without invoking tagging APIs.
 
     A successful copy operation will return a response where
     ``resp["ResponseMetadata"]["HTTPStatusCode"] == 200``.
@@ -507,6 +662,7 @@ def copy_object(
         CopySource={"Bucket": current_s3_bucket, "Key": current_s3_key},
         Bucket=new_s3_bucket,
         Key=new_s3_key,
+        MetadataDirective="COPY",
         **DEFAULT_EXTRA_ARGS,
     )
 

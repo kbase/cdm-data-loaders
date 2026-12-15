@@ -1,11 +1,12 @@
 """Pytest plugin exposing shared JSON Lines, JSON Schema, and XSV fixtures across unit and E2E trees."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from pathlib import Path
 from typing import Any
 
 import pytest
 from pydantic import BaseModel
+from pyiceberg.catalog import Catalog
 
 from cdm_data_loaders.pipelines.jsonlines.settings import JsonlJsonschemaIngestSettings
 from cdm_data_loaders.pipelines.xsv.settings import XsvIngestSettings
@@ -20,6 +21,7 @@ from tests.helpers.fixtures_jsonschema import (
     make_schema_settings_factory,
 )
 from tests.helpers.fixtures_xsv import write_xsv_input_file
+from tests.helpers.iceberg_catalog import CATALOG_NAME, configure_sqlite_catalog_env, open_sqlite_catalog
 
 
 @pytest.fixture
@@ -123,3 +125,26 @@ def write_xsv_file() -> Callable[[XsvIngestSettings, str, str], Path]:
     :return Callable[[XsvIngestSettings, str, str], Path]: Writer callable ``(settings, file_name, content) -> Path``.
     """
     return write_xsv_input_file
+
+
+@pytest.fixture
+def catalog_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Configure a disposable SQLite PyIceberg catalog in ``os.environ`` under ``tmp_path``.
+
+    :param Path tmp_path: Per-test temporary directory.
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return Path: Configured ``tmp_path``.
+    """
+    return configure_sqlite_catalog_env(tmp_path, monkeypatch, catalog_name=CATALOG_NAME)
+
+
+@pytest.fixture
+def catalog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[Catalog]:
+    """Open the configured SQLite PyIceberg catalog and close connections on teardown.
+
+    :param Path tmp_path: Per-test temporary directory.
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return Generator[Catalog]: Generator yielding ``Catalog``.
+    """
+    with open_sqlite_catalog(tmp_path, monkeypatch, catalog_name=CATALOG_NAME) as loaded_catalog:
+        yield loaded_catalog

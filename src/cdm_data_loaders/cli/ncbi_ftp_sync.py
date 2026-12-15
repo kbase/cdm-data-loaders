@@ -8,10 +8,10 @@ from pydantic import Field, PositiveInt
 from pydantic_settings import SettingsConfigDict
 
 from cdm_data_loaders.core.cli import CliRunner
-from cdm_data_loaders.core.fields import INPUT_MOUNT, OUTPUT_MOUNT
 from cdm_data_loaders.core.settings import LoggerSettings, default_settings_with_shortcuts
 from cdm_data_loaders.datasets.ncbi_ftp.constants import FTP_HOST
 from cdm_data_loaders.datasets.ncbi_ftp.download import download_batch
+from cdm_data_loaders.io.cts.models import INPUT_MOUNT, OUTPUT_MOUNT
 
 logger: Logger = getLogger(__name__)
 

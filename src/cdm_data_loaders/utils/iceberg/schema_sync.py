@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from logging import Logger, getLogger
-from typing import Annotated, Final, Protocol, runtime_checkable
+from typing import Annotated, Any, Final, Protocol, runtime_checkable
 
 import pyarrow as pa
 from dlt.common.normalizers.naming.snake_case import NamingConvention as SnakeCaseNamingConvention
@@ -753,7 +753,10 @@ def apply_namespace_schema_definitions(
         raise ValueError(msg)
     ns_tuple = tuple(part.strip() for part in raw_ns)
 
-    mapping = schemas.registry if isinstance(schemas, SupportsSchemaRegistry) else schemas
+    mapping = extract_schema_mapping(schemas)
+    if mapping is None:
+        msg = f"schemas must be a SupportsSchemaRegistry or Mapping[str, pyarrow.Schema], got {type(schemas).__name__}"
+        raise TypeError(msg)
     if not mapping:
         msg = "schemas must contain at least one table schema"
         raise ValueError(msg)
@@ -763,17 +766,49 @@ def apply_namespace_schema_definitions(
         msg = "table_description override cannot be used when syncing multiple tables"
         raise ValueError(msg)
 
-    validated_entries: list[tuple[str, pa.Schema]] = []
-    for raw_table_name, pa_schema in mapping.items():
-        if not isinstance(raw_table_name, str) or not raw_table_name.strip() or "." in raw_table_name.strip():
-            msg = f"Table name {raw_table_name!r} must be a non-empty unqualified name without '.'"
-            raise ValueError(msg)
-        if not isinstance(pa_schema, pa.Schema):
-            msg = f"schemas[{raw_table_name!r}] must be a pyarrow.Schema, got {type(pa_schema).__name__}"
-            raise TypeError(msg)
-        validated_entries.append((raw_table_name.strip(), pa_schema))
+    validated_entries = validate_schema_mapping(mapping, source_label="schemas", key_label="Table name")
 
     return tuple(
         apply_schema_definitions(catalog, (*ns_tuple, table_name), pa_schema, options=resolved_options)
-        for table_name, pa_schema in validated_entries
+        for table_name, pa_schema in validated_entries.items()
     )
+
+
+def extract_schema_mapping(obj: object) -> Mapping[Any, Any] | None:
+    """Extract a raw mapping from a ``SupportsSchemaRegistry`` or ``Mapping`` object.
+
+    :param object obj: candidate schema registry or mapping
+    :return Mapping[Any, Any] | None: underlying mapping, or ``None`` if unsupported
+    """
+    if isinstance(obj, SupportsSchemaRegistry):
+        return obj.registry
+    if isinstance(obj, Mapping):
+        return obj
+    return None
+
+
+def validate_schema_mapping(
+    mapping: Mapping[Any, Any],
+    *,
+    source_label: str = "schemas",
+    key_label: str = "Table name",
+) -> dict[str, pa.Schema]:
+    """Validate that a schema mapping uses non-empty unqualified string keys and ``pa.Schema`` values.
+
+    :param Mapping[Any, Any] mapping: candidate mapping of table names to PyArrow schemas
+    :param str source_label: human-readable label for value error messages
+    :param str key_label: human-readable label prefix for invalid table key errors
+    :return dict[str, pa.Schema]: validated mapping with stripped table names
+    :raises ValueError: if any key is not a non-empty unqualified string without ``'.'``
+    :raises TypeError: if any value is not a ``pyarrow.Schema``
+    """
+    validated: dict[str, pa.Schema] = {}
+    for raw_table_name, pa_schema in mapping.items():
+        if not isinstance(raw_table_name, str) or not raw_table_name.strip() or "." in raw_table_name.strip():
+            msg = f"{key_label} {raw_table_name!r} must be a non-empty unqualified name without '.'"
+            raise ValueError(msg)
+        if not isinstance(pa_schema, pa.Schema):
+            msg = f"{source_label}[{raw_table_name!r}] must be a pyarrow.Schema, got {type(pa_schema).__name__}"
+            raise TypeError(msg)
+        validated[raw_table_name.strip()] = pa_schema
+    return validated

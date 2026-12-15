@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveInt, PrivateAttr
 
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
 from cdm_data_loaders.core.registry import ArrowSchemaRegistry
-from cdm_data_loaders.utils.pydantic_utils import NonEmptyStr
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
 
 # preload pandas on the main thread before dlt worker threads yield arrow tables
 importlib.import_module("pandas")
@@ -35,7 +35,7 @@ REJECTED_PYARROW_SCHEMA: Final[pa.Schema] = pa.schema(
     ]
 )
 
-type Buffers = Annotated[dict[NonEmptyStr, list[Any]], Field(description="Buffer storage per table")]
+type Buffers = Annotated[dict[StrippedNonEmptyStr, list[Any]], Field(description="Buffer storage per table")]
 
 type MaxItems = Annotated[PositiveInt, Field(description="Maximum number of items per buffer")]
 

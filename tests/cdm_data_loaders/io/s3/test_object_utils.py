@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Any, Final
 from unittest.mock import patch
 
+import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 from boto3.s3.transfer import TransferConfig
 from botocore.exceptions import ClientError
@@ -14,6 +16,9 @@ from types_boto3_s3.client import S3Client
 from cdm_data_loaders.io.s3 import object_utils
 from cdm_data_loaders.io.s3.object_utils import (
     DEFAULT_EXTRA_ARGS,
+    S3RangeReader,
+    copy_and_verify_object,
+    copy_and_verify_object_if_changed,
     copy_directory,
     copy_object,
     delete_object,
@@ -22,11 +27,13 @@ from cdm_data_loaders.io.s3.object_utils import (
     get_existing_object_info,
     get_object_bytes,
     get_object_bytes_if_exists,
+    get_object_crc64nvme,
     head_object,
     is_not_found_client_error,
     list_objects,
     object_exists,
     put_object_bytes,
+    read_object_range,
     upload_dir,
     upload_file,
     upload_fileobj,
@@ -1414,3 +1421,242 @@ def test_get_object_bytes_if_exists_non_404_logs_and_reraises(
     with caplog.at_level(logging.ERROR), pytest.raises(ClientError, match="AccessDenied"):
         get_object_bytes_if_exists(f"{TEST_BUCKET}/denied/data.bin")
     assert any("Error reading object" in r.getMessage() for r in caplog.records)
+
+
+@pytest.mark.s3
+@pytest.mark.usefixtures("mock_s3_client")
+@pytest.mark.parametrize("present", [True, False], ids=["existing-object", "missing-object"])
+def test_get_object_crc64nvme(*, present: bool) -> None:
+    """Return base64 CRC64NVME digest for existing objects and None when absent."""
+    path = f"s3://{TEST_BUCKET}/crc/item.bin"
+    if present:
+        put_object_bytes(b"crc-payload-123", path)
+        assert get_object_crc64nvme(path) is not None
+    else:
+        assert get_object_crc64nvme(path) is None
+
+
+@pytest.mark.s3
+@pytest.mark.usefixtures("mock_s3_client")
+def test_copy_and_verify_object_succeeds() -> None:
+    """Copy an object with CRC64NVME and verify destination checksum matches source."""
+    src = f"s3://{TEST_BUCKET}/src/item.bin"
+    dst = f"s3a://{ALT_BUCKET}/dst/item.bin"
+    put_object_bytes(b"crc-payload-123", src)
+    src_crc = get_object_crc64nvme(src)
+
+    verified_crc = copy_and_verify_object(src, dst)
+    assert verified_crc == src_crc
+    assert get_object_bytes(dst) == b"crc-payload-123"
+
+
+@pytest.mark.s3
+@pytest.mark.usefixtures("mock_s3_client")
+@pytest.mark.parametrize(
+    ("setup_case", "expected_arg", "exc_cls", "match"),
+    [
+        pytest.param("none", "WRONGCRC====", ValueError, "CRC64NVME mismatch", id="checksum-mismatch"),
+        pytest.param("missing-dest-crc", None, RuntimeError, "missing ChecksumCRC64NVME", id="missing-dest-checksum"),
+        pytest.param("non-200", None, RuntimeError, "HTTP status 500", id="non-200-copy-response"),
+    ],
+)
+def test_copy_and_verify_object_error_cases(
+    monkeypatch: pytest.MonkeyPatch,
+    setup_case: str,
+    expected_arg: str | None,
+    exc_cls: type[Exception],
+    match: str,
+) -> None:
+    """Raise ValueError or RuntimeError when copy status, dest checksum, or digest verification fails."""
+    src = f"s3://{TEST_BUCKET}/src/err.bin"
+    dst = f"s3://{ALT_BUCKET}/dst/err.bin"
+    put_object_bytes(b"payload", src)
+
+    if setup_case == "missing-dest-crc":
+        monkeypatch.setattr(object_utils, "get_object_crc64nvme", lambda s3_path: "abc" if s3_path == src else None)
+    elif setup_case == "non-200":
+        monkeypatch.setattr(object_utils, "copy_object", lambda _s, _d: {"ResponseMetadata": {"HTTPStatusCode": 500}})
+
+    with pytest.raises(exc_cls, match=match):
+        copy_and_verify_object(src, dst, expected_crc64nvme=expected_arg)
+
+
+@pytest.mark.s3
+@pytest.mark.usefixtures("mock_s3_client")
+@pytest.mark.parametrize(
+    ("preseed_dest_bytes", "expected_copied"),
+    [
+        pytest.param(None, True, id="copies-when-destination-missing"),
+        pytest.param(b"stale-bytes", True, id="copies-when-checksum-differs"),
+        pytest.param(b"crc-payload-123", False, id="skips-when-checksum-matches"),
+    ],
+)
+def test_copy_and_verify_object_if_changed(
+    monkeypatch: pytest.MonkeyPatch,
+    preseed_dest_bytes: bytes | None,
+    *,
+    expected_copied: bool,
+) -> None:
+    """Copy and verify only when destination is missing or has a different CRC64NVME digest."""
+    src = f"s3://{TEST_BUCKET}/src/idem.bin"
+    dst = f"s3://{ALT_BUCKET}/dst/idem.bin"
+    put_object_bytes(b"crc-payload-123", src)
+    src_crc = get_object_crc64nvme(src)
+    assert src_crc is not None
+    if preseed_dest_bytes is not None:
+        put_object_bytes(preseed_dest_bytes, dst)
+
+    if not expected_copied:
+        monkeypatch.setattr(
+            object_utils,
+            "copy_object",
+            lambda _s, _d: pytest.fail("copy_object must not run when checksums match"),
+        )
+
+    verified_crc, copied = copy_and_verify_object_if_changed(src, dst)
+    assert verified_crc == src_crc
+    assert copied is expected_copied
+    assert get_object_bytes(dst) == b"crc-payload-123"
+
+
+@pytest.mark.s3
+@pytest.mark.usefixtures("mock_s3_client")
+@pytest.mark.parametrize(
+    ("start", "end_inclusive"),
+    [
+        pytest.param(-1, 2, id="negative-start"),
+        pytest.param(5, 2, id="end-before-start"),
+    ],
+)
+def test_read_object_range_invalid_bounds(start: int, end_inclusive: int) -> None:
+    """Raise ValueError when read_object_range receives negative or inverted byte bounds."""
+    with pytest.raises(ValueError, match="Invalid byte range"):
+        read_object_range(f"s3://{TEST_BUCKET}/parquet/sample.parquet", start, end_inclusive)
+
+
+@pytest.mark.s3
+@pytest.mark.usefixtures("mock_s3_client")
+@pytest.mark.parametrize(
+    ("offset", "whence", "match"),
+    [
+        pytest.param(0, 99, "Unsupported whence", id="unsupported-whence"),
+        pytest.param(-1, io.SEEK_SET, "Negative seek", id="negative-position"),
+    ],
+)
+def test_s3_range_reader_invalid_seek(offset: int, whence: int, match: str) -> None:
+    """Raise ValueError when S3RangeReader.seek receives an invalid whence or negative offset."""
+    s3_path = f"s3://{TEST_BUCKET}/parquet/seek_err.bin"
+    put_object_bytes(b"abcdef", s3_path)
+    with S3RangeReader(s3_path) as reader, pytest.raises(ValueError, match=match):
+        reader.seek(offset, whence)
+
+
+@pytest.mark.s3
+@pytest.mark.usefixtures("mock_s3_client")
+def test_read_object_range_and_s3_range_reader_parquet_schema() -> None:
+    """Read Parquet schema and byte ranges via S3RangeReader without downloading full object."""
+    slice_len = 4
+    buf = io.BytesIO()
+    pq.write_table(pa.table({"id": [1, 2, 3], "name": ["a", "b", "c"]}), buf)
+    payload = buf.getvalue()
+    s3_path = f"s3://{TEST_BUCKET}/parquet/sample.parquet"
+    put_object_bytes(payload, s3_path)
+
+    assert read_object_range(s3_path, 0, slice_len - 1) == payload[:slice_len]
+
+    with S3RangeReader(s3_path) as reader:
+        assert reader.readable() is True
+        assert reader.seekable() is True
+        schema = pq.read_schema(reader)
+        assert schema.names == ["id", "name"]
+
+
+@pytest.mark.s3
+@pytest.mark.usefixtures("mock_s3_client")
+@pytest.mark.parametrize(
+    ("offset", "whence", "expected_pos", "expected_tail"),
+    [
+        pytest.param(0, io.SEEK_SET, 0, b"abcdef", id="seek-set-start"),
+        pytest.param(4, io.SEEK_SET, 4, b"ef", id="seek-set-offset"),
+        pytest.param(4, io.SEEK_CUR, 4, b"ef", id="seek-cur-from-zero"),
+        pytest.param(-2, io.SEEK_END, 4, b"ef", id="seek-end-negative"),
+        pytest.param(0, io.SEEK_END, 6, b"", id="seek-end-eof"),
+    ],
+)
+def test_s3_range_reader_seek_modes(
+    offset: int,
+    whence: int,
+    expected_pos: int,
+    expected_tail: bytes,
+) -> None:
+    """Seek using SEEK_SET, SEEK_CUR, or SEEK_END and read remaining bytes from that offset."""
+    read_buffer_len = 8
+    s3_path = f"s3://{TEST_BUCKET}/parquet/seek_modes.bin"
+    put_object_bytes(b"abcdef", s3_path)
+
+    with S3RangeReader(s3_path) as reader:
+        assert reader.seek(offset, whence) == expected_pos
+        assert reader.tell() == expected_pos
+        buf = bytearray(read_buffer_len)
+        count = reader.readinto(buf)
+        assert count == len(expected_tail)
+        assert bytes(buf[:count]) == expected_tail
+
+
+@pytest.mark.s3
+@pytest.mark.parametrize(
+    ("file_size", "expect_full_object"),
+    [
+        pytest.param(10, False, id="small-known-single-part"),
+        pytest.param(None, True, id="unknown-size-streaming"),
+        pytest.param(8 * 1024 * 1024, True, id="multipart-threshold"),
+    ],
+)
+def test_upload_fileobj_sets_checksum_type_full_object_for_multipart_or_unknown(
+    mock_s3_client: S3Client,
+    monkeypatch: pytest.MonkeyPatch,
+    file_size: int | None,
+    *,
+    expect_full_object: bool,
+) -> None:
+    """Attach ChecksumType=FULL_OBJECT on multipart or unknown-size uploads and omit it on small single-part puts."""
+    captured_extra_args: list[dict[str, object]] = []
+    original_upload = mock_s3_client.upload_fileobj
+
+    min_positional_with_extra_args = 4
+
+    def _spy_upload(*args: object, **kwargs: object) -> object:
+        raw_extra = args[3] if len(args) >= min_positional_with_extra_args else kwargs.get("ExtraArgs")
+        captured_extra_args.append(dict(raw_extra) if isinstance(raw_extra, dict) else {})
+        return original_upload(*args, **kwargs)
+
+    monkeypatch.setattr(mock_s3_client, "upload_fileobj", _spy_upload)
+    small_payload = io.BytesIO(b"small-payload")
+    assert upload_fileobj(small_payload, f"s3://{TEST_BUCKET}/ck/obj.bin", file_size=file_size, show_progress=False)
+    assert len(captured_extra_args) == 1
+    assert captured_extra_args[0]["ChecksumAlgorithm"] == "CRC64NVME"
+    if expect_full_object:
+        assert captured_extra_args[0].get("ChecksumType") == "FULL_OBJECT"
+    else:
+        assert "ChecksumType" not in captured_extra_args[0]
+
+
+@pytest.mark.s3
+def test_copy_object_passes_explicit_metadata_directive(
+    mock_s3_client: S3Client,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Pass MetadataDirective=COPY explicitly when calling boto3 copy_object."""
+    mock_s3_client.put_object(Bucket=TEST_BUCKET, Key="src/directive.txt", Body=b"abc", Metadata={"k": "v"})
+    captured_kwargs: list[dict[str, object]] = []
+    original_copy = mock_s3_client.copy_object
+
+    def _spy_copy(**kwargs: object) -> dict[str, object]:
+        captured_kwargs.append(dict(kwargs))
+        return original_copy(**kwargs)
+
+    monkeypatch.setattr(mock_s3_client, "copy_object", _spy_copy)
+    copy_object(f"s3://{TEST_BUCKET}/src/directive.txt", f"s3://{ALT_BUCKET}/dst/directive.txt")
+    assert len(captured_kwargs) == 1
+    assert captured_kwargs[0]["MetadataDirective"] == "COPY"
+    assert captured_kwargs[0]["ChecksumAlgorithm"] == "CRC64NVME"

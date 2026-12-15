@@ -13,8 +13,8 @@ from cdm_data_loaders.cli.ncbi_ftp_sync import (
     DownloadSettings,
     run_download,
 )
-from cdm_data_loaders.core.fields import INPUT_MOUNT, OUTPUT_MOUNT
 from cdm_data_loaders.datasets.ncbi_ftp.constants import FTP_HOST
+from cdm_data_loaders.io.cts.models import INPUT_MOUNT, OUTPUT_MOUNT
 
 DEFAULT_THREADS: Final = 4
 CUSTOM_THREADS: Final = 8

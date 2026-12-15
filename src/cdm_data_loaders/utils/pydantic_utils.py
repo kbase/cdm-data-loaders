@@ -16,8 +16,10 @@ from pydantic.fields import ComputedFieldInfo, FieldInfo
 from pydantic_core import core_schema
 
 NonEmptyStr = Annotated[str, StringConstraints(min_length=1)]
+StrippedNonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 CharStr = Annotated[str, StringConstraints(min_length=1, max_length=1)]
 NonBlankStr = Annotated[str, StringConstraints(pattern=r"\S")]
+S3UriStr = Annotated[str, StringConstraints(pattern=r"^(?i)s3[an]?://[^/\s]+(?:/.*)?$")]
 
 STDLIB_IP_CLASSES: Final[tuple[type, ...]] = (
     IPv4Address,
