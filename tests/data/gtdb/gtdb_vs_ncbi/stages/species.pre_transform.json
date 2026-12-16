@@ -6,7 +6,7 @@
     "n_ncbi_taxa": 1,
     "ncbi_taxon_list": "s__(g__) 100.0%",
     "rank": "species",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_taxon": "s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis",
@@ -15,6 +15,6 @@
     "n_ncbi_taxa": 2,
     "ncbi_taxon_list": "s__(g__) 83.33%, s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis 16.67%",
     "rank": "species",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   }
 ]

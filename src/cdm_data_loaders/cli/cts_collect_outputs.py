@@ -209,8 +209,6 @@ cli = CliRunner(
     collect_outputs,
     exit_code_fn=lambda report: int(bool(report.failed_jobs)),
 )
-main = cli.main
-
 
 if __name__ == "__main__":
     cli()

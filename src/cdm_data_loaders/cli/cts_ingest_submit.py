@@ -139,8 +139,6 @@ cli = CliRunner(
     submit_ingest,
     exit_code_fn=lambda manifest: int(bool(manifest.failed_chunks)),
 )
-main = cli.main
-
 
 if __name__ == "__main__":
     cli()

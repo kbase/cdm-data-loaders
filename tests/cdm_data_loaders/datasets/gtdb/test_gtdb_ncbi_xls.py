@@ -328,13 +328,13 @@ def test_load_workbook_rejects_invalid_xlsx_workbooks(
         pytest.param(
             GTDB_VS,
             ARCHAEA,
-            ["gtdb_taxon", "n_genomes", "n_ncbi_taxa", "ncbi_taxon_list", "rank", "release", "kingdom"],
+            ["gtdb_taxon", "n_genomes", "n_ncbi_taxa", "ncbi_taxon_list", "rank", "gtdb_release", "kingdom"],
             id="gtdb_vs_ncbi_archaea",
         ),
         pytest.param(
             NCBI_VS,
             BACTERIA,
-            ["ncbi_taxon", "n_genomes", "n_gtdb_taxa", "gtdb_taxon_list", "rank", "release", "kingdom"],
+            ["ncbi_taxon", "n_genomes", "n_gtdb_taxa", "gtdb_taxon_list", "rank", "gtdb_release", "kingdom"],
             id="ncbi_vs_gtdb_bacteria",
         ),
     ],
@@ -449,7 +449,7 @@ def test_load_workbook_s3_roundtrip_with_moto(
         Key=f"refdata/datasets/gtdb/derived/232.0/auxillary_files/{GTDB_VS}/{file_name}/phylum.csv",
     )
     lines = phylum_obj["Body"].read().decode("utf-8").splitlines()
-    assert lines[0] == "gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom"
+    assert lines[0] == "gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,gtdb_release,kingdom"
     assert lines[1].endswith(",phylum,232.0,archaea")
 
 
@@ -496,13 +496,13 @@ def test_check_output_dir_handles_non_string_and_local_path(tmp_path: Path) -> N
         pytest.param(
             "gtdb_vs_ncbi.schema.json",
             GTDB_VS,
-            ["gtdb_taxon", "n_genomes", "n_ncbi_taxa", "ncbi_taxon_list", "rank", "release", "kingdom"],
+            ["gtdb_taxon", "n_genomes", "n_ncbi_taxa", "ncbi_taxon_list", "rank", "gtdb_release", "kingdom"],
             id="gtdb_vs_ncbi_schema",
         ),
         pytest.param(
             "ncbi_vs_gtdb.schema.json",
             NCBI_VS,
-            ["ncbi_taxon", "n_genomes", "n_gtdb_taxa", "gtdb_taxon_list", "rank", "release", "kingdom"],
+            ["ncbi_taxon", "n_genomes", "n_gtdb_taxa", "gtdb_taxon_list", "rank", "gtdb_release", "kingdom"],
             id="ncbi_vs_gtdb_schema",
         ),
     ],
@@ -568,7 +568,7 @@ def test_load_workbook_header_only_and_blank_rows_with_qsv(tmp_path: Path, qsv_c
     )
     written_empty = load_workbook(header_only_xlsx, tmp_path / "out_empty")
     assert Path(written_empty[0]).read_text(encoding="utf-8").splitlines() == [
-        "gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom"
+        "gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,gtdb_release,kingdom"
     ]
     empty_work = XsvWorkPaths.create(qsv_cmd=qsv_cmd, validated_schema=validated, work_dir=tmp_path / "work_empty")
     empty_outcome = stage_and_validate_local_xsv(
@@ -781,8 +781,8 @@ def test_cli_e2e_x_vs_y_output_matches_expected_structure_and_validates_with_qsv
         NCBI_VS_GTDB_TABLE: load_gtdb_validated_schema(NCBI_VS_GTDB_TABLE),
     }
     expected_headers_by_dir = {
-        GTDB_VS: ["gtdb_taxon", "n_genomes", "n_ncbi_taxa", "ncbi_taxon_list", "rank", "release", "kingdom"],
-        NCBI_VS: ["ncbi_taxon", "n_genomes", "n_gtdb_taxa", "gtdb_taxon_list", "rank", "release", "kingdom"],
+        GTDB_VS: ["gtdb_taxon", "n_genomes", "n_ncbi_taxa", "ncbi_taxon_list", "rank", "gtdb_release", "kingdom"],
+        NCBI_VS: ["ncbi_taxon", "n_genomes", "n_gtdb_taxa", "gtdb_taxon_list", "rank", "gtdb_release", "kingdom"],
     }
 
     for filename, direction, kingdom, table_name, expected_first_phylum in tracked_workbooks:

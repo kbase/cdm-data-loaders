@@ -5,9 +5,8 @@ selection_source: ncbi_vs_gtdb/post_qsv/species.selection.json
 pre_transform_stage_source: ncbi_vs_gtdb/stages/species.pre_transform.json
 post_transform_stage_source: ncbi_vs_gtdb/stages/species.post_transform.json
 rows:
-- id: row11-species-archaea-methanobacterium-bryantii
+- id: row12-species-archaea-methanobacterium-bryantii
   row_index: 0
-  source_row: 5101
   matched_criteria:
   - 'rank: enum:species'
   - 'rank: longest'

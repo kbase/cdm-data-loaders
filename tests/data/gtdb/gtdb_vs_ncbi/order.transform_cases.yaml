@@ -7,7 +7,6 @@ post_transform_stage_source: gtdb_vs_ncbi/stages/order.post_transform.json
 rows:
 - id: row06-order-archaea-bacillales-a
   row_index: 0
-  source_row: 44473
   matched_criteria:
   - 'rank: enum:order'
   columns:

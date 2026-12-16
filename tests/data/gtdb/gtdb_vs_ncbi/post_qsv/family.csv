@@ -1,2 +1,2 @@
-gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom
+gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,gtdb_release,kingdom
 f__UBA7541,1002,10,"f__(o__) 96.41%, f__Acidobacteriaceae(o__Terriglobales) 1.8%, f__Vulcanimicrobiaceae(o__Vulcanimicrobiales) 0.7%, f__Candidatus Korobacteraceae(o__Terriglobales) 0.4%, f__Dongiaceae(o__Rhodospirillales) 0.2%, f__Solibacteraceae(o__Bryobacterales) 0.1%, f__Micromonosporaceae(o__Micromonosporales) 0.1%, f__Chthoniobacteraceae(o__Chthoniobacterales) 0.1%, f__Candidatus Binataceae(o__Candidatus Binatales) 0.1%, f__Candidatus Eremiobacteraceae(o__Candidatus Eremiobacterales) 0.1%",family,232.0,bacteria

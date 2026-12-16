@@ -14,7 +14,7 @@
     "n_gtdb_taxa": 1,
     "ncbi_taxon": "Wujia",
     "rank": "genus",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_taxon_list": [
@@ -2131,7 +2131,7 @@
     "n_gtdb_taxa": 301,
     "ncbi_taxon": "Clostridium",
     "rank": "genus",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_taxon_list": [
@@ -2148,6 +2148,6 @@
     "n_gtdb_taxa": 1,
     "ncbi_taxon": "Croceifilum",
     "rank": "genus",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   }
 ]

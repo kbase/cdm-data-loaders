@@ -105,6 +105,6 @@
     "n_gtdb_taxa": 14,
     "ncbi_taxon": "Opitutales",
     "rank": "order",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   }
 ]

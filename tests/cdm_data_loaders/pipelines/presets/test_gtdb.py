@@ -1,11 +1,13 @@
 """Unit tests for ``cdm_data_loaders.pipelines.presets.gtdb``."""
 
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import pyarrow as pa
 import pytest
 from frozendict import frozendict
+from pydantic import ValidationError
 from pydantic_settings import CliApp, SettingsError
 
 from cdm_data_loaders.core.cli import CliRunner
@@ -75,12 +77,14 @@ def test_gtdb_settings_defaults_and_schema_resolution(
     scenario: str,
 ) -> None:
     """``GtdbSettings`` sets multi-table defaults, binds per-table Arrow transforms, and resolves input schemas."""
-    input_dir = tmp_path / "in"
+    input_dir = tmp_path / "232.0"
     input_dir.mkdir()
 
     overrides: dict[str, object] = {}
     if scenario == "jsonl_format":
         overrides["loader_file_format"] = "jsonl"
+    elif scenario == "explicit_default_schema":
+        overrides["release"] = "232.1"
 
     settings = make_cts_settings(
         GtdbSettings,
@@ -92,9 +96,16 @@ def test_gtdb_settings_defaults_and_schema_resolution(
     assert settings.dataset_name == GTDB_PIPELINE_NAME
     assert settings.is_multi_table is True
     assert settings.file_glob == DEFAULT_GTDB_FILE_GLOB
+    assert settings.release == ("232.1" if scenario == "explicit_default_schema" else "232.0")
     assert set(settings.table_configs) == set(SCHEMAS)
-    assert settings.get_table_transforms(GTDB_METADATA_TABLE) == (transform_gtdb_metadata,)
-    assert settings.get_table_transforms(GTDB_TAXONOMY_TABLE) == (transform_gtdb_taxonomy,)
+    metadata_transform = settings.get_table_transforms(GTDB_METADATA_TABLE)[0]
+    taxonomy_transform = settings.get_table_transforms(GTDB_TAXONOMY_TABLE)[0]
+    assert isinstance(metadata_transform, partial)
+    assert metadata_transform.func is transform_gtdb_metadata
+    assert metadata_transform.keywords == {"release": settings.release}
+    assert isinstance(taxonomy_transform, partial)
+    assert taxonomy_transform.func is transform_gtdb_taxonomy
+    assert taxonomy_transform.keywords == {"release": settings.release}
     assert settings.get_table_transforms(GTDB_VS_NCBI_TABLE) == (transform_gtdb_vs_ncbi,)
     assert settings.get_table_transforms(NCBI_VS_GTDB_TABLE) == (transform_ncbi_vs_gtdb,)
     for table_name in TABLE_TRANSFORMS:
@@ -119,6 +130,32 @@ def test_gtdb_settings_defaults_and_schema_resolution(
 
 
 @pytest.mark.parametrize(
+    ("release", "input_name", "expected_exception"),
+    [
+        pytest.param(None, "input", ValueError, id="missing-release"),
+        pytest.param("r232", "232.0", ValidationError, id="invalid-release"),
+    ],
+)
+def test_gtdb_settings_release_resolution_errors(
+    tmp_path: Path,
+    release: str | None,
+    input_name: str,
+    expected_exception: type[Exception],
+) -> None:
+    """``GtdbSettings`` rejects invalid releases and input paths without a release segment."""
+    input_dir = tmp_path / input_name
+    input_dir.mkdir()
+    with pytest.raises(expected_exception):
+        make_cts_settings(
+            GtdbSettings,
+            tmp_path,
+            input_dir=str(input_dir),
+            destination=LOCAL_FS,
+            release=release,
+        )
+
+
+@pytest.mark.parametrize(
     "field_name",
     list(GtdbSettings.model_fields),
     ids=list(GtdbSettings.model_fields),
@@ -135,7 +172,7 @@ def test_cli_fields_parse_correctly(
         field_name,
         test_gtdb_settings[field_name],
         test_gtdb_settings_reconciled[field_name],
-        required=test_defaults,
+        required={**test_defaults, "release": "232.0"},
     )
 
 
@@ -156,7 +193,7 @@ def test_locked_fields_rejected_on_cli(
     test_defaults: dict[str, Any],
 ) -> None:
     """Locked ``ClassVar`` fields on ``GtdbSettings`` are rejected when passed on the CLI."""
-    base = GtdbSettings(**test_defaults)
+    base = GtdbSettings(**test_defaults, release="232.0")
     cli_args = [*settings_to_argv(base), locked_flag, locked_value]
     with pytest.raises(SettingsError, match=f"unrecognized arguments: {locked_flag}"):
         CliApp.run(GtdbSettings, cli_args=cli_args)

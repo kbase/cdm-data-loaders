@@ -6,6 +6,6 @@
     "n_ncbi_taxa": 1,
     "ncbi_taxon_list": "o__(c__) 100.0%",
     "rank": "order",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   }
 ]

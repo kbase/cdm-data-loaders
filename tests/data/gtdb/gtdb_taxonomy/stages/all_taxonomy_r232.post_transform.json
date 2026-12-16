@@ -1,22 +1,27 @@
 [
   {
     "gtdb_id": "gtdb:d__Archaea;p__Thermoproteota;c__Thermoprotei_A;o__Sulfolobales;f__Sulfolobaceae;g__Metallosphaera;s__Metallosphaera sedula",
-    "ncbi_id": "ncbi.assembly:GCA_038732095.1"
+    "ncbi_id": "ncbi.assembly:GCA_038732095.1",
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_id": "gtdb:d__Archaea;p__AGJL01;c__Methanococci;o__Methanococcales;f__Methanocaldococcaceae;g__Methanocaldococcus;s__Methanocaldococcus bathoardescens",
-    "ncbi_id": "ncbi.assembly:GCF_000739065.1"
+    "ncbi_id": "ncbi.assembly:GCF_000739065.1",
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_id": "gtdb:d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;s__Escherichia coli",
-    "ncbi_id": "ncbi.assembly:GCF_051534235.12"
+    "ncbi_id": "ncbi.assembly:GCF_051534235.12",
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_id": "gtdb:d__Bacteria;p__CG03;c__CG03;o__CG03;f__CG03;g__CG03;s__CG03 sp013791745",
-    "ncbi_id": "ncbi.assembly:GCA_043826805.1"
+    "ncbi_id": "ncbi.assembly:GCA_043826805.1",
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_id": "gtdb:d__Bacteria;p__Desulfobacterota;c__Thermodesulfobacteria;o__Thermodesulfobacteriales;f__Thermodesulfobacteriaceae;g__Thermodesulfobacterium;s__Thermodesulfobacterium hydrogeniphilum",
-    "ncbi_id": "ncbi.assembly:GCA_027063905.1"
+    "ncbi_id": "ncbi.assembly:GCA_027063905.1",
+    "gtdb_release": "232.0"
   }
 ]

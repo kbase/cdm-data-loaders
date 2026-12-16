@@ -1,9 +1,6 @@
 [
   {
     "output_index": 0,
-    "source_file": "order.csv",
-    "source_row": 44473,
-    "combined_row": 44473,
     "matched_criteria": [
       "rank: enum:order"
     ]

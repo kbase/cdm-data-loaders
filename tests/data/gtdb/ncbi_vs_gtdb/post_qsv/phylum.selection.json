@@ -1,9 +1,6 @@
 [
   {
     "output_index": 0,
-    "source_file": "phylum.csv",
-    "source_row": 4776,
-    "combined_row": 4776,
     "matched_criteria": [
       "n_genomes: longest",
       "n_genomes: numeric maximum",
@@ -12,11 +9,14 @@
   },
   {
     "output_index": 1,
-    "source_file": "phylum.csv",
-    "source_row": 4957,
-    "combined_row": 4957,
     "matched_criteria": [
       "gtdb_taxon_list: modal value"
+    ]
+  },
+  {
+    "output_index": 2,
+    "matched_criteria": [
+      "gtdb_taxon_list: d__ value"
     ]
   }
 ]

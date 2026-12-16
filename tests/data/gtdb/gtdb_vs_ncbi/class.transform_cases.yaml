@@ -7,7 +7,6 @@ post_transform_stage_source: gtdb_vs_ncbi/stages/class.post_transform.json
 rows:
 - id: row00-class-archaea-acidimicrobiia
   row_index: 0
-  source_row: 59
   matched_criteria:
   - 'gtdb_taxon: modal value'
   - 'kingdom: enum:archaea'
@@ -40,7 +39,6 @@ rows:
         percent: '12.50'
 - id: row01-class-bacteria-sm23-61
   row_index: 1
-  source_row: 458
   matched_criteria:
   - 'ncbi_taxon_list: pattern:named_with_empty_parent'
   - 'ncbi_taxon_list: rare value'
@@ -77,7 +75,6 @@ rows:
         percent: '19.05'
 - id: row02-class-bacteria-2-12-full-45-22
   row_index: 2
-  source_row: 601
   matched_criteria:
   - 'gtdb_taxon: rare value'
   - 'n_ncbi_taxa: modal value'

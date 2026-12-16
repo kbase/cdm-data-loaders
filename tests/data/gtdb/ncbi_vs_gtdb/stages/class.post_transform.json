@@ -14,7 +14,7 @@
     "n_gtdb_taxa": 1,
     "ncbi_taxon": "Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.)",
     "rank": "class",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_taxon_list": [
@@ -283,7 +283,7 @@
     "n_gtdb_taxa": 37,
     "ncbi_taxon": "Actinomycetes",
     "rank": "class",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_taxon_list": [
@@ -405,7 +405,7 @@
     "n_gtdb_taxa": 16,
     "ncbi_taxon": "Acidimicrobiia",
     "rank": "class",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_taxon_list": [
@@ -1150,6 +1150,6 @@
     "n_gtdb_taxa": 105,
     "ncbi_taxon": "Myxococcia",
     "rank": "class",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   }
 ]

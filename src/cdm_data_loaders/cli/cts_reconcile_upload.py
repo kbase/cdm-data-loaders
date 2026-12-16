@@ -131,8 +131,6 @@ def reconcile_and_upload(settings: CtsReconcileUploadSettings) -> Reconciliation
 
 
 cli = CliRunner(CtsReconcileUploadSettings, reconcile_and_upload)
-main = cli.main
-
 
 if __name__ == "__main__":
     cli()

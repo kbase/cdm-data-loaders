@@ -6,7 +6,7 @@
     "n_gtdb_taxa": 48,
     "ncbi_taxon": "p__Pseudomonadota",
     "rank": "phylum",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_taxon_list": "p__Patescibacteriota 100.0%",
@@ -15,6 +15,15 @@
     "n_gtdb_taxa": 1,
     "ncbi_taxon": "p__Candidatus Cerribacteria",
     "rank": "phylum",
-    "release": "232.0"
+    "gtdb_release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": "p__Patescibacteriota(d__Bacteria) 100.0%",
+    "kingdom": "bacteria",
+    "n_genomes": 6,
+    "n_gtdb_taxa": 1,
+    "ncbi_taxon": "p__Nanobdellota",
+    "rank": "phylum",
+    "gtdb_release": "232.0"
   }
 ]

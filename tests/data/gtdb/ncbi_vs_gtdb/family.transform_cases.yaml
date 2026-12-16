@@ -7,7 +7,6 @@ post_transform_stage_source: ncbi_vs_gtdb/stages/family.post_transform.json
 rows:
 - id: row04-family-archaea-muribaculaceae
   row_index: 0
-  source_row: 348
   matched_criteria:
   - 'rank: enum:family'
   columns:

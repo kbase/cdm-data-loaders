@@ -8,12 +8,12 @@ import pyarrow as pa
 
 from cdm_data_loaders.datasets.gtdb.hooks import (
     GTDB_METADATA_OUTPUT_SCHEMA,
+    GTDB_TAXONOMY_OUTPUT_SCHEMA,
     GTDB_VS_NCBI_OUTPUT_SCHEMA,
     NCBI_VS_GTDB_OUTPUT_SCHEMA,
 )
 from cdm_data_loaders.schemas.gtdb.schema import (
     GTDB_METADATA_TABLE,
-    GTDB_TAXONOMY_SCHEMA,
     GTDB_TAXONOMY_TABLE,
     GTDB_VS_NCBI_TABLE,
     NCBI_VS_GTDB_TABLE,
@@ -41,6 +41,7 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
                 "gc_percentage": 35.27835845112408,
                 "genome_size": 1192581,
                 "gtdb_genome_representative": "ncbi.assembly:GCA_041634015.1",
+                "gtdb_release": "232.0",
                 "gtdb_representative": False,
                 "gtdb_taxonomy": [
                     "Archaea",
@@ -170,9 +171,10 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
             {
                 "gtdb_id": "gtdb:d__Archaea;p__Methanobacteriota;c__Methanobacteria;o__Methanobacteriales;f__Methanobacteriaceae;g__Methanocatella;s__Methanocatella smithii",
                 "ncbi_id": "ncbi.assembly:GCF_964307495.1",
+                "gtdb_release": "232.0",
             }
         ],
-        schema=GTDB_TAXONOMY_SCHEMA,
+        schema=GTDB_TAXONOMY_OUTPUT_SCHEMA,
     ),
     GTDB_VS_NCBI_TABLE: pa.Table.from_pylist(
         [
@@ -212,7 +214,7 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
                     },
                 ],
                 "rank": "order",
-                "release": "232.0",
+                "gtdb_release": "232.0",
             }
         ],
         schema=GTDB_VS_NCBI_OUTPUT_SCHEMA,
@@ -248,7 +250,7 @@ EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
                 "n_gtdb_taxa": 3,
                 "ncbi_taxon": "Halobacteriales",
                 "rank": "order",
-                "release": "232.0",
+                "gtdb_release": "232.0",
             }
         ],
         schema=NCBI_VS_GTDB_OUTPUT_SCHEMA,

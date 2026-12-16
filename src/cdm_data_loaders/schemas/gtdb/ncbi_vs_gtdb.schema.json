@@ -19,8 +19,8 @@
     "rank": {
       "$ref": "gtdb_vs_defs.schema.json#/$defs/rank"
     },
-    "release": {
-      "$ref": "gtdb_vs_defs.schema.json#/$defs/release"
+    "gtdb_release": {
+      "$ref": "gtdb_vs_defs.schema.json#/$defs/gtdb_release"
     },
     "kingdom": {
       "$ref": "gtdb_vs_defs.schema.json#/$defs/kingdom"
@@ -32,7 +32,7 @@
     "n_gtdb_taxa",
     "gtdb_taxon_list",
     "rank",
-    "release",
+    "gtdb_release",
     "kingdom"
   ],
   "additionalProperties": false,
@@ -44,7 +44,7 @@
       "n_gtdb_taxa",
       "gtdb_taxon_list",
       "rank",
-      "release",
+      "gtdb_release",
       "kingdom"
     ]
   }

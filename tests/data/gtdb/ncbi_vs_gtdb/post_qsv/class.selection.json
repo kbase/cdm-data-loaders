@@ -1,9 +1,6 @@
 [
   {
     "output_index": 0,
-    "source_file": "class.csv",
-    "source_row": 46,
-    "combined_row": 46,
     "matched_criteria": [
       "kingdom: enum:archaea",
       "kingdom: rare value",
@@ -18,18 +15,12 @@
   },
   {
     "output_index": 1,
-    "source_file": "class.csv",
-    "source_row": 71,
-    "combined_row": 71,
     "matched_criteria": [
       "ncbi_taxon: modal value"
     ]
   },
   {
     "output_index": 2,
-    "source_file": "class.csv",
-    "source_row": 78,
-    "combined_row": 78,
     "matched_criteria": [
       "gtdb_taxon_list: rare value",
       "ncbi_taxon: rare value"
@@ -37,9 +28,6 @@
   },
   {
     "output_index": 3,
-    "source_file": "class.csv",
-    "source_row": 111,
-    "combined_row": 111,
     "matched_criteria": [
       "gtdb_taxon_list: pattern:internal_parens",
       "gtdb_taxon_list: pattern:named_with_named_parent",
@@ -56,13 +44,13 @@
       "rank: enum:class",
       "rank: rare value",
       "rank: shortest nonempty",
-      "release: longest",
-      "release: modal value",
-      "release: numeric maximum",
-      "release: numeric minimum",
-      "release: outlier:max_precision",
-      "release: rare value",
-      "release: shortest nonempty"
+      "gtdb_release: longest",
+      "gtdb_release: modal value",
+      "gtdb_release: numeric maximum",
+      "gtdb_release: numeric minimum",
+      "gtdb_release: outlier:max_precision",
+      "gtdb_release: rare value",
+      "gtdb_release: shortest nonempty"
     ]
   }
 ]

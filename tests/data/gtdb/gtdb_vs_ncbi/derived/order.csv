@@ -1,2 +1,2 @@
-gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,release,kingdom
+gtdb_taxon,n_genomes,n_ncbi_taxa,ncbi_taxon_list,rank,gtdb_release,kingdom
 o__Bacillales_A,1,1,o__(c__) 100.0%,order,232.0,archaea

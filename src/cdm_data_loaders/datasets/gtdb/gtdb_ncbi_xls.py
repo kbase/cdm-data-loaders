@@ -293,7 +293,7 @@ class GtdbNcbiProfile:
         )
         frame.columns = list(COLUMN_NAMES[metadata.direction])
         frame["rank"] = rank
-        frame["release"] = context.release
+        frame["gtdb_release"] = context.release
         frame["kingdom"] = metadata.kingdom
         return SheetOutput(output_stem=rank, frame=frame)
 

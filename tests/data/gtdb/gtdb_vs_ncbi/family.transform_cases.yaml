@@ -7,7 +7,6 @@ post_transform_stage_source: gtdb_vs_ncbi/stages/family.post_transform.json
 rows:
 - id: row03-family-bacteria-uba7541
   row_index: 0
-  source_row: 1630
   matched_criteria:
   - 'kingdom: enum:bacteria'
   - 'kingdom: longest'
@@ -22,13 +21,13 @@ rows:
   - 'ncbi_taxon_list: pattern:single_decimal_pct'
   - 'ncbi_taxon_list: pattern:two_decimal_pct'
   - 'rank: enum:family'
-  - 'release: longest'
-  - 'release: modal value'
-  - 'release: numeric maximum'
-  - 'release: numeric minimum'
-  - 'release: outlier:max_precision'
-  - 'release: rare value'
-  - 'release: shortest nonempty'
+  - 'gtdb_release: longest'
+  - 'gtdb_release: modal value'
+  - 'gtdb_release: numeric maximum'
+  - 'gtdb_release: numeric minimum'
+  - 'gtdb_release: outlier:max_precision'
+  - 'gtdb_release: rare value'
+  - 'gtdb_release: shortest nonempty'
   columns:
     gtdb_taxon:
       raw: f__UBA7541

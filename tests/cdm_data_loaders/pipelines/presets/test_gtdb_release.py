@@ -95,9 +95,9 @@ def test_cli_wires_settings_and_runner(tmp_path: Path) -> None:
     assert GtdbReleaseSettings.transforms_module == GTDB_HOOKS_MODULE
     assert GtdbReleaseSettings.output_schemas_module == GTDB_HOOKS_MODULE
 
-    settings = make_cts_settings(GtdbReleaseSettings, tmp_path, destination=LOCAL_FS)
+    settings = make_cts_settings(GtdbReleaseSettings, tmp_path, destination=LOCAL_FS, release="232.0")
     assert settings.derived_dir == settings.output_dir / DERIVED_DIR_NAME
-    assert settings.release is None
+    assert settings.release == "232.0"
 
 
 def test_gtdb_release_settings_all_params_set(
@@ -126,7 +126,7 @@ def test_cli_fields_parse_correctly(
         field_name,
         test_gtdb_release_settings[field_name],
         test_gtdb_release_settings_reconciled[field_name],
-        required=test_defaults,
+        required={**test_defaults, "release": "232.0"},
     )
 
 
@@ -162,7 +162,7 @@ def test_locked_fields_rejected_on_cli(
     test_defaults: dict[str, Any],
 ) -> None:
     """Locked ``ClassVar`` fields on ``GtdbReleaseSettings`` are rejected when passed on the CLI."""
-    base = GtdbReleaseSettings(**test_defaults)
+    base = GtdbReleaseSettings(**test_defaults, release="232.0")
     cli_args = [*settings_to_argv(base), locked_flag, locked_value]
     with pytest.raises(SettingsError, match=f"unrecognized arguments: {locked_flag}"):
         CliApp.run(GtdbReleaseSettings, cli_args=cli_args)

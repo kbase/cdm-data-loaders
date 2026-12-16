@@ -7,7 +7,6 @@ post_transform_stage_source: ncbi_vs_gtdb/stages/phylum.post_transform.json
 rows:
 - id: row09-phylum-bacteria-pseudomonadota
   row_index: 0
-  source_row: 4776
   matched_criteria:
   - 'n_genomes: longest'
   - 'n_genomes: numeric maximum'
@@ -263,7 +262,6 @@ rows:
       post_transform: Pseudomonadota
 - id: row10-phylum-bacteria-candidatus-cerribacteria
   row_index: 1
-  source_row: 4957
   matched_criteria:
   - 'gtdb_taxon_list: modal value'
   columns:
@@ -280,3 +278,23 @@ rows:
       raw: p__Candidatus Cerribacteria
       post_qsv: p__Candidatus Cerribacteria
       post_transform: Candidatus Cerribacteria
+- id: row11-phylum-bacteria-patescibacteriota
+  row_index: 2
+  matched_criteria:
+  - 'gtdb_taxon_list: d__ value'
+  columns:
+    gtdb_taxon_list:
+      raw: p__Patescibacteriota(d__Bacteria) 100.0%
+      post_qsv: p__Patescibacteriota(d__Bacteria) 100.0%
+      post_transform:
+      - raw_value: p__Patescibacteriota(d__Bacteria) 100.0%
+        name: gtdb:p__Patescibacteriota
+        taxonomic_parent: gtdb:d__Bacteria
+        taxonomic_parent_rank: domain
+        percent: '100.00'
+    ncbi_taxon:
+      raw: p__Nanobdellota
+      post_qsv: p__Nanobdellota
+      post_transform: Nanobdellota
+
+      

@@ -1,10 +1,10 @@
 table: gtdb_metadata
-raw_source: gtdb_metadata/raw/all_metadata_r232.compact.tsv
-raw_gzip_source: gtdb_metadata/raw/all_metadata_r232.compact.tsv.gz
-post_qsv_source: gtdb_metadata/post_qsv/all_metadata_r232.compact.csv
-selection_source: gtdb_metadata/post_qsv/all_metadata_r232.compact.selection.json
-pre_transform_stage_source: gtdb_metadata/stages/all_metadata_r232.compact.pre_transform.json
-post_transform_stage_source: gtdb_metadata/stages/all_metadata_r232.compact.post_transform.json
+raw_source: gtdb_metadata/raw/all_metadata_r232.tsv
+raw_gzip_source: gtdb_metadata/raw/all_metadata_r232.tsv.gz
+post_qsv_source: gtdb_metadata/post_qsv/all_metadata_r232.csv
+selection_source: gtdb_metadata/post_qsv/all_metadata_r232.selection.json
+pre_transform_stage_source: gtdb_metadata/stages/all_metadata_r232.pre_transform.json
+post_transform_stage_source: gtdb_metadata/stages/all_metadata_r232.post_transform.json
 rows:
 - id: row00-shortest-nonempty
   row_index: 0

@@ -92,6 +92,17 @@ class ExcelExtractSettings(LoggerSettings):
     ]
 
 
+def _url_to_fs(path: str, storage_options: dict[str, Any] | None) -> tuple[Any, Any]:
+    """Get a filesystem accessor and the appropriate path for a given URL or local path.
+
+    :param str path: path
+    :param dict[str, Any] | None storage_options: storage options
+    :return tuple[Any, Any]: tuple containing output filesystem and path
+    """
+    options = {} if is_local_url(path) else (storage_options or {})
+    return url_to_fs(path, **options)
+
+
 def extract_file_name(path: str | Path) -> str:
     """Return the final filename component of a local path or ``fsspec`` URL.
 
@@ -197,12 +208,10 @@ class ExcelExtractor[ContextT]:
         output_str = str(output_dir_path)
         file_name = extract_file_name(file_path)
         context = self._profile.workbook_context(source_str, file_name)
-
-        in_opts = {} if is_local_url(source_str) else (storage_options or {})
-        out_opts = {} if is_local_url(output_str) else (storage_options or {})
-        in_fs, in_path = url_to_fs(source_str, **in_opts)
         out_protocol, _ = split_protocol(output_str)
-        out_fs, out_base = url_to_fs(output_str, **out_opts)
+
+        in_fs, in_path = _url_to_fs(source_str, storage_options)
+        out_fs, out_base = _url_to_fs(output_str, storage_options)
 
         output_subdir = _normalize_output_subdir(self._profile.output_subdir(file_name, context))
         out_root = out_base.rstrip("/")
@@ -241,8 +250,7 @@ class ExcelExtractor[ContextT]:
         """
         input_str = str(input_dir)
         in_protocol, _ = split_protocol(input_str)
-        in_opts = {} if is_local_url(input_str) else (storage_options or {})
-        in_fs, in_base = url_to_fs(input_str, **in_opts)
+        in_fs, in_base = _url_to_fs(input_str, storage_options)
 
         pattern = f"{in_base.rstrip('/')}/{file_glob}"
         matched = sorted(path for path in in_fs.glob(pattern) if in_fs.isfile(path))

@@ -138,13 +138,15 @@
       "total_gap_length": 0,
       "trna_aa_count": 14,
       "trna_count": 41,
-      "trna_selenocysteine_count": 0
+      "trna_selenocysteine_count": 0,
+      "gtdb_release": "232.0"
     }
   ],
   "gtdb_taxonomy": [
     {
       "ncbi_id": "ncbi.assembly:GCF_964307495.1",
-      "gtdb_id": "gtdb:d__Archaea;p__Methanobacteriota;c__Methanobacteria;o__Methanobacteriales;f__Methanobacteriaceae;g__Methanocatella;s__Methanocatella smithii"
+      "gtdb_id": "gtdb:d__Archaea;p__Methanobacteriota;c__Methanobacteria;o__Methanobacteriales;f__Methanobacteriaceae;g__Methanocatella;s__Methanocatella smithii",
+      "gtdb_release": "232.0"
     }
   ],
   "gtdb_vs_ncbi": [
@@ -183,8 +185,8 @@
         }
       ],
       "rank": "order",
-      "release": "232.0",
-      "kingdom": "archaea"
+      "kingdom": "archaea",
+      "gtdb_release": "232.0"
     }
   ],
   "ncbi_vs_gtdb": [
@@ -216,8 +218,8 @@
         }
       ],
       "rank": "order",
-      "release": "232.0",
-      "kingdom": "archaea"
+      "kingdom": "archaea",
+      "gtdb_release": "232.0"
     }
   ]
 }

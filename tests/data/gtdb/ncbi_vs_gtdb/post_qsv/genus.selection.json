@@ -1,18 +1,12 @@
 [
   {
     "output_index": 0,
-    "source_file": "genus.csv",
-    "source_row": 1301,
-    "combined_row": 1301,
     "matched_criteria": [
       "ncbi_taxon: shortest nonempty"
     ]
   },
   {
     "output_index": 1,
-    "source_file": "genus.csv",
-    "source_row": 1422,
-    "combined_row": 1422,
     "matched_criteria": [
       "gtdb_taxon_list: longest",
       "n_gtdb_taxa: numeric maximum",
@@ -21,9 +15,6 @@
   },
   {
     "output_index": 2,
-    "source_file": "genus.csv",
-    "source_row": 4141,
-    "combined_row": 4141,
     "matched_criteria": [
       "gtdb_taxon_list: shortest nonempty",
       "n_genomes: modal value",

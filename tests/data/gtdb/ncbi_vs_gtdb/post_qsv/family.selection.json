@@ -1,9 +1,6 @@
 [
   {
     "output_index": 0,
-    "source_file": "family.csv",
-    "source_row": 348,
-    "combined_row": 348,
     "matched_criteria": [
       "rank: enum:family"
     ]

@@ -6,19 +6,19 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
-from typing import Annotated, Any, Final
+from typing import Any, Final
 
 from dlt.common.pipeline import LoadInfo
 from frozendict import frozendict
 from fsspec import AbstractFileSystem
 from fsspec.core import split_protocol, url_to_fs
-from pydantic import Field, computed_field
+from pydantic import computed_field
 from pydantic_settings import SettingsConfigDict
 
 from cdm_data_loaders.core.cli import CliRunner
 from cdm_data_loaders.core.fields import INPUT_DIR
 from cdm_data_loaders.core.settings import default_settings_with_shortcuts
-from cdm_data_loaders.datasets.gtdb.gtdb_ncbi_xls import RELEASE_SEGMENT_RE, process_directory
+from cdm_data_loaders.datasets.gtdb.gtdb_ncbi_xls import process_directory
 from cdm_data_loaders.parsers.excel import extract_file_name
 from cdm_data_loaders.pipelines.presets.gtdb import GTDB_CLI_SHORTCUTS, GtdbSettings
 from cdm_data_loaders.pipelines.xsv.pipeline import run_xsv_pipeline
@@ -40,7 +40,7 @@ METADATA_FILE_PATTERN: Final[re.Pattern[str]] = re.compile(r"^.+_metadata(?:_r\d
 TAXONOMY_FILE_PATTERN: Final[re.Pattern[str]] = re.compile(r"^.+_taxonomy(?:_r\d+)?\.tsv(?:\.gz)?$")
 COMPARISON_TABLES: Final[tuple[str, str]] = (GTDB_VS_NCBI_TABLE, NCBI_VS_GTDB_TABLE)
 
-GTDB_RELEASE_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict({**GTDB_CLI_SHORTCUTS, RELEASE: "r"})
+GTDB_RELEASE_CLI_SHORTCUTS: Final[frozendict[str, str]] = GTDB_CLI_SHORTCUTS
 
 
 class GtdbReleaseSettings(GtdbSettings):
@@ -50,18 +50,6 @@ class GtdbReleaseSettings(GtdbSettings):
         cli_prog_name=GTDB_RELEASE_PIPELINE_NAME,
         cli_shortcuts=GTDB_RELEASE_CLI_SHORTCUTS,
     )
-
-    release: Annotated[
-        str | None,
-        Field(
-            default=None,
-            pattern=RELEASE_SEGMENT_RE.pattern,
-            description=(
-                r"Optional GTDB release version string matching ^\d+\.\d+$ (e.g. 232.0); "
-                "extracted from input_dir path when omitted."
-            ),
-        ),
-    ]
 
     @computed_field
     @property
@@ -291,6 +279,7 @@ def run_gtdb_release_pipeline(
             storage_options=storage_options,
         )
         gtdb_settings = build_gtdb_settings(settings, staging_dir)
+        object.__setattr__(gtdb_settings, RELEASE, settings.release)
         return run_xsv_pipeline(gtdb_settings)
 
 

@@ -7,7 +7,6 @@ post_transform_stage_source: ncbi_vs_gtdb/stages/order.post_transform.json
 rows:
 - id: row08-order-bacteria-opitutales
   row_index: 0
-  source_row: 4428
   matched_criteria:
   - 'n_genomes: rare value'
   - 'rank: enum:order'
