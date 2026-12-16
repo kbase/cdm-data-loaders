@@ -638,12 +638,15 @@ def copy_object(
 ) -> None:
     """Copy an object from one place to another, inheriting the source user metadata.
 
-    Uses boto3's high-level ``s3.copy()`` which automatically selects multipart copy
-    (``UploadPartCopy``) for objects exceeding the multipart threshold, avoiding the
-    5 GB single-shot ``CopyObject`` limit.
+    Uses boto3 ``s3.copy()`` which automatically selects multipart copy (``UploadPartCopy``)
+    for objects exceeding the multipart threshold, avoiding the 5 GB `CopyObject`` limit.
 
     Explicitly sets ``MetadataDirective="COPY"`` (matching ``aws s3 cp --copy-props metadata-directive``)
     so user metadata is preserved on S3-compatible stores such as MinIO without invoking tagging APIs.
+
+    Multipart copies (``UploadPartCopy``) also set ``ChecksumType="FULL_OBJECT"``, since
+    they cannot supply per-part checksums and S3 otherwise rejects a requested
+    ``ChecksumAlgorithm`` without a checksum type.
 
     Errors (e.g, buckets or keys not existing, wrong credentials, etc.) are passed
     directly to the user without being caught.
@@ -664,6 +667,7 @@ def copy_object(
         Key=new_s3_key,
         ExtraArgs={
             "MetadataDirective": "COPY",
+            **({"ChecksumType": "FULL_OBJECT"} if object_size >= config.multipart_threshold else {}),
             **DEFAULT_EXTRA_ARGS,
         },
         Config=config,

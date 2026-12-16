@@ -152,7 +152,7 @@ def extract_release_from_path(path: str | Path, major_release: str | None = None
         if RELEASE_SEGMENT_RE.match(segment):
             return _validate_release_value(segment, major_release, source)
 
-    msg = f"{source}: could not find a GTDB release segment matching {RELEASE_SEGMENT_RE.pattern!r} in path"
+    msg = f"{source}: could not find a GTDB release segment matching {RELEASE_SEGMENT_RE.pattern!s} in path"
     raise ValueError(msg)
 
 
