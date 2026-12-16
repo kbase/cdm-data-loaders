@@ -552,7 +552,7 @@ wheels = [
 
 [[package]]
 name = "cdm-data-loaders"
-version = "0.1.13"
+version = "0.1.15"
 source = { editable = "." }
 dependencies = [
     { name = "bioregistry" },
