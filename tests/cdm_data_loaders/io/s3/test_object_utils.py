@@ -38,6 +38,7 @@ from cdm_data_loaders.io.s3.object_utils import (
     upload_file,
     upload_fileobj,
 )
+from cdm_data_loaders.io.s3.transfer_config import DEFAULT_MULTIPART_THRESHOLD
 from cdm_data_loaders.utils.urls import split_s3_path
 from tests.cdm_data_loaders.io.s3._helpers import (
     COULD_NOT_PARSE,
@@ -1663,3 +1664,48 @@ def test_copy_object_passes_explicit_metadata_directive(
     assert isinstance(extra_args, dict)
     assert extra_args["MetadataDirective"] == "COPY"
     assert extra_args["ChecksumAlgorithm"] == "CRC64NVME"
+
+
+@pytest.mark.s3
+def test_copy_object_sets_full_object_checksum_for_multipart_copy(
+    mock_s3_client: S3Client,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Multipart copies set ChecksumType=FULL_OBJECT; single-part copies omit it.
+
+    UploadPartCopy cannot supply per-part CRC64NVME checksums, so S3 rejects
+    multipart copies that request ChecksumAlgorithm without ChecksumType=FULL_OBJECT.
+    """
+    mock_s3_client.put_object(
+        Bucket=TEST_BUCKET,
+        Key="src/multipart.bin",
+        Body=b"x" * (DEFAULT_MULTIPART_THRESHOLD + 1),
+    )
+
+    def _spy_copy(**kwargs: object) -> None:
+        captured_kwargs.append(dict(kwargs))
+
+    def _assert_extra_args(extra_args: dict[str, object], expect_full_object: bool) -> None:
+        assert extra_args["MetadataDirective"] == "COPY"
+        assert extra_args["ChecksumAlgorithm"] == "CRC64NVME"
+        if expect_full_object:
+            assert extra_args.get("ChecksumType") == "FULL_OBJECT"
+        else:
+            assert "ChecksumType" not in extra_args
+
+    captured_kwargs: list[dict[str, object]] = []
+    original_copy = mock_s3_client.copy
+    monkeypatch.setattr(mock_s3_client, "copy", _spy_copy)
+    copy_object(f"s3://{TEST_BUCKET}/src/multipart.bin", f"s3://{ALT_BUCKET}/dst/multipart.bin")
+    assert len(captured_kwargs) == 1
+    extra_args = captured_kwargs[0]["ExtraArgs"]
+    assert isinstance(extra_args, dict)
+    _assert_extra_args(extra_args, expect_full_object=True)
+
+    captured_kwargs.clear()
+    mock_s3_client.put_object(Bucket=TEST_BUCKET, Key="src/small.bin", Body=b"abc")
+    copy_object(f"s3://{TEST_BUCKET}/src/small.bin", f"s3://{ALT_BUCKET}/dst/small.bin")
+    assert len(captured_kwargs) == 1
+    extra_args = captured_kwargs[0]["ExtraArgs"]
+    assert isinstance(extra_args, dict)
+    _assert_extra_args(extra_args, expect_full_object=False)
