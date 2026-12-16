@@ -55,7 +55,7 @@ def _populate_synthetic_release_dir(release_dir: Path) -> None:
     """Create a synthetic GTDB ``232.0`` release tree with gzipped TSVs and four Excel workbooks."""
     release_dir.mkdir(parents=True, exist_ok=True)
 
-    metadata_src = GTDB_TEST_DATA_DIR / "gtdb_metadata" / "raw" / "all_metadata_r232.compact.tsv"
+    metadata_src = GTDB_TEST_DATA_DIR / "gtdb_metadata" / "raw" / "all_metadata_r232.tsv"
     ar_meta = _read_single_row(
         metadata_src,
         has_header_line=True,
@@ -142,14 +142,14 @@ def _assert_loaded_tables_and_derived_files(pipeline: object, output_dir: Path) 
     """Assert all four GTDB tables in DuckDB and persisted ``derived/`` CSVs match expectations."""
     assert fetch_all_duckdb(
         pipeline,
-        "SELECT accession, gtdb_representative, ncbi_taxid FROM gtdb_metadata ORDER BY accession",
+        "SELECT accession, gtdb_representative, ncbi_taxid, gtdb_release FROM gtdb_metadata ORDER BY accession",
     ) == [
-        ("ncbi.assembly:GCA_001919175.1", False, "NCBITaxon:1805092"),
-        ("ncbi.assembly:GCF_905068175.1", False, "NCBITaxon:287"),
+        ("ncbi.assembly:GCA_001919175.1", False, "NCBITaxon:1805092", "232.0"),
+        ("ncbi.assembly:GCF_905068175.1", False, "NCBITaxon:287", "232.0"),
     ]
     assert fetch_all_duckdb(
         pipeline,
-        "SELECT ncbi_id, gtdb_id FROM gtdb_taxonomy ORDER BY ncbi_id",
+        "SELECT ncbi_id, gtdb_id, gtdb_release FROM gtdb_taxonomy ORDER BY ncbi_id",
     ) == [
         (
             "ncbi.assembly:GCA_038732095.1",
@@ -158,6 +158,7 @@ def _assert_loaded_tables_and_derived_files(pipeline: object, output_dir: Path) 
                 "o__Sulfolobales;f__Sulfolobaceae;g__Metallosphaera;"
                 "s__Metallosphaera sedula"
             ),
+            "232.0",
         ),
         (
             "ncbi.assembly:GCF_051534235.12",
@@ -166,18 +167,19 @@ def _assert_loaded_tables_and_derived_files(pipeline: object, output_dir: Path) 
                 "o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;"
                 "s__Escherichia coli"
             ),
+            "232.0",
         ),
     ]
     assert fetch_all_duckdb(
         pipeline,
-        "SELECT gtdb_taxon, rank, release, kingdom FROM gtdb_vs_ncbi ORDER BY kingdom",
+        "SELECT gtdb_taxon, rank, gtdb_release, kingdom FROM gtdb_vs_ncbi ORDER BY kingdom",
     ) == [
         ("gtdb:c__Acidimicrobiia", "class", "232.0", "archaea"),
         ("gtdb:c__2-12-FULL-45-22", "class", "232.0", "bacteria"),
     ]
     assert fetch_all_duckdb(
         pipeline,
-        "SELECT ncbi_taxon, rank, release, kingdom FROM ncbi_vs_gtdb ORDER BY kingdom",
+        "SELECT ncbi_taxon, rank, gtdb_release, kingdom FROM ncbi_vs_gtdb ORDER BY kingdom",
     ) == [
         ("Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.)", "class", "232.0", "archaea"),
         ("Acidimicrobiia", "class", "232.0", "bacteria"),

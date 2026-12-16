@@ -57,7 +57,7 @@ def _stage_gtdb_sample_tree(input_dir: Path) -> None:
     (input_dir / NCBI_VS_GTDB_TABLE / "ncbi_vs_gtdb_r232_archaea.xlsx").mkdir(parents=True, exist_ok=True)
 
     meta_row = _copy_first_data_row(
-        GTDB_TEST_DATA_DIR / "gtdb_metadata" / "raw" / "all_metadata_r232.compact.tsv",
+        GTDB_TEST_DATA_DIR / "gtdb_metadata" / "raw" / "all_metadata_r232.tsv",
         has_header_line=True,
         row_index=6,
     )
@@ -117,6 +117,7 @@ def test_run_xsv_pipeline_gtdb_duckdb_multi_table_and_rejections(
         input_dir=str(input_dir),
         destination=LOCAL_FS,
         loader_file_format=loader_file_format,
+        release="232.0",
     )
 
     load_info = run_with_duckdb_pipeline(
@@ -129,11 +130,11 @@ def test_run_xsv_pipeline_gtdb_duckdb_multi_table_and_rejections(
     )
 
     assert fetch_all_duckdb(
-        load_info.pipeline, "SELECT accession, gtdb_representative, ncbi_taxid FROM gtdb_metadata"
+        load_info.pipeline, "SELECT accession, gtdb_representative, ncbi_taxid, gtdb_release FROM gtdb_metadata"
     ) == [
-        ("ncbi.assembly:GCF_905068175.1", False, "NCBITaxon:287"),
+        ("ncbi.assembly:GCF_905068175.1", False, "NCBITaxon:287", "232.0"),
     ]
-    assert fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_id, gtdb_id FROM gtdb_taxonomy") == [
+    assert fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_id, gtdb_id, gtdb_release FROM gtdb_taxonomy") == [
         (
             "ncbi.assembly:GCA_038732095.1",
             (
@@ -141,12 +142,13 @@ def test_run_xsv_pipeline_gtdb_duckdb_multi_table_and_rejections(
                 "o__Sulfolobales;f__Sulfolobaceae;g__Metallosphaera;"
                 "s__Metallosphaera sedula"
             ),
+            "232.0",
         ),
     ]
-    assert fetch_all_duckdb(load_info.pipeline, "SELECT gtdb_taxon, rank, release, kingdom FROM gtdb_vs_ncbi") == [
+    assert fetch_all_duckdb(load_info.pipeline, "SELECT gtdb_taxon, rank, gtdb_release, kingdom FROM gtdb_vs_ncbi") == [
         ("gtdb:c__Acidimicrobiia", "class", "232.0", "archaea"),
     ]
-    assert fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_taxon, rank, release, kingdom FROM ncbi_vs_gtdb") == [
+    assert fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_taxon, rank, gtdb_release, kingdom FROM ncbi_vs_gtdb") == [
         ("Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.)", "class", "232.0", "archaea"),
     ]
     expected_gvn_items = [
@@ -261,7 +263,7 @@ def test_run_xsv_pipeline_generic_settings_with_gtdb_hooks_module(tmp_path: Path
         expected_dataset_name="custom_gtdb_ds",
         pipeline_name_prefix="generic_xsv_gtdb",
     )
-    assert fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_id FROM gtdb_taxonomy") == [
-        ("ncbi.assembly:GCA_038732095.1",),
+    assert fetch_all_duckdb(load_info.pipeline, "SELECT ncbi_id, gtdb_release FROM gtdb_taxonomy") == [
+        ("ncbi.assembly:GCA_038732095.1", None),
     ]
     assert GTDB_METADATA_TABLE not in load_info.pipeline.default_schema.tables
