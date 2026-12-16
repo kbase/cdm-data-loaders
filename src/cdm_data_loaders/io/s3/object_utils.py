@@ -3,7 +3,7 @@
 import io
 import itertools
 import shutil
-from collections.abc import Buffer, Callable, Iterator
+from collections.abc import Buffer, Callable, Generator
 from contextlib import contextmanager
 from http import HTTPStatus
 from logging import Logger, getLogger
@@ -66,8 +66,19 @@ def _s3_client_and_key(s3_path: str, *, allow_bucket_only: bool = False) -> tupl
     return client.get_s3_client(), bucket, key
 
 
+def is_not_found_client_error(exc: ClientError) -> bool:
+    """Return ``True`` when ``exc`` represents an S3 object-or-bucket not-found error.
+
+    :param ClientError exc: botocore ``ClientError`` raised by an S3 operation
+    :return bool: ``True`` if the error code is in ``NOT_FOUND_ERROR_CODES`` or HTTP status is 404
+    """
+    error_code = exc.response.get("Error", {}).get("Code")
+    status_code = exc.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+    return error_code in NOT_FOUND_ERROR_CODES or status_code == HTTPStatus.NOT_FOUND
+
+
 @contextmanager
-def _suppress_not_found(s3_path: str, error_prefix: str) -> Iterator[None]:
+def _suppress_not_found(s3_path: str, error_prefix: str) -> Generator[None]:
     """Suppress S3 not-found ``ClientError``s and log all other exceptions before re-raising.
 
     :param str s3_path: S3 path string for diagnostic logging.
@@ -123,17 +134,6 @@ def head_object(s3_path: str) -> dict[str, Any]:
     """
     s3, bucket, key = _s3_client_and_key(s3_path)
     return s3.head_object(Bucket=bucket, Key=key, ChecksumMode="ENABLED")  # type: ignore[call-arg]
-
-
-def is_not_found_client_error(exc: ClientError) -> bool:
-    """Return ``True`` when ``exc`` represents an S3 object-or-bucket not-found error.
-
-    :param ClientError exc: botocore ``ClientError`` raised by an S3 operation
-    :return bool: ``True`` if the error code is in ``NOT_FOUND_ERROR_CODES`` or HTTP status is 404
-    """
-    error_code = exc.response.get("Error", {}).get("Code")
-    status_code = exc.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
-    return error_code in NOT_FOUND_ERROR_CODES or status_code == HTTPStatus.NOT_FOUND
 
 
 def get_existing_object_info(s3_path: str) -> dict[str, Any] | None:
@@ -210,11 +210,7 @@ def copy_and_verify_object(
     :raises ValueError: if the destination checksum differs from ``expected``
     """
     expected = expected_crc64nvme if expected_crc64nvme is not None else get_object_crc64nvme(source_s3_path)
-    resp = copy_object(source_s3_path, dest_s3_path)
-    status_code = resp.get("ResponseMetadata", {}).get("HTTPStatusCode")
-    if status_code != SUCCESS_RESPONSE:
-        msg = f"Failed to copy {source_s3_path} to {dest_s3_path}: HTTP status {status_code}"
-        raise RuntimeError(msg)
+    copy_object(source_s3_path, dest_s3_path)
     dest_crc = get_object_crc64nvme(dest_s3_path)
     if dest_crc is None:
         msg = f"Copied object {dest_s3_path} is missing ChecksumCRC64NVME"
@@ -639,31 +635,38 @@ def download_file(
 def copy_object(
     current_s3_path: str,
     new_s3_path: str,
-) -> dict[str, Any]:
+) -> None:
     """Copy an object from one place to another, inheriting the source user metadata.
+
+    Uses boto3's high-level ``s3.copy()`` which automatically selects multipart copy
+    (``UploadPartCopy``) for objects exceeding the multipart threshold, avoiding the
+    5 GB single-shot ``CopyObject`` limit.
 
     Explicitly sets ``MetadataDirective="COPY"`` (matching ``aws s3 cp --copy-props metadata-directive``)
     so user metadata is preserved on S3-compatible stores such as MinIO without invoking tagging APIs.
-
-    A successful copy operation will return a response where
-    ``resp["ResponseMetadata"]["HTTPStatusCode"] == 200``.
 
     Errors (e.g, buckets or keys not existing, wrong credentials, etc.) are passed
     directly to the user without being caught.
 
     :param str current_s3_path: path to the file on s3, including the bucket name
     :param str new_s3_path: the desired new file path on s3, including the bucket name
-    :return dict[str, Any]: dictionary containing response from the copy operation
+    :return None: returns None on successful copy
     """
     s3, current_s3_bucket, current_s3_key = _s3_client_and_key(current_s3_path)
     (new_s3_bucket, new_s3_key) = split_s3_path(new_s3_path)
 
-    return s3.copy_object(
+    object_size = int(head_object(current_s3_path)["ContentLength"])
+    config = build_transfer_config(object_size)
+
+    s3.copy(
         CopySource={"Bucket": current_s3_bucket, "Key": current_s3_key},
         Bucket=new_s3_bucket,
         Key=new_s3_key,
-        MetadataDirective="COPY",
-        **DEFAULT_EXTRA_ARGS,
+        ExtraArgs={
+            "MetadataDirective": "COPY",
+            **DEFAULT_EXTRA_ARGS,
+        },
+        Config=config,
     )
 
 
@@ -678,11 +681,10 @@ def copy_directory(current_s3_path: str, new_s3_path: str) -> tuple[dict[str, st
 
     :param str current_s3_path: path to the directory on s3, including the bucket name
     :param str new_s3_path: the desired new directory path on s3, including the bucket name
-    :return: a tuple of (successes, errors) where:
+    :return tuple[dict[str, str], dict[str, Any]]: a tuple of (successes, errors) where:
              - successes maps "bucket/source_key" -> "bucket/dest_key" for each
                successfully copied object
-             - errors maps "bucket/source_key" -> the exception or response object
-    :return tuple[dict[str, str], dict[str, Any]]: a tuple of (successes, errors) where:
+             - errors maps "bucket/source_key" -> the exception raised during copying
     """
     (current_s3_bucket, current_s3_prefix) = split_s3_path(current_s3_path)
     (new_s3_bucket, new_s3_prefix) = split_s3_path(new_s3_path)
@@ -704,11 +706,8 @@ def copy_directory(current_s3_path: str, new_s3_path: str) -> tuple[dict[str, st
         dest_path = f"{new_s3_bucket}/{new_key}"
 
         try:
-            resp = copy_object(source_path, dest_path)
-            if resp["ResponseMetadata"]["HTTPStatusCode"] == SUCCESS_RESPONSE:
-                successes[source_path] = dest_path
-            else:
-                errors[source_path] = resp
+            copy_object(source_path, dest_path)
+            successes[source_path] = dest_path
         except Exception as e:
             logger.exception("Failed to copy %s to %s", source_path, dest_path)
             errors[source_path] = e

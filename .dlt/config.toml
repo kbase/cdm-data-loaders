@@ -28,10 +28,8 @@ workers = 10
 [data_writer]
 # set buffer size for extract and normalize stages
 buffer_max_items = 100000
-# files will rotate after 100_000_000 items have been written
-file_max_items = 100000000
-# files will rotate when file size is greater than 1_000 MB
-file_max_bytes = 1000000000
+# files will rotate when file size is greater than 512 MB
+file_max_bytes = 512_000_000
 
 [sources.cts]
 bucket_url = "/input_dir"
