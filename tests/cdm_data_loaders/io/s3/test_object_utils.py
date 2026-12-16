@@ -1011,7 +1011,7 @@ def test_copy_object(mock_s3_client: S3Client, destination: str) -> None:
 
     obj = mock_s3_client.get_object(Bucket=destination, Key="dst/path/to/file.txt")
     assert obj["Body"].read() == b"copy me"
-    assert response["ResponseMetadata"]["HTTPStatusCode"] == HTTP_200
+    assert response is None
 
 
 @pytest.mark.s3
@@ -1020,7 +1020,7 @@ def test_copy_object_source_object_nonexistent() -> None:
     """Ensure that the code throws an error if the source object does not exist."""
     s3_path = f"{TEST_BUCKET}/some/path/to/file"
     assert object_exists(s3_path) is False
-    with pytest.raises(Exception, match="The specified key does not exist"):
+    with pytest.raises(Exception, match="HeadObject operation: Not Found"):
         copy_object(s3_path, f"{TEST_BUCKET}/a/different/path/to/file")
 
 
@@ -1162,19 +1162,23 @@ def test_copy_directory_missing_dest_bucket_records_errors(mock_s3_client: S3Cli
 
 
 @pytest.mark.s3
-def test_copy_directory_records_error_for_non_200_response(
+def test_copy_directory_records_error_for_failed_copy(
     mock_s3_client: S3Client, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A copy_object call that returns (rather than raises) a non-200 status is recorded as an error."""
+    """A copy_object call that raises is recorded as an error."""
     populate_mock_s3(mock_s3_client, {TEST_BUCKET: ["foo/a.txt"]})
 
-    fake_response = {"ResponseMetadata": {"HTTPStatusCode": 500}}
-    monkeypatch.setattr(mock_s3_client, "copy_object", lambda **kwargs: fake_response)  # noqa: ARG005
+    error = RuntimeError("copy failed")
+
+    def _fail_copy(**_kwargs: object) -> None:
+        raise error
+
+    monkeypatch.setattr(mock_s3_client, "copy", _fail_copy)
 
     successes, errors = copy_directory(f"s3://{TEST_BUCKET}/foo", f"s3://{ALT_BUCKET}/bar")
 
     assert successes == {}
-    assert errors == {f"{TEST_BUCKET}/foo/a.txt": fake_response}
+    assert errors == {f"{TEST_BUCKET}/foo/a.txt": error}
 
 
 # upload_file with metadata
@@ -1201,7 +1205,7 @@ def test_copy_object_preserves_user_metadata(mock_s3_client: S3Client, destinati
         f"{TEST_BUCKET}/src/file.txt",
         f"{destination}/archive/file.txt",
     )
-    assert response["ResponseMetadata"]["HTTPStatusCode"] == HTTP_200
+    assert response is None
 
     # source user metadata is preserved (MetadataDirective=COPY)
     resp = mock_s3_client.head_object(Bucket=destination, Key="archive/file.txt")
@@ -1457,7 +1461,6 @@ def test_copy_and_verify_object_succeeds() -> None:
     [
         pytest.param("none", "WRONGCRC====", ValueError, "CRC64NVME mismatch", id="checksum-mismatch"),
         pytest.param("missing-dest-crc", None, RuntimeError, "missing ChecksumCRC64NVME", id="missing-dest-checksum"),
-        pytest.param("non-200", None, RuntimeError, "HTTP status 500", id="non-200-copy-response"),
     ],
 )
 def test_copy_and_verify_object_error_cases(
@@ -1467,15 +1470,13 @@ def test_copy_and_verify_object_error_cases(
     exc_cls: type[Exception],
     match: str,
 ) -> None:
-    """Raise ValueError or RuntimeError when copy status, dest checksum, or digest verification fails."""
+    """Raise ValueError or RuntimeError when destination checksum retrieval or digest verification fails."""
     src = f"s3://{TEST_BUCKET}/src/err.bin"
     dst = f"s3://{ALT_BUCKET}/dst/err.bin"
     put_object_bytes(b"payload", src)
 
     if setup_case == "missing-dest-crc":
         monkeypatch.setattr(object_utils, "get_object_crc64nvme", lambda s3_path: "abc" if s3_path == src else None)
-    elif setup_case == "non-200":
-        monkeypatch.setattr(object_utils, "copy_object", lambda _s, _d: {"ResponseMetadata": {"HTTPStatusCode": 500}})
 
     with pytest.raises(exc_cls, match=match):
         copy_and_verify_object(src, dst, expected_crc64nvme=expected_arg)
@@ -1646,17 +1647,19 @@ def test_copy_object_passes_explicit_metadata_directive(
     mock_s3_client: S3Client,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Pass MetadataDirective=COPY explicitly when calling boto3 copy_object."""
+    """Pass MetadataDirective=COPY and ChecksumAlgorithm=CRC64NVME via ExtraArgs to s3.copy."""
     mock_s3_client.put_object(Bucket=TEST_BUCKET, Key="src/directive.txt", Body=b"abc", Metadata={"k": "v"})
     captured_kwargs: list[dict[str, object]] = []
-    original_copy = mock_s3_client.copy_object
+    original_copy = mock_s3_client.copy
 
-    def _spy_copy(**kwargs: object) -> dict[str, object]:
+    def _spy_copy(**kwargs: object) -> None:
         captured_kwargs.append(dict(kwargs))
-        return original_copy(**kwargs)
+        original_copy(**kwargs)
 
-    monkeypatch.setattr(mock_s3_client, "copy_object", _spy_copy)
+    monkeypatch.setattr(mock_s3_client, "copy", _spy_copy)
     copy_object(f"s3://{TEST_BUCKET}/src/directive.txt", f"s3://{ALT_BUCKET}/dst/directive.txt")
     assert len(captured_kwargs) == 1
-    assert captured_kwargs[0]["MetadataDirective"] == "COPY"
-    assert captured_kwargs[0]["ChecksumAlgorithm"] == "CRC64NVME"
+    extra_args = captured_kwargs[0]["ExtraArgs"]
+    assert isinstance(extra_args, dict)
+    assert extra_args["MetadataDirective"] == "COPY"
+    assert extra_args["ChecksumAlgorithm"] == "CRC64NVME"
