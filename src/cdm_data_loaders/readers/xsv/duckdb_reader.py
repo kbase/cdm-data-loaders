@@ -19,7 +19,7 @@ def resolve_duckdb_column_config(
     """Derive DuckDB CSV reader column-type and nullability kwargs from ordered headers and a PyArrow schema.
 
     Maps each column in ``headers`` to its DuckDB SQL type string derived from ``pa_schema`` via
-    ``duckdb.from_arrow``, defaulting columns absent from ``pa_schema`` to ``"VARCHAR"``. Non-nullable string
+    ``DuckDBPyConnection.from_arrow``, defaulting columns absent from ``pa_schema`` to ``"VARCHAR"``. Non-nullable string
     columns present in ``headers`` are listed in ``force_not_null`` so empty cells remain ``""`` rather than
     ``None``.
 
@@ -42,13 +42,14 @@ def resolve_duckdb_column_config(
     pa_dtypes: dict[str, str] = {}
     force_not_null: list[str] = []
     if pa_schema is not None and len(pa_schema) > 0:
-        pa_dtypes = dict(
-            zip(
-                pa_schema.names,
-                [str(dtype) for dtype in duckdb.from_arrow(pa_schema.empty_table()).dtypes],
-                strict=True,
+        with duckdb.connect() as conn:
+            pa_dtypes = dict(
+                zip(
+                    pa_schema.names,
+                    [str(dtype) for dtype in conn.from_arrow(pa_schema.empty_table()).dtypes],
+                    strict=True,
+                )
             )
-        )
         header_set = set(headers)
         force_not_null = [
             field.name
@@ -119,6 +120,8 @@ def read_validated_rows(
                 yield _coerce_batch_to_table(batch, pa_schema)
         else:
             columns = file_data.columns
-            while rows := file_data.fetchmany(chunk_size):
+            cursor = conn.cursor()
+            cursor.execute(file_data.sql_query())
+            while rows := cursor.fetchmany(chunk_size):
                 for row in rows:
                     yield dict(zip(columns, row, strict=True))
