@@ -57,7 +57,7 @@ def test_transform_gtdb_taxonomy_paired_column_cases(
     )
     ctx = TransformContext.for_source(GTDB_TAXONOMY_TABLE, ALL_TAXONOMY_SUITE.post_qsv_source)
 
-    routed = transform_gtdb_taxonomy(pre_table, ctx)
+    routed = transform_gtdb_taxonomy(pre_table, ctx, release="232.0")
 
     assert list(routed) == [GTDB_TAXONOMY_TABLE]
     out_table = routed[GTDB_TAXONOMY_TABLE]
@@ -67,9 +67,10 @@ def test_transform_gtdb_taxonomy_paired_column_cases(
         raw_row=raw_row,
         post_qsv_csv_row=post_qsv_csv_row,
         pre_transform_table=pre_table,
-        post_transform_table=out_table,
+        post_transform_table=out_table.drop(["gtdb_release"]),
         row_case=row_case,
     )
+    assert out_table.column("gtdb_release").to_pylist() == ["232.0"]
 
 
 @pytest.mark.parametrize("raw_variant", ["tsv", "tsv_gz"], ids=["raw-tsv", "raw-tsv-gz"])
@@ -117,7 +118,7 @@ def test_transform_gtdb_taxonomy_all_stages_match_case_suite(
     assert serialize_table_rows(pre_table) == load_json_records(pre_stage_path)
 
     ctx = TransformContext.for_source(GTDB_TAXONOMY_TABLE, ALL_TAXONOMY_SUITE.post_qsv_source)
-    routed = transform_gtdb_taxonomy(pre_table, ctx)
+    routed = transform_gtdb_taxonomy(pre_table, ctx, release="232.0")
 
     assert list(routed) == [GTDB_TAXONOMY_TABLE]
     out_table = routed[GTDB_TAXONOMY_TABLE]
@@ -126,7 +127,8 @@ def test_transform_gtdb_taxonomy_all_stages_match_case_suite(
 
     actual_rows = serialize_table_rows(out_table)
     expected_from_suite = [
-        {col: spec.post_transform for col, spec in row.columns.items()} for row in ALL_TAXONOMY_SUITE.rows
+        {**{col: spec.post_transform for col, spec in row.columns.items()}, "gtdb_release": "232.0"}
+        for row in ALL_TAXONOMY_SUITE.rows
     ]
     assert actual_rows == expected_from_suite
     assert actual_rows == load_json_records(post_stage_path)

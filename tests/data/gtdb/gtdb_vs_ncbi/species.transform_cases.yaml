@@ -5,9 +5,8 @@ selection_source: gtdb_vs_ncbi/post_qsv/species.selection.json
 pre_transform_stage_source: gtdb_vs_ncbi/stages/species.pre_transform.json
 post_transform_stage_source: gtdb_vs_ncbi/stages/species.post_transform.json
 rows:
-- id: row10-species-archaea-methanogaster-a-sp030604085
+- id: row11-species-archaea-methanogaster-a-sp030604085
   row_index: 0
-  source_row: 49715
   matched_criteria:
   - 'gtdb_taxon: pattern:polyphyletic_taxon'
   - 'ncbi_taxon_list: modal value'
@@ -25,9 +24,8 @@ rows:
         taxonomic_parent: null
         taxonomic_parent_rank: genus
         percent: '100.00'
-- id: row11-species-bacteria-myxococcus-llanfairpwllgwyng
+- id: row12-species-bacteria-myxococcus-llanfairpwllgwyng
   row_index: 1
-  source_row: 68771
   matched_criteria:
   - 'gtdb_taxon: longest'
   - 'n_genomes: shortest nonempty'

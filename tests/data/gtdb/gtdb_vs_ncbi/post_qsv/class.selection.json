@@ -1,9 +1,6 @@
 [
   {
     "output_index": 0,
-    "source_file": "class.csv",
-    "source_row": 59,
-    "combined_row": 59,
     "matched_criteria": [
       "gtdb_taxon: modal value",
       "kingdom: enum:archaea",
@@ -14,9 +11,6 @@
   },
   {
     "output_index": 1,
-    "source_file": "class.csv",
-    "source_row": 458,
-    "combined_row": 458,
     "matched_criteria": [
       "ncbi_taxon_list: pattern:named_with_empty_parent",
       "ncbi_taxon_list: rare value",
@@ -26,9 +20,6 @@
   },
   {
     "output_index": 2,
-    "source_file": "class.csv",
-    "source_row": 601,
-    "combined_row": 601,
     "matched_criteria": [
       "gtdb_taxon: rare value",
       "n_ncbi_taxa: modal value",

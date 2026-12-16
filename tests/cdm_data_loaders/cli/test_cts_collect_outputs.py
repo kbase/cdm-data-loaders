@@ -11,8 +11,8 @@ from pydantic import SecretStr, ValidationError
 
 from cdm_data_loaders.cli.cts_collect_outputs import (
     CtsCollectOutputsSettings,
+    cli,
     collect_outputs,
-    main,
 )
 from cdm_data_loaders.core.cts.collect import (
     CollectedJobResult,
@@ -103,7 +103,7 @@ def test_settings_timeouts_and_retry_report_without_destination(
 
     report_path = tmp_path / "report.json"
     report_path.write_text("{}", encoding="utf-8")
-    retry_settings = CtsCollectOutputsSettings(retry_report=report_path)
+    retry_settings = CtsCollectOutputsSettings(retry_report=report_path)  # pyright: ignore[reportCallIssue]
     assert retry_settings.retry_report == report_path
     assert retry_settings.destination is None
 
@@ -200,7 +200,7 @@ def test_main_writes_report_prints_json_and_sets_exit_code(
     jobs_file = tmp_path / "jobs.txt"
     jobs_file.write_text("job-2\njob-1\n", encoding="utf-8")
 
-    exit_code = main(
+    exit_code = cli.main(
         [
             "--job-id",
             "job-1",
@@ -238,7 +238,7 @@ def test_collect_outputs_programmatic_wrapper(monkeypatch: pytest.MonkeyPatch) -
         destination=DEST_URI,
         token=SecretStr(TEST_BEARER_VAL),
         dry_run=True,
-    )
+    )  # pyright: ignore[reportCallIssue]
     assert collect_outputs(settings) == stub_report
 
 
@@ -319,7 +319,7 @@ def test_main_retry_report_inheritance_and_overrides(
         return stub_report
 
     monkeypatch.setattr("cdm_data_loaders.cli.cts_collect_outputs.run_collect_outputs", _fake_run)
-    exit_code = main(["--retry-report", str(report_file), "--token", TEST_BEARER_VAL, *extra_cli_args])
+    exit_code = cli.main(["--retry-report", str(report_file), "--token", TEST_BEARER_VAL, *extra_cli_args])
 
     assert exit_code == 0
     assert captured[0].job_ids == expected_job_ids
@@ -355,7 +355,7 @@ def test_main_forwards_cts_and_s3_timeouts(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr("cdm_data_loaders.cli.cts_collect_outputs.connect_cts_client", _fake_cts_client)
     monkeypatch.setattr("cdm_data_loaders.cli.cts_collect_outputs.run_collect_outputs", lambda _c, _r: stub_report)
 
-    exit_code = main(
+    exit_code = cli.main(
         [
             "--job-id",
             "job-1",

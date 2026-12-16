@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from cdm_data_loaders.cli.cts_reconcile_upload import (
     CtsReconcileUploadSettings,
-    main,
+    cli,
     reconcile_and_upload,
 )
 from cdm_data_loaders.core.cts.reconcile import PreflightReport, ReconcileUploadRequest, ReconciliationReport
@@ -141,7 +141,7 @@ def test_main_emits_json_and_report_file(
     monkeypatch.setattr("cdm_data_loaders.cli.cts_reconcile_upload.run_reconcile_upload", _fake_run)
     report_path = tmp_path / "reports" / "reconcile.json"
 
-    exit_code = main(
+    exit_code = cli.main(
         [
             "--cts-output-dir",
             "s3://cdm-lake/out",

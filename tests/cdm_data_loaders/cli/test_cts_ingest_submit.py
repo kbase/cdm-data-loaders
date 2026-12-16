@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from cdm_data_loaders.cli.cts_ingest_submit import (
     CtsIngestSubmitSettings,
-    main,
+    cli,
     submit_ingest,
 )
 from cdm_data_loaders.core.cts.submit import (
@@ -127,7 +127,7 @@ def test_submit_ingest_dry_run_works_without_token(
     (input_dir / "part_01.xml.gz").write_bytes(b"xml")
     manifest_out = tmp_path / "out" / "manifest.json"
 
-    exit_code = main(
+    exit_code = cli.main(
         [
             "-i",
             str(input_dir),
@@ -204,7 +204,7 @@ def test_main_exit_code_reflects_failed_chunks(
         return fake_manifest
 
     monkeypatch.setattr("cdm_data_loaders.cli.cts_ingest_submit.run_ingest_submit", _fake_run)
-    exit_code = main(
+    exit_code = cli.main(
         [
             "-i",
             str(tmp_path),
@@ -233,6 +233,6 @@ def test_submit_ingest_requires_token_when_not_dry_run(monkeypatch: pytest.Monke
         cts_input_dir=CTS_INPUT_URI,
         cts_output_dir=CTS_OUTPUT_URI,
         image=TEST_IMAGE,
-    )
+    )  # pyright: ignore[reportCallIssue]
     with pytest.raises(ValueError, match="No CTS auth token provided"):
         submit_ingest(settings)

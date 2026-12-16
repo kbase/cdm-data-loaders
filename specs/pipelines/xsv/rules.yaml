@@ -236,7 +236,9 @@ sections:
           `dataset_name="gtdb"`, `entity_schemas="cdm_data_loaders.datasets.gtdb.hooks"`,
           `transforms_module="cdm_data_loaders.datasets.gtdb.hooks"`,
           `output_schemas_module="cdm_data_loaders.datasets.gtdb.hooks"`, `PRECOMPUTED_SCHEMAS`, and defaulting
-          `file_glob="**/*.tsv*"`.
+          `file_glob="**/*.*sv*"`. The optional `release` setting accepts a `major.minor` GTDB release and defaults
+          to the release directory segment extracted from `input_dir`; the resolved value populates `gtdb_release`
+          on every `gtdb_metadata` and `gtdb_taxonomy` row.
       - id: R-GTDB-TABLES
         statement: |
           `cdm_data_loaders.datasets.gtdb.hooks` registers `ENTITY_SCHEMAS` (`gtdb_metadata`, `gtdb_taxonomy`,

@@ -50,7 +50,7 @@
       ],
       "description": "Taxonomic rank of the spreadsheet page."
     },
-    "release": {
+    "gtdb_release": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+$",
       "description": "GTDB release version string (e.g. 232.0)."

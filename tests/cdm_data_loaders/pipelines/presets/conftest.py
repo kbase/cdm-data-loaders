@@ -193,6 +193,7 @@ def test_gtdb_settings(test_cts_settings: frozendict[str, Any]) -> frozendict[st
         {
             **test_cts_settings,
             FILE_GLOB: DEFAULT_GTDB_FILE_GLOB,
+            RELEASE: "232.0",
             LOADER_FILE_FORMAT: "parquet",
             PREPROCESSORS_MODULE: "cdm_data_loaders.core.md5_preprocessor",
         }
@@ -210,6 +211,7 @@ def test_gtdb_settings_reconciled(test_cts_settings_reconciled: frozendict[str, 
         {
             **test_cts_settings_reconciled,
             FILE_GLOB: DEFAULT_GTDB_FILE_GLOB,
+            RELEASE: "232.0",
             LOADER_FILE_FORMAT: LoaderFileFormatEnum.PARQUET,
             PREPROCESSORS_MODULE: "cdm_data_loaders.core.md5_preprocessor",
         }

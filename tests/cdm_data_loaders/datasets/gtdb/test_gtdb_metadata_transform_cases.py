@@ -1,4 +1,4 @@
-"""Three-stage column-level transform tests for ``gtdb_metadata`` using ``all_metadata_r232.compact.*`` fixtures."""
+"""Three-stage column-level transform tests for ``gtdb_metadata`` using ``all_metadata_r232.*`` fixtures."""
 
 import shutil
 from pathlib import Path
@@ -25,9 +25,7 @@ from tests.helpers.transform_cases import (
 )
 
 GTDB_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
-ALL_METADATA_CASES_PATH: Final[Path] = (
-    GTDB_DATA_DIR / "gtdb_metadata" / "all_metadata_r232.compact.transform_cases.yaml"
-)
+ALL_METADATA_CASES_PATH: Final[Path] = GTDB_DATA_DIR / "gtdb_metadata" / "all_metadata_r232.transform_cases.yaml"
 ALL_METADATA_SUITE: Final[TransformCaseSuite] = load_transform_case_suite(ALL_METADATA_CASES_PATH)
 
 
@@ -59,7 +57,7 @@ def test_transform_gtdb_metadata_paired_stage_cases(
     )
     ctx = TransformContext.for_source(GTDB_METADATA_TABLE, ALL_METADATA_SUITE.post_qsv_source)
 
-    routed = transform_gtdb_metadata(pre_table, ctx)
+    routed = transform_gtdb_metadata(pre_table, ctx, release="232.0")
 
     assert list(routed) == [GTDB_METADATA_TABLE]
     out_table = routed[GTDB_METADATA_TABLE]
@@ -69,9 +67,10 @@ def test_transform_gtdb_metadata_paired_stage_cases(
         raw_row=raw_row,
         post_qsv_csv_row=post_qsv_csv_row,
         pre_transform_table=pre_table,
-        post_transform_table=out_table,
+        post_transform_table=out_table.drop(["gtdb_release"]),
         row_case=row_case,
     )
+    assert out_table.column("gtdb_release").to_pylist() == ["232.0"]
 
 
 @pytest.mark.parametrize("raw_variant", ["tsv", "tsv_gz"], ids=["raw-tsv", "raw-tsv-gz"])
@@ -119,7 +118,7 @@ def test_transform_gtdb_metadata_all_stages_match_case_suite(
     assert serialize_table_rows(pre_table) == load_json_records(pre_stage_path)
 
     ctx = TransformContext.for_source(GTDB_METADATA_TABLE, ALL_METADATA_SUITE.post_qsv_source)
-    routed = transform_gtdb_metadata(pre_table, ctx)
+    routed = transform_gtdb_metadata(pre_table, ctx, release="232.0")
 
     assert list(routed) == [GTDB_METADATA_TABLE]
     out_table = routed[GTDB_METADATA_TABLE]

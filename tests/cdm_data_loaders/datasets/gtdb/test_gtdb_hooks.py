@@ -31,6 +31,7 @@ from cdm_data_loaders.core.xsv_staging import XsvWorkPaths, stage_and_validate_l
 from cdm_data_loaders.datasets.gtdb.hooks import (
     ENTITY_SCHEMAS,
     GTDB_METADATA_OUTPUT_SCHEMA,
+    GTDB_TAXONOMY_OUTPUT_SCHEMA,
     GTDB_VS_NCBI_OUTPUT_SCHEMA,
     NCBI_VS_GTDB_OUTPUT_SCHEMA,
     OUTPUT_SCHEMAS,
@@ -57,7 +58,7 @@ from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
 from tests.helpers.paths_and_constants import TEST_DATA_DIR
 
 GTDB_DATA_DIR: Final[Path] = TEST_DATA_DIR / "gtdb"
-GTDB_METADATA_POST_QSV_CSV: Final[Path] = GTDB_DATA_DIR / "gtdb_metadata" / "post_qsv" / "all_metadata_r232.compact.csv"
+GTDB_METADATA_POST_QSV_CSV: Final[Path] = GTDB_DATA_DIR / "gtdb_metadata" / "post_qsv" / "all_metadata_r232.csv"
 GTDB_TAXONOMY_POST_QSV_CSV: Final[Path] = GTDB_DATA_DIR / "gtdb_taxonomy" / "post_qsv" / "all_taxonomy_r232.csv"
 GVN_POST_QSV_DIR: Final[Path] = GTDB_DATA_DIR / "gtdb_vs_ncbi" / "post_qsv"
 NVG_POST_QSV_DIR: Final[Path] = GTDB_DATA_DIR / "ncbi_vs_gtdb" / "post_qsv"
@@ -79,7 +80,7 @@ GTDB_TABLES: Final[tuple[str, ...]] = (
 
 EXPECTED_OUTPUT_SCHEMAS: Final[dict[str, pa.Schema]] = {
     GTDB_METADATA_TABLE: GTDB_METADATA_OUTPUT_SCHEMA,
-    GTDB_TAXONOMY_TABLE: GTDB_TAXONOMY_SCHEMA,
+    GTDB_TAXONOMY_TABLE: GTDB_TAXONOMY_OUTPUT_SCHEMA,
     GTDB_VS_NCBI_TABLE: GTDB_VS_NCBI_OUTPUT_SCHEMA,
     NCBI_VS_GTDB_TABLE: NCBI_VS_GTDB_OUTPUT_SCHEMA,
 }
@@ -210,6 +211,7 @@ def test_import_gtdb_modules_does_not_mutate_jsonschema_registry(
 METADATA_TRANSFORMED_COLS: Final[tuple[str, ...]] = (
     "accession",
     "gtdb_genome_representative",
+    "gtdb_release",
     "gtdb_representative",
     "gtdb_taxonomy",
     "gtdb_type_species_of_genus",
@@ -234,7 +236,7 @@ METADATA_TRANSFORMED_COLS: Final[tuple[str, ...]] = (
     [
         pytest.param(None, (), [], id="empty-table"),
         pytest.param(
-            "gtdb_metadata/post_qsv/all_metadata_r232.compact.csv",
+            "gtdb_metadata/post_qsv/all_metadata_r232.csv",
             (4,),
             [
                 {
@@ -273,7 +275,7 @@ METADATA_TRANSFORMED_COLS: Final[tuple[str, ...]] = (
             id="metadata-compact-nulls",
         ),
         pytest.param(
-            "gtdb_metadata/post_qsv/all_metadata_r232.compact.csv",
+            "gtdb_metadata/post_qsv/all_metadata_r232.csv",
             (6,),
             [
                 {
@@ -342,7 +344,7 @@ METADATA_TRANSFORMED_COLS: Final[tuple[str, ...]] = (
             id="metadata-compact-rs-non-rep",
         ),
         pytest.param(
-            "gtdb_metadata/post_qsv/all_metadata_r232.compact.csv",
+            "gtdb_metadata/post_qsv/all_metadata_r232.csv",
             (8,),
             [
                 {
@@ -420,7 +422,7 @@ def test_transform_gtdb_metadata_cases(
     )
     ctx = TransformContext.for_source(GTDB_METADATA_TABLE, fixture_rel or "gtdb_metadata/empty.csv")
 
-    routed = transform_gtdb_metadata(table, ctx)
+    routed = transform_gtdb_metadata(table, ctx, release="232.0")
 
     if fixture_rel is None:
         assert routed == {}
@@ -429,9 +431,12 @@ def test_transform_gtdb_metadata_cases(
     out_table = routed[GTDB_METADATA_TABLE]
     out_table.validate(full=True)
     assert out_table.schema.equals(OUTPUT_SCHEMAS[GTDB_METADATA_TABLE], check_metadata=True)
-    assert out_table.select(list(METADATA_TRANSFORMED_COLS)).to_pylist() == expected_transformed_rows
-    assert out_table.drop(list(METADATA_TRANSFORMED_COLS)).equals(
-        table.drop(list(METADATA_TRANSFORMED_COLS)),
+    assert out_table.select(list(METADATA_TRANSFORMED_COLS)).to_pylist() == [
+        {**row, "gtdb_release": "232.0"} for row in expected_transformed_rows
+    ]
+    passthrough_cols = [name for name in table.column_names if name not in METADATA_TRANSFORMED_COLS]
+    assert out_table.select(passthrough_cols).equals(
+        table.select(passthrough_cols),
         check_metadata=True,
     )
 
@@ -540,10 +545,10 @@ def test_transform_gtdb_taxonomy_cases(
             ],
             schema=NULLABLE_TAXONOMY_SCHEMA,
         )
-        expected_schema = NULLABLE_TAXONOMY_SCHEMA
+        expected_schema = NULLABLE_TAXONOMY_SCHEMA.append(OUTPUT_SCHEMAS[GTDB_TAXONOMY_TABLE].field("gtdb_release"))
 
     ctx = TransformContext.for_source(GTDB_TAXONOMY_TABLE, "gtdb_taxonomy/all_taxonomy_r232.csv")
-    routed = transform_gtdb_taxonomy(table, ctx)
+    routed = transform_gtdb_taxonomy(table, ctx, release="232.0")
 
     if not expected_rows:
         assert routed == {}
@@ -551,7 +556,7 @@ def test_transform_gtdb_taxonomy_cases(
     assert list(routed) == [GTDB_TAXONOMY_TABLE]
     out_table = routed[GTDB_TAXONOMY_TABLE]
     assert out_table.schema.equals(expected_schema, check_metadata=True)
-    assert out_table.to_pylist() == expected_rows
+    assert out_table.to_pylist() == [{**row, "gtdb_release": "232.0"} for row in expected_rows]
 
 
 @pytest.mark.parametrize(
@@ -590,7 +595,7 @@ def test_transform_gtdb_taxonomy_cases(
                         },
                     ],
                     "rank": "class",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 }
             ],
@@ -615,7 +620,7 @@ def test_transform_gtdb_taxonomy_cases(
                         },
                     ],
                     "rank": "order",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 }
             ],
@@ -640,7 +645,7 @@ def test_transform_gtdb_taxonomy_cases(
                         },
                     ],
                     "rank": "phylum",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "bacteria",
                 }
             ],
@@ -672,7 +677,7 @@ def test_transform_gtdb_taxonomy_cases(
                         },
                     ],
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "bacteria",
                 }
             ],
@@ -689,7 +694,7 @@ def test_transform_gtdb_taxonomy_cases(
                     "n_ncbi_taxa": 0,
                     "ncbi_taxon_list": [],
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -698,7 +703,7 @@ def test_transform_gtdb_taxonomy_cases(
                     "n_ncbi_taxa": 0,
                     "ncbi_taxon_list": None,
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -715,7 +720,7 @@ def test_transform_gtdb_taxonomy_cases(
                         },
                     ],
                     "rank": "phylum",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -733,7 +738,7 @@ def test_transform_gtdb_taxonomy_cases(
                         None,
                     ],
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
             ],
@@ -761,7 +766,7 @@ def test_transform_gtdb_vs_ncbi_cases(
                     "n_ncbi_taxa": 0,
                     "ncbi_taxon_list": "",
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -770,7 +775,7 @@ def test_transform_gtdb_vs_ncbi_cases(
                     "n_ncbi_taxa": 0,
                     "ncbi_taxon_list": None,
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -779,7 +784,7 @@ def test_transform_gtdb_vs_ncbi_cases(
                     "n_ncbi_taxa": 1,
                     "ncbi_taxon_list": "p__(d__Archaea) 100.0%",
                     "rank": "phylum",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -788,7 +793,7 @@ def test_transform_gtdb_vs_ncbi_cases(
                     "n_ncbi_taxa": 2,
                     "ncbi_taxon_list": "s__Valid 50.0%, INVALID_ENTRY",
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
             ],
@@ -862,7 +867,7 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
                         },
                     ],
                     "rank": "class",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 }
             ],
@@ -887,7 +892,7 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
                         },
                     ],
                     "rank": "family",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 }
             ],
@@ -912,7 +917,7 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
                         },
                     ],
                     "rank": "genus",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -929,7 +934,7 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
                         },
                     ],
                     "rank": "genus",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "bacteria",
                 },
             ],
@@ -954,7 +959,7 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
                         },
                     ],
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 }
             ],
@@ -979,7 +984,7 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
                         }
                     ],
                     "rank": "class",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -988,7 +993,7 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
                     "n_gtdb_taxa": 0,
                     "gtdb_taxon_list": [],
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -997,7 +1002,7 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
                     "n_gtdb_taxa": 0,
                     "gtdb_taxon_list": None,
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -1015,7 +1020,7 @@ def test_transform_gtdb_vs_ncbi_all_derived_rank_files() -> None:
                         None,
                     ],
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
             ],
@@ -1043,7 +1048,7 @@ def test_transform_ncbi_vs_gtdb_cases(
                     "n_gtdb_taxa": 1,
                     "gtdb_taxon_list": "c__ 100.0%",
                     "rank": "class",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -1052,7 +1057,7 @@ def test_transform_ncbi_vs_gtdb_cases(
                     "n_gtdb_taxa": 0,
                     "gtdb_taxon_list": "",
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -1061,7 +1066,7 @@ def test_transform_ncbi_vs_gtdb_cases(
                     "n_gtdb_taxa": 0,
                     "gtdb_taxon_list": None,
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
                 {
@@ -1070,7 +1075,7 @@ def test_transform_ncbi_vs_gtdb_cases(
                     "n_gtdb_taxa": 2,
                     "gtdb_taxon_list": "s__Valid 50.0%, INVALID_ENTRY",
                     "rank": "species",
-                    "release": "232.0",
+                    "gtdb_release": "232.0",
                     "kingdom": "archaea",
                 },
             ],

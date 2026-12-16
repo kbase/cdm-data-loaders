@@ -7,7 +7,6 @@ post_transform_stage_source: gtdb_vs_ncbi/stages/genus.post_transform.json
 rows:
 - id: row04-genus-bacteria-flavobacterium
   row_index: 0
-  source_row: 10444
   matched_criteria:
   - 'n_ncbi_taxa: rare value'
   - 'rank: enum:genus'
@@ -187,7 +186,6 @@ rows:
         percent: '0.04'
 - id: row05-genus-bacteria-m3
   row_index: 1
-  source_row: 19916
   matched_criteria:
   - 'gtdb_taxon: shortest nonempty'
   columns:

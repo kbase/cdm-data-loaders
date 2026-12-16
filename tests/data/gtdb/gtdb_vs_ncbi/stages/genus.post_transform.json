@@ -238,7 +238,7 @@
       }
     ],
     "rank": "genus",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_taxon": "gtdb:g__M3",
@@ -269,6 +269,6 @@
       }
     ],
     "rank": "genus",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   }
 ]

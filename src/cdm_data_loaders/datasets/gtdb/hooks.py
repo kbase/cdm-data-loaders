@@ -152,13 +152,27 @@ METADATA_OUTPUT_FIELD_TYPES: Final[frozendict[str, pa.DataType]] = frozendict(
     }
 )
 
+GTDB_RELEASE_FIELD: Final[pa.Field] = pa.field(
+    "gtdb_release",
+    pa.string(),
+    nullable=True,
+    metadata={"comment": "GTDB release version string (e.g. 232.0).", "jsonschema_type": "string"},
+)
+
 GTDB_METADATA_OUTPUT_SCHEMA: Final[pa.Schema] = pa.schema(
     [
-        field.with_type(METADATA_OUTPUT_FIELD_TYPES[field.name]) if field.name in METADATA_OUTPUT_FIELD_TYPES else field
-        for field in GTDB_METADATA_SCHEMA
+        *[
+            field.with_type(METADATA_OUTPUT_FIELD_TYPES[field.name])
+            if field.name in METADATA_OUTPUT_FIELD_TYPES
+            else field
+            for field in GTDB_METADATA_SCHEMA
+        ],
+        GTDB_RELEASE_FIELD,
     ],
     metadata=GTDB_METADATA_SCHEMA.metadata,
 )
+
+GTDB_TAXONOMY_OUTPUT_SCHEMA: Final[pa.Schema] = GTDB_TAXONOMY_SCHEMA.append(GTDB_RELEASE_FIELD)
 
 GTDB_VS_NCBI_OUTPUT_SCHEMA: Final[pa.Schema] = GTDB_VS_NCBI_SCHEMA.set(
     GTDB_VS_NCBI_SCHEMA.get_field_index("ncbi_taxon_list"),
@@ -186,14 +200,27 @@ def _expand_parent_rank_letters(table: pa.Table, list_col: str) -> pa.Table:
     return null_sentinel(table, (list_col, "taxonomic_parent_rank"), options=NullSentinelOptions(strip=False))
 
 
+def _with_gtdb_release(table: pa.Table, release: str | None) -> pa.Table:
+    """Append a nullable GTDB release column populated with ``release``.
+
+    :param pa.Table table: transformed GTDB table batch
+    :param str | None release: GTDB release string, or ``None`` when unavailable
+    :return pa.Table: table with ``gtdb_release`` appended
+    """
+    return table.append_column(GTDB_RELEASE_FIELD, pa.array([release] * table.num_rows, type=pa.string()))
+
+
 def transform_gtdb_metadata(
     table: pa.Table,
     ctx: TransformContext,
+    *,
+    release: str | None = None,
 ) -> dict[str, pa.Table]:
     """Post-process a validated GTDB metadata PyArrow batch.
 
     :param pa.Table table: validated PyArrow table batch from ``gtdb_metadata``
     :param TransformContext ctx: transform context carrying the input table name and source file metadata
+    :param str | None release: GTDB release string to populate on every row
     :return dict[str, pa.Table]: mapping routing processed rows to ``gtdb_metadata`` (or empty dict for 0-row input)
     """
     del ctx
@@ -222,17 +249,20 @@ def transform_gtdb_metadata(
     table = preferred_prefix(table, "ncbi_species_taxid", "ncbitaxon")
     table = preferred_prefix(table, "ncbi_taxid", "ncbitaxon")
 
-    return {GTDB_METADATA_TABLE: table}
+    return {GTDB_METADATA_TABLE: _with_gtdb_release(table, release)}
 
 
 def transform_gtdb_taxonomy(
     table: pa.Table,
     ctx: TransformContext,
+    *,
+    release: str | None = None,
 ) -> dict[str, pa.Table]:
     """Post-process a validated GTDB taxonomy PyArrow batch.
 
     :param pa.Table table: validated PyArrow table batch from ``gtdb_taxonomy``
     :param TransformContext ctx: transform context carrying the input table name and source file metadata
+    :param str | None release: GTDB release string to populate on every row
     :return dict[str, pa.Table]: mapping routing processed rows to ``gtdb_taxonomy`` (or empty dict for 0-row input)
     """
     del ctx
@@ -242,7 +272,7 @@ def transform_gtdb_taxonomy(
     table = preferred_prefix(table, "ncbi_id", "ncbi.assembly")
     table = preferred_prefix(table, "gtdb_id", "gtdb")
 
-    return {GTDB_TAXONOMY_TABLE: table}
+    return {GTDB_TAXONOMY_TABLE: _with_gtdb_release(table, release)}
 
 
 def transform_gtdb_vs_ncbi(
@@ -316,7 +346,7 @@ TABLE_TRANSFORMS: Final[dict[str, ArrowTableTransformFn]] = {
 
 OUTPUT_SCHEMAS: Final[dict[str, pa.Schema]] = {
     GTDB_METADATA_TABLE: GTDB_METADATA_OUTPUT_SCHEMA,
-    GTDB_TAXONOMY_TABLE: GTDB_TAXONOMY_SCHEMA,
+    GTDB_TAXONOMY_TABLE: GTDB_TAXONOMY_OUTPUT_SCHEMA,
     GTDB_VS_NCBI_TABLE: GTDB_VS_NCBI_OUTPUT_SCHEMA,
     NCBI_VS_GTDB_TABLE: NCBI_VS_GTDB_OUTPUT_SCHEMA,
 }

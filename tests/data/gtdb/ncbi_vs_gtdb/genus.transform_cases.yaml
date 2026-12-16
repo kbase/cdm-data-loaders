@@ -7,7 +7,6 @@ post_transform_stage_source: ncbi_vs_gtdb/stages/genus.post_transform.json
 rows:
 - id: row05-genus-archaea-wujia
   row_index: 0
-  source_row: 1301
   matched_criteria:
   - 'ncbi_taxon: shortest nonempty'
   columns:
@@ -26,7 +25,6 @@ rows:
       post_transform: Wujia
 - id: row06-genus-bacteria-clostridium
   row_index: 1
-  source_row: 1422
   matched_criteria:
   - 'gtdb_taxon_list: longest'
   - 'n_gtdb_taxa: numeric maximum'
@@ -1547,7 +1545,6 @@ rows:
       post_transform: Clostridium
 - id: row07-genus-bacteria-croceifilum
   row_index: 2
-  source_row: 4141
   matched_criteria:
   - 'gtdb_taxon_list: shortest nonempty'
   - 'n_genomes: modal value'

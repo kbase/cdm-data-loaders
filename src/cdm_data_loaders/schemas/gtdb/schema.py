@@ -914,7 +914,7 @@ GTDB_VS_NCBI_STRUCT: Final[pa.StructType] = pa.struct(
             metadata={"comment": "Taxonomic rank of the spreadsheet page.", "jsonschema_type": "string"},
         ),
         pa.field(
-            "release",
+            "gtdb_release",
             pa.string(),
             nullable=False,
             metadata={"comment": "GTDB release version string (e.g. 232.0).", "jsonschema_type": "string"},
@@ -967,7 +967,7 @@ NCBI_VS_GTDB_STRUCT: Final[pa.StructType] = pa.struct(
             metadata={"comment": "Taxonomic rank of the spreadsheet page.", "jsonschema_type": "string"},
         ),
         pa.field(
-            "release",
+            "gtdb_release",
             pa.string(),
             nullable=False,
             metadata={"comment": "GTDB release version string (e.g. 232.0).", "jsonschema_type": "string"},

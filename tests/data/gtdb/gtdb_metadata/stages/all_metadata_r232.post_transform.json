@@ -148,7 +148,8 @@
     "total_gap_length": 0,
     "trna_aa_count": 3,
     "trna_count": 3,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_021786575.1",
@@ -342,7 +343,8 @@
     "total_gap_length": 20817082,
     "trna_aa_count": 17,
     "trna_count": 1181,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_021786575.1",
@@ -477,7 +479,8 @@
     "total_gap_length": 0,
     "trna_aa_count": 0,
     "trna_count": 0,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_051717205.1",
@@ -634,7 +637,8 @@
     "total_gap_length": 20817082,
     "trna_aa_count": 20,
     "trna_count": 1181,
-    "trna_selenocysteine_count": 5
+    "trna_selenocysteine_count": 5,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_021786575.1",
@@ -769,7 +773,8 @@
     "total_gap_length": 0,
     "trna_aa_count": 17,
     "trna_count": 27,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_021786575.1",
@@ -904,7 +909,8 @@
     "total_gap_length": 0,
     "trna_aa_count": 17,
     "trna_count": 27,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCF_905068175.1",
@@ -1061,7 +1067,8 @@
     "total_gap_length": 0,
     "trna_aa_count": 19,
     "trna_count": 57,
-    "trna_selenocysteine_count": 1
+    "trna_selenocysteine_count": 1,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_041879315.1",
@@ -1218,7 +1225,8 @@
     "total_gap_length": 0,
     "trna_aa_count": 19,
     "trna_count": 73,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_000166815.1",
@@ -1378,7 +1386,8 @@
     "total_gap_length": 100000,
     "trna_aa_count": 0,
     "trna_count": 1181,
-    "trna_selenocysteine_count": 5
+    "trna_selenocysteine_count": 5,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_005844065.1",
@@ -1543,7 +1552,8 @@
     "total_gap_length": 4100,
     "trna_aa_count": 3,
     "trna_count": 155,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_021786575.1",
@@ -1683,7 +1693,8 @@
     "total_gap_length": 0,
     "trna_aa_count": 19,
     "trna_count": 45,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_001919175.1",
@@ -1820,7 +1831,8 @@
     "total_gap_length": 0,
     "trna_aa_count": 16,
     "trna_count": 30,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_005844065.1",
@@ -1962,7 +1974,8 @@
     "total_gap_length": 0,
     "trna_aa_count": 3,
     "trna_count": 3,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_963575695.1",
@@ -2116,7 +2129,8 @@
     "total_gap_length": 0,
     "trna_aa_count": 20,
     "trna_count": 40,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   },
   {
     "accession": "ncbi.assembly:GCA_014946745.1",
@@ -2271,6 +2285,7 @@
     "total_gap_length": 0,
     "trna_aa_count": 19,
     "trna_count": 48,
-    "trna_selenocysteine_count": 0
+    "trna_selenocysteine_count": 0,
+    "gtdb_release": "232.0"
   }
 ]

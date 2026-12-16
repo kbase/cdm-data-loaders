@@ -3,7 +3,6 @@
     "output_index": 0,
     "source_file": "all_taxonomy_r232.tsv",
     "source_row": 625,
-    "combined_row": 625,
     "matched_criteria": [
       "gtdb_id: pattern:gtdb_polyphyletic_suffix"
     ]
@@ -12,7 +11,6 @@
     "output_index": 1,
     "source_file": "all_taxonomy_r232.tsv",
     "source_row": 17812,
-    "combined_row": 17812,
     "matched_criteria": [
       "gtdb_id: pattern:gtdb_binomial_species",
       "gtdb_id: rare value",
@@ -26,7 +24,6 @@
     "output_index": 2,
     "source_file": "all_taxonomy_r232.tsv",
     "source_row": 22343,
-    "combined_row": 22343,
     "matched_criteria": [
       "gtdb_id: modal value"
     ]
@@ -35,7 +32,6 @@
     "output_index": 3,
     "source_file": "all_taxonomy_r232.tsv",
     "source_row": 639475,
-    "combined_row": 639475,
     "matched_criteria": [
       "gtdb_id: pattern:gtdb_placeholder_species",
       "gtdb_id: shortest nonempty"
@@ -45,7 +41,6 @@
     "output_index": 4,
     "source_file": "all_taxonomy_r232.tsv",
     "source_row": 763545,
-    "combined_row": 763545,
     "matched_criteria": [
       "gtdb_id: longest",
       "gtdb_id: variant:domain_bacteria",

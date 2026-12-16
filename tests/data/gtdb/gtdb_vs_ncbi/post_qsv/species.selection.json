@@ -1,9 +1,6 @@
 [
   {
     "output_index": 0,
-    "source_file": "species.csv",
-    "source_row": 49715,
-    "combined_row": 49715,
     "matched_criteria": [
       "gtdb_taxon: pattern:polyphyletic_taxon",
       "ncbi_taxon_list: modal value"
@@ -11,9 +8,6 @@
   },
   {
     "output_index": 1,
-    "source_file": "species.csv",
-    "source_row": 68771,
-    "combined_row": 68771,
     "matched_criteria": [
       "gtdb_taxon: longest",
       "n_genomes: shortest nonempty",

@@ -14,6 +14,6 @@
     "n_gtdb_taxa": 1,
     "ncbi_taxon": "Methanobacterium bryantii",
     "rank": "species",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   }
 ]

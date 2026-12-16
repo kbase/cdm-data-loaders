@@ -202,7 +202,6 @@ def test_transform_gtdb_x_vs_y_all_stages_match_case_suite(
         selection_records = load_json_records(selection_path)
         assert len(selection_records) == len(suite.rows)
         for row_case, sel in zip(suite.rows, selection_records, strict=True):
-            assert (row_case.source_row, list(row_case.matched_criteria)) == (
-                sel["source_row"],
-                sel["matched_criteria"],
-            )
+            if row_case.source_row is not None and "source_row" in sel:
+                assert row_case.source_row == sel["source_row"]
+            assert list(row_case.matched_criteria) == sel["matched_criteria"]

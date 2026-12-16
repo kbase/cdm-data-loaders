@@ -14,7 +14,7 @@
       }
     ],
     "rank": "species",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   },
   {
     "gtdb_taxon": "gtdb:s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis",
@@ -38,6 +38,6 @@
       }
     ],
     "rank": "species",
-    "release": "232.0"
+    "gtdb_release": "232.0"
   }
 ]

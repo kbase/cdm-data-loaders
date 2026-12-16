@@ -1,2 +1,2 @@
-ncbi_taxon,n_genomes,n_gtdb_taxa,gtdb_taxon_list,rank,release,kingdom
+ncbi_taxon,n_genomes,n_gtdb_taxa,gtdb_taxon_list,rank,gtdb_release,kingdom
 s__Methanobacterium bryantii,1,1,s__Methanobacterium_D bryantii 100.0%,species,232.0,archaea
