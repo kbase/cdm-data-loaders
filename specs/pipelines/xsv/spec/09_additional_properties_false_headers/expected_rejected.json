@@ -1,0 +1,37 @@
+[
+  {
+    "table_name": "records",
+    "source_file": "case_mismatch_unrequired.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score'], got ['id', 'SCORE']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "empty_header_cell_unrequired.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score'], got ['id', '']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "extra_column.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score'], got ['id', 'score', 'extra_col']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "renamed_unrequired.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score'], got ['id', 'wrong_score']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "reordered.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score'], got ['score', 'id']"
+  }
+]

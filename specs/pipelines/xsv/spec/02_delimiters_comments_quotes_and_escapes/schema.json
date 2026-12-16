@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.kbase.us/draft/2020-12-xsv/schema",
+  "$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json",
   "title": "CustomDelimitersQuotesAndEscapes",
   "type": "object",
   "required": [
@@ -23,8 +23,11 @@
     "x-comment-char": "%",
     "x-quote": "'",
     "x-escape": "\\",
-    "x-has-header": true,
-    "x-quoting-policy": "necessary"
+    "x-has-header-line": true,
+    "x-headers": [
+      "sample_id",
+      "measurement",
+      "label"
+    ]
   }
 }
-

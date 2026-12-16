@@ -1,9 +1,7 @@
 """Pure schema-object checks for the Arrow emitter."""
 
-import json
 from decimal import Decimal
-from pathlib import Path
-from typing import Any
+from typing import Final
 
 import pyarrow as pa
 import pytest
@@ -12,16 +10,18 @@ from pyiceberg import types as iceberg_types
 from pyiceberg.schema import Schema
 
 from cdm_data_loaders.converters.core.ir import NodeHints, NodeType, Provenance, TypedNode
+from cdm_data_loaders.converters.emitters._tabular_base import merge_format_map_with_defaults
 from cdm_data_loaders.converters.emitters.pyarrow import (
+    DEFAULT_FORMAT_MAP,
     PyArrowEmitter,
-    PyArrowEmitterError,
-    merge_format_map,
 )
-from cdm_data_loaders.converters.readers.dlt import DltReader
-from cdm_data_loaders.converters.readers.iceberg import IcebergReader
-from cdm_data_loaders.converters.readers.json_schema import JsonSchemaReader
+from cdm_data_loaders.converters.exceptions.emitters.pyarrow import PyArrowEmitterError
+from cdm_data_loaders.converters.sources.dlt import DltReader
+from cdm_data_loaders.converters.sources.iceberg import IcebergReader
+from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 
-DIALECT = "https://json-schema.org/draft/2020-12/schema"
+DIALECT: Final = "https://json-schema.org/draft/2020-12/schema"
 
 
 def _list(element: pa.DataType, *, nullable: bool = True) -> pa.ListType:
@@ -37,12 +37,14 @@ def _map(value: pa.DataType, *, nullable: bool = True) -> pa.MapType:
 def test_emit_pass_simple_object() -> None:
     """A flat object produces fields with presence-driven nullability and no metadata."""
     document = JsonSchemaReader().read(
-        {
-            "$schema": DIALECT,
-            "type": "object",
-            "properties": {"name": {"type": "string"}, "age": {"type": "integer"}},
-            "required": ["name"],
-        }
+        DereferencedSchema(
+            jsonschema={
+                "$schema": DIALECT,
+                "type": "object",
+                "properties": {"name": {"type": "string"}, "age": {"type": "integer"}},
+                "required": ["name"],
+            }
+        )  # pyright: ignore[reportCallIssue]
     )
     schema = PyArrowEmitter().emit(document)
     assert schema == pa.schema([pa.field("name", pa.string(), nullable=False), pa.field("age", pa.int64())])
@@ -52,7 +54,13 @@ def test_emit_pass_simple_object() -> None:
 def test_emit_table_pass_empty_table_with_schema() -> None:
     """emit_table returns a zero-row table whose schema equals the emitted schema."""
     document = JsonSchemaReader().read(
-        {"$schema": DIALECT, "properties": {"id": {"type": "integer"}, "tags": {"type": "array"}}, "required": ["id"]}
+        DereferencedSchema(
+            jsonschema={
+                "$schema": DIALECT,
+                "properties": {"id": {"type": "integer"}, "tags": {"type": "array"}},
+                "required": ["id"],
+            }
+        )  # pyright: ignore[reportCallIssue]
     )
     emitter = PyArrowEmitter()
     table = emitter.emit_table(document)
@@ -64,16 +72,18 @@ def test_emit_table_pass_empty_table_with_schema() -> None:
 def test_emit_pass_ipc_round_trip() -> None:
     """Serialized emitted schemas, including field metadata, deserialize through Arrow's IPC reader."""
     document = JsonSchemaReader().read(
-        {
-            "$schema": DIALECT,
-            "type": "object",
-            "properties": {
-                "id": {"type": "integer", "title": "Identifier"},
-                "tags": {"type": "array", "items": {"type": "string"}},
-                "attrs": {"type": "object", "additionalProperties": {"type": "string"}},
-            },
-            "required": ["id"],
-        }
+        DereferencedSchema(
+            jsonschema={
+                "$schema": DIALECT,
+                "type": "object",
+                "properties": {
+                    "id": {"type": "integer", "title": "Identifier"},
+                    "tags": {"type": "array", "items": {"type": "string"}},
+                    "attrs": {"type": "object", "additionalProperties": {"type": "string"}},
+                },
+                "required": ["id"],
+            }
+        )  # pyright: ignore[reportCallIssue]
     )
     emitted = PyArrowEmitter().emit(document)
     restored = pa.ipc.read_schema(pa.py_buffer(emitted.serialize()))
@@ -278,69 +288,32 @@ def test_build_metadata_pass_decimal_encoded_as_string() -> None:
     assert metadata == {"jsonschema": '{"multipleOf": "0.10"}'}
 
 
-def test_build_metadata_pass_original_union() -> None:
+@pytest.mark.parametrize(
+    ("emit_unions_as_json", "expected_field"),
+    [
+        pytest.param(
+            True,
+            pa.field("value", pa.string(), metadata={"original_union": '["string", "integer"]'}),
+            id="record-original-union",
+        ),
+        pytest.param(
+            False,
+            pa.field("value", pa.string()),
+            id="omit-original-union",
+        ),
+    ],
+)
+def test_build_metadata_pass_original_union(emit_unions_as_json: bool, expected_field: pa.Field) -> None:
     """Collapsed unions record their non-null members when requested."""
     document = JsonSchemaReader().read(
-        {"$schema": DIALECT, "properties": {"value": {"type": ["string", "integer", "null"]}}}
+        DereferencedSchema(
+            jsonschema={"$schema": DIALECT, "properties": {"value": {"type": ["string", "integer", "null"]}}}
+        )  # pyright: ignore[reportCallIssue]
     )
-    emitter = PyArrowEmitter(emit_unions_as_json=True)
-    schema = emitter.emit(document)
-    assert schema.field("value").type == pa.string()
-    assert json.loads(schema.field("value").metadata[b"original_union"]) == ["string", "integer"]
-    assert PyArrowEmitter().emit(document).field("value").metadata is None
+    schema = PyArrowEmitter(emit_unions_as_json=emit_unions_as_json).emit(document)
+    assert schema.field("value").equals(expected_field, check_metadata=True)
 
 
 def test_merge_format_map_pass_non_mapping_unchanged() -> None:
     """Non-mapping values pass through for model validation to reject."""
-    assert merge_format_map("text") == "text"
-
-
-def test_emit_python_pass_iceberg_and_dlt_documents(tmp_path: Path) -> None:
-    """emit_python and emit_python_file render executable Python modules for Iceberg and dlt IR documents."""
-    iceberg_schema = Schema(
-        iceberg_types.NestedField(1, "id", iceberg_types.LongType(), required=True),
-        iceberg_types.NestedField(2, "price", iceberg_types.DecimalType(10, 2)),
-        iceberg_types.NestedField(3, "hash", iceberg_types.FixedType(16)),
-        iceberg_types.NestedField(4, "at", iceberg_types.TimeType()),
-        iceberg_types.NestedField(
-            5,
-            "inner",
-            iceberg_types.StructType(iceberg_types.NestedField(6, "x", iceberg_types.IntegerType(), required=True)),
-        ),
-    )
-    iceberg_doc = IcebergReader().read(iceberg_schema)
-    emitter = PyArrowEmitter()
-
-    source = emitter.emit_python({"iceberg_record": iceberg_doc})
-    ns: dict[str, Any] = {}
-    exec(compile(source, "<iceberg_schema>", "exec"), ns)  # noqa: S102
-    assert ns["SCHEMA"].equals(emitter.emit(iceberg_doc), check_metadata=True)
-    assert ns["ICEBERG_RECORD_SCHEMA"].equals(emitter.emit(iceberg_doc), check_metadata=True)
-
-    dlt_docs = DltReader().read(
-        {
-            "orders": {
-                "columns": {
-                    "id": {"data_type": "bigint", "precision": 16, "nullable": False},
-                    "balance": {"data_type": "wei"},
-                    "seen": {"data_type": "timestamp", "precision": 3},
-                }
-            },
-            "items": {
-                "columns": {
-                    "sku": {"data_type": "text", "nullable": False},
-                    "raw": {"data_type": "binary"},
-                }
-            },
-        }
-    )
-    out_file = tmp_path / "dlt_schemas.py"
-    written_path = emitter.emit_python_file(dlt_docs, out_file)
-    assert written_path == out_file.resolve()
-    written_source = out_file.read_text(encoding="utf-8")
-
-    dlt_ns: dict[str, Any] = {}
-    exec(compile(written_source, str(out_file), "exec"), dlt_ns)  # noqa: S102
-    assert set(dlt_ns["SCHEMAS"]) == {"orders", "items"}
-    assert dlt_ns["SCHEMAS"]["orders"].equals(emitter.emit(dlt_docs["orders"]), check_metadata=True)
-    assert dlt_ns["SCHEMAS"]["items"].equals(emitter.emit(dlt_docs["items"]), check_metadata=True)
+    assert merge_format_map_with_defaults("text", DEFAULT_FORMAT_MAP, pa.DataType, "PyArrow") == "text"

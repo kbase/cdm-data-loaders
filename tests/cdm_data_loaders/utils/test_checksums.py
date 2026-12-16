@@ -2,18 +2,19 @@
 
 import base64
 import copy
-import dataclasses
 import hashlib
 from collections.abc import Callable, Generator
 from io import BytesIO
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Final
 
 import pytest
 import requests
 from _pytest.mark.structures import ParameterSet
 from awscrt.checksums import crc64nvme as _crc64nvme
+from pydantic import ValidationError
 
+from cdm_data_loaders.core.preprocessors import FilePreprocessError
 from cdm_data_loaders.utils.checksums import (
     EXTRA_ALGORITHMS,
     ChecksumEntry,
@@ -21,19 +22,28 @@ from cdm_data_loaders.utils.checksums import (
     Hasher,
     HashingReader,
     compute_file_checksum,
+    compute_stream_checksum,
+    finalize_digest,
     new_hasher,
+    open_hashing_writer,
+    parse_md5_checksums_file,
+    parse_md5_sidecar,
     validate_checksum_fn,
+    verify_hasher_digest,
+    verify_stream_checksum,
 )
 
 TEST_ECHO_URL: Final[str] = "https://httpbin.org/bytes/1024"  # deterministic-size real
+EXPECTED_ECHO_BYTES: Final[int] = 1024
+SEEK_OFFSET: Final[int] = 5
 
 
-TEST_DATASETS: list[ParameterSet] = [
+TEST_DATASETS: Final[list[ParameterSet]] = [
     pytest.param(b"", id="empty"),
     pytest.param(b"Hello, world!", id="small"),
     pytest.param(b"x" * (2 * (1 << 20) + 123), id="multi-chunk"),
 ]
-TEXT_TRANSFORMATIONS: list[ParameterSet] = [
+TEXT_TRANSFORMATIONS: Final[list[ParameterSet]] = [
     pytest.param(lambda x: x, id="identity"),
     pytest.param(lambda x: x.lower(), id="lower"),
     pytest.param(lambda x: x.upper(), id="upper"),
@@ -41,7 +51,7 @@ TEXT_TRANSFORMATIONS: list[ParameterSet] = [
     pytest.param(lambda x: x.title().swapcase(), id="togglecase"),
 ]
 
-HASHLIB_ALGORITHMS: list[str] = [
+HASHLIB_ALGORITHMS: Final[list[str]] = [
     "sha1",
     "sha224",
     "sha256",
@@ -55,7 +65,7 @@ HASHLIB_ALGORITHMS: list[str] = [
     "blake2s",
     "md5",
 ]
-UNSUPPORTED_ALGORITHMS: list[str] = [
+UNSUPPORTED_ALGORITHMS: Final[list[str]] = [
     "",
     "banana",
     "shake_128",
@@ -79,7 +89,7 @@ def test_extra_algorithms_pass_contains_only_crc64nvme() -> None:
     assert frozenset({"crc64nvme"}) == EXTRA_ALGORITHMS
 
 
-"""Tests for the ChecksumEntry dataclass"""
+"""Tests for the ChecksumEntry model"""
 
 
 def test_checksumentry_pass_construction_and_fields() -> None:
@@ -112,22 +122,19 @@ def test_checksumentry_pass_hashable() -> None:
 
 
 def test_checksumentry_fail_frozen_immutable() -> None:
-    """Mutating an existing field on a ChecksumEntry raises FrozenInstanceError."""
+    """Mutating an existing field on a ChecksumEntry raises ValidationError."""
     entry = ChecksumEntry(algorithm="sha256", value="flash_gordon")
-    with pytest.raises(dataclasses.FrozenInstanceError, match="cannot assign to field 'algorithm'"):
+    with pytest.raises(ValidationError, match="Instance is frozen"):
         entry.algorithm = "md5"  # type: ignore[misc]
 
 
 def test_checksumentry_fail_frozen_prevents_new_attributes() -> None:
-    """The frozen dataclass rejects attribute assignment even for names that aren't declared fields."""
+    """The frozen model rejects extra attributes both at construction and on assignment."""
     entry = ChecksumEntry(algorithm="sha256", value="flash_gordon")
-    # can be one of two errors, depending on which version of CPython is in use.
-    # should be a FrozenInstanceError but some versions produce a TypeError instead
-    with pytest.raises(
-        (TypeError, dataclasses.FrozenInstanceError),
-        match=r"(is not an instance or subtype of type \(ChecksumEntry\)|cannot assign to field 'extra')",
-    ):
+    with pytest.raises(ValidationError):
         entry.extra = "not allowed"  # type: ignore[attr-defined]
+    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+        ChecksumEntry(algorithm="sha256", value="flash_gordon", extra="not allowed")  # type: ignore[call-arg]
 
 
 """Tests of new_hasher"""
@@ -431,8 +438,8 @@ def test_hashingreader_pass_proxies_method_with_arguments() -> None:
     """Proxied methods that take arguments (not just no-arg attributes) work through __getattr__."""
     raw = BytesIO(b"0123456789")
     reader = HashingReader(raw, "md5")
-    reader.seek(5)
-    assert raw.tell() == 5
+    reader.seek(SEEK_OFFSET)
+    assert raw.tell() == SEEK_OFFSET
 
 
 def test_hashingreader_fail_context_manager_not_supported() -> None:
@@ -501,7 +508,7 @@ def test_hashing_reader_reads_real_http_response(requests_session: requests.Sess
     hasher = HashingReader(resp.raw, "sha256")
     body = hasher.read(-1)
 
-    assert len(body) == 1024
+    assert len(body) == EXPECTED_ECHO_BYTES
     # sanity check: hash is deterministic and matches recomputation
     assert hasher.hexdigest() == hashlib.sha256(body).hexdigest()
 
@@ -530,3 +537,270 @@ def test_hashing_reader_handles_real_gzip_response(requests_session: requests.Se
     body = hasher.read(-1)
 
     assert b'"gzipped": true' in body
+
+
+SAMPLE_DIGEST: Final[str] = "d41d8cd98f00b204e9800998ecf8427e"
+
+
+@pytest.mark.parametrize(
+    ("content", "expected"),
+    [
+        pytest.param(
+            f"MD5(pubmed26n0001.xml.gz)= {SAMPLE_DIGEST}\n",
+            SAMPLE_DIGEST,
+            id="ncbi-bsd-format",
+        ),
+        pytest.param(
+            f"\n  MD5 ( pubmed26n0001.xml.gz ) = {SAMPLE_DIGEST.upper()}  \n",
+            SAMPLE_DIGEST,
+            id="ncbi-bsd-uppercase-and-whitespace",
+        ),
+        pytest.param(
+            f"{SAMPLE_DIGEST}  pubmed26n0001.xml.gz\n",
+            SAMPLE_DIGEST,
+            id="gnu-md5sum-two-spaces",
+        ),
+        pytest.param(
+            f"{SAMPLE_DIGEST} *pubmed26n0001.xml.gz\n",
+            SAMPLE_DIGEST,
+            id="gnu-md5sum-binary-star",
+        ),
+        pytest.param(
+            f"  {SAMPLE_DIGEST.upper()} \n",
+            SAMPLE_DIGEST,
+            id="bare-hex-digest-with-blank-line",
+        ),
+    ],
+)
+def test_parse_md5_sidecar_valid(content: str, expected: str) -> None:
+    """Extract lowercase 32-character hex digests from BSD, GNU, and bare sidecars."""
+    assert parse_md5_sidecar(content, "sample.xml.gz") == expected
+
+
+@pytest.mark.parametrize(
+    ("content", "match"),
+    [
+        pytest.param("", "Empty MD5 sidecar file for data.xml.gz", id="empty"),
+        pytest.param("   \n\t\n  ", "Empty MD5 sidecar file for data.xml.gz", id="whitespace-only"),
+        pytest.param("not-a-valid-md5", "Invalid MD5 sidecar content for data.xml.gz", id="malformed-text"),
+        pytest.param("abc123", "Invalid MD5 sidecar content for data.xml.gz", id="short-hex"),
+        pytest.param(
+            f"SHA256(data.xml.gz)= {SAMPLE_DIGEST}",
+            "Invalid MD5 sidecar content for data.xml.gz",
+            id="wrong-algorithm-prefix",
+        ),
+    ],
+)
+@pytest.mark.parametrize("error_cls_str", ["custom", "preprocessor", None])
+def test_parse_md5_sidecar_invalid_uses_error_cls(content: str, match: str, error_cls_str: str | None) -> None:
+    """Raise the caller-supplied exception class for empty or malformed MD5 sidecar text."""
+
+    class CustomSidecarError(RuntimeError):
+        pass
+
+    expected_error_type = ValueError
+    err_args: dict[str, type[Exception]] = {}
+
+    err_types: dict[str | None, type[Exception]] = {
+        None: ValueError,
+        "custom": CustomSidecarError,
+        "preprocessor": FilePreprocessError,
+    }
+
+    expected_error_type = err_types[error_cls_str]
+    if error_cls_str:
+        err_args = {"error_cls": err_types[error_cls_str]}
+
+    with pytest.raises(expected_error_type, match=match):
+        parse_md5_sidecar(content, source_file="data.xml.gz", **err_args)
+
+
+def test_parse_md5_checksums_file_parses_gnu_manifest() -> None:
+    """Parse ``md5checksums.txt`` lines and strip leading ``./`` prefixes."""
+    text = (
+        "d41d8cd98f00b204e9800998ecf8427e  ./GCF_000001405_genomic.fna.gz\n"
+        "098f6bcd4621d373cade4e832627b4f6  annotation_hashes.txt\n"
+        "ignored malformed line\n"
+    )
+    assert parse_md5_checksums_file(text) == {
+        PurePosixPath("GCF_000001405_genomic.fna.gz"): "d41d8cd98f00b204e9800998ecf8427e",
+        PurePosixPath("annotation_hashes.txt"): "098f6bcd4621d373cade4e832627b4f6",
+    }
+
+
+STREAMED_PAYLOAD: Final[bytes] = b"streamed-payload"
+
+
+@pytest.mark.parametrize(
+    ("algorithm", "expected"),
+    [
+        pytest.param("sha256", hashlib.sha256(STREAMED_PAYLOAD).hexdigest(), id="sha256-hex"),
+        pytest.param(
+            "crc64nvme",
+            base64.b64encode(_crc64nvme(STREAMED_PAYLOAD, 0).to_bytes(8, "big")).decode(),
+            id="crc64nvme-base64",
+        ),
+    ],
+)
+def test_finalize_digest_formats_hex_and_crc64nvme_base64(algorithm: str, expected: str) -> None:
+    """Return hex digests for hashlib hashers and base64 digests for Crc64NvmeHasher."""
+    hasher = new_hasher(algorithm)
+    hasher.update(STREAMED_PAYLOAD)
+    assert finalize_digest(hasher) == expected
+
+
+@pytest.mark.parametrize("algorithm", ["md5", "sha256", "blake2b"])
+@pytest.mark.parametrize("algo_transform", TEXT_TRANSFORMATIONS)
+@pytest.mark.parametrize(
+    "digest_transform",
+    [
+        pytest.param(str.lower, id="lower-digest"),
+        pytest.param(str.upper, id="upper-digest"),
+    ],
+)
+@pytest.mark.parametrize("content", TEST_DATASETS)
+def test_verify_stream_checksum_pass_hex_algorithms(
+    algorithm: str,
+    algo_transform: Callable[[str], str],
+    digest_transform: Callable[[str], str],
+    content: bytes,
+) -> None:
+    """Verify matching hex stream digests without case sensitivity and return lowercase hex."""
+    expected = hashlib.new(algorithm, content).hexdigest()
+    assert verify_stream_checksum(BytesIO(content), algo_transform(algorithm), digest_transform(expected)) == expected
+
+
+@pytest.mark.parametrize("transformation", TEXT_TRANSFORMATIONS)
+@pytest.mark.parametrize("content", TEST_DATASETS)
+def test_verify_stream_checksum_pass_crc64nvme(
+    transformation: Callable[[str], str],
+    content: bytes,
+) -> None:
+    """Verify matching crc64nvme stream digests and return the base64 digest."""
+    expected = base64.b64encode(_crc64nvme(content, 0).to_bytes(8, byteorder="big")).decode()
+    assert verify_stream_checksum(BytesIO(content), transformation("crc64nvme"), expected) == expected
+
+
+ACTUAL_BYTES_MD5: Final[str] = compute_stream_checksum(BytesIO(b"actual"), "md5")
+ACTUAL_BYTES_SHA256: Final[str] = hashlib.sha256(b"actual").hexdigest()
+
+
+@pytest.mark.parametrize(
+    ("algorithm", "content", "wrong_expected", "source_file", "expected_msg"),
+    [
+        pytest.param(
+            "md5",
+            b"actual",
+            "0" * 32,
+            "sample.xml.gz",
+            f"MD5 mismatch for sample.xml.gz: expected {'0' * 32}, got {ACTUAL_BYTES_MD5}",
+            id="md5-with-source-file",
+        ),
+        pytest.param(
+            "SHA256",
+            b"actual",
+            "F" * 64,
+            "archive.tar",
+            f"SHA256 mismatch for archive.tar: expected {'f' * 64}, got {ACTUAL_BYTES_SHA256}",
+            id="sha256-uppercase-algo-and-digest",
+        ),
+        pytest.param(
+            "md5",
+            b"actual",
+            "0" * 32,
+            None,
+            f"MD5 mismatch: expected {'0' * 32}, got {ACTUAL_BYTES_MD5}",
+            id="none-source-file",
+        ),
+        pytest.param(
+            "md5",
+            b"actual",
+            "0" * 32,
+            "",
+            f"MD5 mismatch: expected {'0' * 32}, got {ACTUAL_BYTES_MD5}",
+            id="empty-source-file",
+        ),
+        pytest.param(
+            "crc64nvme",
+            b"",
+            "aaaaaaaaaaa=",
+            "empty.bin",
+            "CRC64NVME mismatch for empty.bin: expected aaaaaaaaaaa=, got AAAAAAAAAAA=",
+            id="crc64nvme-case-sensitive-base64",
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "error_cls_str",
+    [
+        pytest.param(None, id="default-valueerror"),
+        pytest.param("preprocessor", id="preprocessor-error"),
+        pytest.param("custom", id="custom-error"),
+    ],
+)
+def test_verify_stream_checksum_fail_mismatch(
+    algorithm: str,
+    content: bytes,
+    wrong_expected: str,
+    source_file: str | None,
+    expected_msg: str,
+    error_cls_str: str | None,
+) -> None:
+    """Raise error_cls with algorithm and optional source file when the stream digest differs."""
+
+    class CustomVerifyError(RuntimeError):
+        pass
+
+    err_types: dict[str | None, type[Exception]] = {
+        None: ValueError,
+        "custom": CustomVerifyError,
+        "preprocessor": FilePreprocessError,
+    }
+    expected_error_type = err_types[error_cls_str]
+    err_args: dict[str, type[Exception]] = {"error_cls": expected_error_type} if error_cls_str else {}
+
+    with pytest.raises(expected_error_type) as exc_info:
+        verify_stream_checksum(
+            BytesIO(content),
+            algorithm,
+            wrong_expected,
+            source_file=source_file,
+            **err_args,
+        )
+    assert str(exc_info.value) == expected_msg
+
+
+@pytest.mark.parametrize("transformation", TEXT_TRANSFORMATIONS)
+@pytest.mark.parametrize("algorithm", UNSUPPORTED_ALGORITHMS)
+def test_verify_stream_checksum_fail_unsupported_algorithm(
+    algorithm: str,
+    transformation: Callable[[str], str],
+) -> None:
+    """Raise ValueError when verify_stream_checksum is called with an unsupported algorithm."""
+    with pytest.raises(ValueError, match="not supported"):
+        verify_stream_checksum(BytesIO(b"data"), transformation(algorithm), "00")
+
+
+def test_open_hashing_writer_and_verify_hasher_digest(tmp_path: Path) -> None:
+    """open_hashing_writer hashes written chunks and verify_hasher_digest validates or rejects digests."""
+    dest = tmp_path / "out.bin"
+    payload = b"hello world"
+    expected_sha256 = hashlib.sha256(payload).hexdigest()
+
+    with open_hashing_writer(dest, "sha256", include_extras=False) as (write_chunk, hasher):
+        assert hasher is not None
+        write_chunk(b"hello ")
+        write_chunk(b"world")
+
+    assert dest.read_bytes() == payload
+    assert hasher is not None
+    assert verify_hasher_digest(hasher, "sha256", expected_sha256.upper(), source_file="out.bin") == expected_sha256
+
+    with pytest.raises(FilePreprocessError, match=r"SHA256 mismatch for out\.bin"):
+        verify_hasher_digest(hasher, "sha256", "0" * 64, source_file="out.bin", error_cls=FilePreprocessError)
+
+    plain_dest = tmp_path / "plain.bin"
+    with open_hashing_writer(plain_dest, None) as (write_plain, plain_hasher):
+        assert plain_hasher is None
+        write_plain(payload)
+    assert plain_dest.read_bytes() == payload

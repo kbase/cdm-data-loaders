@@ -1,4 +1,4 @@
-"""Shared fixtures for jsonlines pipeline tests."""
+"""Shared fixtures for ``tests/cdm_data_loaders/pipelines/jsonlines``."""
 
 from collections.abc import Callable
 from pathlib import Path
@@ -6,25 +6,33 @@ from typing import Any
 
 import pytest
 
-from cdm_data_loaders.pipelines.jsonlines.settings import JsonlExtractSettings, JsonlPydanticIngestSettings
-from tests.helpers import make_cts_settings
-from tests.jsonlines_fixtures import make_item
-
-__all__ = ["extract_settings_factory", "make_item", "settings_factory"]
+from cdm_data_loaders.pipelines.jsonlines.settings import (
+    JsonlExtractSettings,
+    JsonlPydanticIngestSettings,
+)
+from tests.helpers.cli_assertions import make_cts_settings
 
 
 @pytest.fixture
 def settings_factory(
-    tmp_path: Path, dlt_destination_config: str, entity_models: str
+    tmp_path: Path,
+    dlt_destination_config: str,
+    entity_models: str,
 ) -> Callable[..., JsonlPydanticIngestSettings]:
-    """Return a factory that builds a valid JsonlPydanticIngestSettings, with fields open to override."""
+    """Return a factory building ``JsonlPydanticIngestSettings`` with overridable fields.
 
-    def _factory(**overrides: Any) -> JsonlPydanticIngestSettings:  # noqa: ANN401
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :param str entity_models: Default ``ENTITY_MODELS`` module path fixture.
+    :return Callable[..., JsonlPydanticIngestSettings]: Settings factory callable.
+    """
+
+    def _factory(**overrides: object) -> JsonlPydanticIngestSettings:
         defaults: dict[str, Any] = {
             "dataset_name": "test_dataset",
             "dlt_dev_mode": False,
             "entity_models": entity_models,
-            "use_destination": dlt_destination_config,
+            "destination": dlt_destination_config,
         }
         defaults.update(overrides)
         return make_cts_settings(JsonlPydanticIngestSettings, tmp_path, **defaults)
@@ -33,15 +41,23 @@ def settings_factory(
 
 
 @pytest.fixture
-def extract_settings_factory(tmp_path: Path, dlt_destination_config: str) -> Callable[..., JsonlExtractSettings]:
-    """Return a factory that builds a valid JsonlExtractSettings, with fields open to override."""
+def extract_settings_factory(
+    tmp_path: Path,
+    dlt_destination_config: str,
+) -> Callable[..., JsonlExtractSettings]:
+    """Return a factory building ``JsonlExtractSettings`` with overridable fields.
 
-    def _factory(**overrides: Any) -> JsonlExtractSettings:  # noqa: ANN401
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :return Callable[..., JsonlExtractSettings]: Settings factory callable.
+    """
+
+    def _factory(**overrides: object) -> JsonlExtractSettings:
         defaults: dict[str, Any] = {
             "dataset_name": "test_dataset",
             "dlt_dev_mode": True,
             "table_name": "widget",
-            "use_destination": dlt_destination_config,
+            "destination": dlt_destination_config,
         }
         defaults.update(overrides)
         return make_cts_settings(JsonlExtractSettings, tmp_path, **defaults)

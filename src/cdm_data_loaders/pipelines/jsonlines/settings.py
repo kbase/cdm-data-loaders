@@ -1,31 +1,33 @@
 """Setting for the JSONL validate-and-load pipeline for the KBase CTS."""
 
 from logging import Logger, getLogger
-from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Final
+from typing import TYPE_CHECKING, Annotated, Any, Final
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
 import pyarrow as pa
 from frozendict import frozendict
-from jsonschema.exceptions import SchemaError
 from pydantic import Field, PrivateAttr
 from pydantic_settings import SettingsConfigDict
 
-from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import (
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import (
     JSONSchemaToPyArrowError,
+)
+from cdm_data_loaders.converters.exceptions.facades.pydantic_to_pyarrow import (
+    PydanticToPyArrowError,
+)
+from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import (
     convert_schema_to_pyarrow,
 )
 from cdm_data_loaders.converters.facades.pydantic_to_pyarrow import (
     PydanticToPyArrow,
-    PydanticToPyArrowError,
 )
 from cdm_data_loaders.core.fields import (
-    DEFAULT_JSONL_FILE_GLOB,
     FILE_GLOB,
     TABLE_NAME,
     FileGlob,
-    NonEmptyStr,
+    MaxRecursionDepth,
     TableName,
     file_glob_description,
 )
@@ -41,24 +43,37 @@ from cdm_data_loaders.core.settings import (
     default_settings_with_shortcuts,
     select_cli_shortcuts,
 )
-from cdm_data_loaders.core.transforms import (
+from cdm_data_loaders.core.transforms.settings_mixin import (
     TransformSettingsMixin,
-    needs_default_pyarrow_schema,
+    classify_common_jsonschema_error,
+    format_pyarrow_conversion_errors,
+    reconcile_multi_table_schema_map,
     validate_table_transforms,
 )
-from cdm_data_loaders.schemas.jsonschema import DereferencingError
+from cdm_data_loaders.pipelines.jsonlines.exceptions import (
+    InvalidEntitySchemasRegistryError,
+    InvalidJsonlEntitySchemaError,
+    JsonlJsonschemaError,
+    UnresolvableJsonlSchemaRefError,
+    UnsupportedJsonlArrowSchemaError,
+    UnsupportedJsonlSchemaDialectError,
+)
+from cdm_data_loaders.utils.pydantic_utils import StrippedNonEmptyStr
+from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
+from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
 
 logger: Logger = getLogger(__name__)
 
 
+DEFAULT_JSONL_FILE_GLOB: Final[str] = "*.jsonl*"
 EXTRACT_PIPELINE_NAME: Final[str] = "jsonlines_extract"
 PYDANTIC_PIPELINE_NAME: Final[str] = "jsonlines_pydantic"
 JSONSCHEMA_PIPELINE_NAME: Final[str] = "jsonlines_jsonschema"
-NCBI_DATASETS_PIPELINE_NAME: Final[str] = "ncbi_datasets"
-NCBI_DATASETS_SCHEMA_MODULE: Final[str] = "cdm_data_loaders.schemas.ncbi_datasets.ncbi_openapi"
 
 ENTITY_MODELS_MODULE: Final[str] = "entity_models"
 ENTITY_SCHEMAS_MODULE: Final[str] = "entity_schemas"
+BY_ALIAS: Final[str] = "by_alias"
+MAX_RECURSION_DEPTH: Final[str] = "max_recursion_depth"
 
 LOCAL_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
     {
@@ -70,65 +85,19 @@ LOCAL_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
 )
 
 
-class JsonlJsonschemaError(RuntimeError):
-    """Base error raised when an ``ENTITY_SCHEMAS`` registry or entity JSON Schema is invalid or cannot convert to PyArrow."""
-
-    code: ClassVar[str] = ""
-    title: ClassVar[str] = ""
-
-
-class InvalidEntitySchemasRegistryError(JsonlJsonschemaError):
-    """The `entity_schemas` module must define a non-empty `ENTITY_SCHEMAS` dictionary and cannot use the reserved `_rejected` table name."""
-
-    code: ClassVar[str] = "E1"
-    title: ClassVar[str] = "Invalid or empty ENTITY_SCHEMAS registry"
-
-
-class UnsupportedJsonlSchemaDialectError(JsonlJsonschemaError):
-    """Every entity JSON Schema must declare a supported `$schema` draft URI (Draft 4, 6, 7, 2019-09, 2020-12, or KBase 2020-12-xsv)."""
-
-    code: ClassVar[str] = "E2"
-    title: ClassVar[str] = "Missing or unsupported JSON Schema $schema dialect"
-
-
-class InvalidJsonlEntitySchemaError(JsonlJsonschemaError):
-    """Every entity JSON Schema must be a valid schema document under its declared `$schema` metaschema."""
-
-    code: ClassVar[str] = "E3"
-    title: ClassVar[str] = "Entity JSON Schema fails draft metaschema validation"
-
-
-class UnresolvableJsonlSchemaRefError(JsonlJsonschemaError):
-    """All `$ref` pointers and `allOf` branches in an entity JSON Schema must resolve without cycles before PyArrow conversion."""
-
-    code: ClassVar[str] = "E4"
-    title: ClassVar[str] = "Unresolvable or circular $ref in entity JSON Schema"
-
-
-class UnsupportedJsonlArrowSchemaError(JsonlJsonschemaError):
-    """Each non-transformed, non-overridden entity JSON Schema must have `type: "object"` with at least one property and only supported PyArrow column constructs."""
-
-    code: ClassVar[str] = "E5"
-    title: ClassVar[str] = "Entity JSON Schema cannot be converted to a PyArrow table schema"
-
-
-JSONLINES_JSONSCHEMA_ERRORS: Final[tuple[type[JsonlJsonschemaError], ...]] = (
-    InvalidEntitySchemasRegistryError,
-    UnsupportedJsonlSchemaDialectError,
-    InvalidJsonlEntitySchemaError,
-    UnresolvableJsonlSchemaRefError,
-    UnsupportedJsonlArrowSchemaError,
-)
-
-
 def _classify_jsonl_schema_error(exc: Exception) -> JsonlJsonschemaError:
     """Classify an ``ENTITY_SCHEMAS`` loading or schema validation exception into a :class:`JsonlJsonschemaError` subclass."""
-    if isinstance(exc, SchemaError) or isinstance(exc.__cause__, SchemaError):
-        return InvalidJsonlEntitySchemaError(str(exc))
-    msg = str(exc)
-    if "JSON Schema is missing the $schema keyword" in msg or "Unsupported JSON Schema draft:" in msg:
-        return UnsupportedJsonlSchemaDialectError(msg)
-    return InvalidEntitySchemasRegistryError(msg)
+    if (
+        common_err := classify_common_jsonschema_error(
+            exc,
+            str(exc),
+            unresolvable_ref_cls=UnresolvableJsonlSchemaRefError,
+            unsupported_dialect_cls=UnsupportedJsonlSchemaDialectError,
+            invalid_schema_cls=InvalidJsonlEntitySchemaError,
+        )
+    ) is not None:
+        return common_err
+    return InvalidEntitySchemasRegistryError(str(exc))
 
 
 def build_output_schema_registry(
@@ -136,6 +105,8 @@ def build_output_schema_registry(
     *,
     table_transforms: TransformRegistry | None = None,
     output_schemas: ArrowSchemaRegistry | None = None,
+    max_recursion_depth: int = DEFAULT_MAX_RECURSION_DEPTH,
+    by_alias: bool = False,
 ) -> ArrowSchemaRegistry | None:
     """Convert all entity JSON Schemas or Pydantic models to PyArrow schemas up front.
 
@@ -146,62 +117,61 @@ def build_output_schema_registry(
     across all remaining tables and raises a single ``RuntimeError`` listing
     every failing table.
 
-    :param validation_schema_registry: schema or model registry of table name to validated JSON Schema or Pydantic model
-    :type  validation_schema_registry: SchemaRegistry | ModelRegistry
-    :param table_transforms: optional registry of entity table name to `RecordTransformFn`
-    :type  table_transforms: TransformRegistry | None
-    :param output_schemas: optional PyArrow schema registry
-    :type  output_schemas: ArrowSchemaRegistry | None
-    :return: PyArrow schema registry combining ``output_schemas`` and converted entity schemas, or ``None`` if empty
-    :rtype: ArrowSchemaRegistry | None
+    :param SchemaRegistry | ModelRegistry validation_schema_registry: schema or model registry of table name to validated JSON Schema or Pydantic model
+    :param TransformRegistry | None table_transforms: optional registry of entity table name to `RecordTransformFn`
+    :param ArrowSchemaRegistry | None output_schemas: optional PyArrow schema registry
+    :param int max_recursion_depth: maximum expansion depth for recursive Pydantic ``BaseModel`` references
+    :param bool by_alias: when ``True``, use Pydantic ``serialization_alias`` or ``alias`` for field names
+    :return ArrowSchemaRegistry | None: PyArrow schema registry combining ``output_schemas`` and converted entity schemas, or ``None`` if empty
     :raises RuntimeError: if one or more schemas cannot be converted to PyArrow schemas
+    :raises UnresolvableJsonlSchemaRefError: if errors
+    :raises UnsupportedJsonlArrowSchemaError: if errors or has_arrow_error
     """
-    pyarrow_schemas: dict[str, pa.Schema] = dict(output_schemas.registry) if output_schemas is not None else {}
     errors: dict[str, str] = {}
     has_arrow_error = False
     is_model_registry = isinstance(validation_schema_registry, ModelRegistry)
     if is_model_registry:
-        pydantic_converter = PydanticToPyArrow()
+        pydantic_converter = PydanticToPyArrow(max_recursion_depth=max_recursion_depth, by_alias=by_alias)
         fn: Callable[..., Any] = pydantic_converter.convert
     else:
         fn = convert_schema_to_pyarrow
 
-    for table_name, model_or_schema in validation_schema_registry.registry.items():
-        if not needs_default_pyarrow_schema(
-            table_name,
-            table_transforms=table_transforms,
-            output_schemas=output_schemas,
-        ):
-            continue
+    def _convert_table_schema(table_name: str) -> pa.Schema | None:
+        nonlocal has_arrow_error
+        model_or_schema = validation_schema_registry.registry[table_name]
         try:
-            pyarrow_schemas[table_name] = fn(model_or_schema)
+            return fn(model_or_schema)
         except PydanticToPyArrowError as error:
             logger.exception("Error converting Pydantic model to PyArrow for %s", table_name)
             errors[table_name] = str(error)
-        except (DereferencingError, RecursionError) as error:
+        except DereferencingError as error:
             logger.exception("Error converting JSON Schema to PyArrow for %s", table_name)
             errors[table_name] = str(error)
         except JSONSchemaToPyArrowError as error:
             logger.exception("Error converting JSON Schema to PyArrow for %s", table_name)
             has_arrow_error = True
             errors[table_name] = str(error)
+        return None
+
+    registry_result = reconcile_multi_table_schema_map(
+        validation_schema_registry.registry,
+        _convert_table_schema,
+        table_transforms=table_transforms,
+        output_schemas=output_schemas,
+    )
 
     if errors:
-        details = "".join(f"{table_name}: {error}\n" for table_name, error in errors.items())
-        err_msg = f"The following errors were found when converting schemas to PyArrow:\n{details}"
+        err_msg = format_pyarrow_conversion_errors(errors)
         if is_model_registry:
             raise RuntimeError(err_msg)
         if has_arrow_error:
             raise UnsupportedJsonlArrowSchemaError(err_msg)
         raise UnresolvableJsonlSchemaRefError(err_msg)
 
-    if not pyarrow_schemas:
-        return None
-
-    return ArrowSchemaRegistry(registry=pyarrow_schemas)
+    return registry_result
 
 
-class JsonlIngestSettings(FileFormatIngestSettings):
+class JsonlIngestSettings(FileFormatIngestSettings, TransformSettingsMixin):
     """Settings for the JSONL ingest pipeline."""
 
     file_glob: Annotated[
@@ -213,7 +183,7 @@ class JsonlIngestSettings(FileFormatIngestSettings):
     ]
 
     def _resolve_entity_registry_schema_map(
-        self: Any,
+        self,
         registry: ModelRegistry | SchemaRegistry,
     ) -> None:
         """Validate configured tables against ``registry`` and resolve ``_schema_map``."""
@@ -226,13 +196,15 @@ class JsonlIngestSettings(FileFormatIngestSettings):
                 registry,
                 table_transforms=self._table_transforms,
                 output_schemas=self._unreconciled_output_schemas,
+                max_recursion_depth=getattr(self, MAX_RECURSION_DEPTH, DEFAULT_MAX_RECURSION_DEPTH),
+                by_alias=getattr(self, BY_ALIAS, False),
             )
             if self.use_pyarrow
             else None
         )
 
 
-class JsonlExtractSettings(JsonlIngestSettings, TransformSettingsMixin):
+class JsonlExtractSettings(JsonlIngestSettings):
     """Settings for the JSONL extraction-only pipeline."""
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(
@@ -243,7 +215,7 @@ class JsonlExtractSettings(JsonlIngestSettings, TransformSettingsMixin):
     table_name: TableName
 
 
-class JsonlPydanticIngestSettings(JsonlIngestSettings, TransformSettingsMixin):
+class JsonlPydanticIngestSettings(JsonlIngestSettings):
     """Pipeline settings for JSONL pipeline that uses Pydantic for validation."""
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(
@@ -254,7 +226,7 @@ class JsonlPydanticIngestSettings(JsonlIngestSettings, TransformSettingsMixin):
     _model_registry: ModelRegistry = PrivateAttr()
 
     entity_models: Annotated[
-        NonEmptyStr,
+        StrippedNonEmptyStr,
         Field(
             description=(
                 "Dotted import path to a module that defines `ENTITY_MODELS: dict[str, type[BaseModel]]`. "
@@ -263,9 +235,21 @@ class JsonlPydanticIngestSettings(JsonlIngestSettings, TransformSettingsMixin):
             ),
         ),
     ]
+    max_recursion_depth: MaxRecursionDepth
+    by_alias: Annotated[
+        bool,
+        Field(
+            default=False,
+            description=(
+                "Use field `serialization_alias` or `alias` (instead of Python attribute names) "
+                "for generated PyArrow column names and serialized record keys."
+            ),
+        ),
+    ]
 
-    def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:  # noqa: ARG002
-        """Load and validate the entity registry from the configured module and resolve `_schema_map`."""
+    def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:
+        """Load and validate the entity registry from the configured module and resolve ``_schema_map``."""
+        del default_pyarrow_schema
         self._model_registry = load_registry_dict(self.entity_models, "ENTITY_MODELS")
         self._resolve_entity_registry_schema_map(self._model_registry)
 
@@ -275,7 +259,7 @@ class JsonlPydanticIngestSettings(JsonlIngestSettings, TransformSettingsMixin):
         return self._model_registry
 
 
-class JsonlJsonschemaIngestSettings(JsonlIngestSettings, TransformSettingsMixin):
+class JsonlJsonschemaIngestSettings(JsonlIngestSettings):
     """Pipeline settings for JSONL ingestion with JSON Schema validation."""
 
     model_config: SettingsConfigDict = default_settings_with_shortcuts(
@@ -286,7 +270,7 @@ class JsonlJsonschemaIngestSettings(JsonlIngestSettings, TransformSettingsMixin)
     _schema_registry: SchemaRegistry = PrivateAttr()
 
     entity_schemas: Annotated[
-        NonEmptyStr,
+        StrippedNonEmptyStr,
         Field(
             description=(
                 "Dotted import path to a module that defines `ENTITY_SCHEMAS: dict[str, dict]`. "
@@ -296,8 +280,12 @@ class JsonlJsonschemaIngestSettings(JsonlIngestSettings, TransformSettingsMixin)
         ),
     ]
 
-    def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:  # noqa: ARG002
-        """Load and validate the schema registry and precompute PyArrow schemas."""
+    def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:
+        """Load and validate the schema registry and precompute PyArrow schemas.
+
+        :raises _classify_jsonl_schema_error: if the operation cannot be completed
+        """
+        del default_pyarrow_schema
         try:
             self._schema_registry = load_registry_dict(self.entity_schemas, "ENTITY_SCHEMAS")
         except Exception as exc:
@@ -308,17 +296,3 @@ class JsonlJsonschemaIngestSettings(JsonlIngestSettings, TransformSettingsMixin)
     def schema_registry(self) -> SchemaRegistry:
         """The loaded `ENTITY_SCHEMAS` mapping."""
         return self._schema_registry
-
-
-class NcbiDatasetsSettings(JsonlJsonschemaIngestSettings):
-    """Pipeline settings for NCBI Datasets JSONL ingestion (`annotation_report` and `dataset_report`)."""
-
-    model_config: SettingsConfigDict = default_settings_with_shortcuts(
-        cli_prog_name=NCBI_DATASETS_PIPELINE_NAME,
-        cli_shortcuts=select_cli_shortcuts(LOCAL_CLI_SHORTCUTS, FILE_GLOB),  # pyright: ignore[reportArgumentType]
-    )
-
-    dataset_name: ClassVar[str] = NCBI_DATASETS_PIPELINE_NAME
-    entity_schemas: ClassVar[str] = NCBI_DATASETS_SCHEMA_MODULE
-    transforms_module: ClassVar[str | None] = NCBI_DATASETS_SCHEMA_MODULE
-    output_schemas_module: ClassVar[str | None] = NCBI_DATASETS_SCHEMA_MODULE

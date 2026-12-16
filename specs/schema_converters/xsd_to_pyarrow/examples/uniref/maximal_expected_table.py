@@ -1,11 +1,12 @@
 """Expected PyArrow table for uniref maximal.xml (xml_tag='entry')."""
 
 import datetime as dt
+from typing import Final
 
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "_id": "UniRef100_P04637",
@@ -24,7 +25,7 @@ EXPECTED_TABLE = pa.Table.from_pylist(
                 "sequence": {
                     "_length": 393,
                     "_checksum": "AD5C149FD8106131",
-                    "#text": "MHPKVDALLSRFPRITLIPWETPIQYLPRISRELGVDVYVKRDDLTGLGIGGNKIRKLEF",
+                    "__text": "MHPKVDALLSRFPRITLIPWETPIQYLPRISRELGVDVYVKRDDLTGLGIGGNKIRKLEF",
                 },
             },
             "member": [
@@ -40,7 +41,7 @@ EXPECTED_TABLE = pa.Table.from_pylist(
                     "sequence": {
                         "_length": 330,
                         "_checksum": "CC8699923C0B11CD",
-                        "#text": "MPVLPRDFYDRPTLEVARDLLGKTLVRQLPAGRVALRIVETEAYIGENDKACHASKGMTA",
+                        "__text": "MPVLPRDFYDRPTLEVARDLLGKTLVRQLPAGRVALRIVETEAYIGENDKACHASKGMTA",
                     },
                 },
                 {
@@ -55,7 +56,7 @@ EXPECTED_TABLE = pa.Table.from_pylist(
                     "sequence": {
                         "_length": 200,
                         "_checksum": "8DA31EA44EEB8636",
-                        "#text": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGP",
+                        "__text": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGP",
                     },
                 },
             ],

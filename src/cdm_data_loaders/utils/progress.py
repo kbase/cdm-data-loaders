@@ -2,12 +2,21 @@
 
 import threading
 from collections.abc import Callable
-from typing import Any, Final
+from typing import Any, Final, TypedDict, Unpack
 
 from tqdm import tqdm
 
 DEFAULT_UNIT: Final[str] = "B"
 DEFAULT_UNIT_DIVISOR: Final[int] = 1024
+
+
+class ProgressBarOptions(TypedDict, total=False):
+    """Optional tqdm display configuration forwarded by ``make_progress_bar``."""
+
+    disable: bool
+    unit: str
+    unit_scale: bool
+    unit_divisor: int
 
 
 class SynchronizedCallback:
@@ -23,8 +32,7 @@ class SynchronizedCallback:
         """Initialise a thread-safe wrapper around a single-argument callback.
 
         :param callback: callable that accepts the number of bytes
-            transferred since the previous invocation
-        :type callback: Callable[[int], Any]
+        :param Callable[[int], Any] callback: callable that accepts the number of bytes
         """
         self._callback = callback
         self._lock = threading.Lock()
@@ -32,21 +40,17 @@ class SynchronizedCallback:
     def __call__(self, bytes_amount: int) -> None:
         """Invoke the wrapped callback under a lock.
 
-        :param bytes_amount: number of bytes transferred since the previous call
-        :type bytes_amount: int
+        :param int bytes_amount: number of bytes transferred since the previous call
         """
         with self._lock:
             self._callback(bytes_amount)
 
 
-def make_progress_bar(  # noqa: PLR0913
+def make_progress_bar(
     *,
     total: int | None,
     desc: str,
-    disable: bool = False,
-    unit: str = DEFAULT_UNIT,
-    unit_scale: bool = True,
-    unit_divisor: int = DEFAULT_UNIT_DIVISOR,
+    **options: Unpack[ProgressBarOptions],
 ) -> tqdm:
     """Create a tqdm progress bar, always returning a usable instance.
 
@@ -56,26 +60,16 @@ def make_progress_bar(  # noqa: PLR0913
     a context manager and always be updated via `Callback`/`.update()`.
 
     :param total: total number of bytes expected, or None if unknown (e.g.
-        the server did not return a Content-Length header)
-    :type total: int | None
-    :param desc: label shown alongside the progress bar
-    :type desc: str
-    :param disable: if True, suppress all output from the progress bar, defaults to False
-    :type disable: bool, optional
-    :param unit: unit label for the progress bar, defaults to "B"
-    :type unit: str, optional
-    :param unit_scale: whether to auto-scale the unit (e.g. KB/MB/GB), defaults to True
-    :type unit_scale: bool, optional
-    :param unit_divisor: divisor used when auto-scaling units, defaults to 1024
-    :type unit_divisor: int, optional
-    :return: a tqdm progress bar instance; intended to be used as a context manager
-    :rtype: tqdm
+    :param int | None total: total number of bytes expected, or None if unknown (e.g.
+    :param str desc: label shown alongside the progress bar
+    :param Unpack[ProgressBarOptions] options: optional ``disable``, ``unit``, ``unit_scale``, and ``unit_divisor`` settings
+    :return tqdm: a tqdm progress bar instance; intended to be used as a context manager
     """
     return tqdm(
         total=total,
         desc=desc,
-        disable=disable,
-        unit=unit,
-        unit_scale=unit_scale,
-        unit_divisor=unit_divisor,
+        disable=options.get("disable", False),
+        unit=options.get("unit", DEFAULT_UNIT),
+        unit_scale=options.get("unit_scale", True),
+        unit_divisor=options.get("unit_divisor", DEFAULT_UNIT_DIVISOR),
     )

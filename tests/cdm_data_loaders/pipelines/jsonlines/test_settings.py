@@ -1,22 +1,23 @@
 """Tests for `cdm_data_loaders.pipelines.jsonlines.settings`."""
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Final
 from unittest.mock import MagicMock
 
 import pyarrow as pa
 import pytest
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 from pydantic_settings import CliApp, SettingsError
 
 import cdm_data_loaders.pipelines.jsonlines.settings as jsonlines_settings_module
-from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import (
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import (
     JSONSchemaToPyArrowError,
+)
+from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import (
     convert_schema_to_pyarrow,
 )
 from cdm_data_loaders.converters.facades.pydantic_to_pyarrow import PydanticToPyArrow
 from cdm_data_loaders.core.fields import (
-    DEFAULT_JSONL_FILE_GLOB,
     FILE_GLOB,
     TABLE_NAME,
     LoaderFileFormatEnum,
@@ -28,42 +29,56 @@ from cdm_data_loaders.core.registry import (
     TransformRegistry,
 )
 from cdm_data_loaders.core.settings import CdmDataLoadersBase
+from cdm_data_loaders.core.transforms.settings_mixin import TransformSettingsMixin
+from cdm_data_loaders.datasets.ncbi_datasets.hooks import (
+    ANNOTATION_REPORT_TABLE,
+    DATASET_REPORT_TABLE,
+    filter_annotation_report,
+)
+from cdm_data_loaders.datasets.ncbi_datasets.hooks import (
+    ENTITY_SCHEMAS as NCBI_DATASETS_ENTITY_SCHEMAS,
+)
+from cdm_data_loaders.pipelines.jsonlines.exceptions import InvalidJsonlEntitySchemaError
 from cdm_data_loaders.pipelines.jsonlines.settings import (
+    BY_ALIAS,
+    DEFAULT_JSONL_FILE_GLOB,
     ENTITY_MODELS_MODULE,
     ENTITY_SCHEMAS_MODULE,
     EXTRACT_PIPELINE_NAME,
     JSONSCHEMA_PIPELINE_NAME,
     LOCAL_CLI_SHORTCUTS,
-    NCBI_DATASETS_PIPELINE_NAME,
-    NCBI_DATASETS_SCHEMA_MODULE,
+    MAX_RECURSION_DEPTH,
     PYDANTIC_PIPELINE_NAME,
     JsonlExtractSettings,
     JsonlIngestSettings,
     JsonlJsonschemaIngestSettings,
     JsonlPydanticIngestSettings,
-    NcbiDatasetsSettings,
     build_output_schema_registry,
 )
-from cdm_data_loaders.schemas.jsonschema import DereferencingError, ValidatedSchema
-from cdm_data_loaders.schemas.ncbi_datasets.ncbi_openapi import (
-    ANNOTATION_REPORT_TABLE,
-    DATASET_REPORT_TABLE,
-    filter_annotation_report,
-)
-from cdm_data_loaders.schemas.ncbi_datasets.ncbi_openapi import (
-    ENTITY_SCHEMAS as NCBI_DATASETS_ENTITY_SCHEMAS,
+from cdm_data_loaders.pipelines.presets.ncbi_datasets import (
+    NCBI_DATASETS_PIPELINE_NAME,
+    NCBI_DATASETS_SCHEMA_MODULE,
+    NcbiDatasetsSettings,
 )
 from cdm_data_loaders.schemas.ncbi_datasets.schema import SCHEMAS as NCBI_DATASETS_SCHEMAS
-from tests.cdm_data_loaders.conftest import check_settings, cts_expected
-from tests.cdm_data_loaders.pipelines.jsonlines.integration.dataset_report_schemas import (
+from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
+from cdm_data_loaders.validation.jsonschema.dereference import DereferencingError
+from cdm_data_loaders.validation.jsonschema.metaschema import (
+    CUSTOM_META_SCHEMA_URI,
+    get_xsv_meta_schema,
+)
+from cdm_data_loaders.validation.jsonschema.models import ValidatedSchema
+from tests.data.ncbi_datasets.dataset_report_schemas import (
     ENTITY_SCHEMAS as DATASET_ENTITY_SCHEMAS,
 )
-from tests.helpers import (
+from tests.helpers.cli_assertions import (
     assert_cli_field_roundtrips,
     assert_no_cli_clashes,
     build_cli_arg_specs,
+    check_settings,
+    cts_expected,
+    make_cli_arg,
     register_temp_module,
-    settings_to_argv,
 )
 
 
@@ -84,7 +99,7 @@ class GadgetEntityModel(BaseModel):
     tags: list[str] | None = None
 
 
-GADGET_SCHEMA: dict[str, Any] = {
+GADGET_SCHEMA: Final[dict[str, Any]] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "required": ["gadget_id"],
@@ -94,22 +109,22 @@ GADGET_SCHEMA: dict[str, Any] = {
     },
 }
 
-BROKEN_REF_SCHEMA: dict[str, Any] = {
+BROKEN_REF_SCHEMA: Final[dict[str, Any]] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "properties": {"item": {"$ref": "#/$defs/Missing"}},
 }
 
-NON_OBJECT_ROOT_SCHEMA: dict[str, Any] = {
+NON_OBJECT_ROOT_SCHEMA: Final[dict[str, Any]] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "string",
 }
 
-WIDGET_MAIN_PA_SCHEMA = pa.schema([pa.field("widget_id", pa.string(), nullable=False)])
-WIDGET_TAG_PA_SCHEMA = pa.schema(
+WIDGET_MAIN_PA_SCHEMA: Final = pa.schema([pa.field("widget_id", pa.string(), nullable=False)])
+WIDGET_TAG_PA_SCHEMA: Final = pa.schema(
     [pa.field("widget_id", pa.string(), nullable=False), pa.field("tag", pa.string(), nullable=False)]
 )
-OVERRIDE_PA_SCHEMA = pa.schema([pa.field("payload_json", pa.string(), nullable=False)])
+OVERRIDE_PA_SCHEMA: Final = pa.schema([pa.field("payload_json", pa.string(), nullable=False)])
 
 
 def _identity_widget_transform(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -365,6 +380,14 @@ def test_build_output_schema_registry_pass_converts_and_applies_overrides(
     )
 
 
+CIRCULAR_REF_SCHEMA: Final[dict[str, Any]] = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {"node": {"$ref": "#/$defs/Node"}},
+    "$defs": {"Node": {"type": "object", "properties": {"next": {"$ref": "#/$defs/Node"}}}},
+}
+
+
 @pytest.mark.parametrize("kind", ["pydantic", "jsonschema"], ids=["pydantic", "jsonschema"])
 def test_build_output_schema_registry_fail_aggregates_conversion_errors(
     kind: str,
@@ -384,7 +407,7 @@ def test_build_output_schema_registry_fail_aggregates_conversion_errors(
         else SchemaRegistry(
             registry={
                 "valid_widget": widget_schema,
-                "bad_first": BROKEN_REF_SCHEMA,
+                "bad_first": CIRCULAR_REF_SCHEMA,
                 "bad_second": NON_OBJECT_ROOT_SCHEMA,
             }
         )
@@ -414,7 +437,7 @@ def test_jsonlines_settings_pass_no_cli_clashes(settings_cls: type[CdmDataLoader
 
 
 def test_jsonl_ingest_settings_pass_defaults(test_defaults: dict[str, Any]) -> None:
-    """JsonlIngestSettings defaults file_glob to '*.jsonl*' and loader_file_format to parquet."""
+    """JsonlIngestSettings sets file_glob, loader_file_format, and transform defaults."""
     settings = JsonlIngestSettings(**test_defaults, dataset_name="test_ds")
     check_settings(
         settings,
@@ -423,6 +446,9 @@ def test_jsonl_ingest_settings_pass_defaults(test_defaults: dict[str, Any]) -> N
             dataset_name="test_ds",
             loader_file_format=LoaderFileFormatEnum.PARQUET,
             file_glob=DEFAULT_JSONL_FILE_GLOB,
+            preprocessors_module=None,
+            transforms_module=None,
+            output_schemas_module=None,
         ),
     )
 
@@ -466,7 +492,11 @@ def test_validated_jsonl_settings_pass_defaults_and_registries(
             entity_models=mod_name,
         )
         expected_prog = PYDANTIC_PIPELINE_NAME
-        expected_field = {ENTITY_MODELS_MODULE: mod_name}
+        expected_field: dict[str, Any] = {
+            ENTITY_MODELS_MODULE: mod_name,
+            MAX_RECURSION_DEPTH: DEFAULT_MAX_RECURSION_DEPTH,
+            BY_ALIAS: False,
+        }
         expected_pa_schema = PydanticToPyArrow().convert(widget_model)
         assert settings.model_registry == ModelRegistry(registry={"widget": widget_model})
     else:
@@ -635,7 +665,7 @@ def test_validated_jsonl_settings_pass_transforms_and_output_schemas(
             {
                 "widget": widget_schema,
                 "transformed_raw": NON_OBJECT_ROOT_SCHEMA,
-                "overridden_empty": BROKEN_REF_SCHEMA,
+                "overridden_empty": CIRCULAR_REF_SCHEMA,
             }
             if with_output_schemas
             else {"widget": NON_OBJECT_ROOT_SCHEMA}
@@ -727,7 +757,7 @@ def test_validated_jsonl_settings_fail_unconvertible_schemas(
         monkeypatch,
         f"_test_unconvertible_entities_{kind}",
         ENTITY_MODELS={"bad_one": EmptyEntityModel, "bad_two": UnconstrainedEntityModel},
-        ENTITY_SCHEMAS={"bad_one": BROKEN_REF_SCHEMA, "bad_two": NON_OBJECT_ROOT_SCHEMA},
+        ENTITY_SCHEMAS={"bad_one": CIRCULAR_REF_SCHEMA, "bad_two": NON_OBJECT_ROOT_SCHEMA},
     )
     settings_cls, mod_kwarg = (
         (JsonlPydanticIngestSettings, ENTITY_MODELS_MODULE)
@@ -794,6 +824,7 @@ def test_ncbi_datasets_settings_pass_defaults_and_precomputed_schemas(
     assert settings.schema_map == ArrowSchemaRegistry(registry=NCBI_DATASETS_SCHEMAS)
 
 
+@pytest.mark.parametrize("via_cli", [False, True], ids=["python-kwargs", "cli-args"])
 @pytest.mark.parametrize(
     ("locked_kwarg", "locked_flag", "locked_value"),
     [
@@ -809,15 +840,17 @@ def test_ncbi_datasets_settings_fail_locked_fields_rejected(
     locked_kwarg: str,
     locked_flag: str,
     locked_value: str,
+    via_cli: bool,
 ) -> None:
     """Locked ClassVar fields on NcbiDatasetsSettings are rejected as Python kwargs and CLI flags."""
-    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
-        NcbiDatasetsSettings(**test_defaults, **{locked_kwarg: locked_value})
-
-    base = NcbiDatasetsSettings(**test_defaults)
-    cli_args = [*settings_to_argv(base), locked_flag, locked_value]
-    with pytest.raises(SettingsError, match=f"unrecognized arguments: {locked_flag}"):
-        CliApp.run(NcbiDatasetsSettings, cli_args=cli_args)
+    if via_cli:
+        base_args = [arg for name, value in test_defaults.items() for arg in (make_cli_arg(name), str(value))]
+        cli_args = [*base_args, locked_flag, locked_value]
+        with pytest.raises(SettingsError, match=f"unrecognized arguments: {locked_flag}"):
+            CliApp.run(NcbiDatasetsSettings, cli_args=cli_args)
+    else:
+        with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+            NcbiDatasetsSettings(**test_defaults, **{locked_kwarg: locked_value})
 
 
 @pytest.mark.parametrize("kind", ["pydantic", "jsonschema"], ids=["pydantic", "jsonschema"])
@@ -850,3 +883,172 @@ def test_validated_jsonl_settings_pass_skips_pyarrow_conversion_for_jsonl_format
     assert settings.use_pyarrow is False
     assert settings.schema_map is None
     assert spy.call_count == 0
+
+
+@pytest.mark.parametrize(
+    ("use_custom_metaschema", "expected_cache_size", "expected_table"),
+    [
+        pytest.param(False, 0, "widget", id="draft-2020-12-skips-metaschema"),
+        pytest.param(True, 1, "gadget", id="custom-metaschema-lazy-loads"),
+    ],
+)
+def test_jsonl_jsonschema_settings_pass_lazy_loads_and_validates_custom_metaschema(
+    monkeypatch: pytest.MonkeyPatch,
+    test_defaults: dict[str, Any],
+    widget_schema: dict[str, Any],
+    use_custom_metaschema: bool,
+    expected_cache_size: int,
+    expected_table: str,
+) -> None:
+    """JsonlJsonschemaIngestSettings leaves the custom metaschema unloaded for Draft 2020-12 and lazily loads it for CUSTOM_META_SCHEMA_URI."""
+    entity_schemas = (
+        {
+            "gadget": {
+                **GADGET_SCHEMA,
+                "$schema": CUSTOM_META_SCHEMA_URI,
+                "x-xsv-config": {"x-headers": ["id"], "x-has-header-line": True, "x-delimiter": "\t"},
+            }
+        }
+        if use_custom_metaschema
+        else {"widget": widget_schema}
+    )
+    mod_name = register_temp_module(
+        monkeypatch,
+        "_test_jsonl_metaschema",
+        ENTITY_SCHEMAS=entity_schemas,
+    )
+    settings = JsonlJsonschemaIngestSettings(
+        **test_defaults,
+        dataset_name="test_ds",
+        entity_schemas=mod_name,
+    )
+    assert get_xsv_meta_schema.cache_info().currsize == expected_cache_size
+    assert settings.schema_map is not None
+    assert expected_table in settings.schema_map.registry
+
+
+def test_jsonl_jsonschema_settings_fail_invalid_custom_metaschema(
+    monkeypatch: pytest.MonkeyPatch,
+    test_defaults: dict[str, Any],
+) -> None:
+    """JsonlJsonschemaIngestSettings raises InvalidJsonlEntitySchemaError when a custom-metaschema entity violates x-xsv-config."""
+    invalid_custom_mod = register_temp_module(
+        monkeypatch,
+        "_test_jsonl_invalid_custom_metaschema",
+        ENTITY_SCHEMAS={
+            "gadget": {
+                **GADGET_SCHEMA,
+                "$schema": CUSTOM_META_SCHEMA_URI,
+                "x-xsv-config": {"x-delimiter": "::"},
+            }
+        },
+    )
+    with pytest.raises(InvalidJsonlEntitySchemaError, match="is not valid under any of the given schemas"):
+        JsonlJsonschemaIngestSettings(
+            **test_defaults,
+            dataset_name="test_ds",
+            entity_schemas=invalid_custom_mod,
+        )
+
+
+@pytest.mark.parametrize(
+    ("field_name", "raw_value", "expected_value"),
+    [
+        pytest.param(MAX_RECURSION_DEPTH, "1", 1, id="max-recursion-depth"),
+        pytest.param(BY_ALIAS, "true", True, id="by-alias"),
+    ],
+)
+def test_jsonl_pydantic_settings_pass_cli_converter_options_roundtrip(
+    monkeypatch: pytest.MonkeyPatch,
+    test_defaults: dict[str, Any],
+    widget_model: type[BaseModel],
+    field_name: str,
+    raw_value: str,
+    expected_value: int | bool,
+) -> None:
+    """JsonlPydanticIngestSettings roundtrips --max-recursion-depth and --by-alias from the CLI."""
+    mod_name = register_temp_module(
+        monkeypatch,
+        f"_test_pyd_cli_opt_{field_name}",
+        ENTITY_MODELS={"widget": widget_model},
+    )
+    assert_cli_field_roundtrips(
+        JsonlPydanticIngestSettings,
+        field_name,
+        raw_value,
+        expected_value,
+        required={**test_defaults, "dataset_name": "test_ds", ENTITY_MODELS_MODULE: mod_name},
+    )
+
+
+@pytest.mark.parametrize("depth", [0, -1], ids=["zero", "negative"])
+def test_jsonl_pydantic_settings_fail_invalid_max_recursion_depth(
+    monkeypatch: pytest.MonkeyPatch,
+    test_defaults: dict[str, Any],
+    widget_model: type[BaseModel],
+    depth: int,
+) -> None:
+    """JsonlPydanticIngestSettings rejects nonpositive max_recursion_depth values."""
+    mod_name = register_temp_module(
+        monkeypatch,
+        f"_test_pyd_bad_depth_{depth}",
+        ENTITY_MODELS={"widget": widget_model},
+    )
+    with pytest.raises(ValidationError, match="max_recursion_depth"):
+        JsonlPydanticIngestSettings(
+            **test_defaults,
+            dataset_name="test_ds",
+            entity_models=mod_name,
+            max_recursion_depth=depth,
+        )
+
+
+@pytest.mark.parametrize(
+    ("converter_kwargs", "expected_names"),
+    [
+        pytest.param({"max_recursion_depth": 1, "by_alias": True}, ["nodeId", "child"], id="custom-depth-and-alias"),
+        pytest.param({}, ["node_id", "child"], id="default-options"),
+    ],
+)
+def test_build_output_schema_registry_pass_forwards_max_recursion_depth_and_by_alias(
+    converter_kwargs: dict[str, Any],
+    expected_names: list[str],
+) -> None:
+    """build_output_schema_registry forwards max_recursion_depth and by_alias to PydanticToPyArrow."""
+
+    class RecursiveNode(BaseModel):
+        node_id: str = Field(serialization_alias="nodeId")
+        child: "RecursiveNode | None" = None
+
+    RecursiveNode.model_rebuild()
+    registry = ModelRegistry(registry={"node": RecursiveNode})
+
+    schema_map = build_output_schema_registry(registry, **converter_kwargs)
+    assert schema_map is not None
+    expected = PydanticToPyArrow(**converter_kwargs).convert(RecursiveNode)
+    assert schema_map.registry["node"].equals(expected, check_metadata=True)
+    assert schema_map.registry["node"].names == expected_names
+
+
+def test_jsonl_ingest_settings_resolve_entity_registry_schema_map_defaults(
+    test_defaults: dict[str, Any],
+) -> None:
+    """JsonlIngestSettings._resolve_entity_registry_schema_map defaults max_recursion_depth and by_alias=False."""
+
+    class PlainTransformSettings(JsonlIngestSettings, TransformSettingsMixin):
+        def resolve_entity_schema_map(self, registry: ModelRegistry) -> None:
+            self._resolve_entity_registry_schema_map(registry)
+
+    class AliasedItem(BaseModel):
+        item_id: str = Field(serialization_alias="itemId")
+
+    (test_defaults["input_dir"] / "node").mkdir(exist_ok=True)
+    settings = PlainTransformSettings(
+        **test_defaults,
+        dataset_name="test_ds",
+        loader_file_format="parquet",
+    )
+    registry = ModelRegistry(registry={"node": AliasedItem})
+    settings.resolve_entity_schema_map(registry)
+    assert settings.schema_map is not None
+    assert settings.schema_map.registry["node"].names == ["item_id"]

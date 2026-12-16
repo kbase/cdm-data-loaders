@@ -11,12 +11,10 @@ from dlt.common.schema.utils import is_nested_table
 from pydantic import ValidationError
 
 from cdm_data_loaders.converters.emitters.dlt import SCHEMA_ENGINE_VERSION
-from cdm_data_loaders.converters.facades.jsonschema_to_dlt import (
-    InvalidJSONSchemaError,
-    JSONSchemaToDlt,
-)
-from cdm_data_loaders.schemas.jsonschema import dereference_schema
-from tests.cdm_data_loaders.converters.conftest import base_object_schema
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_dlt import InvalidJSONSchemaError
+from cdm_data_loaders.converters.facades.jsonschema_to_dlt import JSONSchemaToDlt
+from cdm_data_loaders.validation.jsonschema.dereference import dereference_schema
+from tests.cdm_data_loaders.converters._helpers import base_object_schema
 
 
 @pytest.mark.parametrize(
@@ -220,21 +218,21 @@ def test_convert_array_of_scalars_becomes_value_child_table(jsonschema_to_dlt_co
 
 
 @pytest.mark.parametrize(
-    ("items_schema", "expected_type"),
+    ("array_prop", "expected_type"),
     [
-        ([{"type": "string"}, {"type": "integer"}], "text"),
-        ([{"type": "integer"}], "bigint"),
-        ({"type": "number"}, "double"),
+        ({"type": "array", "prefixItems": [{"type": "string"}, {"type": "integer"}]}, "text"),
+        ({"type": "array", "prefixItems": [{"type": "integer"}]}, "bigint"),
+        ({"type": "array", "items": {"type": "number"}}, "double"),
     ],
-    ids=["tuple-items-first-wins", "tuple-items-single", "single-items"],
+    ids=["prefix-items-first-wins", "prefix-items-single", "single-items"],
 )
 def test_convert_array_tuple_style_items_use_first_schema(
     jsonschema_to_dlt_converter: JSONSchemaToDlt,
-    items_schema: list[dict[str, Any]] | dict[str, Any],
+    array_prop: dict[str, Any],
     expected_type: TDataType,
 ) -> None:
-    """Tuple-style items and prefixItems use the first element's schema for the value column."""
-    schema = base_object_schema(properties={"tags": {"type": "array", "items": items_schema}})
+    """Draft 2020-12 prefixItems and items use the first element's schema for the value column."""
+    schema = base_object_schema(properties={"tags": array_prop})
     stored = jsonschema_to_dlt_converter.convert(schema)
     assert stored["tables"]["test_source__tags"]["columns"]["value"]["data_type"] == expected_type
 
@@ -434,7 +432,7 @@ def test_to_schema_pass_yaml_export_round_trips(jsonschema_to_dlt_converter: JSO
 
 def test_to_schema_fail_missing_schema_keyword(jsonschema_to_dlt_converter: JSONSchemaToDlt) -> None:
     """to_schema enforces the same $schema requirement as convert()."""
-    with pytest.raises(InvalidJSONSchemaError, match="missing a '\\$schema'"):
+    with pytest.raises(InvalidJSONSchemaError, match=r"missing the \$schema keyword"):
         jsonschema_to_dlt_converter.to_schema({"type": "object", "properties": {}})
 
 

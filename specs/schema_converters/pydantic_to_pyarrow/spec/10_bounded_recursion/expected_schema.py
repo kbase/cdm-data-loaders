@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 10_bounded_recursion."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field(
             "root_taxon",
@@ -102,7 +104,7 @@ EXPECTED_SCHEMA = pa.schema(
     ]
 )
 
-EXPECTED_SCHEMA_DEPTH_1 = pa.schema(
+EXPECTED_SCHEMA_DEPTH_1: Final = pa.schema(
     [
         pa.field(
             "root_taxon",

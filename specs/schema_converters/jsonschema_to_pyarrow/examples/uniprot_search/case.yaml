@@ -2,7 +2,7 @@ title: UniProtKB `SearchResult`
 schema: schema.json
 rules: [R-UNION-OBJECT, R-UNION-SCALAR-OBJECT, R-RECURSION, R-SHAPE-MAP, R-SCALAR-TYPE]
 notes: |
-  `/uniprotkb/search` response schema from `not_for_github/uniprot/api/openapi-3.1.json`
+  `/uniprotkb/search` response schema from `tests/data/specs/schema_converters/uniprot_openapi-3.1.json`
   (`#/components/schemas/SearchResult`): a 24-branch polymorphic `Comment` `anyOf` (including a string + object
   `note` with a synthesized `_value`), recursive `ProteinSection`, `extraAttributes` maps and `pa.date32()` dates.
 runs:

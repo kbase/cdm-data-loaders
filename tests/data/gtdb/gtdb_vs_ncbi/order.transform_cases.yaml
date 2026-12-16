@@ -1,0 +1,25 @@
+table: gtdb_vs_ncbi
+raw_source: gtdb_vs_ncbi/derived/order.csv
+post_qsv_source: gtdb_vs_ncbi/post_qsv/order.csv
+selection_source: gtdb_vs_ncbi/post_qsv/order.selection.json
+pre_transform_stage_source: gtdb_vs_ncbi/stages/order.pre_transform.json
+post_transform_stage_source: gtdb_vs_ncbi/stages/order.post_transform.json
+rows:
+- id: row06-order-archaea-bacillales-a
+  row_index: 0
+  matched_criteria:
+  - 'rank: enum:order'
+  columns:
+    gtdb_taxon:
+      raw: o__Bacillales_A
+      post_qsv: o__Bacillales_A
+      post_transform: gtdb:o__Bacillales_A
+    ncbi_taxon_list:
+      raw: o__(c__) 100.0%
+      post_qsv: o__(c__) 100.0%
+      post_transform:
+      - raw_value: o__(c__) 100.0%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: class
+        percent: '100.00'

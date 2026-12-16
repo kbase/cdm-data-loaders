@@ -1,29 +1,20 @@
 """End-to-end specification tests: XSD + XML -> process_xml_file_to_pyarrow -> PyArrow Table batches."""
 
-import datetime as dt
 import json
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 import pyarrow as pa
 import pytest
+import xmlschema
 
 from cdm_data_loaders.converters.facades.xsd_to_pyarrow import generate_pyarrow_schema
-from cdm_data_loaders.converters.readers.xsd import load_schema
+from cdm_data_loaders.pipelines.xmltopyarrow.processors import process_xml_file_to_pyarrow
 from cdm_data_loaders.pipelines.xmltopyarrow.settings import XmlToPyArrowSettings
-from cdm_data_loaders.readers.xml import process_xml_file_to_pyarrow
-from tests.conftest import XSD_SPEC_DIR
-from tests.helpers import strip_none_values
-
-
-def _json_default(obj: object) -> str:
-    """Serialize Python date and bytes values from Arrow tables for comparison with expected JSON."""
-    if isinstance(obj, dt.date):
-        return obj.isoformat()
-    if isinstance(obj, bytes):
-        return obj.decode("utf-8")
-    msg = f"Object of type {type(obj)} is not JSON serializable"
-    raise TypeError(msg)
+from cdm_data_loaders.utils.json_utils import json_default_scalar
+from tests.helpers.cli_assertions import strip_none_values
+from tests.helpers.paths_and_constants import XSD_SPEC_DIR
 
 
 @pytest.mark.parametrize(
@@ -182,11 +173,13 @@ def test_process_xml_file_to_pyarrow_pass_yields_arrow_tables_for_spec_and_examp
     assert isinstance(items[0].data, pa.Table)
 
     table: pa.Table = items[0].data
-    expected_pa_schema = generate_pyarrow_schema(load_schema(xsd_path), xml_tag, max_recursion_depth=2)
+    expected_pa_schema = generate_pyarrow_schema(xmlschema.XMLSchema(xsd_path), xml_tag, max_recursion_depth=2)
     assert table.schema.equals(expected_pa_schema, check_metadata=True)
     assert table.num_rows == len(expected)
 
-    actual_rows = json.loads(json.dumps(strip_none_values(table.to_pylist()), default=_json_default))
+    actual_rows = json.loads(
+        json.dumps(strip_none_values(table.to_pylist()), default=partial(json_default_scalar, bytes_encoding="utf-8"))
+    )
     assert actual_rows == expected
 
 
@@ -233,7 +226,7 @@ def test_process_xml_file_to_pyarrow_pass_pubmed_level_1_multi_table_files(
     for table_name, table in by_table.items():
         assert table.schema.equals(settings.pyarrow_schemas[table_name], check_metadata=True)
     assert strip_none_values(by_table["DeleteCitation"].to_pylist()) == [
-        {"PMID": [{"_Version": "1", "#text": "99999999"}]}
+        {"PMID": [{"_Version": "1", "__text": "99999999"}]}
     ]
 
 
@@ -245,7 +238,7 @@ def test_process_xml_file_to_pyarrow_pass_pubmed_level_1_multi_table_files(
             1,
             {"entry", "copyright"},
             "copyright",
-            [{"#text": "Copyrighted by the UniProt Consortium"}],
+            [{"__text": "Copyrighted by the UniProt Consortium"}],
             id="uniprot-level-1",
         ),
         pytest.param(
@@ -253,7 +246,7 @@ def test_process_xml_file_to_pyarrow_pass_pubmed_level_1_multi_table_files(
             2,
             {"name", "representativeMember"},
             "name",
-            [{"#text": "Cluster: Glycogen synthase"}],
+            [{"__text": "Cluster: Glycogen synthase"}],
             id="uniref-level-2",
         ),
     ],

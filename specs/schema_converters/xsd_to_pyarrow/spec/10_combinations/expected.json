@@ -37,16 +37,16 @@
         "_id": "r05",
         "label": {
             "_lang": "en",
-            "#text": "Hello"
+            "__text": "Hello"
         },
         "labelList": [
             {
                 "_lang": "en",
                 "_source": "curated",
-                "#text": "one"
+                "__text": "one"
             },
             {
-                "#text": "two"
+                "__text": "two"
             },
             {
                 "_lang": "fr"
@@ -57,11 +57,11 @@
     {
         "_id": "r06",
         "label": {
-            "#text": "Hello"
+            "__text": "Hello"
         },
         "labelList": [
             {
-                "#text": "solo"
+                "__text": "solo"
             }
         ]
     },
@@ -73,13 +73,13 @@
         "textNoAttr": "t",
         "measure": {
             "_unit": "kg",
-            "#text": 3.5
+            "__text": 3.5
         }
     },
     {
         "_id": "r08",
         "measure": {
-            "#text": 7.0
+            "__text": 7.0
         }
     },
     {
@@ -162,26 +162,26 @@
         "_id": "r13",
         "para": [
             {
-                "#text": "plain text"
+                "__text": "plain text"
             },
             {
-                "#text": "Hello\n            <b>world</b> again"
+                "__text": "Hello\n            <b>world</b> again"
             },
             {
-                "#text": "<b>x</b>"
+                "__text": "<b>x</b>"
             },
             null,
             {
-                "#text": "A\n            <b>1</b>B\n            <i>2</i>C\n            <b>3</b>"
+                "__text": "A\n            <b>1</b>B\n            <i>2</i>C\n            <b>3</b>"
             },
             {
                 "_style": "em",
-                "#text": "Intro\n            <b>bold</b>"
+                "__text": "Intro\n            <b>bold</b>"
             }
         ],
         "note": {
             "_kind": "aside",
-            "#text": "side text"
+            "__text": "side text"
         },
         "remark": "just text"
     },
@@ -189,14 +189,14 @@
         "_id": "r14",
         "para": [
             {
-                "#text": "<i>only italic</i>"
+                "__text": "<i>only italic</i>"
             },
             {
                 "_style": "x"
             }
         ],
         "note": {
-            "#text": "bare note"
+            "__text": "bare note"
         }
     },
     {
@@ -211,10 +211,10 @@
         "optB": [
             {
                 "_lang": "en",
-                "#text": "b1"
+                "__text": "b1"
             },
             {
-                "#text": "b2"
+                "__text": "b2"
             }
         ]
     },
@@ -256,7 +256,7 @@
                 {
                     "title": [
                         {
-                            "#text": "Ch1"
+                            "__text": "Ch1"
                         }
                     ]
                 },
@@ -264,10 +264,10 @@
                     "title": [
                         {
                             "_lang": "en",
-                            "#text": "Ch2"
+                            "__text": "Ch2"
                         },
                         {
-                            "#text": "Ch2 alt"
+                            "__text": "Ch2 alt"
                         }
                     ]
                 }
@@ -291,11 +291,11 @@
             "node": {
                 "leaf": [
                     {
-                        "#text": "r1"
+                        "__text": "r1"
                     },
                     {
                         "_lang": "en",
-                        "#text": "r2"
+                        "__text": "r2"
                     }
                 ]
             }
@@ -312,7 +312,7 @@
             "node": {
                 "leaf": [
                     {
-                        "#text": "r"
+                        "__text": "r"
                     }
                 ]
             }

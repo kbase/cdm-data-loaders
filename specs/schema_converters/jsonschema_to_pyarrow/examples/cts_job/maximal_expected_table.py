@@ -1,9 +1,11 @@
 """Expected PyArrow table for maximal real-world example cts_job."""
 
+from typing import Final
+
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "outputs": [

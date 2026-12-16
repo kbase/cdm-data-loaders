@@ -1,0 +1,43 @@
+{
+    "$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json",
+    "description": "JSON Schema for the UniProt ID mapping files, which map UniProt IDs to IDs in other databases. The schema defines the expected structure and data types for the fields in the ID mapping files.",
+    "properties": {
+        "uniprot_id": {
+            "description": "Identifier for the protein in the UniProt database.",
+            "minLength": 6,
+            "type": [
+                "string"
+            ]
+        },
+        "db_reference_type": {
+            "description": "Abbreviation for the database from which the internal ID in the `db_reference_id` column is derived.",
+            "minLength": 1,
+            "type": [
+                "string"
+            ]
+        },
+        "db_reference_id": {
+            "description": "Internal ID at the database in the `db_reference_type` column.",
+            "minLength": 1,
+            "type": [
+                "string"
+            ]
+        }
+    },
+    "required": [
+        "uniprot_id",
+        "db_reference_type",
+        "db_reference_id"
+    ],
+    "title": "JSON Schema for UniProt ID mapping files",
+    "type": "object",
+    "x-xsv-config": {
+        "x-has-header-line": false,
+        "x-delimiter": "\t",
+        "x-headers": [
+            "uniprot_id",
+            "db_reference_type",
+            "db_reference_id"
+        ]
+    }
+}

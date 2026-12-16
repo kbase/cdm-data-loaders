@@ -4,7 +4,7 @@ import datetime as dt
 from decimal import Decimal
 from ipaddress import IPv4Address
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Final
 from uuid import UUID
 
 from pydantic import (
@@ -48,4 +48,4 @@ class ScalarShowcaseRecord(BaseModel):
     optional_note: Annotated[str | None, Field(description="Optional free-text note")] = None
 
 
-MODEL = ScalarShowcaseRecord
+MODEL: Final = ScalarShowcaseRecord

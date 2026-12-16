@@ -1,7 +1,8 @@
-"""Global configuration settings for tests."""
+"""Global pytest configuration, isolation fixtures, and shared root fixtures."""
 
 import gc
 import gzip
+import importlib
 import logging
 import os
 import shutil
@@ -9,10 +10,10 @@ import sys
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from copy import deepcopy
-from dataclasses import dataclass
+from functools import cache
 from importlib.util import find_spec
 from pathlib import Path
-from typing import Any, Final, Self
+from typing import Any, Final
 from unittest.mock import patch
 
 import boto3
@@ -26,14 +27,23 @@ from moto import mock_aws
 from pyspark.sql import SparkSession
 from types_boto3_s3.client import S3Client
 
-import cdm_data_loaders.utils.file_transfer.s3.client as s3_client
-from cdm_data_loaders.pipelines.core import _install_iceberg_catalog_cleanup
-from cdm_data_loaders.utils import cdm_logger
-from cdm_data_loaders.utils.file_transfer.s3.client import _client_config, reset_s3_client
-from tests.dlt_config_isolation import isolated_dlt_config
-from tests.xml_samples import LIBRARY_XSD
-
-_install_iceberg_catalog_cleanup()
+import cdm_data_loaders.io.s3.client as s3_client
+from cdm_data_loaders.io.s3.client import get_s3_client, reset_s3_client
+from tests.helpers.cli_assertions import HOOK_ENV_VAR, HOOK_PART_ENV_VARS
+from tests.helpers.dlt_isolation import isolated_dlt_config
+from tests.helpers.fixtures_xsv import resolve_qsv_cmd
+from tests.helpers.paths_and_constants import (
+    BUCKETS,
+    CASSETTES_DIR,
+    LOCAL_FS,
+    TEST_DATA_DIR,
+    generate_dlt_config,
+    is_marker_explicitly_selected,
+    preserve_logging_state,
+    preserve_xsv_metaschema_state,
+)
+from tests.helpers.state_audit import StateAuditPlugin, is_normal_imported_module
+from tests.helpers.xml_samples import LIBRARY_XSD
 
 settings.register_profile(
     "default",
@@ -49,29 +59,17 @@ settings.register_profile(
 )
 settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "default"))
 
-pytest_plugins = ["tests.fs_backends", "tests.jsonlines_fixtures", "tests.jsonschema_fixtures", "tests.xsv_fixtures"]
-
-LOCAL_FS: Final[str] = "local_fs"
-S3: Final[str] = "s3"
+pytest_plugins = [
+    "tests.helpers.fs_backends",
+    "tests.helpers.shared_fixtures",
+]
 
 SAVE_DIR: Final[str] = "spark.sql.warehouse.dir"
 
-BASE_DIR: Final[Path] = Path("tests").parent
-TEST_DATA_DIR: Final[Path] = Path("tests") / "data"
-CASSETTES_DIR: Final[Path] = Path("tests") / "cassettes"
-SCHEMA_CONVERTER_SPECS_DIR: Final[Path] = BASE_DIR / "specs" / "schema_converters"
-XSD_SPEC_DIR: Final[Path] = SCHEMA_CONVERTER_SPECS_DIR / "xsd_to_pyarrow"
-PIPELINE_SPECS_DIR: Final[Path] = BASE_DIR / "specs" / "pipelines"
-
-REFERENCE_XML_NS: Final[str] = "http://uniprot.org/uniref"
-REFERENCE_XML_TAG: Final[str] = f"{{{REFERENCE_XML_NS}}}entry"
-REFERENCE_XML_FIXTURE_DIR: Final[Path] = TEST_DATA_DIR / "uniprot" / "uniref"
-N_REFERENCE_XML_ENTRIES: Final[int] = 100
-
-DEFAULT_VCR_CONFIG = frozendict(
+DEFAULT_VCR_CONFIG: Final = frozendict(
     {
         "cassette_library_dir": str(CASSETTES_DIR),
-        "record_mode": "once",  # record on first run, replay thereafter
+        "record_mode": "once",
         "serializer": "yaml",
         "match_on": ["method", "scheme", "host", "path", "query"],
         "decode_compressed_response": True,
@@ -82,23 +80,39 @@ DEFAULT_VCR_CONFIG = frozendict(
 
 @pytest.fixture(scope="module")
 def vcr_config() -> dict[str, Any]:
-    """VCR configuration for recording/replaying HTTP cassettes."""
+    """Return VCR configuration for recording and replaying HTTP cassettes.
+
+    :return dict[str, Any]: VCR configuration dictionary.
+    """
     return {**DEFAULT_VCR_CONFIG}
+
+
+@pytest.fixture(scope="session")
+def qsv_cmd() -> str:
+    """Resolve and version-check the ``qsv`` binary once per test session, skipping if not installed.
+
+    :return str: Path to the validated ``qsv`` executable.
+    """
+    return resolve_qsv_cmd()
 
 
 @pytest.fixture
 def library_xsd(tmp_path: Path) -> Path:
-    """Write the minimal library XSD to tmp_path."""
+    """Write the minimal library XSD fixture to ``tmp_path``.
+
+    :param Path tmp_path: Per-test temporary directory.
+    :return Path: Path to the written ``library.xsd`` file.
+    """
     xsd_path = tmp_path / "library.xsd"
     xsd_path.write_text(LIBRARY_XSD, encoding="utf-8")
     return xsd_path
 
 
-_notebook_utils_available: bool | None = None
-
-
 def pytest_addoption(parser: pytest.Parser) -> None:
-    """Register custom command-line options for running Docker container pipeline tests."""
+    """Register custom command-line options for Docker, smoke, and state-audit test runs.
+
+    :param pytest.Parser parser: Pytest CLI option parser.
+    """
     parser.addoption(
         "--run-docker",
         action="store_true",
@@ -141,75 +155,154 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=False,
         help="Drop catalog/destination tables added by the pipeline after each smoke test finishes.",
     )
+    parser.addoption(
+        "--state-audit",
+        action="store_true",
+        default=False,
+        help="Audit collected modules and executed tests for unreverted global state mutations.",
+    )
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Register the passive global state mutation audit plugin when ``--state-audit`` is enabled.
+
+    :param pytest.Config config: Active pytest configuration object.
+    """
+    if config.getoption("--state-audit") and not config.pluginmanager.has_plugin("cdm_state_audit"):
+        config.pluginmanager.register(StateAuditPlugin(), name="cdm_state_audit")
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Skip tests marked with ``docker`` unless ``--run-docker`` was passed on the command line."""
-    if config.getoption("--run-docker"):
+    """Skip opt-in ``docker`` and ``state_audit`` tests unless explicitly requested on the command line.
+
+    :param pytest.Config config: Active pytest configuration object.
+    :param list[pytest.Item] items: Collected test items to filter or mark in place.
+    """
+    run_docker = bool(config.getoption("--run-docker"))
+    run_state_audit = is_marker_explicitly_selected(config.option.markexpr, "state_audit")
+    if run_docker and run_state_audit:
         return
     skip_docker = pytest.mark.skip(reason="need --run-docker option to run Docker container tests")
+    skip_state_audit = pytest.mark.skip(reason="need -m state_audit option to run global state mutation audit")
     for item in items:
-        if "docker" in item.keywords:
+        if not run_docker and "docker" in item.keywords:
             item.add_marker(skip_docker)
+        if not run_state_audit and "state_audit" in item.keywords:
+            item.add_marker(skip_state_audit)
 
 
+@cache
 def _find_notebook_utils() -> bool:
-    """Check whether the current environment has the KBase Lakehouse notebook_utils lib available.
+    """Return whether KBase Lakehouse ``berdl_notebook_utils`` is installed in the active environment.
 
-    :return: True if they are available
-    :rtype: bool
+    :return bool: ``True`` when both spark session and database helpers are importable.
     """
-    global _notebook_utils_available  # noqa: PLW0603
-    if _notebook_utils_available is not None:
-        return _notebook_utils_available
-
-    # set to false by default
-    _notebook_utils_available = False
     try:
         sss = find_spec("berdl_notebook_utils.setup_spark_session")
         db = find_spec("berdl_notebook_utils.spark.database")
-        if sss is not None and db is not None:
-            _notebook_utils_available = True
     except Exception:
-        logging.getLogger(__name__).exception("Notebook utils not available: requires_notebook_utils tests will fail")
-
-    return _notebook_utils_available
+        logging.getLogger(__name__).exception("Notebook utils not available: requires_spark tests will fail")
+        return False
+    return sss is not None and db is not None
 
 
 def pytest_runtest_setup(item: pytest.Item) -> None:
-    """Set up tests to skip anything where dependencies are missing.
+    """Skip or fail ``requires_spark`` tests when ``berdl_notebook_utils`` is unavailable.
 
-    :param item: test item
-    :type item: pytest.Item
+    :param pytest.Item item: Active pytest test item.
     """
-    if "requires_spark" not in item.keywords:
+    if "requires_spark" not in item.keywords or _find_notebook_utils():
         return
 
-    # notebook utils are available: we're fine
-    if _find_notebook_utils():
-        return
-
-    # the raw string passed to -m
-    markexpr = item.config.option.markexpr
-    # tests matching any "not" markers will already have been filtered out
-    # markexpr will contain "requires_spark" when -m requires_spark is used
-    # N.b. this blatantly ignores more complex situations, like "not(marker or marker)"
-    if markexpr and "requires_spark" in markexpr and "not requires_spark" not in markexpr:
+    if is_marker_explicitly_selected(item.config.option.markexpr, "requires_spark"):
         pytest.fail(
             "Test is marked requires_spark, but Spark is not available in this environment.",
             pytrace=False,
         )
-    else:
-        # no markexpr or unrelated -m expression: skip silently
-        pytest.skip("Test is marked requires_spark, but Spark is not available in this environment.")
+    pytest.skip("Test is marked requires_spark, but Spark is not available in this environment.")
+
+
+@contextmanager
+def _preserve_transient_sys_modules() -> Generator[None]:
+    """Restore or remove any transient test/spec modules added or replaced during a block.
+
+    :return Generator[None]: Context manager yielding ``None``.
+    """
+    saved_modules = dict(sys.modules)
+    try:
+        yield
+    finally:
+        for name in list(sys.modules):
+            current_mod = sys.modules.get(name)
+            if name not in saved_modules:
+                if not is_normal_imported_module(name, current_mod):
+                    sys.modules.pop(name, None)
+            elif current_mod is not saved_modules[name] and (
+                not is_normal_imported_module(name, current_mod)
+                or not is_normal_imported_module(name, saved_modules[name])
+            ):
+                sys.modules[name] = saved_modules[name]
 
 
 @pytest.fixture(autouse=True)
-def logging_setup(caplog: pytest.LogCaptureFixture) -> None:
-    """Fiddle with the loggers used in the tests for a better experience."""
+def _isolated_cli_and_env() -> Generator[None]:
+    """Isolate ``sys.argv``, ``os.environ``, ``boto3.DEFAULT_SESSION``, S3 client cache, and transient modules.
+
+    Declared before fixtures that depend on ``monkeypatch`` so teardown runs after ``monkeypatch.undo()``,
+    ensuring decorators such as ``@mock_aws`` cannot leak credentials through ``monkeypatch``'s undo stack.
+
+    :return Generator[None]: Generator yielding ``None``.
+    """
+    clean_env = {
+        k: v
+        for k, v in deepcopy(os.environ).items()
+        if not k.lower().startswith("cdl_") and k not in (*HOOK_PART_ENV_VARS, HOOK_ENV_VAR)
+    }
+    clean_env["RUNTIME__DLTHUB_TELEMETRY"] = "false"
+    reset_s3_client()
+    try:
+        with (
+            _preserve_transient_sys_modules(),
+            patch.object(sys, "argv", ["pytest"]),
+            patch.dict(os.environ, clean_env, clear=True),
+            patch.object(boto3, "DEFAULT_SESSION", None),
+        ):
+            yield
+    finally:
+        reset_s3_client()
+
+
+@pytest.fixture(autouse=True)
+def isolated_logging(_isolated_cli_and_env: None) -> Generator[None]:
+    """Reset ``init_logger``'s record of the applied config and undo any logging changes made by the test.
+
+    :param None _isolated_cli_and_env: Root CLI/env isolation fixture ordered outside logging isolation.
+    :return Generator[None]: Generator yielding ``None``.
+    """
+    with preserve_logging_state():
+        yield
+
+
+@pytest.fixture(autouse=True)
+def isolated_xsv_metaschema_state(_isolated_cli_and_env: None) -> Generator[None]:
+    """Reset the XSV metaschema cache and validator registration around every test.
+
+    :param None _isolated_cli_and_env: Root CLI/env isolation fixture ordered outside metaschema isolation.
+    :return Generator[None]: Generator yielding ``None``.
+    """
+    with preserve_xsv_metaschema_state():
+        yield
+
+
+@pytest.fixture(autouse=True)
+def logging_setup(_isolated_dlt_config: None, caplog: pytest.LogCaptureFixture) -> None:
+    """Configure test logger levels and propagation inside ``isolated_logging`` and after dlt runtime setup.
+
+    :param None _isolated_dlt_config: Root dlt config isolation fixture.
+    :param pytest.LogCaptureFixture caplog: Active pytest log capture fixture.
+    """
     vcr_logger = logging.getLogger("vcr")
     vcr_logger.setLevel(logging.ERROR)
-    # turn on log propagation for the dlt logger
     dlt_logger = logging.getLogger("dlt")
     dlt_logger.propagate = True
     caplog.set_level(logging.INFO)
@@ -217,10 +310,17 @@ def logging_setup(caplog: pytest.LogCaptureFixture) -> None:
 
 
 @pytest.fixture(autouse=True)
-def isolate_dlt_pipelines_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[None, Any]:
-    """Set the DLT_DATA_DIR (where dlt stores pipeline metadata) to the test temporary directory.
+def isolate_dlt_pipelines_dir(
+    _isolated_dlt_config: None,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Generator[None]:
+    """Set ``DLT_DATA_DIR`` to ``tmp_path`` and deactivate any active ``PipelineContext`` on teardown.
 
-    Prevents accumulation of dlt pipeline artefacts in the user ~/.dlt directory.
+    :param None _isolated_dlt_config: Root dlt config isolation fixture.
+    :param Path tmp_path: Per-test temporary directory.
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return Generator[None]: Generator yielding ``None``.
     """
     monkeypatch.setenv("DLT_DATA_DIR", str(tmp_path))
     yield
@@ -229,22 +329,17 @@ def isolate_dlt_pipelines_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         gc.collect()
 
 
-@pytest.fixture(autouse=True)
-def _isolated_cli_and_env(monkeypatch: pytest.MonkeyPatch) -> Generator[None]:
-    """Clear sys.argv and the environment to prevent test-to-test pollution."""
-    monkeypatch.setattr(sys, "argv", ["pytest"])
-
-    current_env = deepcopy(os.environ)
-    with patch.dict(os.environ, {k: v for k, v in current_env.items() if not k.lower().startswith("cdl_")}, clear=True):
-        yield
-
-
 @pytest.fixture
-def spark(tmp_path: Path) -> Generator[SparkSession, Any]:
-    """Generate a local spark session with spark.sql.warehouse.dir set to the pytest temporary directory."""
+def spark(tmp_path: Path) -> Generator[SparkSession]:
+    """Generate a local Spark session with ``spark.sql.warehouse.dir`` set to ``tmp_path``.
+
+    :param Path tmp_path: Per-test temporary directory.
+    :return Generator[SparkSession]: Generator yielding ``SparkSession``.
+    :raises <bare>: if the handled exception cannot be processed
+    """
     logger = logging.getLogger(__name__)
     try:
-        from berdl_notebook_utils.setup_spark_session import get_spark_session  # pyright: ignore[reportMissingImports]  # noqa: PLC0415
+        spark_mod = importlib.import_module("berdl_notebook_utils.setup_spark_session")
     except ModuleNotFoundError:
         logger.exception("berdl_notebook_utils not available: cannot create a spark session")
         raise
@@ -252,40 +347,41 @@ def spark(tmp_path: Path) -> Generator[SparkSession, Any]:
     test_config = {
         "spark.sql.shuffle.partitions": 5,
         "spark.default.parallelism": 9,
-        # Disabling rdd and map output compression as data is already small for tests
         "spark.rdd.compress": False,
         "spark.shuffle.compress": False,
-        # Disable Spark UI for tests
         "spark.ui.enabled": False,
         "spark.ui.showConsoleProgress": False,
-        # Extra configs to optimize Delta internal operations on tests
         "spark.databricks.delta.snapshotPartitions": 2,
         "delta.log.cacheSize": 3,
         SAVE_DIR: str(tmp_path),
     }
-    # local=True builds the session without any BERDL environment (no get_settings(),
-    # no Spark Connect server); the override applies the test-tuning configs after.
     logger.info("starting spark session...")
-    spark = get_spark_session("test_app", local=True, override=test_config)
-    save_dir = spark.conf.get(SAVE_DIR).removeprefix("file:")  # pyright: ignore[reportOptionalMemberAccess]
+    session: SparkSession = spark_mod.get_spark_session("test_app", local=True, override=test_config)
+    save_dir = session.conf.get(SAVE_DIR).removeprefix("file:")  # pyright: ignore[reportOptionalMemberAccess]
     if save_dir != str(tmp_path):
         logger.error("spark dir: %s; save dir: %s", tmp_path, save_dir)
-    yield spark
-    spark.catalog.clearCache()
-    spark.stop()
+    yield session
+    session.catalog.clearCache()
+    session.stop()
     logger.info("stopping spark session...")
     shutil.rmtree(save_dir)
 
 
 @pytest.fixture(scope="session")
 def test_data_dir() -> Path:
-    """Test data directory."""
+    """Return the shared ``tests/data`` directory.
+
+    :return Path: Path to ``tests/data``.
+    """
     return TEST_DATA_DIR
 
 
 @pytest.fixture
 def write_gzip_file() -> Callable[[Path, str, str], Path]:
-    """Return a function that writes text content to a gzip-compressed file."""
+    """Return a helper that writes UTF-8 text content to a gzip-compressed file.
+
+    :return Callable[[Path, str, str], Path]: Writer callable ``(directory, filename, content) -> Path``.
+    """
 
     def _write(directory: Path, filename: str, content: str) -> Path:
         directory.mkdir(parents=True, exist_ok=True)
@@ -301,7 +397,11 @@ def write_gzip_file() -> Callable[[Path, str, str], Path]:
 def write_gzip_jsonl_file(
     write_gzip_file: Callable[[Path, str, str], Path],
 ) -> Callable[[Path, str, list[str]], Path]:
-    """Return a function that writes a list of JSON lines to a gzip-compressed file."""
+    """Return a helper that writes JSON Lines strings to a gzip-compressed file.
+
+    :param Callable[[Path, str, str], Path] write_gzip_file: Gzip file writer fixture.
+    :return Callable[[Path, str, list[str]], Path]: Writer callable ``(directory, filename, lines) -> Path``.
+    """
 
     def _write(directory: Path, filename: str, lines: list[str]) -> Path:
         return write_gzip_file(directory, filename, "\n".join(lines) + "\n")
@@ -309,63 +409,26 @@ def write_gzip_jsonl_file(
     return _write
 
 
-@pytest.fixture(scope="session")
-def json_test_strings() -> dict[str, Any]:
-    """A selection of JSON strings for testing."""
-    return {
-        "null": "null",
-        "empty": "",
-        "empty_str": '""',
-        "str": "some random string",
-        "quoted_str": '"some random string"',
-        "ws": "\n\n\t\n\t   ",
-        "quoted_ws": '"\n\n\t\n\t   "',
-        "empty_object": "{}",
-        "empty_array": "[]",
-        "null_key": '{"key": {null: "value"}}',
-        "empty_key": '{"key": {"": "value"}}',
-        "unclosed_str": '{"key": "value}',
-        "array_null": "[null]",
-        "array_mixed": '[null, "", 0, 1, 1.2345, "string", ["that", "this"], {"this": "that"}]',
-        "array_of_str": '["this", "that", "the", "other"]',
-        "array_of_arrays": '[[1,2,3],["this","that"],["what?"]]',
-        "array_of_objects": '[{"key": "value"}]',
-        "object": '{"key": "value"}',
-    }
-
-
-CONFIG_BUCKET = frozendict({LOCAL_FS: "/output_dir", S3: "s3://some/s3/bucket"})
-
-
-def _generate_dlt_config() -> dict[str, Any]:
-    """Return a fresh DLT config dict."""
-    return {
-        "destination": {
-            LOCAL_FS: {"bucket_url": CONFIG_BUCKET[LOCAL_FS], "destination_type": "filesystem"},
-            S3: {"bucket_url": CONFIG_BUCKET[S3], "destination_type": "filesystem"},
-        },
-        "destination.local_fs.bucket_url": CONFIG_BUCKET[LOCAL_FS],
-        "destination.local_fs.destination_type": "filesystem",
-        "destination.s3.bucket_url": CONFIG_BUCKET[S3],
-        "destination.s3.destination_type": "filesystem",
-        "normalize.data_writer.disable_compression": False,
-    }
-
-
 @pytest.fixture(autouse=True)
-def _isolated_dlt_config() -> Generator[None]:
-    """Isolate every test's dlt config/secrets provider chain, seeded with the standard test config.
+def _isolated_dlt_config(request: pytest.FixtureRequest) -> Generator[None]:
+    """Isolate every test's dlt config and secrets provider chain, seeded with standard test destinations.
 
-    Prevents mutation of the global dlt.config during tests. dlt.config can be set explicitly by
-    passing dlt_config=... to a Settings object or using `isolated_dlt_config(...)`.
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return Generator[None]: Generator yielding ``None``.
     """
-    with isolated_dlt_config(_generate_dlt_config()):
+    request.getfixturevalue("isolated_logging")
+    request.getfixturevalue("isolated_xsv_metaschema_state")
+    with isolated_dlt_config(generate_dlt_config()):
         yield
 
 
 @pytest.fixture
 def dlt_destination_config(tmp_path: Path) -> Generator[str]:
-    """Set the 'local_fs' destination to tmp_path in dlt.config."""
+    """Point the ``local_fs`` dlt destination at a per-test directory under ``tmp_path``.
+
+    :param Path tmp_path: Per-test temporary directory.
+    :return Generator[str]: Generator yielding destination name ``"local_fs"``.
+    """
     bucket = tmp_path / "bucket"
     bucket.mkdir()
     with dlt.config.values(
@@ -377,113 +440,40 @@ def dlt_destination_config(tmp_path: Path) -> Generator[str]:
         yield LOCAL_FS
 
 
-"""S3 Client mocks"""
+@pytest.fixture
+def destination_bucket(tmp_path: Path, dlt_destination_config: str) -> Path:
+    """Return the ``bucket_url`` directory of the ``local_fs`` destination in ``dlt.config``.
 
-
-TEST_BUCKET: Final[str] = "test_bucket"
-ALT_BUCKET: Final[str] = "alt_bucket"
-BUCKETS = [TEST_BUCKET, ALT_BUCKET]
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture ensuring ``bucket`` exists.
+    :return Path: Destination bucket directory path.
+    """
+    _ = dlt_destination_config
+    return tmp_path / "bucket"
 
 
 @pytest.fixture
 def mock_s3_client(monkeypatch: pytest.MonkeyPatch) -> Generator[S3Client]:
-    """Yield a mocked S3 client with two valid buckets created (TEST_BUCKET, ALT_BUCKET).
+    """Yield a Moto-backed ``S3Client`` pre-seeded with ``TEST_BUCKET`` and ``ALT_BUCKET``.
 
-    The function get_s3_client() is patched to ensure that all module functions use this client.
-
-    Resets the cached client before and after to prevent state leaking between tests.
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return Generator[S3Client]: Generator yielding ``S3Client``.
     """
-    # Remove any real endpoint/credential env vars so moto intercepts all HTTP calls.
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
     monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
     monkeypatch.delenv("AWS_ENDPOINT_URL", raising=False)
     monkeypatch.delenv("AWS_ENDPOINT_URL_S3", raising=False)
-    boto3.DEFAULT_SESSION = None
+    monkeypatch.setattr(boto3, "DEFAULT_SESSION", None)
 
     with mock_aws():
         reset_s3_client()
-        client: S3Client = boto3.client(S3, config=_client_config())  # pyright: ignore[reportCallIssue]
-
+        client = get_s3_client()
         for bucket in BUCKETS:
             client.create_bucket(Bucket=bucket)
-
-        # delete any existing client
         reset_s3_client()
-        assert s3_client._s3_client is None  # noqa: SLF001
 
-        # patch in the client that we have just created
         with patch.object(s3_client, "get_s3_client", return_value=client):
             yield client
 
         reset_s3_client()
-        assert s3_client._s3_client is None  # noqa: SLF001
-
-
-@dataclass(frozen=True, slots=True)
-class LoggerState:
-    """Settings of a single logger that tests may change."""
-
-    level: int = logging.NOTSET
-    propagate: bool = True
-    disabled: bool = False
-    filters: tuple[Any, ...] = ()
-    handlers: tuple[logging.Handler, ...] = ()
-    formatters: tuple[logging.Formatter | None, ...] = ()
-
-    @classmethod
-    def capture(cls, lg: logging.Logger, exclude: logging.Handler | None = None) -> Self:
-        """Record the current state of ``lg``, leaving out the ``exclude`` handler."""
-        handlers = tuple(h for h in lg.handlers if h is not exclude)
-        return cls(
-            level=lg.level,
-            propagate=lg.propagate,
-            disabled=lg.disabled,
-            filters=tuple(lg.filters),
-            handlers=handlers,
-            formatters=tuple(h.formatter for h in handlers),
-        )
-
-    def restore(self, lg: logging.Logger, *extra_handlers: logging.Handler) -> None:
-        """Put ``lg`` back into the recorded state and attach ``extra_handlers``."""
-        lg.setLevel(self.level)
-        lg.propagate = self.propagate
-        lg.disabled = self.disabled
-        lg.filters[:] = self.filters
-        lg.handlers[:] = [*self.handlers, *extra_handlers]
-        for handler, formatter in zip(self.handlers, self.formatters, strict=True):
-            handler.setFormatter(formatter)
-
-
-@contextmanager
-def preserve_logging_state(exclude_handler: logging.Handler | None = None) -> Generator[None]:
-    """Snapshot all logger states and cdm_logger.applied_key, restoring them and closing new handlers on exit."""
-    root = logging.getLogger()
-    manager = logging.Logger.manager
-    root_state = LoggerState.capture(root, exclude=exclude_handler)
-    saved = {name: LoggerState.capture(lg) for name, lg in manager.loggerDict.items() if isinstance(lg, logging.Logger)}
-    saved_applied_key = cdm_logger.applied_key
-    cdm_logger.applied_key = None
-
-    try:
-        yield
-    finally:
-        loggers = {name: lg for name, lg in manager.loggerDict.items() if isinstance(lg, logging.Logger)}
-        extra_handlers = (exclude_handler,) if exclude_handler is not None else ()
-        known = {*root_state.handlers, *extra_handlers, *(h for state in saved.values() for h in state.handlers)}
-        for lg in [root, *loggers.values()]:
-            for handler in lg.handlers:
-                if handler not in known:
-                    handler.close()
-        root_state.restore(root, *extra_handlers)
-        for name, lg in loggers.items():
-            saved.get(name, LoggerState()).restore(lg)
-        cdm_logger.applied_key = saved_applied_key
-
-
-@pytest.fixture
-def isolated_logging(caplog: pytest.LogCaptureFixture) -> Generator[None]:
-    """Reset init_logger's record of the applied config and undo any logging changes made by the test."""
-    # pytest attaches a new caplog handler to the root logger for each test phase, so this one must not be restored
-    with preserve_logging_state(exclude_handler=caplog.handler):
-        yield

@@ -1,0 +1,58 @@
+[
+  {
+    "table_name": "records",
+    "source_file": "case_mismatch.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score', 'bonus'], got ['ID', 'SCORE', 'BONUS']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "duplicate_extra.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score', 'bonus'], got ['id', 'score', 'bonus', 'id']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "duplicate_replacing.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score', 'bonus'], got ['id', 'id']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "empty_header_cell.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score', 'bonus'], got ['id', '', 'bonus']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "missing_optional.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score', 'bonus'], got ['id', 'score', 'other_col']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "missing_required.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score', 'bonus'], got ['id', 'bonus']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "renamed_required.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score', 'bonus'], got ['id', 'wrong_score', 'bonus']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "reordered_extra.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'score', 'bonus'], got ['bonus', 'extra_col', 'score', 'id']"
+  }
+]

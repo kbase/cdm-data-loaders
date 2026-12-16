@@ -1,5 +1,6 @@
 """Integration tests for build_entity_resource: file reading, validation, and dlt wiring together."""
 
+import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -7,19 +8,21 @@ from typing import Any
 import dlt
 import pyarrow as pa
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
 from cdm_data_loaders.converters.facades.pydantic_to_pyarrow import PydanticToPyArrow
+from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 from cdm_data_loaders.core.preprocessors import FilePreprocessError
-from cdm_data_loaders.pipelines.jsonlines.extract_pydantic_validate_pipeline import (
+from cdm_data_loaders.pipelines.jsonlines.pydantic import (
+    PYDANTIC_PIPELINE_NAME,
+    _make_validator_callbacks,
     build_entity_resource,
     run_jsonlines_with_validation_pipeline,
 )
 from cdm_data_loaders.pipelines.jsonlines.settings import JsonlPydanticIngestSettings
-from cdm_data_loaders.utils.buffer import REJECTED_PYARROW_SCHEMA
-from tests.cdm_data_loaders.pipelines.helpers import assert_run_ok
-from tests.conftest import LOCAL_FS
-from tests.helpers import register_temp_module
+from tests.helpers.cli_assertions import register_temp_module
+from tests.helpers.paths_and_constants import LOCAL_FS
+from tests.helpers.table_readers import assert_run_ok
 
 
 def run_pipeline(table_name: str, model: type[BaseModel], settings: JsonlPydanticIngestSettings) -> dlt.Dataset:
@@ -263,14 +266,22 @@ def test_build_entity_resource_pass_emits_pyarrow_tables_with_converted_model_sc
     assert len(rejected_table) == expected_rejected_count
 
 
-def test_run_jsonlines_with_validation_pipeline_pass_mixed_dict_and_arrow_transforms_rejected_table(
+def _make_mixed_dict_and_arrow_settings(
     settings_factory: Callable[..., JsonlPydanticIngestSettings],
     entity_models_factory: Callable[[dict[str, type[BaseModel]]], str],
     widget_model: type[BaseModel],
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Entities with dict transforms and Arrow schemas emit expected valid pages and share a uniform _rejected table."""
+) -> JsonlPydanticIngestSettings:
+    """Stage mixed dict-transformed and Arrow-schematized entity inputs and build settings.
+
+    :param Callable[..., JsonlPydanticIngestSettings] settings_factory: Settings factory fixture.
+    :param Callable[[dict[str, type[BaseModel]]], str] entity_models_factory: Entity models module factory fixture.
+    :param type[BaseModel] widget_model: Sample entity model class.
+    :param Path tmp_path: Per-test temporary directory.
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return JsonlPydanticIngestSettings: Configured ``JsonlPydanticIngestSettings`` instance.
+    """
     models_mod = entity_models_factory({"widget": widget_model, "gadget": widget_model})
     transforms_mod = register_temp_module(
         monkeypatch,
@@ -288,29 +299,71 @@ def test_run_jsonlines_with_validation_pipeline_pass_mixed_dict_and_arrow_transf
         '{"widget_id": "g_ok", "count": 2}\n{"widget_id": "g_bad", "count": -1}\n',
         encoding="utf-8",
     )
-
-    settings = settings_factory(
+    return settings_factory(
         input_dir=str(input_dir),
         output_dir=str(tmp_path / "output"),
         entity_models=models_mod,
         transforms_module=transforms_mod,
     )
+
+
+@pytest.mark.parametrize(
+    ("entity_name", "expect_arrow_valid_page", "expected_valid_row"),
+    [
+        pytest.param("widget", False, {"widget_id": "w_ok", "count": 1}, id="dict-transformed-widget"),
+        pytest.param("gadget", True, {"widget_id": "g_ok", "count": 2}, id="arrow-schematized-gadget"),
+    ],
+)
+def test_build_entity_resource_pass_mixed_dict_and_arrow_page_types(
+    settings_factory: Callable[..., JsonlPydanticIngestSettings],
+    entity_models_factory: Callable[[dict[str, type[BaseModel]]], str],
+    widget_model: type[BaseModel],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    entity_name: str,
+    expect_arrow_valid_page: bool,
+    expected_valid_row: dict[str, Any],
+) -> None:
+    """build_entity_resource yields dict pages for transformed tables and Arrow pages for schematized tables."""
+    settings = _make_mixed_dict_and_arrow_settings(
+        settings_factory,
+        entity_models_factory,
+        widget_model,
+        tmp_path,
+        monkeypatch,
+    )
     assert settings.schema_map is not None
     assert set(settings.schema_map.registry) == {"gadget"}
 
-    widget_items = list(build_entity_resource("widget", widget_model, settings))
-    gadget_items = list(build_entity_resource("gadget", widget_model, settings))
+    items = list(build_entity_resource(entity_name, widget_model, settings))
 
     expected_items_per_entity = 2
-    assert len(widget_items) == expected_items_per_entity
-    assert len(gadget_items) == expected_items_per_entity
-    assert widget_items[0] == {"widget_id": "w_ok", "count": 1}
-    assert isinstance(widget_items[1], pa.Table)
-    assert widget_items[1].schema == REJECTED_PYARROW_SCHEMA
-    assert isinstance(gadget_items[0], pa.Table)
-    assert gadget_items[0].schema == PydanticToPyArrow().convert(widget_model)
-    assert isinstance(gadget_items[1], pa.Table)
-    assert gadget_items[1].schema == REJECTED_PYARROW_SCHEMA
+    assert len(items) == expected_items_per_entity
+    if expect_arrow_valid_page:
+        assert isinstance(items[0], pa.Table)
+        assert items[0].schema == PydanticToPyArrow().convert(widget_model)
+        assert items[0].to_pylist() == [expected_valid_row]
+    else:
+        assert items[0] == expected_valid_row
+    assert isinstance(items[1], pa.Table)
+    assert items[1].schema == REJECTED_PYARROW_SCHEMA
+
+
+def test_run_jsonlines_with_validation_pipeline_pass_mixed_dict_and_arrow_transforms_rejected_table(
+    settings_factory: Callable[..., JsonlPydanticIngestSettings],
+    entity_models_factory: Callable[[dict[str, type[BaseModel]]], str],
+    widget_model: type[BaseModel],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Entities with dict transforms and Arrow schemas emit expected valid pages and share a uniform _rejected table."""
+    settings = _make_mixed_dict_and_arrow_settings(
+        settings_factory,
+        entity_models_factory,
+        widget_model,
+        tmp_path,
+        monkeypatch,
+    )
 
     load_info = assert_run_ok(run_jsonlines_with_validation_pipeline(settings))
     dataset = load_info.pipeline.dataset()
@@ -368,3 +421,89 @@ def test_build_entity_resource_pass_per_table_preprocessors_route_failed_files_t
     assert row["table_name"] == "widget"
     assert row["source_file"] == "widget/corrupt.jsonl"
     assert row["error_detail"] == "corrupt file header"
+
+
+@pytest.mark.parametrize(
+    ("cli_prog_name", "expected_pipeline_name"),
+    [
+        pytest.param("preset_pydantic", "preset_pydantic", id="subclass-cli-prog-name"),
+        pytest.param(None, PYDANTIC_PIPELINE_NAME, id="default-pipeline-name"),
+    ],
+)
+def test_run_jsonlines_with_validation_pipeline_resolves_pipeline_name(
+    scenario_input_dir: Callable[[str], str],
+    settings_factory: Callable[..., JsonlPydanticIngestSettings],
+    tmp_path: Path,
+    cli_prog_name: str | None,
+    expected_pipeline_name: str,
+) -> None:
+    """run_jsonlines_with_validation_pipeline uses subclass cli_prog_name or defaults to PYDANTIC_PIPELINE_NAME."""
+    settings = settings_factory(input_dir=scenario_input_dir("happy_path"), output_dir=str(tmp_path / "out"))
+    if cli_prog_name is not None:
+
+        class PresetPydanticSettings(JsonlPydanticIngestSettings, cli_prog_name=cli_prog_name):
+            pass
+
+        settings = PresetPydanticSettings.model_validate(
+            settings.model_dump(exclude=set(JsonlPydanticIngestSettings.model_computed_fields))
+        )
+
+    load_info = assert_run_ok(run_jsonlines_with_validation_pipeline(settings))
+
+    assert load_info.pipeline.pipeline_name == expected_pipeline_name
+
+
+class AliasWidget(BaseModel):
+    """Test model with aliased field and custom count validator."""
+
+    widget_id: str = Field(alias="widgetId")
+    count: int
+
+    @field_validator("count")
+    @classmethod
+    def _must_be_positive(cls, value: int) -> int:
+        if value < 0:
+            msg = "count must be non-negative"
+            raise ValueError(msg)
+        return value
+
+
+def test_make_validator_callbacks_caches_valid_model_and_serializes_errors() -> None:
+    """_make_validator_callbacks caches validated models, handles uncached dicts, and serializes non-JSON error contexts."""
+    resolve_error, extract = _make_validator_callbacks(AliasWidget)
+    record: dict[str, Any] = {"widgetId": "w1", "count": 2}
+    assert resolve_error(record) is None
+    extracted_model = extract(record)
+    assert isinstance(extracted_model, AliasWidget)
+    assert extracted_model.widget_id == "w1"
+
+    # different dict identity triggers fresh validation without relying on stale cache
+    extracted_uncached = extract({"widgetId": "w2", "count": 3})
+    assert isinstance(extracted_uncached, AliasWidget)
+    assert extracted_uncached.widget_id == "w2"
+
+    # validation error with ValueError in ctx serializes via default=str and clears cached state
+    assert resolve_error(record) is None
+    error_json = resolve_error({"widgetId": "w_bad", "count": -1})
+    assert error_json is not None
+    parsed_errors = json.loads(error_json)
+    assert "count must be non-negative" in parsed_errors[0]["msg"]
+
+
+@pytest.mark.parametrize(
+    ("extra_kwargs", "record", "expected"),
+    [
+        pytest.param({}, {"widgetId": "w3", "count": 4}, {"widget_id": "w3", "count": 4}, id="default-by-alias-false"),
+        pytest.param(
+            {"by_alias": True}, {"widgetId": "w4", "count": 5}, {"widgetId": "w4", "count": 5}, id="by-alias-true"
+        ),
+    ],
+)
+def test_make_validator_callbacks_dump_to_dict_respects_by_alias(
+    extra_kwargs: dict[str, Any],
+    record: dict[str, Any],
+    expected: dict[str, Any],
+) -> None:
+    """_make_validator_callbacks with dump_to_dict=True uses Python field names by default and aliases when by_alias=True."""
+    _, extract = _make_validator_callbacks(AliasWidget, dump_to_dict=True, **extra_kwargs)
+    assert extract(record) == expected

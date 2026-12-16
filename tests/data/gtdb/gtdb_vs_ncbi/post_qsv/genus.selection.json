@@ -1,0 +1,15 @@
+[
+  {
+    "output_index": 0,
+    "matched_criteria": [
+      "n_ncbi_taxa: rare value",
+      "rank: enum:genus"
+    ]
+  },
+  {
+    "output_index": 1,
+    "matched_criteria": [
+      "gtdb_taxon: shortest nonempty"
+    ]
+  }
+]

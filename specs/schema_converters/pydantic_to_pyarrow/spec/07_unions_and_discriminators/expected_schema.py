@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 07_unions_and_discriminators."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("id", pa.string(), nullable=False, metadata={"pydantic_type": "string"}),
         pa.field("numeric_union", pa.float64(), nullable=False, metadata={"pydantic_type": "integer | number"}),

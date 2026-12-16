@@ -10,37 +10,44 @@ from unittest.mock import patch
 
 import pyarrow as pa
 import pytest
+import yaml
 from dlt.extract import DltResource
 
-import cdm_data_loaders.pipelines.xmltopyarrow.pipeline as xmltopyarrow_module
+import cdm_data_loaders.pipelines.xml_common as xml_common_module
 from cdm_data_loaders.core.fields import LoaderFileFormatEnum
 from cdm_data_loaders.core.settings import CtsSettings
-from cdm_data_loaders.pipelines.xmltopyarrow.pipeline import (
-    cli,
-    pubmed_cli,
-    run_xmltopyarrow_pipeline,
+from cdm_data_loaders.pipelines.presets.pubmed import (
+    PUBMED_PIPELINE_NAME,
+    PubMedXmlToPyArrowSettings,
+)
+from cdm_data_loaders.pipelines.presets.pubmed import cli as pubmed_cli
+from cdm_data_loaders.pipelines.presets.uniprot_xml import (
+    UNIPROT_PIPELINE_NAME,
+    UNIREF_FIFTY,
+    UNIREF_HUNDRED,
+    UNIREF_NINETY,
+    UniProtXmlToPyArrowSettings,
+    UniRef50XmlToPyArrowSettings,
+    UniRef90XmlToPyArrowSettings,
+    UniRef100XmlToPyArrowSettings,
     uniprot_cli,
     uniref50_cli,
     uniref90_cli,
     uniref100_cli,
 )
+from cdm_data_loaders.pipelines.xmltopyarrow.pipeline import (
+    cli,
+    run_xmltopyarrow_pipeline,
+)
 from cdm_data_loaders.pipelines.xmltopyarrow.settings import (
     PIPELINE_NAME,
-    PUBMED_PIPELINE_NAME,
-    UNIPROT_PIPELINE_NAME,
-    UNIREF_FIFTY,
-    UNIREF_HUNDRED,
-    UNIREF_NINETY,
-    PubMedXmlToPyArrowSettings,
-    UniProtXmlToPyArrowSettings,
-    UniRef50XmlToPyArrowSettings,
-    UniRef90XmlToPyArrowSettings,
-    UniRef100XmlToPyArrowSettings,
     XmlToPyArrowSettings,
 )
 from cdm_data_loaders.utils.checksums import new_hasher
-from tests.cdm_data_loaders.pipelines.conftest import copy_test_files
-from tests.cdm_data_loaders.pipelines.helpers import (
+from tests.helpers.cli_assertions import register_temp_module, settings_to_argv
+from tests.helpers.fs_backends import FsBackend
+from tests.helpers.paths_and_constants import XSD_SPEC_DIR, copy_test_files
+from tests.helpers.table_readers import (
     assert_binds_filesystem_reader,
     assert_core_run_pipeline_args,
     check_pipeline_report,
@@ -48,10 +55,7 @@ from tests.cdm_data_loaders.pipelines.helpers import (
     read_destination_rows,
     run_with_duckdb_pipeline,
 )
-from tests.conftest import XSD_SPEC_DIR
-from tests.fs_backends import FsBackend
-from tests.helpers import register_temp_module, settings_to_argv
-from tests.xml_samples import TWO_BOOK_LIBRARY_XML
+from tests.helpers.xml_samples import TWO_BOOK_LIBRARY_XML
 
 
 @pytest.mark.parametrize("loader_file_format", list(LoaderFileFormatEnum), ids=str)
@@ -61,7 +65,7 @@ def test_run_xmltopyarrow_pipeline_pass_sets_core_run_pipeline_args_correctly(
 ) -> None:
     """run_xmltopyarrow_pipeline builds the reader and delegates to run_pipeline with the correct args."""
     settings = settings_factory(loader_file_format=loader_file_format)
-    assert_core_run_pipeline_args(xmltopyarrow_module, run_xmltopyarrow_pipeline, settings, PIPELINE_NAME)
+    assert_core_run_pipeline_args(xml_common_module, run_xmltopyarrow_pipeline, settings, PIPELINE_NAME)
 
 
 def test_run_xmltopyarrow_pipeline_pass_binds_reader_before_run_pipeline(
@@ -69,7 +73,7 @@ def test_run_xmltopyarrow_pipeline_pass_binds_reader_before_run_pipeline(
 ) -> None:
     """The resource passed to run_pipeline is the bound reader piped into the filesystem source."""
     settings = settings_factory()
-    assert_binds_filesystem_reader(xmltopyarrow_module, run_xmltopyarrow_pipeline, settings, "xmltopyarrow_reader")
+    assert_binds_filesystem_reader(xml_common_module, run_xmltopyarrow_pipeline, settings, "xmltopyarrow_reader")
 
 
 def test_cli_pass_runs_end_to_end_from_command_line_arguments(
@@ -89,7 +93,7 @@ def test_cli_pass_runs_end_to_end_from_command_line_arguments(
 
     load_info = run_with_duckdb_pipeline(
         tmp_path,
-        xmltopyarrow_module,
+        xml_common_module,
         cli.run,
         expected_pipeline_name=PIPELINE_NAME,
         expected_dataset_name="cli_dataset",
@@ -110,7 +114,7 @@ def test_cli_fail_missing_required_args_raise(
     monkeypatch.setattr(sys, "argv", [PIPELINE_NAME, *settings_to_argv(settings, exclude=[missing_field])])
 
     with (
-        patch.object(xmltopyarrow_module, "run_pipeline") as mock_run_pipeline,
+        patch.object(xml_common_module, "run_pipeline") as mock_run_pipeline,
         pytest.raises(Exception, match=missing_field),
     ):
         cli()
@@ -138,7 +142,7 @@ def test_run_subclass_pipeline_pass_sets_core_run_pipeline_args_correctly(
     """run_xmltopyarrow_pipeline delegates to run_pipeline with the subclass pipeline_name."""
     settings = settings_factory(settings_cls)
 
-    with patch.object(xmltopyarrow_module, "run_pipeline") as mock_run_pipeline:
+    with patch.object(xml_common_module, "run_pipeline") as mock_run_pipeline:
         run_xmltopyarrow_pipeline(settings)
 
     mock_run_pipeline.assert_called_once()
@@ -177,7 +181,7 @@ def test_subclass_cli_pass_runs_end_to_end_with_default_settings(
 
     load_info = run_with_duckdb_pipeline(
         tmp_path,
-        xmltopyarrow_module,
+        xml_common_module,
         cli_obj.run,
         expected_pipeline_name=prog_name,
         expected_dataset_name=prog_name,
@@ -212,7 +216,7 @@ def test_pubmed_cli_pass_runs_end_to_end_with_default_settings(
 
     load_info = run_with_duckdb_pipeline(
         tmp_path,
-        xmltopyarrow_module,
+        xml_common_module,
         pubmed_cli.run,
         expected_pipeline_name=PUBMED_PIPELINE_NAME,
         expected_dataset_name=PUBMED_PIPELINE_NAME,
@@ -245,7 +249,7 @@ def test_pubmed_cli_pass_invalid_md5_sidecar_routes_to_rejected_and_report(
     base_settings = settings_factory(
         CtsSettings,
         dlt_dev_mode=False,
-        use_destination=dlt_destination_config,
+        destination=dlt_destination_config,
     )
     input_dir = Path(base_settings.input_dir)
     copy_test_files(
@@ -291,8 +295,8 @@ def test_run_xmltopyarrow_pipeline_pass_per_file_reader_reads_file_items_any_bac
     settings = settings_factory()
 
     with (
-        patch.object(xmltopyarrow_module, "build_per_file_filesystem_resource") as mock_build,
-        patch.object(xmltopyarrow_module, "run_pipeline"),
+        patch.object(xml_common_module, "build_per_file_filesystem_resource") as mock_build,
+        patch.object(xml_common_module, "run_pipeline"),
     ):
         run_xmltopyarrow_pipeline(settings)
     file_fn = mock_build.call_args.args[1]
@@ -333,8 +337,8 @@ def test_run_xmltopyarrow_pipeline_pass_filters_and_splits_with_transforms_modul
     settings = settings_factory(transforms_module=transforms_mod, output_schemas_module=transforms_mod)
 
     with (
-        patch.object(xmltopyarrow_module, "build_per_file_filesystem_resource") as mock_build,
-        patch.object(xmltopyarrow_module, "run_pipeline"),
+        patch.object(xml_common_module, "build_per_file_filesystem_resource") as mock_build,
+        patch.object(xml_common_module, "run_pipeline"),
     ):
         run_xmltopyarrow_pipeline(settings)
     file_fn = mock_build.call_args.args[1]
@@ -344,3 +348,58 @@ def test_run_xmltopyarrow_pipeline_pass_filters_and_splits_with_transforms_modul
         ("book", [{"_id": "2", "title": "The Stand"}]),
         ("book_id_only", [{"book_id": "2"}]),
     ]
+
+
+def test_pubmed_cli_pass_file_listing_skips_md5_sidecar_preprocessor(
+    settings_factory: Callable[..., Any],
+) -> None:
+    """pubmed_cli with --loader-file-format file_listing writes file_listing.txt without running validate_md5_sidecar."""
+    base_settings = settings_factory(
+        CtsSettings,
+        dlt_dev_mode=False,
+        destination="unconfigured_dest",
+    )
+    input_dir = Path(base_settings.input_dir)
+    (input_dir / "nested").mkdir()
+    (input_dir / "pubmed25n0001.xml.gz").write_bytes(b"not-valid-gzip-and-no-md5-sidecar")
+    (input_dir / "nested" / "pubmed25n0002.xml.gz").write_bytes(b"also-no-md5-sidecar")
+    (input_dir / "nested" / "README.txt").write_text("notes", encoding="utf-8")
+
+    result = pubmed_cli.run(
+        cli_args=[
+            *settings_to_argv(base_settings),
+            "--file-glob",
+            "**/*.xml.gz",
+            "--loader-file-format",
+            "file_listing",
+        ],
+    )
+
+    assert result is None
+    assert not base_settings.report_path.exists()
+    assert yaml.safe_load(base_settings.file_listing_path.read_text(encoding="utf-8")) == {
+        "input_dir_files": [
+            "nested/README.txt",
+            "nested/pubmed25n0002.xml.gz",
+            "pubmed25n0001.xml.gz",
+        ],
+        "matched_files": [
+            "nested/pubmed25n0002.xml.gz",
+            "pubmed25n0001.xml.gz",
+        ],
+    }
+
+
+def test_run_xmltopyarrow_pipeline_falls_back_to_pipeline_name_when_cli_prog_name_unset(
+    settings_factory: Callable[..., XmlToPyArrowSettings],
+) -> None:
+    """run_xmltopyarrow_pipeline falls back to PIPELINE_NAME when cli_prog_name is None."""
+
+    class NoProgXmlToPyArrowSettings(XmlToPyArrowSettings, cli_prog_name=None):
+        pass
+
+    base_settings = settings_factory()
+    no_prog_settings = NoProgXmlToPyArrowSettings.model_validate(
+        base_settings.model_dump(exclude=set(XmlToPyArrowSettings.model_computed_fields))
+    )
+    assert_core_run_pipeline_args(xml_common_module, run_xmltopyarrow_pipeline, no_prog_settings, PIPELINE_NAME)

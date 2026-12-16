@@ -1,0 +1,11 @@
+[
+  {
+    "gtdb_taxon_list": "o__Opitutales(c__Verrucomicrobiia) 98.0%, o__Chthoniobacterales(c__Verrucomicrobiia) 0.3%, o__Oscillospirales(c__Clostridia) 0.3%, o__Rhizobiales(c__Alphaproteobacteria) 0.2%, o__Flavobacteriales(c__Bacteroidia) 0.2%, o__Methylococcales(c__Gammaproteobacteria) 0.2%, o__Gastranaerophilales(c__Vampirovibrionia) 0.1%, o__UKL13-3(c__Bacteroidia) 0.1%, o__UBA9160(c__UBA9160) 0.1%, o__Kapaibacteriales(c__Ignavibacteria) 0.1%, o__Steroidobacterales(c__Gammaproteobacteria) 0.1%, o__Pirellulales(c__Planctomycetia) 0.1%, o__Flavobacteriales_D(c__Bacteroidia) 0.1%, o__Burkholderiales(c__Gammaproteobacteria) 0.1%",
+    "kingdom": "bacteria",
+    "n_genomes": 1001,
+    "n_gtdb_taxa": 14,
+    "ncbi_taxon": "o__Opitutales",
+    "rank": "order",
+    "gtdb_release": "232.0"
+  }
+]

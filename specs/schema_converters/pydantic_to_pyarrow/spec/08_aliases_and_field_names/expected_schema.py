@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 08_aliases_and_field_names."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field(
             "record_id",
@@ -25,7 +27,7 @@ EXPECTED_SCHEMA = pa.schema(
     ]
 )
 
-EXPECTED_SCHEMA_BY_ALIAS = pa.schema(
+EXPECTED_SCHEMA_BY_ALIAS: Final = pa.schema(
     [
         pa.field(
             "recordId",

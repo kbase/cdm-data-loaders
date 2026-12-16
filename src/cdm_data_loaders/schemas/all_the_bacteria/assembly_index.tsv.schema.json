@@ -1,5 +1,5 @@
 {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json",
     "description": "JSON Schema for the All The Bacteria assembly index file.",
     "properties": {
         "sample": {
@@ -43,5 +43,18 @@
         "tar_xz_size_MB"
     ],
     "title": "All the Bacteria assembly index file schema",
-    "type": "object"
+    "type": "object",
+    "x-xsv-config": {
+        "x-has-header-line": true,
+        "x-delimiter": "\t",
+        "x-headers": [
+            "sample",
+            "sylph_species",
+            "filename_in_tar_xz",
+            "tar_xz",
+            "tar_xz_url",
+            "tar_xz_md5",
+            "tar_xz_size_MB"
+        ]
+    }
 }

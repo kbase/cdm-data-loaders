@@ -8,20 +8,21 @@ from unittest.mock import MagicMock, patch
 import dlt
 import pyarrow as pa
 import pytest
+import yaml
 from dlt.common.pipeline import LoadInfo
 from dlt.extract.resource import DltResource
 from pydantic import BaseModel
 
 import cdm_data_loaders.pipelines.jsonlines.base as jsonlines_base_module
+from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 from cdm_data_loaders.core.fields import REJECTED_TABLE_NAME
-from cdm_data_loaders.pipelines.core import DEFAULT_SCHEMA_CONTRACT
 from cdm_data_loaders.pipelines.jsonlines.base import (
     build_entity_resource,
     run_registry_ingest,
 )
 from cdm_data_loaders.pipelines.jsonlines.settings import JsonlPydanticIngestSettings
-from cdm_data_loaders.utils.buffer import REJECTED_PYARROW_SCHEMA
-from tests.helpers import register_temp_module
+from cdm_data_loaders.pipelines.runner import DEFAULT_SCHEMA_CONTRACT
+from tests.helpers.cli_assertions import register_temp_module
 
 
 def _resolve_negative_count_error(record: dict[str, Any]) -> str | None:
@@ -161,23 +162,37 @@ def test_build_entity_resource_pass_no_matching_files(
 
 
 @pytest.mark.parametrize(
-    ("pipeline_run_kwargs", "run_pipeline_return", "expected_run_kwargs"),
+    ("cli_prog_name", "pipeline_run_kwargs", "run_pipeline_return", "expected_pipeline_name", "expected_run_kwargs"),
     [
         pytest.param(
+            "jsonlines_pydantic",
             None,
             MagicMock(spec=LoadInfo),
+            "jsonlines_pydantic",
             {"loader_file_format": "parquet"},
-            id="default_pipeline_run_kwargs",
+            id="uses_settings_cli_prog_name_with_default_run_kwargs",
         ),
         pytest.param(
+            None,
+            None,
+            MagicMock(spec=LoadInfo),
+            "test_registry_pipeline",
+            {"loader_file_format": "parquet"},
+            id="falls_back_to_pipeline_name_when_cli_prog_name_unset",
+        ),
+        pytest.param(
+            "jsonlines_pydantic",
             {"loader_file_format": "jsonl", "schema_contract": "freeze"},
             MagicMock(spec=LoadInfo),
+            "jsonlines_pydantic",
             {"loader_file_format": "jsonl", "schema_contract": "freeze"},
             id="merges_and_overrides_pipeline_run_kwargs",
         ),
         pytest.param(
+            "jsonlines_pydantic",
             None,
             None,
+            "jsonlines_pydantic",
             {"loader_file_format": "parquet"},
             id="propagates_none_on_pipeline_failure",
         ),
@@ -186,12 +201,21 @@ def test_build_entity_resource_pass_no_matching_files(
 def test_run_registry_ingest_pass_builds_sorted_resources_and_delegates_to_run_pipeline(
     settings_factory: Callable[..., JsonlPydanticIngestSettings],
     widget_model: type[BaseModel],
+    cli_prog_name: str | None,
     pipeline_run_kwargs: dict[str, Any] | None,
     run_pipeline_return: LoadInfo | None,
+    expected_pipeline_name: str,
     expected_run_kwargs: dict[str, Any],
 ) -> None:
     """run_registry_ingest builds resources in sorted table order and delegates to core.run_pipeline."""
-    settings = settings_factory(dataset_name="registry_ds", loader_file_format="parquet")
+
+    class CustomProgSettings(JsonlPydanticIngestSettings, cli_prog_name=cli_prog_name):
+        pass
+
+    base_settings = settings_factory(dataset_name="registry_ds", loader_file_format="parquet")
+    settings = CustomProgSettings.model_validate(
+        base_settings.model_dump(exclude=set(JsonlPydanticIngestSettings.model_computed_fields))
+    )
     registry: dict[str, type[BaseModel]] = {
         "zeta": widget_model,
         "alpha": widget_model,
@@ -223,8 +247,113 @@ def test_run_registry_ingest_pass_builds_sorted_resources_and_delegates_to_run_p
         settings=settings,
         resource=[built_resources["alpha"], built_resources["zeta"]],
         pipeline_kwargs={
-            "pipeline_name": "test_registry_pipeline",
+            "pipeline_name": expected_pipeline_name,
             "dataset_name": "registry_ds",
         },
         pipeline_run_kwargs=expected_run_kwargs,
     )
+
+
+def test_run_registry_ingest_pass_file_listing_multi_entity_skips_validation_and_transforms(
+    settings_factory: Callable[..., JsonlPydanticIngestSettings],
+    widget_model: type[BaseModel],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """run_registry_ingest with loader_file_format='file_listing' lists all files and per-entity matches without parsing."""
+
+    def fail_resolve_error(_record: dict[str, Any]) -> str | None:
+        msg = "validator must not run during file_listing"
+        raise AssertionError(msg)
+
+    def fail_transform(_row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+        msg = "TABLE_TRANSFORMS must not run during file_listing"
+        raise AssertionError(msg)
+
+    registry: dict[str, type[BaseModel]] = {
+        "zeta": widget_model,
+        "missing_entity": widget_model,
+        "alpha": widget_model,
+    }
+    transforms_mod = register_temp_module(
+        monkeypatch,
+        "_test_registry_file_listing_transforms",
+        ENTITY_MODELS=registry,
+        TABLE_TRANSFORMS={"alpha": fail_transform, "zeta": fail_transform},
+    )
+    settings = settings_factory(
+        dataset_name="registry_listing_ds",
+        entity_models=transforms_mod,
+        loader_file_format="file_listing",
+        transforms_module=transforms_mod,
+    )
+    input_dir = Path(settings.input_dir)
+    (input_dir / "alpha").mkdir()
+    (input_dir / "zeta").mkdir()
+    (input_dir / "alpha" / "part.jsonl").write_text("{corrupt\n", encoding="utf-8")
+    (input_dir / "zeta" / "part.jsonl").write_text("{corrupt\n", encoding="utf-8")
+    (input_dir / "alpha" / "skip.txt").write_text("ignored", encoding="utf-8")
+    (input_dir / "root_manifest.txt").write_text("manifest", encoding="utf-8")
+
+    result = run_registry_ingest(
+        settings=settings,
+        registry=registry,  # type: ignore[arg-type]
+        build_resource=lambda table_name, _entry, cfg: build_entity_resource(table_name, cfg, fail_resolve_error),
+        pipeline_name="test_registry_listing_pipeline",
+    )
+
+    assert result is None
+    assert not settings.report_path.exists()
+    assert yaml.safe_load(settings.file_listing_path.read_text(encoding="utf-8")) == {
+        "input_dir_files": [
+            "alpha/part.jsonl",
+            "alpha/skip.txt",
+            "root_manifest.txt",
+            "zeta/part.jsonl",
+        ],
+        "matched_files": ["alpha/part.jsonl", "zeta/part.jsonl"],
+    }
+
+
+def test_build_entity_resource_wires_raw_and_validated_options(
+    settings_factory: Callable[..., JsonlPydanticIngestSettings],
+) -> None:
+    """build_entity_resource forwards raw resource name, max_table_nesting=0, and parallelized=True."""
+    settings = settings_factory()
+    with (
+        patch.object(
+            jsonlines_base_module,
+            "build_filesystem_resource",
+            wraps=jsonlines_base_module.build_filesystem_resource,
+        ) as mock_fs_resource,
+        patch.object(
+            jsonlines_base_module.dlt,
+            "transformer",
+            wraps=dlt.transformer,
+        ) as mock_transformer,
+    ):
+        build_entity_resource("widget", settings, _resolve_negative_count_error)
+
+    assert mock_fs_resource.call_args.kwargs["name"] == "widget_raw"
+    assert mock_fs_resource.call_args.kwargs["max_table_nesting"] == 0
+    assert mock_transformer.call_args.kwargs["parallelized"] is True
+
+
+def test_run_registry_ingest_falls_back_when_dataset_name_none(
+    settings_factory: Callable[..., JsonlPydanticIngestSettings],
+    widget_model: type[BaseModel],
+) -> None:
+    """run_registry_ingest falls back to default dataset_name when settings.dataset_name is None."""
+    settings = settings_factory().model_copy(update={"dataset_name": None})
+    mock_load_info = MagicMock(spec=LoadInfo)
+    with patch.object(jsonlines_base_module, "run_pipeline", return_value=mock_load_info) as mock_run_pipeline:
+        result = run_registry_ingest(
+            settings=settings,
+            registry={"widget": widget_model},
+            build_resource=lambda table_name, _entry, cfg: build_entity_resource(
+                table_name, cfg, _resolve_negative_count_error
+            ),
+            pipeline_name="fallback_pipe",
+        )
+
+    assert result is mock_load_info
+    assert mock_run_pipeline.call_args.kwargs["pipeline_kwargs"]["dataset_name"] == "jsonlines_pydantic"

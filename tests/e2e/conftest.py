@@ -1,0 +1,236 @@
+"""Shared fixtures for end-to-end, Docker, Ceph, and reference pipeline tests."""
+
+from collections.abc import Callable, Generator
+from pathlib import Path, PurePosixPath
+from typing import Any
+from unittest.mock import patch
+
+import duckdb
+import pytest
+from dlt.common.pipeline import LoadInfo
+from types_boto3_s3.client import S3Client
+
+from cdm_data_loaders.io.s3 import client as s3_client_mod
+from cdm_data_loaders.io.s3.client import get_s3_client, reset_s3_client
+from tests.e2e._helpers import (
+    bucket_name_from_node,
+    ceph_reachable,
+    check_existing_bucket,
+    isolated_run,
+    write_reference_xml_as_jsonl,
+)
+from tests.e2e.framework import (
+    EXECUTION_MODES,
+    ExecutionMode,
+    PipelineTestRunner,
+    ensure_docker_image,
+)
+from tests.helpers.paths_and_constants import (
+    N_REFERENCE_XML_ENTRIES,
+    REFERENCE_XML_FIXTURE_DIR,
+    TEST_DATA_DIR,
+)
+from tests.helpers.table_readers import duckdb_reference_from_jsonl, read_jsonl_file
+
+
+@pytest.fixture
+def reference_data_dir() -> Path:
+    """Return the directory containing all NCBI Datasets reference chunk configurations.
+
+    :return Path: Path to ``tests/data/ncbi_datasets/dataset_report``.
+    """
+    return TEST_DATA_DIR / "ncbi_datasets" / "dataset_report"
+
+
+@pytest.fixture(scope="session")
+def reference_jsonl() -> Path:
+    """Return the path to the 52-record NCBI Datasets reference JSONL file.
+
+    :return Path: Path to ``dataset_reports_52.jsonl``.
+    """
+    return TEST_DATA_DIR / "ncbi_datasets" / "dataset_report" / "chunk_52" / "dataset" / "dataset_reports_52.jsonl"
+
+
+@pytest.fixture(scope="session")
+def jsonl_reference_entities(reference_jsonl: Path) -> list[dict[str, Any]]:
+    """Return parsed records from ``reference_jsonl``.
+
+    :param Path reference_jsonl: Path to the reference JSONL file.
+    :return list[dict[str, Any]]: Parsed list of entity dictionaries.
+    """
+    return read_jsonl_file(reference_jsonl)
+
+
+@pytest.fixture(scope="session")
+def reference_dataset(reference_jsonl: Path) -> Generator[duckdb.DuckDBPyConnection]:
+    """Load ``reference_jsonl`` into an in-memory DuckDB connection with nested structures.
+
+    :param Path reference_jsonl: Path to the reference JSONL file.
+    :return Generator[duckdb.DuckDBPyConnection]: Generator yielding the open ``DuckDBPyConnection``.
+    """
+    with duckdb_reference_from_jsonl(reference_jsonl) as conn:
+        yield conn
+
+
+@pytest.fixture(scope="session")
+def reference_xml_data_dir() -> Path:
+    """Return the path to the UniRef XML reference fixture directory.
+
+    :return Path: Path to ``tests/data/uniprot/uniref``.
+    """
+    return REFERENCE_XML_FIXTURE_DIR
+
+
+@pytest.fixture(scope="session")
+def reference_xml_as_jsonl(reference_xml_data_dir: Path) -> Path:
+    """Generate the reference JSONL from the ``chunk_100_el`` UniRef XML source if absent.
+
+    :param Path reference_xml_data_dir: UniRef reference directory.
+    :return Path: Path to ``uniref_100.jsonl``.
+    """
+    jsonl_path = reference_xml_data_dir / "jsonl" / "uniref_100.jsonl"
+    if not jsonl_path.exists():
+        source_xml = reference_xml_data_dir / "chunk_100_el" / "uniref_100_part_01.xml.gz"
+        n_entries = write_reference_xml_as_jsonl(source_xml, jsonl_path)
+        assert n_entries == N_REFERENCE_XML_ENTRIES
+    return jsonl_path
+
+
+@pytest.fixture(scope="session")
+def reference_xml_entries(reference_xml_as_jsonl: Path) -> list[dict[str, Any]]:
+    """Return the canonical nested entry dicts read back from ``reference_xml_as_jsonl``.
+
+    :param Path reference_xml_as_jsonl: Path to ``uniref_100.jsonl``.
+    :return list[dict[str, Any]]: List of ``{"entry": ...}`` dicts.
+    """
+    ref_json = read_jsonl_file(reference_xml_as_jsonl)
+    assert isinstance(ref_json, list)
+    for line in ref_json:
+        assert list(line.keys()) == ["entry"]
+        entry = line.get("entry", {})
+        for key in ("_id", "name", "property", "representativeMember"):
+            assert key in entry
+        assert entry.get("_id") is not None
+        assert entry.get("_id").startswith("UniRef50_")
+    assert len(ref_json) == N_REFERENCE_XML_ENTRIES
+    return ref_json
+
+
+@pytest.fixture(scope="session")
+def reference_xml_dataset(reference_xml_as_jsonl: Path) -> Generator[duckdb.DuckDBPyConnection]:
+    """Load ``reference_xml_as_jsonl`` into an in-memory DuckDB connection.
+
+    :param Path reference_xml_as_jsonl: Path to ``uniref_100.jsonl``.
+    :return Generator[duckdb.DuckDBPyConnection]: Generator yielding the open ``DuckDBPyConnection``.
+    """
+    with duckdb_reference_from_jsonl(reference_xml_as_jsonl) as conn:
+        yield conn
+
+
+@pytest.fixture(params=EXECUTION_MODES)
+def execution_mode(request: pytest.FixtureRequest) -> ExecutionMode:
+    """Return the active pipeline execution mode (``core``, ``cli``, or ``docker``).
+
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return ExecutionMode: Active ``ExecutionMode``.
+    """
+    return request.param
+
+
+@pytest.fixture(scope="session")
+def docker_image(request: pytest.FixtureRequest) -> str:
+    """Build or resolve the Docker image tag used for ``@pytest.mark.docker`` pipeline tests.
+
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return str: Docker image tag string.
+    """
+    configured_tag = request.config.getoption("--docker-image")
+    return ensure_docker_image(configured_tag)
+
+
+@pytest.fixture
+def pipeline_runner(execution_mode: ExecutionMode, request: pytest.FixtureRequest) -> PipelineTestRunner:
+    """Provide a ``PipelineTestRunner`` configured for the active ``execution_mode``.
+
+    :param ExecutionMode execution_mode: Active execution mode.
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return PipelineTestRunner: Configured ``PipelineTestRunner``.
+    """
+    image_tag = request.config.getoption("--docker-image") if execution_mode == ExecutionMode.DOCKER else None
+    return PipelineTestRunner(mode=execution_mode, docker_image=image_tag)
+
+
+@pytest.fixture
+def isolated_run_factory(tmp_path: Path) -> Callable[..., Callable[..., tuple[LoadInfo | None, Path]]]:
+    """Return a builder for isolated pipeline run factories bound to ``tmp_path``.
+
+    :param Path tmp_path: Per-test temporary directory.
+    :return Callable[..., Callable[..., tuple[LoadInfo | None, Path]]]: Builder callable delegating to :func:`isolated_run`.
+    """
+
+    def _build(
+        dataset_prefix: str,
+        run_fn: Callable[..., LoadInfo | None],
+        base_kwargs: dict[str, Any],
+        pipeline_runner: PipelineTestRunner | None = None,
+    ) -> Callable[..., tuple[LoadInfo | None, Path]]:
+        return isolated_run(tmp_path, dataset_prefix, run_fn, base_kwargs, pipeline_runner=pipeline_runner)
+
+    return _build
+
+
+@pytest.fixture
+def ceph_s3_client() -> Generator[S3Client]:
+    """Yield a real boto3 ``S3Client`` pointed at the local CEPH instance, or skip when unreachable.
+
+    :return Generator[S3Client]: Generator yielding ``S3Client``.
+    """
+    if not ceph_reachable():
+        pytest.skip("CEPH server not available")
+
+    reset_s3_client()
+    real_client = get_s3_client()
+    with patch.object(s3_client_mod, "get_s3_client", return_value=real_client):
+        yield real_client
+    reset_s3_client()
+
+
+@pytest.fixture
+def s3_client(request: pytest.FixtureRequest) -> S3Client:
+    """Resolve either ``ceph_s3_client`` or ``mock_s3_client`` from indirect parametrization.
+
+    :param pytest.FixtureRequest request: Active pytest fixture request carrying ``request.param``.
+    :return S3Client: Selected ``S3Client``.
+    :raises ValueError: If ``request.param`` is neither ``"ceph"`` nor ``"mock"``.
+    """
+    backend = request.param
+    if backend not in ("ceph", "mock"):
+        err_msg = f"Invalid s3 client: {backend}"
+        raise ValueError(err_msg)
+    return request.getfixturevalue(f"{backend}_s3_client")
+
+
+@pytest.fixture
+def test_bucket(s3_client: S3Client, request: pytest.FixtureRequest) -> PurePosixPath:
+    """Create or empty a per-test S3 bucket derived from the pytest node ID.
+
+    :param S3Client s3_client: Active ``S3Client``.
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return PurePosixPath: Bucket name as a ``PurePosixPath``.
+    """
+    bucket = bucket_name_from_node(request.node.nodeid)
+    check_existing_bucket(s3_client, bucket)
+    return PurePosixPath(bucket)
+
+
+@pytest.fixture
+def staging_test_bucket(s3_client: S3Client, request: pytest.FixtureRequest) -> PurePosixPath:
+    """Create or empty a per-test staging S3 bucket derived from the pytest node ID.
+
+    :param S3Client s3_client: Active ``S3Client``.
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return PurePosixPath: Staging bucket name as a ``PurePosixPath``.
+    """
+    bucket = bucket_name_from_node(request.node.nodeid, prefix="staging")
+    check_existing_bucket(s3_client, bucket)
+    return PurePosixPath(bucket)

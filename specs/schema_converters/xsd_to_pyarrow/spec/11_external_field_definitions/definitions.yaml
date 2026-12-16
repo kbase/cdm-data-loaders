@@ -1,0 +1,4 @@
+_id: External identifier definition.
+name: Name added by the definitions file.
+primary.value: Value specific to the primary detail.
+secondary.value: Value specific to the secondary detail.

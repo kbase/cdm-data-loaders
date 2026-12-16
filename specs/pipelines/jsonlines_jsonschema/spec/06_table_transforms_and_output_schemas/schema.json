@@ -2,13 +2,33 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SampleRecord",
   "type": "object",
-  "required": ["sample_id", "ph"],
+  "required": [
+    "sample_id",
+    "ph",
+    "collected_at",
+    "sample_time"
+  ],
+  "$defs": {
+    "IsoTimestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
   "properties": {
     "sample_id": {
       "type": "string"
     },
     "ph": {
       "type": "number"
+    },
+    "collected_at": {
+      "$ref": "#/$defs/IsoTimestamp"
+    },
+    "sample_time": {
+      "type": "string"
+    },
+    "checksum_hex": {
+      "type": "string"
     },
     "exclude": {
       "type": "boolean"
@@ -21,10 +41,13 @@
     },
     "raw_payload": {
       "anyOf": [
-        {"type": "string"},
-        {"type": "integer"}
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        }
       ]
     }
   }
 }
-

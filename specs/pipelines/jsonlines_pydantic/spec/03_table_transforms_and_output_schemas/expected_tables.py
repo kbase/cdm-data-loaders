@@ -1,5 +1,7 @@
 """Expected PyArrow tables for jsonlines_pydantic 03_table_transforms_and_output_schemas."""
 
+from typing import Final
+
 import pyarrow as pa
 
 from specs.pipelines.jsonlines_pydantic.transforms import (
@@ -7,7 +9,7 @@ from specs.pipelines.jsonlines_pydantic.transforms import (
     ASSAY_SUMMARY_SCHEMA,
 )
 
-EXPECTED_TABLES: dict[str, pa.Table] = {
+EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "assays": pa.Table.from_pylist(
         [
             {"assay_id": "A-1", "ph": 5.4, "ph_bucket": "acidic"},

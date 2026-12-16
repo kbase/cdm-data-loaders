@@ -1,0 +1,14 @@
+[
+  {
+    "locus": "locus",
+    "product": "product"
+  },
+  {
+    "locus": "L001",
+    "product": "kinase"
+  },
+  {
+    "locus": "L002",
+    "product": null
+  }
+]

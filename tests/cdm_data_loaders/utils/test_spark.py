@@ -3,7 +3,7 @@
 import logging
 from collections.abc import Generator
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 from unittest.mock import MagicMock
 
 import pytest
@@ -23,15 +23,15 @@ from cdm_data_loaders.utils.spark import (
     preview_or_skip,
     write_table,
 )
-from tests.helpers import assertDataFrameEqual
+from tests.helpers.cli_assertions import assert_spark_rows_equal
 
 original_set_up_ws_fn = spark_utils.set_up_workspace
 
-SAVE_DIR = "spark.sql.warehouse.dir"
-DEFAULT_SAMPLE_DATA = {"a": "A1", "b": "B1"}
-TENANT_NAME = "The_Breakers"
-GET_SPARK_SESSION = "berdl_notebook_utils.setup_spark_session.get_spark_session"
-CREATE_NS = "berdl_notebook_utils.spark.database.create_namespace_if_not_exists"
+SAVE_DIR: Final = "spark.sql.warehouse.dir"
+DEFAULT_SAMPLE_DATA: Final = {"a": "A1", "b": "B1"}
+TENANT_NAME: Final = "The_Breakers"
+GET_SPARK_SESSION: Final = "berdl_notebook_utils.setup_spark_session.get_spark_session"
+CREATE_NS: Final = "berdl_notebook_utils.spark.database.create_namespace_if_not_exists"
 
 
 def gen_ns_save_dir(current_save_dir: str, namespace: str, tenant_name: str | None) -> tuple[str, str]:
@@ -49,7 +49,10 @@ def fake_create_namespace_if_not_exists(
     tenant_name: str | None = None,
     **kwargs,
 ) -> str:
-    """Mock create_namespace_if_not_exists without external calls."""
+    """Mock create_namespace_if_not_exists without external calls.
+
+    :raises ValueError: if not current_save_dir
+    """
     current_save_dir = spark.conf.get(SAVE_DIR)
     if not current_save_dir:
         msg = f"Error setting up fixtures: {SAVE_DIR} not set"
@@ -202,7 +205,7 @@ def check_query_output(spark: SparkSession, catalog_db_table: str, expected: lis
     # run the query
     results = spark.sql(f"SELECT * FROM {catalog_db_table}").collect()
     expected_collected = spark.createDataFrame(expected).collect()
-    assertDataFrameEqual(results, expected_collected)
+    assert_spark_rows_equal(results, expected_collected)
 
 
 def check_logger_output_successful_write(
@@ -235,10 +238,8 @@ def _check_saved_files(parquet_dir: Path) -> None:
 def check_saved_files(ns_save_dir: str | Path, table: str) -> None:
     """Check that the file save operation has saved files in the expected location.
 
-    :param ns_save_dir: save directory for a given namespace
-    :type ns_save_dir: str | Path
-    :param table: table name
-    :type table: str
+    :param str | Path ns_save_dir: save directory for a given namespace
+    :param str table: table name
     """
     parquet_dir = Path(ns_save_dir) / table
     _check_saved_files(parquet_dir)
@@ -401,7 +402,10 @@ def test_write_table_raise_error(
     catalog_db_table = f"{catalog_db}.{table}"
 
     def save_as_oh_crap(*args: str, **kwargs: str | bool) -> None:  # noqa: ARG001
-        """Local override of set_up_workspace."""
+        """Local override of set_up_workspace.
+
+        :raises RuntimeError: if the operation cannot be completed
+        """
         msg = "Oh crap!"
         raise RuntimeError(msg)
 

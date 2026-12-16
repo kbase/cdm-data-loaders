@@ -4,10 +4,10 @@ from typing import Any, Final
 
 import pyarrow as pa
 
-from cdm_data_loaders.core.preprocessors import validate_md5_sidecar
+from cdm_data_loaders.core.md5_preprocessor import validate_md5_sidecar
 from cdm_data_loaders.core.registry import FilePreprocessFn, RecordTransformFn
 
-FILE_PREPROCESSORS: tuple[FilePreprocessFn, ...] = (validate_md5_sidecar,)
+FILE_PREPROCESSORS: Final[tuple[FilePreprocessFn, ...]] = (validate_md5_sidecar,)
 
 CATALOG_BOOKS_SCHEMA: Final[pa.Schema] = pa.schema(
     [
@@ -28,10 +28,8 @@ BOOK_AUTHORS_SCHEMA: Final[pa.Schema] = pa.schema(
 def transform_book(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Unwrap ``<book>`` dictionaries, drop withdrawn entries, and fan out authors to ``book_authors``.
 
-    :param row: Parsed ``xmltodict`` dictionary of the form ``{"book": {...}}``.
-    :type row: dict[str, Any]
-    :return: Mapping of target table names to lists of output row dictionaries.
-    :rtype: dict[str, list[dict[str, Any]]]
+    :param dict[str, Any] row: Parsed ``xmltodict`` dictionary of the form ``{"book": {...}}``.
+    :return dict[str, list[dict[str, Any]]]: Mapping of target table names to lists of output row dictionaries.
     """
     book = row["book"]
     if book.get("_status") == "withdrawn":

@@ -2,40 +2,36 @@
 
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Annotated, Any, Final
+from typing import Any, Final
 
 from frozendict import frozendict
-from pydantic import AliasChoices, AliasPath, Field, computed_field
+from pydantic import AliasChoices, AliasPath, computed_field
 from pydantic.fields import FieldInfo
 from pydantic_settings import BaseSettings, SettingsConfigDict, SettingsError
 
 from cdm_data_loaders.core.fields import (
-    DEFAULT_XML_FILE_GLOB,
-    FILE_GLOB,
+    DESTINATION,
+    FILE_LISTING_FILE_NAME,
     INPUT_DIR,
     LOADER_FILE_FORMAT,
     OUTPUT_DIR,
     PIPELINE_DIR_NAME,
+    PRESERVE_PIPELINE_METADATA,
     REPORT_FILE_NAME,
-    USE_DESTINATION,
-    USE_OUTPUT_DIR_FOR_PIPELINE_METADATA,
     BufferSize,
     DatasetName,
+    Destination,
     DltDevMode,
-    FileGlob,
     LoaderFileFormat,
     LogConfigFile,
     LogInterval,
-    TableName,
-    UseDestination,
-    UseOutputDirForPipelineMetadata,
-    XmlTag,
-    file_glob_description,
+    PreservePipelineMetadata,
 )
 from cdm_data_loaders.core.path_fields import InputDir, LocalOutputDir
-from cdm_data_loaders.core.transforms import TransformSettingsMixin, uses_pyarrow_format
+from cdm_data_loaders.core.transforms.settings_mixin import uses_pyarrow_format
 
-DEFAULT_SETTINGS_CONFIG_DICT = frozendict(
+# cli_parse_args is disabled so instantiating settings does not read from sys.argv
+DEFAULT_SETTINGS_CONFIG_DICT: Final[frozendict[str, Any]] = frozendict(
     {
         "cli_exit_on_error": False,
         "cli_ignore_unknown_args": False,
@@ -46,24 +42,18 @@ DEFAULT_SETTINGS_CONFIG_DICT = frozendict(
     }
 )
 
-CLI_SHORTCUTS: frozendict[str, str] = frozendict(
+CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
     {
         INPUT_DIR: "i",
         OUTPUT_DIR: "o",
-        USE_DESTINATION: "d",
-        USE_OUTPUT_DIR_FOR_PIPELINE_METADATA: "p",
+        DESTINATION: "d",
+        PRESERVE_PIPELINE_METADATA: "p",
     }
 )
-FILE_FORMAT_CLI_SHORTCUTS: frozendict[str, str] = frozendict(
+FILE_FORMAT_CLI_SHORTCUTS: Final[frozendict[str, str]] = frozendict(
     {
         **CLI_SHORTCUTS,
         LOADER_FILE_FORMAT: "f",
-    }
-)
-XML_CLI_SHORTCUTS: frozendict[str, str] = frozendict(
-    {
-        **FILE_FORMAT_CLI_SHORTCUTS,
-        FILE_GLOB: "g",
     }
 )
 
@@ -76,8 +66,13 @@ def default_settings_with_shortcuts(
     cli_prog_name: str | None = None,
     cli_shortcuts: dict[str, str | list[str]] | frozendict[str, str | list[str]] | None = None,
 ) -> SettingsConfigDict:
-    """Build a SettingsConfigDict with the default settings config and the given CLI shortcuts."""
-    extra_args = {}
+    """Build a ``SettingsConfigDict`` with default settings config and optional CLI shortcuts.
+
+    :param str | None cli_prog_name: console-script program name
+    :param dict[str, str | list[str]] | frozendict[str, str | list[str]] | None cli_shortcuts: field-to-shortcut flag mapping
+    :return SettingsConfigDict: configured ``SettingsConfigDict``
+    """
+    extra_args: dict[str, Any] = {}
     if cli_prog_name is not None:
         extra_args["cli_prog_name"] = cli_prog_name
     if cli_shortcuts is not None:
@@ -92,12 +87,22 @@ def select_cli_shortcuts(
     *keys: str,
     base: Mapping[str, str] = FILE_FORMAT_CLI_SHORTCUTS,
 ) -> dict[str, str]:
-    """Merge ``base`` shortcuts with the subset of ``shortcuts`` matching ``keys``."""
+    """Merge ``base`` shortcuts with the subset of ``shortcuts`` matching ``keys``.
+
+    :param Mapping[str, str] shortcuts: extra shortcut mapping
+    :param str keys: field keys selected from ``shortcuts``
+    :param Mapping[str, str] base: base shortcut mapping
+    :return dict[str, str]: merged shortcut mapping
+    """
     return {**base, **{k: shortcuts[k] for k in keys if k in shortcuts}}
 
 
 def _alias_names(alias: str | AliasChoices | AliasPath | None) -> set[str]:
-    """Top-level names introduced by a field alias or validation alias."""
+    """Return top-level names introduced by a field alias or validation alias.
+
+    :param str | AliasChoices | AliasPath | None alias: Pydantic alias specification
+    :return set[str]: set of top-level string alias names
+    """
     if alias is None:
         return set()
     if isinstance(alias, str):
@@ -108,45 +113,49 @@ def _alias_names(alias: str | AliasChoices | AliasPath | None) -> set[str]:
 
 
 class CdmDataLoadersBase(BaseSettings):
-    """Base for all CDM Data Loaders settings classes.
-
-    - Sets up some basic CLI parsing defaults
-    - Adds a class method to check for conflicting aliases
-    """
+    """Base for all CDM Data Loaders settings classes."""
 
     model_config = SettingsConfigDict(**DEFAULT_SETTINGS_CONFIG_DICT)
 
     @classmethod
-    def __pydantic_init_subclass__(cls, **kwargs: Any) -> None:
-        """Validate the subclass's cli shortcuts and aliases."""
-        super().__pydantic_init_subclass__(**kwargs)
+    def __pydantic_init_subclass__(cls, **kwargs: object) -> None:
+        """Validate the subclass's CLI shortcuts and aliases.
+
+        :param object kwargs: subclass keyword arguments forwarded to ``BaseSettings``
+        :return None: ``None``
+        """
+        super().__pydantic_init_subclass__(**kwargs)  # pyright: ignore[reportArgumentType]
         cls.check_aliases()
 
     @classmethod
     def _cli_name(cls, name: str) -> str:
-        """Get the CLI argument name pydantic-settings registers for a field or alias name."""
+        """Return the CLI argument name ``pydantic-settings`` registers for ``name``.
+
+        :param str name: field or alias name
+        :return str: kebab-case or raw CLI argument name
+        """
         return name.replace("_", "-") if cls.model_config.get("cli_kebab_case") else name
 
     @classmethod
     def _field_cli_names(cls, field_name: str, field_info: FieldInfo) -> set[str]:
-        """CLI argument names a field may register: its name plus any aliases.
+        """Return CLI argument names a field registers from its name and aliases.
 
-        Deliberately over-inclusive -- reserving a name that is never registered can only cause
-        a false positive, never a missed collision.
+        :param str field_name: field attribute name
+        :param FieldInfo field_info: Pydantic field descriptor
+        :return set[str]: set of normalized CLI argument names
         """
         names = {field_name} | _alias_names(field_info.alias) | _alias_names(field_info.validation_alias)
         return {cls._cli_name(name) for name in names}
 
     @classmethod
     def check_aliases(cls) -> None:
-        """Raise `SettingsError` if the class's CLI argument names or shortcuts are invalid or collide.
+        """Raise ``SettingsError`` if CLI argument names or shortcuts are invalid or collide.
 
-        pydantic-settings silently drops shortcuts whose target does not match a registered argument
-        name, and silently drops any name already registered by an earlier argument, so both are
-        checked here. Names differing only in '_' vs '-' are treated as the same name.
+        :return None: ``None``
+        :raises SettingsError: if any CLI name or shortcut is invalid, reserved, or collides
         """
         owners: dict[str, str] = {}
-        errors = []
+        errors: list[str] = []
 
         def claim(name: str, owner: str, errors: list[str]) -> None:
             key = name.replace("_", "-")
@@ -217,32 +226,41 @@ class CtsSettings(InputLocalOutputSettings):
     buffer_size: BufferSize
     dlt_dev_mode: DltDevMode
     log_interval: LogInterval
-    use_destination: UseDestination
-    use_output_dir_for_pipeline_metadata: UseOutputDirForPipelineMetadata
+    destination: Destination
+    preserve_pipeline_metadata: PreservePipelineMetadata
 
     @computed_field
     @property
     def pipeline_dir(self) -> Path | None:
-        """Custom directory to save pipeline metadata to.
+        """Return custom directory for pipeline metadata, or ``None`` for the ``dlt`` default.
 
-        If use_output_dir_for_pipeline_metadata is true, this is ``<output_dir>/<PIPELINE_DIR_NAME>``;
-        otherwise None, and dlt uses its default.
+        :return Path | None: ``<output_dir>/<PIPELINE_DIR_NAME>`` when enabled, else ``None``
         """
-        if self.use_output_dir_for_pipeline_metadata:
+        if self.preserve_pipeline_metadata:
             return self.output_dir / PIPELINE_DIR_NAME
         return None
 
     @computed_field
     @property
     def report_path(self) -> Path:
-        """Path to the report file.
+        """Return path to ``report.txt`` in ``pipeline_dir`` or ``output_dir``.
 
-        If use_output_dir_for_pipeline_metadata is true, the report is saved in the pipelines dir;
-        Otherwise, it is saved directly to the output directory.
+        :return Path: path to ``report.txt``
         """
         if self.pipeline_dir:
             return self.pipeline_dir / REPORT_FILE_NAME
         return self.output_dir / REPORT_FILE_NAME
+
+    @computed_field
+    @property
+    def file_listing_path(self) -> Path:
+        """Return path to ``file_listing.txt`` in ``pipeline_dir`` or ``output_dir``.
+
+        :return Path: path to ``file_listing.txt``
+        """
+        if self.pipeline_dir:
+            return self.pipeline_dir / FILE_LISTING_FILE_NAME
+        return self.output_dir / FILE_LISTING_FILE_NAME
 
 
 class FileFormatIngestSettings(CtsSettings):
@@ -255,26 +273,8 @@ class FileFormatIngestSettings(CtsSettings):
 
     @property
     def use_pyarrow(self) -> bool:
-        """Return whether this pipeline yields ``pyarrow.Table`` pages instead of row dicts."""
+        """Return whether this pipeline yields ``pyarrow.Table`` pages instead of row dicts.
+
+        :return bool: ``True`` when PyArrow page output is enabled
+        """
         return uses_pyarrow_format(self)
-
-
-class XmlIngestSettings(FileFormatIngestSettings):
-    """Configuration for DLT pipelines that import XML files."""
-
-    model_config: SettingsConfigDict = default_settings_with_shortcuts(cli_shortcuts=XML_CLI_SHORTCUTS)
-
-    file_glob: Annotated[
-        FileGlob,
-        Field(
-            default=DEFAULT_XML_FILE_GLOB,
-            description=file_glob_description("Glob pattern for XML files"),
-        ),
-    ]
-
-
-class SingleTableXmlIngestSettings(XmlIngestSettings, TransformSettingsMixin):
-    """Configuration for DLT pipelines that import XML elements into a single target table."""
-
-    table_name: TableName
-    xml_tag: XmlTag

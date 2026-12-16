@@ -1,9 +1,7 @@
 """Typed dlt emission and structured compatibility with the legacy converter."""
 
-import json
 from dataclasses import replace
 from decimal import Decimal
-from pathlib import Path
 from typing import Any, Literal
 
 import pytest
@@ -16,10 +14,11 @@ from pyiceberg.types import BinaryType, DecimalType, ListType, NestedField, Time
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.ir import Field, NodeHints, SchemaDocument, TypedNode
 from cdm_data_loaders.converters.emitters.dlt import DltEmitter
-from cdm_data_loaders.converters.readers.dlt import DltReader
-from cdm_data_loaders.converters.readers.iceberg import IcebergReader
-from cdm_data_loaders.converters.readers.json_schema import JsonSchemaReader
-from tests.cdm_data_loaders.converters.conftest import base_object_schema
+from cdm_data_loaders.converters.sources.dlt import DltReader
+from cdm_data_loaders.converters.sources.iceberg import IcebergReader
+from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
+from tests.cdm_data_loaders.converters._helpers import base_object_schema
 
 
 @pytest.mark.parametrize(
@@ -64,7 +63,7 @@ def test_emit_pass_legacy_structure_and_dispatch(options: dict[str, Any]) -> Non
             },
         },
     )
-    document = JsonSchemaReader().read(source)
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
     columns = {
         "flag": {"name": "flag", "data_type": "text", "nullable": False},
         "missing": {"name": "missing", "data_type": "json", "nullable": True},
@@ -125,12 +124,102 @@ def test_emit_pass_legacy_structure_and_dispatch(options: dict[str, Any]) -> Non
     }
 
 
-@pytest.mark.parametrize("case_id", ["json-dlt-nested", "json-dlt-union-dynamic"], ids=["nested", "union-dynamic"])
-def test_emit_pass_captured_goldens(case_id: str) -> None:
-    """Captured dlt outputs match exactly as structured stored schemas."""
-    cases = json.loads(Path("tests/data/converters/ir/legacy_outputs.json").read_text(encoding="utf-8"))
-    case = next(case for case in cases if case["id"] == case_id)
-    assert DltEmitter(**case["options"]).emit(JsonSchemaReader().read(case["input"])) == case["expected"]
+def test_emit_pass_nested_tables_and_content_encoding() -> None:
+    """Nested tables, scalar arrays, decimals and content encoding produce the exact stored schema."""
+    source = base_object_schema(
+        description="Nested records",
+        required=["id", "nested"],
+        properties={
+            "id": {"type": "integer", "minimum": 0, "maximum": 100, "description": "identifier"},
+            "nested": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {"name": {"type": "string"}},
+            },
+            "tags": {"type": "array", "items": {"type": ["string", "null"]}},
+            "rows": {
+                "type": "array",
+                "items": {"type": "object", "properties": {"amount": {"type": "number", "multipleOf": 0.01}}},
+            },
+            "blob": {"type": "string", "contentEncoding": "base64"},
+        },
+    )
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
+    assert DltEmitter(schema_name="records", write_disposition="replace").emit(document) == {
+        "name": "records",
+        "version": 1,
+        "previous_hashes": [],
+        "engine_version": 11,
+        "tables": {
+            "records__nested": {
+                "name": "records__nested",
+                "columns": {"name": {"name": "name", "nullable": False, "data_type": "text"}},
+                "parent": "records",
+            },
+            "records__tags": {
+                "name": "records__tags",
+                "columns": {"value": {"name": "value", "nullable": True, "data_type": "text"}},
+                "parent": "records",
+            },
+            "records__rows": {
+                "name": "records__rows",
+                "columns": {"amount": {"name": "amount", "nullable": True, "data_type": "decimal"}},
+                "parent": "records",
+            },
+            "records": {
+                "name": "records",
+                "columns": {
+                    "id": {"name": "id", "nullable": False, "data_type": "bigint", "description": "identifier"},
+                    "blob": {"name": "blob", "nullable": True, "data_type": "text"},
+                },
+                "write_disposition": "replace",
+                "resource": "records",
+                "description": "Nested records",
+            },
+        },
+    }
+
+
+def test_emit_pass_union_and_dynamic_object_fallbacks() -> None:
+    """Unions, enums, boolean branches and dynamic objects produce the exact fallback schema."""
+    source = base_object_schema(
+        properties={
+            "declared": {"type": "integer", "anyOf": [{"type": "string"}, {"type": "boolean"}]},
+            "union": {"type": ["null", "number"]},
+            "both": {"anyOf": [{"type": "number"}], "oneOf": [{"type": "boolean"}]},
+            "enum": {"enum": [1, 2]},
+            "unknown": {},
+            "boolean_branch": {"anyOf": [False, {"type": "integer"}]},
+            "dynamic": {
+                "type": "object",
+                "patternProperties": {"^a": {"type": "integer"}},
+                "additionalProperties": {"type": "string"},
+            },
+        }
+    )
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
+    assert DltEmitter(schema_name="facts").emit(document) == {
+        "name": "facts",
+        "version": 1,
+        "previous_hashes": [],
+        "engine_version": 11,
+        "tables": {
+            "facts__dynamic": {"name": "facts__dynamic", "columns": {}, "parent": "facts"},
+            "facts": {
+                "name": "facts",
+                "columns": {
+                    "declared": {"name": "declared", "nullable": True, "data_type": "text"},
+                    "union": {"name": "union", "nullable": True, "data_type": "double"},
+                    "both": {"name": "both", "nullable": True, "data_type": "bool"},
+                    "enum": {"name": "enum", "nullable": True, "data_type": "bigint"},
+                    "unknown": {"name": "unknown", "nullable": True, "data_type": "text"},
+                    "boolean_branch": {"name": "boolean_branch", "nullable": True, "data_type": "text"},
+                },
+                "write_disposition": "append",
+                "resource": "facts",
+            },
+        },
+    }
 
 
 @pytest.mark.parametrize(
@@ -144,7 +233,6 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         ({"type": "integer", "minimum": -5, "maximum": 100}, "bigint", False),
         ({"type": "number"}, "double", False),
         ({"type": "number", "multipleOf": 5}, "decimal", False),
-        ({"type": "number", "multipleOf": "invalid"}, "double", False),
         ({"type": "string"}, "text", False),
         ({"type": "string", "format": "date-time"}, "timestamp", False),
         ({"type": "string", "format": "datetime"}, "timestamp", False),
@@ -155,9 +243,7 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         ({"type": "string", "format": "binary"}, "binary", False),
         ({"type": "string", "format": "base64"}, "binary", False),
         ({"type": "string", "format": "uuid"}, "text", False),
-        ({"type": "unrecognized"}, "text", False),
         ({"type": ["null"]}, "text", False),
-        ({"type": []}, "text", False),
         ({"type": ["null", "integer"]}, "bigint", False),
         ({"type": ["string", "integer"], "oneOf": [{"type": "boolean"}]}, "text", False),
         ({"enum": []}, "text", False),
@@ -171,16 +257,12 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         ({"anyOf": [{"type": "number", "multipleOf": 0.1}]}, "double", False),
         ({"type": "integer", "anyOf": [{"type": "string"}]}, "text", False),
         ({"oneOf": [{"type": "boolean"}], "anyOf": [{"type": "integer"}]}, "bool", False),
-        ({"oneOf": [], "anyOf": [{"type": "boolean"}]}, "bool", False),
         ({"anyOf": [False, {"type": "integer"}]}, "text", False),
         ({"anyOf": [True, {"type": "integer"}]}, "text", False),
         ({"type": "object", "oneOf": [{"type": "integer"}]}, "bigint", False),
         ({"type": "array", "oneOf": [{"type": "integer"}]}, "bigint", False),
         ({"type": "array", "items": {}}, "json", False),
         ({"type": "array", "items": False}, "json", False),
-        ({"type": "array", "items": []}, "json", False),
-        ({"type": "array", "items": [{"type": "integer"}, {"type": "string"}]}, "bigint", True),
-        ({"type": "array", "items": {"type": "integer"}, "prefixItems": []}, "json", False),
         ({"type": "array", "prefixItems": [{"type": "boolean"}, {"type": "string"}]}, "bool", True),
         ({"type": "array", "items": {"type": "array", "items": {"type": "integer"}}}, "json", True),
         ({"type": "object", "additionalProperties": {"type": "integer"}}, None, True),
@@ -194,7 +276,6 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         "bounded-integer",
         "number",
         "integral-multiple",
-        "invalid-multiple",
         "string",
         "date-time",
         "datetime",
@@ -205,9 +286,7 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         "binary",
         "base64",
         "uuid",
-        "unknown",
         "null-union",
-        "empty-union",
         "nullable-integer",
         "multi-union-before-combiner",
         "empty-enum",
@@ -221,16 +300,12 @@ def test_emit_pass_captured_goldens(case_id: str) -> None:
         "branch-constraints-ignored",
         "declared-before-anyof",
         "oneof-before-anyof",
-        "empty-oneof",
         "false-branch",
         "true-branch",
         "object-overridden",
         "array-overridden",
         "empty-items",
         "false-items",
-        "empty-tuple",
-        "tuple-first",
-        "empty-prefix",
         "prefix-first",
         "nested-array",
         "dynamic-object",
@@ -252,7 +327,7 @@ def test_emit_pass_legacy_property_cases(
             if expected_type
             else {},
         }
-    assert DltEmitter(schema_name="records").emit(JsonSchemaReader().read(source)) == {
+    assert DltEmitter(schema_name="records").emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=source))) == {  # pyright: ignore[reportCallIssue]
         "name": "records",
         "version": 1,
         "engine_version": 11,
@@ -261,10 +336,9 @@ def test_emit_pass_legacy_property_cases(
     }
 
 
-@pytest.mark.parametrize("mode", ["object", "array"], ids=["object-children", "array-children"])
-def test_emit_pass_native_forest_round_trip(mode: Literal["object", "array"]) -> None:
-    """Each native root retains scoped hints and explicit non-prefix child names."""
-    source = {
+def _native_forest_source() -> dict[str, Any]:
+    """Build a multi-root native dlt stored schema fixture."""
+    return {
         "name": "source",
         "version": 4,
         "previous_hashes": ["previous"],
@@ -296,20 +370,65 @@ def test_emit_pass_native_forest_round_trip(mode: Literal["object", "array"]) ->
             "other": {"columns": {}},
         },
     }
+
+
+@pytest.mark.parametrize("mode", ["object", "array"], ids=["object-children", "array-children"])
+@pytest.mark.parametrize(
+    ("doc_key", "schema_name", "write_disposition"),
+    [
+        pytest.param("root", "source", None, id="root-round-trip"),
+        pytest.param("other", "source", None, id="other-root-round-trip"),
+        pytest.param("root", "renamed", "merge", id="renamed-merge-override"),
+    ],
+)
+def test_emit_pass_native_forest_round_trip(
+    mode: Literal["object", "array"],
+    doc_key: str,
+    schema_name: str,
+    write_disposition: str | None,
+) -> None:
+    """Each native root retains scoped hints and explicit non-prefix child names."""
+    source = _native_forest_source()
     documents = DltReader(child_table_mode=mode).read(source)
-    emitter = DltEmitter(schema_name="source")
-    assert emitter.emit(documents["root"]) == {
-        **source,
-        "tables": {key: value for key, value in source["tables"].items() if key != "other"},
-    }
-    assert emitter.emit(documents["other"]) == {**source, "tables": {"other": source["tables"]["other"]}}
-    overridden = DltEmitter(schema_name="renamed", write_disposition="merge").emit(documents["root"])
-    assert overridden["name"] == "renamed"
-    assert overridden["tables"]["root"]["write_disposition"] == "merge"
-    assert set(overridden["tables"]) == {"root", "rows", "root__tags"}
+    emitted = DltEmitter(schema_name=schema_name, write_disposition=write_disposition).emit(documents[doc_key])
+    if doc_key == "other":
+        expected_tables = {"other": source["tables"]["other"]}
+    else:
+        expected_tables = {key: value for key, value in source["tables"].items() if key != "other"}
+        if write_disposition is not None:
+            expected_tables["root"] = {**expected_tables["root"], "write_disposition": write_disposition}
+    assert emitted == {**source, "name": schema_name, "tables": expected_tables}
 
 
-def test_emit_pass_native_edits_use_nodes_not_raw_tables() -> None:
+@pytest.mark.parametrize(
+    ("schema_name", "wrap_embedded", "expected_tables"),
+    [
+        pytest.param(
+            "source",
+            False,
+            {"root": {"columns": {"new": {"data_type": "bigint", "nullable": False}}}},
+            id="edited-root",
+        ),
+        pytest.param(
+            "fresh",
+            True,
+            {
+                "fresh": {"name": "fresh", "columns": {}, "resource": "fresh", "write_disposition": "append"},
+                "fresh__nested": {
+                    "name": "fresh__nested",
+                    "parent": "fresh",
+                    "columns": {"new": {"name": "new", "data_type": "bigint", "nullable": False}},
+                },
+            },
+            id="embedded-under-fresh-root",
+        ),
+    ],
+)
+def test_emit_pass_native_edits_use_nodes_not_raw_tables(
+    schema_name: str,
+    wrap_embedded: bool,
+    expected_tables: dict[str, Any],
+) -> None:
     """Removed fields and changed types cannot be resurrected from provenance."""
     document = DltReader().read({"root": {"columns": {"old": {"data_type": "text"}, "drop": {"data_type": "bool"}}}})[
         "root"
@@ -318,19 +437,13 @@ def test_emit_pass_native_edits_use_nodes_not_raw_tables() -> None:
     changed = replace(
         original, name="new", node=replace(original.node, type="integer", hints=NodeHints(), nullable=False)
     )
-    document = replace(document, root=replace(document.root, properties=(changed,)))
-    assert DltEmitter(schema_name="source").emit(document)["tables"] == {
-        "root": {"columns": {"new": {"data_type": "bigint", "nullable": False}}},
-    }
-    embedded = SchemaDocument(root=TypedNode("object", properties=(Field("nested", document.root),)))
-    assert DltEmitter(schema_name="fresh").emit(embedded)["tables"] == {
-        "fresh": {"name": "fresh", "columns": {}, "resource": "fresh", "write_disposition": "append"},
-        "fresh__nested": {
-            "name": "fresh__nested",
-            "parent": "fresh",
-            "columns": {"new": {"name": "new", "data_type": "bigint", "nullable": False}},
-        },
-    }
+    edited = replace(document, root=replace(document.root, properties=(changed,)))
+    target = (
+        SchemaDocument(root=TypedNode("object", properties=(Field("nested", edited.root),)))
+        if wrap_embedded
+        else edited
+    )
+    assert DltEmitter(schema_name=schema_name).emit(target)["tables"] == expected_tables
 
 
 def test_emit_pass_iceberg_logical_types() -> None:
@@ -378,7 +491,9 @@ def test_emit_pass_iceberg_logical_types() -> None:
 def test_emit_pass_decimal_constraint_has_no_precision() -> None:
     """Exact JSON multipleOf selects decimal without manufacturing precision."""
     document = JsonSchemaReader().read(
-        base_object_schema(properties={"amount": {"type": "number", "multipleOf": Decimal("0.01")}})
+        DereferencedSchema(
+            jsonschema=base_object_schema(properties={"amount": {"type": "number", "multipleOf": Decimal("0.01")}})
+        )  # pyright: ignore[reportCallIssue]
     )
     assert DltEmitter(schema_name="records").emit(document)["tables"]["records"]["columns"] == {
         "amount": {"name": "amount", "nullable": True, "data_type": "decimal"},
@@ -395,7 +510,7 @@ def test_to_schema_pass_parents_first_and_yaml() -> None:
             }
         }
     )
-    document = JsonSchemaReader().read(source)
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
     emitter = DltEmitter(schema_name="records")
     stored = emitter.emit(document)
     assert list(stored["tables"]) == ["records", "records__first", "records__first__second"]
@@ -473,18 +588,131 @@ def test_to_schema_pass_native_incomplete_metadata(include: bool) -> None:
     assert live.tables["root__child"]["columns"] == {"value": {"name": "value", "data_type": "text"}}
 
 
-def test_emit_pass_native_empty_table_and_new_child() -> None:
+@pytest.mark.parametrize(
+    ("add_child", "expected_tables"),
+    [
+        pytest.param(False, {"root": {"parent": None}}, id="empty-root"),
+        pytest.param(
+            True,
+            {
+                "root": {"parent": None},
+                "root__new": {
+                    "name": "root__new",
+                    "parent": "root",
+                    "columns": {"value": {"name": "value", "data_type": "text", "nullable": True}},
+                },
+            },
+            id="added-child",
+        ),
+    ],
+)
+def test_emit_pass_native_empty_table_and_new_child(
+    add_child: bool,
+    expected_tables: dict[str, Any],
+) -> None:
     """Missing column mappings stay absent unless actual nodes introduce columns."""
     document = DltReader().read({"root": {"parent": None}})["root"]
-    emitter = DltEmitter(schema_name="source")
-    assert emitter.emit(document)["tables"] == {"root": {"parent": None}}
-    new_child = Field("new", TypedNode("object", properties=(Field("value", TypedNode("string")),)))
-    changed = replace(document, root=replace(document.root, properties=(new_child,)))
-    assert emitter.emit(changed)["tables"] == {
-        "root": {"parent": None},
-        "root__new": {
-            "name": "root__new",
-            "parent": "root",
-            "columns": {"value": {"name": "value", "data_type": "text", "nullable": True}},
+    if add_child:
+        new_child = Field("new", TypedNode("object", properties=(Field("value", TypedNode("string")),)))
+        document = replace(document, root=replace(document.root, properties=(new_child,)))
+    assert DltEmitter(schema_name="source").emit(document)["tables"] == expected_tables
+
+
+def test_emit_pass_json_unions_and_boolean_warnings(caplog: pytest.LogCaptureFixture) -> None:
+    """DltEmitter approximates multi-type unions, anyOf/oneOf, and boolean schemas with warnings."""
+    source = base_object_schema(
+        properties={
+            "null_only": {"type": ["null"]},
+            "multi_union": {"type": ["string", "integer"]},
+            "nullable_str": {"type": ["string", "null"]},
+            "anyof_bool": {"anyOf": [True, {"type": "integer"}]},
+            "oneof_typed": {"oneOf": [{"type": "integer"}, {"type": "string"}]},
+            "bool_false": False,
         },
+    )
+    doc = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
+    with caplog.at_level("WARNING", logger="cdm_data_loaders.converters.emitters.dlt"):
+        tables = DltEmitter(schema_name="u").emit(doc)["tables"]
+    cols = tables["u"]["columns"]
+    assert cols["null_only"]["data_type"] == "text"
+    assert cols["multi_union"]["data_type"] == "text"
+    assert cols["nullable_str"]["data_type"] == "text"
+    assert cols["anyof_bool"]["data_type"] == "text"
+    assert cols["oneof_typed"]["data_type"] == "bigint"
+    assert cols["bool_false"]["data_type"] == "text"
+
+    messages = "\n".join(r.getMessage() for r in caplog.records)
+    assert "Collapsing multi-type union" in messages
+    assert "Approximating 'anyOf'" in messages
+    assert "Approximating 'oneOf'" in messages
+    assert "Boolean schema for property 'bool_false'" in messages
+
+
+def test_emit_pass_column_hints_precision_and_timezone() -> None:
+    """DltEmitter emits precision and timezone column hints for timestamps, fixed lengths, and bit widths."""
+    ts_tz = TypedNode("string", hints=NodeHints(logical_type="timestamp-with-tz", timezone=True))
+    ts_no_tz = TypedNode("string", hints=NodeHints(logical_type="timestamp-without-tz", timezone=False))
+    fixed_len = TypedNode("string", hints=NodeHints(logical_type="fixed", length=16))
+    int_bits = TypedNode("integer", hints=NodeHints(bit_width=32))
+    hints_doc = SchemaDocument(
+        root=TypedNode(
+            "object",
+            properties=(
+                Field("ts_tz", ts_tz),
+                Field("ts_no_tz", ts_no_tz),
+                Field("fixed_len", fixed_len),
+                Field("int_bits", int_bits),
+            ),
+        )
+    )
+    hint_cols = DltEmitter(schema_name="h").emit(hints_doc)["tables"]["h"]["columns"]
+    ts_precision = 6
+    fixed_precision = 16
+    int_precision = 32
+    assert hint_cols["ts_tz"]["precision"] == ts_precision
+    assert hint_cols["ts_tz"]["timezone"] is True
+    assert hint_cols["ts_no_tz"]["precision"] == ts_precision
+    assert hint_cols["ts_no_tz"]["timezone"] is False
+    assert hint_cols["fixed_len"]["precision"] == fixed_precision
+    assert hint_cols["int_bits"]["precision"] == int_precision
+
+
+def test_emit_pass_native_restore_table_and_column_metadata() -> None:
+    """Native dlt provenance restores table and column metadata, nullable/precision None values, and descriptions."""
+    source = {
+        "root": {
+            "name": "root",
+            "description": "old root desc",
+            "columns": {
+                "c_named": {"name": "c_named", "data_type": "text", "nullable": True, "precision": None},
+                "c_any": {"data_type": "text", "nullable": False, "scale": None, "timezone": None},
+                "c_null_none": {"data_type": "bigint", "nullable": False},
+            },
+        },
+        "root__sub": {"name": "root__sub", "parent": "root", "description": "sub desc", "columns": {}},
     }
+    doc = DltReader().read(source)["root"]
+    # drop root description and override field nullability/type to exercise native metadata restoration
+    root_props = list(doc.root.properties)
+    c_named, c_any, c_null_none, sub_field = root_props
+    c_any_mod = replace(c_any, node=TypedNode("any", nullable=True, extensions=c_any.node.extensions))
+    c_null_none_mod = replace(c_null_none, node=replace(c_null_none.node, nullable=None))
+    doc_mod = replace(
+        doc,
+        root=replace(
+            doc.root,
+            annotations={},
+            properties=(c_named, c_any_mod, c_null_none_mod, sub_field),
+        ),
+    )
+    tables = DltEmitter(schema_name="s").emit(doc_mod)["tables"]
+    assert "description" not in tables["root"]
+    assert tables["root"]["name"] == "root"
+    assert tables["root"]["columns"]["c_named"]["name"] == "c_named"
+    assert tables["root"]["columns"]["c_named"]["precision"] is None
+    assert tables["root"]["columns"]["c_any"]["data_type"] is None
+    assert tables["root"]["columns"]["c_any"]["scale"] is None
+    assert tables["root"]["columns"]["c_any"]["timezone"] is None
+    assert tables["root"]["columns"]["c_null_none"]["nullable"] is None
+    assert tables["root__sub"]["description"] == "sub desc"
+    assert tables["root__sub"]["columns"] == {}

@@ -34,25 +34,27 @@ from pydantic import (
     SecretStr,
 )
 
-from cdm_data_loaders.coercion.pydantic import (
-    _comparable_sort_key,
-    _to_jsonable_recursive,
-    coerce_record_for_pyarrow,
+from cdm_data_loaders.coercion._arrow_core import comparable_sort_key
+from cdm_data_loaders.coercion.pydantic_to_arrow import (
+    coerce_pydantic_record_for_pyarrow,
+    to_jsonable_recursive,
+)
+from cdm_data_loaders.converters.exceptions.facades.pydantic_to_pyarrow import (
+    RecursiveNonJsonTypeError,
 )
 from cdm_data_loaders.converters.facades.pydantic_to_pyarrow import (
     PydanticToPyArrow,
-    RecursiveNonJsonTypeError,
     generate_pyarrow_schema,
 )
-from cdm_data_loaders.converters.readers.pydantic import (
+from cdm_data_loaders.converters.sources.pydantic.annotations import (
     BASE64_BYTES_MARKERS,
     NAIVE_DATETIME_MARKERS,
-    _collect_meta_items,
-    _ensure_model_complete,
+    collect_meta_items,
 )
-from tests.conftest import BASE_DIR
-from tests.converter_spec import Case, Run, load_cases
-from tests.pyarrow_pbt_helpers import (
+from cdm_data_loaders.converters.sources.pydantic.model_synthesis import ensure_model_complete
+from specs._loader.converter_spec import Case, Run, load_cases
+from tests.helpers.paths_and_constants import BASE_DIR
+from tests.helpers.pyarrow_pbt import (
     INT64_MAX,
     INT64_MIN,
     MAX_SAFE_DATE,
@@ -64,7 +66,7 @@ from tests.pyarrow_pbt_helpers import (
     safe_text_strategy,
     stripped_text_strategy,
 )
-from tests.pyarrow_spec_helpers import load_fixture_attr
+from tests.helpers.pyarrow_spec import load_fixture_attr
 
 PYDANTIC_DATA_DIR: Final[Path] = (BASE_DIR / "specs" / "schema_converters" / "pydantic_to_pyarrow").resolve()
 CASES: Final[tuple[Case, ...]] = tuple(
@@ -76,24 +78,11 @@ RUN_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 )
 
 
-def _load_model_class(path: Path) -> type[BaseModel]:
-    """Load the ``MODEL`` class attribute from a ``schema.py`` fixture.
-
-    :param path: Path to ``schema.py``.
-    :type path: Path
-    :return: Pydantic ``BaseModel`` subclass.
-    :rtype: type[BaseModel]
-    """
-    return load_fixture_attr(path, "MODEL", type)
-
-
 def _encode_utf8_base64(text: str) -> str:
     """Encode a UTF-8 string into an ASCII Base64 string for ``Base64Str`` validation.
 
-    :param text: Input UTF-8 string.
-    :type text: str
-    :return: Base64-encoded ASCII string.
-    :rtype: str
+    :param str text: Input UTF-8 string.
+    :return str: Base64-encoded ASCII string.
     """
     return base64.b64encode(text.encode("utf-8")).decode("ascii")
 
@@ -101,10 +90,8 @@ def _encode_utf8_base64(text: str) -> str:
 def _extract_constraints(metadata: list[Any]) -> dict[str, Any]:
     """Extract numeric, length, and decimal constraints from Pydantic/annotated-types metadata.
 
-    :param metadata: Sequence of annotation metadata objects.
-    :type metadata: list[Any]
-    :return: Dictionary of extracted constraint bounds.
-    :rtype: dict[str, Any]
+    :param list[Any] metadata: Sequence of annotation metadata objects.
+    :return dict[str, Any]: Dictionary of extracted constraint bounds.
     """
     constraints: dict[str, Any] = {}
     for item in metadata:
@@ -121,12 +108,9 @@ BASE64_STR_MARKERS: Final[tuple[Any, ...]] = get_args(Base64Str)[1:] if get_orig
 def _unwrap_annotation(annotation: Any, extra_meta: list[Any] | None = None) -> tuple[Any, dict[str, Any]]:  # noqa: ANN401
     """Unwrap PEP 695 ``TypeAliasType`` and ``Annotated`` wrappers, collecting constraint metadata.
 
-    :param annotation: Type annotation to unwrap.
-    :type annotation: Any
-    :param extra_meta: Outer field metadata list.
-    :type extra_meta: list[Any] | None
-    :return: Tuple of ``(base_annotation, constraints_dict)``.
-    :rtype: tuple[Any, dict[str, Any]]
+    :param Any annotation: Type annotation to unwrap.
+    :param list[Any] | None extra_meta: Outer field metadata list.
+    :return tuple[Any, dict[str, Any]]: Tuple of ``(base_annotation, constraints_dict)``.
     """
     collected: list[Any] = []
     cur = annotation
@@ -139,11 +123,11 @@ def _unwrap_annotation(annotation: Any, extra_meta: list[Any] | None = None) -> 
         if get_origin(cur) is Annotated:
             args = get_args(cur)
             cur = args[0]
-            collected.extend(_collect_meta_items(args[1:]))
+            collected.extend(collect_meta_items(args[1:]))
             continue
         break
     if extra_meta:
-        collected.extend(_collect_meta_items(extra_meta))
+        collected.extend(collect_meta_items(extra_meta))
 
     if cur is str and any(any(m is item or m == item for m in BASE64_STR_MARKERS) for item in collected):
         cur = Base64Str
@@ -158,10 +142,8 @@ def _unwrap_annotation(annotation: Any, extra_meta: list[Any] | None = None) -> 
 def _decimal_strategy(constraints: Mapping[str, Any]) -> SearchStrategy[Decimal]:
     """Build a Hypothesis strategy for ``Decimal`` values honoring ``max_digits`` and ``decimal_places``.
 
-    :param constraints: Extracted constraint dictionary.
-    :type constraints: Mapping[str, Any]
-    :return: Hypothesis strategy yielding ``Decimal`` values.
-    :rtype: SearchStrategy[Decimal]
+    :param Mapping[str, Any] constraints: Extracted constraint dictionary.
+    :return SearchStrategy[Decimal]: Hypothesis strategy yielding ``Decimal`` values.
     """
     max_digits = constraints.get("max_digits")
     decimal_places = constraints.get("decimal_places")
@@ -176,10 +158,8 @@ def _decimal_strategy(constraints: Mapping[str, Any]) -> SearchStrategy[Decimal]
 def _int_strategy(constraints: Mapping[str, Any]) -> SearchStrategy[int]:
     """Build a Hypothesis strategy for 64-bit signed integers honoring ``gt``/``ge``/``lt``/``le``.
 
-    :param constraints: Extracted constraint dictionary.
-    :type constraints: Mapping[str, Any]
-    :return: Hypothesis strategy yielding bounded integers.
-    :rtype: SearchStrategy[int]
+    :param Mapping[str, Any] constraints: Extracted constraint dictionary.
+    :return SearchStrategy[int]: Hypothesis strategy yielding bounded integers.
     """
     low = INT64_MIN
     high = INT64_MAX
@@ -223,12 +203,10 @@ FIXED_SCALAR_STRATEGIES: Final[dict[Any, SearchStrategy[Any]]] = {
 def _scalar_strategy(base_tp: Any, constraints: Mapping[str, Any]) -> SearchStrategy[Any]:  # noqa: ANN401
     """Build a Hypothesis strategy for scalar Python and Pydantic types.
 
-    :param base_tp: Unwrapped scalar type.
-    :type base_tp: Any
-    :param constraints: Extracted constraint dictionary.
-    :type constraints: Mapping[str, Any]
-    :return: Hypothesis strategy yielding scalar values.
-    :rtype: SearchStrategy[Any]
+    :param Any base_tp: Unwrapped scalar type.
+    :param Mapping[str, Any] constraints: Extracted constraint dictionary.
+    :return SearchStrategy[Any]: Hypothesis strategy yielding scalar values.
+    :raises ValueError: if the operation cannot be completed
     """
     if base_tp in FIXED_SCALAR_STRATEGIES:
         return FIXED_SCALAR_STRATEGIES[base_tp]
@@ -256,14 +234,10 @@ def _model_hits_limit(
 ) -> bool:
     """Return True if ``tp`` references a ``BaseModel`` whose expansion count has reached ``max_depth``.
 
-    :param tp: Type annotation to inspect.
-    :type tp: Any
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: True when expanding ``tp`` would exceed ``max_depth``.
-    :rtype: bool
+    :param Any tp: Type annotation to inspect.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return bool: True when expanding ``tp`` would exceed ``max_depth``.
     """
     base, _ = _unwrap_annotation(tp)
     if isinstance(base, type) and issubclass(base, BaseModel):
@@ -285,16 +259,11 @@ def _sequence_or_set_strategy(
 ) -> SearchStrategy[Any]:
     """Build a Hypothesis strategy for ``list``, ``set``, ``frozenset``, or ``deque`` annotations.
 
-    :param origin: Collection origin type.
-    :type origin: Any
-    :param elem_tp: Element type annotation.
-    :type elem_tp: Any
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding collection instances.
-    :rtype: SearchStrategy[Any]
+    :param Any origin: Collection origin type.
+    :param Any elem_tp: Element type annotation.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return SearchStrategy[Any]: Hypothesis strategy yielding collection instances.
     """
     if _model_hits_limit(elem_tp, model_counts, max_depth):
         return st.just(origin())
@@ -315,14 +284,10 @@ def _structured_type_strategy(
 ) -> SearchStrategy[Any] | None:
     """Build a Hypothesis strategy for ``Enum``, ``TypedDict``, or stdlib ``dataclass`` types.
 
-    :param base_tp: Unwrapped type annotation.
-    :type base_tp: Any
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: Hypothesis strategy or ``None``.
-    :rtype: SearchStrategy[Any] | None
+    :param Any base_tp: Unwrapped type annotation.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return SearchStrategy[Any] | None: Hypothesis strategy or ``None``.
     """
     if isinstance(base_tp, type) and issubclass(base_tp, Enum):
         return st.sampled_from(list(base_tp))
@@ -350,14 +315,10 @@ def _container_or_composite_strategy(
 ) -> SearchStrategy[Any] | None:
     """Build a Hypothesis strategy for unions, literals, enums, containers, dataclasses, or TypedDicts.
 
-    :param base_tp: Unwrapped type annotation.
-    :type base_tp: Any
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: Hypothesis strategy if ``base_tp`` is a composite/container type, otherwise ``None``.
-    :rtype: SearchStrategy[Any] | None
+    :param Any base_tp: Unwrapped type annotation.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return SearchStrategy[Any] | None: Hypothesis strategy if ``base_tp`` is a composite/container type, otherwise ``None``.
     """
     origin = get_origin(base_tp)
     args = get_args(base_tp)
@@ -401,16 +362,12 @@ def _base_model_dict_strategy(
 ) -> SearchStrategy[Any]:
     """Build a Hypothesis strategy yielding raw input dicts valid for ``model_cls.model_validate``.
 
-    :param model_cls: Pydantic ``BaseModel`` or ``RootModel`` subclass.
-    :type model_cls: type[BaseModel]
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding raw dicts (or unwrapped root values).
-    :rtype: SearchStrategy[Any]
+    :param type[BaseModel] model_cls: Pydantic ``BaseModel`` or ``RootModel`` subclass.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return SearchStrategy[Any]: Hypothesis strategy yielding raw dicts (or unwrapped root values).
     """
-    _ensure_model_complete(model_cls)
+    ensure_model_complete(model_cls)
     if issubclass(model_cls, RootModel):
         root_annotation = model_cls.model_fields["root"].annotation
         return _annotation_strategy(root_annotation, None, model_counts, max_depth)
@@ -442,16 +399,11 @@ def _annotation_strategy(
 ) -> SearchStrategy[Any]:
     """Build a Hypothesis strategy for any supported Pydantic field type annotation.
 
-    :param annotation: Field type annotation.
-    :type annotation: Any
-    :param field_meta: Optional ``FieldInfo.metadata`` list.
-    :type field_meta: list[Any] | None
-    :param model_counts: Active model expansion counts.
-    :type model_counts: Mapping[type[Any], int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding values matching ``annotation``.
-    :rtype: SearchStrategy[Any]
+    :param Any annotation: Field type annotation.
+    :param list[Any] | None field_meta: Optional ``FieldInfo.metadata`` list.
+    :param Mapping[type[Any], int] model_counts: Active model expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :return SearchStrategy[Any]: Hypothesis strategy yielding values matching ``annotation``.
     """
     base_tp, constraints = _unwrap_annotation(annotation, field_meta)
     if isinstance(base_tp, type) and issubclass(base_tp, BaseModel):
@@ -464,34 +416,21 @@ def _annotation_strategy(
     return _scalar_strategy(base_tp, constraints)
 
 
-def pydantic_raw_inputs_for_model(model_cls: type[BaseModel], *, max_depth: int = 3) -> SearchStrategy[dict[str, Any]]:
-    """Build a Hypothesis strategy yielding raw dicts valid for ``model_cls.model_validate``.
-
-    :param model_cls: Target Pydantic ``BaseModel`` subclass.
-    :type model_cls: type[BaseModel]
-    :param max_depth: Maximum recursion depth for self/mutually recursive models.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding raw record dictionaries.
-    :rtype: SearchStrategy[dict[str, Any]]
-    """
-    return _base_model_dict_strategy(model_cls, {}, max_depth)
-
-
 @pytest.mark.pbt
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 @given(data=st.data())
-def test_coerce_record_for_pyarrow_pbt_spec_cases(case: Case, run: Run, data: st.DataObject) -> None:
+def test_coerce_pydantic_record_for_pyarrow_pbt_spec_cases(case: Case, run: Run, data: st.DataObject) -> None:
     """Generated inputs for every Pydantic spec/example model validate, coerce, and round-trip through Parquet."""
-    model_cls = _load_model_class(case.schema)
+    model_cls = load_fixture_attr(case.schema, "MODEL", type)
     depth = int(run.params.get("max_recursion_depth", 2))
     by_alias = bool(run.params.get("by_alias", False))
     pa_schema = generate_pyarrow_schema(model_cls, max_recursion_depth=depth, by_alias=by_alias)
 
-    raw_input = data.draw(pydantic_raw_inputs_for_model(model_cls, max_depth=depth + 1))
+    raw_input = data.draw(_base_model_dict_strategy(model_cls, {}, max_depth=depth + 1))
     validated_instance = model_cls.model_validate(raw_input)
 
-    row_from_dict = coerce_record_for_pyarrow(raw_input, pa_schema, model=model_cls, by_alias=by_alias)
-    row_from_model = coerce_record_for_pyarrow(validated_instance, pa_schema, by_alias=by_alias)
+    row_from_dict = coerce_pydantic_record_for_pyarrow(raw_input, pa_schema, model=model_cls, by_alias=by_alias)
+    row_from_model = coerce_pydantic_record_for_pyarrow(validated_instance, pa_schema, by_alias=by_alias)
 
     assert row_from_dict == row_from_model
     assert_coerced_rows_roundtrip([row_from_model], pa_schema)
@@ -506,11 +445,11 @@ def test_coerce_record_for_pyarrow_pbt_spec_cases(case: Case, run: Run, data: st
     )
 )
 def test_set_coercion_sort_key_pbt_deterministic(items: list[int | str | None]) -> None:
-    """_comparable_sort_key sorts heterogeneous and nullable set elements deterministically without TypeError."""
+    """comparable_sort_key sorts heterogeneous and nullable set elements without TypeError."""
     unique_items = list(dict.fromkeys(items))
     reversed_items = unique_items[::-1]
-    sorted_forward = sorted(unique_items, key=_comparable_sort_key)
-    sorted_reverse = sorted(reversed_items, key=_comparable_sort_key)
+    sorted_forward = sorted(unique_items, key=comparable_sort_key)
+    sorted_reverse = sorted(reversed_items, key=comparable_sort_key)
     assert sorted_forward == sorted_reverse
     if None in unique_items:
         assert sorted_forward[-1] is None
@@ -519,18 +458,18 @@ def test_set_coercion_sort_key_pbt_deterministic(items: list[int | str | None]) 
 @pytest.mark.pbt
 @given(data=st.data(), depth=st.integers(min_value=1, max_value=3))
 def test_to_jsonable_recursive_pbt_always_serializable(data: st.DataObject, depth: int) -> None:
-    """_to_jsonable_recursive converts arbitrary RecursiveCladeRecord instances into valid JSON structures."""
+    """to_jsonable_recursive converts arbitrary RecursiveCladeRecord instances into valid JSON structures."""
     schema_path = PYDANTIC_DATA_DIR / "spec" / "10_bounded_recursion" / "schema.py"
-    model_cls = _load_model_class(schema_path)
-    raw_input = data.draw(pydantic_raw_inputs_for_model(model_cls, max_depth=depth + 2))
+    model_cls = load_fixture_attr(schema_path, "MODEL", type)
+    raw_input = data.draw(_base_model_dict_strategy(model_cls, {}, max_depth=depth + 2))
     instance = model_cls.model_validate(raw_input)
 
-    jsonable = _to_jsonable_recursive(instance)
+    jsonable = to_jsonable_recursive(instance)
     encoded = json.dumps(jsonable)
     assert isinstance(json.loads(encoded), dict)
 
     pa_schema = generate_pyarrow_schema(model_cls, max_recursion_depth=depth)
-    row = coerce_record_for_pyarrow(instance, pa_schema)
+    row = coerce_pydantic_record_for_pyarrow(instance, pa_schema)
     assert_coerced_rows_roundtrip([row], pa_schema)
 
 
@@ -559,7 +498,7 @@ def test_recursive_non_json_pydantic_type_pbt_rejected(
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS[:10])
 def test_pydantic_converter_determinism_and_codegen_pbt(case: Case, run: Run) -> None:
     """PydanticToPyArrow.convert and convert_to_python produce identical schemas across all spec cases."""
-    model_cls = _load_model_class(case.schema)
+    model_cls = load_fixture_attr(case.schema, "MODEL", type)
     depth = int(run.params.get("max_recursion_depth", 2))
     by_alias = bool(run.params.get("by_alias", False))
     converter = PydanticToPyArrow(max_recursion_depth=depth, by_alias=by_alias)

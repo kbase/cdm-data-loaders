@@ -1,5 +1,5 @@
 # Error specification fixtures for the XSD -> PyArrow converter.
-# `code` must match the `code` of an XsdToPyArrowError subclass in cdm_data_loaders.converters.facades.xsd_to_pyarrow.
+# `code` must match the `code` of an XsdToPyArrowError subclass in cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow.
 # `file` is relative to this directory. `match` is a regex applied to the exception message.
 errors:
   - file: empty_schema.xsd
@@ -42,6 +42,11 @@ errors:
     code: E5
     match: xs:anyAttribute
     description: "`<xs:anyAttribute processContents=\"skip\"/>`"
+  - file: nested_wildcard_any_attribute.xsd
+    xml_tag: entry
+    code: E5
+    match: xs:anyAttribute
+    description: Nested child `complexType` declares `<xs:anyAttribute processContents="skip"/>`.
   - file: cdata_variety.xsd
     xml_tag: root
     code: E5
@@ -72,6 +77,11 @@ errors:
     code: E8
     match: collision
     description: Attribute `id` (field `_id`) and child element `_id` in the same type.
+  - file: attr_text_name_collision.xsd
+    xml_tag: entry
+    code: E8
+    match: collision
+    description: Attribute `_text` (field `__text`) and text content `__text` in the same type.
   - file: nested_date_under_recursion.xsd
     xml_tag: entry
     code: E9

@@ -1,0 +1,54 @@
+table: gtdb_vs_ncbi
+raw_source: gtdb_vs_ncbi/derived/species.csv
+post_qsv_source: gtdb_vs_ncbi/post_qsv/species.csv
+selection_source: gtdb_vs_ncbi/post_qsv/species.selection.json
+pre_transform_stage_source: gtdb_vs_ncbi/stages/species.pre_transform.json
+post_transform_stage_source: gtdb_vs_ncbi/stages/species.post_transform.json
+rows:
+- id: row11-species-archaea-methanogaster-a-sp030604085
+  row_index: 0
+  matched_criteria:
+  - 'gtdb_taxon: pattern:polyphyletic_taxon'
+  - 'ncbi_taxon_list: modal value'
+  columns:
+    gtdb_taxon:
+      raw: s__Methanogaster_A sp030604085
+      post_qsv: s__Methanogaster_A sp030604085
+      post_transform: gtdb:s__Methanogaster_A sp030604085
+    ncbi_taxon_list:
+      raw: s__(g__) 100.0%
+      post_qsv: s__(g__) 100.0%
+      post_transform:
+      - raw_value: s__(g__) 100.0%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: genus
+        percent: '100.00'
+- id: row12-species-bacteria-myxococcus-llanfairpwllgwyng
+  row_index: 1
+  matched_criteria:
+  - 'gtdb_taxon: longest'
+  - 'n_genomes: shortest nonempty'
+  - 'n_ncbi_taxa: shortest nonempty'
+  - 'rank: enum:species'
+  - 'rank: longest'
+  - 'rank: modal value'
+  columns:
+    gtdb_taxon:
+      raw: s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis
+      post_qsv: s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis
+      post_transform: gtdb:s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis
+    ncbi_taxon_list:
+      raw: s__(g__) 83.33%, s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis 16.67%
+      post_qsv: s__(g__) 83.33%, s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis 16.67%
+      post_transform:
+      - raw_value: s__(g__) 83.33%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: genus
+        percent: '83.33'
+      - raw_value: s__Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis 16.67%
+        name: Myxococcus llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogochensis
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '16.67'

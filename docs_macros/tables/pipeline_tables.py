@@ -1,0 +1,240 @@
+"""Live pipeline configuration, column-type, preset, dialect, and rejected-schema table builders."""
+
+import json
+from enum import Enum
+from types import MappingProxyType
+from typing import Any, Final
+
+from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import convert_xsv_schema_to_pyarrow
+from cdm_data_loaders.converters.sources.json_schema.strict_scalars import NON_EXTENDABLE_SCALAR_HINTS
+from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
+from cdm_data_loaders.pipelines.presets.pubmed import PubMedXmlToPyArrowSettings
+from cdm_data_loaders.pipelines.presets.uniprot_cdm import (
+    UniProtSettings,
+    UniRef50CdmSettings,
+    UniRef90CdmSettings,
+    UniRef100CdmSettings,
+)
+from cdm_data_loaders.pipelines.presets.uniprot_xml import (
+    UniProtXmlToPyArrowSettings,
+    UniRef50XmlToPyArrowSettings,
+    UniRef90XmlToPyArrowSettings,
+    UniRef100XmlToPyArrowSettings,
+)
+from cdm_data_loaders.pipelines.xmltopyarrow.settings import XmlToPyArrowSettings
+from cdm_data_loaders.readers.xsv.duckdb_reader import resolve_duckdb_column_config
+from cdm_data_loaders.validation.jsonschema.dereference import dereference_schema
+from cdm_data_loaders.validation.jsonschema.metaschema import (
+    SUPPORTED_JSONSCHEMA_DRAFT_URIS,
+    get_xsv_config_schema,
+    resolve_jsonschema_validator,
+)
+from cdm_data_loaders.validation.jsonschema.models import ValidatedXsvSchema
+from cdm_data_loaders.validation.jsonschema.xsv_config import XsvConfig
+from docs_macros.constants import PIPELINE_SPECS_ROOT
+from docs_macros.tables.models import (
+    RejectedColumnRow,
+    SupportedDraftRow,
+    XmlPresetRow,
+    XsvColumnTypeRow,
+    XsvConfigRow,
+)
+from specs._loader.converter_spec import load_cases
+
+XMLTOPYARROW_SETTINGS_CLASSES: Final[tuple[type[XmlToPyArrowSettings], ...]] = (
+    XmlToPyArrowSettings,
+    UniProtXmlToPyArrowSettings,
+    UniProtSettings,
+    UniRef50XmlToPyArrowSettings,
+    UniRef50CdmSettings,
+    UniRef90XmlToPyArrowSettings,
+    UniRef90CdmSettings,
+    UniRef100XmlToPyArrowSettings,
+    UniRef100CdmSettings,
+    PubMedXmlToPyArrowSettings,
+)
+
+REJECTED_COLUMN_DESCRIPTIONS: Final[MappingProxyType[str, str]] = MappingProxyType(
+    {
+        "table_name": "Target entity table name (`None` for level-mode file pre-processor errors)",
+        "source_file": "Input file path relative to `input_dir`",
+        "line_no": "1-based physical line number in `source_file` (`None` for file-level errors)",
+        "raw_record": "Stripped raw input line (`None` for file-level errors)",
+        "error_detail": "Parser error message, JSON-encoded list of schema errors, or pre-processor error",
+    }
+)
+
+
+NON_CONSTRAINT_SCHEMA_KEYS: Final[frozenset[str]] = frozenset({"description", "default"})
+
+
+def build_xsv_config_rows() -> tuple[XsvConfigRow, ...]:
+    """Extract ``x-xsv-config`` metaschema and ``XsvConfig`` field mapping rows.
+
+    :return tuple[XsvConfigRow, ...]: Tuple of ``XsvConfigRow`` records.
+    """
+    config_schema = get_xsv_config_schema()
+    props: dict[str, Any] = {key: value for key, value in config_schema["properties"].items() if key != "$ref"}
+    fields_by_alias = {
+        field_info.alias or name: (name, field_info) for name, field_info in XsvConfig.model_fields.items()
+    }
+    rows: list[XsvConfigRow] = []
+    for raw_key, prop_schema in props.items():
+        constraint_dict = {k: v for k, v in prop_schema.items() if k not in NON_CONSTRAINT_SCHEMA_KEYS}
+        target_field, field_info = fields_by_alias[raw_key]
+        if field_info.is_required():
+            rows.append(
+                XsvConfigRow.model_validate(
+                    {
+                        "key": raw_key,
+                        "constraint_json": constraint_dict,
+                        "target_field": target_field,
+                        "is_required": True,
+                        "default_repr": None,
+                    }
+                )
+            )
+        else:
+            default_val = field_info.default.value if isinstance(field_info.default, Enum) else field_info.default
+            rows.append(
+                XsvConfigRow.model_validate(
+                    {
+                        "key": raw_key,
+                        "constraint_json": constraint_dict,
+                        "target_field": target_field,
+                        "is_required": False,
+                        "default_repr": repr(default_val),
+                    }
+                )
+            )
+    return tuple(rows)
+
+
+def _build_xsv_column_probes() -> list[dict[str, Any]]:
+    """Derive XSV column probes from scalar type hints and the XSV specification case schemas.
+
+    :return list[dict[str, Any]]: Ordered list of distinct column JSON Schema dicts.
+    """
+    seen: set[str] = set()
+    probes: list[dict[str, Any]] = []
+
+    def add_probe(probe: dict[str, Any]) -> None:
+        """Record ``probe`` if its canonical JSON key has not been seen.
+
+        :param dict[str, Any] probe: Column JSON Schema dictionary.
+        :return None: None.
+        """
+        key = json.dumps(probe, sort_keys=True)
+        if key not in seen:
+            seen.add(key)
+            probes.append(probe)
+
+    for scalar_type in (*NON_EXTENDABLE_SCALAR_HINTS, "string"):
+        add_probe({"type": scalar_type})
+        add_probe({"type": [scalar_type, "null"]})
+
+    for case in load_cases(PIPELINE_SPECS_ROOT / "xsv" / "spec"):
+        raw_schema = json.loads(case.schema.read_text(encoding="utf-8"))
+        deref = dereference_schema(raw_schema)
+        props = deref.get("properties", {})
+        for prop_schema in props.values():
+            cleaned = {k: v for k, v in prop_schema.items() if k not in {"title", "description"}}
+            add_probe(cleaned)
+
+    return probes
+
+
+def build_xsv_column_type_rows() -> tuple[XsvColumnTypeRow, ...]:
+    """Extract XSV column type and nullability rows from ``convert_xsv_schema_to_pyarrow`` and DuckDB config.
+
+    :return tuple[XsvColumnTypeRow, ...]: Tuple of ``XsvColumnTypeRow`` records.
+    """
+    rows: list[XsvColumnTypeRow] = []
+    for probe in _build_xsv_column_probes():
+        raw_schema: dict[str, Any] = {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "required": ["col"],
+            "properties": {"col": dict(probe)},
+            "x-xsv-config": {"x-has-header-line": True, "x-headers": ["col"]},
+        }
+        pa_schema = convert_xsv_schema_to_pyarrow(ValidatedXsvSchema(jsonschema=raw_schema))
+        pa_field = pa_schema.field("col")
+        duckdb_cfg = resolve_duckdb_column_config(["col"], pa_schema)
+        duckdb_dtype = str(duckdb_cfg["columns"]["col"])
+        force_not_null = "col" in duckdb_cfg.get("force_not_null", [])
+        rows.append(
+            XsvColumnTypeRow.model_validate(
+                {
+                    "json_schema": probe,
+                    "duckdb_dtype": duckdb_dtype,
+                    "force_not_null": force_not_null,
+                    "arrow_type_expr": pa_field.type,
+                    "nullable": pa_field.nullable,
+                }
+            )
+        )
+    return tuple(rows)
+
+
+def build_xmltopyarrow_preset_rows() -> tuple[XmlPresetRow, ...]:
+    """Extract XML-to-PyArrow base and preset settings rows from ``XMLTOPYARROW_SETTINGS_CLASSES``.
+
+    :return tuple[XmlPresetRow, ...]: Tuple of ``XmlPresetRow`` records.
+    """
+    rows: list[XmlPresetRow] = []
+    for cls in XMLTOPYARROW_SETTINGS_CLASSES:
+        cli_name = str(cls.model_config.get("cli_prog_name", ""))
+        dataset_default = getattr(cls, "dataset_name", None)
+        xml_level = getattr(cls, "xml_level", None)
+        xml_tag = getattr(cls, "xml_tag", None)
+        root_tag = getattr(cls, "root_tag", None)
+        table_name = getattr(cls, "table_name", None)
+        glob_default = cls.model_fields["file_glob"].default
+        preprocessors = getattr(cls, "DEFAULT_FILE_PREPROCESSORS", ())
+        rows.append(
+            XmlPresetRow.model_validate(
+                {
+                    "cli_name": cli_name,
+                    "settings_class_name": cls.__name__,
+                    "dataset_repr": repr(dataset_default) if isinstance(dataset_default, str) else None,
+                    "xml_level": xml_level if isinstance(xml_level, int) else None,
+                    "root_tag_repr": repr(root_tag) if isinstance(xml_level, int) else None,
+                    "xml_tag_repr": repr(xml_tag) if isinstance(xml_tag, str) else None,
+                    "table_name_repr": repr(table_name) if isinstance(xml_tag, str) else None,
+                    "file_glob_repr": repr(glob_default),
+                    "preprocessors": preprocessors,
+                }
+            )
+        )
+    return tuple(rows)
+
+
+def build_jsonlines_jsonschema_draft_rows() -> tuple[SupportedDraftRow, ...]:
+    """Extract supported JSON Schema draft URI and validator class rows via ``resolve_jsonschema_validator``.
+
+    :return tuple[SupportedDraftRow, ...]: Tuple of ``SupportedDraftRow`` records.
+    """
+    rows: list[SupportedDraftRow] = []
+    for uri in SUPPORTED_JSONSCHEMA_DRAFT_URIS:
+        validator_cls = resolve_jsonschema_validator({"$schema": uri})
+        rows.append(SupportedDraftRow(schema_uri=uri, validator_class_name=validator_cls.__name__))
+    return tuple(rows)
+
+
+def build_rejected_schema_rows() -> tuple[RejectedColumnRow, ...]:
+    """Extract ``REJECTED_PYARROW_SCHEMA`` column rows for the rejected schema reference table.
+
+    :return tuple[RejectedColumnRow, ...]: Tuple of ``RejectedColumnRow`` records.
+    """
+    return tuple(
+        RejectedColumnRow.model_validate(
+            {
+                "name": field.name,
+                "arrow_type_expr": field.type,
+                "nullable": field.nullable,
+                "description": REJECTED_COLUMN_DESCRIPTIONS.get(field.name, "—"),
+            }
+        )
+        for field in REJECTED_PYARROW_SCHEMA
+    )

@@ -1,0 +1,10 @@
+[
+  {
+    "col_a": 10,
+    "col_b": "alpha"
+  },
+  {
+    "col_a": 20,
+    "col_b": "beta"
+  }
+]

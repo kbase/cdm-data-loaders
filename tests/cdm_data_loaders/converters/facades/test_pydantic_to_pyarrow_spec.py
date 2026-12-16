@@ -1,12 +1,11 @@
 """Specification tests for Pydantic-to-PyArrow schema generation and model/record coercion.
 
 Cases, rules and error fixtures are declared in manifests under ``specs/schema_converters/pydantic_to_pyarrow``
-(``rules.yaml``, ``*/case.yaml`` and ``spec/errors/manifest.yaml``). The same manifests generate
-``docs/pydantic_to_pyarrow_specification.md`` via ``scripts/gen_converter_spec.py``.
+(``rules.yaml``, ``*/case.yaml`` and ``spec/errors/manifest.yaml``). The same manifests render
+``docs/pydantic_to_pyarrow_specification.md`` via ``docs_macros`` Jinja2 templates.
 """
 
 import datetime as dt
-import json
 from collections import deque
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -20,34 +19,35 @@ from _pytest.mark.structures import ParameterSet
 from frozendict import frozendict
 from pydantic import AwareDatetime, BaseModel, Field, NaiveDatetime, RootModel, computed_field
 
-from cdm_data_loaders.coercion.pydantic import coerce_record_for_pyarrow
-from cdm_data_loaders.converters.facades.pydantic_to_pyarrow import (
+from cdm_data_loaders.coercion.pydantic_to_arrow import coerce_pydantic_record_for_pyarrow
+from cdm_data_loaders.converters.exceptions.facades.pydantic_to_pyarrow import (
     PYDANTIC_TO_PYARROW_ERRORS,
     EmptyModelError,
     InvalidDecimalConstraintsError,
     InvalidPydanticModelError,
     NonStringMapKeyError,
     NonStructRootError,
-    PydanticToPyArrow,
     PydanticToPyArrowError,
     RecursiveNonJsonTypeError,
     UnconstrainedFieldError,
     UnsupportedFieldTypeError,
+)
+from cdm_data_loaders.converters.facades.pydantic_to_pyarrow import (
+    PydanticToPyArrow,
     generate_pyarrow_schema,
     resolve_scalar_type,
 )
-from scripts.gen_converter_spec import PYDANTIC_TO_PYARROW, render
-from tests.conftest import BASE_DIR
-from tests.converter_spec import Case, ErrorCase, RuleCatalogue, Run, load_cases, load_error_cases, load_rules
-from tests.pyarrow_spec_helpers import (
+from specs._loader.converter_spec import Case, ErrorCase, Run, load_cases, load_error_cases
+from tests.helpers.paths_and_constants import BASE_DIR
+from tests.helpers.pyarrow_spec import (
     assert_expected_table_valid,
     assert_rows_and_table_match_expected,
     assert_schema_matches_expected,
     load_fixture_attr,
+    load_json_records,
 )
 
-PYDANTIC_DATA_DIR: Path = (BASE_DIR / "specs" / "schema_converters" / "pydantic_to_pyarrow").resolve()
-RULES: Final[RuleCatalogue] = load_rules(PYDANTIC_DATA_DIR / "rules.yaml")
+PYDANTIC_DATA_DIR: Final[Path] = (BASE_DIR / "specs" / "schema_converters" / "pydantic_to_pyarrow").resolve()
 CASES: Final[tuple[Case, ...]] = tuple(
     load_cases(PYDANTIC_DATA_DIR / "spec") + load_cases(PYDANTIC_DATA_DIR / "examples")
 )
@@ -66,18 +66,16 @@ ERROR_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 )
 
 
-def _load_model_class(path: Path) -> Any:  # noqa: ANN401
-    """Load the ``MODEL`` class attribute from a ``schema.py`` fixture."""
-    return load_fixture_attr(path, "MODEL", object)
+def _load_pydantic_model_class(path: Path) -> type[BaseModel]:
+    """Load a ``BaseModel`` subclass ``MODEL`` attribute from a ``schema.py`` fixture.
 
-
-def _load_json_records(path: Path) -> list[dict[str, Any]]:
-    """Load a list of JSON record objects from disk."""
-    loaded = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(loaded, list):
-        msg = f"Expected a list of JSON records in {path}, got {type(loaded)}"
+    :raises TypeError: if not issubclass(model_cls, BaseModel)
+    """
+    model_cls = load_fixture_attr(path, "MODEL", type)
+    if not issubclass(model_cls, BaseModel):
+        msg = f"Expected MODEL in {path} to be a BaseModel subclass, got {model_cls!r}"
         raise TypeError(msg)
-    return loaded
+    return model_cls
 
 
 def _max_recursion_depth(run: Run) -> int:
@@ -90,43 +88,11 @@ def _by_alias(run: Run) -> bool:
     return bool(run.params.get("by_alias", False))
 
 
-def test_manifests_pass_consistency() -> None:
-    """Verify rule coverage, fixture file existence, and error code coverage."""
-    unknown = {f"{case.suite}/{case.name}": sorted(set(case.rules) - RULES.rules.keys()) for case in CASES}
-    assert {name: ids for name, ids in unknown.items() if ids} == {}
-
-    used_rules = {rule_id for case in CASES for rule_id in case.rules}
-    assert sorted(RULES.rules.keys() - used_rules) == []
-
-    paths = [p for case in CASES for p in (case.schema, case.expected_schema)]
-    paths += [p for case in CASES for run in case.runs for p in (run.data, run.expected_json, run.expected_table)]
-    paths += [err.file for err in ERROR_CASES]
-    assert [str(p) for p in paths if not p.is_file()] == []
-
-    listed_errors = {err.file for err in ERROR_CASES}
-    on_disk_errors = set((PYDANTIC_DATA_DIR / "spec" / "errors").glob("*.py"))
-    assert sorted(str(p) for p in on_disk_errors - listed_errors) == []
-
-    assert len(ERRORS_BY_CODE) == len(PYDANTIC_TO_PYARROW_ERRORS)
-    assert all(cls.code and cls.title and cls.__doc__ for cls in PYDANTIC_TO_PYARROW_ERRORS)
-    manifest_codes = {err.code for err in ERROR_CASES}
-    assert sorted(manifest_codes - ERRORS_BY_CODE.keys()) == []
-    assert sorted(ERRORS_BY_CODE.keys() - manifest_codes) == []
-
-
-@pytest.mark.docs
-def test_specification_document_pass_up_to_date() -> None:
-    """Verify the committed specification document matches the output of scripts/gen_converter_spec.py."""
-    assert PYDANTIC_TO_PYARROW.output.read_text(encoding="utf-8") == render(PYDANTIC_TO_PYARROW), (
-        "docs are stale: run `uv run python -m scripts.gen_converter_spec`"
-    )
-
-
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_fixtures_pass_records_and_expected_table_validate(case: Case, run: Run) -> None:
     """Verify input records validate against the Pydantic model and expected table matches expected JSON and schema."""
-    model_cls = _load_model_class(case.schema)
-    records = _load_json_records(run.data)
+    model_cls = _load_pydantic_model_class(case.schema)
+    records = load_json_records(run.data)
     for record in records:
         model_cls.model_validate(record)
     assert_expected_table_valid(
@@ -142,7 +108,7 @@ def test_fixtures_pass_records_and_expected_table_validate(case: Case, run: Run)
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_generate_pyarrow_schema_pass_cases(case: Case, run: Run) -> None:
     """Verify generate_pyarrow_schema and PydanticToPyArrow produce the exact expected PyArrow schema and table."""
-    model_cls = _load_model_class(case.schema)
+    model_cls = load_fixture_attr(case.schema, "MODEL", object)
     depth = _max_recursion_depth(run)
     by_alias = _by_alias(run)
 
@@ -160,35 +126,42 @@ def test_generate_pyarrow_schema_pass_cases(case: Case, run: Run) -> None:
     assert empty_table.schema.equals(pa_schema, check_metadata=True)
 
 
+@pytest.mark.parametrize(
+    "from_model",
+    [
+        pytest.param(False, id="raw-dict"),
+        pytest.param(True, id="validated-model"),
+    ],
+)
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
-def test_coerce_record_for_pyarrow_pass_cases(case: Case, run: Run) -> None:
-    """Verify coerce_record_for_pyarrow produces identical expected tables from dicts and validated BaseModels."""
-    model_cls = _load_model_class(case.schema)
+def test_coerce_pydantic_record_for_pyarrow_pass_cases(case: Case, run: Run, from_model: bool) -> None:
+    """Verify coerce_pydantic_record_for_pyarrow produces identical expected tables from dicts and validated BaseModels."""
+    model_cls = load_fixture_attr(case.schema, "MODEL", object)
     depth = _max_recursion_depth(run)
     by_alias = _by_alias(run)
     pa_schema = generate_pyarrow_schema(model_cls, max_recursion_depth=depth, by_alias=by_alias)
-    raw_records = _load_json_records(run.data)
+    raw_records = load_json_records(run.data)
 
-    rows_from_dict = [
-        coerce_record_for_pyarrow(record, pa_schema, model=model_cls, by_alias=by_alias) for record in raw_records
-    ]
+    if from_model:
+        validated_cls = _load_pydantic_model_class(case.schema)
+        rows = [
+            coerce_pydantic_record_for_pyarrow(validated_cls.model_validate(record), pa_schema, by_alias=by_alias)
+            for record in raw_records
+        ]
+    else:
+        rows = [
+            coerce_pydantic_record_for_pyarrow(record, pa_schema, model=model_cls, by_alias=by_alias)
+            for record in raw_records
+        ]
     assert_rows_and_table_match_expected(
-        rows_from_dict, pa_schema, run.expected_json, run.expected_table, table_attr=run.table_attr
-    )
-
-    rows_from_model = [
-        coerce_record_for_pyarrow(model_cls.model_validate(record), pa_schema, by_alias=by_alias)
-        for record in raw_records
-    ]
-    assert_rows_and_table_match_expected(
-        rows_from_model, pa_schema, run.expected_json, run.expected_table, table_attr=run.table_attr
+        rows, pa_schema, run.expected_json, run.expected_table, table_attr=run.table_attr
     )
 
 
 @pytest.mark.parametrize("err", ERROR_PARAMS)
 def test_generate_pyarrow_schema_fail_error_manifest(err: ErrorCase) -> None:
     """Verify each error fixture raises the expected PydanticToPyArrowError subclass."""
-    model_cls = _load_model_class(err.file)
+    model_cls = load_fixture_attr(err.file, "MODEL", object)
     with pytest.raises(ERRORS_BY_CODE[err.code], match=err.match):
         generate_pyarrow_schema(model_cls)
 
@@ -285,62 +258,80 @@ def test_resolve_scalar_type_fail_invalid_annotations(
         resolve_scalar_type(annotation)
 
 
-def test_generate_pyarrow_schema_pass_edge_cases() -> None:
-    """Verify schema generation for parameterized type aliases, TypedDict Required/NotRequired, and tuple unpack."""
-    type BoxedList[T] = list[T]
-    type PairTuple = tuple[int, str]
-    type KeyA = Literal["a"]
-    type KeyB = Literal["b"]
+type _BoxedList[T] = list[T]
+type _PairTuple = tuple[int, str]
+type _KeyA = Literal["a"]
+type _KeyB = Literal["b"]
 
-    class DetailedDict(TypedDict, total=False):
-        req_field: Required[str]
-        opt_field: NotRequired[int]
 
-    @dataclass
-    class DefaultedDataclass:
-        count: int = 5
-        items: list[str] = field(default_factory=list)
+class _DetailedDict(TypedDict, total=False):
+    req_field: Required[str]
+    opt_field: NotRequired[int]
 
-    class ChildA(BaseModel):
-        shared: int
 
-    class ChildB(BaseModel):
-        shared: int
+@dataclass
+class _DefaultedDataclass:
+    count: int = 5
+    items: list[str] = field(default_factory=list)
 
-    class RootUnionModel(RootModel[ChildA | ChildB]):
-        pass
 
-    class EdgeCaseModel(BaseModel):
-        boxed: BoxedList[int]
-        aliased_tuple: PairTuple
-        td: DetailedDict
-        dc: DefaultedDataclass
-        same_list_union: list[int] | set[int]
-        literal_key_map: dict[Literal["a", "b"], int]
-        union_key_map: dict[KeyA | KeyB, int]
-        excluded_field: str = Field(default="skip", exclude=True)
+class _ChildA(BaseModel):
+    shared: int
 
-        @computed_field
-        @property
-        def computed_val(self) -> int:
-            return 1
 
-    pa_schema = generate_pyarrow_schema(EdgeCaseModel)
-    assert pa_schema.field("boxed").type == pa.list_(pa.field("item", pa.int64(), nullable=False))
-    assert pa_schema.field("aliased_tuple").type == pa.struct(
-        [
-            pa.field("item_0", pa.int64(), nullable=False, metadata={"pydantic_type": "integer"}),
-            pa.field("item_1", pa.string(), nullable=False, metadata={"pydantic_type": "string"}),
-        ]
-    )
-    td_struct = pa_schema.field("td").type
-    assert td_struct.field("req_field").nullable is False
-    assert td_struct.field("opt_field").nullable is True
-    assert "excluded_field" not in pa_schema.names
-    assert "computed_val" in pa_schema.names
+class _ChildB(BaseModel):
+    shared: int
 
-    root_union_schema = generate_pyarrow_schema(RootUnionModel)
-    assert root_union_schema.field("shared").type == pa.int64()
+
+class _RootUnionModel(RootModel[_ChildA | _ChildB]):
+    pass
+
+
+class _EdgeCaseModel(BaseModel):
+    boxed: _BoxedList[int]
+    aliased_tuple: _PairTuple
+    td: _DetailedDict
+    dc: _DefaultedDataclass
+    same_list_union: list[int] | set[int]
+    literal_key_map: dict[Literal["a", "b"], int]
+    union_key_map: dict[_KeyA | _KeyB, int]
+    excluded_field: str = Field(default="skip", exclude=True)
+
+    @computed_field
+    @property
+    def computed_val(self) -> int:
+        """Return a constant computed integer field."""
+        return 1
+
+
+@pytest.mark.parametrize(
+    ("model_cls", "case_id"),
+    [
+        pytest.param(_EdgeCaseModel, "edge-case-model", id="edge-case-model"),
+        pytest.param(_RootUnionModel, "root-union-model", id="root-union-model"),
+    ],
+)
+def test_generate_pyarrow_schema_pass_edge_cases(
+    model_cls: type[BaseModel],
+    case_id: str,
+) -> None:
+    """Verify schema generation for parameterized type aliases, TypedDict Required or NotRequired, and root unions."""
+    pa_schema = generate_pyarrow_schema(model_cls)
+    if case_id == "edge-case-model":
+        assert pa_schema.field("boxed").type == pa.list_(pa.field("item", pa.int64(), nullable=False))
+        assert pa_schema.field("aliased_tuple").type == pa.struct(
+            [
+                pa.field("item_0", pa.int64(), nullable=False, metadata={"pydantic_type": "integer"}),
+                pa.field("item_1", pa.string(), nullable=False, metadata={"pydantic_type": "string"}),
+            ]
+        )
+        td_struct = pa_schema.field("td").type
+        assert td_struct.field("req_field").nullable is False
+        assert td_struct.field("opt_field").nullable is True
+        assert "excluded_field" not in pa_schema.names
+        assert "computed_val" in pa_schema.names
+    else:
+        assert pa_schema.field("shared").type == pa.int64()
 
 
 type _CyclicAlias = str | list[_CyclicAlias]
@@ -422,8 +413,8 @@ def test_generate_pyarrow_schema_fail_additional_error_branches(
         generate_pyarrow_schema(model_cls)
 
 
-def test_coerce_record_for_pyarrow_pass_unvalidated_and_boundary_coercions() -> None:
-    """Verify coerce_record_for_pyarrow handles unvalidated dicts, RootModels, dataclasses, and temporal/binary inputs."""
+def test_coerce_pydantic_record_for_pyarrow_pass_unvalidated_and_boundary_coercions() -> None:
+    """Verify coerce_pydantic_record_for_pyarrow handles unvalidated dicts, RootModels, dataclasses, and temporal/binary inputs."""
 
     @dataclass
     class InnerDc:
@@ -468,7 +459,7 @@ def test_coerce_record_for_pyarrow_pass_unvalidated_and_boundary_coercions() -> 
 
     expected_count = 10
     expected_ratio = 2.5
-    coerced = coerce_record_for_pyarrow(raw_input, pa_schema)
+    coerced = coerce_pydantic_record_for_pyarrow(raw_input, pa_schema)
     assert "undeclared_extra" not in coerced
     assert coerced["count"] == expected_count
     assert coerced["ratio"] == expected_ratio
@@ -488,7 +479,7 @@ def test_coerce_record_for_pyarrow_pass_unvalidated_and_boundary_coercions() -> 
 @pytest.mark.parametrize(("case", "run"), RUN_PARAMS)
 def test_convert_to_python_pass_cases(case: Case, run: Run) -> None:
     """PydanticToPyArrow.convert_to_python renders an executable module whose SCHEMA matches convert()."""
-    model_cls = _load_model_class(case.schema)
+    model_cls = load_fixture_attr(case.schema, "MODEL", object)
     converter = PydanticToPyArrow(max_recursion_depth=_max_recursion_depth(run), by_alias=_by_alias(run))
     expected = converter.convert(model_cls)
     py_source = converter.convert_to_python(model_cls)

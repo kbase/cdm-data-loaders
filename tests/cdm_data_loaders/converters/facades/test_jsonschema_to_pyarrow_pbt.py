@@ -14,15 +14,20 @@ from hypothesis import strategies as st
 from hypothesis.strategies import SearchStrategy
 from jsonschema import Draft202012Validator
 
-from cdm_data_loaders.coercion.pyarrow import coerce_record_for_pyarrow
+from cdm_data_loaders.coercion.json_to_arrow import coerce_json_record_for_pyarrow
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import (
+    RecursiveNonJsonTypeError,
+)
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import (
     JSONSchemaToPyArrow,
-    RecursiveNonJsonTypeError,
     generate_pyarrow_schema,
 )
-from tests.conftest import BASE_DIR
-from tests.converter_spec import Case, Run, load_cases
-from tests.pyarrow_pbt_helpers import (
+from cdm_data_loaders.converters.sources.json_schema.strict_combinators import (
+    merge_ref_target_and_siblings,
+)
+from specs._loader.converter_spec import Case, Run, load_cases
+from tests.helpers.paths_and_constants import BASE_DIR
+from tests.helpers.pyarrow_pbt import (
     INT32_MAX,
     INT32_MIN,
     INT64_MAX,
@@ -35,6 +40,7 @@ from tests.pyarrow_pbt_helpers import (
     iso_time_str_strategy,
     safe_text_strategy,
 )
+from tests.helpers.pyarrow_spec import load_json_object
 
 JSONSCHEMA_DATA_DIR: Final[Path] = (BASE_DIR / "specs" / "schema_converters" / "jsonschema_to_pyarrow").resolve()
 CASES: Final[tuple[Case, ...]] = tuple(
@@ -46,28 +52,11 @@ CASE_RUN_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 )
 
 
-def _load_json_object(path: Path) -> dict[str, Any]:
-    """Load a JSON object from disk.
-
-    :param path: Path to the JSON file.
-    :type path: Path
-    :return: Parsed JSON dictionary.
-    :rtype: dict[str, Any]
-    """
-    loaded = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(loaded, dict):
-        msg = f"Expected a JSON object in {path}, got {type(loaded)}"
-        raise TypeError(msg)
-    return loaded
-
-
 def _strip_crlf(text: str) -> str:
     """Strip trailing carriage returns and newlines produced by Python regex ``$`` matching.
 
-    :param text: Generated regex string.
-    :type text: str
-    :return: String without trailing CR/LF characters.
-    :rtype: str
+    :param str text: Generated regex string.
+    :return str: String without trailing CR/LF characters.
     """
     return text.rstrip("\r\n")
 
@@ -75,10 +64,8 @@ def _strip_crlf(text: str) -> str:
 def _string_strategy(node: Mapping[str, Any]) -> SearchStrategy[str]:
     """Build a Hypothesis strategy for a JSON Schema ``string`` node.
 
-    :param node: JSON Schema node dictionary.
-    :type node: Mapping[str, Any]
-    :return: Hypothesis strategy yielding conforming strings.
-    :rtype: SearchStrategy[str]
+    :param Mapping[str, Any] node: JSON Schema node dictionary.
+    :return SearchStrategy[str]: Hypothesis strategy yielding conforming strings.
     """
     encoding = node.get("contentEncoding")
     if encoding in {"base64", "base16"}:
@@ -113,10 +100,8 @@ def _string_strategy(node: Mapping[str, Any]) -> SearchStrategy[str]:
 def _integer_strategy(node: Mapping[str, Any]) -> SearchStrategy[int]:
     """Build a Hypothesis strategy for a JSON Schema ``integer`` node within Arrow int32/int64 bounds.
 
-    :param node: JSON Schema node dictionary.
-    :type node: Mapping[str, Any]
-    :return: Hypothesis strategy yielding bounded integers.
-    :rtype: SearchStrategy[int]
+    :param Mapping[str, Any] node: JSON Schema node dictionary.
+    :return SearchStrategy[int]: Hypothesis strategy yielding bounded integers.
     """
     is_int32 = node.get("format") == "int32"
     low = INT32_MIN if is_int32 else INT64_MIN
@@ -135,10 +120,8 @@ def _integer_strategy(node: Mapping[str, Any]) -> SearchStrategy[int]:
 def _number_strategy(node: Mapping[str, Any]) -> SearchStrategy[float | int]:
     """Build a Hypothesis strategy for a JSON Schema ``number`` node.
 
-    :param node: JSON Schema node dictionary.
-    :type node: Mapping[str, Any]
-    :return: Hypothesis strategy yielding finite floats or exact multiples.
-    :rtype: SearchStrategy[float | int]
+    :param Mapping[str, Any] node: JSON Schema node dictionary.
+    :return SearchStrategy[float | int]: Hypothesis strategy yielding finite floats or exact multiples.
     """
     mult = node.get("multipleOf")
     if isinstance(mult, int | float) and mult > 0:
@@ -154,12 +137,10 @@ def _number_strategy(node: Mapping[str, Any]) -> SearchStrategy[float | int]:
 def _resolve_ref_target(ref: str, defs: Mapping[str, Any]) -> tuple[str, Mapping[str, Any]]:
     """Resolve a local ``#/$defs/<name>`` reference against ``defs``.
 
-    :param ref: JSON Reference URI string.
-    :type ref: str
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :return: Tuple of ``(def_name, target_schema_dict)``.
-    :rtype: tuple[str, Mapping[str, Any]]
+    :param str ref: JSON Reference URI string.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :return tuple[str, Mapping[str, Any]]: Tuple of ``(def_name, target_schema_dict)``.
+    :raises ValueError: if not ref.startswith(prefix)
     """
     prefix = "#/$defs/"
     if not ref.startswith(prefix):
@@ -177,16 +158,11 @@ def _hits_recursion_limit(
 ) -> bool:
     """Return True if ``node`` directly references a ``$defs`` entry that has reached ``max_depth``.
 
-    :param node: JSON Schema node dictionary.
-    :type node: Mapping[str, Any]
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :param ref_counts: Active reference expansion counts per ``$defs`` key.
-    :type ref_counts: Mapping[str, int]
-    :param max_depth: Maximum allowed reference depth.
-    :type max_depth: int
-    :return: True when expanding ``node`` would exceed ``max_depth``.
-    :rtype: bool
+    :param Mapping[str, Any] node: JSON Schema node dictionary.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :param Mapping[str, int] ref_counts: Active reference expansion counts per ``$defs`` key.
+    :param int max_depth: Maximum allowed reference depth.
+    :return bool: True when expanding ``node`` would exceed ``max_depth``.
     """
     ref = node.get("$ref")
     if isinstance(ref, str):
@@ -199,12 +175,9 @@ def _hits_recursion_limit(
 def _merge_object_branches(base: Mapping[str, Any], extra: Mapping[str, Any]) -> dict[str, Any]:
     """Merge ``properties`` and ``required`` from ``extra`` into ``base``.
 
-    :param base: Base object schema dictionary.
-    :type base: Mapping[str, Any]
-    :param extra: Additional object schema constraints to merge.
-    :type extra: Mapping[str, Any]
-    :return: Merged object schema dictionary.
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] base: Base object schema dictionary.
+    :param Mapping[str, Any] extra: Additional object schema constraints to merge.
+    :return dict[str, Any]: Merged object schema dictionary.
     """
     merged = dict(base)
     props = {**base.get("properties", {}), **extra.get("properties", {})}
@@ -219,18 +192,19 @@ def _merge_object_branches(base: Mapping[str, Any], extra: Mapping[str, Any]) ->
 def _expand_all_of(node: Mapping[str, Any], defs: Mapping[str, Any]) -> dict[str, Any]:
     """Flatten ``allOf`` branches into a single merged object schema node.
 
-    :param node: JSON Schema node dictionary.
-    :type node: Mapping[str, Any]
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :return: Schema dictionary with ``allOf`` merged into ``properties`` and ``required``.
-    :rtype: dict[str, Any]
+    :param Mapping[str, Any] node: JSON Schema node dictionary.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :return dict[str, Any]: Schema dictionary with ``allOf`` merged into ``properties`` and ``required``.
     """
     if "allOf" not in node:
         return dict(node)
     merged = {k: v for k, v in node.items() if k != "allOf"}
     for branch in node["allOf"]:
-        resolved = _resolve_ref_target(branch["$ref"], defs)[1] if "$ref" in branch else branch
+        resolved = (
+            merge_ref_target_and_siblings(_resolve_ref_target(branch["$ref"], defs)[1], branch)
+            if "$ref" in branch
+            else branch
+        )
         merged = _merge_object_branches(merged, _expand_all_of(resolved, defs))
     return merged
 
@@ -238,10 +212,8 @@ def _expand_all_of(node: Mapping[str, Any], defs: Mapping[str, Any]) -> dict[str
 def _conditional_branches(node: Mapping[str, Any]) -> list[dict[str, Any]] | None:
     """Split an ``if``/``then``/``else`` object schema into two concrete branch schemas.
 
-    :param node: JSON Schema node dictionary.
-    :type node: Mapping[str, Any]
-    :return: Two branch dictionaries if ``if`` is present, otherwise ``None``.
-    :rtype: list[dict[str, Any]] | None
+    :param Mapping[str, Any] node: JSON Schema node dictionary.
+    :return list[dict[str, Any]] | None: Two branch dictionaries if ``if`` is present, otherwise ``None``.
     """
     if "if" not in node:
         return None
@@ -267,16 +239,11 @@ def _array_strategy(
 ) -> SearchStrategy[list[Any]]:
     """Build a Hypothesis strategy for a JSON Schema ``array`` node (list or closed ``prefixItems`` tuple).
 
-    :param node: JSON Schema array node.
-    :type node: Mapping[str, Any]
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :param ref_counts: Active reference expansion counts per ``$defs`` key.
-    :type ref_counts: Mapping[str, int]
-    :param max_depth: Maximum allowed reference depth.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding lists.
-    :rtype: SearchStrategy[list[Any]]
+    :param Mapping[str, Any] node: JSON Schema array node.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :param Mapping[str, int] ref_counts: Active reference expansion counts per ``$defs`` key.
+    :param int max_depth: Maximum allowed reference depth.
+    :return SearchStrategy[list[Any]]: Hypothesis strategy yielding lists.
     """
     prefix_items = node.get("prefixItems")
     if isinstance(prefix_items, list):
@@ -312,16 +279,11 @@ def _map_object_strategy(
 ) -> SearchStrategy[dict[str, Any]]:
     """Build a Hypothesis strategy for a dynamic map ``object`` (``additionalProperties`` or ``patternProperties``).
 
-    :param node: JSON Schema map object node.
-    :type node: Mapping[str, Any]
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :param ref_counts: Active reference expansion counts per ``$defs`` key.
-    :type ref_counts: Mapping[str, int]
-    :param max_depth: Maximum allowed reference depth.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding string-keyed map dictionaries.
-    :rtype: SearchStrategy[dict[str, Any]]
+    :param Mapping[str, Any] node: JSON Schema map object node.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :param Mapping[str, int] ref_counts: Active reference expansion counts per ``$defs`` key.
+    :param int max_depth: Maximum allowed reference depth.
+    :return SearchStrategy[dict[str, Any]]: Hypothesis strategy yielding string-keyed map dictionaries.
     """
     pattern_props = node.get("patternProperties")
     if isinstance(pattern_props, Mapping) and pattern_props:
@@ -355,16 +317,11 @@ def _object_strategy(
 ) -> SearchStrategy[dict[str, Any]]:
     """Build a Hypothesis strategy for a fixed-property or map JSON Schema ``object`` node.
 
-    :param node: JSON Schema object node.
-    :type node: Mapping[str, Any]
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :param ref_counts: Active reference expansion counts per ``$defs`` key.
-    :type ref_counts: Mapping[str, int]
-    :param max_depth: Maximum allowed reference depth.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding conforming object dictionaries.
-    :rtype: SearchStrategy[dict[str, Any]]
+    :param Mapping[str, Any] node: JSON Schema object node.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :param Mapping[str, int] ref_counts: Active reference expansion counts per ``$defs`` key.
+    :param int max_depth: Maximum allowed reference depth.
+    :return SearchStrategy[dict[str, Any]]: Hypothesis strategy yielding conforming object dictionaries.
     """
     expanded = _expand_all_of(node, defs)
     cond_branches = _conditional_branches(expanded)
@@ -422,16 +379,11 @@ def _combinator_strategy(
 ) -> SearchStrategy[Any] | None:
     """Build a strategy when ``node`` contains ``anyOf`` or ``oneOf`` branches.
 
-    :param node: JSON Schema node dictionary.
-    :type node: Mapping[str, Any]
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :param ref_counts: Active reference expansion counts per ``$defs`` key.
-    :type ref_counts: Mapping[str, int]
-    :param max_depth: Maximum allowed reference depth.
-    :type max_depth: int
-    :return: Combined branch strategy or ``None`` if no combinator keyword is present.
-    :rtype: SearchStrategy[Any] | None
+    :param Mapping[str, Any] node: JSON Schema node dictionary.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :param Mapping[str, int] ref_counts: Active reference expansion counts per ``$defs`` key.
+    :param int max_depth: Maximum allowed reference depth.
+    :return SearchStrategy[Any] | None: Combined branch strategy or ``None`` if no combinator keyword is present.
     """
     branches = node.get("anyOf") or node.get("oneOf")
     if not isinstance(branches, list):
@@ -459,21 +411,18 @@ def _node_strategy(
 ) -> SearchStrategy[Any]:
     """Build a Hypothesis strategy for any supported Draft 2020-12 JSON Schema node.
 
-    :param node: JSON Schema node dictionary.
-    :type node: Mapping[str, Any]
-    :param defs: Root ``$defs`` mapping.
-    :type defs: Mapping[str, Any]
-    :param ref_counts: Active reference expansion counts per ``$defs`` key.
-    :type ref_counts: Mapping[str, int]
-    :param max_depth: Maximum allowed reference depth.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding values valid against ``node``.
-    :rtype: SearchStrategy[Any]
+    :param Mapping[str, Any] node: JSON Schema node dictionary.
+    :param Mapping[str, Any] defs: Root ``$defs`` mapping.
+    :param Mapping[str, int] ref_counts: Active reference expansion counts per ``$defs`` key.
+    :param int max_depth: Maximum allowed reference depth.
+    :return SearchStrategy[Any]: Hypothesis strategy yielding values valid against ``node``.
+    :raises ValueError: if the operation cannot be completed
     """
     if "$ref" in node:
         def_name, target = _resolve_ref_target(node["$ref"], defs)
         next_counts = {**ref_counts, def_name: ref_counts.get(def_name, 0) + 1}
-        return _node_strategy(target, defs, next_counts, max_depth)
+        merged_target = merge_ref_target_and_siblings(target, node, exclude_keys=frozenset({"$ref", "$defs"}))
+        return _node_strategy(merged_target, defs, next_counts, max_depth)
 
     if "const" in node or "enum" in node:
         return st.just(node["const"]) if "const" in node else st.sampled_from(node["enum"])
@@ -506,12 +455,9 @@ def _node_strategy(
 def json_records_for_schema(schema: Mapping[str, Any], *, max_depth: int = 3) -> SearchStrategy[dict[str, Any]]:
     """Build a Hypothesis strategy generating valid top-level record dicts for a Draft 2020-12 JSON Schema.
 
-    :param schema: Root Draft 2020-12 JSON Schema dictionary.
-    :type schema: Mapping[str, Any]
-    :param max_depth: Maximum recursion depth for ``$defs`` cycles.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding top-level record dictionaries.
-    :rtype: SearchStrategy[dict[str, Any]]
+    :param Mapping[str, Any] schema: Root Draft 2020-12 JSON Schema dictionary.
+    :param int max_depth: Maximum recursion depth for ``$defs`` cycles.
+    :return SearchStrategy[dict[str, Any]]: Hypothesis strategy yielding top-level record dictionaries.
     """
     defs = schema.get("$defs", {})
     return _node_strategy(schema, defs, {}, max_depth)
@@ -520,9 +466,9 @@ def json_records_for_schema(schema: Mapping[str, Any], *, max_depth: int = 3) ->
 @pytest.mark.pbt
 @pytest.mark.parametrize(("case", "run"), CASE_RUN_PARAMS)
 @given(data=st.data())
-def test_coerce_record_for_pyarrow_pbt_spec_cases(case: Case, run: Run, data: st.DataObject) -> None:
+def test_coerce_json_record_for_pyarrow_pbt_spec_cases(case: Case, run: Run, data: st.DataObject) -> None:
     """Generated records for every spec/example JSON Schema validate, coerce, and round-trip through Parquet."""
-    raw_schema = _load_json_object(case.schema)
+    raw_schema = load_json_object(case.schema)
     depth = int(run.params.get("max_recursion_depth", 2))
     pa_schema = generate_pyarrow_schema(raw_schema, max_recursion_depth=depth)
     validator = Draft202012Validator(raw_schema)
@@ -530,11 +476,11 @@ def test_coerce_record_for_pyarrow_pbt_spec_cases(case: Case, run: Run, data: st
     record = data.draw(json_records_for_schema(raw_schema, max_depth=depth + 1))
     validator.validate(record)
 
-    coerced = coerce_record_for_pyarrow(record, pa_schema)
+    coerced = coerce_json_record_for_pyarrow(record, pa_schema)
     assert_coerced_rows_roundtrip([coerced], pa_schema)
 
     record_with_extra = {**record, "__undeclared_extra_field__": "ignored"}
-    coerced_with_extra = coerce_record_for_pyarrow(record_with_extra, pa_schema)
+    coerced_with_extra = coerce_json_record_for_pyarrow(record_with_extra, pa_schema)
     assert "__undeclared_extra_field__" not in coerced_with_extra
     assert coerced_with_extra == coerced
 
@@ -548,7 +494,7 @@ def test_coerce_record_for_pyarrow_pbt_spec_cases(case: Case, run: Run, data: st
 def test_recursion_cutoff_pbt_json_valid(depth: int, leaf_label: str, leaf_weight: int) -> None:
     """Recursive JSON Schema trees exceeding max_recursion_depth serialize truncated subtrees as valid JSON."""
     schema_path = JSONSCHEMA_DATA_DIR / "spec" / "06_recursion_depth" / "schema.json"
-    raw_schema = _load_json_object(schema_path)
+    raw_schema = load_json_object(schema_path)
     pa_schema = generate_pyarrow_schema(raw_schema, max_recursion_depth=depth)
 
     node: dict[str, Any] = {"label": leaf_label, "weight": leaf_weight}
@@ -558,7 +504,7 @@ def test_recursion_cutoff_pbt_json_valid(depth: int, leaf_label: str, leaf_weigh
     record = {"id": "rec-1", "tree": node}
     Draft202012Validator(raw_schema).validate(record)
 
-    coerced = coerce_record_for_pyarrow(record, pa_schema)
+    coerced = coerce_json_record_for_pyarrow(record, pa_schema)
     assert_coerced_rows_roundtrip([coerced], pa_schema)
 
     cursor: Any = coerced["tree"]

@@ -8,39 +8,43 @@ from unittest.mock import MagicMock, patch
 import pyarrow as pa
 import pytest
 import xmlschema
+from lxml import etree
 from pydantic import ValidationError
 from pydantic_settings import CliApp, SettingsError
 
 import cdm_data_loaders.pipelines.xmltopyarrow.settings as xmltopyarrow_settings_module
-from cdm_data_loaders.converters.core.guards import DEFAULT_MAX_RECURSION_DEPTH
 from cdm_data_loaders.converters.facades.xsd_to_pyarrow import (
     generate_pyarrow_schema,
     generate_pyarrow_schemas_at_level,
 )
-from cdm_data_loaders.converters.readers.xsd import load_schema
-from cdm_data_loaders.core.fields import DEFAULTS, XML_GZ_FILE_GLOB
-from cdm_data_loaders.core.preprocessors import validate_md5_sidecar
+from cdm_data_loaders.core.fields import DEFAULTS
+from cdm_data_loaders.core.md5_preprocessor import validate_md5_sidecar
 from cdm_data_loaders.core.registry import ArrowSchemaRegistry
 from cdm_data_loaders.core.settings import CtsSettings
-from cdm_data_loaders.pipelines.xmltopyarrow.settings import (
-    ENTRY_TABLE_NAME,
-    ENTRY_XML_TAG,
+from cdm_data_loaders.pipelines.presets.pubmed import (
     PUBMED_PIPELINE_NAME,
     PUBMED_ROOT_TAG,
     PUBMED_XSD_FILE,
+    PubMedXmlToPyArrowSettings,
+)
+from cdm_data_loaders.pipelines.presets.uniprot_xml import (
     UNIPROT_PIPELINE_NAME,
     UNIPROT_XSD_FILE,
     UNIREF_FIFTY,
     UNIREF_HUNDRED,
     UNIREF_NINETY,
     UNIREF_XSD_FILE,
-    LevelPresetXmlToPyArrowSettings,
-    PresetXmlToPyArrowSettings,
-    PubMedXmlToPyArrowSettings,
     UniProtXmlToPyArrowSettings,
     UniRef50XmlToPyArrowSettings,
     UniRef90XmlToPyArrowSettings,
     UniRef100XmlToPyArrowSettings,
+)
+from cdm_data_loaders.pipelines.xml_common import XML_GZ_FILE_GLOB
+from cdm_data_loaders.pipelines.xmltopyarrow.settings import (
+    ENTRY_TABLE_NAME,
+    ENTRY_XML_TAG,
+    LevelPresetXmlToPyArrowSettings,
+    PresetXmlToPyArrowSettings,
     XmlToPyArrowSettings,
 )
 from cdm_data_loaders.schemas.pubmed.schema import SCHEMAS as PUBMED_SCHEMAS
@@ -48,7 +52,8 @@ from cdm_data_loaders.schemas.uniprot.schema import SCHEMA as UNIPROT_SCHEMA
 from cdm_data_loaders.schemas.uniprot.schema import SCHEMAS as UNIPROT_SCHEMAS
 from cdm_data_loaders.schemas.uniref.schema import SCHEMA as UNIREF_SCHEMA
 from cdm_data_loaders.schemas.uniref.schema import SCHEMAS as UNIREF_SCHEMAS
-from tests.helpers import register_temp_module, settings_to_argv
+from cdm_data_loaders.utils.recursion import DEFAULT_MAX_RECURSION_DEPTH
+from tests.helpers.cli_assertions import register_temp_module, settings_to_argv
 
 UNIREF_LIKE_XSD: Final[str] = "uniref_like.xsd"
 
@@ -104,7 +109,7 @@ def test_xmltopyarrow_settings_pass_schema_properties_populated_when_xsd_file_se
     assert isinstance(settings.xsd_schema, xmlschema.XMLSchema)
     assert settings.schema_map is not None
     expected_schema = generate_pyarrow_schema(
-        load_schema(xsd_file),
+        xmlschema.XMLSchema(xsd_file),
         "entry",
         max_recursion_depth=DEFAULT_MAX_RECURSION_DEPTH,
     )
@@ -121,7 +126,7 @@ def test_xmltopyarrow_settings_pass_custom_max_recursion_depth_controls_pyarrow_
     """Custom max_recursion_depth is forwarded to generate_pyarrow_schema."""
     xsd_file = copy_xsd_fixture("self_referential.xsd")
     settings = settings_factory(xsd_file=xsd_file, xml_tag="node", table_name="node", max_recursion_depth=depth)
-    expected_schema = generate_pyarrow_schema(load_schema(xsd_file), "node", max_recursion_depth=depth)
+    expected_schema = generate_pyarrow_schema(xmlschema.XMLSchema(xsd_file), "node", max_recursion_depth=depth)
 
     assert settings.schema_map is not None
     assert settings.schema_map.registry["node"].equals(expected_schema, check_metadata=True)
@@ -153,7 +158,7 @@ def test_xmltopyarrow_settings_fail_xml_tag_not_in_xsd_raises_validation_error(
         settings_factory(xsd_file=xsd_file, xml_tag="nonExistentTag")
 
 
-SUBCLASS_CASES = [
+SUBCLASS_CASES: Final = [
     pytest.param(UniProtXmlToPyArrowSettings, UNIPROT_PIPELINE_NAME, UNIPROT_XSD_FILE, UNIPROT_SCHEMA, id="uniprot"),
     pytest.param(UniRef50XmlToPyArrowSettings, UNIREF_FIFTY, UNIREF_XSD_FILE, UNIREF_SCHEMA, id="uniref50"),
     pytest.param(UniRef90XmlToPyArrowSettings, UNIREF_NINETY, UNIREF_XSD_FILE, UNIREF_SCHEMA, id="uniref90"),
@@ -208,6 +213,7 @@ def test_subclass_xmltopyarrow_settings_pass_cli(
     assert cli_settings.schema_map == ArrowSchemaRegistry(registry={"entry": expected_schema})
 
 
+@pytest.mark.parametrize("via_cli", [False, True], ids=["python-kwargs", "cli-args"])
 @pytest.mark.parametrize(
     "settings_cls",
     [
@@ -231,24 +237,27 @@ def test_subclass_xmltopyarrow_settings_fail_locked_fields(
     settings_cls: type[XmlToPyArrowSettings],
     locked_field: str,
     flag: str,
+    via_cli: bool,
 ) -> None:
     """UniProt and UniRef settings subclasses reject overrides of locked preset fields in Python and CLI."""
     assert locked_field not in settings_cls.model_fields
-    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
-        settings_factory(settings_cls, **{locked_field: "custom"})
-    base_argv = settings_to_argv(settings_factory(CtsSettings))
-    with pytest.raises(SettingsError, match=f"unrecognized arguments: {flag}"):
-        CliApp.run(settings_cls, cli_args=[*base_argv, flag, "custom"])
+    if via_cli:
+        base_argv = settings_to_argv(settings_factory(CtsSettings))
+        with pytest.raises(SettingsError, match=f"unrecognized arguments: {flag}"):
+            CliApp.run(settings_cls, cli_args=[*base_argv, flag, "custom"])
+    else:
+        with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+            settings_factory(settings_cls, **{locked_field: "custom"})
 
 
 def test_preset_xmltopyarrow_settings_pass_base_defaults(
     settings_factory: Callable[..., Any],
     copy_xsd_fixture: Callable[[str], str],
 ) -> None:
-    """PresetXmlToPyArrowSettings subclasses inherit default table_name and xml_tag as 'entry' and use _PRECOMPUTED_SCHEMA."""
+    """PresetXmlToPyArrowSettings subclasses inherit default table_name and xml_tag as 'entry' and use PRECOMPUTED_SCHEMA."""
 
     class CustomPresetSettings(PresetXmlToPyArrowSettings):
-        _PRECOMPUTED_SCHEMA: ClassVar[pa.Schema] = UNIREF_SCHEMA
+        PRECOMPUTED_SCHEMA: ClassVar[pa.Schema] = UNIREF_SCHEMA
 
     xsd_path = copy_xsd_fixture(UNIREF_LIKE_XSD)
     settings = settings_factory(
@@ -268,9 +277,9 @@ def test_preset_xmltopyarrow_settings_fail_missing_precomputed_schema(
     settings_factory: Callable[..., Any],
     copy_xsd_fixture: Callable[[str], str],
 ) -> None:
-    """PresetXmlToPyArrowSettings raises ValidationError when _PRECOMPUTED_SCHEMA is not defined on the class."""
+    """PresetXmlToPyArrowSettings raises ValidationError when PRECOMPUTED_SCHEMA is not defined on the class."""
     xsd_path = copy_xsd_fixture(UNIREF_LIKE_XSD)
-    with pytest.raises(ValidationError, match="_PRECOMPUTED_SCHEMA"):
+    with pytest.raises(ValidationError, match="PRECOMPUTED_SCHEMA"):
         settings_factory(
             PresetXmlToPyArrowSettings,
             dataset_name="preset_ds",
@@ -324,7 +333,7 @@ def test_xmltopyarrow_settings_pass_skips_input_schema_generation_when_transform
         expected_map = ArrowSchemaRegistry(
             registry={
                 "entry": generate_pyarrow_schema(
-                    load_schema(xsd_file),
+                    xmlschema.XMLSchema(xsd_file),
                     "entry",
                     max_recursion_depth=DEFAULT_MAX_RECURSION_DEPTH,
                 )
@@ -364,7 +373,7 @@ def test_xmltopyarrow_settings_pass_level_mode_populates_pyarrow_schemas(
     assert settings.pyarrow_schema is None
     assert set(settings.pyarrow_schemas.keys()) == {"PubmedArticle", "PubmedBookArticle", "DeleteCitation"}
     expected_schemas = generate_pyarrow_schemas_at_level(
-        load_schema(PUBMED_XSD_FILE),
+        xmlschema.XMLSchema(PUBMED_XSD_FILE),
         1,
         root_tag=PUBMED_ROOT_TAG,
     )
@@ -410,12 +419,19 @@ def test_xmltopyarrow_settings_fail_mutually_exclusive_or_invalid_level_args(
         settings_factory(xsd_file=xsd_file, **kwargs)
 
 
+@pytest.mark.parametrize("via_cli", [False, True], ids=["python-kwargs", "cli-args"])
 def test_pubmed_xmltopyarrow_settings_pass_defaults_and_cli(
     settings_factory: Callable[..., Any],
+    via_cli: bool,
 ) -> None:
     """PubMedXmlToPyArrowSettings defaults dataset_name, xml_level, root_tag, xsd_file, and precomputed SCHEMAS."""
+    base_argv = settings_to_argv(settings_factory(CtsSettings)) if via_cli else []
     with patch.object(xmltopyarrow_settings_module, "generate_pyarrow_schemas_at_level") as mock_gen_schemas:
-        settings = settings_factory(PubMedXmlToPyArrowSettings)
+        settings = (
+            CliApp.run(PubMedXmlToPyArrowSettings, cli_args=base_argv)
+            if via_cli
+            else settings_factory(PubMedXmlToPyArrowSettings)
+        )
 
     mock_gen_schemas.assert_not_called()
     assert settings.dataset_name == PUBMED_PIPELINE_NAME
@@ -429,20 +445,11 @@ def test_pubmed_xmltopyarrow_settings_pass_defaults_and_cli(
     assert isinstance(settings.xsd_schema, xmlschema.XMLSchema)
     assert settings.pyarrow_schema is None
     assert settings.pyarrow_schemas == dict(PUBMED_SCHEMAS)
-
-    base_settings = settings_factory(CtsSettings)
-    base_argv = settings_to_argv(base_settings)
-    cli_settings = CliApp.run(PubMedXmlToPyArrowSettings, cli_args=base_argv)
-    assert cli_settings.dataset_name == PUBMED_PIPELINE_NAME
-    assert cli_settings.file_glob == XML_GZ_FILE_GLOB
-    assert cli_settings.get_file_preprocessors() == (validate_md5_sidecar,)
-    assert cli_settings.xml_level == 1
-    assert cli_settings.root_tag is None
-    assert cli_settings.pyarrow_schemas == dict(PUBMED_SCHEMAS)
     assert UNIPROT_SCHEMAS["entry"] is UNIPROT_SCHEMA
     assert UNIREF_SCHEMAS["entry"] is UNIREF_SCHEMA
 
 
+@pytest.mark.parametrize("via_cli", [False, True], ids=["python-kwargs", "cli-args"])
 @pytest.mark.parametrize(
     ("locked_field", "flag"),
     [
@@ -456,23 +463,26 @@ def test_pubmed_xmltopyarrow_settings_fail_locked_fields(
     settings_factory: Callable[..., Any],
     locked_field: str,
     flag: str,
+    via_cli: bool,
 ) -> None:
     """PubMedXmlToPyArrowSettings rejects overrides of locked preset fields in Python and CLI."""
     assert locked_field not in PubMedXmlToPyArrowSettings.model_fields
-    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
-        settings_factory(PubMedXmlToPyArrowSettings, **{locked_field: "custom"})
-    base_argv = settings_to_argv(settings_factory(CtsSettings))
-    with pytest.raises(SettingsError, match=f"unrecognized arguments: {flag}"):
-        CliApp.run(PubMedXmlToPyArrowSettings, cli_args=[*base_argv, flag, "custom"])
+    if via_cli:
+        base_argv = settings_to_argv(settings_factory(CtsSettings))
+        with pytest.raises(SettingsError, match=f"unrecognized arguments: {flag}"):
+            CliApp.run(PubMedXmlToPyArrowSettings, cli_args=[*base_argv, flag, "custom"])
+    else:
+        with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+            settings_factory(PubMedXmlToPyArrowSettings, **{locked_field: "custom"})
 
 
 def test_level_preset_xmltopyarrow_settings_fail_missing_precomputed_schemas(
     settings_factory: Callable[..., Any],
     copy_xsd_fixture: Callable[[str], str],
 ) -> None:
-    """LevelPresetXmlToPyArrowSettings raises ValidationError when _PRECOMPUTED_SCHEMAS is not defined on the class."""
+    """LevelPresetXmlToPyArrowSettings raises ValidationError when PRECOMPUTED_SCHEMAS is not defined on the class."""
     xsd_path = copy_xsd_fixture(UNIREF_LIKE_XSD)
-    with pytest.raises(ValidationError, match="_PRECOMPUTED_SCHEMAS"):
+    with pytest.raises(ValidationError, match="PRECOMPUTED_SCHEMAS"):
         settings_factory(
             LevelPresetXmlToPyArrowSettings,
             dataset_name="preset_ds",
@@ -517,3 +527,121 @@ def test_xmltopyarrow_settings_pass_skips_pyarrow_schema_generation_for_jsonl_fo
     assert settings.pyarrow_schemas == {}
     assert gen_single_spy.call_count == 0
     assert gen_level_spy.call_count == 0
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "expected_message"),
+    [
+        pytest.param(
+            {"xml_level": 1, "xml_tag": "entry"},
+            "xml_level cannot be combined with xml_tag or table_name",
+            id="xml_level_with_xml_tag",
+        ),
+        pytest.param(
+            {"table_name": None, "xml_tag": None},
+            "Missing required field(s) when xml_level is not set: table_name, xml_tag",
+            id="missing_both_table_and_tag",
+        ),
+        pytest.param(
+            {"table_name": "entry", "xml_tag": "entry", "root_tag": "UniRef50"},
+            "root_tag can only be specified when xml_level is set",
+            id="root_tag_without_xml_level",
+        ),
+    ],
+)
+def test_xmltopyarrow_settings_validate_target_selection_exact_messages(
+    settings_factory: Callable[..., XmlToPyArrowSettings],
+    kwargs: dict[str, Any],
+    expected_message: str,
+) -> None:
+    """Target selection validation raises ValidationError with exact error messages."""
+    with pytest.raises(ValidationError) as exc_info:
+        settings_factory(xsd_file=str(PUBMED_XSD_FILE), **kwargs)
+    assert exc_info.value.errors()[0]["msg"] == f"Value error, {expected_message}"
+
+
+def test_xmltopyarrow_settings_level_mode_with_jsonl_validates_transforms_against_converters(
+    monkeypatch: pytest.MonkeyPatch,
+    settings_factory: Callable[..., XmlToPyArrowSettings],
+) -> None:
+    """In level mode with use_pyarrow=False, table validation uses xml_level_converters keys."""
+    transforms_mod = register_temp_module(
+        monkeypatch,
+        "_test_xmltopyarrow_level_jsonl_transforms",
+        TABLE_TRANSFORMS={"PubmedArticle": lambda r: {"PubmedArticle": [r]}},
+    )
+    settings = settings_factory(
+        xsd_file=str(PUBMED_XSD_FILE),
+        xml_level=1,
+        root_tag=PUBMED_ROOT_TAG,
+        loader_file_format="jsonl",
+        transforms_module=transforms_mod,
+    )
+    assert settings.pyarrow_schemas == {}
+    assert "PubmedArticle" in settings.xml_level_converters
+
+
+@pytest.mark.parametrize(
+    ("depth", "type_predicate", "expected_child_type"),
+    [
+        pytest.param(1, pa.types.is_string, str, id="depth-1-string"),
+        pytest.param(2, pa.types.is_struct, dict, id="depth-2-struct"),
+    ],
+)
+def test_xmltopyarrow_settings_level_mode_forwards_max_recursion_depth(
+    tmp_path: Path,
+    settings_factory: Callable[..., XmlToPyArrowSettings],
+    depth: int,
+    type_predicate: Callable[[pa.DataType], bool],
+    expected_child_type: type[object],
+) -> None:
+    """In level mode, max_recursion_depth controls both converter and PyArrow schema recursion depth."""
+    recursive_xsd = tmp_path / "recursive.xsd"
+    recursive_xsd.write_text(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="NodeType">
+    <xs:sequence>
+      <xs:element name="val" type="xs:string"/>
+      <xs:element name="child" type="NodeType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="root">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="node" type="NodeType"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
+""",
+        encoding="utf-8",
+    )
+    settings = settings_factory(xsd_file=str(recursive_xsd), xml_level=1, root_tag="root", max_recursion_depth=depth)
+
+    assert type_predicate(settings.pyarrow_schemas["node"].field("child").type)
+    xml_el = etree.fromstring(b"<node><val>a</val><child><val>b</val></child></node>")
+    row = settings.xml_level_converters["node"](xml_el)
+    assert isinstance(row["child"], expected_child_type)
+
+
+def test_preset_xmltopyarrow_settings_bind_cdm_transform_passes_default_pyarrow_schema(
+    settings_factory: Callable[..., XmlToPyArrowSettings],
+    copy_xsd_fixture: Callable[[str], str],
+) -> None:
+    """_bind_cdm_transform_and_schemas and _resolve_settings_schema_map honor default_pyarrow_schema."""
+    custom_schema = pa.schema([pa.field("custom_col", pa.string())])
+
+    class CustomPresetSettings(PresetXmlToPyArrowSettings, cli_prog_name="custom_preset"):
+        PRECOMPUTED_SCHEMA: ClassVar[pa.Schema] = pa.schema([pa.field("entry_col", pa.string())])
+
+        def _resolve_settings_schema_map(self, default_pyarrow_schema: pa.Schema | None = None) -> None:
+            self._bind_cdm_transform_and_schemas(
+                lambda r: {"entry": [r]},
+                ArrowSchemaRegistry(registry={"entry": custom_schema}),
+                default_pyarrow_schema=custom_schema if default_pyarrow_schema is None else default_pyarrow_schema,
+            )
+
+    xsd_path = copy_xsd_fixture(UNIREF_LIKE_XSD)
+    settings = settings_factory(CustomPresetSettings, dataset_name="custom_ds", xsd_file=xsd_path)
+    assert settings.pyarrow_schema is custom_schema

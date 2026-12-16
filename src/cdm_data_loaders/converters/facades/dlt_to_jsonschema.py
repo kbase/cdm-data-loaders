@@ -3,16 +3,13 @@
 from typing import Any, ClassVar, Literal
 
 from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.converters.core.io import JsonSchemaConverterBase
-from cdm_data_loaders.converters.emitters.json_schema import JsonSchemaEmitter
-from cdm_data_loaders.converters.readers.dlt import DltReader
+from cdm_data_loaders.converters.emitters.json_schema.emitter import JsonSchemaEmitter
+from cdm_data_loaders.converters.exceptions.facades.dlt_to_jsonschema import DltToJSONSchemaError
+from cdm_data_loaders.converters.facades._base import SchemaTextConverterBase
+from cdm_data_loaders.converters.sources.dlt import DltReader
 
 
-class DltToJSONSchemaError(ConversionError):
-    """Raised when a dlt schema construct cannot be converted."""
-
-
-class DltToJSONSchema(JsonSchemaConverterBase[dict[str, dict[str, Any]]]):
+class DltToJSONSchema(SchemaTextConverterBase[dict[str, dict[str, Any]]]):
     """Read root table documents and emit their JSON Schema equivalents."""
 
     _allow_yaml_in_string: ClassVar[bool] = True
@@ -23,7 +20,10 @@ class DltToJSONSchema(JsonSchemaConverterBase[dict[str, dict[str, Any]]]):
     preserve_unknown_hints: bool = True
 
     def convert(self, schema: dict[str, Any]) -> dict[str, dict[str, Any]]:
-        """Convert a stored schema or table mapping into root JSON documents."""
+        """Convert a stored schema or table mapping into root JSON documents.
+
+        :raises DltToJSONSchemaError: if the operation cannot be completed
+        """
         reader = DltReader(
             include_dlt_columns=self.include_dlt_columns,
             include_variant_columns=self.include_variant_columns,

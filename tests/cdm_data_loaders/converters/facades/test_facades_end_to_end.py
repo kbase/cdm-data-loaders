@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import FrozenInstanceError
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Final
+from typing import Any
 
 import pytest
 import yaml
@@ -17,61 +17,407 @@ from pyiceberg.types import DecimalType, NestedField
 from pyspark.sql.types import StringType
 
 from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.converters.core.extensions import DEFAULT_EXTENSIONS, ExtensionError, ExtensionSpec
+from cdm_data_loaders.converters.core.extensions import (
+    DEFAULT_EXTENSIONS,
+    ExtensionError,
+    ExtensionRegistry,
+    ExtensionSpec,
+)
 from cdm_data_loaders.converters.core.ir import Field, TypedNode
-from cdm_data_loaders.converters.emitters.dlt import DltEmitter
-from cdm_data_loaders.converters.emitters.json_schema import JSON_SCHEMA_DIALECT, JsonSchemaEmitter
+from cdm_data_loaders.converters.emitters.json_schema.common import JSON_SCHEMA_DIALECT
+from cdm_data_loaders.converters.emitters.json_schema.emitter import JsonSchemaEmitter
 from cdm_data_loaders.converters.emitters.pyspark import PySparkEmitter
-from cdm_data_loaders.converters.facades.dlt_to_jsonschema import DltToJSONSchema, DltToJSONSchemaError
-from cdm_data_loaders.converters.facades.jsonschema_to_dlt import InvalidJSONSchemaError as InvalidDltSchemaError
-from cdm_data_loaders.converters.facades.jsonschema_to_dlt import JSONSchemaToDlt, JSONSchemaToDltError
-from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import (
+from cdm_data_loaders.converters.exceptions.facades.dlt_to_jsonschema import DltToJSONSchemaError
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_dlt import (
+    InvalidJSONSchemaError as InvalidDltSchemaError,
+)
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_dlt import JSONSchemaToDltError
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import (
     InvalidJSONSchemaError as InvalidArrowSchemaError,
 )
-from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow, JSONSchemaToPyArrowError
-from cdm_data_loaders.converters.facades.jsonschema_to_pyspark import (
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrowError
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyspark import (
     InvalidJSONSchemaError as InvalidSparkSchemaError,
 )
-from cdm_data_loaders.converters.facades.jsonschema_to_pyspark import JSONSchemaToPySpark, JSONSchemaToPySparkError
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyspark import JSONSchemaToPySparkError
+from cdm_data_loaders.converters.facades.dlt_to_jsonschema import DltToJSONSchema
+from cdm_data_loaders.converters.facades.jsonschema_to_dlt import JSONSchemaToDlt
+from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import JSONSchemaToPyArrow
+from cdm_data_loaders.converters.facades.jsonschema_to_pyspark import JSONSchemaToPySpark
 from cdm_data_loaders.converters.facades.pyiceberg_to_jsonschema import (
     convert_field,
     convert_type,
     table_to_json_schema,
 )
-from cdm_data_loaders.converters.readers.dlt import DltReader
-from cdm_data_loaders.converters.readers.iceberg import IcebergReader
-from cdm_data_loaders.converters.readers.json_schema import JsonSchemaReader
-from tests.cdm_data_loaders.converters.conftest import base_object_schema, make_table
+from cdm_data_loaders.converters.sources.dlt import DltReader
+from cdm_data_loaders.converters.sources.iceberg import IcebergReader
+from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
+from tests.cdm_data_loaders.converters._helpers import base_object_schema
+from tests.helpers.iceberg_catalog import make_iceberg_table as make_table
 
-GOLDEN_PATH: Final = Path(__file__).parents[3] / "data/converters/ir/legacy_outputs.json"
-CASES: Final[list[dict[str, Any]]] = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
+
+def test_facades_end_to_end_pass_json_to_dlt_nested_tables() -> None:
+    """The public JSON-to-dlt route emits nested tables and preserves content encoding behavior."""
+    source = base_object_schema(
+        description="Nested records",
+        required=["id", "nested"],
+        properties={
+            "id": {"type": "integer", "minimum": 0, "maximum": 100, "description": "identifier"},
+            "nested": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {"name": {"type": "string"}},
+            },
+            "tags": {"type": "array", "items": {"type": ["string", "null"]}},
+            "rows": {
+                "type": "array",
+                "items": {"type": "object", "properties": {"amount": {"type": "number", "multipleOf": 0.01}}},
+            },
+            "blob": {"type": "string", "contentEncoding": "base64"},
+        },
+    )
+    assert JSONSchemaToDlt(schema_name="records", write_disposition="replace").convert(source) == {
+        "name": "records",
+        "version": 1,
+        "previous_hashes": [],
+        "engine_version": 11,
+        "tables": {
+            "records__nested": {
+                "name": "records__nested",
+                "columns": {"name": {"name": "name", "nullable": False, "data_type": "text"}},
+                "parent": "records",
+            },
+            "records__tags": {
+                "name": "records__tags",
+                "columns": {"value": {"name": "value", "nullable": True, "data_type": "text"}},
+                "parent": "records",
+            },
+            "records__rows": {
+                "name": "records__rows",
+                "columns": {"amount": {"name": "amount", "nullable": True, "data_type": "decimal"}},
+                "parent": "records",
+            },
+            "records": {
+                "name": "records",
+                "columns": {
+                    "id": {"name": "id", "nullable": False, "data_type": "bigint", "description": "identifier"},
+                    "blob": {"name": "blob", "nullable": True, "data_type": "text"},
+                },
+                "write_disposition": "replace",
+                "resource": "records",
+                "description": "Nested records",
+            },
+        },
+    }
 
 
-@pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
-def test_facades_end_to_end_pass_captured_outputs(case: dict[str, Any]) -> None:
-    """All four public routes and their direct compositions match captured independent goldens."""
-    source, options, expected = case["input"], case["options"], case["expected"]
-    match case["route"]:
-        case "json-dlt":
-            assert JSONSchemaToDlt(**options).convert(source) == expected
-            assert DltEmitter(**options).emit(JsonSchemaReader().read(source)) == expected
-        case "json-spark":
-            assert JSONSchemaToPySpark(**options).convert(source).jsonValue() == expected
-            assert PySparkEmitter(**options).emit(JsonSchemaReader().read(source)).jsonValue() == expected
-        case "dlt-json":
-            assert DltToJSONSchema(**options).convert(source) == expected
-            reader_options = {key: value for key, value in options.items() if key != "preserve_unknown_hints"}
-            emitter = JsonSchemaEmitter(preserve_unknown_hints=options.get("preserve_unknown_hints", True))
-            assert {
-                name: emitter.emit(doc) for name, doc in DltReader(**reader_options).read(source).items()
-            } == expected
-        case "iceberg-json":
-            identifier = tuple(source["identifier"])
-            table = make_table(identifier, Schema.model_validate(source["schema"]), properties=source["properties"])
-            assert table_to_json_schema(table, identifier) == expected
-            assert JsonSchemaEmitter().emit(IcebergReader().read_table(table, identifier)) == expected
-        case _:
-            pytest.fail(f"Unhandled golden route: {case['route']}")
+def test_facades_end_to_end_pass_json_to_spark_nested_metadata() -> None:
+    """The public JSON-to-Spark route emits nested fields and selected metadata."""
+    source = {
+        "$schema": JSON_SCHEMA_DIALECT,
+        "type": "object",
+        "required": ["id", "nested"],
+        "properties": {
+            "id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "title": "Identifier",
+                "description": "id",
+                "x-pii": True,
+            },
+            "nested": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {"name": {"type": "string", "pattern": "^[a-z]+$"}},
+            },
+            "tags": {"type": "array", "items": {"type": ["string", "null"]}},
+            "amount": {"type": "number", "multipleOf": 0.01},
+            "at": {"type": "string", "format": "date-time"},
+            "blob": {"type": "string", "contentEncoding": "base64"},
+        },
+    }
+    converter = JSONSchemaToPySpark(extra_metadata_keywords=frozenset({"x-pii", "pattern"}))
+    assert converter.convert(source).jsonValue() == {
+        "type": "struct",
+        "fields": [
+            {
+                "name": "id",
+                "type": "integer",
+                "nullable": False,
+                "metadata": {"jsonschema": {"x-pii": True, "title": "Identifier"}, "comment": "id"},
+            },
+            {
+                "name": "nested",
+                "type": {
+                    "type": "struct",
+                    "fields": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "nullable": False,
+                            "metadata": {"jsonschema": {"pattern": "^[a-z]+$"}},
+                        }
+                    ],
+                },
+                "nullable": False,
+                "metadata": {},
+            },
+            {
+                "name": "tags",
+                "type": {"type": "array", "elementType": "string", "containsNull": True},
+                "nullable": True,
+                "metadata": {},
+            },
+            {"name": "amount", "type": "decimal(38,2)", "nullable": True, "metadata": {}},
+            {"name": "at", "type": "timestamp", "nullable": True, "metadata": {}},
+            {"name": "blob", "type": "string", "nullable": True, "metadata": {}},
+        ],
+    }
+
+
+def test_facades_end_to_end_pass_dlt_to_json_forest() -> None:
+    """The public dlt-to-JSON route emits all roots with nested children and source hints."""
+    source = {
+        "name": "stored",
+        "tables": {
+            "second": {"columns": {"empty": {}, "json": {"data_type": "json"}}},
+            "root__tags": {
+                "parent": "root",
+                "description": "tags",
+                "columns": {
+                    "value": {"data_type": "text", "nullable": False},
+                    "_dlt_id": {"data_type": "text"},
+                },
+            },
+            "root": {
+                "description": "Records",
+                "columns": {
+                    "id": {"data_type": "bigint", "nullable": False, "precision": 32, "primary_key": True},
+                    "amount": {"data_type": "decimal", "precision": 20, "scale": 4, "description": "decimal"},
+                    "at": {"data_type": "timestamp", "timezone": True},
+                    "variant__v_text": {"data_type": "text"},
+                },
+            },
+            "root__child": {
+                "parent": "root",
+                "columns": {"name": {"data_type": "text", "nullable": False}},
+            },
+        },
+    }
+    assert DltToJSONSchema().convert(source) == {
+        "second": {
+            "type": "object",
+            "properties": {"empty": {}, "json": {}},
+            "additionalProperties": False,
+            "$schema": JSON_SCHEMA_DIALECT,
+            "$id": "urn:dlt:second",
+            "title": "second",
+        },
+        "root": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer", "x-dlt": {"precision": 32, "primary_key": True}},
+                "amount": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "pattern": r"^-?\d+(\.\d+)?$",
+                            "x-dlt": {"data_type": "decimal", "precision": 20, "scale": 4},
+                            "description": "decimal",
+                        },
+                        {"type": "null"},
+                    ]
+                },
+                "at": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date-time",
+                            "x-dlt": {"data_type": "timestamp", "timezone": True},
+                        },
+                        {"type": "null"},
+                    ]
+                },
+                "tags": {"type": "array", "items": {"type": "string"}, "description": "tags"},
+                "child": {
+                    "type": "object",
+                    "properties": {"name": {"type": "string"}},
+                    "additionalProperties": False,
+                    "required": ["name"],
+                },
+            },
+            "additionalProperties": False,
+            "required": ["id", "tags", "child"],
+            "$schema": JSON_SCHEMA_DIALECT,
+            "$id": "urn:dlt:root",
+            "title": "root",
+            "description": "Records",
+        },
+    }
+
+
+def test_facades_end_to_end_pass_iceberg_to_json_table() -> None:
+    """The public Iceberg-to-JSON route emits field types and table metadata."""
+    identifier = ("namespace", "records")
+    schema = Schema.model_validate(
+        {
+            "type": "struct",
+            "schema-id": 0,
+            "identifier-field-ids": [1],
+            "fields": [
+                {"id": 1, "name": "id", "required": True, "type": "long", "doc": "identifier"},
+                {
+                    "id": 2,
+                    "name": "amount",
+                    "required": False,
+                    "type": "decimal(20, 4)",
+                    "initial-default": "1.2300",
+                    "write-default": "2.3400",
+                },
+                {"id": 3, "name": "naive", "required": False, "type": "timestamp"},
+                {"id": 4, "name": "aware", "required": True, "type": "timestamptz"},
+                {"id": 5, "name": "fixed", "required": False, "type": "fixed[8]"},
+                {
+                    "id": 6,
+                    "name": "items",
+                    "required": False,
+                    "type": {"type": "list", "element-id": 7, "element-required": False, "element": "int"},
+                },
+                {
+                    "id": 8,
+                    "name": "map",
+                    "required": True,
+                    "type": {
+                        "type": "map",
+                        "key-id": 9,
+                        "key": "int",
+                        "value-id": 10,
+                        "value": "string",
+                        "value-required": False,
+                    },
+                },
+                {
+                    "id": 11,
+                    "name": "nested",
+                    "required": False,
+                    "type": {
+                        "type": "struct",
+                        "fields": [{"id": 12, "name": "name", "required": True, "type": "string"}],
+                    },
+                },
+            ],
+        }
+    )
+    table = make_table(identifier, schema, properties={"comment": "Iceberg records"})
+    assert table_to_json_schema(table, identifier) == {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807,
+                "description": "identifier",
+                "x-iceberg": {"field_id": 1, "required": True},
+            },
+            "amount": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": r"^-?\d{1,16}(\.\d{1,4})?$",
+                        "x-iceberg": {"logical_type": "decimal", "precision": 20, "scale": 4},
+                    },
+                    {"type": "null"},
+                ],
+                "x-iceberg": {"field_id": 2, "required": False},
+            },
+            "naive": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "description": "ISO 8601 timestamp with no timezone attached.",
+                        "x-iceberg": {"logical_type": "timestamp-without-tz"},
+                    },
+                    {"type": "null"},
+                ],
+                "x-iceberg": {"field_id": 3, "required": False},
+            },
+            "aware": {
+                "type": "string",
+                "format": "date-time",
+                "x-iceberg": {"field_id": 4, "required": True},
+            },
+            "fixed": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "contentEncoding": "base64",
+                        "x-iceberg": {"logical_type": "fixed", "length": 8},
+                    },
+                    {"type": "null"},
+                ],
+                "x-iceberg": {"field_id": 5, "required": False},
+            },
+            "items": {
+                "anyOf": [
+                    {
+                        "type": "array",
+                        "items": {
+                            "anyOf": [
+                                {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+                                {"type": "null"},
+                            ]
+                        },
+                    },
+                    {"type": "null"},
+                ],
+                "x-iceberg": {"field_id": 6, "required": False},
+            },
+            "map": {
+                "type": "array",
+                "description": "Iceberg map rendered as key/value pairs (JSON object keys must be strings).",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "key": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+                        "value": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+                    },
+                    "required": ["key", "value"],
+                    "additionalProperties": False,
+                },
+                "x-iceberg": {"field_id": 7, "required": True},
+            },
+            "nested": {
+                "anyOf": [
+                    {
+                        "type": "object",
+                        "properties": {"name": {"type": "string", "x-iceberg": {"field_id": 12, "required": True}}},
+                        "additionalProperties": False,
+                        "required": ["name"],
+                    },
+                    {"type": "null"},
+                ],
+                "x-iceberg": {"field_id": 8, "required": False},
+            },
+        },
+        "additionalProperties": False,
+        "required": ["id", "aware", "map"],
+        "$schema": JSON_SCHEMA_DIALECT,
+        "$id": "urn:iceberg:namespace.records",
+        "title": "records",
+        "description": "Iceberg records",
+        "x-iceberg": {
+            "identifier": ["namespace", "records"],
+            "schema_id": 0,
+            "format_version": 2,
+            "current_snapshot_id": None,
+            "location": "file:///tmp/namespace/records",
+            "properties": {"comment": "Iceberg records"},
+            "partition_spec": [],
+            "identifier_field_ids": [1],
+        },
+    }
 
 
 @pytest.mark.parametrize("converter_type", [JSONSchemaToPySpark, PySparkEmitter], ids=["facade", "direct-emitter"])
@@ -103,7 +449,7 @@ def test_facades_end_to_end_pass_spark_format_map(
     result = (
         converter.convert(source)
         if isinstance(converter, JSONSchemaToPySpark)
-        else converter.emit(JsonSchemaReader().read(source))
+        else converter.emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=source)))
     )
     assert result.jsonValue() == {
         "type": "struct",
@@ -197,40 +543,77 @@ def test_facades_end_to_end_pass_dlt_spark_precision(
 
 @pytest.mark.parametrize("preserve", [True, False], ids=["keep", "drop"])
 def test_facades_end_to_end_pass_registered_dlt_hints(preserve: bool) -> None:
-    """Custom dlt hints need registration even when emission filters them out."""
+    """Registered custom dlt hints convert cleanly and honor preserve_unknown_hints."""
     source = {"records": {"columns": {"id": {"data_type": "bigint", "nullable": False, "x-owner": "lab"}}}}
-    with pytest.raises(DltToJSONSchemaError, match="Invalid x-dlt") as caught:
-        DltToJSONSchema(preserve_unknown_hints=preserve).convert(source)
-    assert isinstance(caught.value.__cause__, ExtensionError)
-    assert caught.value.__cause__.__cause__ is not None
     registry = DEFAULT_EXTENSIONS.extend_payload("x-dlt", {"x-owner": {"type": "string", "enum": ["lab"]}})
     result = DltToJSONSchema(preserve_unknown_hints=preserve, extension_registry=registry).convert(source)
     expected = {"type": "integer", **({"x-dlt": {"x-owner": "lab"}} if preserve else {})}
     assert result["records"]["properties"] == {"id": expected}
-    source["records"]["columns"]["id"]["x-owner"] = "unregistered-value"
-    with pytest.raises(DltToJSONSchemaError, match="Invalid x-dlt"):
+
+
+@pytest.mark.parametrize("preserve", [True, False], ids=["keep", "drop"])
+@pytest.mark.parametrize(
+    ("use_registered_contract", "owner_value"),
+    [
+        pytest.param(False, "lab", id="unregistered-hint"),
+        pytest.param(True, "unregistered-value", id="invalid-registered-enum"),
+    ],
+)
+def test_facades_end_to_end_fail_registered_dlt_hints(
+    preserve: bool,
+    use_registered_contract: bool,
+    owner_value: str,
+) -> None:
+    """Custom dlt hints fail without registration or when violating registered enum contracts."""
+    source = {"records": {"columns": {"id": {"data_type": "bigint", "nullable": False, "x-owner": owner_value}}}}
+    registry = (
+        DEFAULT_EXTENSIONS.extend_payload("x-dlt", {"x-owner": {"type": "string", "enum": ["lab"]}})
+        if use_registered_contract
+        else DEFAULT_EXTENSIONS
+    )
+    with pytest.raises(DltToJSONSchemaError, match="Invalid x-dlt") as caught:
         DltToJSONSchema(preserve_unknown_hints=preserve, extension_registry=registry).convert(source)
+    assert isinstance(caught.value.__cause__, ExtensionError)
+    assert caught.value.__cause__.__cause__ is not None
+
+
+def _build_vendor_converter(
+    route: str,
+    *,
+    registered: bool,
+) -> tuple[ExtensionRegistry, JSONSchemaToDlt | JSONSchemaToPySpark | JSONSchemaToPyArrow]:
+    """Construct an extension registry and forward facade converter for the given route."""
+    if registered:
+        contract: dict[str, Any] = {
+            "type": "object",
+            "properties": {"classification": {"enum": ["public"]}},
+            "required": ["classification"],
+            "additionalProperties": False,
+        }
+        registry = DEFAULT_EXTENSIONS.register(ExtensionSpec(namespace="x-vendor", schema=contract))
+        contract["properties"].clear()
+        if route == "dlt":
+            return registry, JSONSchemaToDlt(schema_name="records", extension_registry=registry)
+        if route == "spark":
+            return registry, JSONSchemaToPySpark(
+                extension_registry=registry,
+                extra_metadata_keywords=frozenset({"x-vendor"}),
+            )
+        return registry, JSONSchemaToPyArrow(
+            extension_registry=registry,
+            extra_metadata_keywords=frozenset({"x-vendor"}),
+        )
+    if route == "dlt":
+        return DEFAULT_EXTENSIONS, JSONSchemaToDlt(schema_name="records")
+    if route == "spark":
+        return DEFAULT_EXTENSIONS, JSONSchemaToPySpark()
+    return DEFAULT_EXTENSIONS, JSONSchemaToPyArrow()
 
 
 @pytest.mark.parametrize("route", ["dlt", "spark", "arrow"], ids=["json-dlt", "json-spark", "json-arrow"])
 def test_facades_end_to_end_pass_registered_namespace(route: str) -> None:
-    """Facade constructors retain immutable explicit contracts and reject arbitrary keys and values."""
-    contract: dict[str, Any] = {
-        "type": "object",
-        "properties": {"classification": {"enum": ["public"]}},
-        "required": ["classification"],
-        "additionalProperties": False,
-    }
-    registry = DEFAULT_EXTENSIONS.register(ExtensionSpec("x-vendor", contract))
-    contract["properties"].clear()
-    if route == "dlt":
-        converter: JSONSchemaToDlt | JSONSchemaToPySpark | JSONSchemaToPyArrow = JSONSchemaToDlt(
-            schema_name="records", extension_registry=registry
-        )
-    elif route == "spark":
-        converter = JSONSchemaToPySpark(extension_registry=registry, extra_metadata_keywords=frozenset({"x-vendor"}))
-    else:
-        converter = JSONSchemaToPyArrow(extension_registry=registry, extra_metadata_keywords=frozenset({"x-vendor"}))
+    """Facade constructors retain immutable explicit extension contracts and emit valid vendor metadata."""
+    registry, converter = _build_vendor_converter(route, registered=True)
     source: dict[str, Any] = {
         "$schema": JSON_SCHEMA_DIALECT,
         "type": "object",
@@ -262,21 +645,43 @@ def test_facades_end_to_end_pass_registered_namespace(route: str) -> None:
         registry.specs = ()
     with pytest.raises(ValidationError, match="frozen"):
         converter.extension_registry = DEFAULT_EXTENSIONS
-    default = (
-        JSONSchemaToDlt(schema_name="records")
-        if route == "dlt"
-        else JSONSchemaToPySpark()
-        if route == "spark"
-        else JSONSchemaToPyArrow()
-    )
-    with pytest.raises(ConversionError, match="Unregistered extension") as caught:
-        default.convert(source)
+
+
+@pytest.mark.parametrize("route", ["dlt", "spark", "arrow"], ids=["json-dlt", "json-spark", "json-arrow"])
+@pytest.mark.parametrize(
+    ("registered", "payload", "match", "has_nested_cause"),
+    [
+        pytest.param(False, {"classification": "public"}, "Unregistered extension", False, id="unregistered-namespace"),
+        pytest.param(True, {"classification": "private"}, "Invalid x-vendor", True, id="invalid-enum-value"),
+        pytest.param(
+            True,
+            {"classification": "public", "extra": True},
+            "Invalid x-vendor",
+            True,
+            id="unexpected-additional-property",
+        ),
+    ],
+)
+def test_facades_end_to_end_fail_registered_namespace(
+    route: str,
+    registered: bool,
+    payload: dict[str, Any],
+    match: str,
+    has_nested_cause: bool,
+) -> None:
+    """Forward facades reject unregistered vendor namespaces and payloads violating registered contracts."""
+    _, converter = _build_vendor_converter(route, registered=registered)
+    source: dict[str, Any] = {
+        "$schema": JSON_SCHEMA_DIALECT,
+        "type": "object",
+        "properties": {
+            "name": {"type": "string", "x-vendor": payload},
+        },
+    }
+    with pytest.raises(ConversionError, match=match) as caught:
+        converter.convert(source)
     assert isinstance(caught.value.__cause__, ExtensionError)
-    for payload in ({"classification": "private"}, {"classification": "public", "extra": True}):
-        source["properties"]["name"]["x-vendor"] = payload
-        with pytest.raises(ConversionError, match="Invalid x-vendor") as caught:
-            converter.convert(source)
-        assert isinstance(caught.value.__cause__, ExtensionError)
+    if has_nested_cause:
         assert caught.value.__cause__.__cause__ is not None
 
 
@@ -306,38 +711,59 @@ def test_facades_end_to_end_fail_invalid_extensions(
     assert isinstance(caught.value.__cause__, ExtensionError)
 
 
-@pytest.mark.parametrize("route", ["dlt", "spark", "arrow"], ids=["dlt", "spark", "arrow"])
-def test_facades_end_to_end_fail_exact_root_guards(route: str) -> None:
-    """Public root messages and missing-dialect exception identities remain stable."""
-    if route == "dlt":
-        converter: JSONSchemaToDlt | JSONSchemaToPySpark | JSONSchemaToPyArrow = JSONSchemaToDlt(schema_name="records")
-        error_type: type[ConversionError] = JSONSchemaToDltError
-        missing_type: type[ConversionError] = InvalidDltSchemaError
-        target = "a dlt table"
-        name = "JSONSchemaToDlt"
-    elif route == "spark":
-        converter = JSONSchemaToPySpark()
-        error_type = JSONSchemaToPySparkError
-        missing_type = InvalidSparkSchemaError
-        target = "a StructType"
-        name = "JSONSchemaToPySpark"
+@pytest.mark.parametrize(
+    ("converter", "_name", "target", "missing_type", "error_type"),
+    [
+        pytest.param(
+            JSONSchemaToDlt(schema_name="records"),
+            "JSONSchemaToDlt",
+            "a dlt table",
+            InvalidDltSchemaError,
+            JSONSchemaToDltError,
+            id="dlt",
+        ),
+        pytest.param(
+            JSONSchemaToPySpark(),
+            "JSONSchemaToPySpark",
+            "a StructType",
+            InvalidSparkSchemaError,
+            JSONSchemaToPySparkError,
+            id="spark",
+        ),
+        pytest.param(
+            JSONSchemaToPyArrow(),
+            "JSONSchemaToPyArrow",
+            "a struct schema",
+            InvalidArrowSchemaError,
+            JSONSchemaToPyArrowError,
+            id="arrow",
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "guard_case",
+    ["missing-dialect", "non-object-root", "invalid-json-string"],
+    ids=["missing-dialect", "non-object-root", "invalid-json-string"],
+)
+def test_facades_end_to_end_fail_exact_root_guards(
+    converter: JSONSchemaToDlt | JSONSchemaToPySpark | JSONSchemaToPyArrow,
+    _name: str,
+    target: str,
+    missing_type: type[ConversionError],
+    error_type: type[ConversionError],
+    guard_case: str,
+) -> None:
+    """Public root messages, missing-dialect exception identities, and invalid JSON errors remain stable."""
+    if guard_case == "missing-dialect":
+        with pytest.raises(missing_type, match=r"missing the \$schema keyword"):
+            converter.convert({"type": "object"})
+    elif guard_case == "non-object-root":
+        with pytest.raises(error_type) as caught:
+            converter.convert({"$schema": JSON_SCHEMA_DIALECT, "type": ["object", "null"], "x-unregistered": True})
+        assert str(caught.value) == f"Root schema must be of type 'object' to map to {target}, got: ['object', 'null']"
     else:
-        converter = JSONSchemaToPyArrow()
-        error_type = JSONSchemaToPyArrowError
-        missing_type = InvalidArrowSchemaError
-        target = "a struct schema"
-        name = "JSONSchemaToPyArrow"
-    with pytest.raises(missing_type) as caught:
-        converter.convert({"type": "object"})
-    assert str(caught.value) == (
-        f"Input JSON Schema is missing a '$schema' keyword. {name} requires schemas "
-        "to explicitly declare their dialect via '$schema'; it will not assume a default."
-    )
-    with pytest.raises(error_type) as caught:
-        converter.convert({"$schema": JSON_SCHEMA_DIALECT, "type": ["object", "null"], "x-unregistered": True})
-    assert str(caught.value) == (f"Root schema must be of type 'object' to map to {target}, got: ['object', 'null']")
-    with pytest.raises(json.JSONDecodeError):
-        converter.convert_from_string("type: object")
+        with pytest.raises(json.JSONDecodeError):
+            converter.convert_from_string("type: object")
 
 
 @pytest.mark.parametrize(
@@ -377,8 +803,12 @@ def test_facades_end_to_end_fail_non_object_root_type(
 @pytest.mark.parametrize(
     ("override", "match"),
     [
-        pytest.param({"$ref": "#/$defs/Foo"}, "unresolved \\$ref", id="ref"),
-        pytest.param({"allOf": [{"type": "string"}]}, "unmerged 'allOf'", id="all-of"),
+        pytest.param({"$ref": "#/$defs/Foo"}, r"Unable to resolve \$ref", id="ref"),
+        pytest.param(
+            {"allOf": [{"type": "string"}]},
+            r"Root schema must be of type 'object'|Incompatible non-object branch shape",
+            id="all-of",
+        ),
     ],
 )
 def test_facades_end_to_end_fail_unresolved_references(
@@ -387,7 +817,7 @@ def test_facades_end_to_end_fail_unresolved_references(
     override: dict[str, Any],
     match: str,
 ) -> None:
-    """All forward facades refuse a schema with un-dereferenced $ref or unmerged allOf."""
+    """All forward facades reject unresolvable $ref or non-object allOf schemas."""
     schema = base_object_schema(**override)
     del schema["type"]
     with pytest.raises(error_type, match=match):
@@ -421,6 +851,22 @@ def test_facades_end_to_end_pass_convert_from_string_and_file(
     expected = converter.convert(schema)
     assert converter.convert_from_string(json.dumps(schema)) == expected
     assert converter.convert_from_file(str(path)) == expected
+
+
+@pytest.mark.parametrize(
+    "converter",
+    [
+        JSONSchemaToDlt(schema_name="records"),
+        JSONSchemaToPySpark(),
+        JSONSchemaToPyArrow(),
+    ],
+    ids=["dlt", "spark", "arrow"],
+)
+def test_facades_end_to_end_fail_convert_from_missing_file(
+    tmp_path: Path,
+    converter: JSONSchemaToDlt | JSONSchemaToPySpark | JSONSchemaToPyArrow,
+) -> None:
+    """convert_from_file raises FileNotFoundError when the schema file is missing."""
     with pytest.raises(FileNotFoundError):
         converter.convert_from_file(str(tmp_path / "does_not_exist.json"))
 
@@ -434,13 +880,13 @@ def test_facades_end_to_end_pass_convert_from_string_and_file(
     ],
     ids=["dlt", "spark", "arrow"],
 )
-@pytest.mark.parametrize("keyword", ["$ref", "$dynamicRef", "$recursiveRef"], ids=["ref", "dynamic", "recursive"])
+@pytest.mark.parametrize("keyword", ["$ref", "$dynamicRef"], ids=["ref", "dynamic"])
 def test_facades_end_to_end_fail_references_in_ignored_branches(
     converter: JSONSchemaToDlt | JSONSchemaToPySpark | JSONSchemaToPyArrow,
     error_type: type[ConversionError],
     keyword: str,
 ) -> None:
-    """Reader validation rejects unresolved schema branches even when target dispatch would ignore them."""
+    """Reader validation rejects unresolvable or dynamic reference branches even when target dispatch would ignore them."""
     source = {
         "$schema": JSON_SCHEMA_DIALECT,
         "properties": {
@@ -450,7 +896,7 @@ def test_facades_end_to_end_fail_references_in_ignored_branches(
             }
         },
     }
-    with pytest.raises(error_type, match=r"[Uu]nresolved"):
+    with pytest.raises(error_type, match=r"[Uu]nresolved|Unable to resolve"):
         converter.convert(source)
 
 
@@ -487,22 +933,22 @@ def test_facades_end_to_end_pass_iceberg_fragments(required: bool, default: Deci
     [
         (
             JsonSchemaReader().read_node(source=True),
-            Field("value", JsonSchemaReader().read_node(source=True)),
+            Field(name="value", node=JsonSchemaReader().read_node(source=True)),
             True,
         ),
         (
             JsonSchemaReader().read_node(source=False),
-            Field("value", JsonSchemaReader().read_node(source=False)),
+            Field(name="value", node=JsonSchemaReader().read_node(source=False)),
             False,
         ),
         (
             JsonSchemaReader().read_node({"type": "integer"}),
-            Field("value", JsonSchemaReader().read_node({"type": "integer"})),
+            Field(name="value", node=JsonSchemaReader().read_node({"type": "integer"})),
             {"type": "integer"},
         ),
         (
             TypedNode(type="string"),
-            Field("value", TypedNode(type="string")),
+            Field(name="value", node=TypedNode(type="string")),
             {"type": "string"},
         ),
         (

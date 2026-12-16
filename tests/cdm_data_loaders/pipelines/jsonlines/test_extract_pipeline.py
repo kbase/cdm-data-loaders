@@ -3,31 +3,32 @@
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import dlt
 import pyarrow as pa
 import pytest
+import yaml
 
-import cdm_data_loaders.pipelines.jsonlines.extract_pipeline as extract_pipeline_module
+import cdm_data_loaders.pipelines.jsonlines.extract as extract_pipeline_module
+from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 from cdm_data_loaders.core.fields import LoaderFileFormatEnum
-from cdm_data_loaders.pipelines.core import LOAD_INFO_TABLE_NAME
-from cdm_data_loaders.pipelines.jsonlines.extract_pipeline import cli, run_jsonlines_pipeline
+from cdm_data_loaders.core.file_items import as_file_item
+from cdm_data_loaders.core.reporting import LOAD_INFO_TABLE_NAME
+from cdm_data_loaders.pipelines.jsonlines.extract import cli, run_jsonlines_pipeline
+from cdm_data_loaders.pipelines.jsonlines.routing import route_jsonl_lines
 from cdm_data_loaders.pipelines.jsonlines.settings import EXTRACT_PIPELINE_NAME, JsonlExtractSettings
-from cdm_data_loaders.readers.jsonlines import route_jsonl_lines
-from cdm_data_loaders.utils.buffer import REJECTED_PYARROW_SCHEMA
-from tests.cdm_data_loaders.pipelines.conftest import DEFAULT_DLT_TABLES
-from tests.cdm_data_loaders.pipelines.helpers import (
+from tests.helpers.cli_assertions import register_temp_module, settings_to_argv
+from tests.helpers.paths_and_constants import DEFAULT_DLT_TABLES
+from tests.helpers.table_readers import (
     assert_binds_filesystem_reader,
     assert_core_run_pipeline_args,
     assert_pipeline_report_written,
     assert_run_ok,
-    make_file_item,
     run_with_duckdb_pipeline,
 )
-from tests.helpers import register_temp_module, settings_to_argv
 
-SIMPLE_JSONL = """{"widget_id": "a", "count": 1}
+SIMPLE_JSONL: Final = """{"widget_id": "a", "count": 1}
 {"widget_id": "b", "count": 2}
 """
 
@@ -72,7 +73,7 @@ def test_route_jsonl_lines_transformer_pass_routes_valid_and_rejected_items(
     file_1.write_text('{"widget_id": "a", "count": 0}\n{"widget_id": "b", "count": 2}\n', encoding="utf-8")
     file_2.write_text("{bad_json\n", encoding="utf-8")
 
-    file_items = [make_file_item(file_1), make_file_item(file_2)]
+    file_items = [as_file_item(file_1), as_file_item(file_2)]
     reader = dlt.transformer(route_jsonl_lines, name="jsonl_reader", parallelized=True)
     pages = list(dlt.resource([file_items], name="files") | reader(settings))
 
@@ -243,3 +244,71 @@ def test_run_jsonlines_pipeline_pass_filters_and_splits_with_transforms_module(
     assert dataset.widget_counts.df()[["widget_id", "count"]].to_dict(orient="records") == [
         {"widget_id": "keep", "count": 5}
     ]
+
+
+def test_run_jsonlines_pipeline_pass_file_listing_skips_preprocessors_parser_and_transforms(
+    extract_settings_factory: Callable[..., JsonlExtractSettings],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """run_jsonlines_pipeline with loader_file_format='file_listing' writes file_listing.txt without parsing files."""
+
+    def fail_preprocess(_file_item: Any) -> Any:  # noqa: ANN401
+        msg = "FILE_PREPROCESSORS must not run during file_listing"
+        raise AssertionError(msg)
+
+    def fail_transform(_row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+        msg = "TABLE_TRANSFORMS must not run during file_listing"
+        raise AssertionError(msg)
+
+    hooks_mod = register_temp_module(
+        monkeypatch,
+        "_test_extract_file_listing_hooks",
+        FILE_PREPROCESSORS=[fail_preprocess],
+        TABLE_TRANSFORMS={"widget": fail_transform},
+    )
+    settings = extract_settings_factory(
+        file_glob="**/*.jsonl*",
+        loader_file_format="file_listing",
+        preprocessors_module=hooks_mod,
+        transforms_module=hooks_mod,
+    )
+    input_dir = Path(settings.input_dir)
+    (input_dir / "nested").mkdir(parents=True)
+    (input_dir / "top.jsonl").write_text("{corrupt_json\n", encoding="utf-8")
+    (input_dir / "nested" / "part.jsonl.gz").write_bytes(b"not-valid-gzip")
+    (input_dir / "nested" / "notes.txt").write_text("ignored", encoding="utf-8")
+
+    result = run_jsonlines_pipeline(settings)
+
+    assert result is None
+    assert not settings.report_path.exists()
+    assert yaml.safe_load(settings.file_listing_path.read_text(encoding="utf-8")) == {
+        "input_dir_files": ["nested/notes.txt", "nested/part.jsonl.gz", "top.jsonl"],
+        "matched_files": ["nested/part.jsonl.gz", "top.jsonl"],
+    }
+
+
+@pytest.mark.parametrize(
+    ("cli_prog_name", "expected_pipeline_name"),
+    [
+        pytest.param("preset_extract", "preset_extract", id="subclass-cli-prog-name"),
+        pytest.param(None, EXTRACT_PIPELINE_NAME, id="unset-cli-prog-name-fallback"),
+    ],
+)
+def test_run_jsonlines_pipeline_resolves_pipeline_name(
+    extract_settings_factory: Callable[..., JsonlExtractSettings],
+    cli_prog_name: str | None,
+    expected_pipeline_name: str,
+) -> None:
+    """run_jsonlines_pipeline uses subclass cli_prog_name or falls back to EXTRACT_PIPELINE_NAME."""
+
+    class CustomExtractSettings(JsonlExtractSettings, cli_prog_name=cli_prog_name):
+        pass
+
+    base_settings = extract_settings_factory()
+    custom_settings = CustomExtractSettings.model_validate(
+        base_settings.model_dump(exclude=set(JsonlExtractSettings.model_computed_fields))
+    )
+    assert_core_run_pipeline_args(
+        extract_pipeline_module, run_jsonlines_pipeline, custom_settings, expected_pipeline_name
+    )

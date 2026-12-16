@@ -4,6 +4,9 @@ updates:
   directory: "./"
   schedule:
     interval: "monthly"
+  groups:
+    uv:
+      patterns: ["*"]
   open-pull-requests-limit: 20
 - package-ecosystem: "github-actions"
   directories: ["/", "/.github/*", "/.github/actions/*"]
@@ -17,4 +20,7 @@ updates:
   directory: "./"
   schedule:
     interval: "monthly"
+  groups:
+    docker:
+      patterns: ["*"]
   open-pull-requests-limit: 20

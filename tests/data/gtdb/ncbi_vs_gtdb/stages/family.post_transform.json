@@ -1,0 +1,19 @@
+[
+  {
+    "gtdb_taxon_list": [
+      {
+        "name": "gtdb:f__Methanobacteriaceae",
+        "percent": "100.00",
+        "raw_value": "f__Methanobacteriaceae(o__Methanobacteriales) 100.0%",
+        "taxonomic_parent": "gtdb:o__Methanobacteriales",
+        "taxonomic_parent_rank": "order"
+      }
+    ],
+    "kingdom": "archaea",
+    "n_genomes": 1,
+    "n_gtdb_taxa": 1,
+    "ncbi_taxon": "Muribaculaceae",
+    "rank": "family",
+    "gtdb_release": "232.0"
+  }
+]

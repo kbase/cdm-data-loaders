@@ -1,0 +1,19 @@
+[
+  {
+    "gtdb_taxon": "gtdb:o__Bacillales_A",
+    "kingdom": "archaea",
+    "n_genomes": 1,
+    "n_ncbi_taxa": 1,
+    "ncbi_taxon_list": [
+      {
+        "name": null,
+        "percent": "100.00",
+        "raw_value": "o__(c__) 100.0%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": "class"
+      }
+    ],
+    "rank": "order",
+    "gtdb_release": "232.0"
+  }
+]

@@ -1,8 +1,11 @@
 """Unit tests for registry models and the load_registry_dict loader."""
 
+import json
+import sys
 from collections.abc import Callable
+from pathlib import Path
 from types import MappingProxyType
-from typing import Any
+from typing import Any, Final
 from uuid import uuid4
 
 import pyarrow as pa
@@ -15,13 +18,23 @@ from cdm_data_loaders.core.registry import (
     ModelRegistry,
     RejectedFreezerMixin,
     SchemaRegistry,
+    TableTransformFn,
+    TransformContext,
     TransformRegistry,
+    XsvSchemaRegistry,
+    load_file_preprocessors,
+    load_module_attr,
+    load_python_module,
     load_registry_dict,
+    load_xsv_schema_registry,
+    split_module_attr_spec,
+    validate_settings_registry,
 )
-from cdm_data_loaders.schemas.jsonschema import ValidatedSchema
-from tests.helpers import register_temp_module
+from cdm_data_loaders.validation.jsonschema.metaschema import CUSTOM_META_SCHEMA_URI
+from cdm_data_loaders.validation.jsonschema.models import RefCheckedSchema, ValidatedSchema, ValidatedXsvSchema
+from tests.helpers.cli_assertions import register_temp_module
 
-WIDGET_PA_SCHEMA = pa.schema([pa.field("id", pa.string())])
+WIDGET_PA_SCHEMA: Final = pa.schema([pa.field("id", pa.string())])
 
 
 def _identity_widget_transform(record: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -51,7 +64,7 @@ def test_registry_pass_copies_and_freezes_mapping(
         ArrowSchemaRegistry: WIDGET_PA_SCHEMA,
     }
     expected_by_cls: dict[type[RejectedFreezerMixin], Any] = {
-        SchemaRegistry: ValidatedSchema(jsonschema=widget_schema),
+        SchemaRegistry: RefCheckedSchema(jsonschema=widget_schema),  # pyright: ignore[reportCallIssue]
         ModelRegistry: widget_model,
         TransformRegistry: _identity_widget_transform,
         ArrowSchemaRegistry: WIDGET_PA_SCHEMA,
@@ -189,7 +202,7 @@ def test_load_registry_dict_pass_returns_mapping(
         "OUTPUT_SCHEMAS": {"  widget  ": pa_schema},
     }
     expected_by_attr = {
-        "ENTITY_SCHEMAS": SchemaRegistry(registry={"widget": ValidatedSchema(jsonschema=widget_schema)}),
+        "ENTITY_SCHEMAS": SchemaRegistry(registry={"widget": ValidatedSchema(jsonschema=widget_schema)}),  # pyright: ignore[reportArgumentType]
         "ENTITY_MODELS": ModelRegistry(registry={"widget": widget_model}),
         "TABLE_TRANSFORMS": TransformRegistry(registry={"widget": _identity_widget_transform}),
         "OUTPUT_SCHEMAS": ArrowSchemaRegistry(registry={"widget": pa_schema}),
@@ -279,16 +292,15 @@ def test_load_registry_dict_pass_entity_schemas(
     entity_schemas_factory: Callable[[object], str], widget_schema: dict[str, Any]
 ) -> None:
     """load_registry_dict returns a SchemaRegistry with stripped keys for valid schemas across supported drafts."""
+    xsv_schema = {"$schema": CUSTOM_META_SCHEMA_URI, "type": "object"}
     registry = {
         "  widget ": widget_schema,
-        "older": {"$schema": "http://json-schema.org/draft-04/schema#", "type": "object"},
+        "xsv": xsv_schema,
     }
     expected = SchemaRegistry(
         registry={
-            "widget": ValidatedSchema(jsonschema=widget_schema),
-            "older": ValidatedSchema(
-                jsonschema={"$schema": "http://json-schema.org/draft-04/schema#", "type": "object"}
-            ),
+            "widget": RefCheckedSchema(jsonschema=widget_schema),  # pyright: ignore[reportCallIssue]
+            "xsv": RefCheckedSchema(jsonschema=xsv_schema),  # pyright: ignore[reportCallIssue]
         }
     )
 
@@ -469,3 +481,298 @@ def test_load_registry_dict_fail_invalid_output_schemas(
     mod_name = register_temp_module(monkeypatch, "_test_invalid_output_schemas_mod", **attrs)
     with pytest.raises(exc_type, match=match):
         load_registry_dict(mod_name, "OUTPUT_SCHEMAS")
+
+
+def _arrow_widget_transform(table: pa.Table, ctx: TransformContext) -> dict[str, pa.Table]:
+    """Route an Arrow batch to a source-prefixed widget table."""
+    return {f"raw_{ctx.table_name}": table}
+
+
+@pytest.mark.parametrize(
+    ("source_file", "expected_file_name"),
+    [
+        pytest.param("nested/sub/HUMAN_idmapping.dat.gz", "HUMAN_idmapping.dat.gz", id="nested_path"),
+        pytest.param("plain.tsv", "plain.tsv", id="basename_only"),
+        pytest.param(None, None, id="none_source_file"),
+        pytest.param("", None, id="empty_source_file"),
+    ],
+)
+def test_transform_context_for_source_derives_file_name(
+    source_file: str | None,
+    expected_file_name: str | None,
+) -> None:
+    """TransformContext.for_source derives file_name from source_file when non-empty."""
+    ctx = TransformContext.for_source("id_mapping", source_file)
+    assert ctx == TransformContext(table_name="id_mapping", source_file=source_file, file_name=expected_file_name)
+
+
+@pytest.mark.parametrize(
+    ("table_key", "expected"),
+    [
+        pytest.param("single", (_identity_widget_transform,), id="single-callable"),
+        pytest.param("chained", (_arrow_widget_transform, _identity_widget_transform), id="chained-sequence"),
+        pytest.param("missing", (), id="missing-table"),
+    ],
+)
+def test_transform_registry_supports_callable_sequences_and_get_tuple(
+    table_key: str,
+    expected: tuple[TableTransformFn, ...],
+) -> None:
+    """TransformRegistry coerces sequences of transforms to tuples and exposes ordered callables via get_tuple."""
+    reg = TransformRegistry(
+        registry={
+            "single": _identity_widget_transform,
+            "chained": [_arrow_widget_transform, _identity_widget_transform],
+        }
+    )
+    assert reg.registry["single"] is _identity_widget_transform
+    assert reg.registry["chained"] == (_arrow_widget_transform, _identity_widget_transform)
+    assert reg.get_tuple(table_key) == expected
+
+
+def test_load_registry_dict_pass_chained_table_transforms(monkeypatch: pytest.MonkeyPatch) -> None:
+    """load_registry_dict loads chained transform sequences from TABLE_TRANSFORMS as ordered tuples."""
+    mod_name = register_temp_module(
+        monkeypatch,
+        "_test_chained_table_transforms_mod",
+        TABLE_TRANSFORMS={"widget": [_arrow_widget_transform, _identity_widget_transform]},
+    )
+    loaded = load_registry_dict(mod_name, "TABLE_TRANSFORMS")
+    assert loaded.get_tuple("widget") == (_arrow_widget_transform, _identity_widget_transform)
+
+
+@pytest.mark.parametrize(
+    ("entry", "match"),
+    [
+        pytest.param([], "Tuple should have at least 1 item", id="empty_list"),
+        pytest.param((), "Tuple should have at least 1 item", id="empty_tuple"),
+        pytest.param([_identity_widget_transform, "bad"], "Input should be callable", id="non_callable_in_list"),
+    ],
+)
+def test_transform_registry_fail_invalid_transform_sequence(entry: object, match: str) -> None:
+    """TransformRegistry rejects empty transform sequences and sequences containing non-callables."""
+    with pytest.raises(ValidationError, match=match):
+        TransformRegistry(registry={"widget": entry})  # type: ignore[dict-item]
+
+
+EXPECTED_SAMPLE_VALUE: Final[int] = 42
+
+
+@pytest.mark.parametrize(
+    ("spec", "expected"),
+    [
+        pytest.param("pkg.mod:ATTR", ("pkg.mod", "ATTR"), id="module-with-attr"),
+        pytest.param("pkg.mod", ("pkg.mod", None), id="module-without-attr"),
+        pytest.param("/opt/mod.py:MY_SCHEMA", ("/opt/mod.py", "MY_SCHEMA"), id="posix-file-with-attr"),
+        pytest.param(r"C:\work\mod.py", (r"C:\work\mod.py", None), id="windows-drive-letter"),
+        pytest.param(r"C:\work\mod.py:ATTR", (r"C:\work\mod.py", "ATTR"), id="windows-drive-with-attr"),
+        pytest.param("http://example.com/a", ("http://example.com/a", None), id="slash-in-tail"),
+    ],
+)
+def test_split_module_attr_spec(spec: str, expected: tuple[str, str | None]) -> None:
+    """Split module or path specs into target and attribute while preserving drive letters."""
+    assert split_module_attr_spec(spec) == expected
+
+
+def test_load_python_module_from_file_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Load a Python module from a .py file path or Path object and control sys.modules registration."""
+    mod_file = tmp_path / "dynamic_schema_mod.py"
+    mod_file.write_text(
+        f"from dataclasses import dataclass\n\n@dataclass\nclass SampleRecord:\n    val: int = {EXPECTED_SAMPLE_VALUE}\n",
+        encoding="utf-8",
+    )
+    loaded = load_python_module(str(mod_file))
+    assert loaded.SampleRecord().val == EXPECTED_SAMPLE_VALUE
+    assert loaded.__name__ not in sys.modules
+
+    loaded_from_path = load_python_module(mod_file)
+    assert loaded_from_path.SampleRecord().val == EXPECTED_SAMPLE_VALUE
+    assert loaded_from_path.__name__ not in sys.modules
+
+    reg_name = f"_test_registered_mod_{uuid4().hex}"
+    monkeypatch.delitem(sys.modules, reg_name, raising=False)
+    registered = load_python_module(mod_file, module_name=reg_name, register_in_sys_modules=True)
+    assert sys.modules.get(reg_name) is registered
+
+    with pytest.raises(ValueError, match="Cannot load Python module from path"):
+        load_python_module(tmp_path / "missing_dir")
+
+
+def test_xsv_schema_registry_pass_coerces_dict_validated_schema_and_path(tmp_path: Path) -> None:
+    """XsvSchemaRegistry coerces dict, ValidatedSchema, ValidatedXsvSchema, and Path entries with relative $ref."""
+    defs_path = tmp_path / "defs.schema.json"
+    defs_path.write_text(
+        json.dumps(
+            {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$defs": {"id_col": {"type": "string"}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    file_schema_path = tmp_path / "by_path.schema.json"
+    file_schema_path.write_text(
+        json.dumps(
+            {
+                "$schema": CUSTOM_META_SCHEMA_URI,
+                "type": "object",
+                "properties": {"id": {"$ref": "defs.schema.json#/$defs/id_col"}},
+                "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id"]},
+            }
+        ),
+        encoding="utf-8",
+    )
+    raw_dict = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"name": {"type": "string"}},
+        "x-xsv-config": {"x-has-header-line": True, "x-headers": ["name"]},
+    }
+    validated_base = ValidatedSchema(jsonschema=raw_dict)
+    validated_xsv = ValidatedXsvSchema(jsonschema=raw_dict)  # pyright: ignore[reportCallIssue]
+
+    reg = XsvSchemaRegistry(
+        registry={
+            "  from_dict  ": raw_dict,
+            "from_validated": validated_base,
+            "from_xsv": validated_xsv,
+            "from_path": file_schema_path,
+        }
+    )
+
+    assert isinstance(reg.registry, MappingProxyType)
+    assert set(reg.registry) == {"from_dict", "from_validated", "from_xsv", "from_path"}
+    assert reg.registry["from_dict"] == validated_xsv
+    assert reg.registry["from_validated"] == validated_xsv
+    assert reg.registry["from_xsv"] is validated_xsv
+    assert reg.registry["from_path"].jsonschema["properties"]["id"] == {"type": "string"}
+
+
+@pytest.mark.parametrize(
+    ("registry_map", "match"),
+    [
+        pytest.param({}, "Dictionary should have at least 1 item", id="empty_dict"),
+        pytest.param(
+            {
+                "_rejected": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": {"id": {"type": "string"}},
+                    "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id"]},
+                }
+            },
+            "cannot use reserved table name '_rejected'",
+            id="reserved_rejected_key",
+        ),
+        pytest.param(
+            {"missing_file": Path("/nonexistent/xsv/schema.json")},
+            "Cannot read XSV schema file",
+            id="missing_schema_path",
+        ),
+    ],
+)
+def test_xsv_schema_registry_fail_invalid_entries(registry_map: dict[str, Any], match: str) -> None:
+    """XsvSchemaRegistry rejects empty mappings, _rejected keys, and unreadable Path entries."""
+    with pytest.raises(ValidationError, match=match):
+        XsvSchemaRegistry(registry=registry_map)
+
+
+def test_load_xsv_schema_registry_pass_and_fail(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """load_xsv_schema_registry loads default or explicit attributes from modules or .py files and rejects non-dicts."""
+    schema_dict = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {"id": {"type": "integer"}},
+        "x-xsv-config": {"x-has-header-line": True, "x-headers": ["id"]},
+    }
+    mod_file = tmp_path / "xsv_reg.py"
+    mod_file.write_text(
+        f"ENTITY_SCHEMAS = {{'items': {schema_dict!r}}}\nCUSTOM_SCHEMAS = {{'other': {schema_dict!r}}}\n",
+        encoding="utf-8",
+    )
+
+    loaded_default = load_xsv_schema_registry(str(mod_file))
+    assert list(loaded_default.registry) == ["items"]
+    loaded_custom = load_xsv_schema_registry(f"{mod_file}:CUSTOM_SCHEMAS")
+    assert list(loaded_custom.registry) == ["other"]
+
+    bad_mod = register_temp_module(monkeypatch, "_test_xsv_bad_reg", ENTITY_SCHEMAS=["not", "a", "dict"])
+    with pytest.raises(TypeError, match="must be a dictionary"):
+        load_xsv_schema_registry(bad_mod)
+
+
+@pytest.mark.parametrize(
+    ("spec_suffix", "default_attr", "require_present", "expected_attr", "expected_val"),
+    [
+        pytest.param("", "DEFAULT_VAL", False, "DEFAULT_VAL", {"a": 1}, id="default-attr"),
+        pytest.param(":ALT_VAL", "DEFAULT_VAL", True, "ALT_VAL", {"b": 2}, id="explicit-attr"),
+        pytest.param("", "MISSING_ATTR", False, "MISSING_ATTR", None, id="missing-optional"),
+    ],
+)
+def test_load_module_attr_pass(
+    tmp_path: Path,
+    spec_suffix: str,
+    default_attr: str,
+    require_present: bool,
+    expected_attr: str,
+    expected_val: object,
+) -> None:
+    """load_module_attr resolves default or explicit attributes and allows absent attrs when optional."""
+    mod_file = tmp_path / "attr_mod.py"
+    mod_file.write_text("DEFAULT_VAL = {'a': 1}\nALT_VAL = {'b': 2}\n", encoding="utf-8")
+    target, resolved_attr, val = load_module_attr(
+        f"{mod_file}{spec_suffix}",
+        default_attr,
+        require_present=require_present,
+    )
+    assert target == str(mod_file)
+    assert resolved_attr == expected_attr
+    assert val == expected_val
+
+
+def test_load_module_attr_fail_require_present_missing(tmp_path: Path) -> None:
+    """load_module_attr raises ValueError when require_present is True and the attribute is missing."""
+    mod_file = tmp_path / "missing_attr_mod.py"
+    mod_file.write_text("OTHER = 1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="has no attribute 'REQUIRED_ATTR'"):
+        load_module_attr(str(mod_file), "REQUIRED_ATTR", require_present=True)
+
+
+@pytest.mark.parametrize(
+    ("reg_attr", "valid_tables", "should_raise"),
+    [
+        pytest.param("missing_attr", {"items"}, False, id="absent-registry"),
+        pytest.param("empty_reg", {"items"}, False, id="empty-registry"),
+        pytest.param("populated", {"items", "extra"}, False, id="valid-keys"),
+        pytest.param("populated", {"extra"}, True, id="unknown-key-raises"),
+    ],
+)
+def test_validate_settings_registry_cases(
+    reg_attr: str,
+    valid_tables: set[str],
+    should_raise: bool,
+) -> None:
+    """validate_settings_registry allows empty/absent registries and rejects unknown table keys."""
+
+    class _StubReg:
+        def __init__(self, registry: dict[str, object]) -> None:
+            self.registry = registry
+
+    class _StubSettings:
+        empty_reg = _StubReg({})
+        populated = _StubReg({"items": object()})
+
+    settings = _StubSettings()
+    if should_raise:
+        with pytest.raises(ValueError, match="Unknown table names in custom_module: items"):
+            validate_settings_registry(settings, reg_attr, valid_tables, "custom_module")
+    else:
+        validate_settings_registry(settings, reg_attr, valid_tables, "custom_module")
+
+
+def test_load_file_preprocessors_rejects_bad_value(tmp_path: Path) -> None:
+    """load_file_preprocessors raises TypeError when target attribute is a string or missing."""
+    mod_file = tmp_path / "bad_prep.py"
+    mod_file.write_text("FILE_PREPROCESSORS = 'not_a_seq'\n", encoding="utf-8")
+    with pytest.raises(TypeError, match="must be a dictionary or a sequence of callables"):
+        load_file_preprocessors(str(mod_file))

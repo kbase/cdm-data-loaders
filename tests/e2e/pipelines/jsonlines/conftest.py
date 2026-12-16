@@ -1,0 +1,181 @@
+"""Shared fixtures for ``tests/e2e/pipelines/jsonlines``."""
+
+import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+from dlt.common.pipeline import LoadInfo
+from pydantic import BaseModel
+
+from cdm_data_loaders.pipelines.jsonlines.extract import run_jsonlines_pipeline
+from cdm_data_loaders.pipelines.jsonlines.jsonschema import (
+    run_jsonlines_pipeline as run_jsonschema_pipeline,
+)
+from cdm_data_loaders.pipelines.jsonlines.pydantic import (
+    run_jsonlines_with_validation_pipeline,
+)
+from cdm_data_loaders.pipelines.jsonlines.settings import (
+    EXTRACT_PIPELINE_NAME,
+    JSONSCHEMA_PIPELINE_NAME,
+    PYDANTIC_PIPELINE_NAME,
+    JsonlExtractSettings,
+    JsonlJsonschemaIngestSettings,
+    JsonlPydanticIngestSettings,
+)
+from tests.data.ncbi_datasets.dataset_report_models import ENTITY_MODELS
+from tests.data.ncbi_datasets.dataset_report_schemas import ENTITY_SCHEMAS
+from tests.e2e.pipelines.jsonlines.jsonlines_reference_helpers import canonicalize_entry
+from tests.helpers.cli_assertions import make_cts_settings
+
+type PipelineRunner = Callable[..., tuple[LoadInfo | None, Path]]
+type PrepareReference = Callable[[dict[str, Any]], dict[str, Any]]
+
+
+@pytest.fixture
+def settings_factory(
+    tmp_path: Path,
+    dlt_destination_config: str,
+    entity_models: str,
+) -> Callable[..., JsonlPydanticIngestSettings]:
+    """Return a factory building ``JsonlPydanticIngestSettings`` with overridable fields.
+
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :param str entity_models: Default ``ENTITY_MODELS`` module path fixture.
+    :return Callable[..., JsonlPydanticIngestSettings]: Settings factory callable.
+    """
+
+    def _factory(**overrides: object) -> JsonlPydanticIngestSettings:
+        defaults: dict[str, Any] = {
+            "dataset_name": "test_dataset",
+            "dlt_dev_mode": False,
+            "entity_models": entity_models,
+            "destination": dlt_destination_config,
+        }
+        defaults.update(overrides)
+        return make_cts_settings(JsonlPydanticIngestSettings, tmp_path, **defaults)
+
+    return _factory
+
+
+@pytest.fixture(params=[EXTRACT_PIPELINE_NAME, PYDANTIC_PIPELINE_NAME, JSONSCHEMA_PIPELINE_NAME], ids=str)
+def pipeline_kind(request: pytest.FixtureRequest) -> str:
+    """Return the active JSONL pipeline variant under test.
+
+    :param pytest.FixtureRequest request: Active pytest fixture request.
+    :return str: Pipeline name string.
+    """
+    return request.param
+
+
+@pytest.fixture
+def run_reference_pipeline(
+    pipeline_kind: str,
+    reference_data_dir: Path,
+    dlt_destination_config: str,
+    isolated_run_factory: Callable[..., Callable[..., tuple[LoadInfo | None, Path]]],
+) -> PipelineRunner:
+    """Run the selected JSONL pipeline on a chunk dir with per-run isolated output directories.
+
+    :param str pipeline_kind: Selected JSONL pipeline name.
+    :param Path reference_data_dir: Root reference dataset directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :param Callable[..., Callable[..., tuple[LoadInfo | None, Path]]] isolated_run_factory: Builder for per-run isolated pipeline factories.
+    :return PipelineRunner: Chunk-running callable ``(chunk_dir, **overrides) -> (load_info, output_dir)``.
+    """
+    settings_cls, registry_kwarg, dataset_prefix, file_glob = {
+        EXTRACT_PIPELINE_NAME: (JsonlExtractSettings, {"table_name": "dataset"}, "jsonl_extract_run", "**/*.jsonl*"),
+        PYDANTIC_PIPELINE_NAME: (
+            JsonlPydanticIngestSettings,
+            {"entity_models": "tests.data.ncbi_datasets.dataset_report_models"},
+            "jsonl_extract_validate_run",
+            "*.jsonl*",
+        ),
+        JSONSCHEMA_PIPELINE_NAME: (
+            JsonlJsonschemaIngestSettings,
+            {"entity_schemas": "tests.data.ncbi_datasets.dataset_report_schemas"},
+            "jsonschema_run",
+            "*.jsonl*",
+        ),
+    }[pipeline_kind]
+    run_fn = {
+        EXTRACT_PIPELINE_NAME: run_jsonlines_pipeline,
+        PYDANTIC_PIPELINE_NAME: run_jsonlines_with_validation_pipeline,
+        JSONSCHEMA_PIPELINE_NAME: run_jsonschema_pipeline,
+    }[pipeline_kind]
+    base_kwargs: dict[str, Any] = {
+        "buffer_size": 10,
+        "dlt_dev_mode": False,
+        "file_glob": file_glob,
+        "settings_cls": settings_cls,
+        "destination": dlt_destination_config,
+        "preserve_pipeline_metadata": True,
+        **registry_kwarg,
+    }
+    runner = isolated_run_factory(dataset_prefix=dataset_prefix, run_fn=run_fn, base_kwargs=base_kwargs)
+
+    def _factory(chunk_dir: str, **overrides: object) -> tuple[LoadInfo | None, Path]:
+        kwargs = {"input_dir": str(reference_data_dir / chunk_dir), **overrides}
+        return runner(**kwargs)
+
+    return _factory
+
+
+@pytest.fixture
+def prepare_reference(pipeline_kind: str) -> PrepareReference:
+    """Apply Pydantic defaults for model validation while passing other pipeline inputs through unchanged.
+
+    :param str pipeline_kind: Selected JSONL pipeline name.
+    :return PrepareReference: Entry-normalizing callable.
+    """
+
+    def _prepare(entry: dict[str, Any]) -> dict[str, Any]:
+        if pipeline_kind == PYDANTIC_PIPELINE_NAME:
+            return ENTITY_MODELS["dataset"].model_validate(entry).model_dump(mode="json")
+        return entry
+
+    return _prepare
+
+
+@pytest.fixture
+def reference_registry_factory(
+    pipeline_kind: str,
+    entity_models_factory: Callable[[dict[str, type[BaseModel]]], str],
+    entity_schemas_factory: Callable[[object], str],
+) -> Callable[[list[str]], dict[str, str]]:
+    """Register requested tables using the selected pipeline's assembly contract.
+
+    :param str pipeline_kind: Selected JSONL pipeline name.
+    :param Callable[[dict[str, type[BaseModel]]], str] entity_models_factory: Pydantic entity model registry factory.
+    :param Callable[[object], str] entity_schemas_factory: JSON Schema registry factory.
+    :return Callable[[list[str]], dict[str, str]]: Registry keyword-override builder accepting table names.
+    """
+
+    def _factory(table_names: list[str]) -> dict[str, str]:
+        if pipeline_kind == PYDANTIC_PIPELINE_NAME:
+            return {"entity_models": entity_models_factory(dict.fromkeys(table_names, ENTITY_MODELS["dataset"]))}
+        if pipeline_kind == JSONSCHEMA_PIPELINE_NAME:
+            return {"entity_schemas": entity_schemas_factory(dict.fromkeys(table_names, ENTITY_SCHEMAS["dataset"]))}
+        return {}
+
+    return _factory
+
+
+@pytest.fixture
+def sorted_reference_entities(
+    jsonl_reference_entities: list[dict[str, Any]],
+    prepare_reference: PrepareReference,
+) -> list[str]:
+    """Return canonicalized reference entries serialized as sorted JSON strings.
+
+    :param list[dict[str, Any]] jsonl_reference_entities: Raw parsed JSONL reference entities.
+    :param PrepareReference prepare_reference: Pipeline-specific reference preparation callable.
+    :return list[str]: Sorted canonical JSON strings.
+    """
+    lines_as_json = [
+        json.dumps(canonicalize_entry(prepare_reference(obj)), sort_keys=True, default=str)
+        for obj in jsonl_reference_entities
+    ]
+    return sorted(lines_as_json)

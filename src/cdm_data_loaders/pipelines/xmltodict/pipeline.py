@@ -2,37 +2,27 @@
 
 from dlt.common.pipeline import LoadInfo
 
-from cdm_data_loaders.pipelines.core import (
-    PipelineCli,
-    build_file_ingest_kwargs,
-    build_per_file_filesystem_resource,
-    run_pipeline,
-)
+from cdm_data_loaders.core.cli import CliRunner
+from cdm_data_loaders.pipelines.xml_common import run_xml_file_pipeline
+from cdm_data_loaders.pipelines.xmltodict.processors import process_xml_file_to_dict
 from cdm_data_loaders.pipelines.xmltodict.settings import PIPELINE_NAME, XmlToDictSettings
-from cdm_data_loaders.readers.xml import process_xml_file_to_dict
 
 
 def run_xmltodict_pipeline(settings: XmlToDictSettings) -> LoadInfo | None:
     """Run the XML to dict pipeline on matching files in settings.input_dir.
 
-    :param settings: pipeline configuration
-    :type  settings: XmlToDictSettings
+    :param XmlToDictSettings settings: pipeline configuration
+    :return LoadInfo | None: DLT pipeline ``LoadInfo`` or ``None``
     """
-    xmltodict_resource = build_per_file_filesystem_resource(
+    return run_xml_file_pipeline(
         settings,
         process_xml_file_to_dict,
-        name="xmltodict_reader",
-        parallelized=False,
-    )
-
-    return run_pipeline(
-        settings=settings,
-        resource=xmltodict_resource,
-        **build_file_ingest_kwargs(settings, PIPELINE_NAME),
+        reader_name="xmltodict_reader",
+        pipeline_name=PIPELINE_NAME,
     )
 
 
-cli = PipelineCli(XmlToDictSettings, run_xmltodict_pipeline)
+cli = CliRunner(XmlToDictSettings, run_xmltodict_pipeline)
 
 
 if __name__ == "__main__":

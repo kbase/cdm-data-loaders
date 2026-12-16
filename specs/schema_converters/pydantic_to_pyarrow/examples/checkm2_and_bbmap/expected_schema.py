@@ -1,8 +1,10 @@
 """Expected PyArrow schema for checkm2_and_bbmap."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field(
             "sample_id",

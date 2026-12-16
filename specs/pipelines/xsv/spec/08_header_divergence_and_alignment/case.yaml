@@ -1,0 +1,131 @@
+title: Pre-`qsv` File Header Validation Against `x-headers`
+schema: schema.json
+rules:
+  - R-XSV-COL-ORDER
+  - R-XSV-NULLABILITY
+  - R-XSV-HEADER
+  - R-XSV-HEADER-DIVERGENCE
+  - R-XSV-FIRST-PASS
+  - R-XSV-SECOND-PASS
+  - R-XSV-DUCKDB-TYPES
+  - R-XSV-ARROW-CAST
+  - R-XSV-REJECTED
+notes: |
+  - `x-headers` declares `["id", "score", "bonus"]`, while top-level `required` lists `["id", "score"]` and `bonus` permits `null`.
+  - In `padded_headers_normalized` (`padded_headers.csv`), `" id , score , bonus "` trims to `["id", "score", "bonus"]`, passes pre-`qsv` header staging and both validation passes, and emits aligned PyArrow rows.
+  - In `header_only` (`header_only.csv`), a file with a matching header and zero data rows passes header validation and yields zero output rows and zero `_rejected` rows.
+  - In `missing_header_row` (`missing_headers/*.csv`), empty and whitespace-blank files fail header staging before `qsv` runs and route `"Missing header row: ..."` rows to `_rejected`.
+  - In `divergent_headers_rejected` (`rejected_headers/*.csv`), reordered, extra, missing, renamed, case-mismatched, duplicate, and empty-cell headers fail header staging before `qsv` runs regardless of whether columns appear in `required`, routing each file to `_rejected`.
+  - In `padded_headers_jsonl` (`padded_headers.csv` with `loader_file_format: jsonl`), header staging trims `" id , score , bonus "` to `["id", "score", "bonus"]`, and `read_validated_rows` emits row dicts for DuckDB in `jsonl` mode.
+  - In `multiline_quoted_header` (`multiline_quoted_header.csv`), embedded newlines inside quoted header cells normalize and trim to `["id", "score", "bonus"]` before Pass 1 `qsv validate`.
+  - In `malformed_headers_rejected` (`malformed_headers/*.csv`), invalid UTF-8 bytes (`invalid_utf8.csv`) and malformed CSV header quoting (`malformed_quote.csv`) fail pre-`qsv` header staging and route to `_rejected`.
+  - In `duplicate_header_lines_rejected` (`duplicate_header_lines.csv`), line 1 passes header staging while repeated header line 2 fails Pass 2 integer typing on `score` and routes `"1 out of 1 records invalid."` to `_rejected`.
+runs:
+  - id: padded_headers_normalized
+    data: padded_headers.csv
+    expected_json: expected_padded.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_PADDED_TABLE
+    expected_report:
+      status: completed
+      ingested_files:
+        - padded_headers.csv
+      pipeline_load_info_errs: null
+    params:
+      table_name: records
+  - id: header_only
+    data: header_only.csv
+    expected_json: expected_empty.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_EMPTY_TABLE
+    expected_report:
+      status: completed
+      ingested_files:
+        - header_only.csv
+      pipeline_load_info_errs: null
+    params:
+      table_name: records
+  - id: missing_header_row
+    data: missing_headers
+    expected_json: expected_empty.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_EMPTY_TABLE
+    expected_rejected: expected_missing_rejected.json
+    expected_report:
+      status: completed
+      ingested_files:
+        - blank_lines.csv
+        - empty.csv
+      pipeline_load_info_errs: null
+    params:
+      file_glob: "*.csv"
+      table_name: records
+  - id: divergent_headers_rejected
+    data: rejected_headers
+    expected_json: expected_empty.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_EMPTY_TABLE
+    expected_rejected: expected_rejected.json
+    expected_report:
+      status: completed
+      ingested_files:
+        - case_mismatch.csv
+        - duplicate_extra.csv
+        - duplicate_replacing.csv
+        - empty_header_cell.csv
+        - missing_optional.csv
+        - missing_required.csv
+        - renamed_required.csv
+        - reordered_extra.csv
+      pipeline_load_info_errs: null
+    params:
+      file_glob: "*.csv"
+      table_name: records
+  - id: padded_headers_jsonl
+    data: padded_headers.csv
+    expected_json: expected_padded.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_PADDED_TABLE
+    params:
+      loader_file_format: jsonl
+      table_name: records
+  - id: multiline_quoted_header
+    data: multiline_quoted_header.csv
+    expected_json: expected_padded.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_PADDED_TABLE
+    expected_report:
+      status: completed
+      ingested_files:
+        - multiline_quoted_header.csv
+      pipeline_load_info_errs: null
+    params:
+      table_name: records
+  - id: malformed_headers_rejected
+    data: malformed_headers
+    expected_json: expected_empty.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_EMPTY_TABLE
+    expected_rejected: expected_malformed_rejected.json
+    expected_report:
+      status: completed
+      ingested_files:
+        - invalid_utf8.csv
+        - malformed_quote.csv
+      pipeline_load_info_errs: null
+    params:
+      file_glob: "*.csv"
+      table_name: records
+  - id: duplicate_header_lines_rejected
+    data: duplicate_header_lines.csv
+    expected_json: expected_empty.json
+    expected_table: expected_table.py
+    table_attr: EXPECTED_EMPTY_TABLE
+    expected_rejected: expected_duplicate_header_lines_rejected.json
+    expected_report:
+      status: completed
+      ingested_files:
+        - duplicate_header_lines.csv
+      pipeline_load_info_errs: null
+    params:
+      table_name: records

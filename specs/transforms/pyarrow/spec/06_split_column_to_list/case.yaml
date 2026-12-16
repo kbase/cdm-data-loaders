@@ -1,0 +1,12 @@
+title: Literal delimiter splitting into typed lists
+transform: split_column_to_list
+rules: [R-SPLIT-TYPES, R-SPLIT-VALUES, R-COMMON-LEAF-LISTS, R-COMMON-OUTPUT, R-COMMON-METADATA, R-COMMON-ERRORS]
+runs:
+  - {id: string, input: delimited, input_type: string, output_type: 'list<string>', params: {column_name: col, delimiter: ';', output_column: parts}, expected: split, example: true}
+  - {id: blank-items, input: delimited_blank_items, input_type: string, output_type: 'list<string>', params: {column_name: col, delimiter: ';', output_column: parts}, expected: split_blank_items}
+  - {id: large-string, input: delimited_large, input_type: large_string, output_type: 'list<large_string>', params: {column_name: col, delimiter: ';', output_column: parts}, expected: split_large}
+  - {id: string-view, input: delimited_view, input_type: string_view, output_type: 'list<string_view>', params: {column_name: col, delimiter: ';', output_column: parts}, expected: split_view}
+  - {id: nested-struct, input: struct_delimited, input_type: 'struct.value: string', output_type: 'struct.parts: list<string>', params: {column_name: [payload, value], delimiter: ';', output_column: parts}, expected: nested_split, example: true}
+  - {id: reject-list-leaf, input: list_string, input_type: 'list<string>', params: {column_name: col, delimiter: ';'}, error: {type: TypeError, match: must have a string data type}}
+  - {id: reject-integer, input: int8, input_type: int8, params: {column_name: col, delimiter: ';'}, error: {type: TypeError, match: must have a string data type}}
+  - {id: reject-binary, input: binary, input_type: binary, params: {column_name: col, delimiter: ';'}, error: {type: TypeError, match: must have a string data type}}

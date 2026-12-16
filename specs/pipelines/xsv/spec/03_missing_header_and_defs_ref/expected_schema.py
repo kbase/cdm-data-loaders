@@ -1,14 +1,16 @@
 """Expected PyArrow schema for 03_missing_header_and_defs_ref."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field(
             "gene_id",
             pa.string(),
             nullable=False,
-            metadata={"comment": "Standard gene identifier.", "jsonschema_type": "string"},
+            metadata={"comment": "Locus gene identifier.", "jsonschema_type": "string"},
         ),
         pa.field(
             "reads",

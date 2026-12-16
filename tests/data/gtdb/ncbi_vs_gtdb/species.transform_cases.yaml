@@ -1,0 +1,27 @@
+table: ncbi_vs_gtdb
+raw_source: ncbi_vs_gtdb/derived/species.csv
+post_qsv_source: ncbi_vs_gtdb/post_qsv/species.csv
+selection_source: ncbi_vs_gtdb/post_qsv/species.selection.json
+pre_transform_stage_source: ncbi_vs_gtdb/stages/species.pre_transform.json
+post_transform_stage_source: ncbi_vs_gtdb/stages/species.post_transform.json
+rows:
+- id: row12-species-archaea-methanobacterium-bryantii
+  row_index: 0
+  matched_criteria:
+  - 'rank: enum:species'
+  - 'rank: longest'
+  - 'rank: modal value'
+  columns:
+    gtdb_taxon_list:
+      raw: s__Methanobacterium_D bryantii 100.0%
+      post_qsv: s__Methanobacterium_D bryantii 100.0%
+      post_transform:
+      - raw_value: s__Methanobacterium_D bryantii 100.0%
+        name: gtdb:s__Methanobacterium_D bryantii
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '100.00'
+    ncbi_taxon:
+      raw: s__Methanobacterium bryantii
+      post_qsv: s__Methanobacterium bryantii
+      post_transform: Methanobacterium bryantii

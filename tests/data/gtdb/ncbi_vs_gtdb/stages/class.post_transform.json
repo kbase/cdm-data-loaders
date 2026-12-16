@@ -1,0 +1,1155 @@
+[
+  {
+    "gtdb_taxon_list": [
+      {
+        "name": "gtdb:c__Heimdallarchaeia",
+        "percent": "100.00",
+        "raw_value": "c__Heimdallarchaeia(p__Asgardarchaeota) 100.0%",
+        "taxonomic_parent": "gtdb:p__Asgardarchaeota",
+        "taxonomic_parent_rank": "phylum"
+      }
+    ],
+    "kingdom": "archaea",
+    "n_genomes": 2,
+    "n_gtdb_taxa": 1,
+    "ncbi_taxon": "Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.)",
+    "rank": "class",
+    "gtdb_release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": [
+      {
+        "name": "gtdb:c__Actinomycetes",
+        "percent": "96.36",
+        "raw_value": "c__Actinomycetes 96.36%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Acidimicrobiia",
+        "percent": "1.55",
+        "raw_value": "c__Acidimicrobiia 1.55%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Thermoleophilia",
+        "percent": "1.11",
+        "raw_value": "c__Thermoleophilia 1.11%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__UBA4738",
+        "percent": "0.16",
+        "raw_value": "c__UBA4738 0.16%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Bacteroidia",
+        "percent": "0.14",
+        "raw_value": "c__Bacteroidia(p__Bacteroidota) 0.14%",
+        "taxonomic_parent": "gtdb:p__Bacteroidota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Coriobacteriia",
+        "percent": "0.11",
+        "raw_value": "c__Coriobacteriia 0.11%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Gammaproteobacteria",
+        "percent": "0.11",
+        "raw_value": "c__Gammaproteobacteria(p__Pseudomonadota) 0.11%",
+        "taxonomic_parent": "gtdb:p__Pseudomonadota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Alphaproteobacteria",
+        "percent": "0.06",
+        "raw_value": "c__Alphaproteobacteria(p__Pseudomonadota) 0.06%",
+        "taxonomic_parent": "gtdb:p__Pseudomonadota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Verrucomicrobiia",
+        "percent": "0.06",
+        "raw_value": "c__Verrucomicrobiia(p__Verrucomicrobiota) 0.06%",
+        "taxonomic_parent": "gtdb:p__Verrucomicrobiota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Clostridia",
+        "percent": "0.06",
+        "raw_value": "c__Clostridia(p__Bacillota) 0.06%",
+        "taxonomic_parent": "gtdb:p__Bacillota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Bacilli",
+        "percent": "0.04",
+        "raw_value": "c__Bacilli(p__Bacillota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Bacillota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Vicinamibacteria",
+        "percent": "0.03",
+        "raw_value": "c__Vicinamibacteria(p__Acidobacteriota) 0.03%",
+        "taxonomic_parent": "gtdb:p__Acidobacteriota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__CALGFH01",
+        "percent": "0.03",
+        "raw_value": "c__CALGFH01 0.03%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__CADDZG01",
+        "percent": "0.02",
+        "raw_value": "c__CADDZG01 0.02%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Humimicrobiia",
+        "percent": "0.02",
+        "raw_value": "c__Humimicrobiia 0.02%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Dormibacteria",
+        "percent": "0.02",
+        "raw_value": "c__Dormibacteria(p__Chloroflexota) 0.02%",
+        "taxonomic_parent": "gtdb:p__Chloroflexota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Aquicultoria",
+        "percent": "0.02",
+        "raw_value": "c__Aquicultoria 0.02%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Bacilli_A",
+        "percent": "0.02",
+        "raw_value": "c__Bacilli_A(p__Bacillota_I) 0.02%",
+        "taxonomic_parent": "gtdb:p__Bacillota_I",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Cyanobacteriia",
+        "percent": "0.01",
+        "raw_value": "c__Cyanobacteriia(p__Cyanobacteriota) 0.01%",
+        "taxonomic_parent": "gtdb:p__Cyanobacteriota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Fibrobacteria",
+        "percent": "0.01",
+        "raw_value": "c__Fibrobacteria(p__Fibrobacterota) 0.01%",
+        "taxonomic_parent": "gtdb:p__Fibrobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Geothermincolia",
+        "percent": "0.01",
+        "raw_value": "c__Geothermincolia 0.01%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__JAICYB01",
+        "percent": "0.01",
+        "raw_value": "c__JAICYB01 0.01%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Phycisphaerae",
+        "percent": "0.00",
+        "raw_value": "c__Phycisphaerae(p__Planctomycetota) 0.0%",
+        "taxonomic_parent": "gtdb:p__Planctomycetota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__SZUA-79",
+        "percent": "0.00",
+        "raw_value": "c__SZUA-79(p__SZUA-79) 0.0%",
+        "taxonomic_parent": "gtdb:p__SZUA-79",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Nitriliruptoria",
+        "percent": "0.00",
+        "raw_value": "c__Nitriliruptoria 0.0%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Sulfobacillia",
+        "percent": "0.00",
+        "raw_value": "c__Sulfobacillia(p__Bacillota) 0.0%",
+        "taxonomic_parent": "gtdb:p__Bacillota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Negativicutes",
+        "percent": "0.00",
+        "raw_value": "c__Negativicutes(p__Bacillota) 0.0%",
+        "taxonomic_parent": "gtdb:p__Bacillota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Terriglobia",
+        "percent": "0.00",
+        "raw_value": "c__Terriglobia(p__Acidobacteriota) 0.0%",
+        "taxonomic_parent": "gtdb:p__Acidobacteriota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__UBA796",
+        "percent": "0.00",
+        "raw_value": "c__UBA796(p__Myxococcota_A) 0.0%",
+        "taxonomic_parent": "gtdb:p__Myxococcota_A",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JBBINU01",
+        "percent": "0.00",
+        "raw_value": "c__JBBINU01 0.0%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Rubrobacteria",
+        "percent": "0.00",
+        "raw_value": "c__Rubrobacteria 0.0%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Planctomycetia",
+        "percent": "0.00",
+        "raw_value": "c__Planctomycetia(p__Planctomycetota) 0.0%",
+        "taxonomic_parent": "gtdb:p__Planctomycetota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Vampirovibrionia",
+        "percent": "0.00",
+        "raw_value": "c__Vampirovibrionia(p__Cyanobacteriota) 0.0%",
+        "taxonomic_parent": "gtdb:p__Cyanobacteriota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAHEXW01",
+        "percent": "0.00",
+        "raw_value": "c__JAHEXW01 0.0%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__SYMT01",
+        "percent": "0.00",
+        "raw_value": "c__SYMT01(p__Armatimonadota) 0.0%",
+        "taxonomic_parent": "gtdb:p__Armatimonadota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Bdellovibrionia",
+        "percent": "0.00",
+        "raw_value": "c__Bdellovibrionia(p__Bdellovibrionota) 0.0%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAJCYG01",
+        "percent": "0.00",
+        "raw_value": "c__JAJCYG01(p__Auribacterota) 0.0%",
+        "taxonomic_parent": "gtdb:p__Auribacterota",
+        "taxonomic_parent_rank": "phylum"
+      }
+    ],
+    "kingdom": "bacteria",
+    "n_genomes": 60001,
+    "n_gtdb_taxa": 37,
+    "ncbi_taxon": "Actinomycetes",
+    "rank": "class",
+    "gtdb_release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": [
+      {
+        "name": "gtdb:c__Acidimicrobiia",
+        "percent": "99.03",
+        "raw_value": "c__Acidimicrobiia 99.03%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Vicinamibacteria",
+        "percent": "0.23",
+        "raw_value": "c__Vicinamibacteria(p__Acidobacteriota) 0.23%",
+        "taxonomic_parent": "gtdb:p__Acidobacteriota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Alphaproteobacteria",
+        "percent": "0.18",
+        "raw_value": "c__Alphaproteobacteria(p__Pseudomonadota) 0.18%",
+        "taxonomic_parent": "gtdb:p__Pseudomonadota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Gammaproteobacteria",
+        "percent": "0.13",
+        "raw_value": "c__Gammaproteobacteria(p__Pseudomonadota) 0.13%",
+        "taxonomic_parent": "gtdb:p__Pseudomonadota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Terriglobia",
+        "percent": "0.11",
+        "raw_value": "c__Terriglobia(p__Acidobacteriota) 0.11%",
+        "taxonomic_parent": "gtdb:p__Acidobacteriota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Actinomycetes",
+        "percent": "0.07",
+        "raw_value": "c__Actinomycetes 0.07%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Geothermincolia",
+        "percent": "0.05",
+        "raw_value": "c__Geothermincolia 0.05%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Verrucomicrobiia",
+        "percent": "0.04",
+        "raw_value": "c__Verrucomicrobiia(p__Verrucomicrobiota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Verrucomicrobiota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Bacteroidia",
+        "percent": "0.04",
+        "raw_value": "c__Bacteroidia(p__Bacteroidota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Bacteroidota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Aquicultoria",
+        "percent": "0.02",
+        "raw_value": "c__Aquicultoria 0.02%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Gorgyraeia",
+        "percent": "0.02",
+        "raw_value": "c__Gorgyraeia(p__Omnitrophota) 0.02%",
+        "taxonomic_parent": "gtdb:p__Omnitrophota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Thermoleophilia",
+        "percent": "0.02",
+        "raw_value": "c__Thermoleophilia 0.02%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Minisyncoccia",
+        "percent": "0.02",
+        "raw_value": "c__Minisyncoccia(p__Patescibacteriota) 0.02%",
+        "taxonomic_parent": "gtdb:p__Patescibacteriota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Gemmatimonadetes",
+        "percent": "0.02",
+        "raw_value": "c__Gemmatimonadetes(p__Gemmatimonadota) 0.02%",
+        "taxonomic_parent": "gtdb:p__Gemmatimonadota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Desulfobulbia",
+        "percent": "0.02",
+        "raw_value": "c__Desulfobulbia(p__Desulfobacterota) 0.02%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Polyangia",
+        "percent": "0.02",
+        "raw_value": "c__Polyangia(p__Myxococcota_A) 0.02%",
+        "taxonomic_parent": "gtdb:p__Myxococcota_A",
+        "taxonomic_parent_rank": "phylum"
+      }
+    ],
+    "kingdom": "bacteria",
+    "n_genomes": 5579,
+    "n_gtdb_taxa": 16,
+    "ncbi_taxon": "Acidimicrobiia",
+    "rank": "class",
+    "gtdb_release": "232.0"
+  },
+  {
+    "gtdb_taxon_list": [
+      {
+        "name": "gtdb:c__Myxococcia",
+        "percent": "19.02",
+        "raw_value": "c__Myxococcia 19.02%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Polyangia",
+        "percent": "14.22",
+        "raw_value": "c__Polyangia(p__Myxococcota_A) 14.22%",
+        "taxonomic_parent": "gtdb:p__Myxococcota_A",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Binatia",
+        "percent": "6.65",
+        "raw_value": "c__Binatia(p__Desulfobacterota) 6.65%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__UBA9042",
+        "percent": "4.95",
+        "raw_value": "c__UBA9042(p__Myxococcota_A) 4.95%",
+        "taxonomic_parent": "gtdb:p__Myxococcota_A",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Desulfobacteria",
+        "percent": "4.54",
+        "raw_value": "c__Desulfobacteria(p__Desulfobacterota) 4.54%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__UBA9160",
+        "percent": "4.14",
+        "raw_value": "c__UBA9160(p__Myxococcota_A) 4.14%",
+        "taxonomic_parent": "gtdb:p__Myxococcota_A",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Desulfomonilia",
+        "percent": "3.36",
+        "raw_value": "c__Desulfomonilia(p__Desulfobacterota) 3.36%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__DSM-4660",
+        "percent": "3.32",
+        "raw_value": "c__DSM-4660(p__Desulfobacterota) 3.32%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__SAR324",
+        "percent": "2.73",
+        "raw_value": "c__SAR324(p__SAR324) 2.73%",
+        "taxonomic_parent": "gtdb:p__SAR324",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Syntrophia",
+        "percent": "2.66",
+        "raw_value": "c__Syntrophia(p__Desulfobacterota) 2.66%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Dissulfuribacteria",
+        "percent": "2.62",
+        "raw_value": "c__Dissulfuribacteria(p__Desulfobacterota) 2.62%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__GWC2-55-46",
+        "percent": "2.58",
+        "raw_value": "c__GWC2-55-46(p__Desulfobacterota) 2.58%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Deferrimicrobia",
+        "percent": "2.18",
+        "raw_value": "c__Deferrimicrobia(p__Desulfobacterota) 2.18%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Bradymonadia",
+        "percent": "2.14",
+        "raw_value": "c__Bradymonadia(p__Myxococcota_A) 2.14%",
+        "taxonomic_parent": "gtdb:p__Myxococcota_A",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Desulfuromonadia",
+        "percent": "1.92",
+        "raw_value": "c__Desulfuromonadia(p__Desulfobacterota) 1.92%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Desulfobulbia",
+        "percent": "1.85",
+        "raw_value": "c__Desulfobulbia(p__Desulfobacterota) 1.85%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Desulfarculia",
+        "percent": "1.59",
+        "raw_value": "c__Desulfarculia(p__Desulfobacterota) 1.59%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__UBA10199",
+        "percent": "1.48",
+        "raw_value": "c__UBA10199(p__UBA10199) 1.48%",
+        "taxonomic_parent": "gtdb:p__UBA10199",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Clostridia",
+        "percent": "1.44",
+        "raw_value": "c__Clostridia(p__Bacillota) 1.44%",
+        "taxonomic_parent": "gtdb:p__Bacillota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__UBA796",
+        "percent": "1.40",
+        "raw_value": "c__UBA796(p__Myxococcota_A) 1.4%",
+        "taxonomic_parent": "gtdb:p__Myxococcota_A",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__UBA727",
+        "percent": "1.18",
+        "raw_value": "c__UBA727 1.18%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Syntrophobacteria",
+        "percent": "1.11",
+        "raw_value": "c__Syntrophobacteria(p__Desulfobacterota) 1.11%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Desulfobaccia",
+        "percent": "0.96",
+        "raw_value": "c__Desulfobaccia(p__Desulfobacterota) 0.96%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__UBA2361",
+        "percent": "0.78",
+        "raw_value": "c__UBA2361(p__Bdellovibrionota_C) 0.78%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota_C",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Syntrophorhabdia",
+        "percent": "0.55",
+        "raw_value": "c__Syntrophorhabdia(p__Desulfobacterota) 0.55%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Desulfovibrionia",
+        "percent": "0.55",
+        "raw_value": "c__Desulfovibrionia(p__Desulfobacterota) 0.55%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__B64-G9",
+        "percent": "0.52",
+        "raw_value": "c__B64-G9 0.52%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Kuafuiibacteriia",
+        "percent": "0.52",
+        "raw_value": "c__Kuafuiibacteriia 0.52%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__SZUA-79",
+        "percent": "0.52",
+        "raw_value": "c__SZUA-79(p__SZUA-79) 0.52%",
+        "taxonomic_parent": "gtdb:p__SZUA-79",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__BSN033",
+        "percent": "0.48",
+        "raw_value": "c__BSN033(p__Desulfobacterota) 0.48%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__UBA1144",
+        "percent": "0.44",
+        "raw_value": "c__UBA1144(p__Desulfobacterota_D) 0.44%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota_D",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Oligoflexia",
+        "percent": "0.37",
+        "raw_value": "c__Oligoflexia(p__Bdellovibrionota_B) 0.37%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota_B",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__UBA4151",
+        "percent": "0.33",
+        "raw_value": "c__UBA4151 0.33%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__UBA6777",
+        "percent": "0.33",
+        "raw_value": "c__UBA6777(p__Myxococcota_C) 0.33%",
+        "taxonomic_parent": "gtdb:p__Myxococcota_C",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__WTBG01",
+        "percent": "0.30",
+        "raw_value": "c__WTBG01(p__Desulfobacterota) 0.3%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Anaeroferrophillalia",
+        "percent": "0.30",
+        "raw_value": "c__Anaeroferrophillalia(p__Desulfobacterota) 0.3%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JACOXK01",
+        "percent": "0.30",
+        "raw_value": "c__JACOXK01(p__Bdellovibrionota) 0.3%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__FAC87",
+        "percent": "0.30",
+        "raw_value": "c__FAC87(p__Bdellovibrionota) 0.3%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__B13-G15",
+        "percent": "0.26",
+        "raw_value": "c__B13-G15(p__Desulfobacterota) 0.26%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Lernaellaia",
+        "percent": "0.26",
+        "raw_value": "c__Lernaellaia(p__Lernaellota) 0.26%",
+        "taxonomic_parent": "gtdb:p__Lernaellota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Deferrisomatia",
+        "percent": "0.26",
+        "raw_value": "c__Deferrisomatia(p__Desulfobacterota) 0.26%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAMCPX01",
+        "percent": "0.22",
+        "raw_value": "c__JAMCPX01(p__JAMCPX01) 0.22%",
+        "taxonomic_parent": "gtdb:p__JAMCPX01",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__XYA12-FULL-58-9",
+        "percent": "0.22",
+        "raw_value": "c__XYA12-FULL-58-9 0.22%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__UBA8473",
+        "percent": "0.18",
+        "raw_value": "c__UBA8473(p__Desulfobacterota) 0.18%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__SM23-61",
+        "percent": "0.18",
+        "raw_value": "c__SM23-61(p__Desulfobacterota) 0.18%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAENJC01",
+        "percent": "0.15",
+        "raw_value": "c__JAENJC01(p__Desulfobacterota) 0.15%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__CG2-30-53-67",
+        "percent": "0.15",
+        "raw_value": "c__CG2-30-53-67(p__CG2-30-53-67) 0.15%",
+        "taxonomic_parent": "gtdb:p__CG2-30-53-67",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Alphaproteobacteria",
+        "percent": "0.15",
+        "raw_value": "c__Alphaproteobacteria(p__Pseudomonadota) 0.15%",
+        "taxonomic_parent": "gtdb:p__Pseudomonadota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JADFXK01",
+        "percent": "0.15",
+        "raw_value": "c__JADFXK01(p__Desulfobacterota) 0.15%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__UBA1018",
+        "percent": "0.15",
+        "raw_value": "c__UBA1018(p__Bdellovibrionota) 0.15%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__SURF-8",
+        "percent": "0.15",
+        "raw_value": "c__SURF-8(p__Myxococcota_A) 0.15%",
+        "taxonomic_parent": "gtdb:p__Myxococcota_A",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Bacteriovoracia",
+        "percent": "0.11",
+        "raw_value": "c__Bacteriovoracia(p__Bdellovibrionota) 0.11%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__SpSt-1050",
+        "percent": "0.11",
+        "raw_value": "c__SpSt-1050 0.11%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Dehalococcoidia",
+        "percent": "0.11",
+        "raw_value": "c__Dehalococcoidia(p__Chloroflexota) 0.11%",
+        "taxonomic_parent": "gtdb:p__Chloroflexota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__RBG-13-43-22",
+        "percent": "0.11",
+        "raw_value": "c__RBG-13-43-22(p__Desulfobacterota) 0.11%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Desulfofervidia",
+        "percent": "0.11",
+        "raw_value": "c__Desulfofervidia(p__Desulfobacterota) 0.11%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__QYQD01",
+        "percent": "0.11",
+        "raw_value": "c__QYQD01(p__Desulfobacterota) 0.11%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Desulfurellia",
+        "percent": "0.11",
+        "raw_value": "c__Desulfurellia(p__Campylobacterota_A) 0.11%",
+        "taxonomic_parent": "gtdb:p__Campylobacterota_A",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Bdellovibrionia",
+        "percent": "0.11",
+        "raw_value": "c__Bdellovibrionia(p__Bdellovibrionota) 0.11%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAJRXV01",
+        "percent": "0.07",
+        "raw_value": "c__JAJRXV01(p__Desulfobacterota) 0.07%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JACPFL01",
+        "percent": "0.07",
+        "raw_value": "c__JACPFL01(p__Desulfobacterota) 0.07%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Gammaproteobacteria",
+        "percent": "0.07",
+        "raw_value": "c__Gammaproteobacteria(p__Pseudomonadota) 0.07%",
+        "taxonomic_parent": "gtdb:p__Pseudomonadota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Gorgyraeia",
+        "percent": "0.07",
+        "raw_value": "c__Gorgyraeia(p__Omnitrophota) 0.07%",
+        "taxonomic_parent": "gtdb:p__Omnitrophota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__G020345765",
+        "percent": "0.07",
+        "raw_value": "c__G020345765(p__Desulfobacterota) 0.07%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JACRCW01",
+        "percent": "0.07",
+        "raw_value": "c__JACRCW01 0.07%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__Thermoanaerobaculia",
+        "percent": "0.07",
+        "raw_value": "c__Thermoanaerobaculia(p__Acidobacteriota) 0.07%",
+        "taxonomic_parent": "gtdb:p__Acidobacteriota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JBBIRW01",
+        "percent": "0.07",
+        "raw_value": "c__JBBIRW01(p__Desulfobacterota) 0.07%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Aminicenantia",
+        "percent": "0.07",
+        "raw_value": "c__Aminicenantia(p__Acidobacteriota) 0.07%",
+        "taxonomic_parent": "gtdb:p__Acidobacteriota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JACPTQ01",
+        "percent": "0.04",
+        "raw_value": "c__JACPTQ01 0.04%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__JADLHZ01",
+        "percent": "0.04",
+        "raw_value": "c__JADLHZ01 0.04%",
+        "taxonomic_parent": null,
+        "taxonomic_parent_rank": null
+      },
+      {
+        "name": "gtdb:c__JALEGL01",
+        "percent": "0.04",
+        "raw_value": "c__JALEGL01(p__Bdellovibrionota_G) 0.04%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota_G",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__DAOWOC01",
+        "percent": "0.04",
+        "raw_value": "c__DAOWOC01(p__Desulfobacterota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Actinomycetes",
+        "percent": "0.04",
+        "raw_value": "c__Actinomycetes(p__Actinomycetota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Actinomycetota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAUYMQ01",
+        "percent": "0.04",
+        "raw_value": "c__JAUYMQ01(p__JAUYMQ01) 0.04%",
+        "taxonomic_parent": "gtdb:p__JAUYMQ01",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Holophagae",
+        "percent": "0.04",
+        "raw_value": "c__Holophagae(p__Acidobacteriota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Acidobacteriota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAFDED01",
+        "percent": "0.04",
+        "raw_value": "c__JAFDED01(p__Desulfobacterota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__O2-12-FULL-43-9",
+        "percent": "0.04",
+        "raw_value": "c__O2-12-FULL-43-9(p__Bdellovibrionota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Thermoleophilia",
+        "percent": "0.04",
+        "raw_value": "c__Thermoleophilia(p__Actinomycetota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Actinomycetota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Cyanobacteriia",
+        "percent": "0.04",
+        "raw_value": "c__Cyanobacteriia(p__Cyanobacteriota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Cyanobacteriota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAADFL01",
+        "percent": "0.04",
+        "raw_value": "c__JAADFL01(p__Myxococcota_A) 0.04%",
+        "taxonomic_parent": "gtdb:p__Myxococcota_A",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JADJOY01",
+        "percent": "0.04",
+        "raw_value": "c__JADJOY01(p__JADJOY01) 0.04%",
+        "taxonomic_parent": "gtdb:p__JADJOY01",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAFDIG01",
+        "percent": "0.04",
+        "raw_value": "c__JAFDIG01(p__Desulfobacterota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAFGXH01",
+        "percent": "0.04",
+        "raw_value": "c__JAFGXH01(p__UBP6) 0.04%",
+        "taxonomic_parent": "gtdb:p__UBP6",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAHFAK01",
+        "percent": "0.04",
+        "raw_value": "c__JAHFAK01(p__Bdellovibrionota_F) 0.04%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota_F",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Desulfotomaculia",
+        "percent": "0.04",
+        "raw_value": "c__Desulfotomaculia(p__Bacillota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Bacillota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Hebobacteria",
+        "percent": "0.04",
+        "raw_value": "c__Hebobacteria(p__Armatimonadota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Armatimonadota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Gemmatimonadetes",
+        "percent": "0.04",
+        "raw_value": "c__Gemmatimonadetes(p__Gemmatimonadota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Gemmatimonadota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__DAOWNY01",
+        "percent": "0.04",
+        "raw_value": "c__DAOWNY01(p__Desulfobacterota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAJCYS01",
+        "percent": "0.04",
+        "raw_value": "c__JAJCYS01(p__Bdellovibrionota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Planctomycetia",
+        "percent": "0.04",
+        "raw_value": "c__Planctomycetia(p__Planctomycetota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Planctomycetota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__CAZTWC01",
+        "percent": "0.04",
+        "raw_value": "c__CAZTWC01(p__CAZTWC01) 0.04%",
+        "taxonomic_parent": "gtdb:p__CAZTWC01",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JACQOV01",
+        "percent": "0.04",
+        "raw_value": "c__JACQOV01(p__JACQOV01) 0.04%",
+        "taxonomic_parent": "gtdb:p__JACQOV01",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Calditrichia",
+        "percent": "0.04",
+        "raw_value": "c__Calditrichia(p__Calditrichota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Calditrichota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__SLGR01",
+        "percent": "0.04",
+        "raw_value": "c__SLGR01(p__CG03) 0.04%",
+        "taxonomic_parent": "gtdb:p__CG03",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Fimbriimonadia",
+        "percent": "0.04",
+        "raw_value": "c__Fimbriimonadia(p__Armatimonadota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Armatimonadota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAGRBM01",
+        "percent": "0.04",
+        "raw_value": "c__JAGRBM01(p__JAGRBM01) 0.04%",
+        "taxonomic_parent": "gtdb:p__JAGRBM01",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Syntrophomonadia",
+        "percent": "0.04",
+        "raw_value": "c__Syntrophomonadia(p__Bacillota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Bacillota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JADFVX01",
+        "percent": "0.04",
+        "raw_value": "c__JADFVX01(p__Desulfobacterota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Desulfobacterota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__DRYD01",
+        "percent": "0.04",
+        "raw_value": "c__DRYD01(p__DRYD01) 0.04%",
+        "taxonomic_parent": "gtdb:p__DRYD01",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__UBA2394",
+        "percent": "0.04",
+        "raw_value": "c__UBA2394(p__Bdellovibrionota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Bdellovibrionota",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__BMS3Abin14",
+        "percent": "0.04",
+        "raw_value": "c__BMS3Abin14(p__BMS3Abin14) 0.04%",
+        "taxonomic_parent": "gtdb:p__BMS3Abin14",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__CALINM01",
+        "percent": "0.04",
+        "raw_value": "c__CALINM01(p__CALINM01) 0.04%",
+        "taxonomic_parent": "gtdb:p__CALINM01",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAVEVO01",
+        "percent": "0.04",
+        "raw_value": "c__JAVEVO01(p__Myxococcota_A) 0.04%",
+        "taxonomic_parent": "gtdb:p__Myxococcota_A",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__JAEEML01",
+        "percent": "0.04",
+        "raw_value": "c__JAEEML01(p__JAEEML01) 0.04%",
+        "taxonomic_parent": "gtdb:p__JAEEML01",
+        "taxonomic_parent_rank": "phylum"
+      },
+      {
+        "name": "gtdb:c__Bacteroidia",
+        "percent": "0.04",
+        "raw_value": "c__Bacteroidia(p__Bacteroidota) 0.04%",
+        "taxonomic_parent": "gtdb:p__Bacteroidota",
+        "taxonomic_parent_rank": "phylum"
+      }
+    ],
+    "kingdom": "bacteria",
+    "n_genomes": 2708,
+    "n_gtdb_taxa": 105,
+    "ncbi_taxon": "Myxococcia",
+    "rank": "class",
+    "gtdb_release": "232.0"
+  }
+]

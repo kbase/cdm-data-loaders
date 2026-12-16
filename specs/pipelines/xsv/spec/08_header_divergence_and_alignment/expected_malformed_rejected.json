@@ -1,0 +1,16 @@
+[
+  {
+    "table_name": "records",
+    "source_file": "invalid_utf8.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "'utf-8' codec can't decode byte 0xff in position 9: invalid start byte"
+  },
+  {
+    "table_name": "records",
+    "source_file": "malformed_quote.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "',' expected after '\"'"
+  }
+]

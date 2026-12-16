@@ -1,0 +1,58 @@
+# {{ spec.title }}
+
+{% if spec.intro %}
+{{ spec.intro }}
+
+{% endif %}
+- **Transform Module**: {% if spec.transform_url %}[`{{ spec.transform_module }}`]({{ spec.transform_url }}){% else %}`{{ spec.transform_module }}`{% endif %}
+- **Specification Directory**: [`{{ spec.spec_dir_rel }}/`]({{ spec.spec_dir_url }})
+
+**Contents:** [Transform Rules](#transform-rules) · [Input Type Matrix](#input-type-matrix) · [Fixture Index](#fixture-index) · [Executable Cases](#executable-cases)
+
+## Transform Rules
+
+{% with sections = spec.sections %}
+{% include "partials/rule_sections.md.j2" %}
+{% endwith %}
+
+## Input Type Matrix
+
+Each cell links a manifest run to its result. **✓** marks a passing transformation; **✗** marks an expected rejection. A dash means the suite does not define that combination.
+
+{% with headers = spec.matrix_headers, rows = spec.matrix_rows %}
+{% include "tables/reference_table.md.j2" %}
+{% endwith %}
+
+{% with fixture_index = spec.fixture_index_table, fixture_index_scope = "the executable transform suite" %}
+{% include "partials/fixture_index.md.j2" %}
+{% endwith %}
+
+## Executable Cases
+
+{% from "macros/common.md.j2" import rule_links %}
+{% for case in spec.cases %}
+<a id="{{ case.anchor }}"></a>
+
+### {{ case.title }} (`spec/{{ case.name }}`)
+
+**Transform:** `{{ case.transform }}`
+
+**Rules:** {{ rule_links(case.rules, code_wrap=false) }}
+
+**Manifest:** [`case.yaml`]({{ case.manifest_url }})
+
+{% if case.notes %}
+{{ case.notes }}
+
+{% endif %}
+| Run | Input type | Arguments | Output type | Result | Notes |
+| --- | --- | --- | --- | --- | --- |
+{% for run in case.runs %}
+| {% if run.example %}[`{{ run.id }}`](#{{ run.anchor }}){% else %}`{{ run.id }}`{% endif %} | `{{ run.input_type }}` | {{ run.params_repr }} | `{{ run.output_type }}` | {{ run.outcome }} | {{ run.notes or "—" }} |
+{% endfor %}
+
+{% for run in case.runs if run.example %}
+{% include "partials/transform_example.md.j2" %}
+
+{% endfor %}
+{% endfor %}

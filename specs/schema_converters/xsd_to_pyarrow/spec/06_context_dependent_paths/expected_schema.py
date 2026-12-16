@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 06_context_dependent_paths (xml_tag='root')."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field(
             "left",
@@ -43,7 +45,7 @@ EXPECTED_SCHEMA = pa.schema(
                                                         metadata={"xsd_type": "xs:string"},
                                                     ),
                                                     pa.field(
-                                                        "#text",
+                                                        "__text",
                                                         pa.string(),
                                                         nullable=True,
                                                         metadata={"xsd_type": "xs:string"},

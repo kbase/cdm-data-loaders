@@ -1,0 +1,28 @@
+title: Multi-Schema Entity Subdirectory Discovery, Distinct Dialects, and Gzip Decompression
+schema: schema.json
+rules:
+  - R-XSV-ENTITY-REGISTRY
+  - R-XSV-MULTI-ENTITY-GLOB
+  - R-XSV-GZIP
+  - R-XSV-HEADER
+notes: |
+  - `ENTITY_SCHEMAS` in `specs.pipelines.xsv.sample_registry` registers three entities: `projects` (comma-delimited CSV with header), `experiments` (headerless tab-delimited TSV), and `missing_entity`.
+  - `data/` contains `projects/part1.csv`, `projects/nested/part2.csv.gz` (recursively matched by `file_glob="**/*"`), and `experiments/exp1.tsv`, while `missing_entity/` is absent and skipped without error.
+runs:
+  - id: default
+    data: data
+    expected_json: expected.json
+    expected_table: expected_table.py
+    extra_expected_json:
+      experiments: expected_experiments.json
+    params:
+      entity_type: projects
+      entity_schemas: specs.pipelines.xsv.sample_registry
+      file_glob: "**/*"
+    expected_report:
+      status: completed
+      ingested_files:
+        - experiments/exp1.tsv
+        - projects/nested/part2.csv.gz
+        - projects/part1.csv
+      pipeline_load_info_errs: null

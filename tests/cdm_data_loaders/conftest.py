@@ -1,50 +1,47 @@
-"""Shared fixtures and functions for cdm_data_loaders tests."""
+"""Shared fixtures for ``tests/cdm_data_loaders``."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Final
+from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 from frozendict import frozendict
 from pydantic_settings import BaseSettings, CliApp
 
+from cdm_data_loaders.core import reporting
 from cdm_data_loaders.core.fields import (
     BUFFER_SIZE,
-    DEFAULTS,
+    DESTINATION,
     DLT_DEV_MODE,
+    FILE_LISTING_FILE_NAME,
     INPUT_DIR,
     LOG_CONFIG_FILE,
     LOG_INTERVAL,
     OUTPUT_DIR,
     PIPELINE_DIR_NAME,
+    PRESERVE_PIPELINE_METADATA,
     REPORT_FILE_NAME,
-    USE_DESTINATION,
-    USE_OUTPUT_DIR_FOR_PIPELINE_METADATA,
 )
-from tests.conftest import LOCAL_FS
-from tests.helpers import make_cli_arg
-
-
-def check_settings(
-    settings_object: BaseSettings,
-    expected: dict[str, Any] | frozendict[str, Any],
-) -> None:
-    """Check that the settings object has the expected values."""
-    assert settings_object.model_dump() == expected
-
-
-# ways of supplying values to a settings class
-INIT: Final[str] = "init"
-ENV: Final[str] = "env"
-CLI: Final[str] = "cli"
-SETTINGS_SOURCES: Final[tuple[str, ...]] = (INIT, ENV, CLI)
-
-type SettingsFactory = Callable[[type[BaseSettings], str, Mapping[str, str]], BaseSettings]
+from cdm_data_loaders.core.settings import CtsSettings
+from tests.helpers.cli_assertions import (
+    CLI,
+    ENV,
+    INIT,
+    SettingsFactory,
+    make_cli_arg,
+    make_cts_settings,
+)
+from tests.helpers.paths_and_constants import LOCAL_FS
 
 
 @pytest.fixture
 def make_settings(monkeypatch: pytest.MonkeyPatch) -> SettingsFactory:
-    """Build a settings object from string values supplied as init kwargs, env vars, or CLI args."""
+    """Build a settings object from string values supplied as init kwargs, env vars, or CLI args.
+
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return SettingsFactory: Settings factory callable.
+    """
 
     def _make(settings_cls: type[BaseSettings], source: str, values: Mapping[str, str]) -> BaseSettings:
         if source == INIT:
@@ -63,41 +60,13 @@ def make_settings(monkeypatch: pytest.MonkeyPatch) -> SettingsFactory:
     return _make
 
 
-def local_io_expected(input_dir: Path | str, output_dir: Path) -> dict[str, Any]:
-    """Expected model_dump of InputLocalOutputSettings with default logging."""
-    resolved_input = str(input_dir.resolve()) if isinstance(input_dir, Path) else input_dir
-    return {
-        "log_config_file": DEFAULTS[LOG_CONFIG_FILE],
-        "input_dir": resolved_input,
-        "output_dir": output_dir.resolve(),
-    }
-
-
-def cts_expected(input_dir: Path | str, output_dir: Path, **overrides: Any) -> dict[str, Any]:  # noqa: ANN401
-    """Expected model_dump of CtsSettings: defaults, the given dirs, and any overrides."""
-    resolved_output_dir = output_dir.resolve()
-    use_pipeline_dir = overrides.get(
-        USE_OUTPUT_DIR_FOR_PIPELINE_METADATA, DEFAULTS[USE_OUTPUT_DIR_FOR_PIPELINE_METADATA]
-    )
-    pipeline_dir = overrides.get(
-        "pipeline_dir",
-        resolved_output_dir / PIPELINE_DIR_NAME if use_pipeline_dir else None,
-    )
-    return {
-        **local_io_expected(input_dir, output_dir),
-        BUFFER_SIZE: DEFAULTS[BUFFER_SIZE],
-        DLT_DEV_MODE: DEFAULTS[DLT_DEV_MODE],
-        LOG_INTERVAL: DEFAULTS[LOG_INTERVAL],
-        USE_OUTPUT_DIR_FOR_PIPELINE_METADATA: DEFAULTS[USE_OUTPUT_DIR_FOR_PIPELINE_METADATA],
-        "pipeline_dir": pipeline_dir,
-        "report_path": (pipeline_dir or resolved_output_dir) / REPORT_FILE_NAME,
-        **overrides,
-    }
-
-
 @pytest.fixture
 def input_dir(tmp_path: Path) -> Path:
-    """Existing input directory."""
+    """Create and return an existing input directory under ``tmp_path``.
+
+    :param Path tmp_path: Per-test temporary directory.
+    :return Path: Resolved input directory path.
+    """
     path = tmp_path / "input"
     path.mkdir(exist_ok=True)
     return path.resolve()
@@ -105,27 +74,41 @@ def input_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def output_dir(tmp_path: Path) -> Path:
-    """Output directory that does not exist yet."""
+    """Return a resolved output directory path under ``tmp_path`` that does not exist yet.
+
+    :param Path tmp_path: Per-test temporary directory.
+    :return Path: Resolved output directory path.
+    """
     return (tmp_path / "output").resolve()
 
 
 @pytest.fixture
 def test_defaults(input_dir: Path, output_dir: Path) -> dict[str, Any]:
-    """Defaults for required fields, used for testing."""
-    return {INPUT_DIR: input_dir, OUTPUT_DIR: output_dir, USE_DESTINATION: LOCAL_FS}
+    """Return defaults for required ``CtsSettings`` fields.
+
+    :param Path input_dir: Existing input directory fixture.
+    :param Path output_dir: Target output directory fixture.
+    :return dict[str, Any]: Dictionary of required field defaults.
+    """
+    return {INPUT_DIR: input_dir, OUTPUT_DIR: output_dir, DESTINATION: LOCAL_FS}
 
 
 @pytest.fixture
 def test_cts_settings(input_dir: Path, output_dir: Path) -> frozendict[str, Any]:
-    """Settings dictionary with all CtsSettings fields specified."""
+    """Return a raw settings dictionary with all ``CtsSettings`` fields specified.
+
+    :param Path input_dir: Existing input directory fixture.
+    :param Path output_dir: Target output directory fixture.
+    :return frozendict[str, Any]: Frozen dictionary of raw field values.
+    """
     return frozendict(
         {
             DLT_DEV_MODE: "false",
             LOG_CONFIG_FILE: "some/path",
             INPUT_DIR: input_dir,
             OUTPUT_DIR: output_dir,
-            USE_DESTINATION: LOCAL_FS,
-            USE_OUTPUT_DIR_FOR_PIPELINE_METADATA: "true",
+            DESTINATION: LOCAL_FS,
+            PRESERVE_PIPELINE_METADATA: "true",
             LOG_INTERVAL: "5000",
             BUFFER_SIZE: 25,
         }
@@ -134,16 +117,50 @@ def test_cts_settings(input_dir: Path, output_dir: Path) -> frozendict[str, Any]
 
 @pytest.fixture
 def test_cts_settings_reconciled(test_cts_settings: frozendict[str, Any]) -> frozendict[str, Any]:
-    """Reconciled CtsSettings dictionary matching model_dump()."""
+    """Return reconciled ``CtsSettings`` dictionary matching ``model_dump()``.
+
+    :param frozendict[str, Any] test_cts_settings: Raw ``CtsSettings`` dictionary fixture.
+    :return frozendict[str, Any]: Expected ``model_dump()`` dictionary.
+    """
     pipeline_dir = test_cts_settings[OUTPUT_DIR] / PIPELINE_DIR_NAME
     return frozendict(
         {
             **test_cts_settings,
             INPUT_DIR: str(test_cts_settings[INPUT_DIR].resolve()),
             DLT_DEV_MODE: False,
-            USE_OUTPUT_DIR_FOR_PIPELINE_METADATA: True,
+            PRESERVE_PIPELINE_METADATA: True,
             LOG_INTERVAL: 5000,
             "pipeline_dir": pipeline_dir,
             "report_path": pipeline_dir / REPORT_FILE_NAME,
+            "file_listing_path": pipeline_dir / FILE_LISTING_FILE_NAME,
         }
     )
+
+
+@pytest.fixture
+def dlt_test_settings(tmp_path: Path, dlt_destination_config: str) -> CtsSettings:
+    """Return ``CtsSettings`` configured for ``local_fs`` with pipeline metadata in ``output_dir``.
+
+    :param Path tmp_path: Per-test temporary directory.
+    :param str dlt_destination_config: Active destination name fixture.
+    :return CtsSettings: Configured ``CtsSettings`` instance.
+    """
+    return make_cts_settings(
+        CtsSettings,
+        tmp_path,
+        log_config_file=None,
+        destination=dlt_destination_config,
+        preserve_pipeline_metadata=True,
+    )
+
+
+@pytest.fixture
+def slack_mock(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
+    """Replace the dlt Slack sender used by ``send_slack_message_carefully``.
+
+    :param pytest.MonkeyPatch monkeypatch: Active pytest monkeypatch fixture.
+    :return MagicMock: Installed ``MagicMock``.
+    """
+    mock = MagicMock()
+    monkeypatch.setattr(reporting, "send_slack_message", mock)
+    return mock

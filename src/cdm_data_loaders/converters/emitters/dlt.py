@@ -4,14 +4,14 @@ import logging
 from collections.abc import Mapping
 from dataclasses import replace
 from decimal import Decimal
-from typing import Any, Final, cast
+from typing import Annotated, Any, Final, cast
 
 import yaml
 from dlt.common.data_types.typing import TDataType
 from dlt.common.schema import Schema
 from dlt.common.schema.typing import TColumnSchema, TStoredSchema, TTableSchema
 from dlt.common.schema.utils import new_column, new_table
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PositiveInt
 
 from cdm_data_loaders.converters.core.dlt_normalization import (
     DltTableNode,
@@ -171,7 +171,10 @@ def _single_item(node: TypedNode) -> TypedNode | None:
 
 
 def _scalar_type(node: TypedNode) -> TDataType:
-    """Map the selected type using the outer node's scalar constraints."""
+    """Map the selected type using the outer node's scalar constraints.
+
+    :raises ConversionError: if not _is_json(node) and kind in {'unknown', 'never'}
+    """
     kind = _resolve_type(node)
     logical = node.hints.logical_type
     if not _is_json(node) and logical in LOGICAL:
@@ -188,7 +191,10 @@ def _scalar_type(node: TypedNode) -> TDataType:
 
 
 def validate_non_empty_schema_name(value: str) -> str:
-    """Reject blank schema names."""
+    """Reject blank schema names.
+
+    :raises ValueError: if not value.strip()
+    """
     if not value.strip():
         msg = "schema_name must be a non-empty string"
         raise ValueError(msg)
@@ -200,20 +206,17 @@ class DltEmitter(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    schema_name: str
+    schema_name: Annotated[str, AfterValidator(validate_non_empty_schema_name)]
     skip_nested_types: bool = False
     max_nesting: PositiveInt = Field(default=10)
     write_disposition: str | None = None
     flatten_scalars: bool = True
 
-    @field_validator("schema_name")
-    @classmethod
-    def _validate_schema_name(cls, value: str) -> str:
-        """Reject blank schema names."""
-        return validate_non_empty_schema_name(value)
-
     def emit(self, document: SchemaDocument) -> TStoredSchema:
-        """Emit one document as a stored schema with one root table."""
+        """Emit one document as a stored schema with one root table.
+
+        :raises ConversionError: if not _is_json(root) and root.type != 'object'
+        """
         root = document.root
         if not _is_json(root) and root.type != "object":
             msg = "A dlt table requires an object-compatible root"
@@ -272,7 +275,9 @@ class DltEmitter(BaseModel):
         table["columns"] = columns
         if "description" in node.annotations:
             table["description"] = cast("str", mutable_value(node.annotations["description"]))
-        tree = DltTableNode(name, parent, child_key(parent, name) if parent else name, table, children)
+        tree = DltTableNode(
+            name=name, parent=parent, key=child_key(parent, name) if parent else name, table=table, children=children
+        )
         if native:
             tree = _restore_table(tree, node)
         if parent is None and self.write_disposition is not None:
@@ -310,11 +315,11 @@ class DltEmitter(BaseModel):
                 value = (
                     new_column("value", _scalar_type(item))
                     if _is_json(node)
-                    else self._column(SchemaField("value", item), native=native)
+                    else self._column(SchemaField(name="value", node=item), native=native)
                 )
                 table = new_table(name, parent_table_name=parent)
                 table["columns"] = {"value": value}
-                child = DltTableNode(name, parent, child_key(parent, name), table)
+                child = DltTableNode(name=name, parent=parent, key=child_key(parent, name), table=table)
         if child is not None:
             if native:
                 child = _restore_table(child, node)

@@ -1,6 +1,6 @@
 """Spec 07: Scalar unions, BaseModel unions, discriminated unions, and scalar + model unions."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Final, Literal
 
 from pydantic import BaseModel, Field
 
@@ -44,4 +44,4 @@ class UnionShowcaseRecord(BaseModel):
     citation: StructuredCitation | str
 
 
-MODEL = UnionShowcaseRecord
+MODEL: Final = UnionShowcaseRecord

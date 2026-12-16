@@ -2,7 +2,7 @@
 
 from decimal import Decimal
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Final
 
 from pydantic import BaseModel, Field, computed_field
 
@@ -50,4 +50,4 @@ class GenomeQualitySummaryRecord(BaseModel):
         return "low"
 
 
-MODEL = GenomeQualitySummaryRecord
+MODEL: Final = GenomeQualitySummaryRecord

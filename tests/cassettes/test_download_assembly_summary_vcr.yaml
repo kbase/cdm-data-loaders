@@ -1,0 +1,164 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      Host:
+      - ftp.ncbi.nlm.nih.gov
+      User-Agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://ftp.ncbi.nlm.nih.gov/genomes/ASSEMBLY_REPORTS/assembly_summary_refseq.txt
+  response:
+    body:
+      string: "##  See ftp://ftp.ncbi.nlm.nih.gov/genomes/README_assembly_summary.txt\
+        \ for a description of the columns in this file.\n#assembly_accession\tbioproject\t\
+        biosample\twgs_master\trefseq_category\ttaxid\tspecies_taxid\torganism_name\t\
+        infraspecific_name\tisolate\tversion_status\tassembly_level\trelease_type\t\
+        genome_rep\tseq_rel_date\tasm_name\tasm_submitter\tgbrs_paired_asm\tpaired_asm_comp\t\
+        ftp_path\texcluded_from_refseq\trelation_to_type_material\tasm_not_live_date\t\
+        assembly_type\tgroup\tgenome_size\tgenome_size_ungapped\tgc_percent\treplicon_count\t\
+        scaffold_count\tcontig_count\tannotation_provider\tannotation_name\tannotation_date\t\
+        total_gene_count\tprotein_coding_gene_count\tnon_coding_gene_count\tpubmed_id\n\
+        GCF_000001215.4\tPRJNA164\tSAMN02803731\tna\treference genome\t7227\t7227\t\
+        Drosophila melanogaster\tna\tna\tlatest\tChromosome\tMajor\tFull\t2014-08-01\t\
+        Release 6 plus ISO1 MT\tThe FlyBase Consortium/Berkeley Drosophila Genome\
+        \ Project/Celera Genomics\tGCA_000001215.4\tidentical\thttps://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/\t\
+        na\tna\tna\thaploid\tinvertebrate\t143706478\t142553500\t42.000000\t7\t1869\t\
+        2441\tFlyBase\tFlyBase Release 6.54\t2023-12-26\t17872\t13962\t3543\t10731132;12537568;12537572;12537573;12537574;16110336;17569856;17569867;25589440;26109356;26109357\n\
+        GCF_000001405.40\tPRJNA168\tna\tna\treference genome\t9606\t9606\tHomo sapiens\t\
+        na\tna\tlatest\tChromosome\tPatch\tFull\t2022-02-03\tGRCh38.p14\tGenome Reference\
+        \ Consortium\tGCA_000001405.29\tdifferent\thttps://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/\t\
+        na\tna\tna\thaploid-with-alt-loci\tvertebrate_mammalian\t3099441038\t2948318359\t\
+        41.000000\t24\t470\t996\tNCBI RefSeq\tGCF_000001405.40-RS_2026_11\t2026-11-07\t\
+        59807\t20054\t22245\t7219534;10508508;10830953;11237011;11780052;12508121;12815422;12853948;14574404;15057823;15057824;15164053;15164054;15372022;15496913;15616553;15772651;15815621;16177791;16421571;16541075;16554811;16572171;16625196;16641997;16710414;18477386\n\
+        GCF_900149655.1\tPRJNA485481\tSAMEA28616668\tna\tna\t2848094\t3703400\tssRNA\
+        \ phage LeviOr01\tna\tna\tlatest\tComplete Genome\tMajor\tFull\t2017-03-17\t\
+        LeviOr01\tInstitute for Integrative Biology of the Cell\tGCA_900149655.1\t\
+        identical\thttps://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/900/149/655/GCF_900149655.1_LeviOr01/\t\
+        na\tICTV species exemplar\tna\thaploid\tviral\t3669\t3669\t55.000000\t1\t\
+        1\t1\tNCBI RefSeq\tAnnotation submitted by NCBI RefSeq\t2021-05-27\t4\t3\t\
+        0\tna\nGCF_900091355.1\tPRJNA485481\tSAMEA4040780\tna\tna\t1862685\t3431788\t\
+        Torilis crimson leaf virus\tna\tRL5\tlatest\tComplete Genome\tMajor\tFull\t\
+        2020-03-13\tRL5\tAristotle University of Thessaloniki\tGCA_900091355.1\tidentical\t\
+        https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/900/091/355/GCF_900091355.1_RL5/\t\
+        na\tICTV species exemplar\tna\thaploid\tviral\t5756\t5756\t47.500000\t1\t\
+        1\t1\tNCBI RefSeq\tAnnotation submitted by NCBI RefSeq\t2026-05-19\tna\tna\t\
+        na\tna\nGCF_900078425.1\tPRJNA485481\tSAMEA3904774\tna\tna\t698400\t3431769\t\
+        Pepper yellows virus\tna\tna\tlatest\tComplete Genome\tMajor\tFull\t2017-03-10\t\
+        PX3\tAristotle University of Thessaloniki\tGCA_900078425.1\tidentical\thttps://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/900/078/425/GCF_900078425.1_PX3/\t\
+        na\tICTV species exemplar\tna\thaploid\tviral\t6096\t6096\t49.500000\t1\t\
+        1\t1\tNCBI RefSeq\tAnnotation submitted by NCBI RefSeq\t2023-05-06\t6\t6\t\
+        0\tna\n"
+    headers:
+      date:
+      - Wed, 09 Dec 2026 14:49:28 GMT
+      server:
+      - Apache
+      last-modified:
+      - Tue, 08 Dec 2026 16:23:08 GMT
+      accept-ranges:
+      - bytes
+      cache-control:
+      - public, max-age=86400
+      expires:
+      - Wed, 16 Dec 2026 14:49:28 GMT
+      vary:
+      - Accept-Encoding
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      access-control-allow-origin:
+      - '*'
+      access-control-allow-methods:
+      - GET,POST,PUT,OPTIONS
+      access-control-allow-headers:
+      - RANGE, Cache-control, If-None-Match, Content-Type
+      access-control-expose-headers:
+      - Content-Length, Content-Range, Content-Type
+      keep-alive:
+      - timeout=5, max=1000
+      content-type:
+      - text/plain; charset=utf-8
+      Content-Length:
+      - '3216'
+    status:
+      code: 200
+      message: OK
+- request:
+    body: ''
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      Host:
+      - ftp.ncbi.nlm.nih.gov
+      User-Agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://ftp.ncbi.nlm.nih.gov/genomes/ASSEMBLY_REPORTS/assembly_summary_genbank.txt
+  response:
+    body:
+      string: "##  See ftp://ftp.ncbi.nlm.nih.gov/genomes/README_assembly_summary.txt\
+        \ for a description of the columns in this file.\n#assembly_accession\tbioproject\t\
+        biosample\twgs_master\trefseq_category\ttaxid\tspecies_taxid\torganism_name\t\
+        infraspecific_name\tisolate\tversion_status\tassembly_level\trelease_type\t\
+        genome_rep\tseq_rel_date\tasm_name\tasm_submitter\tgbrs_paired_asm\tpaired_asm_comp\t\
+        ftp_path\texcluded_from_refseq\trelation_to_type_material\tasm_not_live_date\t\
+        assembly_type\tgroup\tgenome_size\tgenome_size_ungapped\tgc_percent\treplicon_count\t\
+        scaffold_count\tcontig_count\tannotation_provider\tannotation_name\tannotation_date\t\
+        total_gene_count\tprotein_coding_gene_count\tnon_coding_gene_count\tpubmed_id\n\
+        GCA_000001215.4\tPRJNA13812\tSAMN02803731\tna\treference genome\t7227\t7227\t\
+        Drosophila melanogaster\tna\tna\tlatest\tChromosome\tMajor\tFull\t2014-08-01\t\
+        Release 6 plus ISO1 MT\tThe FlyBase Consortium/Berkeley Drosophila Genome\
+        \ Project/Celera Genomics\tGCF_000001215.4\tidentical\thttps://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/215/GCA_000001215.4_Release_6_plus_ISO1_MT/\t\
+        na\tna\tna\thaploid\tinvertebrate\t143706478\t142553500\t42.000000\t7\t1869\t\
+        2441\tFlyBase\tFlyBase Release 6.54\t2023-12-13\t17872\t13962\t3543\t10731132;12537568;12537572;12537573;12537574;16110336;17569856;17569867;25589440;26109356;26109357\n\
+        GCA_000001405.29\tPRJNA31257\tna\tna\treference genome\t9606\t9606\tHomo sapiens\t\
+        na\tna\tlatest\tChromosome\tPatch\tFull\t2022-02-03\tGRCh38.p14\tGenome Reference\
+        \ Consortium\tGCF_000001405.40\tdifferent\thttps://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.29_GRCh38.p14/\t\
+        na\tna\tna\thaploid-with-alt-loci\tvertebrate_mammalian\t3099734149\t2948611470\t\
+        41.000000\t24\t473\t999\tGenome Reference Consortium\tAnnotation submitted\
+        \ by Genome Reference Consortium\t2017-11-21\t37\t13\t24\t7219534;10508508;10830953;11237011;11780052;12508121;12815422;12853948;14574404;15057823;15057824;15164053;15164054;15372022;15496913;15616553;15772651;15815621;16177791;16421571;16541075;16554811;16572171;16625196;16641997;16710414;18477386\n"
+    headers:
+      date:
+      - Wed, 09 Dec 2026 14:49:56 GMT
+      server:
+      - Apache
+      last-modified:
+      - Tue, 08 Dec 2026 16:23:06 GMT
+      accept-ranges:
+      - bytes
+      cache-control:
+      - public, max-age=86400
+      expires:
+      - Wed, 16 Dec 2026 14:49:56 GMT
+      vary:
+      - Accept-Encoding
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      access-control-allow-origin:
+      - '*'
+      access-control-allow-methods:
+      - GET,POST,PUT,OPTIONS
+      access-control-allow-headers:
+      - RANGE, Cache-control, If-None-Match, Content-Type
+      access-control-expose-headers:
+      - Content-Length, Content-Range, Content-Type
+      keep-alive:
+      - timeout=5, max=996
+      content-type:
+      - text/plain; charset=utf-8
+      Content-Length:
+      - '1974'
+    status:
+      code: 200
+      message: OK
+version: 1

@@ -1,11 +1,12 @@
 """Expected PyArrow table for uniprot minimal.xml (xml_tag='entry')."""
 
 import datetime as dt
+from typing import Final
 
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "_dataset": "Swiss-Prot",
@@ -14,9 +15,9 @@ EXPECTED_TABLE = pa.Table.from_pylist(
             "_version": 285,
             "accession": ["P04637"],
             "name": ["P53_HUMAN"],
-            "protein": {"recommendedName": {"fullName": {"#text": "Cellular tumor antigen p53"}}},
+            "protein": {"recommendedName": {"fullName": {"__text": "Cellular tumor antigen p53"}}},
             "organism": {
-                "name": [{"_type": "synonym", "#text": "Homo sapiens"}],
+                "name": [{"_type": "synonym", "__text": "Homo sapiens"}],
                 "dbReference": [{"_type": "UniProtKB ID", "_id": "P53_HUMAN"}],
             },
             "reference": [
@@ -33,7 +34,7 @@ EXPECTED_TABLE = pa.Table.from_pylist(
                 "_checksum": "AD5C149FD8106131",
                 "_modified": dt.date(2009, 11, 24),
                 "_version": 1,
-                "#text": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGP",
+                "__text": "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGP",
             },
         },
     ],

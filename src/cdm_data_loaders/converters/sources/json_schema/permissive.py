@@ -1,0 +1,157 @@
+"""Read dereferenced JSON Schema documents into the intermediate representation."""
+
+from collections.abc import Mapping
+from typing import Any, cast
+
+from pydantic import BaseModel, ConfigDict, InstanceOf
+from pydantic import Field as PydanticField
+from pydantic.json_schema import SkipJsonSchema
+
+from cdm_data_loaders.converters.core.errors import ConversionError
+from cdm_data_loaders.converters.core.extensions import ExtensionRegistry, default_extension_registry
+from cdm_data_loaders.converters.core.guards import reject_unresolved_references
+from cdm_data_loaders.converters.core.inference import infer_implicit_type
+from cdm_data_loaders.converters.core.ir import Field, NodeType, Provenance, SchemaDocument, TypedNode
+from cdm_data_loaders.converters.sources.json_schema.common import (
+    extract_constraints,
+    extract_extensions,
+)
+from cdm_data_loaders.validation.jsonschema.keywords import (
+    ANNOTATIONS,
+    JSONSCHEMA_PRIMITIVE_TYPES,
+    SCHEMA_KEYS,
+    SCHEMA_MAPS,
+)
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
+
+
+class JsonSchemaReader(BaseModel):
+    """Read validated, dereferenced object-compatible JSON Schema documents using an extension registry."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid", frozen=True)
+
+    extension_registry: InstanceOf[ExtensionRegistry] = PydanticField(default_factory=default_extension_registry)
+    error_type: SkipJsonSchema[type[ConversionError]] = ConversionError
+    converter_name: str = "JsonSchemaReader"
+    dereference_function: str = "dereference_schema"
+
+    def read(self, source: DereferencedSchema) -> SchemaDocument:
+        """Read a validated, dereferenced JSON Schema document into a ``SchemaDocument``.
+
+        :param DereferencedSchema source: Validated and dereferenced JSON Schema wrapper.
+        :return SchemaDocument: Parsed ``SchemaDocument``.
+        :raises ConversionError: If ``source`` is not a ``DereferencedSchema`` or is not object-compatible.
+        """
+        if not isinstance(source, DereferencedSchema):
+            msg = f"{self.converter_name} requires a DereferencedSchema input, got {type(source).__name__}"
+            raise self.error_type(msg)
+        schema = dict(source.jsonschema)
+        declaration = schema.get("type")
+        if (
+            declaration is not None
+            and declaration != "object"
+            and not (isinstance(declaration, list) and "object" in declaration)
+        ):
+            msg = "Root schema must be object-compatible"
+            raise self.error_type(msg)
+        node = self._node(schema, ())
+        return SchemaDocument(
+            root=node,
+            dialect=schema["$schema"],
+            identifier=schema.get("$id"),
+            annotations=node.annotations,
+            extensions=node.extensions,
+            provenance=Provenance(source="json-schema"),
+            jsonschema_validator_cls=source.validator_cls,
+        )
+
+    def read_node(self, source: object) -> TypedNode:
+        """Read a schema fragment without document-level dialect or root guards.
+
+        :param object source: JSON Schema fragment mapping or boolean schema.
+        :return TypedNode: Parsed ``TypedNode``.
+        """
+        return self._node(source, ())
+
+    def _node(self, schema: object, path: tuple[str | int, ...]) -> TypedNode:
+        """Traverse schema-valued keywords while leaving literal data untouched.
+
+        :param object schema: Schema node or boolean.
+        :param tuple[str | int, ...] path: JSON pointer path tuple.
+        :return TypedNode: Lowered ``TypedNode``.
+        :raises ConversionError: If ``schema`` is not a schema object or boolean, or contains unresolved references.
+        """
+        provenance = Provenance(source="json-schema", path=path)
+        if isinstance(schema, bool):
+            return TypedNode(type="any" if schema else "never", nullable=schema, provenance=provenance)
+        if not isinstance(schema, Mapping):
+            msg = f"Expected a schema object or boolean at {path}"
+            raise self.error_type(msg)
+        reject_unresolved_references(
+            dict(schema),
+            self.error_type,
+            converter_name=self.converter_name,
+            dereference_function=self.dereference_function,
+        )
+        if "$dynamicRef" in schema:
+            msg = f"Unresolved dynamic reference at {path}"
+            raise self.error_type(msg)
+        declaration = schema.get("type")
+        inferred = infer_implicit_type(dict(schema))
+        kind = declaration if isinstance(declaration, str) and declaration in JSONSCHEMA_PRIMITIVE_TYPES else "unknown"
+        nullable = None
+        if declaration is not None:
+            nullable = "null" in declaration if isinstance(declaration, list) else declaration == "null"
+        constraints = extract_constraints(schema)
+        schema_maps = {
+            key: {name: self._node(child, (*path, key, name)) for name, child in schema[key].items()}
+            for key in SCHEMA_MAPS
+            if key in schema
+        }
+        required = schema.get("required", [])
+        return TypedNode(
+            type=cast("NodeType", kind),
+            nullable=nullable,
+            declared_type=tuple(declaration) if isinstance(declaration, list) else declaration,
+            inferred_type=inferred,
+            properties=tuple(
+                Field(name, self._node(child, (*path, "properties", name)), required=name in required)
+                for name, child in schema.get("properties", {}).items()
+            ),
+            required_names=tuple(required) if "required" in schema else None,
+            items=self._node(schema["items"], (*path, "items")) if "items" in schema else None,
+            prefix_items=self._branches(schema, "prefixItems", path),
+            pattern_properties={
+                name: self._node(child, (*path, "patternProperties", name))
+                for name, child in schema.get("patternProperties", {}).items()
+            },
+            additional_properties=self._node(schema["additionalProperties"], (*path, "additionalProperties"))
+            if "additionalProperties" in schema
+            else None,
+            any_of=self._branches(schema, "anyOf", path),
+            one_of=self._branches(schema, "oneOf", path),
+            schema_keywords={key: self._node(schema[key], (*path, key)) for key in SCHEMA_KEYS if key in schema},
+            schema_maps=schema_maps,
+            constraints=constraints,
+            annotations={key: value for key, value in schema.items() if key in ANNOTATIONS},
+            extensions=extract_extensions(schema, self.extension_registry),
+            provenance=provenance,
+            source_keywords=tuple(schema),
+        )
+
+    def _branches(
+        self,
+        schema: Mapping[str, Any],
+        keyword: str,
+        path: tuple[str | int, ...],
+    ) -> tuple[TypedNode, ...] | None:
+        """Retain branch order and distinguish an absent keyword from an empty list.
+
+        :param Mapping[str, Any] schema: Parent schema mapping.
+        :param str keyword: Array-of-schemas keyword name.
+        :param tuple[str | int, ...] path: Parent JSON pointer path tuple.
+        :return tuple[TypedNode, ...] | None: Tuple of lowered branch ``TypedNode`` objects or ``None``.
+        """
+        if keyword not in schema:
+            return None
+        return tuple(self._node(child, (*path, keyword, index)) for index, child in enumerate(schema[keyword]))

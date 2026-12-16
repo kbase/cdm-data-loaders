@@ -1,26 +1,22 @@
 """Shared base class and helpers for tabular schema emitters (PySpark and PyArrow)."""
 
 import logging
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from decimal import Decimal
-from typing import ClassVar, Final
+from typing import Any, ClassVar, Final
 
 from frozendict import frozendict
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, field_validator
 
+from cdm_data_loaders.converters.core.constants import DECIMAL128_MAX_PRECISION, INT32_MAX, INT32_MIN
 from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.inference import decimal_places, is_unconstrained_node, json_type_from_enum
-from cdm_data_loaders.converters.core.io import coerce_extra_metadata_keywords
+from cdm_data_loaders.converters.core.io import ExtraMetadataKeywords
 from cdm_data_loaders.converters.core.ir import Field as SchemaField
 from cdm_data_loaders.converters.core.ir import NodeHints, SchemaDocument, TypedNode
 from cdm_data_loaders.converters.core.ir_values import MutableValue, Value, mutable_value
 from cdm_data_loaders.converters.core.metadata import DEFAULT_METADATA_KEYWORDS, ConversionContext
-
-INT32_MIN: Final = -2_147_483_648
-INT32_MAX: Final = 2_147_483_647
-INT32_WIDTH: Final = 32
-DECIMAL128_MAX_PRECISION: Final = 38
 
 DEFAULT_STRING_FORMATS: Final[tuple[str, ...]] = (
     "time",
@@ -45,13 +41,37 @@ def merge_format_map_with_defaults[DataTypeT](
     data_type_cls: type[DataTypeT],
     target_label: str,
 ) -> object:
-    """Validate format overrides and merge them into the built-in mapping."""
+    """Validate format overrides and merge them into the built-in mapping.
+
+    :raises ValueError: if isinstance(value, Mapping) or any((not isinstance(key, str) or not isinstance(item, data_type_cls) for key, item in value.items()))
+    """
     if isinstance(value, Mapping):
         if any(not isinstance(key, str) or not isinstance(item, data_type_cls) for key, item in value.items()):
             msg = f"format_map must map strings to {target_label} DataType instances"
             raise ValueError(msg)
         return frozendict({**default_map, **value})
     return value
+
+
+def make_format_map_validator[DataTypeT](
+    default_map: Mapping[str, DataTypeT],
+    data_type_cls: type[DataTypeT],
+    target_label: str,
+) -> Callable[[object], object]:
+    """Create a Pydantic ``BeforeValidator`` merging non-empty ``format_map`` overrides with ``default_map``.
+
+    :param Mapping[str, DataTypeT] default_map: Built-in format mapping used as fallback defaults.
+    :param type[DataTypeT] data_type_cls: Required target data type base class.
+    :param str target_label: Target backend label for validation diagnostics.
+    :return Callable[[object], object]: Validator function merging non-empty overrides into ``default_map``.
+    """
+
+    def _validate(value: object) -> object:
+        if not value:
+            return value
+        return merge_format_map_with_defaults(value, default_map, data_type_cls, target_label)
+
+    return _validate
 
 
 def fits_int32_bounds(node: TypedNode) -> bool:
@@ -85,7 +105,10 @@ def resolve_logical_decimal(
     target_label: str,
     error_cls: type[ConversionError],
 ) -> tuple[int, int]:
-    """Validate and resolve decimal precision and scale from logical hints."""
+    """Validate and resolve decimal precision and scale from logical hints.
+
+    :raises ConversionError: If precision or scale is unsupported; ``error_cls`` selects the concrete class.
+    """
     precision = hints.precision if hints.precision is not None else default_precision
     scale = hints.scale if hints.scale is not None else 0
     if not 1 <= precision <= max_precision or scale > precision:
@@ -110,18 +133,43 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
     _union_approx_reason: ClassVar[str] = ""
     _array_label: ClassVar[str] = "arrays"
     _slot_label: ClassVar[str] = "array's"
+    _default_format_map: ClassVar[Mapping[str, Any]] = frozendict()
+    _format_data_type_cls: ClassVar[type[Any]] = object
+    _format_target_label: ClassVar[str] = ""
+    _root_struct_name: ClassVar[str] = "struct"
+    _root_map_name: ClassVar[str] = "map type"
+    _root_table_clause: ClassVar[str] = ""
+    _scalar_type_map: ClassVar[Mapping[str, DataTypeT]] = frozendict()
+    _enum_type_map: ClassVar[Mapping[str, DataTypeT]] = frozendict()
+    _decimal_type_factory: ClassVar[Callable[[int, int], DataTypeT]]
 
     treat_unknown_as_string: bool = True
     emit_unions_as_json: bool = False
-    extra_metadata_keywords: frozenset[str] = Field(default_factory=frozenset)
+    extra_metadata_keywords: ExtraMetadataKeywords = Field(default_factory=frozenset)
     max_nesting: PositiveInt = Field(default=10)
     format_map: frozendict[str, DataTypeT] = Field(default_factory=frozendict)
 
-    @field_validator("extra_metadata_keywords", mode="before")
+    @field_validator("format_map", mode="before")
     @classmethod
-    def _coerce_extra_metadata_keywords(cls, value: object) -> object:
-        """Accept any iterable of strings and normalize to a frozenset."""
-        return coerce_extra_metadata_keywords(value)
+    def _merge_with_builtin_format_map(cls, value: object) -> object:
+        """Merge non-empty format overrides into the target emitter's built-in mapping."""
+        if not value or not cls._default_format_map:
+            return value
+        return merge_format_map_with_defaults(
+            value,
+            cls._default_format_map,
+            cls._format_data_type_cls,
+            cls._format_target_label,
+        )
+
+    def _non_struct_root_error(self) -> ConversionError:
+        """Build the emitter error explaining why a non-struct root cannot form a table."""
+        msg = (
+            f"Root JSON Schema did not resolve to {self._root_struct_name}.\nThis can happen if it has no "
+            f"'properties' but does have 'patternProperties' or 'additionalProperties', which map to "
+            f"{self._root_map_name} instead. {self._root_table_clause}"
+        )
+        return self._error_cls(msg)
 
     def _logger(self) -> logging.Logger:
         """Return the concrete emitter module logger."""
@@ -129,7 +177,10 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
 
     def build_context(self, validator_cls: type) -> ConversionContext:
         """Build draft-specific metadata policy and report invalid requested keywords."""
-        context = ConversionContext(validator_cls, self.extra_metadata_keywords)
+        context = ConversionContext(
+            validator_cls=validator_cls,
+            extra_metadata_keywords=self.extra_metadata_keywords,
+        )
         if context.invalid_extra_metadata_keywords:
             self._logger().warning(
                 "Ignoring invalid extra_metadata_keywords %s: these are neither recognised JSON Schema "
@@ -153,18 +204,16 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
             return logical
         kind = self._type_name(node)
         if kind in {"object", "array", "map"}:
-            return {"object": self._emit_object, "array": self._emit_array, "map": self._emit_map}[kind](
-                node, ctx, depth
-            )
-        scalars = self._scalar_types()
-        if kind in scalars:
-            return scalars[kind]
+            return getattr(self, f"_emit_{kind}")(node, ctx, depth)
+        if kind in {"boolean", "null", "collapsed-union"}:
+            return self._scalar_type_map[kind]
         if kind == "enum":
             values = node.constraints["enum"]
             if isinstance(values, tuple):
-                return self._infer_enum_type(list(values))
-        converters = {"string": self._emit_string, "integer": self._emit_integer, "number": self._emit_number}
-        return converters[kind](node) if kind in converters else self._emit_unknown(node, ctx)
+                return infer_enum_type(list(values), self._enum_type_map)
+        if kind in {"string", "integer", "number"}:
+            return getattr(self, f"_emit_{kind}")(node)
+        return self._emit_unknown(node, ctx)
 
     def _select_metadata_parts(
         self, node: TypedNode, ctx: ConversionContext, field: SchemaField | None = None
@@ -183,7 +232,10 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
         return values, jsonschema, original_union
 
     def _type_name(self, node: TypedNode) -> str:
-        """Select declared, enum or inferred types without flattening the IR."""
+        """Select declared, enum or inferred types without flattening the IR.
+
+        :raises ConversionError: If a multi-type union is unsupported and ``treat_unknown_as_string`` is false.
+        """
         declaration = node.declared_type
         if isinstance(declaration, tuple):
             non_null = [kind for kind in declaration if kind != "null"]
@@ -208,7 +260,10 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
         return node.inferred_type or node.type
 
     def _emit_unknown(self, node: TypedNode, ctx: ConversionContext) -> DataTypeT:
-        """Approximate combiners or apply strict unsupported-type handling."""
+        """Approximate combiners or apply strict unsupported-type handling.
+
+        :raises ConversionError: If the node type is unsupported and ``treat_unknown_as_string`` is false.
+        """
         if node.type in {"any", "never"} and (node.provenance is None or node.provenance.source == "json-schema"):
             message = (
                 f"Boolean JSON Schema `{node.type == 'any'}` has no {self._target_name} equivalent "
@@ -305,7 +360,10 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
         return self._struct_type((), ctx, depth)
 
     def _emit_map(self, node: TypedNode, ctx: ConversionContext, depth: int = 0) -> DataTypeT:
-        """Emit a map with independently typed keys and values."""
+        """Emit a map with independently typed keys and values.
+
+        :raises ConversionError: If ``node.key_type`` or ``node.value_type`` is ``None``.
+        """
         if node.key_type is None or node.value_type is None:
             msg = "Map nodes require both key_type and value_type"
             raise self._error_cls(msg)
@@ -336,7 +394,10 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
         return self._int32_type() if fits_int32_bounds(node) else self._int64_type()
 
     def _emit_number(self, node: TypedNode) -> DataTypeT:
-        """Derive decimal scale from numeric JSON multipleOf values."""
+        """Derive decimal scale from numeric JSON multipleOf values.
+
+        :raises ConversionError: If ``multipleOf`` has more than ``DECIMAL128_MAX_PRECISION`` decimal places.
+        """
         multiple = node.constraints.get("multipleOf")
         if isinstance(multiple, (int, float, Decimal)):
             scale = decimal_places(multiple)
@@ -350,35 +411,79 @@ class _TabularEmitterBase[DataTypeT](BaseModel):
         return self._float64_type()
 
     def _string_type(self) -> DataTypeT:
-        raise NotImplementedError
+        """Return the target string type.
+
+        :return DataTypeT: Target string data type.
+        """
+        return self._scalar_type_map["string"]
 
     def _int32_type(self) -> DataTypeT:
-        raise NotImplementedError
+        """Return the target 32-bit integer type.
+
+        :return DataTypeT: Target 32-bit integer data type.
+        """
+        return self._scalar_type_map["int32"]
 
     def _int64_type(self) -> DataTypeT:
-        raise NotImplementedError
+        """Return the target 64-bit integer type.
+
+        :return DataTypeT: Target 64-bit integer data type.
+        """
+        return self._scalar_type_map["int64"]
 
     def _float64_type(self) -> DataTypeT:
-        raise NotImplementedError
+        """Return the target 64-bit floating-point type.
+
+        :return DataTypeT: Target 64-bit floating-point data type.
+        """
+        return self._scalar_type_map["float64"]
 
     def _decimal128_type(self, precision: int, scale: int) -> DataTypeT:
-        raise NotImplementedError
+        """Construct the target decimal type.
 
-    def _scalar_types(self) -> Mapping[str, DataTypeT]:
-        raise NotImplementedError
-
-    def _infer_enum_type(self, values: list[object]) -> DataTypeT:
-        raise NotImplementedError
+        :param int precision: Decimal precision.
+        :param int scale: Decimal scale.
+        :return DataTypeT: Target decimal data type.
+        """
+        return self._decimal_type_factory(precision, scale)
 
     def _struct_type(self, properties: tuple[SchemaField, ...], ctx: ConversionContext, depth: int) -> DataTypeT:
+        """Build a target struct type.
+
+        :param tuple[SchemaField, ...] properties: Fields to include in the struct.
+        :param ConversionContext ctx: Draft-specific metadata context.
+        :param int depth: Current nesting depth.
+        :return DataTypeT: Target struct type.
+        :raises NotImplementedError: Always; concrete emitters must override this method.
+        """
         raise NotImplementedError
 
     def _map_type(self, key_type: DataTypeT, value_type: DataTypeT, *, value_nullable: bool) -> DataTypeT:
+        """Build a target map type.
+
+        :param DataTypeT key_type: Type of map keys.
+        :param DataTypeT value_type: Type of map values.
+        :param bool value_nullable: Whether map values can be null.
+        :return DataTypeT: Target map type.
+        :raises NotImplementedError: Always; concrete emitters must override this method.
+        """
         raise NotImplementedError
 
     def _array_type(self, element_type: DataTypeT, *, element_nullable: bool) -> DataTypeT:
+        """Build a target array type.
+
+        :param DataTypeT element_type: Type of array elements.
+        :param bool element_nullable: Whether array elements can be null.
+        :return DataTypeT: Target array type.
+        :raises NotImplementedError: Always; concrete emitters must override this method.
+        """
         raise NotImplementedError
 
-    @staticmethod
-    def _emit_logical(node: TypedNode) -> DataTypeT | None:
+    def _emit_logical(self, node: TypedNode) -> DataTypeT | None:
+        """Map logical type hints to a target type.
+
+        :param TypedNode node: Node with logical type hints.
+        :return DataTypeT | None: Target type, or ``None`` if no mapping applies.
+        :raises NotImplementedError: Always; concrete emitters must override this method.
+        """
         raise NotImplementedError

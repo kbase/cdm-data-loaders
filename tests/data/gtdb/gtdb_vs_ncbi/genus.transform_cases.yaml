@@ -1,0 +1,214 @@
+table: gtdb_vs_ncbi
+raw_source: gtdb_vs_ncbi/derived/genus.csv
+post_qsv_source: gtdb_vs_ncbi/post_qsv/genus.csv
+selection_source: gtdb_vs_ncbi/post_qsv/genus.selection.json
+pre_transform_stage_source: gtdb_vs_ncbi/stages/genus.pre_transform.json
+post_transform_stage_source: gtdb_vs_ncbi/stages/genus.post_transform.json
+rows:
+- id: row04-genus-bacteria-flavobacterium
+  row_index: 0
+  matched_criteria:
+  - 'n_ncbi_taxa: rare value'
+  - 'rank: enum:genus'
+  columns:
+    gtdb_taxon:
+      raw: g__Flavobacterium
+      post_qsv: g__Flavobacterium
+      post_transform: gtdb:g__Flavobacterium
+    ncbi_taxon_list:
+      raw: g__Flavobacterium 75.26%, g__(f__) 12.88%, g__Myroides 7.02%, g__Paenimyroides 2.51%, g__Chryseobacterium(f__Weeksellaceae) 0.34%, g__Chitinophaga(f__Chitinophagaceae) 0.34%, g__Bifidobacterium(f__Bifidobacteriaceae) 0.26%, g__Rhizobium(f__Rhizobiaceae) 0.13%, g__Opitutus(f__Opitutaceae) 0.09%, g__Limnohabitans(f__Comamonadaceae) 0.09%, g__Klebsiella(f__Enterobacteriaceae) 0.09%, g__Sphingobacterium(f__Sphingobacteriaceae) 0.09%, g__Avrilella 0.09%, g__Ferrithrix(f__Acidimicrobiaceae) 0.04%, g__Fibrobacter(f__Fibrobacteraceae) 0.04%, g__Pedobacter(f__Sphingobacteriaceae) 0.04%, g__Candidatus Planktophila(f__Candidatus Nanopelagicaceae) 0.04%, g__Singulisphaera(f__Isosphaeraceae) 0.04%, g__Crenothrix(f__Crenotrichaceae) 0.04%, g__Bordetella(f__Alcaligenaceae) 0.04%, g__Chthoniobacter(f__Chthoniobacteraceae) 0.04%, g__Comamonas(f__Comamonadaceae) 0.04%, g__Prosthecobacter(f__Verrucomicrobiaceae) 0.04%, g__Variovorax(f__Comamonadaceae) 0.04%, g__Methylotenera(f__Methylophilaceae) 0.04%, g__Candidatus Nitrotoga(f__Gallionellaceae) 0.04%, g__Dyadobacter(f__Spirosomataceae) 0.04%, g__Pseudanabaena(f__Pseudanabaenaceae) 0.04%, g__Capnocytophaga 0.04%, g__Lentimicrobium(f__Lentimicrobiaceae) 0.04%, g__Erythrobacter(f__Erythrobacteraceae) 0.04%, g__Bdellovibrio(f__Pseudobdellovibrionaceae) 0.04%, g__Candidatus Neoflavobacterium 0.04%
+      post_qsv: g__Flavobacterium 75.26%, g__(f__) 12.88%, g__Myroides 7.02%, g__Paenimyroides 2.51%, g__Chryseobacterium(f__Weeksellaceae) 0.34%, g__Chitinophaga(f__Chitinophagaceae) 0.34%, g__Bifidobacterium(f__Bifidobacteriaceae) 0.26%, g__Rhizobium(f__Rhizobiaceae) 0.13%, g__Opitutus(f__Opitutaceae) 0.09%, g__Limnohabitans(f__Comamonadaceae) 0.09%, g__Klebsiella(f__Enterobacteriaceae) 0.09%, g__Sphingobacterium(f__Sphingobacteriaceae) 0.09%, g__Avrilella 0.09%, g__Ferrithrix(f__Acidimicrobiaceae) 0.04%, g__Fibrobacter(f__Fibrobacteraceae) 0.04%, g__Pedobacter(f__Sphingobacteriaceae) 0.04%, g__Candidatus Planktophila(f__Candidatus Nanopelagicaceae) 0.04%, g__Singulisphaera(f__Isosphaeraceae) 0.04%, g__Crenothrix(f__Crenotrichaceae) 0.04%, g__Bordetella(f__Alcaligenaceae) 0.04%, g__Chthoniobacter(f__Chthoniobacteraceae) 0.04%, g__Comamonas(f__Comamonadaceae) 0.04%, g__Prosthecobacter(f__Verrucomicrobiaceae) 0.04%, g__Variovorax(f__Comamonadaceae) 0.04%, g__Methylotenera(f__Methylophilaceae) 0.04%, g__Candidatus Nitrotoga(f__Gallionellaceae) 0.04%, g__Dyadobacter(f__Spirosomataceae) 0.04%, g__Pseudanabaena(f__Pseudanabaenaceae) 0.04%, g__Capnocytophaga 0.04%, g__Lentimicrobium(f__Lentimicrobiaceae) 0.04%, g__Erythrobacter(f__Erythrobacteraceae) 0.04%, g__Bdellovibrio(f__Pseudobdellovibrionaceae) 0.04%, g__Candidatus Neoflavobacterium 0.04%
+      post_transform:
+      - raw_value: g__Flavobacterium 75.26%
+        name: Flavobacterium
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '75.26'
+      - raw_value: g__(f__) 12.88%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: family
+        percent: '12.88'
+      - raw_value: g__Myroides 7.02%
+        name: Myroides
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '7.02'
+      - raw_value: g__Paenimyroides 2.51%
+        name: Paenimyroides
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '2.51'
+      - raw_value: g__Chryseobacterium(f__Weeksellaceae) 0.34%
+        name: Chryseobacterium
+        taxonomic_parent: Weeksellaceae
+        taxonomic_parent_rank: family
+        percent: '0.34'
+      - raw_value: g__Chitinophaga(f__Chitinophagaceae) 0.34%
+        name: Chitinophaga
+        taxonomic_parent: Chitinophagaceae
+        taxonomic_parent_rank: family
+        percent: '0.34'
+      - raw_value: g__Bifidobacterium(f__Bifidobacteriaceae) 0.26%
+        name: Bifidobacterium
+        taxonomic_parent: Bifidobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.26'
+      - raw_value: g__Rhizobium(f__Rhizobiaceae) 0.13%
+        name: Rhizobium
+        taxonomic_parent: Rhizobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.13'
+      - raw_value: g__Opitutus(f__Opitutaceae) 0.09%
+        name: Opitutus
+        taxonomic_parent: Opitutaceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Limnohabitans(f__Comamonadaceae) 0.09%
+        name: Limnohabitans
+        taxonomic_parent: Comamonadaceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Klebsiella(f__Enterobacteriaceae) 0.09%
+        name: Klebsiella
+        taxonomic_parent: Enterobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Sphingobacterium(f__Sphingobacteriaceae) 0.09%
+        name: Sphingobacterium
+        taxonomic_parent: Sphingobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.09'
+      - raw_value: g__Avrilella 0.09%
+        name: Avrilella
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.09'
+      - raw_value: g__Ferrithrix(f__Acidimicrobiaceae) 0.04%
+        name: Ferrithrix
+        taxonomic_parent: Acidimicrobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Fibrobacter(f__Fibrobacteraceae) 0.04%
+        name: Fibrobacter
+        taxonomic_parent: Fibrobacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Pedobacter(f__Sphingobacteriaceae) 0.04%
+        name: Pedobacter
+        taxonomic_parent: Sphingobacteriaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Candidatus Planktophila(f__Candidatus Nanopelagicaceae) 0.04%
+        name: Candidatus Planktophila
+        taxonomic_parent: Candidatus Nanopelagicaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Singulisphaera(f__Isosphaeraceae) 0.04%
+        name: Singulisphaera
+        taxonomic_parent: Isosphaeraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Crenothrix(f__Crenotrichaceae) 0.04%
+        name: Crenothrix
+        taxonomic_parent: Crenotrichaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Bordetella(f__Alcaligenaceae) 0.04%
+        name: Bordetella
+        taxonomic_parent: Alcaligenaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Chthoniobacter(f__Chthoniobacteraceae) 0.04%
+        name: Chthoniobacter
+        taxonomic_parent: Chthoniobacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Comamonas(f__Comamonadaceae) 0.04%
+        name: Comamonas
+        taxonomic_parent: Comamonadaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Prosthecobacter(f__Verrucomicrobiaceae) 0.04%
+        name: Prosthecobacter
+        taxonomic_parent: Verrucomicrobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Variovorax(f__Comamonadaceae) 0.04%
+        name: Variovorax
+        taxonomic_parent: Comamonadaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Methylotenera(f__Methylophilaceae) 0.04%
+        name: Methylotenera
+        taxonomic_parent: Methylophilaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Candidatus Nitrotoga(f__Gallionellaceae) 0.04%
+        name: Candidatus Nitrotoga
+        taxonomic_parent: Gallionellaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Dyadobacter(f__Spirosomataceae) 0.04%
+        name: Dyadobacter
+        taxonomic_parent: Spirosomataceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Pseudanabaena(f__Pseudanabaenaceae) 0.04%
+        name: Pseudanabaena
+        taxonomic_parent: Pseudanabaenaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Capnocytophaga 0.04%
+        name: Capnocytophaga
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+      - raw_value: g__Lentimicrobium(f__Lentimicrobiaceae) 0.04%
+        name: Lentimicrobium
+        taxonomic_parent: Lentimicrobiaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Erythrobacter(f__Erythrobacteraceae) 0.04%
+        name: Erythrobacter
+        taxonomic_parent: Erythrobacteraceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Bdellovibrio(f__Pseudobdellovibrionaceae) 0.04%
+        name: Bdellovibrio
+        taxonomic_parent: Pseudobdellovibrionaceae
+        taxonomic_parent_rank: family
+        percent: '0.04'
+      - raw_value: g__Candidatus Neoflavobacterium 0.04%
+        name: Candidatus Neoflavobacterium
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '0.04'
+- id: row05-genus-bacteria-m3
+  row_index: 1
+  matched_criteria:
+  - 'gtdb_taxon: shortest nonempty'
+  columns:
+    gtdb_taxon:
+      raw: g__M3
+      post_qsv: g__M3
+      post_transform: gtdb:g__M3
+    ncbi_taxon_list:
+      raw: g__(f__) 57.14%, g__Muribaculum 28.57%, g__Pseudoflavonifractor(f__Oscillospiraceae) 14.29%
+      post_qsv: g__(f__) 57.14%, g__Muribaculum 28.57%, g__Pseudoflavonifractor(f__Oscillospiraceae) 14.29%
+      post_transform:
+      - raw_value: g__(f__) 57.14%
+        name: null
+        taxonomic_parent: null
+        taxonomic_parent_rank: family
+        percent: '57.14'
+      - raw_value: g__Muribaculum 28.57%
+        name: Muribaculum
+        taxonomic_parent: null
+        taxonomic_parent_rank: null
+        percent: '28.57'
+      - raw_value: g__Pseudoflavonifractor(f__Oscillospiraceae) 14.29%
+        name: Pseudoflavonifractor
+        taxonomic_parent: Oscillospiraceae
+        taxonomic_parent_rank: family
+        percent: '14.29'

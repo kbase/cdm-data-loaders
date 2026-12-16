@@ -1,71 +1,22 @@
-"""Tests for generic dictionary path assignment."""
+"""Unit tests for ``cdm_data_loaders.utils.paths``."""
 
-from collections.abc import Sequence
-from copy import deepcopy
-from typing import Any
+from pathlib import Path
 
-import pytest
-
-from cdm_data_loaders.utils.paths import NestedPathError, set_nested
+from cdm_data_loaders.utils.paths import REPO_ROOT, SCHEMAS_DIR, check_or_write_files
 
 
-@pytest.mark.parametrize(
-    ("target", "path", "expected"),
-    [
-        ({}, ["parent", "child"], {"parent": {"child": ["new"]}}),
-        ({"parent": {"keep": 1}}, ("parent", "child"), {"parent": {"keep": 1, "child": ["new"]}}),
-        ({"leaf": "old"}, ["leaf"], {"leaf": ["new"]}),
-        ({"leaf": {"old": True}}, ["leaf"], {"leaf": ["new"]}),
-        ({"leaf": ["old"]}, ["leaf"], {"leaf": ["new"]}),
-        ({}, [""], {"": ["new"]}),
-        ({}, ["branch", "branch", "leaf"], {"branch": {"branch": {"leaf": ["new"]}}}),
-    ],
-    ids=[
-        "create-dicts",
-        "preserve-siblings-tuple-path",
-        "replace-scalar",
-        "replace-dict",
-        "replace-list",
-        "empty-key",
-        "repeated-key",
-    ],
-)
-def test_set_nested_pass_assignment(target: dict[str, Any], path: Sequence[str], expected: dict[str, Any]) -> None:
-    """Preserve existing siblings and replace leaves without copying the assigned value."""
-    value = ["new"]
-    assert set_nested(target, path, value) is None
-    assert target == expected
-    current = target
-    for fragment in path[:-1]:
-        current = current[fragment]
-    assert current[path[-1]] is value
+def test_repo_root_and_schemas_dir_resolve_expected_directories() -> None:
+    """REPO_ROOT and SCHEMAS_DIR point to the repository root and bundled schemas package."""
+    assert (REPO_ROOT / "pyproject.toml").is_file()
+    assert SCHEMAS_DIR == REPO_ROOT / "src" / "cdm_data_loaders" / "schemas"
+    assert SCHEMAS_DIR.is_dir()
 
 
-@pytest.mark.parametrize(
-    ("target", "path", "message"),
-    [
-        ({}, [], "nonempty"),
-        ({}, "leaf", "nonempty sequence"),
-        ({}, b"leaf", "nonempty sequence"),
-        ({}, ["new", 1], "string keys"),
-        ({"branch": None}, ["branch", "leaf"], "collision"),
-        ({"branch": []}, ["branch", "leaf"], "collision"),
-        ({"branch": {"nested": 1}}, ["branch", "nested", "leaf"], "collision"),
-    ],
-    ids=[
-        "empty-path",
-        "bare-string",
-        "bare-bytes",
-        "invalid-key-before-mutation",
-        "null-intermediate",
-        "list-intermediate",
-        "deep-scalar",
-    ],
-)
-def test_set_nested_fail_invalid_path(target: dict[str, Any], path: Any, message: str) -> None:  # noqa: ANN401
-    """Report path errors with NestedPathError and preserve target state."""
-    original = deepcopy(target)
-    with pytest.raises(NestedPathError, match=message) as raised:
-        set_nested(target, path, "new")
-    assert isinstance(raised.value, ValueError)
-    assert target == original
+def test_check_or_write_files_reports_stale_and_writes_updates(tmp_path: Path) -> None:
+    """check_or_write_files detects stale targets, writes missing/updated files, and passes clean checks."""
+    out_file = tmp_path / "nested" / "schema.py"
+    assert check_or_write_files([(out_file, "x = 1\n")], check=True, repo_root=tmp_path) == 1
+    assert not out_file.exists()
+    assert check_or_write_files([(out_file, "x = 1\n")], check=False, repo_root=tmp_path) == 0
+    assert out_file.read_text(encoding="utf-8") == "x = 1\n"
+    assert check_or_write_files([(out_file, "x = 1\n")], check=True, repo_root=tmp_path) == 0

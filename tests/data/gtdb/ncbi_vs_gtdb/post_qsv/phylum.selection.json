@@ -1,0 +1,22 @@
+[
+  {
+    "output_index": 0,
+    "matched_criteria": [
+      "n_genomes: longest",
+      "n_genomes: numeric maximum",
+      "rank: enum:phylum"
+    ]
+  },
+  {
+    "output_index": 1,
+    "matched_criteria": [
+      "gtdb_taxon_list: modal value"
+    ]
+  },
+  {
+    "output_index": 2,
+    "matched_criteria": [
+      "gtdb_taxon_list: d__ value"
+    ]
+  }
+]

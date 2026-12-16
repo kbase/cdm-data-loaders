@@ -1,0 +1,28 @@
+"""Shared positive-integer recursion and reference depth validators."""
+
+from typing import Annotated, Final
+
+from pydantic import Field, PositiveInt
+
+DEFAULT_MAX_RECURSION_DEPTH: Final[int] = 2
+
+
+def validate_positive_int_param(value: int, name: str = "max_recursion_depth") -> int:
+    """Validate that ``value`` is an integer ``>= 1`` and not a ``bool``.
+
+    :param int value: Candidate positive integer value.
+    :param str name: Parameter name included in error messages.
+    :return int: Validated integer ``>= 1``.
+    :raises TypeError: If ``value`` is a ``bool`` or not an ``int``.
+    :raises ValueError: If ``value`` is less than ``1``.
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        msg = f"{name} must be an integer >= 1"
+        raise TypeError(msg)
+    if value < 1:
+        msg = f"{name} must be >= 1"
+        raise ValueError(msg)
+    return value
+
+
+StrictPositiveRecursionDepth = Annotated[PositiveInt, Field(strict=True)]

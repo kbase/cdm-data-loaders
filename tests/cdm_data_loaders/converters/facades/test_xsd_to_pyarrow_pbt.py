@@ -2,7 +2,6 @@
 
 import ast
 import functools
-import json
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, Final
@@ -20,38 +19,39 @@ from xmlschema.validators import XsdComplexType, XsdElement, XsdType
 from cdm_data_loaders.coercion.xml import (
     XSI_NIL,
     _serialize_inner_xml,
-    convert_xml_element,
     make_xml_element_converter,
 )
 from cdm_data_loaders.converters.core.ir import Field as SchemaField
 from cdm_data_loaders.converters.core.ir import Provenance, SchemaDocument, TypedNode
 from cdm_data_loaders.converters.emitters.pyarrow import PyArrowEmitter
-from cdm_data_loaders.converters.emitters.pyarrow_codegen import (
-    _fmt_str,
-    _IRComponentCollector,
-    _to_upper_snake,
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.collector import IRComponentCollector
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.expressions import RawExpr
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.formatting import build_field_call, render_expr
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.naming import RenderedFieldSpec, to_upper_snake
+from cdm_data_loaders.converters.exceptions.facades.xsd_to_pyarrow import (
+    RecursiveNonJsonTypeError,
 )
 from cdm_data_loaders.converters.facades.xsd_to_pyarrow import (
-    RecursiveNonJsonTypeError,
     generate_pyarrow_schema,
     resolve_scalar_type,
 )
-from cdm_data_loaders.converters.readers.xsd import (
+from cdm_data_loaders.validation.xsd.particles import resolve_child_cardinality
+from cdm_data_loaders.validation.xsd.scalars import (
     BUILTIN_LIST_ITEM_TYPES,
     FORBIDDEN_RECURSIVE_XSD_TYPES,
-    _builtin_xsd_name,
-    _classify_leaf_element_type,
-    _collect_attributes,
-    _collect_unique_children,
-    _require_complex_type,
-    _resolve_child_cardinality,
-    _resolve_target_element,
-    _unwrap_item_type,
-    load_schema,
+    builtin_xsd_name,
+    unwrap_item_type,
 )
-from tests.conftest import BASE_DIR
-from tests.converter_spec import Case, Run, load_cases
-from tests.pyarrow_pbt_helpers import (
+from cdm_data_loaders.validation.xsd.traversal import (
+    classify_leaf_element_type,
+    collect_attributes,
+    collect_unique_children,
+    require_complex_type,
+    resolve_target_element,
+)
+from specs._loader.converter_spec import Case, load_cases
+from tests.helpers.paths_and_constants import BASE_DIR
+from tests.helpers.pyarrow_pbt import (
     INT8_MAX,
     INT8_MIN,
     INT16_MAX,
@@ -64,7 +64,6 @@ from tests.pyarrow_pbt_helpers import (
     UINT16_MAX,
     UINT32_MAX,
     UINT64_MAX,
-    assert_coerced_rows_roundtrip,
     base64_str_strategy,
     hex_str_strategy,
     iso_date_str_strategy,
@@ -84,10 +83,8 @@ CASE_RUN_PARAMS: Final[tuple[ParameterSet, ...]] = tuple(
 def _xsd_simple_type_strategy(simple_type: XsdType | None) -> SearchStrategy[str]:
     """Build a Hypothesis strategy yielding lexical XML strings valid for ``simple_type``.
 
-    :param simple_type: XSD simple type or ``None``.
-    :type simple_type: XsdType | None
-    :return: Hypothesis strategy yielding lexical strings.
-    :rtype: SearchStrategy[str]
+    :param XsdType | None simple_type: XSD simple type or ``None``.
+    :return SearchStrategy[str]: Hypothesis strategy yielding lexical strings.
     """
     if simple_type is None:
         return stripped_text_strategy(min_size=1, max_size=16)
@@ -98,12 +95,12 @@ def _xsd_simple_type_strategy(simple_type: XsdType | None) -> SearchStrategy[str
         if non_empty_enums:
             return st.sampled_from(non_empty_enums)
 
-    builtin_name = _builtin_xsd_name(simple_type)
+    builtin_name = builtin_xsd_name(simple_type)
     if builtin_name in BUILTIN_LIST_ITEM_TYPES:
         return st.lists(stripped_text_strategy(min_size=1, max_size=8), min_size=1, max_size=3).map(" ".join)
 
     if simple_type.is_list():
-        item_type = _unwrap_item_type(simple_type)
+        item_type = unwrap_item_type(simple_type)
         return st.lists(_xsd_simple_type_strategy(item_type), min_size=1, max_size=3).map(" ".join)
 
     member_types = getattr(simple_type, "member_types", None)
@@ -117,12 +114,9 @@ def _xsd_simple_type_strategy(simple_type: XsdType | None) -> SearchStrategy[str
 def _arrow_scalar_lexical_strategy(arrow_type: pa.DataType, xsd_name: str) -> SearchStrategy[str]:
     """Build a lexical XML string strategy matching a resolved ``(arrow_type, xsd_name)`` pair.
 
-    :param arrow_type: Resolved PyArrow scalar type.
-    :type arrow_type: pa.DataType
-    :param xsd_name: Resolved XSD type name.
-    :type xsd_name: str
-    :return: Hypothesis strategy yielding lexical strings.
-    :rtype: SearchStrategy[str]
+    :param pa.DataType arrow_type: Resolved PyArrow scalar type.
+    :param str xsd_name: Resolved XSD type name.
+    :return SearchStrategy[str]: Hypothesis strategy yielding lexical strings.
     """
     int_bounds: dict[pa.DataType, tuple[int, int]] = {
         pa.int8(): (INT8_MIN, INT8_MAX),
@@ -157,18 +151,13 @@ def _populate_attributes(
 ) -> bool:
     """Populate required and selected optional XML attributes on ``element``.
 
-    :param draw: Hypothesis draw function.
-    :type draw: st.DrawFn
-    :param element: Target XML element.
-    :type element: Element
-    :param complex_type: XSD complex type declaring attributes.
-    :type complex_type: XsdComplexType
-    :param force_at_least_one: Ensure at least one attribute is set if any are declared.
-    :type force_at_least_one: bool
-    :return: True if at least one attribute was set on ``element``.
-    :rtype: bool
+    :param st.DrawFn draw: Hypothesis draw function.
+    :param Element element: Target XML element.
+    :param XsdComplexType complex_type: XSD complex type declaring attributes.
+    :param bool force_at_least_one: Ensure at least one attribute is set if any are declared.
+    :return bool: True if at least one attribute was set on ``element``.
     """
-    attrs = [a for a in _collect_attributes(complex_type) if a.local_name and a.use != "prohibited"]
+    attrs = [a for a in collect_attributes(complex_type) if a.local_name and a.use != "prohibited"]
     req_attrs = [a for a in attrs if a.use == "required"]
     opt_attrs = [a for a in attrs if a.use != "required"]
 
@@ -199,16 +188,12 @@ def _child_hits_recursion_limit(
 ) -> bool:
     """Return True if ``child_decl`` has a complex struct type whose count has reached ``max_depth``.
 
-    :param child_decl: Child XSD element declaration.
-    :type child_decl: XsdElement
-    :param type_counts: Active complex type expansion counts by ``id(elem_type)``.
-    :type type_counts: Mapping[int, int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :return: True if expanding ``child_decl`` would exceed ``max_depth``.
-    :rtype: bool
+    :param XsdElement child_decl: Child XSD element declaration.
+    :param Mapping[int, int] type_counts: Active complex type expansion counts by ``id(elem_type)``.
+    :param int max_depth: Maximum recursion depth.
+    :return bool: True if expanding ``child_decl`` would exceed ``max_depth``.
     """
-    if _classify_leaf_element_type(child_decl.type) is not None:
+    if classify_leaf_element_type(child_decl.type) is not None:
         return False
     if isinstance(child_decl.type, XsdComplexType):
         return type_counts.get(id(child_decl.type), 0) >= max_depth
@@ -223,16 +208,11 @@ def _populate_leaf_element(
 ) -> Element:
     """Populate a leaf XML element (``empty_marker``, ``mixed``, or ``scalar``).
 
-    :param draw: Hypothesis draw function.
-    :type draw: st.DrawFn
-    :param elem: Target XML element.
-    :type elem: Element
-    :param kind: Leaf classification kind.
-    :type kind: str
-    :param simple_type: Optional XSD simple type.
-    :type simple_type: XsdType | None
-    :return: Populated ``elem``.
-    :rtype: Element
+    :param st.DrawFn draw: Hypothesis draw function.
+    :param Element elem: Target XML element.
+    :param str kind: Leaf classification kind.
+    :param XsdType | None simple_type: Optional XSD simple type.
+    :return Element: Populated ``elem``.
     """
     if kind == "empty_marker":
         return elem
@@ -259,30 +239,23 @@ def _populate_complex_children(
 ) -> None:
     """Populate required and selected optional child elements on a complex struct ``elem``.
 
-    :param draw: Hypothesis draw function.
-    :type draw: st.DrawFn
-    :param schema: Loaded ``xmlschema.XMLSchema``.
-    :type schema: xmlschema.XMLSchema
-    :param elem: Target XML element.
-    :type elem: Element
-    :param complex_type: XSD complex type with a model group.
-    :type complex_type: XsdComplexType
-    :param next_counts: Updated complex type expansion counts.
-    :type next_counts: Mapping[int, int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :param wrote_attr: Whether at least one XML attribute was already set on ``elem``.
-    :type wrote_attr: bool
+    :param st.DrawFn draw: Hypothesis draw function.
+    :param xmlschema.XMLSchema schema: Loaded ``xmlschema.XMLSchema``.
+    :param Element elem: Target XML element.
+    :param XsdComplexType complex_type: XSD complex type with a model group.
+    :param Mapping[int, int] next_counts: Updated complex type expansion counts.
+    :param int max_depth: Maximum recursion depth.
+    :param bool wrote_attr: Whether at least one XML attribute was already set on ``elem``.
     """
     model_group = complex_type.model_group
     assert model_group is not None
     req_children: list[tuple[XsdElement, bool]] = []
     opt_children: list[tuple[XsdElement, bool]] = []
 
-    for child_decl in _collect_unique_children(schema, complex_type):
+    for child_decl in collect_unique_children(schema, complex_type):
         if child_decl.max_occurs == 0:
             continue
-        is_list, child_nullable = _resolve_child_cardinality(model_group, child_decl)
+        is_list, child_nullable = resolve_child_cardinality(model_group, child_decl)
         if not child_nullable:
             req_children.append((child_decl, is_list))
         elif not _child_hits_recursion_limit(child_decl, next_counts, max_depth):
@@ -328,20 +301,13 @@ def _build_element_occurrence(
 ) -> Element:
     """Construct a single ``lxml.etree.Element`` occurrence matching ``xsd_element``.
 
-    :param draw: Hypothesis draw function.
-    :type draw: st.DrawFn
-    :param schema: Loaded ``xmlschema.XMLSchema``.
-    :type schema: xmlschema.XMLSchema
-    :param xsd_element: Target XSD element declaration.
-    :type xsd_element: XsdElement
-    :param type_counts: Active complex type expansion counts by ``id(elem_type)``.
-    :type type_counts: Mapping[int, int]
-    :param max_depth: Maximum recursion depth.
-    :type max_depth: int
-    :param allow_nil: Whether ``xsi:nil="true"`` may be emitted when ``xsd_element.nillable`` is True.
-    :type allow_nil: bool
-    :return: Constructed ``lxml.etree.Element``.
-    :rtype: Element
+    :param st.DrawFn draw: Hypothesis draw function.
+    :param xmlschema.XMLSchema schema: Loaded ``xmlschema.XMLSchema``.
+    :param XsdElement xsd_element: Target XSD element declaration.
+    :param Mapping[int, int] type_counts: Active complex type expansion counts by ``id(elem_type)``.
+    :param int max_depth: Maximum recursion depth.
+    :param bool allow_nil: Whether ``xsi:nil="true"`` may be emitted when ``xsd_element.nillable`` is True.
+    :return Element: Constructed ``lxml.etree.Element``.
     """
     tag_name = xsd_element.local_name or "item"
     elem = Element(tag_name)
@@ -352,11 +318,11 @@ def _build_element_occurrence(
         elem.set(XSI_NIL, "true")
         return elem
 
-    leaf_info = _classify_leaf_element_type(xsd_element.type)
+    leaf_info = classify_leaf_element_type(xsd_element.type)
     if leaf_info is not None:
         return _populate_leaf_element(draw, elem, leaf_info[0], leaf_info[1])
 
-    complex_type = _require_complex_type(xsd_element.type, tag_name)
+    complex_type = require_complex_type(xsd_element.type, tag_name)
     next_counts = {**type_counts, id(complex_type): type_counts.get(id(complex_type), 0) + 1}
 
     if complex_type.has_simple_content() or complex_type.mixed:
@@ -387,16 +353,12 @@ def xml_elements_for_xsd(
 ) -> SearchStrategy[Element]:
     """Build a Hypothesis strategy generating ``lxml.etree.Element`` trees for ``(schema, xml_tag)``.
 
-    :param schema: Loaded ``xmlschema.XMLSchema``.
-    :type schema: xmlschema.XMLSchema
-    :param xml_tag: Target XML element tag name.
-    :type xml_tag: str
-    :param max_depth: Maximum recursion depth for cyclic complex types.
-    :type max_depth: int
-    :return: Hypothesis strategy yielding ``lxml.etree.Element`` instances.
-    :rtype: SearchStrategy[Element]
+    :param xmlschema.XMLSchema schema: Loaded ``xmlschema.XMLSchema``.
+    :param str xml_tag: Target XML element tag name.
+    :param int max_depth: Maximum recursion depth for cyclic complex types.
+    :return SearchStrategy[Element]: Hypothesis strategy yielding ``lxml.etree.Element`` instances.
     """
-    target_elem = _resolve_target_element(schema, xml_tag)
+    target_elem = resolve_target_element(schema, xml_tag)
 
     @st.composite
     def _gen(draw: st.DrawFn) -> Element:
@@ -412,32 +374,10 @@ def _cached_xsd_context(
     depth: int,
 ) -> tuple[xmlschema.XMLSchema, pa.Schema, Callable[[Element], dict[str, Any]]]:
     """Load and cache the parsed ``XMLSchema``, emitted ``pa.Schema``, and reusable element converter."""
-    schema = load_schema(schema_path)
+    schema = xmlschema.XMLSchema(schema_path)
     pa_schema = generate_pyarrow_schema(schema, xml_tag, max_recursion_depth=depth)
     reusable_converter = make_xml_element_converter(schema, xml_tag, max_recursion_depth=depth)
     return schema, pa_schema, reusable_converter
-
-
-@pytest.mark.pbt
-@pytest.mark.parametrize(("case", "run"), CASE_RUN_PARAMS)
-@given(data=st.data())
-def test_convert_xml_element_pbt_spec_cases(case: Case, run: Run, data: st.DataObject) -> None:
-    """Generated XML elements for every XSD spec/example case convert and round-trip through Parquet."""
-    assert run.xml_tag is not None
-    xml_tag = run.xml_tag
-    depth = int(run.params.get("max_recursion_depth", 2))
-    schema, pa_schema, reusable_converter = _cached_xsd_context(case.schema, xml_tag, depth)
-
-    elem = data.draw(xml_elements_for_xsd(schema, xml_tag, max_depth=depth + 1))
-    row_direct = convert_xml_element(elem, schema, xml_tag, max_recursion_depth=depth)
-    row_reusable = reusable_converter(elem)
-    assert row_direct == row_reusable
-    assert_coerced_rows_roundtrip([row_direct], pa_schema)
-
-    elem.set("{http://www.w3.org/2001/XMLSchema-instance}schemaLocation", "http://example.org/ns schema.xsd")
-    row_with_xsi = reusable_converter(elem)
-    assert "_schemaLocation" not in row_with_xsi
-    assert row_with_xsi == row_direct
 
 
 @pytest.mark.pbt
@@ -483,11 +423,20 @@ def test_pyarrow_codegen_string_and_identifier_helpers_pbt(
     raw_ident: str,
     strip_suffix: bool,
 ) -> None:
-    """_fmt_str round-trips via ast.literal_eval and _to_upper_snake always emits a valid UPPER_SNAKE identifier."""
-    formatted_literal = _fmt_str(raw_str)
-    assert ast.literal_eval(formatted_literal) == raw_str
+    """Generated field expressions preserve strings and identifiers remain valid UPPER_SNAKE_CASE."""
+    spec = RenderedFieldSpec(
+        name=raw_str,
+        type_expr=RawExpr("pa.string()"),
+        nullable=True,
+        metadata={raw_str: raw_str},
+    )
+    field_call = render_expr(build_field_call(spec))
+    assert ast.literal_eval(field_call[len("pa.field(") : field_call.index(", pa.string()")]) == raw_str
+    metadata_start = field_call.index("metadata={") + len("metadata=")
+    metadata = ast.literal_eval(field_call[metadata_start:-1])
+    assert metadata == {raw_str: raw_str}
 
-    ident = _to_upper_snake(raw_ident, strip_type_suffix=strip_suffix)
+    ident = to_upper_snake(raw_ident, strip_type_suffix=strip_suffix)
     assert len(ident) >= 1
     assert ident.isidentifier()
     assert not ident[0].isdigit()
@@ -503,7 +452,7 @@ def test_pyarrow_codegen_string_and_identifier_helpers_pbt(
     )
 )
 def test_assign_component_names_pbt_collision_free(base_names: list[str]) -> None:
-    """_IRComponentCollector.assign_component_names assigns distinct valid *_STRUCT identifiers."""
+    """IRComponentCollector.assign_component_names assigns distinct valid *_STRUCT identifiers."""
     emitter = PyArrowEmitter()
     fields: list[SchemaField] = []
     for idx, name in enumerate(base_names):
@@ -527,8 +476,7 @@ def test_assign_component_names_pbt_collision_free(base_names: list[str]) -> Non
         )
     )
     pa_schema = emitter.emit(doc)
-    collector = _IRComponentCollector()
-    collector.register_document("root", doc)
+    collector = IRComponentCollector()
     collector.collect_document("root", doc, pa_schema)
     assigned = collector.assign_component_names()
     names = list(assigned.values())
@@ -564,33 +512,3 @@ def test_recursive_non_json_xsd_type_pbt_rejected(
     """
     with pytest.raises(RecursiveNonJsonTypeError, match="recursive type"):
         generate_pyarrow_schema(xmlschema.XMLSchema(xsd_text), "root", max_recursion_depth=depth)
-
-
-@pytest.mark.pbt
-@given(
-    depth=st.integers(min_value=1, max_value=3),
-    leaf_label=stripped_text_strategy(min_size=1, max_size=12),
-    leaf_weight=st.integers(min_value=-1000, max_value=1000),
-)
-def test_xsd_recursion_cutoff_pbt_json_valid(depth: int, leaf_label: str, leaf_weight: int) -> None:
-    """Recursive XML elements exceeding max_recursion_depth serialize truncated subtrees as valid JSON."""
-    schema_path = XSD_DATA_DIR / "spec" / "04_recursion_depth" / "schema.xsd"
-    schema = load_schema(schema_path)
-    pa_schema = generate_pyarrow_schema(schema, "record", max_recursion_depth=depth)
-
-    record_el = Element("record", attrib={"id": "r1"})
-    cursor = SubElement(record_el, "tree", attrib={"label": "root", "weight": "0"})
-    for level in range(1, depth + 2):
-        cursor = SubElement(cursor, "branch", attrib={"label": f"{leaf_label}_{level}", "weight": str(leaf_weight)})
-
-    row = convert_xml_element(record_el, schema, "record", max_recursion_depth=depth)
-    assert_coerced_rows_roundtrip([row], pa_schema)
-
-    node_dict: Any = row["tree"]
-    for _ in range(depth - 1):
-        node_dict = node_dict["branch"][0]
-    cutoff_str = node_dict["branch"][0]
-    assert isinstance(cutoff_str, str)
-    parsed = json.loads(cutoff_str)
-    assert isinstance(parsed, dict)
-    assert parsed["_weight"] == leaf_weight

@@ -1,17 +1,19 @@
 """Expected PyArrow tables for xmltodict 02_md5_sidecar_preprocessing."""
 
+from typing import Final
+
 import pyarrow as pa
 
-from cdm_data_loaders.utils.buffer import REJECTED_PYARROW_SCHEMA
+from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 
-BOOKS_SCHEMA = pa.schema(
+BOOKS_SCHEMA: Final = pa.schema(
     [
         pa.field("book___id", pa.string(), nullable=False),
         pa.field("book__title", pa.string(), nullable=False),
     ]
 )
 
-EXPECTED_TABLES: dict[str, pa.Table] = {
+EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "books": pa.Table.from_pylist(
         [
             {"book___id": "b-10", "book__title": "Hyperion"},

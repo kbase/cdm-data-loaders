@@ -1,0 +1,9 @@
+[
+  {
+    "output_index": 0,
+    "matched_criteria": [
+      "n_genomes: rare value",
+      "rank: enum:order"
+    ]
+  }
+]

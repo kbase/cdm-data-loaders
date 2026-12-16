@@ -25,12 +25,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync
+        run: uv sync --all-groups
 
       - name: Run code formatting checks
         shell: bash
@@ -47,13 +47,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite:
+        suite: &basic_suites
           - name: pipelines
             args: tests/cdm_data_loaders/pipelines/
-          - name: integration
-            args: tests/integration/
+          - name: e2e
+            markers: "not requires_ceph"
+            args: --ignore=tests/e2e/ncbi_ftp/ --ignore=tests/e2e/reference/ tests/e2e/
+          - name: ncbi_ftp_e2e
+            args: tests/e2e/ncbi_ftp/
+          - name: reference_e2e
+            args: tests/e2e/reference/
+          - name: io
+            args: tests/cdm_data_loaders/io/
           - name: everything else
-            args: --ignore=tests/integration --ignore=tests/cdm_data_loaders/pipelines
+            markers: "not requires_spark"
+            args: --ignore=tests/e2e/ --ignore=tests/cdm_data_loaders/pipelines/ --ignore=tests/docs/ --ignore=tests/cdm_data_loaders/io/
 
     steps:
       - name: Checkout
@@ -67,7 +75,7 @@ jobs:
           echo "Running tests inside container..."
           # slightly nasty hack
           chmod 777 .
-          docker run --rm -v .:/out cdm-data-loaders-test:latest test --cov-report=xml:/out/coverage.xml --junitxml=/out/junit.xml -o junit_family=legacy ${{ matrix.suite.args }}
+          docker run --rm -v .:/out cdm-data-loaders-test:latest test --durations=0 --durations-min=5 --cov-report=xml:/out/coverage.xml --junitxml=/out/junit.xml -o junit_family=legacy ${{ matrix.suite.args }}
 
       - name: Send coverage to Codecov
         id: upload_coverage
@@ -91,22 +99,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.13", "3.14"]
+        python-version: ["3.13", "3.14", "3.15"]
         os: ["ubuntu-latest"]
-        suite:
-          - name: pipelines
-            args: tests/cdm_data_loaders/pipelines/
-          - name: integration
-            args: tests/integration/
-          - name: everything else
-            args: --ignore=tests/integration --ignore=tests/cdm_data_loaders/pipelines
+        suite: *basic_suites
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -114,7 +116,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --dev
+        run: uv sync --all-groups
 
       - name: Install qsv
         shell: bash
@@ -156,7 +158,7 @@ jobs:
       - name: Run local tests
         shell: bash
         continue-on-error: false
-        run: uv run pytest -m "not requires_spark and not requires_ceph and not docs" --cov --junitxml=junit.xml -o junit_family=legacy ${{matrix.suite.args}}
+        run: uv run --all-groups pytest -m "${{ matrix.suite.markers }}" --durations=0 --durations-min=5 --junitxml=junit.xml -o junit_family=legacy --cov src/ ${{ matrix.suite.args }}
 
       - name: Send test reports to Codecov
         id: upload_test_reports
@@ -165,3 +167,51 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
+
+  state_audit:
+    name: Run state audit (${{ matrix.suite.name }})
+    runs-on: ubuntu-latest
+    needs: code_format_and_lint
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: *basic_suites
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Install qsv
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          QSV_VERSION=$(gh release view --repo dathere/qsv --json tagName --jq .tagName)
+          ASSET="qsv-${QSV_VERSION#v}-x86_64-unknown-linux-gnu.zip"
+          gh release download "${QSV_VERSION}" --repo dathere/qsv --pattern "${ASSET}" --dir "${RUNNER_TEMP}" --clobber
+          unzip -q -o "${RUNNER_TEMP}/${ASSET}" qsv -d "${RUNNER_TEMP}/qsv"
+          sudo install -m 0755 "${RUNNER_TEMP}/qsv/qsv" /usr/local/bin/qsv
+          rm -rf "${RUNNER_TEMP}/qsv" "${RUNNER_TEMP}/${ASSET}"
+          qsv --version
+
+      - name: Run state audit
+        shell: bash
+        continue-on-error: false
+        run: >
+          uv run --all-groups pytest --state-audit -qq --tb=short -p no:randomly -p no:cov
+          -m "not requires_spark and not requires_ceph and not external_request and not docker and not docs and not state_audit"
+          --ignore=tests/harness/test_global_state_audit.py
+          ${{ matrix.suite.args }}

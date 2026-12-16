@@ -1,6 +1,7 @@
 """Example 1: NCBI Datasets API Genome Annotation Report model."""
 
 from enum import StrEnum
+from typing import Final
 
 from pydantic import BaseModel, Field
 
@@ -37,4 +38,4 @@ class NcbiAnnotationFeatureReport(BaseModel):
     transcripts: list[TranscriptSummary] = Field(default_factory=list)
 
 
-MODEL = NcbiAnnotationFeatureReport
+MODEL: Final = NcbiAnnotationFeatureReport

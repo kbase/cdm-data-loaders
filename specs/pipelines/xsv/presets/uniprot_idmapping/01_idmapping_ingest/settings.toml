@@ -1,0 +1,2 @@
+loader_file_format = "parquet"
+preserve_pipeline_metadata = true

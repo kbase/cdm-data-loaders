@@ -1,9 +1,11 @@
 """Expected PyArrow table for 04_null_regex_and_null_cols."""
 
+from typing import Final
+
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {"site": "station-1", "depth": 10, "ph": 7.2, "raw_code": "NA"},
         {"site": "station-2", "depth": None, "ph": None, "raw_code": "-"},

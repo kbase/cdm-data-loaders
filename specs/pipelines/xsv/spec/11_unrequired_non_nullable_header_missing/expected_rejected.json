@@ -1,0 +1,9 @@
+[
+  {
+    "table_name": "records",
+    "source_file": "missing_label.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['id', 'label'], got ['id']"
+  }
+]

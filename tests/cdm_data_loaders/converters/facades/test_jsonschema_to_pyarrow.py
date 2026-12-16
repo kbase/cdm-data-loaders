@@ -1,23 +1,39 @@
 """Unit tests for jsonschema_to_pyarrow."""
 
-import json
-from datetime import UTC, date, datetime, time
-from decimal import Decimal
-from typing import Any
+import functools
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any, ClassVar
 
 import pyarrow as pa
 import pytest
+from pydantic import ValidationError
 
-from cdm_data_loaders.coercion.pyarrow import (
-    coerce_record_for_pyarrow,
-    pyarrow_to_python_type_label,
+from cdm_data_loaders.converters.core.extensions import DEFAULT_EXTENSIONS
+from cdm_data_loaders.converters.emitters.pyarrow import PyArrowEmitter
+from cdm_data_loaders.converters.emitters.pyarrow_codegen.options import PythonModuleOptions
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyarrow import (
+    ERROR_BY_CODE,
+    JSONSchemaToPyArrowError,
+    UnsupportedRefError,
 )
+from cdm_data_loaders.converters.facades._base import JsonSchemaConverterBase
 from cdm_data_loaders.converters.facades.jsonschema_to_pyarrow import (
     JSONSchemaToPyArrow,
-    JSONSchemaToPyArrowError,
+    generate_pyarrow_schema,
+    resolve_scalar_type,
 )
-from cdm_data_loaders.schemas.jsonschema import dereference_schema
-from tests.cdm_data_loaders.converters.conftest import base_object_schema
+from cdm_data_loaders.converters.facades.pydantic_to_pyarrow import PydanticToPyArrow
+from cdm_data_loaders.converters.facades.xsd_to_pyarrow import XsdToPyArrow
+from cdm_data_loaders.converters.sources.json_schema.strict_combinators import classify_node_kind
+from cdm_data_loaders.converters.sources.json_schema.strict_reader import StrictJsonSchemaReader
+from cdm_data_loaders.converters.sources.json_schema.strict_refs import (
+    get_inherited_description,
+    has_null_possibility,
+)
+from cdm_data_loaders.validation.jsonschema.dereference import dereference_schema
+from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema, ValidatedSchema
+from tests.cdm_data_loaders.converters._helpers import base_object_schema
 
 
 def test_convert_fail_root_resolves_to_map(jsonschema_to_pyarrow_converter: JSONSchemaToPyArrow) -> None:
@@ -166,183 +182,280 @@ def test_jsonschema_to_pyarrow_pass_options_reach_emitter() -> None:
     assert result.field("nested").type == pa.string()
 
 
-def test_coerce_record_for_pyarrow_pass_temporal_decimal_and_nested_types() -> None:
-    """JSON-parsed values are coerced to match temporal, decimal, numeric, struct, list, map, and string fields."""
-    pa_schema = pa.schema(
-        [
-            pa.field("day", pa.date32()),
-            pa.field("ts_z", pa.timestamp("us", tz="UTC")),
-            pa.field("ts_naive", pa.timestamp("us", tz="UTC")),
-            pa.field("tod", pa.time64("us")),
-            pa.field("price", pa.decimal128(38, 2)),
-            pa.field("ratio", pa.float64()),
-            pa.field("whole", pa.int64()),
-            pa.field("collapsed_obj", pa.string()),
-            pa.field("collapsed_num", pa.string()),
-            pa.field("nested", pa.struct([pa.field("when", pa.date32())])),
-            pa.field("items", pa.list_(pa.decimal128(38, 1))),
-            pa.field("attrs", pa.map_(pa.string(), pa.date32())),
-        ]
-    )
-    raw_record: dict[str, Any] = {
-        "day": "2024-02-29",
-        "ts_z": "2024-02-29T12:30:00Z",
-        "ts_naive": "2024-02-29T12:30:00",
-        "tod": "08:15:30",
-        "price": 19.95,
-        "ratio": 2,
-        "whole": 7.0,
-        "collapsed_obj": {"a": 1},
-        "collapsed_num": 42,
-        "nested": {"when": "2024-03-01", "extra": "dropped"},
-        "items": [1.5, 2],
-        "attrs": {"start": "2024-01-01"},
-        "undeclared_top": "dropped",
-    }
-
-    coerced = coerce_record_for_pyarrow(raw_record, pa_schema)
-
-    assert coerced == {
-        "day": date(2024, 2, 29),
-        "ts_z": datetime(2024, 2, 29, 12, 30, tzinfo=UTC),
-        "ts_naive": datetime(2024, 2, 29, 12, 30, tzinfo=UTC),
-        "tod": time(8, 15, 30),
-        "price": Decimal("19.95"),
-        "ratio": 2.0,
-        "whole": 7,
-        "collapsed_obj": json.dumps({"a": 1}),
-        "collapsed_num": "42",
-        "nested": {"when": date(2024, 3, 1)},
-        "items": [Decimal("1.5"), Decimal(2)],
-        "attrs": {"start": date(2024, 1, 1)},
-    }
-    table = pa.Table.from_pylist([coerced], schema=pa_schema)
-    assert table.num_rows == 1
-    assert table.schema == pa_schema
-
-
-BOUNDARY_PA_SCHEMA = pa.schema(
+@pytest.mark.parametrize(
+    "constructor",
     [
-        pa.field("day", pa.date32()),
-        pa.field("ts_naive_target", pa.timestamp("us")),
-        pa.field("tod", pa.time64("us")),
-        pa.field("zero_dec", pa.decimal128(38, 2)),
-        pa.field("neg_dec", pa.decimal128(38, 2)),
-        pa.field("neg_float", pa.float64()),
-        pa.field("neg_int", pa.int64()),
-        pa.field("large_text", pa.large_string()),
-        pa.field("collapsed_list", pa.large_string()),
-        pa.field("nested", pa.struct([pa.field("when", pa.date32())])),
-        pa.field("large_items", pa.large_list(pa.decimal128(38, 1))),
-        pa.field("attrs", pa.map_(pa.string(), pa.date32())),
-    ]
+        pytest.param(StrictJsonSchemaReader, id="strict-reader"),
+        pytest.param(JSONSchemaToPyArrow, id="jsonschema-to-pyarrow"),
+        pytest.param(PydanticToPyArrow, id="pydantic-to-pyarrow"),
+        pytest.param(functools.partial(XsdToPyArrow, xml_tag="entry"), id="xsd-to-pyarrow"),
+    ],
 )
+@pytest.mark.parametrize(
+    "bad_depth",
+    [
+        pytest.param(0, id="zero"),
+        pytest.param(-1, id="negative"),
+        pytest.param(True, id="bool-true"),
+        pytest.param(False, id="bool-false"),
+    ],
+)
+def test_converters_and_strict_reader_fail_invalid_max_recursion_depth(
+    constructor: Callable[..., object],
+    *,
+    bad_depth: int,
+) -> None:
+    """Reject non-positive or boolean max_recursion_depth across StrictJsonSchemaReader and converter facades."""
+    with pytest.raises(ValidationError, match="max_recursion_depth"):
+        constructor(max_recursion_depth=bad_depth)
 
 
 @pytest.mark.parametrize(
-    ("record", "expected"),
+    "helper",
     [
-        pytest.param({}, {}, id="empty-dict"),
         pytest.param(
-            dict.fromkeys(BOUNDARY_PA_SCHEMA.names),
-            dict.fromkeys(BOUNDARY_PA_SCHEMA.names),
-            id="all-nulls",
+            functools.partial(classify_node_kind, extension_registry=DEFAULT_EXTENSIONS),
+            id="classify-node-kind",
         ),
-        pytest.param(
-            {
-                "day": date(2024, 1, 1),
-                "ts_naive_target": "2024-02-29T12:30:00",
-                "tod": time(0, 0, 0),
-                "zero_dec": 0,
-                "neg_dec": "-0.05",
-                "neg_float": -3,
-                "neg_int": -7.0,
-                "large_text": "already-string",
-                "collapsed_list": [1, "two"],
-                "nested": {"when": None},
-                "large_items": [None, Decimal("-1.5")],
-                "attrs": {"none_val": None},
-            },
-            {
-                "day": date(2024, 1, 1),
-                "ts_naive_target": datetime(2024, 2, 29, 12, 30),  # noqa: DTZ001
-                "tod": time(0, 0, 0),
-                "zero_dec": Decimal(0),
-                "neg_dec": Decimal("-0.05"),
-                "neg_float": -3.0,
-                "neg_int": -7,
-                "large_text": "already-string",
-                "collapsed_list": json.dumps([1, "two"]),
-                "nested": {"when": None},
-                "large_items": [None, Decimal("-1.5")],
-                "attrs": {"none_val": None},
-            },
-            id="boundary-values",
-        ),
-        pytest.param(
-            {"nested": {}, "large_items": [], "attrs": {}},
-            {"nested": {}, "large_items": [], "attrs": {}},
-            id="empty-containers",
-        ),
+        pytest.param(has_null_possibility, id="has-null-possibility"),
+        pytest.param(get_inherited_description, id="get-inherited-description"),
     ],
 )
-def test_coerce_record_for_pyarrow_pass_nulls_empty_and_boundary_values(
-    record: dict[str, Any],
-    expected: dict[str, Any],
+def test_strict_ref_helpers_fail_direct_alias_cycle(
+    helper: Callable[..., object],
 ) -> None:
-    """Nulls, empty containers, zero/negative numbers, tz-naive timestamps, large types, and pre-coerced values pass."""
-    coerced = coerce_record_for_pyarrow(record, BOUNDARY_PA_SCHEMA)
-    assert coerced == expected
-    table = pa.Table.from_pylist([coerced], schema=BOUNDARY_PA_SCHEMA)
-    assert table.num_rows == 1
-
-
-def test_coerce_record_for_pyarrow_pass_preserves_boolean_and_non_integral_float_guards() -> None:
-    """Booleans are not coerced to numeric/decimal types, and non-integral floats are not truncated to int."""
-    pa_schema = pa.schema(
-        [
-            pa.field("dec", pa.decimal128(38, 2)),
-            pa.field("flt", pa.float64()),
-            pa.field("integer_from_bool", pa.int64()),
-            pa.field("integer_from_frac", pa.int64()),
-        ]
-    )
-    fractional_value = 7.5
-    raw = {
-        "dec": True,
-        "flt": False,
-        "integer_from_bool": True,
-        "integer_from_frac": fractional_value,
-    }
-    coerced = coerce_record_for_pyarrow(raw, pa_schema)
-    assert coerced == raw
-    assert isinstance(coerced["dec"], bool)
-    assert isinstance(coerced["flt"], bool)
-    assert isinstance(coerced["integer_from_bool"], bool)
-    assert coerced["integer_from_frac"] == fractional_value
+    """Raise UnsupportedRefError (E9) when following a direct $ref alias cycle."""
+    defs = {"A": {"$ref": "#/$defs/B"}, "B": {"$ref": "#/$defs/A"}}
+    ref_node = {"$ref": "#/$defs/A"}
+    with pytest.raises(UnsupportedRefError, match=r"Circular \$ref"):
+        helper(
+            ref_node,
+            defs,
+            error_type=JSONSchemaToPyArrowError,
+            error_by_code=ERROR_BY_CODE,
+        )
 
 
 @pytest.mark.parametrize(
-    ("data_type", "expected_label"),
+    ("node", "expected"),
     [
-        pytest.param(pa.bool_(), "`bool`", id="bool"),
-        pytest.param(pa.int32(), "`int`", id="int32"),
-        pytest.param(pa.uint64(), "`int`", id="uint64"),
-        pytest.param(pa.float64(), "`float`", id="float64"),
-        pytest.param(pa.decimal128(10, 2), "`decimal.Decimal`", id="decimal128"),
-        pytest.param(pa.date32(), "`datetime.date`", id="date32"),
-        pytest.param(pa.time64("us"), "`datetime.time`", id="time64"),
-        pytest.param(pa.timestamp("us", tz="UTC"), "`datetime.datetime` (UTC)", id="timestamp-utc"),
-        pytest.param(pa.timestamp("us"), "`datetime.datetime` (naive)", id="timestamp-naive"),
-        pytest.param(pa.binary(), "`bytes`", id="binary"),
-        pytest.param(pa.string(), "`str`", id="string"),
-        pytest.param(pa.list_(pa.string()), "`list[str]`", id="list-str"),
-        pytest.param(pa.null(), "`null`", id="fallback-null"),
+        pytest.param({"type": "integer"}, (pa.int64(), "integer"), id="integer"),
+        pytest.param({"type": "string", "format": "date-time"}, (pa.string(), "string (date-time)"), id="date-time"),
+        pytest.param({"enum": ["a", "b"]}, (pa.string(), "string"), id="string-enum"),
     ],
 )
-def test_pyarrow_to_python_type_label_pass_scalar_list_and_fallback_types(
-    data_type: pa.DataType,
-    expected_label: str,
+def test_resolve_scalar_type_pass(node: dict[str, Any], expected: tuple[pa.DataType, str]) -> None:
+    """resolve_scalar_type maps scalar JSON Schema nodes to PyArrow types and labels."""
+    assert resolve_scalar_type(node) == expected
+
+
+def test_resolve_scalar_type_fail_non_scalar() -> None:
+    """resolve_scalar_type rejects non-scalar JSON Schema nodes."""
+    with pytest.raises(JSONSchemaToPyArrowError):
+        resolve_scalar_type({"type": "object", "properties": {"a": {"type": "string"}}})
+
+
+def test_generate_pyarrow_schema_pass() -> None:
+    """generate_pyarrow_schema converts a JSON Schema object into a PyArrow schema."""
+    schema = base_object_schema(properties={"x": {"type": "boolean"}})
+    assert generate_pyarrow_schema(schema) == pa.schema(
+        [pa.field("x", pa.bool_(), metadata={"jsonschema_type": "boolean"})]
+    )
+
+
+class CustomJsonConverter(JsonSchemaConverterBase[pa.Schema]):
+    """Minimal JsonSchemaConverterBase subclass for testing reader configuration and schema coercion."""
+
+    _error_cls: ClassVar[type[JSONSchemaToPyArrowError]] = JSONSchemaToPyArrowError
+    _invalid_schema_error_cls: ClassVar[type[JSONSchemaToPyArrowError]] = JSONSchemaToPyArrowError
+    _converter_name: ClassVar[str] = ""
+
+    def _emitter(self) -> PyArrowEmitter:
+        """Return a PyArrowEmitter instance.
+
+        :return PyArrowEmitter: Configured emitter.
+        """
+        return PyArrowEmitter()
+
+
+class CustomValidatedOnlyConverter(CustomJsonConverter):
+    """Subclass using ValidatedSchema wrapper to surface JsonSchemaReader converter_name diagnostics."""
+
+    _schema_wrapper_cls: ClassVar[type[ValidatedSchema]] = ValidatedSchema
+    _dereference_function: ClassVar[str] = "custom.deref.fn"
+
+
+class CustomUnwrappedCheckConverter(CustomJsonConverter):
+    """Subclass validating dereference_function propagation in unresolved-ref errors."""
+
+    _dereference_function: ClassVar[str] = "custom.deref.fn"
+
+
+@pytest.mark.parametrize(
+    ("method_name", "use_mapping", "with_options", "expected_snippets"),
+    [
+        pytest.param("convert_to_python", False, False, ("Single doc.", "uv run cmd1"), id="single-to-python"),
+        pytest.param(
+            "convert_to_python_source",
+            False,
+            False,
+            ("Single doc.", "uv run cmd1"),
+            id="single-to-python-source",
+        ),
+        pytest.param(
+            "convert_mapping_to_python",
+            True,
+            True,
+            ("Map doc.", "uv run cmd2", "from pathlib import Path", "ALPHA_TABLE: Final[str]"),
+            id="mapping-to-python",
+        ),
+        pytest.param(
+            "convert_mapping_to_python_source",
+            True,
+            True,
+            ("Map doc.", "uv run cmd2", "from pathlib import Path", "ALPHA_TABLE: Final[str]"),
+            id="mapping-to-python-source",
+        ),
+    ],
+)
+def test_jsonschema_to_pyarrow_text_codegen_methods_pass(
+    method_name: str,
+    *,
+    use_mapping: bool,
+    with_options: bool,
+    expected_snippets: tuple[str, ...],
 ) -> None:
-    """pyarrow_to_python_type_label maps scalar, list, and fallback Arrow DataTypes to Python type labels."""
-    assert pyarrow_to_python_type_label(data_type) == expected_label
+    """Single-schema and mapping text codegen methods forward docstring, generation_command, and options."""
+    converter = JSONSchemaToPyArrow()
+    schema = base_object_schema(properties={"x": {"type": "integer"}})
+    if not use_mapping:
+        result = getattr(converter, method_name)(schema, docstring="Single doc.", generation_command="uv run cmd1")
+    else:
+        options = PythonModuleOptions(
+            module_imports=("from pathlib import Path",),
+            module_constants='ALPHA_TABLE: Final[str] = "alpha"\nSCHEMA_PATH: Final[Path] = Path(__file__)',
+            table_constants=True,
+        )
+        kwargs: dict[str, Any] = {"docstring": "Map doc.", "generation_command": "uv run cmd2"}
+        if with_options:
+            kwargs["options"] = options
+        result = getattr(converter, method_name)({"alpha": schema}, **kwargs)
+    for snippet in expected_snippets:
+        assert snippet in result
+
+
+@pytest.mark.parametrize(
+    ("method_name", "use_mapping", "with_options", "filename", "expected_snippets"),
+    [
+        pytest.param(
+            "convert_to_python_file",
+            False,
+            False,
+            "single.py",
+            ("Single doc.", "uv run cmd1"),
+            id="single-to-python-file",
+        ),
+        pytest.param(
+            "convert_mapping_to_python_file",
+            True,
+            False,
+            "map_default.py",
+            ("Default opts.", "uv run cmd_default"),
+            id="mapping-to-python-file-default-options",
+        ),
+        pytest.param(
+            "convert_mapping_to_python_file",
+            True,
+            True,
+            "map_custom.py",
+            ("Map doc.", "uv run cmd2", "from pathlib import Path", "ALPHA_TABLE: Final[str]"),
+            id="mapping-to-python-file-custom-options",
+        ),
+    ],
+)
+def test_jsonschema_to_pyarrow_file_codegen_methods_pass(
+    tmp_path: Path,
+    method_name: str,
+    *,
+    use_mapping: bool,
+    with_options: bool,
+    filename: str,
+    expected_snippets: tuple[str, ...],
+) -> None:
+    """File codegen methods write formatted modules and return resolved output paths."""
+    converter = JSONSchemaToPyArrow()
+    schema = base_object_schema(properties={"x": {"type": "integer"}})
+    out_file = tmp_path / filename
+    if not use_mapping:
+        written = getattr(converter, method_name)(
+            schema,
+            out_file,
+            docstring="Single doc.",
+            generation_command="uv run cmd1",
+        )
+    else:
+        kwargs: dict[str, Any] = {
+            "docstring": "Map doc." if with_options else "Default opts.",
+            "generation_command": "uv run cmd2" if with_options else "uv run cmd_default",
+        }
+        if with_options:
+            kwargs["options"] = PythonModuleOptions(
+                module_imports=("from pathlib import Path",),
+                module_constants='ALPHA_TABLE: Final[str] = "alpha"\nSCHEMA_PATH: Final[Path] = Path(__file__)',
+                table_constants=True,
+            )
+        written = getattr(converter, method_name)({"alpha": schema}, out_file, **kwargs)
+    assert written == out_file.resolve()
+    content = out_file.read_text(encoding="utf-8")
+    for snippet in expected_snippets:
+        assert snippet in content
+
+
+def test_json_schema_converter_base_pass_coerces_validated_schema() -> None:
+    """Base converter coerces ValidatedSchema inputs and falls back to class name."""
+    custom = CustomJsonConverter()
+    raw = base_object_schema(
+        properties={"owner": {"$ref": "#/$defs/Person"}}, **{"$defs": {"Person": {"type": "string"}}}
+    )
+    emitted = custom.convert(ValidatedSchema(jsonschema=raw))
+    assert emitted == pa.schema([pa.field("owner", pa.string(), metadata={"jsonschema_type": "string"})])
+
+
+@pytest.mark.parametrize(
+    ("converter_cls", "payload", "match"),
+    [
+        pytest.param(
+            CustomJsonConverter,
+            123,
+            r"^Input JSON Schema must be a mapping or .*, got int$",
+            id="non-mapping-input",
+        ),
+        pytest.param(
+            CustomValidatedOnlyConverter,
+            base_object_schema(properties={"x": {"type": "string"}}),
+            r"^CustomValidatedOnlyConverter requires a DereferencedSchema input, got ValidatedSchema$",
+            id="wrapper-mismatch-strips-cause",
+        ),
+        pytest.param(
+            CustomUnwrappedCheckConverter,
+            DereferencedSchema.model_construct(
+                jsonschema={
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "type": "object",
+                    "properties": {"a": {"$ref": "#/$defs/Missing"}},
+                }
+            ),
+            r"custom\.deref\.fn",
+            id="unresolved-ref-propagates-dereference-function",
+        ),
+    ],
+)
+def test_json_schema_converter_base_fail_invalid_inputs(
+    converter_cls: type[CustomJsonConverter],
+    payload: object,
+    match: str,
+) -> None:
+    """Reject non-mappings, wrapper mismatches, and unresolved $refs with stripped causal chains."""
+    with pytest.raises(JSONSchemaToPyArrowError, match=match) as exc_info:
+        converter_cls().convert(payload)  # type: ignore[arg-type]
+    assert exc_info.value.__cause__ is None

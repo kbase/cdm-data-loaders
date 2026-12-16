@@ -1,0 +1,110 @@
+[
+  {
+    "gtdb_taxon_list": [
+      {
+        "name": "gtdb:o__Opitutales",
+        "percent": "98.00",
+        "raw_value": "o__Opitutales(c__Verrucomicrobiia) 98.0%",
+        "taxonomic_parent": "gtdb:c__Verrucomicrobiia",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__Chthoniobacterales",
+        "percent": "0.30",
+        "raw_value": "o__Chthoniobacterales(c__Verrucomicrobiia) 0.3%",
+        "taxonomic_parent": "gtdb:c__Verrucomicrobiia",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__Oscillospirales",
+        "percent": "0.30",
+        "raw_value": "o__Oscillospirales(c__Clostridia) 0.3%",
+        "taxonomic_parent": "gtdb:c__Clostridia",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__Rhizobiales",
+        "percent": "0.20",
+        "raw_value": "o__Rhizobiales(c__Alphaproteobacteria) 0.2%",
+        "taxonomic_parent": "gtdb:c__Alphaproteobacteria",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__Flavobacteriales",
+        "percent": "0.20",
+        "raw_value": "o__Flavobacteriales(c__Bacteroidia) 0.2%",
+        "taxonomic_parent": "gtdb:c__Bacteroidia",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__Methylococcales",
+        "percent": "0.20",
+        "raw_value": "o__Methylococcales(c__Gammaproteobacteria) 0.2%",
+        "taxonomic_parent": "gtdb:c__Gammaproteobacteria",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__Gastranaerophilales",
+        "percent": "0.10",
+        "raw_value": "o__Gastranaerophilales(c__Vampirovibrionia) 0.1%",
+        "taxonomic_parent": "gtdb:c__Vampirovibrionia",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__UKL13-3",
+        "percent": "0.10",
+        "raw_value": "o__UKL13-3(c__Bacteroidia) 0.1%",
+        "taxonomic_parent": "gtdb:c__Bacteroidia",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__UBA9160",
+        "percent": "0.10",
+        "raw_value": "o__UBA9160(c__UBA9160) 0.1%",
+        "taxonomic_parent": "gtdb:c__UBA9160",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__Kapaibacteriales",
+        "percent": "0.10",
+        "raw_value": "o__Kapaibacteriales(c__Ignavibacteria) 0.1%",
+        "taxonomic_parent": "gtdb:c__Ignavibacteria",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__Steroidobacterales",
+        "percent": "0.10",
+        "raw_value": "o__Steroidobacterales(c__Gammaproteobacteria) 0.1%",
+        "taxonomic_parent": "gtdb:c__Gammaproteobacteria",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__Pirellulales",
+        "percent": "0.10",
+        "raw_value": "o__Pirellulales(c__Planctomycetia) 0.1%",
+        "taxonomic_parent": "gtdb:c__Planctomycetia",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__Flavobacteriales_D",
+        "percent": "0.10",
+        "raw_value": "o__Flavobacteriales_D(c__Bacteroidia) 0.1%",
+        "taxonomic_parent": "gtdb:c__Bacteroidia",
+        "taxonomic_parent_rank": "class"
+      },
+      {
+        "name": "gtdb:o__Burkholderiales",
+        "percent": "0.10",
+        "raw_value": "o__Burkholderiales(c__Gammaproteobacteria) 0.1%",
+        "taxonomic_parent": "gtdb:c__Gammaproteobacteria",
+        "taxonomic_parent_rank": "class"
+      }
+    ],
+    "kingdom": "bacteria",
+    "n_genomes": 1001,
+    "n_gtdb_taxa": 14,
+    "ncbi_taxon": "Opitutales",
+    "rank": "order",
+    "gtdb_release": "232.0"
+  }
+]

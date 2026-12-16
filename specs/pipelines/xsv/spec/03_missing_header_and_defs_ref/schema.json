@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.kbase.us/draft/2020-12-xsv/schema",
+  "$schema": "https://kbase.github.io/cdm-data-loaders/schemas/xsv_config/0.1.0/schema.json",
   "title": "MissingHeaderAndDefsRef",
   "type": "object",
   "required": [
@@ -9,9 +9,18 @@
   ],
   "$defs": {
     "GeneId": {
+      "$anchor": "gene_id",
       "type": "string",
       "pattern": "^G[0-9]{4}$",
       "description": "Standard gene identifier."
+    },
+    "NullableCounter": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Non-negative integer or null."
     },
     "NullableOrganism": {
       "anyOf": [
@@ -27,12 +36,17 @@
   },
   "properties": {
     "gene_id": {
-      "$ref": "#/$defs/GeneId"
+      "$ref": "#/$defs/GeneId",
+      "description": "Locus gene identifier."
     },
     "reads": {
-      "type": [
-        "integer",
-        "null"
+      "allOf": [
+        {
+          "$ref": "#/$defs/NullableCounter"
+        },
+        {
+          "maximum": 1000000
+        }
       ],
       "description": "Read count or null when unmeasured."
     },
@@ -42,6 +56,11 @@
   },
   "x-xsv-config": {
     "x-delimiter": ",",
-    "x-has-header": false
+    "x-has-header-line": false,
+    "x-headers": [
+      "gene_id",
+      "reads",
+      "organism"
+    ]
   }
 }

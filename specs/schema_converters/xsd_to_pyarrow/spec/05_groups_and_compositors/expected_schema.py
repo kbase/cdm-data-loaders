@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 05_groups_and_compositors (xml_tag='item')."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("_createdBy", pa.string(), nullable=True, metadata={"xsd_type": "xs:string"}),
         pa.field("_version", pa.int32(), nullable=True, metadata={"xsd_type": "xs:int"}),

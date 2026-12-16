@@ -1,5 +1,7 @@
 """Spec 03: Lists, sets, frozensets, variadic tuples, and fixed-length tuples."""
 
+from typing import Final
+
 from pydantic import BaseModel
 
 
@@ -15,4 +17,4 @@ class SequenceAndTupleRecord(BaseModel):
     optional_pair: tuple[int, str] | None = None
 
 
-MODEL = SequenceAndTupleRecord
+MODEL: Final = SequenceAndTupleRecord

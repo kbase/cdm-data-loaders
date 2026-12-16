@@ -1,1 +1,1 @@
-"""Parsers for third-party bioinformatics tool outputs and database formats (UniProt, UniRef, NCBI, BBMap, CheckM2)."""
+"""Parsers for tabular workbooks and third-party bioinformatics database formats."""

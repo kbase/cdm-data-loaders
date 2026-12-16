@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pytest
 from pydantic import BaseModel, ValidationError
@@ -14,16 +14,15 @@ from cdm_data_loaders.core.path_fields import (
     PATH_NOT_LOCAL,
     VALID_PATH_ONE_CHAR,
     InputDir,
+    LocalFilePath,
     LocalInputDir,
     LocalOutputDir,
     check_input_dir,
     check_local_path,
     ensure_dir,
-    is_local,
     normalise_dir,
-    to_absolute,
-    url_protocol,
 )
+from cdm_data_loaders.utils.urls import is_local_url, url_protocol
 
 
 class FsspecInputDirModel(BaseModel):
@@ -44,7 +43,13 @@ class OutputDirModel(BaseModel):
     path: LocalOutputDir
 
 
-BOTH_MODELS = [
+class LocalFilePathModel(BaseModel):
+    """Model with one LocalFilePath field."""
+
+    path: LocalFilePath
+
+
+BOTH_MODELS: Final[list[pytest.ParameterSet]] = [
     pytest.param(InputDirModel, id="LocalInputDir"),
     pytest.param(OutputDirModel, id="LocalOutputDir"),
 ]
@@ -58,14 +63,14 @@ def get_single_error(exc: ValidationError) -> ErrorDetails:
     return errors[0]
 
 
-URL_PROTOCOL_CASES = [
-    pytest.param("/tmp/data", "file", id="absolute_posix_path"),
+URL_PROTOCOL_CASES: Final[list[pytest.ParameterSet]] = [
+    pytest.param("/opt/data", "file", id="absolute_posix_path"),
     pytest.param("relative/dir", "file", id="relative_path"),
     pytest.param("", "file", id="empty_string"),
     pytest.param("C:\\data", "file", id="windows_drive_backslash"),
     pytest.param("C://data", "file", id="windows_drive_single_char_protocol"),
-    pytest.param("file:///tmp/data", "file", id="file_protocol"),
-    pytest.param("FILE:///tmp/data", "file", id="file_protocol_upper_case"),
+    pytest.param("file:///opt/data", "file", id="file_protocol"),
+    pytest.param("FILE:///opt/data", "file", id="file_protocol_upper_case"),
     pytest.param("file://", "file", id="file_protocol_only"),
     pytest.param("s3://bucket/key", "s3", id="s3"),
     pytest.param("S3://bucket/key", "s3", id="s3_upper_case"),
@@ -83,23 +88,23 @@ def test_url_protocol_pass(url: str, expected: str) -> None:
 
 
 @pytest.mark.parametrize(("url", "protocol"), URL_PROTOCOL_CASES)
-def test_is_local_pass(url: str, protocol: str) -> None:
-    """Test that is_local is True only for paths with the file protocol."""
-    assert is_local(url) is (protocol == "file")
+def test_is_local_url_pass(url: str, protocol: str) -> None:
+    """Test that is_local_url is True only for paths with the file protocol."""
+    assert is_local_url(url) is (protocol == "file")
 
 
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
-        pytest.param("/tmp/data", "/tmp/data", id="absolute_posix_path"),
+        pytest.param("/opt/data", "/opt/data", id="absolute_posix_path"),
         pytest.param("relative/dir", "relative/dir", id="relative_path"),
         pytest.param(".", ".", id="current_dir"),
         pytest.param("C:\\data", "C:\\data", id="windows_drive_path"),
-        pytest.param("  /tmp/data \n", "/tmp/data", id="surrounding_whitespace"),
-        pytest.param("file:///tmp/data", "/tmp/data", id="file_protocol_absolute"),
-        pytest.param("FILE:///tmp/data", "/tmp/data", id="file_protocol_upper_case"),
+        pytest.param("  /opt/data \n", "/opt/data", id="surrounding_whitespace"),
+        pytest.param("file:///opt/data", "/opt/data", id="file_protocol_absolute"),
+        pytest.param("FILE:///opt/data", "/opt/data", id="file_protocol_upper_case"),
         pytest.param("file://relative/dir", "relative/dir", id="file_protocol_relative"),
-        pytest.param("  file:///tmp/data  ", "/tmp/data", id="file_protocol_with_whitespace"),
+        pytest.param("  file:///opt/data  ", "/opt/data", id="file_protocol_with_whitespace"),
     ],
 )
 def test_check_local_path_pass_strings(value: str, expected: str) -> None:
@@ -110,10 +115,10 @@ def test_check_local_path_pass_strings(value: str, expected: str) -> None:
 @pytest.mark.parametrize(
     "value",
     [
-        pytest.param(Path("/tmp/data"), id="path_object"),
+        pytest.param(Path("/opt/data"), id="path_object"),
         pytest.param(None, id="none"),
         pytest.param(123, id="int"),
-        pytest.param(b"/tmp/data", id="bytes"),
+        pytest.param(b"/opt/data", id="bytes"),
     ],
 )
 def test_check_local_path_pass_non_string_unchanged(value: Any) -> None:  # noqa: ANN401
@@ -154,35 +159,6 @@ def test_check_local_path_fail_empty(value: str) -> None:
     with pytest.raises(ValueError, match="Path must not be empty") as exc_info:
         check_local_path(value)
     assert str(exc_info.value) == PATH_EMPTY
-
-
-@pytest.mark.parametrize(
-    ("rel_input", "expected_parts"),
-    [
-        pytest.param(None, ("real", "sub"), id="already_absolute"),
-        pytest.param(Path("real/sub"), ("real", "sub"), id="relative_path"),
-        pytest.param(Path(), (), id="current_dir"),
-        pytest.param(Path("real/sub/../other/.."), ("real",), id="dot_dot_segments"),
-        pytest.param(Path("symlink_to_sub"), ("real", "sub"), id="symlink"),
-    ],
-)
-def test_to_absolute_pass(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    rel_input: Path | None,
-    expected_parts: tuple[str, ...],
-) -> None:
-    """to_absolute returns the resolved absolute Path for absolute, relative, dot-segment, and symlink paths."""
-    target_dir = tmp_path / "real" / "sub"
-    target_dir.mkdir(parents=True)
-    (tmp_path / "symlink_to_sub").symlink_to(target_dir)
-    monkeypatch.chdir(tmp_path)
-
-    input_path = target_dir if rel_input is None else rel_input
-    result = to_absolute(input_path)
-
-    assert result == tmp_path.joinpath(*expected_parts).resolve()
-    assert result.is_absolute()
 
 
 @pytest.mark.parametrize(
@@ -293,7 +269,7 @@ def test_normalise_dir_fail_protocol_only(value: str) -> None:
     assert str(exc_info.value) == PATH_EMPTY
 
 
-PATH_FORMS = [
+PATH_FORMS: Final[list[pytest.ParameterSet]] = [
     pytest.param(str, id="str"),
     pytest.param(lambda p: p, id="path_object"),
     pytest.param(lambda p: f"file://{p}", id="file_protocol"),
@@ -435,7 +411,7 @@ def test_local_dir_models_fail_empty(model_cls: type[BaseModel], value: str) -> 
     [
         pytest.param(None, id="none"),
         pytest.param(123, id="int"),
-        pytest.param(["/tmp"], id="list"),
+        pytest.param(["/opt"], id="list"),
     ],
 )
 def test_local_dir_models_fail_invalid_type(model_cls: type[BaseModel], value: Any) -> None:  # noqa: ANN401
@@ -582,3 +558,38 @@ def test_input_dir_fail_invalid_type(value: Any) -> None:  # noqa: ANN401
         FsspecInputDirModel.model_validate({"path": value})
 
     assert get_single_error(exc_info.value)["type"] == "string_type"
+
+
+@pytest.mark.parametrize("make_value", PATH_FORMS)
+def test_local_file_path_pass_existing_file(tmp_path: Path, make_value: Callable[[Path], Any]) -> None:
+    """LocalFilePath accepts existing local files in string, Path, or file:// URL form and resolves them."""
+    target = tmp_path / "data.tsv"
+    target.write_text("col\n1\n", encoding="utf-8")
+    model = LocalFilePathModel.model_validate({"path": make_value(target)})
+    assert model.path == target.resolve()
+    assert model.path.is_absolute()
+
+
+@pytest.mark.parametrize(
+    ("value_kind", "expected_msg_fragment"),
+    [
+        pytest.param("missing_file", "Path does not point to a file", id="missing_file"),
+        pytest.param("directory", "Path does not point to a file", id="directory"),
+        pytest.param("remote_url", PATH_NOT_LOCAL, id="remote_url"),
+        pytest.param("empty", PATH_EMPTY, id="empty_string"),
+    ],
+)
+def test_local_file_path_fail_invalid_targets(
+    tmp_path: Path,
+    value_kind: str,
+    expected_msg_fragment: str,
+) -> None:
+    """LocalFilePath rejects missing files, directories, remote URLs, and empty strings."""
+    target_map: dict[str, str] = {
+        "missing_file": str(tmp_path / "missing.tsv"),
+        "directory": str(tmp_path),
+        "remote_url": "s3://bucket/schema.json",
+        "empty": "",
+    }
+    with pytest.raises(ValidationError, match=expected_msg_fragment):
+        LocalFilePathModel.model_validate({"path": target_map[value_kind]})

@@ -1,0 +1,16 @@
+title: Strict ISO date conversion across string and physical layouts
+transform: iso_date
+rules: [R-ISO-TYPES, R-ISO-VALUES, R-COMMON-LEAF-LISTS, R-COMMON-LAYOUT, R-COMMON-METADATA, R-COMMON-ERRORS]
+runs:
+  - {id: string, input: dates, input_type: string, output_type: date32, params: {column_name: col}, expected: dates, example: true}
+  - {id: large-string, input: dates_large, input_type: large_string, output_type: date32, params: {column_name: col}, expected: dates}
+  - {id: string-view, input: dates_view, input_type: string_view, output_type: date32, params: {column_name: col}, expected: dates}
+  - {id: list-string, input: list_dates, input_type: 'list<string>', output_type: 'list<date32>', params: {column_name: col}, expected: date_list, example: true}
+  - {id: struct-string, input: struct_dates, input_type: 'struct.value: string', output_type: 'struct.value: date32', params: {column_name: [payload, value]}, expected: nested_dates}
+  - {id: chunked, input: chunked, input_type: string, output_type: date32, params: {column_name: col}, expected: chunked_dates, example: true}
+  - {id: zero-chunk, input: zero_chunk, input_type: string, output_type: date32, params: {column_name: col}, expected: zero_chunk_dates}
+  - {id: sliced-list-view, input: sliced_list_view, input_type: 'list_view<string>', output_type: 'list_view<date32>', params: {column_name: col}, expected: sliced_list_view_dates}
+  - {id: reject-invalid-date, input: invalid_date, input_type: string, params: {column_name: col}, error: {type: pyarrow.ArrowInvalid, match: Failed to parse string}}
+  - {id: reject-integer, input: int8, input_type: int8, params: {column_name: col}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-date32, input: date32, input_type: date32, params: {column_name: col}, error: {type: TypeError, match: Unsupported column data type}}
+  - {id: reject-binary, input: binary, input_type: binary, params: {column_name: col}, error: {type: TypeError, match: Unsupported column data type}}

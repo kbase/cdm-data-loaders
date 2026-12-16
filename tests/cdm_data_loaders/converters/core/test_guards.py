@@ -8,27 +8,11 @@ from cdm_data_loaders.converters.core.errors import ConversionError
 from cdm_data_loaders.converters.core.guards import (
     reject_unresolved_references,
     require_object_root,
-    require_schema_keyword,
 )
-from cdm_data_loaders.converters.facades.jsonschema_to_dlt import JSONSchemaToDlt, JSONSchemaToDltError
-from cdm_data_loaders.converters.facades.jsonschema_to_pyspark import JSONSchemaToPySpark, JSONSchemaToPySparkError
-
-
-@pytest.mark.parametrize("error", [JSONSchemaToDltError, JSONSchemaToPySparkError], ids=["dlt", "pyspark"])
-@pytest.mark.parametrize("schema", [{}, {"$schema": ""}, {"$schema": None}], ids=["missing", "empty", "null"])
-def test_require_schema_keyword_fail_missing_dialect(schema: dict[str, Any], error: type[ConversionError]) -> None:
-    """Reject absent dialect declarations with the exact caller-selected exception."""
-    with pytest.raises(error, match="missing a '\\$schema'") as caught:
-        require_schema_keyword(schema, error)
-    assert type(caught.value) is error
-
-
-@pytest.mark.parametrize(
-    "dialect", ["https://json-schema.org/draft/2020-12/schema", "custom"], ids=["standard", "custom"]
-)
-def test_require_schema_keyword_pass_declared_dialect(dialect: str) -> None:
-    """Require a declaration without validating the dialect URI."""
-    assert require_schema_keyword({"$schema": dialect}, ConversionError) is None
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_dlt import JSONSchemaToDltError
+from cdm_data_loaders.converters.exceptions.facades.jsonschema_to_pyspark import JSONSchemaToPySparkError
+from cdm_data_loaders.converters.facades.jsonschema_to_dlt import JSONSchemaToDlt
+from cdm_data_loaders.converters.facades.jsonschema_to_pyspark import JSONSchemaToPySpark
 
 
 @pytest.mark.parametrize("schema", [{}, {"type": None}, {"type": "object"}], ids=["implicit", "unspecified", "object"])
@@ -89,41 +73,53 @@ def test_reject_unresolved_references_fail_unresolved(
 
 
 @pytest.mark.parametrize(
-    ("converter", "error", "module"),
+    ("converter", "error"),
     [
-        (JSONSchemaToDlt(schema_name="test"), JSONSchemaToDltError, "jsonschema_to_dlt"),
-        (JSONSchemaToPySpark(), JSONSchemaToPySparkError, "jsonschema_to_pyspark"),
+        (JSONSchemaToDlt(schema_name="test"), JSONSchemaToDltError),
+        (JSONSchemaToPySpark(), JSONSchemaToPySparkError),
     ],
     ids=["dlt", "pyspark"],
 )
 @pytest.mark.parametrize(
-    "keyword", ["$schema", "$ref", "allOf"], ids=["missing-dialect", "unresolved-ref", "unmerged-all-of"]
+    ("schema", "match"),
+    [
+        ({"type": "object"}, r"missing the \$schema keyword"),
+        (
+            {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object", "$ref": "#/$defs/value"},
+            r"Unable to resolve \$ref '#\/\$defs\/value'",
+        ),
+        (
+            {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object", "allOf": []},
+            r"should be non-empty",
+        ),
+    ],
+    ids=["missing-dialect", "unresolvable-ref", "empty-all-of"],
 )
 def test_convert_fail_direction_specific_diagnostics(
-    converter: JSONSchemaToDlt | JSONSchemaToPySpark, error: type[ConversionError], module: str, keyword: str
+    converter: JSONSchemaToDlt | JSONSchemaToPySpark,
+    error: type[ConversionError],
+    schema: dict[str, Any],
+    match: str,
 ) -> None:
-    """Preserve converter names, dereferencing paths and complete guard messages."""
-    name = type(converter).__name__
-    schema: dict[str, Any] = {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object"}
-    if keyword == "$schema":
-        del schema["$schema"]
-        expected = (
-            f"Input JSON Schema is missing a '$schema' keyword. {name} requires schemas "
-            "to explicitly declare their dialect via '$schema'; it will not assume a default."
-        )
-    elif keyword == "$ref":
-        schema["$ref"] = "#/$defs/value"
-        expected = (
-            f"Encountered an unresolved $ref '#/$defs/value'. {name} requires a fully "
-            "dereferenced schema -- this includes references to external JSON Schema documents. Use "
-            f"`{module}.dereferencing.dereference_schema()` to resolve all $refs before calling `convert()`."
-        )
-    else:
-        schema["allOf"] = []
-        expected = (
-            f"Encountered an unmerged 'allOf'. {name} requires a fully dereferenced schema "
-            f"with 'allOf' already merged. Use `{module}.dereferencing.dereference_schema()` before calling `convert()`."
-        )
-    with pytest.raises(error) as caught:
+    """Wrap schema validation and dereferencing failures in direction-specific errors."""
+    with pytest.raises(error, match=match):
         converter.convert(schema)
-    assert str(caught.value) == expected
+
+
+@pytest.mark.parametrize(
+    "converter",
+    [JSONSchemaToDlt(schema_name="test"), JSONSchemaToPySpark()],
+    ids=["dlt", "pyspark"],
+)
+def test_convert_pass_auto_dereferences_ref_and_all_of(
+    converter: JSONSchemaToDlt | JSONSchemaToPySpark,
+) -> None:
+    """Forward converters automatically dereference valid local $ref and allOf inputs."""
+    schema: dict[str, Any] = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "allOf": [{"properties": {"a": {"$ref": "#/$defs/Str"}}}],
+        "$defs": {"Str": {"type": "string"}},
+    }
+    result = converter.convert(schema)
+    assert result is not None

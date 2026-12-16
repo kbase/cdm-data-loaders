@@ -1,32 +1,34 @@
 """Expected PyArrow schema for 09_context_dependent_shared_defs."""
 
+from typing import Final
+
 import pyarrow as pa
 
-_TAG_STRUCT = pa.struct(
+TAG_STRUCT: Final = pa.struct(
     [
         pa.field("key", pa.string(), nullable=False, metadata={"jsonschema_type": "string"}),
         pa.field("value", pa.string(), nullable=True, metadata={"jsonschema_type": "string"}),
     ]
 )
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("id", pa.string(), nullable=False, metadata={"jsonschema_type": "string"}),
         pa.field(
             "primary_tag",
-            _TAG_STRUCT,
+            TAG_STRUCT,
             nullable=False,
             metadata={"comment": "Reusable key-value tag structure."},
         ),
         pa.field(
             "secondary_tag",
-            _TAG_STRUCT,
+            TAG_STRUCT,
             nullable=True,
             metadata={"comment": "Reusable key-value tag structure."},
         ),
         pa.field(
             "fallback_tag",
-            _TAG_STRUCT,
+            TAG_STRUCT,
             nullable=True,
             metadata={"comment": "Reusable key-value tag structure."},
         ),
@@ -35,7 +37,7 @@ EXPECTED_SCHEMA = pa.schema(
             pa.list_(
                 pa.field(
                     "item",
-                    _TAG_STRUCT,
+                    TAG_STRUCT,
                     nullable=False,
                     metadata={"comment": "Reusable key-value tag structure."},
                 ),
@@ -48,7 +50,7 @@ EXPECTED_SCHEMA = pa.schema(
                 pa.string(),
                 pa.field(
                     "value",
-                    _TAG_STRUCT,
+                    TAG_STRUCT,
                     nullable=False,
                     metadata={"comment": "Reusable key-value tag structure."},
                 ),

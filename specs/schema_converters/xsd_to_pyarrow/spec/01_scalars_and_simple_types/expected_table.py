@@ -1,11 +1,12 @@
 """Expected PyArrow table for 01_scalars_and_simple_types (xml_tag='record')."""
 
 import datetime as dt
+from typing import Final
 
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "_id": "rec1",

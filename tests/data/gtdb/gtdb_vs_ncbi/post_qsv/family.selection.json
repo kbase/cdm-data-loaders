@@ -1,0 +1,27 @@
+[
+  {
+    "output_index": 0,
+    "matched_criteria": [
+      "kingdom: enum:bacteria",
+      "kingdom: longest",
+      "kingdom: modal value",
+      "n_genomes: outlier:upper_fence",
+      "n_genomes: rare value",
+      "n_ncbi_taxa: longest",
+      "n_ncbi_taxa: outlier:upper_fence",
+      "ncbi_taxon_list: pattern:empty_with_empty_parent",
+      "ncbi_taxon_list: pattern:internal_parens",
+      "ncbi_taxon_list: pattern:named_with_named_parent",
+      "ncbi_taxon_list: pattern:single_decimal_pct",
+      "ncbi_taxon_list: pattern:two_decimal_pct",
+      "rank: enum:family",
+      "gtdb_release: longest",
+      "gtdb_release: modal value",
+      "gtdb_release: numeric maximum",
+      "gtdb_release: numeric minimum",
+      "gtdb_release: outlier:max_precision",
+      "gtdb_release: rare value",
+      "gtdb_release: shortest nonempty"
+    ]
+  }
+]

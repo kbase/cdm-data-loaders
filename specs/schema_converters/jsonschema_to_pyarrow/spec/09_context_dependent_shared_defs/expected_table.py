@@ -1,9 +1,11 @@
 """Expected PyArrow table for 09_context_dependent_shared_defs."""
 
+from typing import Final
+
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "id": "ctx1",

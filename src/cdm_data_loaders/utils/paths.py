@@ -1,38 +1,43 @@
-"""Generic nested dictionary path operations."""
+"""Repository path constants and generated file synchronization helpers."""
 
-from collections.abc import Sequence
-from typing import Any
+import os
+import sys
+from collections.abc import Iterable
+from pathlib import Path
+from typing import Final
+
+REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[3]
+SCHEMAS_DIR: Final[Path] = Path(__file__).resolve().parent.parent / "schemas"
 
 
-class NestedPathError(ValueError):
-    """Raised for an invalid nested path or a non-dictionary intermediate value."""
+def check_or_write_files(
+    outputs: Iterable[tuple[Path, str]],
+    *,
+    check: bool,
+    repo_root: Path = REPO_ROOT,
+) -> int:
+    """Compare each ``(output_path, rendered_text)`` pair against disk and report stale files or write updates.
 
-
-def set_nested(target: dict[str, Any], path: Sequence[str], value: object) -> None:
-    """Set a leaf through a nonempty sequence of string keys, creating missing dicts.
-
-    Existing leaves are replaced, including dicts and lists. Empty string keys are
-    valid. Intermediate values must be dicts; collisions fail without mutation.
-    The assigned value is not copied. A string alone is not a path sequence.
-
-    :param target: dictionary to mutate in place
-    :type target: dict[str, Any]
-    :param path: nonempty sequence of string keys leading to the leaf
-    :type path: Sequence[str]
-    :param value: value to assign at the leaf key
-    :type value: object
-    :raises NestedPathError: if ``path`` is empty, not a sequence of strings, or collides with a non-dict intermediate
+    :param Iterable[tuple[Path, str]] outputs: Iterable of ``(output_path, rendered_text)`` pairs.
+    :param bool check: When ``True``, report stale files to ``sys.stderr`` and return ``1`` without writing.
+    :param Path repo_root: Repository root used to format relative paths on ``stderr``.
+    :return int: ``0`` if all files match (or are written), ``1`` if ``check`` is ``True`` and any file is stale.
     """
-    if not path or isinstance(path, (str, bytes)) or not all(isinstance(fragment, str) for fragment in path):
-        message = "Path must be a nonempty sequence of string keys."
-        raise NestedPathError(message)
-    current = target
-    for fragment in path[:-1]:
-        if fragment not in current:
-            current[fragment] = {}
-        child = current[fragment]
-        if not isinstance(child, dict):
-            message = f"Path collision at {fragment!r}: intermediate value must be a dict."
-            raise NestedPathError(message)
-        current = child
-    current[path[-1]] = value
+    stale: list[Path] = []
+    for output_path, text in outputs:
+        current = output_path.read_text(encoding="utf-8") if output_path.exists() else None
+        if current == text:
+            continue
+        if check:
+            stale.append(output_path)
+        else:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(text, encoding="utf-8")
+    for path in stale:
+        rel_out = (
+            path.relative_to(repo_root).as_posix()
+            if path.is_relative_to(repo_root)
+            else Path(os.path.relpath(path.resolve(), repo_root.resolve())).as_posix()
+        )
+        sys.stderr.write(f"stale: {rel_out} is out of date\n")
+    return 1 if stale else 0

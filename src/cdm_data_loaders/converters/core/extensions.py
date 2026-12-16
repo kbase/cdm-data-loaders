@@ -1,18 +1,23 @@
 """Explicit, immutable extension namespaces validated using JSON Schema."""
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
-from typing import Any, Final
+from typing import Annotated, Any, Final
 
 from frozendict import frozendict
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
+from pydantic import AfterValidator, ConfigDict, InstanceOf, WithJsonSchema
+from pydantic.dataclasses import dataclass as pydantic_dataclass
 
 from cdm_data_loaders.converters.core.errors import ConversionError
-from cdm_data_loaders.converters.core.ir_values import Value, freeze_mapping, freeze_value, mutable_value
-from cdm_data_loaders.schemas.jsonschema import X_XSV_CONFIG_SCHEMA
+from cdm_data_loaders.converters.core.ir_values import Value, freeze_mapping, mutable_value
+from cdm_data_loaders.utils.spec_errors import unwrap_validation_causes
+from cdm_data_loaders.validation.jsonschema.models import ValidatedSubschema, get_xsv_config_subschema
+
+type ExtensionSchemaLoader = Callable[[], ValidatedSubschema | Mapping[str, object] | bool]
 
 
 class ExtensionError(ConversionError):
@@ -33,44 +38,128 @@ def _validation_value(value: Value) -> object:
     return value
 
 
-@dataclass(frozen=True, slots=True)
+def _freeze_and_validate_extension_schema(raw_schema: object) -> Mapping[str, Value] | bool:
+    """Validate and deep-freeze an extension JSON Schema mapping, boolean, or ``ValidatedSubschema``.
+
+    :param object raw_schema: Candidate JSON Schema mapping, boolean, or ``ValidatedSubschema``.
+    :return Mapping[str, Value] | bool: Deep-frozen schema mapping or boolean.
+    :raises ExtensionError: If ``raw_schema`` is not a mapping, boolean, or ``ValidatedSubschema``.
+    :raises jsonschema.exceptions.SchemaError: If ``raw_schema`` is not a valid Draft 2020-12 schema.
+    """
+    if isinstance(raw_schema, ValidatedSubschema):
+        inner = raw_schema.jsonschema
+        return inner if isinstance(inner, bool) else freeze_mapping(inner)
+    if isinstance(raw_schema, bool):
+        owned: Mapping[str, Value] | bool = raw_schema
+    elif isinstance(raw_schema, Mapping):
+        owned = freeze_mapping(raw_schema)
+    else:
+        msg = "Extension validation schemas must be mappings or booleans"
+        raise ExtensionError(msg)
+    ValidatedSubschema(jsonschema=mutable_value(owned))
+    return owned
+
+
+type RawExtensionSchema = ValidatedSubschema | Mapping[str, object] | bool | ExtensionSchemaLoader
+
+
+@dataclass(frozen=True, slots=True, init=False)
 class ExtensionSpec:
     """An exact namespace spelling and its complete validation schema."""
 
     namespace: str
-    schema: Mapping[str, Value] | bool
+    _schema: Mapping[str, Value] | bool | None = field(repr=False, compare=False)
+    _schema_loader: ExtensionSchemaLoader | None = field(repr=False, compare=False)
 
-    def __post_init__(self) -> None:
-        """Validate the namespace and own a valid draft 2020-12 schema."""
-        if not isinstance(self.namespace, str) or not self.namespace.startswith("x-") or self.namespace == "x-":
+    def __init__(
+        self,
+        namespace: str,
+        schema: RawExtensionSchema,
+    ) -> None:
+        """Validate the namespace and eagerly or lazily own a valid Draft 2020-12 schema.
+
+        :param str namespace: ``x-``-prefixed extension namespace key
+        :param Mapping[str, object] | bool | ExtensionSchemaLoader schema: Draft 2020-12 JSON Schema mapping, boolean schema, or zero-arg lazy loader
+        :raises ExtensionError: if ``namespace`` or an eager ``schema`` is invalid
+        """
+        if not isinstance(namespace, str) or not namespace.startswith("x-") or namespace == "x-":
             msg = "Extension namespaces must start with 'x-' and have a name"
             raise ExtensionError(msg)
-        if not isinstance(self.schema, (Mapping, bool)):
-            msg = "Extension validation schemas must be mappings or booleans"
-            raise ExtensionError(msg)
-        owned = freeze_value(self.schema)
-        Draft202012Validator.check_schema(mutable_value(owned))
-        object.__setattr__(self, "schema", owned)
+        object.__setattr__(self, "namespace", namespace)
+        if callable(schema):
+            object.__setattr__(self, "_schema", None)
+            object.__setattr__(self, "_schema_loader", schema)
+        else:
+            owned = _freeze_and_validate_extension_schema(schema)
+            object.__setattr__(self, "_schema", owned)
+            object.__setattr__(self, "_schema_loader", None)
+
+    @property
+    def schema(self) -> Mapping[str, Value] | bool:
+        """Return the validated, deep-frozen Draft 2020-12 schema, loading lazily if needed.
+
+        :return Mapping[str, Value] | bool: immutable validation schema
+        :raises ExtensionError: if self._schema is None or self._schema_loader is None
+        """
+        if self._schema is None:
+            if self._schema_loader is None:
+                msg = f"Extension namespace {self.namespace!r} has no schema configured"
+                raise ExtensionError(msg)
+            owned = _freeze_and_validate_extension_schema(self._schema_loader())
+            object.__setattr__(self, "_schema", owned)
+        return self._schema
+
+    def __eq__(self, other: object) -> bool:
+        """Compare extension specs by namespace and resolved validation schema.
+
+        :param object other: object to compare against
+        :return bool: ``True`` when ``other`` is an ``ExtensionSpec`` with equal namespace and schema
+        """
+        if self is other:
+            return True
+        if not isinstance(other, ExtensionSpec):
+            return NotImplemented
+        return self.namespace == other.namespace and self.schema == other.schema
+
+    def __hash__(self) -> int:
+        """Hash extension spec by namespace and resolved validation schema.
+
+        :return int: hash value
+        """
+        return hash((self.namespace, self.schema))
 
 
-@dataclass(frozen=True, slots=True)
+def _unique_extension_specs(specs: tuple[ExtensionSpec, ...]) -> tuple[ExtensionSpec, ...]:
+    """Reject duplicate extension namespaces within a registry declaration.
+
+    :param tuple[ExtensionSpec, ...] specs: Validated tuple of ``ExtensionSpec`` entries.
+    :return tuple[ExtensionSpec, ...]: Validated tuple of ``ExtensionSpec`` entries.
+    :raises ExtensionError: If two specs declare the same namespace.
+    """
+    if len({spec.namespace for spec in specs}) != len(specs):
+        msg = "Duplicate extension namespace"
+        raise ExtensionError(msg)
+    return specs
+
+
+type ExtensionSpecEntry = Annotated[
+    InstanceOf[ExtensionSpec],
+    WithJsonSchema({"type": "object", "title": "ExtensionSpec"}),
+]
+
+
+@unwrap_validation_causes(ConversionError)
+@pydantic_dataclass(frozen=True, slots=True, config=ConfigDict(extra="forbid"))
 class ExtensionRegistry:
     """A closed set of namespace contracts; additions produce a new registry."""
 
-    specs: tuple[ExtensionSpec, ...] = ()
-
-    def __post_init__(self) -> None:
-        """Reject duplicate contracts and isolate the declaration sequence."""
-        object.__setattr__(self, "specs", tuple(self.specs))
-        if any(not isinstance(spec, ExtensionSpec) for spec in self.specs):
-            msg = "Registry entries must be ExtensionSpec instances"
-            raise TypeError(msg)
-        if len({spec.namespace for spec in self.specs}) != len(self.specs):
-            msg = "Duplicate extension namespace"
-            raise ExtensionError(msg)
+    specs: Annotated[tuple[ExtensionSpecEntry, ...], AfterValidator(_unique_extension_specs)] = ()
 
     def register(self, spec: ExtensionSpec, *, replace: bool = False) -> "ExtensionRegistry":
-        """Add a contract, requiring an explicit flag to replace an existing one."""
+        """Add a contract, requiring an explicit flag to replace an existing one.
+
+        :raises ExtensionError: if len(retained) != len(self.specs) and (not replace)
+        """
         retained = tuple(existing for existing in self.specs if existing.namespace != spec.namespace)
         if len(retained) != len(self.specs) and not replace:
             msg = f"Already registered: {spec.namespace}"
@@ -78,7 +167,10 @@ class ExtensionRegistry:
         return ExtensionRegistry((*retained, spec))
 
     def validate(self, values: Mapping[str, object]) -> Mapping[str, Value]:
-        """Validate every namespace and return an isolated immutable payload."""
+        """Validate every namespace and return an isolated immutable payload.
+
+        :raises ExtensionError: if the operation cannot be completed
+        """
         owned = freeze_mapping(values)
         specs = {spec.namespace: spec for spec in self.specs}
         for namespace, value in owned.items():
@@ -93,7 +185,10 @@ class ExtensionRegistry:
         return owned
 
     def extend_payload(self, namespace: str, properties: Mapping[str, object]) -> "ExtensionRegistry":
-        """Register additional exact payload keys on a closed object namespace."""
+        """Register additional exact payload keys on a closed object namespace.
+
+        :raises ExtensionError: if the operation cannot be completed
+        """
         for spec in self.specs:
             if spec.namespace == namespace:
                 schema = mutable_value(spec.schema)
@@ -169,11 +264,31 @@ ICEBERG_PROPERTIES: Final[dict[str, Any]] = {
         },
     },
 }
+PYARROW_PROPERTIES: Final[dict[str, Any]] = {
+    **{
+        name: {"type": "string"}
+        for name in (
+            "arrow_type",
+            "logical_type",
+            "unit",
+            "tz",
+            "index_type",
+            "value_type",
+        )
+    },
+    **{
+        name: {"type": "integer", "minimum": 0}
+        for name in ("bit_width", "precision", "scale", "byte_width", "list_size")
+    },
+    **{name: {"type": "boolean"} for name in ("ordered", "keys_sorted")},
+    "metadata": {"type": "object", "additionalProperties": {"type": "string"}},
+}
 DEFAULT_EXTENSIONS: Final[ExtensionRegistry] = ExtensionRegistry(
     (
         ExtensionSpec("x-dlt", _object_schema(DLT_PROPERTIES)),
         ExtensionSpec("x-iceberg", _object_schema(ICEBERG_PROPERTIES)),
-        ExtensionSpec("x-xsv-config", X_XSV_CONFIG_SCHEMA),
+        ExtensionSpec("x-pyarrow", _object_schema(PYARROW_PROPERTIES)),
+        ExtensionSpec("x-xsv-config", get_xsv_config_subschema),
         ExtensionSpec("x-file-glob", {"type": "string"}),
         ExtensionSpec("x-delimiter", {"type": "string", "minLength": 1, "maxLength": 1}),
         ExtensionSpec("x-dlt-prefix", {"type": "string"}),
@@ -181,6 +296,14 @@ DEFAULT_EXTENSIONS: Final[ExtensionRegistry] = ExtensionRegistry(
         ExtensionSpec("x-pii", {"type": "boolean"}),
     )
 )
+
+
+def default_extension_registry() -> ExtensionRegistry:
+    """Return the immutable default ``ExtensionRegistry`` singleton.
+
+    :return ExtensionRegistry: Default extension registry.
+    """
+    return DEFAULT_EXTENSIONS
 
 
 @dataclass(frozen=True, slots=True)

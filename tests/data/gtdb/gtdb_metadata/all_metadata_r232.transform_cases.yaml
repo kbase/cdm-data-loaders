@@ -1,0 +1,2911 @@
+table: gtdb_metadata
+raw_source: gtdb_metadata/raw/all_metadata_r232.tsv
+raw_gzip_source: gtdb_metadata/raw/all_metadata_r232.tsv.gz
+post_qsv_source: gtdb_metadata/post_qsv/all_metadata_r232.csv
+selection_source: gtdb_metadata/post_qsv/all_metadata_r232.selection.json
+pre_transform_stage_source: gtdb_metadata/stages/all_metadata_r232.pre_transform.json
+post_transform_stage_source: gtdb_metadata/stages/all_metadata_r232.post_transform.json
+rows:
+- id: row00-shortest-nonempty
+  row_index: 0
+  value_type: shortest nonempty
+  source_row: 17449
+  columns:
+    accession:
+      raw: GB_GCA_021786575.1
+      post_qsv: GB_GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    gtdb_genome_representative:
+      raw: GB_GCA_021786575.1
+      post_qsv: GB_GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    gtdb_representative:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    gtdb_taxonomy:
+      raw: d__Bacteria;p__J088;c__J088;o__J088;f__J088;g__J088;s__J088 sp003695505
+      post_qsv: d__Bacteria;p__J088;c__J088;o__J088;f__J088;g__J088;s__J088 sp003695505
+      post_transform:
+      - Bacteria
+      - J088
+      - J088
+      - J088
+      - J088
+      - J088
+      - J088 sp003695505
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_silva_23s_taxonomy:
+      raw: Eukaryota;Archaeplastida;Tetraedron minimum
+      post_qsv: Eukaryota;Archaeplastida;Tetraedron minimum
+      post_transform:
+      - Eukaryota
+      - Archaeplastida
+      - Tetraedron minimum
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJDB5
+      post_qsv: PRJDB5
+      post_transform: bioproject:PRJDB5
+    ncbi_biosample:
+      raw: SAMEA882196
+      post_qsv: SAMEA882196
+      post_transform: biosample:SAMEA882196
+    ncbi_genbank_assembly_accession:
+      raw: GCA_021786575.1
+      post_qsv: GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    ncbi_species_taxid:
+      raw: '9'
+      post_qsv: 9
+      post_transform: NCBITaxon:9
+    ncbi_taxid:
+      raw: '7'
+      post_qsv: 7
+      post_transform: NCBITaxon:7
+    ncbi_taxonomy:
+      raw: d__Archaea;p__;c__;o__;f__;g__;s__
+      post_qsv: d__Archaea;p__;c__;o__;f__;g__;s__
+      post_transform:
+      - Archaea
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    ncbi_taxonomy_unfiltered:
+      raw: d__Archaea;x__unclassified Archaea;s__archaeon
+      post_qsv: d__Archaea;x__unclassified Archaea;s__archaeon
+      post_transform:
+      - Archaea
+      - unclassified Archaea
+      - archaeon
+    ssu_gg_taxonomy:
+      raw: k__Bacteria;p__FBP;c__;o__;f__;g__;s__
+      post_qsv: k__Bacteria;p__FBP;c__;o__;f__;g__;s__
+      post_transform:
+      - Bacteria
+      - FBP
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    ssu_silva_taxonomy:
+      raw: Eukaryota;Incertae Sedis;Blastocystis sp.
+      post_qsv: Eukaryota;Incertae Sedis;Blastocystis sp.
+      post_transform:
+      - Eukaryota
+      - Incertae Sedis
+      - Blastocystis sp.
+- id: row01-longest
+  row_index: 1
+  value_type: longest
+  source_row: 17449
+  columns:
+    accession:
+      raw: GB_GCA_021786575.1
+      post_qsv: GB_GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    gtdb_genome_representative:
+      raw: GB_GCA_021786575.1
+      post_qsv: GB_GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    gtdb_representative:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    gtdb_taxonomy:
+      raw: d__Bacteria;p__Desulfobacterota;c__Thermodesulfobacteria;o__Thermodesulfobacteriales;f__Thermodesulfobacteriaceae;g__Thermodesulfobacterium;s__Thermodesulfobacterium
+        hydrogeniphilum
+      post_qsv: d__Bacteria;p__Desulfobacterota;c__Thermodesulfobacteria;o__Thermodesulfobacteriales;f__Thermodesulfobacteriaceae;g__Thermodesulfobacterium;s__Thermodesulfobacterium
+        hydrogeniphilum
+      post_transform:
+      - Bacteria
+      - Desulfobacterota
+      - Thermodesulfobacteria
+      - Thermodesulfobacteriales
+      - Thermodesulfobacteriaceae
+      - Thermodesulfobacterium
+      - Thermodesulfobacterium hydrogeniphilum
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_23s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_taxonomy:
+      raw: Eukaryota;Amorphea;Obazoa;Opisthokonta;Holozoa;Choanozoa;Metazoa;Animalia;BCP clade;Bilateria;Deuterostomia;Chordata;Vertebrata;Gnathostomata;Euteleostomi;Actinopterygii;Neopterygii;Teleostei;Oncorhynchus
+        mykiss (rainbow trout)
+      post_qsv: Eukaryota;Amorphea;Obazoa;Opisthokonta;Holozoa;Choanozoa;Metazoa;Animalia;BCP clade;Bilateria;Deuterostomia;Chordata;Vertebrata;Gnathostomata;Euteleostomi;Actinopterygii;Neopterygii;Teleostei;Oncorhynchus
+        mykiss (rainbow trout)
+      post_transform:
+      - Eukaryota
+      - Amorphea
+      - Obazoa
+      - Opisthokonta
+      - Holozoa
+      - Choanozoa
+      - Metazoa
+      - Animalia
+      - BCP clade
+      - Bilateria
+      - Deuterostomia
+      - Chordata
+      - Vertebrata
+      - Gnathostomata
+      - Euteleostomi
+      - Actinopterygii
+      - Neopterygii
+      - Teleostei
+      - Oncorhynchus mykiss (rainbow trout)
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA1098453
+      post_qsv: PRJNA1098453
+      post_transform: bioproject:PRJNA1098453
+    ncbi_biosample:
+      raw: SAMEA117871858
+      post_qsv: SAMEA117871858
+      post_transform: biosample:SAMEA117871858
+    ncbi_contig_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_genbank_assembly_accession:
+      raw: GCA_021786575.1
+      post_qsv: GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    ncbi_ncrna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_rrna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_l50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '1906665'
+      post_qsv: 1906665
+      post_transform: NCBITaxon:1906665
+    ncbi_ssu_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_taxid:
+      raw: '1906665'
+      post_qsv: 1906665
+      post_transform: NCBITaxon:1906665
+    ncbi_taxonomy:
+      raw: d__Archaea;p__Candidatus Heimdallarchaeota;c__Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.);o__Candidatus
+        Heimdallarchaeales;f__Candidatus Heimdallarchaeaceae;g__Candidatus Heimdallarchaeum;s__Candidatus Heimdallarchaeum
+        endolithica
+      post_qsv: d__Archaea;p__Candidatus Heimdallarchaeota;c__Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.);o__Candidatus
+        Heimdallarchaeales;f__Candidatus Heimdallarchaeaceae;g__Candidatus Heimdallarchaeum;s__Candidatus Heimdallarchaeum
+        endolithica
+      post_transform:
+      - Archaea
+      - Candidatus Heimdallarchaeota
+      - Candidatus Heimdallarchaeia (ex Rinke et al. 2021) (nom. nud.)
+      - Candidatus Heimdallarchaeales
+      - Candidatus Heimdallarchaeaceae
+      - Candidatus Heimdallarchaeum
+      - Candidatus Heimdallarchaeum endolithica
+    ncbi_taxonomy_unfiltered:
+      raw: d__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;x__Enterobacteriaceae
+        incertae sedis;x__ant, tsetse, mealybug, aphid, etc. endosymbionts;x__aphid secondary symbionts;g__Candidatus Williamhamiltonella;s__Candidatus
+        Williamhamiltonella defendens;x__Candidatus Hamiltonella defensa (Bemisia tabaci);x__Candidatus Hamiltonella defensa
+        MED (Bemisia tabaci)
+      post_qsv: d__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;x__Enterobacteriaceae
+        incertae sedis;x__ant, tsetse, mealybug, aphid, etc. endosymbionts;x__aphid secondary symbionts;g__Candidatus Williamhamiltonella;s__Candidatus
+        Williamhamiltonella defendens;x__Candidatus Hamiltonella defensa (Bemisia tabaci);x__Candidatus Hamiltonella defensa
+        MED (Bemisia tabaci)
+      post_transform:
+      - Bacteria
+      - Pseudomonadati
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Enterobacterales
+      - Enterobacteriaceae
+      - Enterobacteriaceae incertae sedis
+      - ant, tsetse, mealybug, aphid, etc. endosymbionts
+      - aphid secondary symbionts
+      - Candidatus Williamhamiltonella
+      - Candidatus Williamhamiltonella defendens
+      - Candidatus Hamiltonella defensa (Bemisia tabaci)
+      - Candidatus Hamiltonella defensa MED (Bemisia tabaci)
+    ncbi_translation_table:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_trna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_taxonomy:
+      raw: k__Bacteria;p__Proteobacteria;c__Alphaproteobacteria;o__Rickettsiales;f__Rickettsiaceae;g__Rickettsia;s__Rickettsia
+        endosymbiont of Deronectes platynotus
+      post_qsv: k__Bacteria;p__Proteobacteria;c__Alphaproteobacteria;o__Rickettsiales;f__Rickettsiaceae;g__Rickettsia;s__Rickettsia
+        endosymbiont of Deronectes platynotus
+      post_transform:
+      - Bacteria
+      - Proteobacteria
+      - Alphaproteobacteria
+      - Rickettsiales
+      - Rickettsiaceae
+      - Rickettsia
+      - Rickettsia endosymbiont of Deronectes platynotus
+    ssu_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: Eukaryota;Amorphea;Obazoa;Opisthokonta;Holozoa;Choanozoa;Metazoa;Animalia;BCP clade;Bilateria;Protostomia;Ecdysozoa;Arthropoda;Hexapoda;Insecta;Pterygota;Neoptera;Amphiesmenoptera;Lepidoptera;Heliconius
+        melpomene malleti x Heliconius melpomene plesseni
+      post_qsv: Eukaryota;Amorphea;Obazoa;Opisthokonta;Holozoa;Choanozoa;Metazoa;Animalia;BCP clade;Bilateria;Protostomia;Ecdysozoa;Arthropoda;Hexapoda;Insecta;Pterygota;Neoptera;Amphiesmenoptera;Lepidoptera;Heliconius
+        melpomene malleti x Heliconius melpomene plesseni
+      post_transform:
+      - Eukaryota
+      - Amorphea
+      - Obazoa
+      - Opisthokonta
+      - Holozoa
+      - Choanozoa
+      - Metazoa
+      - Animalia
+      - BCP clade
+      - Bilateria
+      - Protostomia
+      - Ecdysozoa
+      - Arthropoda
+      - Hexapoda
+      - Insecta
+      - Pterygota
+      - Neoptera
+      - Amphiesmenoptera
+      - Lepidoptera
+      - Heliconius melpomene malleti x Heliconius melpomene plesseni
+- id: row02-numeric-minimum
+  row_index: 2
+  value_type: numeric minimum
+  source_row: 17449
+  columns:
+    accession:
+      raw: GB_GCA_021786575.1
+      post_qsv: GB_GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    gtdb_genome_representative:
+      raw: GB_GCA_021786575.1
+      post_qsv: GB_GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    gtdb_representative:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    gtdb_taxonomy:
+      raw: d__Archaea;p__Thermoproteota;c__Nitrososphaeria;o__Nitrososphaerales;f__Gagatemarchaeaceae;g__UBA183;s__UBA183
+        sp021786575
+      post_qsv: d__Archaea;p__Thermoproteota;c__Nitrososphaeria;o__Nitrososphaerales;f__Gagatemarchaeaceae;g__UBA183;s__UBA183
+        sp021786575
+      post_transform:
+      - Archaea
+      - Thermoproteota
+      - Nitrososphaeria
+      - Nitrososphaerales
+      - Gagatemarchaeaceae
+      - UBA183
+      - UBA183 sp021786575
+    gtdb_type_designation_ncbi_taxa_sources:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_23s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA666025
+      post_qsv: PRJNA666025
+      post_transform: bioproject:PRJNA666025
+    ncbi_biosample:
+      raw: SAMN20843002
+      post_qsv: SAMN20843002
+      post_transform: biosample:SAMN20843002
+    ncbi_genbank_assembly_accession:
+      raw: GCA_021786575.1
+      post_qsv: GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    ncbi_species_taxid:
+      raw: '7'
+      post_qsv: 7
+      post_transform: NCBITaxon:7
+    ncbi_taxid:
+      raw: '7'
+      post_qsv: 7
+      post_transform: NCBITaxon:7
+    ncbi_taxonomy:
+      raw: d__Archaea;p__;c__;o__;f__;g__;s__
+      post_qsv: d__Archaea;p__;c__;o__;f__;g__;s__
+      post_transform:
+      - Archaea
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    ncbi_taxonomy_unfiltered:
+      raw: d__Archaea;x__unclassified Archaea;s__archaeon
+      post_qsv: d__Archaea;x__unclassified Archaea;s__archaeon
+      post_transform:
+      - Archaea
+      - unclassified Archaea
+      - archaeon
+    ssu_gg_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+- id: row03-numeric-maximum
+  row_index: 3
+  value_type: numeric maximum
+  source_row: 193918
+  columns:
+    accession:
+      raw: GB_GCA_051717205.1
+      post_qsv: GB_GCA_051717205.1
+      post_transform: ncbi.assembly:GCA_051717205.1
+    gtdb_genome_representative:
+      raw: GB_GCA_051717205.1
+      post_qsv: GB_GCA_051717205.1
+      post_transform: ncbi.assembly:GCA_051717205.1
+    gtdb_representative:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    gtdb_taxonomy:
+      raw: d__Bacteria;p__Myxococcota_A;c__Polyangia;o__Polyangiales;f__Polyangiaceae;g__Sorangium;s__Sorangium sp051717205
+      post_qsv: d__Bacteria;p__Myxococcota_A;c__Polyangia;o__Polyangiales;f__Polyangiaceae;g__Sorangium;s__Sorangium sp051717205
+      post_transform:
+      - Bacteria
+      - Myxococcota_A
+      - Polyangia
+      - Polyangiales
+      - Polyangiaceae
+      - Sorangium
+      - Sorangium sp051717205
+    gtdb_type_designation_ncbi_taxa_sources:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_silva_23s_taxonomy:
+      raw: Bacteria;Myxococcota;Polyangiia;Polyangiales;Polyangiaceae;Sorangium;Sorangium cellulosum
+      post_qsv: Bacteria;Myxococcota;Polyangiia;Polyangiales;Polyangiaceae;Sorangium;Sorangium cellulosum
+      post_transform:
+      - Bacteria
+      - Myxococcota
+      - Polyangiia
+      - Polyangiales
+      - Polyangiaceae
+      - Sorangium
+      - Sorangium cellulosum
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA1087345
+      post_qsv: PRJNA1087345
+      post_transform: bioproject:PRJNA1087345
+    ncbi_biosample:
+      raw: SAMN46472550
+      post_qsv: SAMN46472550
+      post_transform: biosample:SAMN46472550
+    ncbi_country:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_genbank_assembly_accession:
+      raw: GCA_051717205.1
+      post_qsv: GCA_051717205.1
+      post_transform: ncbi.assembly:GCA_051717205.1
+    ncbi_genome_category:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_isolation_source:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_lat_lon:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '3458705'
+      post_qsv: 3458705
+      post_transform: NCBITaxon:3458705
+    ncbi_taxid:
+      raw: '3458705'
+      post_qsv: 3458705
+      post_transform: NCBITaxon:3458705
+    ncbi_taxonomy:
+      raw: d__Bacteria;p__Myxococcota;c__;o__Polyangiales;f__Polyangiaceae;g__Sorangium;s__
+      post_qsv: d__Bacteria;p__Myxococcota;c__;o__Polyangiales;f__Polyangiaceae;g__Sorangium;s__
+      post_transform:
+      - Bacteria
+      - Myxococcota
+      - ''
+      - Polyangiales
+      - Polyangiaceae
+      - Sorangium
+      - ''
+    ncbi_taxonomy_unfiltered:
+      raw: d__Bacteria;x__Pseudomonadati;p__Myxococcota;x__Polyangia;o__Polyangiales;f__Polyangiaceae;g__Sorangium;x__unclassified
+        Sorangium;s__Sorangium sp. So ce1128
+      post_qsv: d__Bacteria;x__Pseudomonadati;p__Myxococcota;x__Polyangia;o__Polyangiales;f__Polyangiaceae;g__Sorangium;x__unclassified
+        Sorangium;s__Sorangium sp. So ce1128
+      post_transform:
+      - Bacteria
+      - Pseudomonadati
+      - Myxococcota
+      - Polyangia
+      - Polyangiales
+      - Polyangiaceae
+      - Sorangium
+      - unclassified Sorangium
+      - Sorangium sp. So ce1128
+    ssu_gg_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: Bacteria;Myxococcota;Polyangiia;Polyangiales;Polyangiaceae;Sorangium;Sorangium cellulosum
+      post_qsv: Bacteria;Myxococcota;Polyangiia;Polyangiales;Polyangiaceae;Sorangium;Sorangium cellulosum
+      post_transform:
+      - Bacteria
+      - Myxococcota
+      - Polyangiia
+      - Polyangiales
+      - Polyangiaceae
+      - Sorangium
+      - Sorangium cellulosum
+- id: row04-none
+  row_index: 4
+  value_type: none
+  source_row: 17449
+  columns:
+    accession:
+      raw: GB_GCA_021786575.1
+      post_qsv: GB_GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    gtdb_genome_representative:
+      raw: GB_GCA_021786575.1
+      post_qsv: GB_GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    gtdb_representative:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    gtdb_taxonomy:
+      raw: d__Archaea;p__Thermoproteota;c__Nitrososphaeria;o__Nitrososphaerales;f__Gagatemarchaeaceae;g__UBA183;s__UBA183
+        sp021786575
+      post_qsv: d__Archaea;p__Thermoproteota;c__Nitrososphaeria;o__Nitrososphaerales;f__Gagatemarchaeaceae;g__UBA183;s__UBA183
+        sp021786575
+      post_transform:
+      - Archaea
+      - Thermoproteota
+      - Nitrososphaeria
+      - Nitrososphaerales
+      - Gagatemarchaeaceae
+      - UBA183
+      - UBA183 sp021786575
+    gtdb_type_designation_ncbi_taxa_sources:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_23s_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_23s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_23s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA666025
+      post_qsv: PRJNA666025
+      post_transform: bioproject:PRJNA666025
+    ncbi_biosample:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_contig_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_contig_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_country:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_genbank_assembly_accession:
+      raw: GCA_021786575.1
+      post_qsv: GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    ncbi_genome_category:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_isolation_source:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_lat_lon:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_ncrna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_protein_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_rrna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_l50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n75:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n90:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '1906665'
+      post_qsv: 1906665
+      post_transform: NCBITaxon:1906665
+    ncbi_ssu_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_taxid:
+      raw: '1906665'
+      post_qsv: 1906665
+      post_transform: NCBITaxon:1906665
+    ncbi_taxonomy:
+      raw: d__Archaea;p__;c__;o__;f__;g__;s__
+      post_qsv: d__Archaea;p__;c__;o__;f__;g__;s__
+      post_transform:
+      - Archaea
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    ncbi_taxonomy_unfiltered:
+      raw: d__Archaea;x__unclassified Archaea;s__archaeon
+      post_qsv: d__Archaea;x__unclassified Archaea;s__archaeon
+      post_transform:
+      - Archaea
+      - unclassified Archaea
+      - archaeon
+    ncbi_translation_table:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_trna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+- id: row05-na
+  row_index: 5
+  value_type: na
+  source_row: 17449
+  columns:
+    accession:
+      raw: GB_GCA_021786575.1
+      post_qsv: GB_GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    gtdb_genome_representative:
+      raw: GB_GCA_021786575.1
+      post_qsv: GB_GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    gtdb_representative:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    gtdb_taxonomy:
+      raw: d__Archaea;p__Thermoproteota;c__Nitrososphaeria;o__Nitrososphaerales;f__Gagatemarchaeaceae;g__UBA183;s__UBA183
+        sp021786575
+      post_qsv: d__Archaea;p__Thermoproteota;c__Nitrososphaeria;o__Nitrososphaerales;f__Gagatemarchaeaceae;g__UBA183;s__UBA183
+        sp021786575
+      post_transform:
+      - Archaea
+      - Thermoproteota
+      - Nitrososphaeria
+      - Nitrososphaerales
+      - Gagatemarchaeaceae
+      - UBA183
+      - UBA183 sp021786575
+    gtdb_type_designation_ncbi_taxa_sources:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_23s_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_23s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_23s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA666025
+      post_qsv: PRJNA666025
+      post_transform: bioproject:PRJNA666025
+    ncbi_biosample:
+      raw: SAMN20843002
+      post_qsv: SAMN20843002
+      post_transform: biosample:SAMN20843002
+    ncbi_genbank_assembly_accession:
+      raw: GCA_021786575.1
+      post_qsv: GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    ncbi_ncrna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_protein_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_rrna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_l50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n75:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n90:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '1906665'
+      post_qsv: 1906665
+      post_transform: NCBITaxon:1906665
+    ncbi_ssu_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_taxid:
+      raw: '1906665'
+      post_qsv: 1906665
+      post_transform: NCBITaxon:1906665
+    ncbi_taxonomy:
+      raw: d__Archaea;p__;c__;o__;f__;g__;s__
+      post_qsv: d__Archaea;p__;c__;o__;f__;g__;s__
+      post_transform:
+      - Archaea
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    ncbi_taxonomy_unfiltered:
+      raw: d__Archaea;x__unclassified Archaea;s__archaeon
+      post_qsv: d__Archaea;x__unclassified Archaea;s__archaeon
+      post_transform:
+      - Archaea
+      - unclassified Archaea
+      - archaeon
+    ncbi_translation_table:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_trna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+- id: row06-other-null-sentinel
+  row_index: 6
+  value_type: other null sentinel
+  source_row: 342021
+  columns:
+    accession:
+      raw: RS_GCF_905068175.1
+      post_qsv: RS_GCF_905068175.1
+      post_transform: ncbi.assembly:GCF_905068175.1
+    gtdb_genome_representative:
+      raw: RS_GCF_001457615.1
+      post_qsv: RS_GCF_001457615.1
+      post_transform: ncbi.assembly:GCF_001457615.1
+    gtdb_representative:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    gtdb_taxonomy:
+      raw: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Pseudomonadales;f__Pseudomonadaceae;g__Pseudomonas;s__Pseudomonas
+        aeruginosa
+      post_qsv: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Pseudomonadales;f__Pseudomonadaceae;g__Pseudomonas;s__Pseudomonas
+        aeruginosa
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Pseudomonadales
+      - Pseudomonadaceae
+      - Pseudomonas
+      - Pseudomonas aeruginosa
+    gtdb_type_designation_ncbi_taxa_sources:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_silva_23s_taxonomy:
+      raw: Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Pseudomonadaceae;Pseudomonas;Pseudomonas aeruginosa
+      post_qsv: Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Pseudomonadaceae;Pseudomonas;Pseudomonas aeruginosa
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Pseudomonadales
+      - Pseudomonadaceae
+      - Pseudomonas
+      - Pseudomonas aeruginosa
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA224116
+      post_qsv: PRJNA224116
+      post_transform: bioproject:PRJNA224116
+    ncbi_biosample:
+      raw: SAMEA7491494
+      post_qsv: SAMEA7491494
+      post_transform: biosample:SAMEA7491494
+    ncbi_country:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_genbank_assembly_accession:
+      raw: GCA_905068175.1
+      post_qsv: GCA_905068175.1
+      post_transform: ncbi.assembly:GCA_905068175.1
+    ncbi_genome_category:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_lat_lon:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_protein_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_l50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n75:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n90:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '287'
+      post_qsv: 287
+      post_transform: NCBITaxon:287
+    ncbi_taxid:
+      raw: '287'
+      post_qsv: 287
+      post_transform: NCBITaxon:287
+    ncbi_taxonomy:
+      raw: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Pseudomonadales;f__Pseudomonadaceae;g__Pseudomonas;s__Pseudomonas
+        aeruginosa
+      post_qsv: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Pseudomonadales;f__Pseudomonadaceae;g__Pseudomonas;s__Pseudomonas
+        aeruginosa
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Pseudomonadales
+      - Pseudomonadaceae
+      - Pseudomonas
+      - Pseudomonas aeruginosa
+    ncbi_taxonomy_unfiltered:
+      raw: d__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;o__Pseudomonadales;f__Pseudomonadaceae;g__Pseudomonas;x__Pseudomonas
+        aeruginosa group;s__Pseudomonas aeruginosa
+      post_qsv: d__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;o__Pseudomonadales;f__Pseudomonadaceae;g__Pseudomonas;x__Pseudomonas
+        aeruginosa group;s__Pseudomonas aeruginosa
+      post_transform:
+      - Bacteria
+      - Pseudomonadati
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Pseudomonadales
+      - Pseudomonadaceae
+      - Pseudomonas
+      - Pseudomonas aeruginosa group
+      - Pseudomonas aeruginosa
+    ssu_gg_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Pseudomonadaceae;Pseudomonas;Pseudomonas aeruginosa
+      post_qsv: Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Pseudomonadaceae;Pseudomonas;Pseudomonas aeruginosa
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Pseudomonadales
+      - Pseudomonadaceae
+      - Pseudomonas
+      - Pseudomonas aeruginosa
+- id: row07-non-ascii
+  row_index: 7
+  value_type: non-ASCII
+  source_row: 734874
+  columns:
+    accession:
+      raw: GB_GCA_041879315.1
+      post_qsv: GB_GCA_041879315.1
+      post_transform: ncbi.assembly:GCA_041879315.1
+    gtdb_genome_representative:
+      raw: RS_GCF_030128875.1
+      post_qsv: RS_GCF_030128875.1
+      post_transform: ncbi.assembly:GCF_030128875.1
+    gtdb_representative:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    gtdb_taxonomy:
+      raw: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Xanthomonadales;f__Xanthomonadaceae;g__Stenotrophomonas;s__Stenotrophomonas
+        bentonitica_A
+      post_qsv: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Xanthomonadales;f__Xanthomonadaceae;g__Stenotrophomonas;s__Stenotrophomonas
+        bentonitica_A
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Xanthomonadales
+      - Xanthomonadaceae
+      - Stenotrophomonas
+      - Stenotrophomonas bentonitica_A
+    gtdb_type_designation_ncbi_taxa_sources:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_silva_23s_taxonomy:
+      raw: Bacteria;Pseudomonadota;Gammaproteobacteria;Lysobacterales;Lysobacteraceae;Stenotrophomonas;Stenotrophomonas sp.
+        LM091
+      post_qsv: Bacteria;Pseudomonadota;Gammaproteobacteria;Lysobacterales;Lysobacteraceae;Stenotrophomonas;Stenotrophomonas
+        sp. LM091
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Lysobacterales
+      - Lysobacteraceae
+      - Stenotrophomonas
+      - Stenotrophomonas sp. LM091
+    mimag_high_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA746671
+      post_qsv: PRJNA746671
+      post_transform: bioproject:PRJNA746671
+    ncbi_biosample:
+      raw: SAMN20513924
+      post_qsv: SAMN20513924
+      post_transform: biosample:SAMN20513924
+    ncbi_contig_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_contig_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_country:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_genbank_assembly_accession:
+      raw: GCA_041879315.1
+      post_qsv: GCA_041879315.1
+      post_transform: ncbi.assembly:GCA_041879315.1
+    ncbi_genome_category:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_isolation_source:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_lat_lon:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_protein_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_l50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n75:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n90:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '2859784'
+      post_qsv: 2859784
+      post_transform: NCBITaxon:2859784
+    ncbi_taxid:
+      raw: '2859784'
+      post_qsv: 2859784
+      post_transform: NCBITaxon:2859784
+    ncbi_taxonomy:
+      raw: d__Bacteria;p__Actinomycetota;c__Actinomycetes;o__Kitasatosporales;f__Streptomycetaceae;g__Streptomyces;s__
+      post_qsv: d__Bacteria;p__Actinomycetota;c__Actinomycetes;o__Kitasatosporales;f__Streptomycetaceae;g__Streptomyces;s__
+      post_transform:
+      - Bacteria
+      - Actinomycetota
+      - Actinomycetes
+      - Kitasatosporales
+      - Streptomycetaceae
+      - Streptomyces
+      - ''
+    ncbi_taxonomy_unfiltered:
+      raw: d__Bacteria;x__Bacillati;p__Actinomycetota;c__Actinomycetes;o__Kitasatosporales;f__Streptomycetaceae;g__Streptomyces;x__unclassified
+        Streptomyces;s__Streptomyces sp. II-2-2-2
+      post_qsv: d__Bacteria;x__Bacillati;p__Actinomycetota;c__Actinomycetes;o__Kitasatosporales;f__Streptomycetaceae;g__Streptomyces;x__unclassified
+        Streptomyces;s__Streptomyces sp. II-2-2-2
+      post_transform:
+      - Bacteria
+      - Bacillati
+      - Actinomycetota
+      - Actinomycetes
+      - Kitasatosporales
+      - Streptomycetaceae
+      - Streptomyces
+      - unclassified Streptomyces
+      - Streptomyces sp. II-2-2-2
+    ssu_gg_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: Bacteria;Pseudomonadota;Gammaproteobacteria;Lysobacterales;Lysobacteraceae;Stenotrophomonas;Stenotrophomonas sp.
+        LM091
+      post_qsv: Bacteria;Pseudomonadota;Gammaproteobacteria;Lysobacterales;Lysobacteraceae;Stenotrophomonas;Stenotrophomonas
+        sp. LM091
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Lysobacterales
+      - Lysobacteraceae
+      - Stenotrophomonas
+      - Stenotrophomonas sp. LM091
+- id: row08-rare-value
+  row_index: 8
+  value_type: rare value
+  source_row: 825342
+  columns:
+    accession:
+      raw: GB_GCA_000166815.1
+      post_qsv: GB_GCA_000166815.1
+      post_transform: ncbi.assembly:GCA_000166815.1
+    gtdb_genome_representative:
+      raw: GB_GCA_000008085.1
+      post_qsv: GB_GCA_000008085.1
+      post_transform: ncbi.assembly:GCA_000008085.1
+    gtdb_representative:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    gtdb_taxonomy:
+      raw: d__Archaea;p__AGJL01;c__Methanococci;o__Methanococcales;f__Methanocaldococcaceae;g__Methanocaldococcus;s__Methanocaldococcus
+        bathoardescens
+      post_qsv: d__Archaea;p__AGJL01;c__Methanococci;o__Methanococcales;f__Methanocaldococcaceae;g__Methanocaldococcus;s__Methanocaldococcus
+        bathoardescens
+      post_transform:
+      - Archaea
+      - AGJL01
+      - Methanococci
+      - Methanococcales
+      - Methanocaldococcaceae
+      - Methanocaldococcus
+      - Methanocaldococcus bathoardescens
+    gtdb_type_species_of_genus:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    lsu_silva_23s_taxonomy:
+      raw: Archaea;Altiarchaeota;Altiarchaeia;Incertae Sedis;Incertae Sedis;Incertae Sedis;Candidatus Altiarchaeales archaeon
+        WOR_SM1_79
+      post_qsv: Archaea;Altiarchaeota;Altiarchaeia;Incertae Sedis;Incertae Sedis;Incertae Sedis;Candidatus Altiarchaeales
+        archaeon WOR_SM1_79
+      post_transform:
+      - Archaea
+      - Altiarchaeota
+      - Altiarchaeia
+      - Incertae Sedis
+      - Incertae Sedis
+      - Incertae Sedis
+      - Candidatus Altiarchaeales archaeon WOR_SM1_79
+    mimag_high_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    mimag_low_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    mimag_medium_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJDA18977
+      post_qsv: PRJDA18977
+      post_transform: bioproject:PRJDA18977
+    ncbi_biosample:
+      raw: SAMD00000001
+      post_qsv: SAMD00000001
+      post_transform: biosample:SAMD00000001
+    ncbi_genbank_assembly_accession:
+      raw: GCA_000166815.1
+      post_qsv: GCA_000166815.1
+      post_transform: ncbi.assembly:GCA_000166815.1
+    ncbi_species_taxid:
+      raw: '1000566'
+      post_qsv: 1000566
+      post_transform: NCBITaxon:1000566
+    ncbi_taxid:
+      raw: '1000561'
+      post_qsv: 1000561
+      post_transform: NCBITaxon:1000561
+    ncbi_taxonomy:
+      raw: d__Archaea;p__;c__;o__;f__;g__Candidatus Atabeyarchaeum;s__Candidatus Atabeyarchaeum deiterrae
+      post_qsv: d__Archaea;p__;c__;o__;f__;g__Candidatus Atabeyarchaeum;s__Candidatus Atabeyarchaeum deiterrae
+      post_transform:
+      - Archaea
+      - ''
+      - ''
+      - ''
+      - ''
+      - Candidatus Atabeyarchaeum
+      - Candidatus Atabeyarchaeum deiterrae
+    ncbi_taxonomy_unfiltered:
+      raw: d__Archaea;x__Archaea incertae sedis;g__Candidatus Atabeyarchaeum;s__Candidatus Atabeyarchaeum deiterrae
+      post_qsv: d__Archaea;x__Archaea incertae sedis;g__Candidatus Atabeyarchaeum;s__Candidatus Atabeyarchaeum deiterrae
+      post_transform:
+      - Archaea
+      - Archaea incertae sedis
+      - Candidatus Atabeyarchaeum
+      - Candidatus Atabeyarchaeum deiterrae
+    ssu_gg_taxonomy:
+      raw: k__Archaea;p__Crenarchaeota;c__;o__;f__;g__;s__
+      post_qsv: k__Archaea;p__Crenarchaeota;c__;o__;f__;g__;s__
+      post_transform:
+      - Archaea
+      - Crenarchaeota
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    ssu_silva_taxonomy:
+      raw: Archaea;Aenigmarchaeota;Aenigmarchaeia;Aenigmarchaeales;Incertae Sedis;Incertae Sedis;uncultured archaeon 20c-10
+      post_qsv: Archaea;Aenigmarchaeota;Aenigmarchaeia;Aenigmarchaeales;Incertae Sedis;Incertae Sedis;uncultured archaeon
+        20c-10
+      post_transform:
+      - Archaea
+      - Aenigmarchaeota
+      - Aenigmarchaeia
+      - Aenigmarchaeales
+      - Incertae Sedis
+      - Incertae Sedis
+      - uncultured archaeon 20c-10
+- id: row09-outlier-or-format-mismatch
+  row_index: 9
+  value_type: outlier or format mismatch
+  source_row: 391294
+  columns:
+    accession:
+      raw: GB_GCA_005844065.1
+      post_qsv: GB_GCA_005844065.1
+      post_transform: ncbi.assembly:GCA_005844065.1
+    gtdb_genome_representative:
+      raw: RS_GCF_001675285.1
+      post_qsv: RS_GCF_001675285.1
+      post_transform: ncbi.assembly:GCF_001675285.1
+    gtdb_representative:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    gtdb_taxonomy:
+      raw: d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Weeksellaceae;g__Elizabethkingia;s__Elizabethkingia
+        miricola
+      post_qsv: d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Weeksellaceae;g__Elizabethkingia;s__Elizabethkingia
+        miricola
+      post_transform:
+      - Bacteria
+      - Bacteroidota
+      - Bacteroidia
+      - Flavobacteriales
+      - Weeksellaceae
+      - Elizabethkingia
+      - Elizabethkingia miricola
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_silva_23s_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_taxonomy:
+      raw: 'Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Halomonadaceae;Halomonas;Halomonas sp. ''Soap Lake
+        #7'''
+      post_qsv: 'Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Halomonadaceae;Halomonas;Halomonas sp. ''Soap
+        Lake #7'''
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Pseudomonadales
+      - Halomonadaceae
+      - Halomonas
+      - 'Halomonas sp. ''Soap Lake #7'''
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA542794
+      post_qsv: PRJNA542794
+      post_transform: bioproject:PRJNA542794
+    ncbi_biosample:
+      raw: SAMN11638311
+      post_qsv: SAMN11638311
+      post_transform: biosample:SAMN11638311
+    ncbi_genbank_assembly_accession:
+      raw: GCA_005844065.1
+      post_qsv: GCA_005844065.1
+      post_transform: ncbi.assembly:GCA_005844065.1
+    ncbi_genome_category:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_lat_lon:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_protein_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '172045'
+      post_qsv: 172045
+      post_transform: NCBITaxon:172045
+    ncbi_taxid:
+      raw: '172045'
+      post_qsv: 172045
+      post_transform: NCBITaxon:172045
+    ncbi_taxonomy:
+      raw: d__Bacteria;p__Bacteroidota;c__Flavobacteriia;o__Flavobacteriales;f__Weeksellaceae;g__Elizabethkingia;s__Elizabethkingia
+        miricola
+      post_qsv: d__Bacteria;p__Bacteroidota;c__Flavobacteriia;o__Flavobacteriales;f__Weeksellaceae;g__Elizabethkingia;s__Elizabethkingia
+        miricola
+      post_transform:
+      - Bacteria
+      - Bacteroidota
+      - Flavobacteriia
+      - Flavobacteriales
+      - Weeksellaceae
+      - Elizabethkingia
+      - Elizabethkingia miricola
+    ncbi_taxonomy_unfiltered:
+      raw: 'd__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;o__Oceanospirillales;f__Halomonadaceae;g__Halomonas;x__unclassified
+        Halomonas;s__Halomonas sp. ''Soap Lake #7'''
+      post_qsv: 'd__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;o__Oceanospirillales;f__Halomonadaceae;g__Halomonas;x__unclassified
+        Halomonas;s__Halomonas sp. ''Soap Lake #7'''
+      post_transform:
+      - Bacteria
+      - Pseudomonadati
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Oceanospirillales
+      - Halomonadaceae
+      - Halomonas
+      - unclassified Halomonas
+      - 'Halomonas sp. ''Soap Lake #7'''
+    ncbi_translation_table:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_taxonomy:
+      raw: k__Bacteria;p__Firmicutes;c__Bacilli;o__Lactobacillales;f__Streptococcaceae;g__Streptococcus;s__sobrinus
+      post_qsv: k__Bacteria;p__Firmicutes;c__Bacilli;o__Lactobacillales;f__Streptococcaceae;g__Streptococcus;s__sobrinus
+      post_transform:
+      - Bacteria
+      - Firmicutes
+      - Bacilli
+      - Lactobacillales
+      - Streptococcaceae
+      - Streptococcus
+      - sobrinus
+    ssu_silva_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: 'Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Halomonadaceae;Halomonas;Halomonas sp. ''Soap Lake
+        #6'''
+      post_qsv: 'Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;Halomonadaceae;Halomonas;Halomonas sp. ''Soap
+        Lake #6'''
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Pseudomonadales
+      - Halomonadaceae
+      - Halomonas
+      - 'Halomonas sp. ''Soap Lake #6'''
+- id: row10-modal-value
+  row_index: 10
+  value_type: modal value
+  source_row: 17449
+  columns:
+    accession:
+      raw: GB_GCA_021786575.1
+      post_qsv: GB_GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    gtdb_genome_representative:
+      raw: RS_GCF_003697165.2
+      post_qsv: RS_GCF_003697165.2
+      post_transform: ncbi.assembly:GCF_003697165.2
+    gtdb_representative:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    gtdb_taxonomy:
+      raw: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;s__Escherichia
+        coli
+      post_qsv: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;s__Escherichia
+        coli
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Enterobacterales
+      - Enterobacteriaceae
+      - Escherichia
+      - Escherichia coli
+    gtdb_type_designation_ncbi_taxa_sources:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_23s_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_23s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_23s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA224116
+      post_qsv: PRJNA224116
+      post_transform: bioproject:PRJNA224116
+    ncbi_biosample:
+      raw: SAMN02316559
+      post_qsv: SAMN02316559
+      post_transform: biosample:SAMN02316559
+    ncbi_contig_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_contig_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_country:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_genbank_assembly_accession:
+      raw: GCA_021786575.1
+      post_qsv: GCA_021786575.1
+      post_transform: ncbi.assembly:GCA_021786575.1
+    ncbi_isolation_source:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_lat_lon:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_ncrna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_protein_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_rrna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_l50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n75:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n90:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '562'
+      post_qsv: 562
+      post_transform: NCBITaxon:562
+    ncbi_ssu_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_strain_identifiers:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_taxid:
+      raw: '562'
+      post_qsv: 562
+      post_transform: NCBITaxon:562
+    ncbi_taxonomy:
+      raw: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;s__Escherichia
+        coli
+      post_qsv: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;s__Escherichia
+        coli
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Enterobacterales
+      - Enterobacteriaceae
+      - Escherichia
+      - Escherichia coli
+    ncbi_taxonomy_unfiltered:
+      raw: d__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;s__Escherichia
+        coli
+      post_qsv: d__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;s__Escherichia
+        coli
+      post_transform:
+      - Bacteria
+      - Pseudomonadati
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Enterobacterales
+      - Enterobacteriaceae
+      - Escherichia
+      - Escherichia coli
+    ncbi_trna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+- id: row11-none-variant-2
+  row_index: 11
+  value_type: none (variant 2)
+  source_row: 8843
+  columns:
+    accession:
+      raw: GB_GCA_001919175.1
+      post_qsv: GB_GCA_001919175.1
+      post_transform: ncbi.assembly:GCA_001919175.1
+    gtdb_genome_representative:
+      raw: GB_GCA_001918745.1
+      post_qsv: GB_GCA_001918745.1
+      post_transform: ncbi.assembly:GCA_001918745.1
+    gtdb_representative:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    gtdb_taxonomy:
+      raw: d__Archaea;p__Thermoproteota;c__Bathyarchaeia;o__40CM-2-53-6;f__40CM-2-53-6;g__40CM-2-53-6;s__40CM-2-53-6 sp001918745
+      post_qsv: d__Archaea;p__Thermoproteota;c__Bathyarchaeia;o__40CM-2-53-6;f__40CM-2-53-6;g__40CM-2-53-6;s__40CM-2-53-6
+        sp001918745
+      post_transform:
+      - Archaea
+      - Thermoproteota
+      - Bathyarchaeia
+      - 40CM-2-53-6
+      - 40CM-2-53-6
+      - 40CM-2-53-6
+      - 40CM-2-53-6 sp001918745
+    gtdb_type_designation_ncbi_taxa_sources:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_23s_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_23s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_23s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA297196
+      post_qsv: PRJNA297196
+      post_transform: bioproject:PRJNA297196
+    ncbi_biosample:
+      raw: SAMN04327957
+      post_qsv: SAMN04327957
+      post_transform: biosample:SAMN04327957
+    ncbi_genbank_assembly_accession:
+      raw: GCA_001919175.1
+      post_qsv: GCA_001919175.1
+      post_transform: ncbi.assembly:GCA_001919175.1
+    ncbi_scaffold_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_l50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n75:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n90:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '1805092'
+      post_qsv: 1805092
+      post_transform: NCBITaxon:1805092
+    ncbi_strain_identifiers:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_submitter:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_taxid:
+      raw: '1805092'
+      post_qsv: 1805092
+      post_transform: NCBITaxon:1805092
+    ncbi_taxonomy:
+      raw: d__Archaea;p__Thermoproteota;c__;o__;f__;g__;s__
+      post_qsv: d__Archaea;p__Thermoproteota;c__;o__;f__;g__;s__
+      post_transform:
+      - Archaea
+      - Thermoproteota
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    ncbi_taxonomy_unfiltered:
+      raw: d__Archaea;x__Thermoproteati;p__Thermoproteota;x__unclassified Thermoproteota;s__Crenarchaeota archaeon 13_1_40CM_2_52_14
+      post_qsv: d__Archaea;x__Thermoproteati;p__Thermoproteota;x__unclassified Thermoproteota;s__Crenarchaeota archaeon 13_1_40CM_2_52_14
+      post_transform:
+      - Archaea
+      - Thermoproteati
+      - Thermoproteota
+      - unclassified Thermoproteota
+      - Crenarchaeota archaeon 13_1_40CM_2_52_14
+    ssu_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+- id: row12-na-variant-2
+  row_index: 12
+  value_type: na (variant 2)
+  source_row: 391294
+  columns:
+    accession:
+      raw: GB_GCA_005844065.1
+      post_qsv: GB_GCA_005844065.1
+      post_transform: ncbi.assembly:GCA_005844065.1
+    gtdb_genome_representative:
+      raw: RS_GCF_001675285.1
+      post_qsv: RS_GCF_001675285.1
+      post_transform: ncbi.assembly:GCF_001675285.1
+    gtdb_representative:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    gtdb_taxonomy:
+      raw: d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Weeksellaceae;g__Elizabethkingia;s__Elizabethkingia
+        miricola
+      post_qsv: d__Bacteria;p__Bacteroidota;c__Bacteroidia;o__Flavobacteriales;f__Weeksellaceae;g__Elizabethkingia;s__Elizabethkingia
+        miricola
+      post_transform:
+      - Bacteria
+      - Bacteroidota
+      - Bacteroidia
+      - Flavobacteriales
+      - Weeksellaceae
+      - Elizabethkingia
+      - Elizabethkingia miricola
+    gtdb_type_designation_ncbi_taxa_sources:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_23s_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_23s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_23s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA542794
+      post_qsv: PRJNA542794
+      post_transform: bioproject:PRJNA542794
+    ncbi_biosample:
+      raw: SAMN11638311
+      post_qsv: SAMN11638311
+      post_transform: biosample:SAMN11638311
+    ncbi_contig_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_contig_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_genbank_assembly_accession:
+      raw: GCA_005844065.1
+      post_qsv: GCA_005844065.1
+      post_transform: ncbi.assembly:GCA_005844065.1
+    ncbi_genome_category:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_isolation_source:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_lat_lon:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_ncrna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_protein_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_rrna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '172045'
+      post_qsv: 172045
+      post_transform: NCBITaxon:172045
+    ncbi_ssu_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_taxid:
+      raw: '172045'
+      post_qsv: 172045
+      post_transform: NCBITaxon:172045
+    ncbi_taxonomy:
+      raw: d__Bacteria;p__Bacteroidota;c__Flavobacteriia;o__Flavobacteriales;f__Weeksellaceae;g__Elizabethkingia;s__Elizabethkingia
+        miricola
+      post_qsv: d__Bacteria;p__Bacteroidota;c__Flavobacteriia;o__Flavobacteriales;f__Weeksellaceae;g__Elizabethkingia;s__Elizabethkingia
+        miricola
+      post_transform:
+      - Bacteria
+      - Bacteroidota
+      - Flavobacteriia
+      - Flavobacteriales
+      - Weeksellaceae
+      - Elizabethkingia
+      - Elizabethkingia miricola
+    ncbi_taxonomy_unfiltered:
+      raw: d__Bacteria;x__Pseudomonadati;x__FCB group;x__Bacteroidota/Chlorobiota group;p__Bacteroidota;c__Flavobacteriia;o__Flavobacteriales;f__Weeksellaceae;g__Elizabethkingia;s__Elizabethkingia
+        miricola
+      post_qsv: d__Bacteria;x__Pseudomonadati;x__FCB group;x__Bacteroidota/Chlorobiota group;p__Bacteroidota;c__Flavobacteriia;o__Flavobacteriales;f__Weeksellaceae;g__Elizabethkingia;s__Elizabethkingia
+        miricola
+      post_transform:
+      - Bacteria
+      - Pseudomonadati
+      - FCB group
+      - Bacteroidota/Chlorobiota group
+      - Bacteroidota
+      - Flavobacteriia
+      - Flavobacteriales
+      - Weeksellaceae
+      - Elizabethkingia
+      - Elizabethkingia miricola
+    ncbi_translation_table:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_trna_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+- id: row13-other-null-sentinel-variant-2
+  row_index: 13
+  value_type: other null sentinel (variant 2)
+  source_row: 571681
+  columns:
+    accession:
+      raw: GB_GCA_963575695.1
+      post_qsv: GB_GCA_963575695.1
+      post_transform: ncbi.assembly:GCA_963575695.1
+    gtdb_genome_representative:
+      raw: GB_GCA_963575695.1
+      post_qsv: GB_GCA_963575695.1
+      post_transform: ncbi.assembly:GCA_963575695.1
+    gtdb_representative:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    gtdb_taxonomy:
+      raw: d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Azospirillales;f__Azospirillaceae;g__CAUYTZ01;s__CAUYTZ01
+        sp963575695
+      post_qsv: d__Bacteria;p__Pseudomonadota;c__Alphaproteobacteria;o__Azospirillales;f__Azospirillaceae;g__CAUYTZ01;s__CAUYTZ01
+        sp963575695
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Alphaproteobacteria
+      - Azospirillales
+      - Azospirillaceae
+      - CAUYTZ01
+      - CAUYTZ01 sp963575695
+    gtdb_type_designation_ncbi_taxa_sources:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_5s_contig_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_length:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_5s_query_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    lsu_silva_23s_taxonomy:
+      raw: Bacteria;Pseudomonadota;Alphaproteobacteria;Azospirillales;Azospirillaceae;Azospirillum;Azospirillum oryzae
+      post_qsv: Bacteria;Pseudomonadota;Alphaproteobacteria;Azospirillales;Azospirillaceae;Azospirillum;Azospirillum oryzae
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Alphaproteobacteria
+      - Azospirillales
+      - Azospirillaceae
+      - Azospirillum
+      - Azospirillum oryzae
+    mimag_high_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJEB67679
+      post_qsv: PRJEB67679
+      post_transform: bioproject:PRJEB67679
+    ncbi_biosample:
+      raw: SAMEA114540647
+      post_qsv: SAMEA114540647
+      post_transform: biosample:SAMEA114540647
+    ncbi_country:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_genbank_assembly_accession:
+      raw: GCA_963575695.1
+      post_qsv: GCA_963575695.1
+      post_transform: ncbi.assembly:GCA_963575695.1
+    ncbi_lat_lon:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_protein_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_l50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n75:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n90:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '86473'
+      post_qsv: 86473
+      post_transform: NCBITaxon:86473
+    ncbi_taxid:
+      raw: '86473'
+      post_qsv: 86473
+      post_transform: NCBITaxon:86473
+    ncbi_taxonomy:
+      raw: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__;f__;g__;s__
+      post_qsv: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__;f__;g__;s__
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - ''
+      - ''
+      - ''
+      - ''
+    ncbi_taxonomy_unfiltered:
+      raw: d__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;x__environmental samples;s__uncultured Gammaproteobacteria
+        bacterium
+      post_qsv: d__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;x__environmental samples;s__uncultured
+        Gammaproteobacteria bacterium
+      post_transform:
+      - Bacteria
+      - Pseudomonadati
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - environmental samples
+      - uncultured Gammaproteobacteria bacterium
+    ssu_gg_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: Bacteria;Pseudomonadota;Alphaproteobacteria;Incertae Sedis;Incertae Sedis;Incertae Sedis;uncultured bacterium
+      post_qsv: Bacteria;Pseudomonadota;Alphaproteobacteria;Incertae Sedis;Incertae Sedis;Incertae Sedis;uncultured bacterium
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Alphaproteobacteria
+      - Incertae Sedis
+      - Incertae Sedis
+      - Incertae Sedis
+      - uncultured bacterium
+- id: row14-non-ascii-variant-2
+  row_index: 14
+  value_type: non-ASCII (variant 2)
+  source_row: 29214
+  columns:
+    accession:
+      raw: GB_GCA_014946745.1
+      post_qsv: GB_GCA_014946745.1
+      post_transform: ncbi.assembly:GCA_014946745.1
+    gtdb_genome_representative:
+      raw: GB_GCA_014946745.1
+      post_qsv: GB_GCA_014946745.1
+      post_transform: ncbi.assembly:GCA_014946745.1
+    gtdb_representative:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    gtdb_taxonomy:
+      raw: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Xanthomonadales;f__Xanthomonadaceae;g__Aquimonas;s__Aquimonas
+        sp014946745
+      post_qsv: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Xanthomonadales;f__Xanthomonadaceae;g__Aquimonas;s__Aquimonas
+        sp014946745
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Xanthomonadales
+      - Xanthomonadaceae
+      - Aquimonas
+      - Aquimonas sp014946745
+    gtdb_type_designation_ncbi_taxa_sources:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    gtdb_type_species_of_genus:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    lsu_silva_23s_taxonomy:
+      raw: Bacteria;Pseudomonadota;Gammaproteobacteria;Lysobacterales;Rhodanobacteraceae;Incertae Sedis;Pseudomonas sp. RL
+      post_qsv: Bacteria;Pseudomonadota;Gammaproteobacteria;Lysobacterales;Rhodanobacteraceae;Incertae Sedis;Pseudomonas sp.
+        RL
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Lysobacterales
+      - Rhodanobacteraceae
+      - Incertae Sedis
+      - Pseudomonas sp. RL
+    mimag_high_quality:
+      raw: t
+      post_qsv: t
+      post_transform: true
+    mimag_low_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    mimag_medium_quality:
+      raw: f
+      post_qsv: f
+      post_transform: false
+    ncbi_assembly_type:
+      raw: na
+      post_qsv: na
+      post_transform: na
+    ncbi_bioproject:
+      raw: PRJNA650216
+      post_qsv: PRJNA650216
+      post_transform: bioproject:PRJNA650216
+    ncbi_biosample:
+      raw: SAMN15699247
+      post_qsv: SAMN15699247
+      post_transform: biosample:SAMN15699247
+    ncbi_genbank_assembly_accession:
+      raw: GCA_014946745.1
+      post_qsv: GCA_014946745.1
+      post_transform: ncbi.assembly:GCA_014946745.1
+    ncbi_protein_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_count:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_l50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n50:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n75:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_scaffold_n90:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ncbi_species_taxid:
+      raw: '2006849'
+      post_qsv: 2006849
+      post_transform: NCBITaxon:2006849
+    ncbi_taxid:
+      raw: '2006849'
+      post_qsv: 2006849
+      post_transform: NCBITaxon:2006849
+    ncbi_taxonomy:
+      raw: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Lysobacterales;f__;g__;s__
+      post_qsv: d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Lysobacterales;f__;g__;s__
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Lysobacterales
+      - ''
+      - ''
+      - ''
+    ncbi_taxonomy_unfiltered:
+      raw: d__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;o__Lysobacterales;x__unclassified Lysobacterales;s__Lysobacterales
+        bacterium
+      post_qsv: d__Bacteria;x__Pseudomonadati;p__Pseudomonadota;c__Gammaproteobacteria;o__Lysobacterales;x__unclassified Lysobacterales;s__Lysobacterales
+        bacterium
+      post_transform:
+      - Bacteria
+      - Pseudomonadati
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Lysobacterales
+      - unclassified Lysobacterales
+      - Lysobacterales bacterium
+    ssu_gg_blast_align_len:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_bitscore:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_evalue:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_perc_identity:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_blast_subject_id:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_gg_taxonomy:
+      raw: none
+      post_qsv: null
+      post_transform: null
+    ssu_silva_taxonomy:
+      raw: Bacteria;Pseudomonadota;Gammaproteobacteria;Lysobacterales;Rhodanobacteraceae;Aquimonas;uncultured Aquimonas sp.
+      post_qsv: Bacteria;Pseudomonadota;Gammaproteobacteria;Lysobacterales;Rhodanobacteraceae;Aquimonas;uncultured Aquimonas
+        sp.
+      post_transform:
+      - Bacteria
+      - Pseudomonadota
+      - Gammaproteobacteria
+      - Lysobacterales
+      - Rhodanobacteraceae
+      - Aquimonas
+      - uncultured Aquimonas sp.

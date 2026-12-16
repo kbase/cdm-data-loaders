@@ -1,0 +1,56 @@
+[
+  {
+    "output_index": 0,
+    "matched_criteria": [
+      "kingdom: enum:archaea",
+      "kingdom: rare value",
+      "kingdom: shortest nonempty",
+      "n_genomes: shortest nonempty",
+      "n_gtdb_taxa: modal value",
+      "n_gtdb_taxa: numeric minimum",
+      "n_gtdb_taxa: shortest nonempty",
+      "ncbi_taxon: longest",
+      "ncbi_taxon: pattern:parenthetical_taxon"
+    ]
+  },
+  {
+    "output_index": 1,
+    "matched_criteria": [
+      "ncbi_taxon: modal value"
+    ]
+  },
+  {
+    "output_index": 2,
+    "matched_criteria": [
+      "gtdb_taxon_list: rare value",
+      "ncbi_taxon: rare value"
+    ]
+  },
+  {
+    "output_index": 3,
+    "matched_criteria": [
+      "gtdb_taxon_list: pattern:internal_parens",
+      "gtdb_taxon_list: pattern:named_with_named_parent",
+      "gtdb_taxon_list: pattern:polyphyletic_suffix",
+      "gtdb_taxon_list: pattern:single_decimal_pct",
+      "gtdb_taxon_list: pattern:two_decimal_pct",
+      "kingdom: enum:bacteria",
+      "kingdom: longest",
+      "kingdom: modal value",
+      "n_genomes: outlier:upper_fence",
+      "n_gtdb_taxa: longest",
+      "n_gtdb_taxa: outlier:upper_fence",
+      "n_gtdb_taxa: rare value",
+      "rank: enum:class",
+      "rank: rare value",
+      "rank: shortest nonempty",
+      "gtdb_release: longest",
+      "gtdb_release: modal value",
+      "gtdb_release: numeric maximum",
+      "gtdb_release: numeric minimum",
+      "gtdb_release: outlier:max_precision",
+      "gtdb_release: rare value",
+      "gtdb_release: shortest nonempty"
+    ]
+  }
+]

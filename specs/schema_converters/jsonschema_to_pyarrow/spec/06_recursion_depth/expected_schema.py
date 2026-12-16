@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 06_recursion_depth."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field("id", pa.string(), nullable=False, metadata={"jsonschema_type": "string"}),
         pa.field(
@@ -115,7 +117,7 @@ EXPECTED_SCHEMA = pa.schema(
     ]
 )
 
-EXPECTED_SCHEMA_DEPTH_1 = pa.schema(
+EXPECTED_SCHEMA_DEPTH_1: Final = pa.schema(
     [
         pa.field("id", pa.string(), nullable=False, metadata={"jsonschema_type": "string"}),
         pa.field(

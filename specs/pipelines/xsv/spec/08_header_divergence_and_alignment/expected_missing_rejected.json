@@ -1,0 +1,16 @@
+[
+  {
+    "table_name": "records",
+    "source_file": "blank_lines.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Missing header row: expected ['id', 'score', 'bonus']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "empty.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Missing header row: expected ['id', 'score', 'bonus']"
+  }
+]

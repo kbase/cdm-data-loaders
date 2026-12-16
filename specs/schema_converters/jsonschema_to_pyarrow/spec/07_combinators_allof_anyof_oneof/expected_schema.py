@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 07_combinators_allof_anyof_oneof."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field(
             "entity_id",

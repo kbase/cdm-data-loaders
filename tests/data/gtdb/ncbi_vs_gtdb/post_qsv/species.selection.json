@@ -1,0 +1,10 @@
+[
+  {
+    "output_index": 0,
+    "matched_criteria": [
+      "rank: enum:species",
+      "rank: longest",
+      "rank: modal value"
+    ]
+  }
+]

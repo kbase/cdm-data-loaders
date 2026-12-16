@@ -1,0 +1,151 @@
+"""File transfer and XSV inspection helpers for the qsv XSV cleaner and validator."""
+
+import csv
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from shutil import copyfileobj
+
+from cdm_data_loaders.validation.jsonschema.xsv.models import CleanerValidatorArgs
+from cdm_data_loaders.validation.jsonschema.xsv_config import (
+    HeaderDialect,
+    XsvConfig,
+    serialize_header_line,
+)
+
+
+def transfer_safely(
+    op: Callable[[Path, Path], object],
+    src: Path,
+    dst: Path,
+    args: CleanerValidatorArgs,
+) -> bool:
+    """Execute a file operation, recording an :class:`ErrorRecord` on ``OSError``.
+
+    :param Callable[[Path, Path], object] op: File operation callable accepting ``(src, dst)``.
+    :param Path src: Source file path.
+    :param Path dst: Destination file path.
+    :param CleanerValidatorArgs args: Cleaner/validator arguments recording errors.
+    :return bool: ``True`` if the operation succeeded, ``False`` on ``OSError``.
+    """
+    try:
+        op(src, dst)
+    except OSError as exc:
+        args.record_exception(exc)
+        return False
+    return True
+
+
+def stage_validated_header(
+    xsv_file_path: Path,
+    dest: Path,
+    xsv_config: XsvConfig,
+) -> None:
+    """Verify the header row of ``xsv_file_path`` against ``xsv_config.headers`` and stream into ``dest``.
+
+    Skips leading blank and ``xsv_config.comment_char`` lines, parses the first header record using
+    ``xsv_config`` delimiter/quote/escape settings (or unquoted when ``xsv_config.no_quoting`` is ``True``),
+    strips surrounding whitespace per header cell, compares the resulting list in exact order to
+    ``xsv_config.headers``, and writes the canonical header line followed by the remaining raw file
+    bytes into ``dest``.
+
+    :param Path xsv_file_path: Path to the source XSV file.
+    :param Path dest: Destination staged file path.
+    :param XsvConfig xsv_config: XSV parser configuration declaring expected headers and dialect options.
+    :raises ValueError: If no header row is present, header bytes are not valid UTF-8, or headers do not match.
+    :raises csv.Error: If the header record cannot be parsed under ``xsv_config``.
+    :raises OSError: If reading ``xsv_file_path`` or writing ``dest`` fails.
+    """
+    expected_headers = list(xsv_config.headers)
+    comment_prefix = xsv_config.comment_char.encode("utf-8")[:1] if xsv_config.comment_char is not None else None
+
+    with xsv_file_path.open("rb") as raw_in:
+        first_header_line: bytes | None = None
+        for raw_line in iter(raw_in.readline, b""):
+            if (comment_prefix is not None and raw_line.startswith(comment_prefix)) or not raw_line.strip():
+                continue
+            first_header_line = raw_line
+            break
+
+        if first_header_line is None:
+            err_msg = f"Missing header row: expected {expected_headers!r}"
+            raise ValueError(err_msg)
+
+        def _iter_header_and_tail_lines() -> Iterator[str]:
+            yield first_header_line.decode("utf-8")
+            for next_line in iter(raw_in.readline, b""):
+                yield next_line.decode("utf-8")
+
+        dialect = HeaderDialect.from_xsv_config(xsv_config)
+        reader = csv.reader(
+            _iter_header_and_tail_lines(),
+            **dialect.csv_kwargs(),
+            strict=True,
+        )
+        raw_headers = next(reader)
+        parsed_headers = [col.strip() for col in raw_headers]
+        if parsed_headers != expected_headers:
+            err_msg = f"Header mismatch: expected {expected_headers!r}, got {parsed_headers!r}"
+            raise ValueError(err_msg)
+
+        header_bytes = serialize_header_line(
+            expected_headers,
+            dialect,
+        )
+        with dest.open("wb") as out:
+            out.write(header_bytes)
+            copyfileobj(raw_in, out)
+
+
+def try_stage_validated_header(
+    xsv_file_path: Path,
+    dst: Path,
+    args: CleanerValidatorArgs,
+) -> bool:
+    """Validate and stage the header of ``xsv_file_path`` into ``dst``, recording errors on failure.
+
+    :param Path xsv_file_path: Source XSV file path.
+    :param Path dst: Destination staged file path.
+    :param CleanerValidatorArgs args: Arguments for the cleaner/validator.
+    :return bool: ``True`` if validation and staging succeeded, ``False`` otherwise.
+    """
+    try:
+        stage_validated_header(xsv_file_path, dst, args.xsv_schema.xsv_config)
+    except (OSError, ValueError, csv.Error) as exc:
+        args.record_exception(exc)
+        return False
+    return True
+
+
+def prepend_header_bytes(header_bytes: bytes, xsv_file_path: Path, dest: Path) -> None:
+    """Write ``dest`` by writing ``header_bytes`` followed by ``xsv_file_path`` bytes.
+
+    :param bytes header_bytes: Pre-serialized UTF-8 header bytes.
+    :param Path xsv_file_path: Path to the headerless data file.
+    :param Path dest: Destination combined file path.
+    """
+    with xsv_file_path.open("rb") as data_in, dest.open("wb") as out:
+        out.write(header_bytes)
+        copyfileobj(data_in, out)
+
+
+def non_header_lines_present(path: Path) -> bool:
+    """Return ``True`` if ``path`` contains at least one non-blank XSV data record beyond the header record.
+
+    Parses records using the standardized CSV dialect (comma delimiter, ``"`` quote, doubled ``""`` escapes),
+    so multiline quoted header records count as a single header record. Stops reading once a second
+    non-blank record is found.
+
+    :param Path path: Path to the standardized CSV file.
+    :return bool: ``True`` when at least two non-blank records exist.
+    """
+    seen_header = False
+    with path.open(encoding="utf-8", newline="") as f:
+        reader = csv.reader(f, **HeaderDialect().csv_kwargs())
+        for row in reader:
+            if not row or (len(row) == 1 and not row[0].strip()):
+                continue
+            if not seen_header:
+                seen_header = True
+            else:
+                return True
+    return False

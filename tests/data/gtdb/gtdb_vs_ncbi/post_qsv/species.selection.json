@@ -1,0 +1,20 @@
+[
+  {
+    "output_index": 0,
+    "matched_criteria": [
+      "gtdb_taxon: pattern:polyphyletic_taxon",
+      "ncbi_taxon_list: modal value"
+    ]
+  },
+  {
+    "output_index": 1,
+    "matched_criteria": [
+      "gtdb_taxon: longest",
+      "n_genomes: shortest nonempty",
+      "n_ncbi_taxa: shortest nonempty",
+      "rank: enum:species",
+      "rank: longest",
+      "rank: modal value"
+    ]
+  }
+]

@@ -1,14 +1,16 @@
 """Expected PyArrow tables for jsonlines_pydantic 02_md5_sidecar_preprocessing."""
 
+from typing import Final
+
 import pyarrow as pa
 
 from cdm_data_loaders.converters.facades.pydantic_to_pyarrow import PydanticToPyArrow
-from cdm_data_loaders.utils.buffer import REJECTED_PYARROW_SCHEMA
+from cdm_data_loaders.core.buffer import REJECTED_PYARROW_SCHEMA
 from specs.pipelines.jsonlines_pydantic.sample_registry import SampleModel
 
-SAMPLES_SCHEMA = PydanticToPyArrow().convert(SampleModel)
+SAMPLES_SCHEMA: Final = PydanticToPyArrow().convert(SampleModel)
 
-EXPECTED_TABLES: dict[str, pa.Table] = {
+EXPECTED_TABLES: Final[dict[str, pa.Table]] = {
     "samples": pa.Table.from_pylist(
         [
             {"sample_id": "s-10", "ph": 7.1, "biome": "aquatic", "tags": ["lake"]},

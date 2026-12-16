@@ -1,7 +1,6 @@
 """Emit official LinkML schema models from typed schema documents."""
 
 import re
-from dataclasses import dataclass, field
 from typing import Final, cast
 
 from linkml_runtime.linkml_model.meta import (
@@ -12,11 +11,17 @@ from linkml_runtime.linkml_model.meta import (
     SchemaDefinition,
     SlotDefinition,
 )
+from pydantic import BaseModel, ConfigDict, PrivateAttr
 
-from cdm_data_loaders.converters.core.errors import ConversionError
+from cdm_data_loaders.converters.core.inference import UNSIGNED_INT_LOGICAL_TYPES, integer_bit_bounds
 from cdm_data_loaders.converters.core.ir import Field as SchemaField
 from cdm_data_loaders.converters.core.ir import SchemaDocument, TypedNode
 from cdm_data_loaders.converters.core.ir_values import mutable_value
+from cdm_data_loaders.converters.exceptions.emitters.linkml import (
+    EmptyLinkMLSlotNameError,
+    LinkMLEmitterError,
+    NestedLinkMLMultivaluedError,
+)
 
 LINKML_PREFIX: Final = "https://w3id.org/linkml/"
 IDENTIFIER_PATTERN: Final = re.compile(r"[^A-Za-z0-9_]")
@@ -36,25 +41,22 @@ LOGICAL_RANGES: Final = {
 }
 
 
-class LinkMLEmitterError(ConversionError):
-    """Raised when a typed node has no faithful LinkML representation."""
-
-
-@dataclass(slots=True)
-class LinkMLEmitter:
+class LinkMLEmitter(BaseModel):
     """Render a document as a LinkML SchemaDefinition."""
 
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
     schema_name: str | None = None
-    _classes: dict[str, ClassDefinition] = field(init=False, default_factory=dict)
-    _enums: dict[str, EnumDefinition] = field(init=False, default_factory=dict)
-    _used_names: set[str] = field(init=False, default_factory=set)
+    _classes: dict[str, ClassDefinition] = PrivateAttr(default_factory=dict)
+    _enums: dict[str, EnumDefinition] = PrivateAttr(default_factory=dict)
+    _used_names: set[str] = PrivateAttr(default_factory=set)
 
     def emit(self, document: SchemaDocument) -> SchemaDefinition:
         """Emit a standalone LinkML schema model.
 
-        :param document: Typed schema document to convert.
-        :type document: SchemaDocument
+        :param SchemaDocument document: Typed schema document to convert.
         :returns: Schema model suitable for LinkML's YAML dumper.
+        :raises LinkMLEmitterError: if document.root.type != 'object'
         """
         if document.root.type != "object":
             msg = "A LinkML schema requires an object root"
@@ -86,8 +88,7 @@ class LinkMLEmitter:
     def emit_node(self, node: TypedNode) -> SlotDefinition:
         """Emit a single node as a slot definition.
 
-        :param node: Typed value node to convert.
-        :type node: TypedNode
+        :param TypedNode node: Typed value node to convert.
         :returns: LinkML slot definition named ``node``.
         """
         return self._node_expression(node, "Node", "node")
@@ -95,11 +96,10 @@ class LinkMLEmitter:
     def emit_into(self, document: SchemaDocument, schema: SchemaDefinition) -> SchemaDefinition:
         """Add a document's classes to a schema without overwriting existing definitions.
 
-        :param document: Object-rooted document to convert.
-        :type document: SchemaDocument
-        :param schema: Destination schema, updated only after successful conversion.
-        :type schema: SchemaDefinition
+        :param SchemaDocument document: Object-rooted document to convert.
+        :param SchemaDefinition schema: Destination schema, updated only after successful conversion.
         :returns: The destination schema.
+        :raises LinkMLEmitterError: if document.root.type != 'object'
         """
         if document.root.type != "object":
             msg = "A LinkML schema requires an object root"
@@ -122,8 +122,7 @@ class LinkMLEmitter:
     def emit_field(self, field: SchemaField) -> SlotDefinition:
         """Emit a single field attribute.
 
-        :param field: Typed field to convert.
-        :type field: SchemaField
+        :param SchemaField field: Typed field to convert.
         :returns: Named LinkML slot definition.
         """
         return self._emit_attribute(field, "Field")
@@ -138,7 +137,16 @@ class LinkMLEmitter:
         )
 
     def _emit_attribute(self, field: SchemaField, owner_name: str) -> SlotDefinition:
-        """Emit field cardinality, scalar constraints, and the target range."""
+        """Emit field cardinality, scalar constraints, and the target range.
+
+        :param SchemaField field: IR field to convert.
+        :param str owner_name: Owning LinkML class name.
+        :return SlotDefinition: Emitted LinkML ``SlotDefinition``.
+        :raises EmptyLinkMLSlotNameError: If ``field.name`` is empty or whitespace-only.
+        """
+        if not field.name or not field.name.strip():
+            msg = f"LinkML slot names must be non-empty, got {field.name!r}."
+            raise EmptyLinkMLSlotNameError(msg)
         node = field.node
         result = self._node_expression(node, owner_name, field.name)
         if field.required:
@@ -150,7 +158,15 @@ class LinkMLEmitter:
         return result
 
     def _node_expression(self, node: TypedNode, owner_name: str, field_name: str) -> SlotDefinition:
-        """Emit one LinkML slot expression from a typed value node."""
+        """Emit one LinkML slot expression from a typed value node.
+
+        :param TypedNode node: IR value node to convert.
+        :param str owner_name: Owning LinkML class name.
+        :param str field_name: Slot attribute name.
+        :return SlotDefinition: Emitted LinkML ``SlotDefinition``.
+        :raises LinkMLEmitterError: If ``node`` cannot be represented in LinkML.
+        :raises NestedLinkMLMultivaluedError: if node.type == 'array' or node.items.type in {'array', 'map'}
+        """
         if node.any_of is not None or node.one_of is not None or isinstance(node.declared_type, tuple):
             msg = f"LinkML emission does not support union node {field_name!r}"
             raise LinkMLEmitterError(msg)
@@ -159,8 +175,17 @@ class LinkMLEmitter:
             if not isinstance(node.items, TypedNode):
                 msg = f"LinkML emission requires one item schema for array field {field_name!r}"
                 raise LinkMLEmitterError(msg)
+            if node.items.type in {"array", "map"}:
+                msg = f"LinkML emission does not support nested {node.items.type!r} items inside array field {field_name!r}"
+                raise NestedLinkMLMultivaluedError(msg)
             result = self._node_expression(node.items, owner_name, field_name)
             result.multivalued = True
+            if node.provenance is not None and node.provenance.source == "pyarrow":
+                result.minimum_value = None
+                result.maximum_value = None
+            if node.hints.logical_type == "fixed-size-list" and node.hints.length is not None:
+                result.minimum_cardinality = node.hints.length
+                result.maximum_cardinality = node.hints.length
             return result
 
         if node.type == "map":
@@ -168,12 +193,17 @@ class LinkMLEmitter:
                 msg = f"LinkML emission requires key and value schemas for map field {field_name!r}"
                 raise LinkMLEmitterError(msg)
             map_class_name = self._unique_name(f"{owner_name}_{field_name}_map")
+            value_required = (
+                node.value_type.nullable is False
+                if node.provenance is not None and node.provenance.source == "pyarrow"
+                else False
+            )
             map_node = TypedNode(
                 type="object",
                 nullable=False,
                 properties=(
-                    SchemaField("key", node.key_type, required=True),
-                    SchemaField("value", node.value_type, required=False),
+                    SchemaField(name="key", node=node.key_type, required=True),
+                    SchemaField(name="value", node=node.value_type, required=value_required),
                 ),
                 provenance=node.provenance,
             )
@@ -188,11 +218,33 @@ class LinkMLEmitter:
             result.range = self._emit_enum(node, owner_name, field_name)
         else:
             result.range = self._scalar_range(node, field_name)
+            self._emit_pyarrow_bounds(node, result)
         self._emit_constraints(node, result)
         return result
 
+    @staticmethod
+    def _emit_pyarrow_bounds(node: TypedNode, result: SlotDefinition) -> None:
+        """Attach signed or unsigned integer bit-width bounds for PyArrow integer nodes.
+
+        :param TypedNode node: Scalar IR node.
+        :param SlotDefinition result: Target LinkML ``SlotDefinition`` to populate.
+        """
+        if (
+            node.provenance is not None
+            and node.provenance.source == "pyarrow"
+            and node.type == "integer"
+            and node.hints.bit_width is not None
+        ):
+            is_unsigned = node.hints.logical_type in UNSIGNED_INT_LOGICAL_TYPES
+            minimum, maximum = integer_bit_bounds(node.hints.bit_width, unsigned=is_unsigned)
+            result.minimum_value = minimum
+            result.maximum_value = maximum
+
     def _emit_enum(self, node: TypedNode, owner_name: str, field_name: str) -> str:
-        """Emit a named LinkML enum for string-only JSON enum values."""
+        """Emit a named LinkML enum for string-only JSON enum values.
+
+        :raises LinkMLEmitterError: if not isinstance(values, tuple) or any((not isinstance(value, str) for value in values))
+        """
         values = node.constraints["enum"]
         if not isinstance(values, tuple) or any(not isinstance(value, str) for value in values):
             msg = f"LinkML enums require string values for field {field_name!r}"
@@ -205,7 +257,10 @@ class LinkMLEmitter:
         return enum_name
 
     def _scalar_range(self, node: TypedNode, field_name: str) -> str:
-        """Map scalar facts to LinkML's built-in type ranges."""
+        """Map scalar facts to LinkML's built-in type ranges.
+
+        :raises LinkMLEmitterError: if the operation cannot be completed
+        """
         logical = node.hints.logical_type
         if logical in LOGICAL_RANGES:
             return LOGICAL_RANGES[logical]
@@ -216,7 +271,10 @@ class LinkMLEmitter:
 
     @staticmethod
     def _emit_constraints(node: TypedNode, result: SlotDefinition) -> None:
-        """Map shared scalar constraints to LinkML slot-expression fields."""
+        """Map shared scalar constraints to LinkML slot-expression fields.
+
+        :raises LinkMLEmitterError: if unsupported
+        """
         constraints = node.constraints
         unsupported = set(constraints) - {"enum", "pattern", "minimum", "maximum"}
         if unsupported:

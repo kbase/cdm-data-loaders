@@ -1,9 +1,11 @@
 """Expected PyArrow table for ncbi_annotation_report."""
 
+from typing import Final
+
 import pyarrow as pa
 from expected_schema import EXPECTED_SCHEMA
 
-EXPECTED_TABLE = pa.Table.from_pylist(
+EXPECTED_TABLE: Final = pa.Table.from_pylist(
     [
         {
             "gene_id": 944742,

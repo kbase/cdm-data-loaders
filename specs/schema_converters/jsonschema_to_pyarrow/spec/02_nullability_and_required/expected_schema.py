@@ -1,8 +1,10 @@
 """Expected PyArrow schema for 02_nullability_and_required."""
 
+from typing import Final
+
 import pyarrow as pa
 
-EXPECTED_SCHEMA = pa.schema(
+EXPECTED_SCHEMA: Final = pa.schema(
     [
         pa.field(
             "required_str",

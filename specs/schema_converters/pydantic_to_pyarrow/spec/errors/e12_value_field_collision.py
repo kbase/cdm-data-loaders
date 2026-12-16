@@ -1,5 +1,7 @@
 """E12 fixture: Scalar + model union where the model branch declares '_value'."""
 
+from typing import Final
+
 from pydantic import BaseModel
 
 
@@ -17,4 +19,4 @@ class ValueCollisionRecord(BaseModel):
     item: CollidingModelBranch | int
 
 
-MODEL = ValueCollisionRecord
+MODEL: Final = ValueCollisionRecord

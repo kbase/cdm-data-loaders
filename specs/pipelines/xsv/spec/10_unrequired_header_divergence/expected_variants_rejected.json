@@ -1,0 +1,23 @@
+[
+  {
+    "table_name": "records",
+    "source_file": "case_mismatch.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['col_a', 'col_b'], got ['col_a', 'COL_B']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "disjoint.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['col_a', 'col_b'], got ['other_x', 'other_y']"
+  },
+  {
+    "table_name": "records",
+    "source_file": "empty_header_cell.csv",
+    "line_no": null,
+    "raw_record": null,
+    "error_detail": "Header mismatch: expected ['col_a', 'col_b'], got ['col_a', '']"
+  }
+]

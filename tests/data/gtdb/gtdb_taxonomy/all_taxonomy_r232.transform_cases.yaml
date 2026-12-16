@@ -1,0 +1,90 @@
+table: gtdb_taxonomy
+raw_source: gtdb_taxonomy/raw/all_taxonomy_r232.tsv
+raw_gzip_source: gtdb_taxonomy/raw/all_taxonomy_r232.tsv.gz
+post_qsv_source: gtdb_taxonomy/post_qsv/all_taxonomy_r232.csv
+selection_source: gtdb_taxonomy/post_qsv/all_taxonomy_r232.selection.json
+pre_transform_stage_source: gtdb_taxonomy/stages/all_taxonomy_r232.pre_transform.json
+post_transform_stage_source: gtdb_taxonomy/stages/all_taxonomy_r232.post_transform.json
+rows:
+  - id: row0-gb-archaea-polyphyletic
+    row_index: 0
+    source_row: 625
+    matched_criteria:
+      - "gtdb_id: pattern:gtdb_polyphyletic_suffix"
+    columns:
+      ncbi_id:
+        raw: GB_GCA_038732095.1
+        post_qsv: GB_GCA_038732095.1
+        post_transform: ncbi.assembly:GCA_038732095.1
+      gtdb_id:
+        raw: "d__Archaea;p__Thermoproteota;c__Thermoprotei_A;o__Sulfolobales;f__Sulfolobaceae;g__Metallosphaera;s__Metallosphaera sedula"
+        post_qsv: "d__Archaea;p__Thermoproteota;c__Thermoprotei_A;o__Sulfolobales;f__Sulfolobaceae;g__Metallosphaera;s__Metallosphaera sedula"
+        post_transform: "gtdb:d__Archaea;p__Thermoproteota;c__Thermoprotei_A;o__Sulfolobales;f__Sulfolobaceae;g__Metallosphaera;s__Metallosphaera sedula"
+
+  - id: row1-rs-archaea-binomial
+    row_index: 1
+    source_row: 17812
+    matched_criteria:
+      - "gtdb_id: pattern:gtdb_binomial_species"
+      - "gtdb_id: rare value"
+      - "gtdb_id: variant:domain_archaea"
+      - "ncbi_id: longest"
+      - "ncbi_id: shortest nonempty"
+      - "ncbi_id: variant:refseq_prefix"
+    columns:
+      ncbi_id:
+        raw: RS_GCF_000739065.1
+        post_qsv: RS_GCF_000739065.1
+        post_transform: ncbi.assembly:GCF_000739065.1
+      gtdb_id:
+        raw: "d__Archaea;p__AGJL01;c__Methanococci;o__Methanococcales;f__Methanocaldococcaceae;g__Methanocaldococcus;s__Methanocaldococcus bathoardescens"
+        post_qsv: "d__Archaea;p__AGJL01;c__Methanococci;o__Methanococcales;f__Methanocaldococcaceae;g__Methanocaldococcus;s__Methanocaldococcus bathoardescens"
+        post_transform: "gtdb:d__Archaea;p__AGJL01;c__Methanococci;o__Methanococcales;f__Methanocaldococcaceae;g__Methanocaldococcus;s__Methanocaldococcus bathoardescens"
+
+  - id: row2-rs-bacteria-modal
+    row_index: 2
+    source_row: 22343
+    matched_criteria:
+      - "gtdb_id: modal value"
+    columns:
+      ncbi_id:
+        raw: RS_GCF_051534235.12
+        post_qsv: RS_GCF_051534235.12
+        post_transform: ncbi.assembly:GCF_051534235.12
+      gtdb_id:
+        raw: "d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;s__Escherichia coli"
+        post_qsv: "d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;s__Escherichia coli"
+        post_transform: "gtdb:d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;g__Escherichia;s__Escherichia coli"
+
+  - id: row3-gb-bacteria-placeholder
+    row_index: 3
+    source_row: 639475
+    matched_criteria:
+      - "gtdb_id: pattern:gtdb_placeholder_species"
+      - "gtdb_id: shortest nonempty"
+    columns:
+      ncbi_id:
+        raw: GB_GCA_043826805.1
+        post_qsv: GB_GCA_043826805.1
+        post_transform: ncbi.assembly:GCA_043826805.1
+      gtdb_id:
+        raw: "d__Bacteria;p__CG03;c__CG03;o__CG03;f__CG03;g__CG03;s__CG03 sp013791745"
+        post_qsv: "d__Bacteria;p__CG03;c__CG03;o__CG03;f__CG03;g__CG03;s__CG03 sp013791745"
+        post_transform: "gtdb:d__Bacteria;p__CG03;c__CG03;o__CG03;f__CG03;g__CG03;s__CG03 sp013791745"
+
+  - id: row4-gb-bacteria-longest
+    row_index: 4
+    source_row: 763545
+    matched_criteria:
+      - "gtdb_id: longest"
+      - "gtdb_id: variant:domain_bacteria"
+      - "ncbi_id: variant:genbank_prefix"
+    columns:
+      ncbi_id:
+        raw: GB_GCA_027063905.1
+        post_qsv: GB_GCA_027063905.1
+        post_transform: ncbi.assembly:GCA_027063905.1
+      gtdb_id:
+        raw: "d__Bacteria;p__Desulfobacterota;c__Thermodesulfobacteria;o__Thermodesulfobacteriales;f__Thermodesulfobacteriaceae;g__Thermodesulfobacterium;s__Thermodesulfobacterium hydrogeniphilum"
+        post_qsv: "d__Bacteria;p__Desulfobacterota;c__Thermodesulfobacteria;o__Thermodesulfobacteriales;f__Thermodesulfobacteriaceae;g__Thermodesulfobacterium;s__Thermodesulfobacterium hydrogeniphilum"
+        post_transform: "gtdb:d__Bacteria;p__Desulfobacterota;c__Thermodesulfobacteria;o__Thermodesulfobacteriales;f__Thermodesulfobacteriaceae;g__Thermodesulfobacterium;s__Thermodesulfobacterium hydrogeniphilum"
