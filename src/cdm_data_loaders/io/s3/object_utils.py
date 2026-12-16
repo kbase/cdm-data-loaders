@@ -22,6 +22,8 @@ DEFAULT_EXTRA_ARGS: Final[frozendict[str, str]] = frozendict({"ChecksumAlgorithm
 
 SUCCESS_RESPONSE: Final[int] = 200
 
+S3_MAX_COPY_OBJECT_SIZE: Final[int] = 5 * 1024**3
+
 NOT_FOUND_ERROR_CODES: Final[frozenset[str]] = frozenset({"404", "NoSuchKey", "NotFound", "NoSuchBucket"})
 
 logger: Logger = getLogger(__name__)
@@ -638,15 +640,18 @@ def copy_object(
 ) -> None:
     """Copy an object from one place to another, inheriting the source user metadata.
 
-    Uses boto3 ``s3.copy()`` which automatically selects multipart copy (``UploadPartCopy``)
-    for objects exceeding the multipart threshold, avoiding the 5 GB `CopyObject`` limit.
+    Objects up to ``S3_MAX_COPY_OBJECT_SIZE`` (5 GiB) use a single server-side ``CopyObject``
+    call, which computes the ``CRC64NVME`` checksum on the server. Multipart copies
+    (``UploadPartCopy``) are never used: the client cannot supply per-part checksums for
+    copied parts, and S3-compatible stores such as MinIO reject them with
+    ``InvalidArgument (checksum missing, want "CRC64NVME", got "")``.
 
-    Explicitly sets ``MetadataDirective="COPY"`` (matching ``aws s3 cp --copy-props metadata-directive``)
+    Larger objects are streamed from the source and re-uploaded with ``upload_fileobj``,
+    which computes ``CRC64NVME`` client-side (``ChecksumType="FULL_OBJECT"``) and carries
+    over the source user metadata and ``ContentType``.
+
+    Server-side copies set ``MetadataDirective="COPY"`` (matching ``aws s3 cp --copy-props metadata-directive``)
     so user metadata is preserved on S3-compatible stores such as MinIO without invoking tagging APIs.
-
-    Multipart copies (``UploadPartCopy``) also set ``ChecksumType="FULL_OBJECT"``, since
-    they cannot supply per-part checksums and S3 otherwise rejects a requested
-    ``ChecksumAlgorithm`` without a checksum type.
 
     Errors (e.g, buckets or keys not existing, wrong credentials, etc.) are passed
     directly to the user without being caught.
@@ -659,19 +664,33 @@ def copy_object(
     (new_s3_bucket, new_s3_key) = split_s3_path(new_s3_path)
 
     object_size = int(head_object(current_s3_path)["ContentLength"])
-    config = build_transfer_config(object_size)
 
-    s3.copy(
-        CopySource={"Bucket": current_s3_bucket, "Key": current_s3_key},
-        Bucket=new_s3_bucket,
-        Key=new_s3_key,
-        ExtraArgs={
-            "MetadataDirective": "COPY",
-            **({"ChecksumType": "FULL_OBJECT"} if object_size >= config.multipart_threshold else {}),
+    if object_size <= S3_MAX_COPY_OBJECT_SIZE:
+        s3.copy_object(
+            CopySource={"Bucket": current_s3_bucket, "Key": current_s3_key},
+            Bucket=new_s3_bucket,
+            Key=new_s3_key,
+            MetadataDirective="COPY",
             **DEFAULT_EXTRA_ARGS,
-        },
-        Config=config,
-    )
+        )
+        return
+
+    source = s3.get_object(Bucket=current_s3_bucket, Key=current_s3_key)
+    extra_args: dict[str, Any] = {
+        **DEFAULT_EXTRA_ARGS,
+        "ChecksumType": "FULL_OBJECT",
+        "Metadata": source.get("Metadata", {}),
+    }
+    if source.get("ContentType"):
+        extra_args["ContentType"] = source["ContentType"]
+    with source["Body"] as body:
+        s3.upload_fileobj(
+            Fileobj=body,
+            Bucket=new_s3_bucket,
+            Key=new_s3_key,
+            ExtraArgs=extra_args,
+            Config=build_transfer_config(object_size),
+        )
 
 
 def copy_directory(current_s3_path: str, new_s3_path: str) -> tuple[dict[str, str], dict[str, Any]]:

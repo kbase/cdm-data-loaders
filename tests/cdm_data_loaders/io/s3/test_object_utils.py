@@ -1174,7 +1174,7 @@ def test_copy_directory_records_error_for_failed_copy(
     def _fail_copy(**_kwargs: object) -> None:
         raise error
 
-    monkeypatch.setattr(mock_s3_client, "copy", _fail_copy)
+    monkeypatch.setattr(mock_s3_client, "copy_object", _fail_copy)
 
     successes, errors = copy_directory(f"s3://{TEST_BUCKET}/foo", f"s3://{ALT_BUCKET}/bar")
 
@@ -1644,68 +1644,71 @@ def test_upload_fileobj_sets_checksum_type_full_object_for_multipart_or_unknown(
 
 
 @pytest.mark.s3
-def test_copy_object_passes_explicit_metadata_directive(
+@pytest.mark.parametrize("size", [3, DEFAULT_MULTIPART_THRESHOLD + 1], ids=["small", "above_multipart_threshold"])
+def test_copy_object_uses_single_copy_object_request(
     mock_s3_client: S3Client,
     monkeypatch: pytest.MonkeyPatch,
+    size: int,
 ) -> None:
-    """Pass MetadataDirective=COPY and ChecksumAlgorithm=CRC64NVME via ExtraArgs to s3.copy."""
-    mock_s3_client.put_object(Bucket=TEST_BUCKET, Key="src/directive.txt", Body=b"abc", Metadata={"k": "v"})
+    """Copy via one CopyObject call with MetadataDirective=COPY and CRC64NVME, never UploadPartCopy.
+
+    MinIO rejects UploadPartCopy for uploads created with a checksum algorithm
+    ("checksum missing, want CRC64NVME, got ''").
+    """
+    payload = b"x" * size
+    mock_s3_client.put_object(
+        Bucket=TEST_BUCKET, Key="src/file.bin", Body=payload, Metadata={"k": "v"}, ChecksumAlgorithm="CRC64NVME"
+    )
+    source_crc = get_object_crc64nvme(f"{TEST_BUCKET}/src/file.bin")
     captured_kwargs: list[dict[str, object]] = []
-    original_copy = mock_s3_client.copy
+    original_copy_object = mock_s3_client.copy_object
 
-    def _spy_copy(**kwargs: object) -> None:
+    def _spy_copy_object(**kwargs: object) -> object:
         captured_kwargs.append(dict(kwargs))
-        original_copy(**kwargs)
+        return original_copy_object(**kwargs)  # pyright: ignore[reportArgumentType]
 
-    monkeypatch.setattr(mock_s3_client, "copy", _spy_copy)
-    copy_object(f"s3://{TEST_BUCKET}/src/directive.txt", f"s3://{ALT_BUCKET}/dst/directive.txt")
+    def _fail_upload_part_copy(**_kwargs: object) -> None:
+        pytest.fail("UploadPartCopy must not be used")
+
+    monkeypatch.setattr(mock_s3_client, "copy_object", _spy_copy_object)
+    monkeypatch.setattr(mock_s3_client, "upload_part_copy", _fail_upload_part_copy)
+    copy_object(f"s3://{TEST_BUCKET}/src/file.bin", f"s3://{ALT_BUCKET}/dst/file.bin")
+
     assert len(captured_kwargs) == 1
-    extra_args = captured_kwargs[0]["ExtraArgs"]
-    assert isinstance(extra_args, dict)
-    assert extra_args["MetadataDirective"] == "COPY"
-    assert extra_args["ChecksumAlgorithm"] == "CRC64NVME"
+    assert captured_kwargs[0]["MetadataDirective"] == "COPY"
+    assert captured_kwargs[0]["ChecksumAlgorithm"] == "CRC64NVME"
+    assert get_object_bytes(f"{ALT_BUCKET}/dst/file.bin") == payload
+    assert get_object_crc64nvme(f"{ALT_BUCKET}/dst/file.bin") == source_crc
 
 
 @pytest.mark.s3
-def test_copy_object_sets_full_object_checksum_for_multipart_copy(
+def test_copy_object_streams_objects_above_copy_object_limit(
     mock_s3_client: S3Client,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Multipart copies set ChecksumType=FULL_OBJECT; single-part copies omit it.
-
-    UploadPartCopy cannot supply per-part CRC64NVME checksums, so S3 rejects
-    multipart copies that request ChecksumAlgorithm without ChecksumType=FULL_OBJECT.
-    """
+    """Objects above the CopyObject size limit are re-uploaded with a client-computed CRC64NVME."""
+    payload = b"streamed copy payload"
+    source = f"s3://{TEST_BUCKET}/src/large.bin"
+    destination = f"s3://{ALT_BUCKET}/dst/large.bin"
     mock_s3_client.put_object(
         Bucket=TEST_BUCKET,
-        Key="src/multipart.bin",
-        Body=b"x" * (DEFAULT_MULTIPART_THRESHOLD + 1),
+        Key="src/large.bin",
+        Body=payload,
+        Metadata={"md5": "abc123"},
+        ContentType="application/x-parquet",
+        ChecksumAlgorithm="CRC64NVME",
     )
+    source_crc = get_object_crc64nvme(source)
 
-    def _spy_copy(**kwargs: object) -> None:
-        captured_kwargs.append(dict(kwargs))
+    def _fail_copy_object(**_kwargs: object) -> None:
+        pytest.fail("CopyObject must not be used above S3_MAX_COPY_OBJECT_SIZE")
 
-    def _assert_extra_args(extra_args: dict[str, object], expect_full_object: bool) -> None:
-        assert extra_args["MetadataDirective"] == "COPY"
-        assert extra_args["ChecksumAlgorithm"] == "CRC64NVME"
-        if expect_full_object:
-            assert extra_args.get("ChecksumType") == "FULL_OBJECT"
-        else:
-            assert "ChecksumType" not in extra_args
+    monkeypatch.setattr(object_utils, "S3_MAX_COPY_OBJECT_SIZE", len(payload) - 1)
+    monkeypatch.setattr(mock_s3_client, "copy_object", _fail_copy_object)
+    copy_object(source, destination)
 
-    captured_kwargs: list[dict[str, object]] = []
-    original_copy = mock_s3_client.copy
-    monkeypatch.setattr(mock_s3_client, "copy", _spy_copy)
-    copy_object(f"s3://{TEST_BUCKET}/src/multipart.bin", f"s3://{ALT_BUCKET}/dst/multipart.bin")
-    assert len(captured_kwargs) == 1
-    extra_args = captured_kwargs[0]["ExtraArgs"]
-    assert isinstance(extra_args, dict)
-    _assert_extra_args(extra_args, expect_full_object=True)
-
-    captured_kwargs.clear()
-    mock_s3_client.put_object(Bucket=TEST_BUCKET, Key="src/small.bin", Body=b"abc")
-    copy_object(f"s3://{TEST_BUCKET}/src/small.bin", f"s3://{ALT_BUCKET}/dst/small.bin")
-    assert len(captured_kwargs) == 1
-    extra_args = captured_kwargs[0]["ExtraArgs"]
-    assert isinstance(extra_args, dict)
-    _assert_extra_args(extra_args, expect_full_object=False)
+    resp = mock_s3_client.head_object(Bucket=ALT_BUCKET, Key="dst/large.bin")
+    assert get_object_bytes(destination) == payload
+    assert get_object_crc64nvme(destination) == source_crc
+    assert resp["Metadata"] == {"md5": "abc123"}
+    assert resp["ContentType"] == "application/x-parquet"
