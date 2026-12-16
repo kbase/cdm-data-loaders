@@ -1,9 +1,7 @@
 """Typed dlt emission and structured compatibility with the legacy converter."""
 
-import json
 from dataclasses import replace
 from decimal import Decimal
-from pathlib import Path
 from typing import Any, Literal
 
 import pytest
@@ -65,7 +63,7 @@ def test_emit_pass_legacy_structure_and_dispatch(options: dict[str, Any]) -> Non
             },
         },
     )
-    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
     columns = {
         "flag": {"name": "flag", "data_type": "text", "nullable": False},
         "missing": {"name": "missing", "data_type": "json", "nullable": True},
@@ -126,15 +124,102 @@ def test_emit_pass_legacy_structure_and_dispatch(options: dict[str, Any]) -> Non
     }
 
 
-@pytest.mark.parametrize("case_id", ["json-dlt-nested", "json-dlt-union-dynamic"], ids=["nested", "union-dynamic"])
-def test_emit_pass_captured_goldens(case_id: str) -> None:
-    """Captured dlt outputs match exactly as structured stored schemas."""
-    cases = json.loads(Path("tests/data/converters/ir/legacy_outputs.json").read_text(encoding="utf-8"))
-    case = next(case for case in cases if case["id"] == case_id)
-    assert (
-        DltEmitter(**case["options"]).emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=case["input"])))
-        == case["expected"]
+def test_emit_pass_nested_tables_and_content_encoding() -> None:
+    """Nested tables, scalar arrays, decimals and content encoding produce the exact stored schema."""
+    source = base_object_schema(
+        description="Nested records",
+        required=["id", "nested"],
+        properties={
+            "id": {"type": "integer", "minimum": 0, "maximum": 100, "description": "identifier"},
+            "nested": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {"name": {"type": "string"}},
+            },
+            "tags": {"type": "array", "items": {"type": ["string", "null"]}},
+            "rows": {
+                "type": "array",
+                "items": {"type": "object", "properties": {"amount": {"type": "number", "multipleOf": 0.01}}},
+            },
+            "blob": {"type": "string", "contentEncoding": "base64"},
+        },
     )
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
+    assert DltEmitter(schema_name="records", write_disposition="replace").emit(document) == {
+        "name": "records",
+        "version": 1,
+        "previous_hashes": [],
+        "engine_version": 11,
+        "tables": {
+            "records__nested": {
+                "name": "records__nested",
+                "columns": {"name": {"name": "name", "nullable": False, "data_type": "text"}},
+                "parent": "records",
+            },
+            "records__tags": {
+                "name": "records__tags",
+                "columns": {"value": {"name": "value", "nullable": True, "data_type": "text"}},
+                "parent": "records",
+            },
+            "records__rows": {
+                "name": "records__rows",
+                "columns": {"amount": {"name": "amount", "nullable": True, "data_type": "decimal"}},
+                "parent": "records",
+            },
+            "records": {
+                "name": "records",
+                "columns": {
+                    "id": {"name": "id", "nullable": False, "data_type": "bigint", "description": "identifier"},
+                    "blob": {"name": "blob", "nullable": True, "data_type": "text"},
+                },
+                "write_disposition": "replace",
+                "resource": "records",
+                "description": "Nested records",
+            },
+        },
+    }
+
+
+def test_emit_pass_union_and_dynamic_object_fallbacks() -> None:
+    """Unions, enums, boolean branches and dynamic objects produce the exact fallback schema."""
+    source = base_object_schema(
+        properties={
+            "declared": {"type": "integer", "anyOf": [{"type": "string"}, {"type": "boolean"}]},
+            "union": {"type": ["null", "number"]},
+            "both": {"anyOf": [{"type": "number"}], "oneOf": [{"type": "boolean"}]},
+            "enum": {"enum": [1, 2]},
+            "unknown": {},
+            "boolean_branch": {"anyOf": [False, {"type": "integer"}]},
+            "dynamic": {
+                "type": "object",
+                "patternProperties": {"^a": {"type": "integer"}},
+                "additionalProperties": {"type": "string"},
+            },
+        }
+    )
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
+    assert DltEmitter(schema_name="facts").emit(document) == {
+        "name": "facts",
+        "version": 1,
+        "previous_hashes": [],
+        "engine_version": 11,
+        "tables": {
+            "facts__dynamic": {"name": "facts__dynamic", "columns": {}, "parent": "facts"},
+            "facts": {
+                "name": "facts",
+                "columns": {
+                    "declared": {"name": "declared", "nullable": True, "data_type": "text"},
+                    "union": {"name": "union", "nullable": True, "data_type": "double"},
+                    "both": {"name": "both", "nullable": True, "data_type": "bool"},
+                    "enum": {"name": "enum", "nullable": True, "data_type": "bigint"},
+                    "unknown": {"name": "unknown", "nullable": True, "data_type": "text"},
+                    "boolean_branch": {"name": "boolean_branch", "nullable": True, "data_type": "text"},
+                },
+                "write_disposition": "append",
+                "resource": "facts",
+            },
+        },
+    }
 
 
 @pytest.mark.parametrize(
@@ -242,7 +327,7 @@ def test_emit_pass_legacy_property_cases(
             if expected_type
             else {},
         }
-    assert DltEmitter(schema_name="records").emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=source))) == {
+    assert DltEmitter(schema_name="records").emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=source))) == {  # pyright: ignore[reportCallIssue]
         "name": "records",
         "version": 1,
         "engine_version": 11,
@@ -408,7 +493,7 @@ def test_emit_pass_decimal_constraint_has_no_precision() -> None:
     document = JsonSchemaReader().read(
         DereferencedSchema(
             jsonschema=base_object_schema(properties={"amount": {"type": "number", "multipleOf": Decimal("0.01")}})
-        )
+        )  # pyright: ignore[reportCallIssue]
     )
     assert DltEmitter(schema_name="records").emit(document)["tables"]["records"]["columns"] == {
         "amount": {"name": "amount", "nullable": True, "data_type": "decimal"},
@@ -425,7 +510,7 @@ def test_to_schema_pass_parents_first_and_yaml() -> None:
             }
         }
     )
-    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
     emitter = DltEmitter(schema_name="records")
     stored = emitter.emit(document)
     assert list(stored["tables"]) == ["records", "records__first", "records__first__second"]
@@ -545,7 +630,7 @@ def test_emit_pass_json_unions_and_boolean_warnings(caplog: pytest.LogCaptureFix
             "bool_false": False,
         },
     )
-    doc = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))
+    doc = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
     with caplog.at_level("WARNING", logger="cdm_data_loaders.converters.emitters.dlt"):
         tables = DltEmitter(schema_name="u").emit(doc)["tables"]
     cols = tables["u"]["columns"]

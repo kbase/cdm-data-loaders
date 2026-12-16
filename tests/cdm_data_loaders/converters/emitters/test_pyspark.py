@@ -1,9 +1,7 @@
 """Pure schema-object checks for the Spark emitter."""
 
-import json
 from dataclasses import replace
 from decimal import Decimal
-from pathlib import Path
 from typing import Any, Final
 
 import pytest
@@ -73,19 +71,109 @@ def test_emit_pass_json_round_trip() -> None:
     assert StructType.fromJson(emitted.jsonValue()) == emitted
 
 
-@pytest.mark.parametrize(
-    "case_id", ["json-spark-nested-meta", "json-spark-union-dynamic"], ids=["nested-meta", "union-map"]
-)
-def test_emit_pass_fixed_golden(case_id: str) -> None:
-    """Spark output matches the independently stored JSON schema golden."""
-    path = Path(__file__).parents[3] / "data" / "converters" / "ir" / "legacy_outputs.json"
-    cases = json.loads(path.read_text(encoding="utf-8"))
-    case = next(case for case in cases if case["id"] == case_id)
-    emitter = PySparkEmitter.model_validate(case["options"])
-    assert (
-        emitter.emit(JsonSchemaReader().read(DereferencedSchema(jsonschema=case["input"]))).jsonValue()  # pyright: ignore[reportCallIssue]
-        == case["expected"]
-    )
+def test_emit_pass_nested_metadata_and_content_encoding() -> None:
+    """Nested fields, selected metadata and content encoding produce the exact Spark schema."""
+    source = {
+        "$schema": DIALECT,
+        "type": "object",
+        "required": ["id", "nested"],
+        "properties": {
+            "id": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "title": "Identifier",
+                "description": "id",
+                "x-pii": True,
+            },
+            "nested": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {"name": {"type": "string", "pattern": "^[a-z]+$"}},
+            },
+            "tags": {"type": "array", "items": {"type": ["string", "null"]}},
+            "amount": {"type": "number", "multipleOf": 0.01},
+            "at": {"type": "string", "format": "date-time"},
+            "blob": {"type": "string", "contentEncoding": "base64"},
+        },
+    }
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
+    emitter = PySparkEmitter(extra_metadata_keywords=frozenset({"x-pii", "pattern"}))
+    assert emitter.emit(document).jsonValue() == {
+        "type": "struct",
+        "fields": [
+            {
+                "name": "id",
+                "type": "integer",
+                "nullable": False,
+                "metadata": {"jsonschema": {"x-pii": True, "title": "Identifier"}, "comment": "id"},
+            },
+            {
+                "name": "nested",
+                "type": {
+                    "type": "struct",
+                    "fields": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "nullable": False,
+                            "metadata": {"jsonschema": {"pattern": "^[a-z]+$"}},
+                        }
+                    ],
+                },
+                "nullable": False,
+                "metadata": {},
+            },
+            {
+                "name": "tags",
+                "type": {"type": "array", "elementType": "string", "containsNull": True},
+                "nullable": True,
+                "metadata": {},
+            },
+            {"name": "amount", "type": "decimal(38,2)", "nullable": True, "metadata": {}},
+            {"name": "at", "type": "timestamp", "nullable": True, "metadata": {}},
+            {"name": "blob", "type": "string", "nullable": True, "metadata": {}},
+        ],
+    }
+
+
+def test_emit_pass_union_and_dynamic_object_fallbacks() -> None:
+    """Unions, enums, boolean branches and dynamic objects produce the exact Spark fallbacks."""
+    source = {
+        "$schema": DIALECT,
+        "type": "object",
+        "properties": {
+            "declared": {"type": "integer", "anyOf": [{"type": "string"}, {"type": "boolean"}]},
+            "union": {"type": ["null", "number"]},
+            "both": {"anyOf": [{"type": "number"}], "oneOf": [{"type": "boolean"}]},
+            "enum": {"enum": [1, 2]},
+            "unknown": {},
+            "boolean_branch": {"anyOf": [False, {"type": "integer"}]},
+            "dynamic": {
+                "type": "object",
+                "patternProperties": {"^a": {"type": "integer"}},
+                "additionalProperties": {"type": "string"},
+            },
+        },
+    }
+    document = JsonSchemaReader().read(DereferencedSchema(jsonschema=source))  # pyright: ignore[reportCallIssue]
+    assert PySparkEmitter().emit(document).jsonValue() == {
+        "type": "struct",
+        "fields": [
+            {"name": "declared", "type": "long", "nullable": True, "metadata": {}},
+            {"name": "union", "type": "double", "nullable": True, "metadata": {}},
+            {"name": "both", "type": "boolean", "nullable": True, "metadata": {}},
+            {"name": "enum", "type": "long", "nullable": True, "metadata": {}},
+            {"name": "unknown", "type": "string", "nullable": True, "metadata": {}},
+            {"name": "boolean_branch", "type": "string", "nullable": True, "metadata": {}},
+            {
+                "name": "dynamic",
+                "type": {"type": "map", "keyType": "string", "valueType": "long", "valueContainsNull": True},
+                "nullable": True,
+                "metadata": {},
+            },
+        ],
+    }
 
 
 @pytest.mark.parametrize(

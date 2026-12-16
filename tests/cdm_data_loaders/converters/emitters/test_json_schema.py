@@ -1,10 +1,8 @@
 """JSON Schema emission compatibility and structural preservation tests."""
 
-import json
 from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal
-from pathlib import Path
 from typing import Any, Final, Literal, cast
 
 import pytest
@@ -46,13 +44,6 @@ from cdm_data_loaders.converters.sources.iceberg import IcebergReader
 from cdm_data_loaders.converters.sources.json_schema.permissive import JsonSchemaReader
 from cdm_data_loaders.validation.jsonschema.models import DereferencedSchema
 from tests.helpers.iceberg_catalog import make_iceberg_table as make_table
-
-GOLDEN_PATH: Final = Path(__file__).parents[3] / "data" / "converters" / "ir" / "legacy_outputs.json"
-CASES: Final[list[dict[str, Any]]] = [
-    case
-    for case in json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
-    if case["route"] in {"dlt-json", "iceberg-json"}
-]
 
 DLT_EXPECTED: Final[dict[str | None, dict[str, Any]]] = {
     None: {},
@@ -124,19 +115,289 @@ def test_emit_pass_dlt_scalar_compatibility(data_type: str | None, nullable: boo
     assert JsonSchemaEmitter(preserve_unknown_hints=preserve).emit(document) == expected
 
 
-@pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
-def test_emit_pass_fixed_corpus(case: dict[str, Any]) -> None:
-    """Reader and emitter composition reproduces the mechanically captured dictionaries."""
-    source = case["input"]
-    if case["route"] == "dlt-json":
-        options = {key: value for key, value in case["options"].items() if key != "preserve_unknown_hints"}
-        emitter = JsonSchemaEmitter(preserve_unknown_hints=case["options"].get("preserve_unknown_hints", True))
-        actual = {name: emitter.emit(document) for name, document in DltReader(**options).read(source).items()}
-    else:
-        identifier = tuple(source["identifier"])
-        table = make_table(identifier, Schema.model_validate(source["schema"]), properties=source["properties"])
-        actual = JsonSchemaEmitter().emit(IcebergReader().read_table(table, identifier))
-    assert actual == case["expected"]
+def test_emit_pass_dlt_forest() -> None:
+    """Multiple roots, child tables, hints and internal columns produce exact JSON documents."""
+    source = {
+        "name": "stored",
+        "tables": {
+            "second": {"columns": {"empty": {}, "json": {"data_type": "json"}}},
+            "root__tags": {
+                "parent": "root",
+                "description": "tags",
+                "columns": {
+                    "value": {"data_type": "text", "nullable": False},
+                    "_dlt_id": {"data_type": "text"},
+                },
+            },
+            "root": {
+                "description": "Records",
+                "columns": {
+                    "id": {"data_type": "bigint", "nullable": False, "precision": 32, "primary_key": True},
+                    "amount": {"data_type": "decimal", "precision": 20, "scale": 4, "description": "decimal"},
+                    "at": {"data_type": "timestamp", "timezone": True},
+                    "variant__v_text": {"data_type": "text"},
+                },
+            },
+            "root__child": {
+                "parent": "root",
+                "columns": {"name": {"data_type": "text", "nullable": False}},
+            },
+        },
+    }
+    actual = {name: JsonSchemaEmitter().emit(document) for name, document in DltReader().read(source).items()}
+    assert actual == {
+        "second": {
+            "type": "object",
+            "properties": {"empty": {}, "json": {}},
+            "additionalProperties": False,
+            "$schema": JSON_SCHEMA_DIALECT,
+            "$id": "urn:dlt:second",
+            "title": "second",
+        },
+        "root": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer", "x-dlt": {"precision": 32, "primary_key": True}},
+                "amount": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "pattern": r"^-?\d+(\.\d+)?$",
+                            "x-dlt": {"data_type": "decimal", "precision": 20, "scale": 4},
+                            "description": "decimal",
+                        },
+                        {"type": "null"},
+                    ]
+                },
+                "at": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date-time",
+                            "x-dlt": {"data_type": "timestamp", "timezone": True},
+                        },
+                        {"type": "null"},
+                    ]
+                },
+                "tags": {"type": "array", "items": {"type": "string"}, "description": "tags"},
+                "child": {
+                    "type": "object",
+                    "properties": {"name": {"type": "string"}},
+                    "additionalProperties": False,
+                    "required": ["name"],
+                },
+            },
+            "additionalProperties": False,
+            "required": ["id", "tags", "child"],
+            "$schema": JSON_SCHEMA_DIALECT,
+            "$id": "urn:dlt:root",
+            "title": "root",
+            "description": "Records",
+        },
+    }
+
+
+def test_emit_pass_dlt_array_policy_and_hint_filtering() -> None:
+    """Array child policy includes selected internal columns and drops unknown hints."""
+    source = {
+        "root": {
+            "columns": {
+                "_dlt_id": {"data_type": "text", "nullable": False},
+                "field__v_text": {"data_type": "text"},
+            }
+        },
+        "root__child": {
+            "parent": "root",
+            "columns": {"value": {"data_type": "bigint"}, "_dlt_id": {"data_type": "text"}},
+        },
+    }
+    documents = DltReader(child_table_mode="array", include_dlt_columns=True, include_variant_columns=True).read(source)
+    actual = JsonSchemaEmitter(preserve_unknown_hints=False).emit(documents["root"])
+    assert actual == {
+        "type": "object",
+        "properties": {
+            "_dlt_id": {"type": "string"},
+            "field__v_text": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+            "child": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "value": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+                        "_dlt_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+                    },
+                    "additionalProperties": False,
+                },
+            },
+        },
+        "additionalProperties": False,
+        "required": ["_dlt_id"],
+        "$schema": JSON_SCHEMA_DIALECT,
+        "$id": "urn:dlt:root",
+        "title": "root",
+    }
+
+
+def test_emit_pass_iceberg_table_types_and_metadata() -> None:
+    """Iceberg scalar, nested and table metadata produce the exact JSON document."""
+    identifier = ("namespace", "records")
+    schema = Schema.model_validate(
+        {
+            "type": "struct",
+            "schema-id": 0,
+            "identifier-field-ids": [1],
+            "fields": [
+                {"id": 1, "name": "id", "required": True, "type": "long", "doc": "identifier"},
+                {
+                    "id": 2,
+                    "name": "amount",
+                    "required": False,
+                    "type": "decimal(20, 4)",
+                    "initial-default": "1.2300",
+                    "write-default": "2.3400",
+                },
+                {"id": 3, "name": "naive", "required": False, "type": "timestamp"},
+                {"id": 4, "name": "aware", "required": True, "type": "timestamptz"},
+                {"id": 5, "name": "fixed", "required": False, "type": "fixed[8]"},
+                {
+                    "id": 6,
+                    "name": "items",
+                    "required": False,
+                    "type": {"type": "list", "element-id": 7, "element-required": False, "element": "int"},
+                },
+                {
+                    "id": 8,
+                    "name": "map",
+                    "required": True,
+                    "type": {
+                        "type": "map",
+                        "key-id": 9,
+                        "key": "int",
+                        "value-id": 10,
+                        "value": "string",
+                        "value-required": False,
+                    },
+                },
+                {
+                    "id": 11,
+                    "name": "nested",
+                    "required": False,
+                    "type": {
+                        "type": "struct",
+                        "fields": [{"id": 12, "name": "name", "required": True, "type": "string"}],
+                    },
+                },
+            ],
+        }
+    )
+    table = make_table(identifier, schema, properties={"comment": "Iceberg records"})
+    assert JsonSchemaEmitter().emit(IcebergReader().read_table(table, identifier)) == {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "integer",
+                "minimum": -9223372036854775808,
+                "maximum": 9223372036854775807,
+                "description": "identifier",
+                "x-iceberg": {"field_id": 1, "required": True},
+            },
+            "amount": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": r"^-?\d{1,16}(\.\d{1,4})?$",
+                        "x-iceberg": {"logical_type": "decimal", "precision": 20, "scale": 4},
+                    },
+                    {"type": "null"},
+                ],
+                "x-iceberg": {"field_id": 2, "required": False},
+            },
+            "naive": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "description": "ISO 8601 timestamp with no timezone attached.",
+                        "x-iceberg": {"logical_type": "timestamp-without-tz"},
+                    },
+                    {"type": "null"},
+                ],
+                "x-iceberg": {"field_id": 3, "required": False},
+            },
+            "aware": {
+                "type": "string",
+                "format": "date-time",
+                "x-iceberg": {"field_id": 4, "required": True},
+            },
+            "fixed": {
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "contentEncoding": "base64",
+                        "x-iceberg": {"logical_type": "fixed", "length": 8},
+                    },
+                    {"type": "null"},
+                ],
+                "x-iceberg": {"field_id": 5, "required": False},
+            },
+            "items": {
+                "anyOf": [
+                    {
+                        "type": "array",
+                        "items": {
+                            "anyOf": [
+                                {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+                                {"type": "null"},
+                            ]
+                        },
+                    },
+                    {"type": "null"},
+                ],
+                "x-iceberg": {"field_id": 6, "required": False},
+            },
+            "map": {
+                "type": "array",
+                "description": "Iceberg map rendered as key/value pairs (JSON object keys must be strings).",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "key": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+                        "value": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+                    },
+                    "required": ["key", "value"],
+                    "additionalProperties": False,
+                },
+                "x-iceberg": {"field_id": 7, "required": True},
+            },
+            "nested": {
+                "anyOf": [
+                    {
+                        "type": "object",
+                        "properties": {"name": {"type": "string", "x-iceberg": {"field_id": 12, "required": True}}},
+                        "additionalProperties": False,
+                        "required": ["name"],
+                    },
+                    {"type": "null"},
+                ],
+                "x-iceberg": {"field_id": 8, "required": False},
+            },
+        },
+        "additionalProperties": False,
+        "required": ["id", "aware", "map"],
+        "$schema": JSON_SCHEMA_DIALECT,
+        "$id": "urn:iceberg:namespace.records",
+        "title": "records",
+        "description": "Iceberg records",
+        "x-iceberg": {
+            "identifier": ["namespace", "records"],
+            "schema_id": 0,
+            "format_version": 2,
+            "current_snapshot_id": None,
+            "location": "file:///tmp/namespace/records",
+            "properties": {"comment": "Iceberg records"},
+            "partition_spec": [],
+            "identifier_field_ids": [1],
+        },
+    }
 
 
 @pytest.mark.parametrize(
